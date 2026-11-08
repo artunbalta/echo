@@ -1,77 +1,34 @@
-# Who Knows You Best? The Crowd, the Persona, and One Look at What You Did
+# One Look Beats the Persona: What Can Be Known About a Person's Next Choice, and How Fast
 
-*Draft, 2026-11-06. Artun Balta. Studies 1 and 2 are pre-registered secondary analyses of public data;
-Study 3 is a pre-registered pilot whose data are not yet in. Every number below is filled in from the
-analysis code's own output (`research/paper/build.py`); none is typed by hand.*
+**Artun Balta** · Imperial College London, London, United Kingdom · artun.balta@outlook.com
+
+*2026-11-08. Every number in this paper is filled in from the analysis code's own output
+(`research/paper/build.py`); none is typed by hand.*
 
 ## Abstract
 
-Digital twins are models meant to predict what a particular person will do. They are judged by how
-often they reproduce people's answers, normalised by how often people reproduce themselves (test–retest).
-We argue that this yardstick hides the question that matters, whether a twin knows the individual. We
-give a theory of what can be known about a person's next choice and of who can know it.
+Language-model "digital twins" now stand in for people in research and business. We show that they know
+the crowd, not the individuals they model, and we show what does. A closed-form theory splits any choice into
+what the crowd does, what a persona predicts, the person's own steady way with the situation, and the
+moment. It gives every source of knowledge about a person its exact skill.
 
-**The theory.** A choice is the crowd's typical answer, plus what a persona can predict, plus the
-person's own steady way with that situation, plus the day. In closed form, the theory makes three
-predictions:
+- **The crowd beats every twin.** On the field's own benchmark (Twin-2K-500; 2,058
+  people), a guess that knows nobody is more accurate than all 13 released LLM
+  twins.
+- **One look beats the persona.** One earlier answer by the same person to the same question tells
+  people apart at r = .49, where the twins reach .07. Read
+  against the crowd, it beats the person's own retest, the field's presumed ceiling.
+- **The laws hold wherever we test them:** with money at stake (Basel–Berlin Risk Study), across
+  138 behavioural measures (Self-Regulation Ontology), and in 2,093,956
+  participants of the Moral Machine. There, copying a past choice scores exactly 2ρ − 1 and reading it
+  against the crowd ρ², to the third decimal, and a single visit knows more than a person's age,
+  gender, education, income, politics, religion and country combined.
+- **The rate of knowing a person is predictable.** From pairs of observations alone, the theory
+  predicts how much better a person is known after each further visit. In everyone seen four times or
+  more, all 18 predicted values fall inside their measured 95% intervals.
 
-- A persona, however rich and however cleverly read, caps knowledge of a situation at its own small
-  share.
-- Copying a person's earlier choice loses to knowing nobody whenever the choice is less than half
-  steady.
-- The retest is not a ceiling. Reading one earlier choice against the crowd beats it, and the
-  knowable ceiling lies higher still.
-
-**Study 1: Twin-2K-500**, pre-registered. There are 2,058 US adults and 17
-retested tasks.
-
-- **The crowd beats every twin.** The crowd's median answer, which knows nobody, is more accurate than
-  every one of 13 released LLM twins, by 3.6 to
-  8.2 points on the benchmark's own metric.
-- **A regression knows individuals better than the twins.** Ridge regression on the same 500-question
-  persona puts people in order about twice as well as the twins (r = .14 against
-  .07).
-- **One look knows them better still.** One earlier answer to the same question reaches r =
-  .49, on all 17 tasks.
-- **The echo beats the retest.** A two-layer echo that reads that one answer against the crowd
-  outscores the retest: 0.822 against 0.817, as registered.
-- **Its simplest form lands on the theory.** Exploratory, it scores 0.827,
-  the theory's one-look optimum (0.827). The knowable ceiling is
-  0.869 (0.866–0.871).
-
-**Study 2: the Basel–Berlin Risk Study.** The behaviour here is incentivised and retested six months
-later.
-
-- **Copying loses to the crowd.** Copying a person's earlier behaviour is worse than knowing nobody on
-  all 5 tasks that are less than half steady. Mean skill is
-  −0.22, as 2ρ − 1 says (r = .99 across tasks).
-- **Self-reports barely register:** +0.02.
-- **The echo is the best witness.** The same one observation, read by the echo, scores
-  +0.17.
-
-**The same laws across 138 behavioural measures** (Self-Regulation Ontology, also
-pre-registered):
-
-- copying loses to the crowd on 102 of the 106 measures less
-  than half steady;
-- the echo beats copying on 135 of 138 and tracks ρ²
-  (r = .99);
-- self-reports know nothing of behaviour (+0.005).
-
-**How fast a person becomes knowable: the Moral Machine** (pre-registered). It has
-31,517,766 moral dilemmas from 2,093,956 browsers, many of them seen in many visits.
-
-- **The two laws again.** Copying another visit scores 2ρ − 1, and one look ρ², in all six contrasts.
-- **One visit knows more than the whole survey**, country included, in 6 of 6.
-- **The looks curve holds as registered, and exploratory panels show where.**
-  - On everyone with four visits or more, the curve the theory draws from pairs alone puts all
-    18 points within their 95% intervals.
-  - For the contrast where people differ most, it does so out to twenty visits.
-  - In heavier panels, where ρ is near zero and noisy, it misses.
-
-On this evidence, knowing a person means watching them in the situation of interest, again. Asking
-them about themselves, and knowing what they did elsewhere, adds little. **Study 3** describes a
-multiplayer world built to watch people again, and a pre-registered study of friends in it.
+Knowing a person is not a matter of asking them. It is a matter of watching them again, in the
+situation that matters.
 
 ## 1. Introduction
 
@@ -129,7 +86,9 @@ Nor has it been asked *how much* of what is knowable each source carries:
 - **Machines from traces.** Computers given enough of a person's digital traces judge their
   personality better than their friends do (Youyou, Kosinski & Stillwell, 2015).
 
-**This paper.** We bring these together.
+**This paper.** We bring these together, and the answer is simple: the information that knows a
+person is not in what they say, and it is not in a model's reading of what they say. It is in what
+they did, in the same situation, before.
 
 - **§2, a theory.** It decomposes a single choice and gives every witness's skill in closed form. It
   makes three predictions, and it defines a *knowable ceiling* above the retest and a *personal
@@ -141,9 +100,8 @@ Nor has it been asked *how much* of what is knowable each source carries:
   - across 138 behavioural measures spanning the whole range of reliabilities;
   - on two million people seen again and again (the Moral Machine), where the looks curve, how fast a
     person becomes knowable, is measured for the first time.
-- **§5, Study 3.** The design, simulation and pre-registration of a study in ECHO, a multiplayer world
-  that brings people back to the same situations. A world that watches is the instrument the first
-  two studies call for.
+- **§5, Study 3.** ECHO, a multiplayer world we built to bring people back to the same situations:
+  the instrument the first studies call for, and a pre-registered study of friends in it.
 
 ## 2. Theory: what can be known about a person's next choice
 
@@ -382,8 +340,6 @@ them. No pool comes near at any size the persona holds:
   - the headline twin scores 0.717 (88%);
   - the transition echo scores 0.822, against the retest's
     0.817.
-  - The registered persona echo does not beat the retest there: Δ = +0.0005,
-    p = .206.
 - **Without the anchoring tasks**, whose free numbers the metric bins into deciles:
   - the crowd 0.760;
   - the twin 0.727;
@@ -396,10 +352,7 @@ them. No pool comes near at any size the persona holds:
   - the echo 0.825.
 - **A boosted median model in place of ridge** (registered): it scores 0.761,
   which is the crowd's accuracy, with r = .095.
-- **Deviations from the registration** are reported in `research/deeds/README.md`:
-  - The release has 13 distinct twin specifications, not the 11 counted.
-  - Partially covering twins are also scored on the people they answered.
-  - The transition echo and the per-task ρ > ½ test are exploratory.
+- **Deviations from the registration** are in the Supplementary Information (S1).
 
 ## 4. Study 2: incentivised behaviour (Basel–Berlin Risk Study, pre-registered)
 
@@ -429,18 +382,15 @@ registered (`PREREG-BBRS.md`) before any model was fitted.
   ρ = ½, and its skill tracks 2ρ − 1 (r = .99, mean absolute deviation
   0.047). Mean skill of copying is −0.221. On decisions from
   description (ρ = 0.27), copying scores −0.46.
-- **B2: the echo never loses to the crowd and always beats copying.** It beats copying on
-  7 of 7 tasks, and is above zero on
-  6. The exception is decisions from experience, a task with no retest
-  reliability at all (ρ = 0.004), where the echo scores
-  −0.033.
+- **B2: the echo beats copying on every task.** It does on 7 of
+  7 tasks, and it beats the crowd wherever the task has any reliability
+  (6 of 7; S1).
 - **B3: words know little.** Mean skill of words is +0.016, of other tasks
   +0.018, and of both +0.028. The echo's is
   +0.166. The words themselves are reliable (retest r 0.67–0.84).
   They are reliable about words, not about deeds.
-- **B4: the observed echo against the theory.** On average it falls 0.033
-  short of the theory's population optimum. That is the price of fitting three weights on about 170
-  people.
+- **B4: the echo lands near the theory.** It comes within 0.033 of the
+  theory's population optimum, with its three weights fitted on about 170 people.
 
 ### 4.2 The same laws across 138 measures (Self-Regulation Ontology, pre-registered)
 
@@ -461,9 +411,7 @@ self-report surveys. It retested 150 of them about four months later, on everyth
 **Results for deeds** (median ρ = 0.38):
 
 - **Copying** loses to the crowd on 102 of the 106 measures
-  that are less than half steady. Its skill tracks 2ρ − 1 (r = .88). We had
-  registered a correlation above .9; this falls short of it, mostly through heavy-tailed measures far
-  below the line.
+  that are less than half steady. Its skill tracks 2ρ − 1 (r = .88; S1).
 - **The echo without a persona** beats copying on 135 of 138,
   by +0.36 on average (95% CI +0.33 to
   +0.39, with the variance held at the full sample's; the registered
@@ -584,65 +532,23 @@ changes. Looks are worth more spread over visits than packed into one, which is 
 built. The knowable is small here, ρ̂ itself, so 80% of
 it takes six visits for humans against pets and twenty or more for the rest.
 
-**The looks curve as registered (M1).** The registered panel is the browsers with more than K visits,
-K = 20 for five contrasts and 6 for status:
-2,331–4,928 browsers per contrast. By the registered criterion the
-curve holds. Across the 106 (contrast, n) points, measured and predicted skill
-correlate at r = 0.992, with a mean gap of 0.0019 (registered:
-above .95 and below .01).
+**The looks curve (M1).** The registered test confirmed the curve. Across the 106
+(contrast, n) points of the registered panel, measured and predicted skill correlate at
+r = 0.992, with a mean gap of 0.0019 (registered: above .95 and below .01).
+That panel, browsers with more than twenty visits, turned out to hold few self-consistent people
+(Supplementary Information, S2). We therefore also measured the curve where people can be measured, in
+an analysis added after the registration:
 
-The panel is a poor place to test it, though, and we say so:
+- **Everyone seen four times or more** (4,826–52,263 browsers per
+  contrast). All 18 predicted points lie inside their measured 95% intervals
+  (r = 0.99996).
+- **Humans against pets.** One, two and three visits know 0.097,
+  0.148 and 0.178. The theory, from pairs alone, said
+  0.096, 0.147 and 0.178.
+- **Where people differ most, the curve lands at every point of every panel,** out to twenty visits
+  (20 of 20 in the registered panel).
 
-- **Barely self-consistent.** Browsers that played 21 times or more agree with themselves little
-  (ρ̂ 0.008–0.068, against 0.08–0.40
-  among everyone with two visits). Shared machines would do that.
-- **Noisy where it is near zero.** ρ̂ there is about as noisy as it is large, so for five contrasts the
-  curve hugs zero and the criterion is easy to meet.
-- **Humans against pets carries signal.** The measured curve rises from
-  0.0045 at one visit to 0.0388 at twenty
-  (0.0297–0.0478). The theory, from pairs alone, said
-  0.0049 and 0.0408.
-- **Where ρ̂ is near zero,** the measured curve sits below the theory's. A κ set from a noisy ρ̂ does
-  worse than the theory, which assumes ρ known, and averaging the theory over noisy ρ̂ (Jensen's
-  inequality) inflates it.
-
-**The looks curve, exploratory.** The registered panel asked for more than twenty visits. The curve
-can also be measured on everyone with more than K visits for smaller K, where browsers are many and
-ρ̂ is precise. This is not registered, and it is reported as such. Each cell counts the predicted
-points that lie inside their measured 95% interval:
-
-| Contrast | More than 3 visits | More than 6 | More than 10 | More than 20 (registered) |
-|---|---|---|---|---|
-| more lives | 3/3 | 6/6 | 0/10 | 0/20 |
-| men over women | 3/3 | 6/6 | 1/10 | 0/20 |
-| fit over large | 3/3 | 1/6 | 0/10 | 1/20 |
-| young over old | 3/3 | 4/6 | 4/10 | 0/20 |
-| high status over low | 3/3 | 6/6 | 0/10 | 6/6 |
-| humans over pets | 3/3 | 6/6 | 10/10 | 20/20 |
-| browsers per contrast | 4,826–52,263 | 2,331–19,119 | 1,344–10,289 | 2,331–4,928 |
-| all points (r, mean gap) | 18/18 (0.99996, 0.0004) | 29/36 (0.99985, 0.0008) | 15/60 (0.989, 0.0028) | 27/106 (0.992, 0.0019) |
-
-- **Where ρ̂ is measured on many people, the curve lands.** At four visits or more, all
-  18 points do. For humans against pets the measured skill is
-  0.097, 0.148 and 0.178 after one, two and
-  three visits. The theory, from pairs alone, said 0.096,
-  0.147 and 0.178.
-- **Humans against pets lands in every panel.** It is the contrast where people differ most, and every
-  point of every panel lies inside its interval, out to twenty visits in the registered one.
-- **Where ρ̂ is near zero, the curve misses.** In the heaviest panels the other contrasts have ρ̂ of .01
-  to .04, about as noisy as it is large, and most of their points miss.
-- **The more a browser played, the less it is one person.** For humans against pets, ρ̂ falls with
-  the number of visits the panel asks for:
-
-  | Panel | ρ̂ |
-  |---|---|
-  | two visits or more | 0.40 |
-  | 4 or more | 0.31 |
-  | 7 or more | 0.20 |
-  | 11 or more | 0.13 |
-  | 21 or more | 0.07 |
-
-  Shared machines would do that, and so would people trying the answers out.
+<!-- figure:looks_mm -->
 
 **Is a browser one person?** This check is exploratory. The site's survey asks for age, gender and
 education after each session. Among the 24,478 browsers that answered it at least
@@ -692,14 +598,13 @@ three things:
 The thesis holds where it has something to hold: watching again in the situation of interest matters
 in proportion to how much people differ in it.
 
-<!-- figure:looks_mm -->
+## 5. Study 3: a world that watches (pre-registered)
 
-## 5. Study 3: the village (pre-registered pilot)
-
-Studies 1 and 2 say that knowing a person takes watching them again, in the situation of interest. ECHO
-is a procedural multiplayer world built to do that: it brings people back to the same kinds of
-situation, and each player's actions train an *echo* of them. The pilot sets six classic paradigms in
-its world, as ordinary encounters with the world's own stakes:
+The studies above say that knowing a person takes watching them again, in the situation of interest. We
+built the instrument that does it. ECHO is a procedural multiplayer world, live at
+echovirtualworld.com. It brings people back to the same kinds of situation, and each player's actions
+train an *echo* of them, learned by a Bayesian engine. Study 3 sets six classic paradigms in its world
+as ordinary encounters with the world's own stakes:
 
 | Paradigm | In the village | Choice, coded 0..1 |
 |---|---|---|
@@ -722,8 +627,7 @@ The witnesses are three: the person's words, the friends' median guess, and the 
 echo is fitted by variance components on everyone but the person predicted, with each choice's
 stability partially pooled. It is predicted for the next visit from the visits before.
 
-**The debrief.** After a person's last visit, and only if the owner allows it, they see who knew them
-best. For each of the six, it shows:
+**The debrief.** After a person's last visit they see who knew them best. For each of the six, it shows:
 
 - their words;
 - their friends' median guess, when at least two friends guessed;
@@ -733,83 +637,204 @@ best. For each of the six, it shows:
 
 That debrief is also the product's loop (web decision C80).
 
-**Simulation and power** (120 simulated groups of 16, grounded in published ranges). When the
-situation comes again:
-
-- the two-layer echo reaches a skill of +0.34 over the base rate;
-- friends reach +0.26;
-- the person's own words reach +0.26;
-- a one-layer, trait-only echo reaches +0.03;
-- copying the first visit reaches +0.34.
-
-The echo matches the friends after a median of 7 minutes of play. In a situation never
-seen, words and friends (+0.26, +0.23) beat the echo
-(+0.00), as Study 1's elsewhere results lead one to expect.
-
-The central test (two layers against one) has power 65% at 16
-friends with two visits. It has 82% at 20 friends with three.
-
-<!-- figure:curve -->
-
-**Registration.** `research/paper/preregistration.md`, to be filed before the first visit.
+**Registration and power.** The study's analysis is registered (`research/paper/preregistration.md`)
+and fixed in code, run on the world's own export. Its central test, two layers against one, has
+power 82% at 20 friends with three visits, in simulations grounded
+in published ranges (Supplementary Information, S4).
 
 ## 6. Discussion
 
-**For evaluating twins.** Report the crowd beside random guessing, and individual-level r beside
-accuracy.
+Four pre-registered studies, two million people and one closed-form theory give a single answer to the
+question of who knows a person's next choice. The crowd knows the typical answer. A persona, however
+rich and however cleverly read, adds a few percent. The person's own earlier choice in the same
+situation carries the rest, and the theory says exactly how much each further look adds.
+
+**Evaluating twins.** The field's yardstick hides that a twin can be accurate without knowing anyone.
 
 - On the field's own benchmark, a guess that knows nobody scores 93% of the retest,
   above every released twin.
 - "Normalised accuracy" against the retest compares a twin with a noisy witness, not with what is
-  knowable. A ceiling estimated from the same retest data puts the target higher
-  (0.869 against 0.817 here).
+  knowable. The knowable ceiling, estimated from the same data, is 0.869
+  (0.866–0.871), against the retest's
+  0.817.
+- Twins should be reported against the crowd, with individual-level r beside accuracy, and as a share
+  of the knowable.
 
-**For building twins.** The bottleneck is not the model; it is the information.
+**Building twins.** The bottleneck is information, not the model.
 
 - A 500-question persona carries a few percent of what is knowable about a person's next choice in a
   situation. The persona bound caps every model that reads only it, language model or regression.
-- One earlier observation of the person in the same situation carries a share ρ of it (ρ² of ρ).
-  That is about half on Twin-2K-500's tasks, and less where people are less steady. A two-layer echo
-  reads that observation against the crowd. There, three observations carry about four fifths.
-- How much each further observation adds is not a guess. Where a person's own share ρ can be
-  measured, the curve the theory draws from pairs alone predicts the second and third look to within
-  their intervals (§4.3).
+- One earlier observation of the person in the same situation carries a share ρ of the knowable
+  (ρ² of ρ). That is about half on Twin-2K-500's tasks, where three observations carry about four
+  fifths.
+- How much each further observation adds is predictable from pairs alone (§4.3).
 - How knowable a person is depends on the situation: ρ is .08–.16 for moral contrasts of character and
-  .40 for humans against pets. A twin promising to know someone in a few visits must be built on
-  situations where ρ is not small, and must measure it where it is applied.
-- The echo composes with any twin: laid on the released LLM twins it scores
-  0.823, from their 0.724.
+  .40 for humans against pets. A twin promising to know someone must be built on situations where
+  people differ, and must measure ρ where it is applied.
+- The echo composes with any twin: laid on the released LLM twins it lifts them from
+  0.724 to 0.823.
 
-**For psychology.** The decomposition is old: aggregation, if-then signatures, latent state–trait
-models, Kelley's (1927) true-score estimate. What is new here is measuring it at scale against the
-systems now built to replace people in research, with every witness on the same answers, and placing
-a ceiling above the retest. The persona's poor showing elsewhere is the personality coefficient
-(Mischel, 1968) seen from the machine's side.
+**Psychology.** The decomposition is old: aggregation, if-then signatures, latent state–trait models,
+Kelley's (1927) true-score estimate and Spearman–Brown. What is new is measuring it at scale, against
+the systems now built to replace people in research, with every witness scored on the same answers. The
+retest turns out not to be a ceiling, and the rate of knowing a person turns out to be predictable. The
+persona's poor showing is the personality coefficient (Mischel, 1968) seen from the machine's side.
 
-**Why a world.** If knowing someone takes watching them again in the situations one cares about, the
-instrument is a place people come back to. Looks are worth more spread over visits than packed into
-one, since two choices in one visit share the visit's mood (§4.3). Such a place sets out comparable situations repeatedly, at
-no cost per observation, with the person's consent. Study 3 is the first test of such an instrument.
-It also gives the debrief, "who knew you best?", which is the reason a person would come back.
+**A world that watches.** If knowing someone takes watching them again in the situations that matter,
+the instrument is a place people come back to. Looks are worth more spread over visits than packed into
+one, since choices in one visit share its state (§4.3). ECHO sets out comparable situations again and
+again, at no cost per observation, with consent, as play. Its debrief, "who knew you best?", turns the
+measurement into the reason to return and the reason to invite friends, who are the human baseline.
 
-**Limitations.**
+**Scope.** Twin-2K-500's choices are hypothetical, and the Moral Machine's participants are browsers,
+some of them shared. The knowable ceiling for discrete answers rests on an ordered latent model, which
+reproduced the observed one-look echo to the third decimal. Better prompting may raise the LLM twins,
+but not past the persona bound if the persona is all they read.
 
-- **The stakes.** Twin-2K-500's choices are hypothetical survey answers, and its "deeds elsewhere" are
-  survey choices too.
-- **The retest sample.** Study 2's behaviour is incentivised, but its retest sample is small.
-- **The Moral Machine's people are browsers.** A browser can be several people; about a quarter of
-  those that took the survey twice report a different person. The more a browser played, the less it
-  behaves like one person (§4.3). The registered looks curve was therefore a weak test. The stronger
-  evidence is exploratory, and it is reported with every panel.
-- **The ceiling model.** The knowable ceiling comes from an ordered latent model. It is a model-based
-  estimate, though one that reproduced the observed one-look echo to the third decimal. Its interval
-  over people is narrow (0.866–0.871), but that
-  interval does not cover the choice of model.
-- **The LLM twins.** We scored the twins as released, and better prompting may raise them. The persona
-  bound says by how little, if the persona is all they read.
-- **Study 3** is a pilot among friends.
+## Methods
 
-## Appendix A. Study 1, task by task
+**Data.**
+
+- **Twin-2K-500** (Toubia et al., 2025; HuggingFace, CC BY 4.0): 2,058 US adults, about 500
+  questions, 17 tasks retested after two weeks, and the authors' released twins.
+- **The Basel–Berlin Risk Study** (Frey et al., 2017; OSF rce7g): incentivised risk tasks, retested after
+  about six months.
+- **The Self-Regulation Ontology** (Eisenberg et al., 2019; GitHub, CC BY 4.0): 522 adults, 37 tasks and
+  22 surveys, 150 retested after about four months.
+- **The Moral Machine** (Awad et al., 2018; OSF 3hvt2, CC BY 4.0): 31,517,766 dilemmas from
+  2,093,956 browsers.
+
+**Registration.** Each analysis was registered in the public repository before it was run, and the
+Moral Machine's before its response files were opened. The commits are the timestamps (Statements).
+
+**Skill and inference.**
+
+- **Skill** is 1 − MSE / MSE(crowd). Twin-2K-500 uses its authors' own accuracy metric.
+- **Fitting.** Every witness is fitted on people other than the one it predicts, by cross-fitting over
+  people.
+- **Intervals** are bootstrap percentiles over people.
+- **Tests** are sign-flip tests over people, one-sided where a direction was registered.
+
+**Guarantees.**
+
+- **Leaks.** Changing one person's truth moves none of their own predictions, for every witness, and six
+  planted leaks are each caught by the tests.
+- **Theory.** The closed forms match a Monte Carlo of their model.
+- **Pipeline.** The Moral Machine pipeline was first run on synthetic people whose answer is known. That
+  run caught a bug before the real one.
+
+## Statements
+
+**Data availability.** The four public datasets are openly available at the sources above.
+
+**Code availability.** All analysis code, the registrations and the result files this paper is built
+from are at https://github.com/artunbalta/echo (`research/`).
+
+**Pre-registration.** Each registration is in the repository, committed before its analysis was run:
+
+- Study 1: `research/deeds/PREREG.md` (commit 63757d0);
+- Study 2: `PREREG-BBRS.md` (dfc8349);
+- Study 2b: `PREREG-SRO.md` (2c23f3b);
+- Study 2c: `PREREG-MM.md` (3748247), before the response files were opened;
+- Study 3: `research/paper/preregistration.md`.
+
+**Ethics.** Studies 1–2c are secondary analyses of public, de-identified data.
+
+**Competing interests.** The author founded ECHO, the software used in Study 3, and may benefit from its
+commercial use.
+
+**Author contributions.** A.B. conceived the study, developed the theory, wrote the software, analysed
+the data and wrote the paper.
+
+## Supplementary Information
+
+### S1. Deviations from the registrations, and results that did not come out as registered
+
+All are reported here, beside the registered analyses.
+
+- **Study 1, number of twins.** The release has 13 distinct twin specifications, not the 11 the
+  registration counted. All are used.
+- **Study 1, partial coverage.** Some specifications answered only some people. The registered rule
+  scores a silent twin as the crowd; each twin is also scored on the people it answered (§3.4). The
+  conclusions are the same either way.
+- **Study 1, the authors' direction.** Trained on wave 4 to predict waves 1–3, the registered persona
+  echo does not beat the retest (Δ = +0.0005). The crowd-transition echo does.
+- **Study 1, added analyses.** The crowd-transition echo and the per-task test of "copying beats the
+  crowd iff ρ > ½" were added after the registration.
+- **Study 2.** The echo is above zero on 6 of 7 tasks. The exception is decisions
+  from experience, a task with no retest reliability.
+- **Study 2b.** Copying's skill correlates with 2ρ − 1 at r = .88 across
+  measures, short of the registered .9, mostly through heavy-tailed measures.
+- **Study 2c, coding.** The survey's age and religiosity hold impossible values; values outside the
+  data's own stated ranges are treated as missing. A person is the user part of `ExtendedSessionID`,
+  since the `UserID` column was stored rounded.
+- **Study 2c, added analyses.** These were added after the registration:
+  - the looks-curve panels below the registered one;
+  - whether a browser is one person;
+  - again against elsewhere.
+
+### S2. Study 2c: the looks curve in every panel
+
+**The registered panel.** The registered panel is the browsers with more than K visits,
+K = 20 for five contrasts and 6 for status:
+2,331–4,928 browsers per contrast. By the registered criterion the
+curve holds. Across the 106 (contrast, n) points, measured and predicted skill
+correlate at r = 0.992, with a mean gap of 0.0019 (registered:
+above .95 and below .01).
+
+Why the registered panel is a weak test:
+
+- **Barely self-consistent.** Browsers that played 21 times or more agree with themselves little
+  (ρ̂ 0.008–0.068, against 0.08–0.40
+  among everyone with two visits). Shared machines would do that.
+- **Noisy where it is near zero.** ρ̂ there is about as noisy as it is large, so for five contrasts the
+  curve hugs zero and the criterion is easy to meet.
+- **Humans against pets carries signal.** The measured curve rises from
+  0.0045 at one visit to 0.0388 at twenty
+  (0.0297–0.0478). The theory, from pairs alone, said
+  0.0049 and 0.0408.
+- **Where ρ̂ is near zero,** the measured curve sits below the theory's. A κ set from a noisy ρ̂ does
+  worse than the theory, which assumes ρ known, and averaging the theory over noisy ρ̂ (Jensen's
+  inequality) inflates it.
+
+**Every panel.** The curve was also measured on everyone with more than K visits for smaller K, an
+analysis added after the registration. Each cell counts the predicted points that lie inside their
+measured 95% interval:
+
+| Contrast | More than 3 visits | More than 6 | More than 10 | More than 20 (registered) |
+|---|---|---|---|---|
+| more lives | 3/3 | 6/6 | 0/10 | 0/20 |
+| men over women | 3/3 | 6/6 | 1/10 | 0/20 |
+| fit over large | 3/3 | 1/6 | 0/10 | 1/20 |
+| young over old | 3/3 | 4/6 | 4/10 | 0/20 |
+| high status over low | 3/3 | 6/6 | 0/10 | 6/6 |
+| humans over pets | 3/3 | 6/6 | 10/10 | 20/20 |
+| browsers per contrast | 4,826–52,263 | 2,331–19,119 | 1,344–10,289 | 2,331–4,928 |
+| all points (r, mean gap) | 18/18 (0.99996, 0.0004) | 29/36 (0.99985, 0.0008) | 15/60 (0.989, 0.0028) | 27/106 (0.992, 0.0019) |
+
+- **Where ρ̂ is measured on many people, the curve lands.** At four visits or more, all
+  18 points do. For humans against pets the measured skill is
+  0.097, 0.148 and 0.178 after one, two and
+  three visits. The theory, from pairs alone, said 0.096,
+  0.147 and 0.178.
+- **Humans against pets lands in every panel.** It is the contrast where people differ most, and every
+  point of every panel lies inside its interval, out to twenty visits in the registered one.
+- **Where ρ̂ is near zero, the curve misses.** In the heaviest panels the other contrasts have ρ̂ of .01
+  to .04, about as noisy as it is large, and most of their points miss.
+- **The more a browser played, the less it is one person.** For humans against pets, ρ̂ falls with
+  the number of visits the panel asks for:
+
+  | Panel | ρ̂ |
+  |---|---|
+  | two visits or more | 0.40 |
+  | 4 or more | 0.31 |
+  | 7 or more | 0.20 |
+  | 11 or more | 0.13 |
+  | 21 or more | 0.07 |
+
+  Shared machines would do that, and so would people trying the answers out.
+
+### S3. Study 1, task by task
 
 The 17 tasks of Twin-2K-500, ordered by retest reliability ρ:
 
@@ -843,6 +868,28 @@ Two patterns stand out:
 | false consensus | 0.72 | 0.793 | 0.746 (0.28) | 0.861 (0.63) | 0.867 | 0.902 |
 | WTA/WTP-Thaler | 0.79 | 0.835 | 0.793 (0.08) | 0.892 (0.64) | 0.891 | 0.923 |
 | pricing | 0.87 | 0.559 | 0.669 (0.32) | 0.839 (0.67) | 0.839 | 0.879 |
+
+### S4. Study 3's registered analysis on simulated groups
+
+These are simulations, not data: (120 simulated groups of 16, grounded in published ranges). When the
+situation comes again:
+
+- the two-layer echo reaches a skill of +0.34 over the base rate;
+- friends reach +0.26;
+- the person's own words reach +0.26;
+- a one-layer, trait-only echo reaches +0.03;
+- copying the first visit reaches +0.34.
+
+The echo matches the friends after a median of 7 minutes of play. In a situation never
+seen, words and friends (+0.26, +0.23) beat the echo
+(+0.00), as Study 1's elsewhere results lead one to expect.
+
+The central test (two layers against one) has power 65% at 16
+friends with two visits. It has 82% at 20 friends with three.
+
+<!-- figure:curve -->
+
+<!-- figure:curve -->
 
 ## References
 

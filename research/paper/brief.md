@@ -1,8 +1,9 @@
 # One Look Beats the Persona: What Can Be Known About a Person's Next Choice
 
-*Brief version, 2026-11-06. Artun Balta. Four pre-registered analyses of public data. The full working paper
-has every table, test and deviation. Every number below is filled in from the analysis code's own output
-(`research/paper/build.py`); none is typed by hand.*
+**Artun Balta** · Imperial College London, London, United Kingdom · artun.balta@outlook.com
+
+*2026-11-08. The full paper has every table, test and deviation. Every number below is filled in from the
+analysis code's own output (`research/paper/build.py`); none is typed by hand.*
 
 ## Abstract
 
@@ -20,6 +21,7 @@ in four pre-registered analyses of public data: 2,058, 1,507 and 522 participant
 - **The rate of knowing is predictable.** The curve of how fast a person becomes knowable is drawn from
   pairs of observations alone. For everyone seen four times or more, it puts the measured skill after
   one, two and three visits inside its 95% interval.
+
 
 Knowing a person takes watching them again, in the situation of interest.
 
@@ -159,8 +161,8 @@ the whole curve, nρ̂² / (nρ̂ + 1 − ρ̂), which is then measured on held-
   - The rate at which further observations add is predictable.
 - **For an instrument.** If knowing someone takes watching them again in the situations one cares about,
   the instrument is a place people come back to. It sets out comparable situations at no cost per
-  observation, with consent, as play. ECHO is such a world. Its pre-registered pilot, with friends as the
-  human baseline, is the next study.
+  observation, with consent, as play. ECHO is such a world, live at echovirtualworld.com, with friends
+  as the human baseline in its pre-registered study.
 
 **Limitations.**
 - Twin-2K-500's choices are hypothetical, and the Moral Machine's people are browsers.
@@ -180,7 +182,8 @@ the whole curve, nρ̂² / (nρ̂ + 1 − ρ̂), which is then measured on held-
 - **Leaks.** Six planted leaks are each caught by the tests.
 - **The Moral Machine pipeline** was first run on synthetic people whose answer is known, which caught
   a bug before the real run.
-- **Deviations and misses** are reported in full in the working paper.
+- **Deviations** are reported in full in the paper's Supplementary Information.
+- **Competing interests.** The author founded ECHO, the software of the instrument described in §4.
 
 ## References
 

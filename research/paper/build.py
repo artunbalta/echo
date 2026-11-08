@@ -65,9 +65,40 @@ def fact(facts: dict, spec: str) -> str:
     return minus(format(x, fmt))
 
 
+PILOT_RESULTS = re.compile(r"<!-- pilot:results -->\n?(.*?)<!-- /pilot:results -->\n?", re.S)
+PILOT_PENDING = re.compile(r"<!-- pilot:pending -->\n?(.*?)<!-- /pilot:pending -->\n?", re.S)
+
+
+def pilot_blocks(text: str, results: bool) -> str:
+    """Study 3's results when its export has been analysed (or in a rehearsal), its design until then."""
+    if results:
+        return PILOT_PENDING.sub("", PILOT_RESULTS.sub(lambda m: m.group(1), text))
+    return PILOT_RESULTS.sub("", PILOT_PENDING.sub(lambda m: m.group(1), text))
+
+
+def pilot_facts(rehearsal: bool) -> "dict | None":
+    """
+    Study 3's numbers (research/pilot/pilot_facts.py). The paper's own build reads only a file made from the
+    world's export; a simulated group reaches the page only through `--rehearsal`, into its own files.
+    """
+    name = "pilot-facts-rehearsal.json" if rehearsal else "pilot-facts.json"
+    path = PILOT / "runs" / name
+    if not path.exists():
+        if rehearsal:
+            raise SystemExit("no rehearsal facts: run research/pilot/pilot_facts.py <simulated results> --rehearsal")
+        return None
+    f = json.loads(path.read_text())
+    want = "simulation" if rehearsal else "export"
+    if f.get("source") != want:
+        raise SystemExit(f"{name} says its numbers came from {f.get('source')!r}, not {want!r}: refusing to build")
+    return f
+
+
 def main() -> int:
+    rehearsal = "--rehearsal" in sys.argv
     facts_path = HERE.parent / "deeds" / "runs" / "facts.json"
     facts = json.loads(facts_path.read_text()) if facts_path.exists() else {}
+    pfacts = pilot_facts(rehearsal)
     study = json.loads((PILOT / "runs" / "study-16.json").read_text())
     power = json.loads((PILOT / "runs" / "power.json").read_text())
     power3_path = PILOT / "runs" / "power-3visits.json"
@@ -88,6 +119,10 @@ def main() -> int:
             return date.today().isoformat()
         if key.startswith("f:"):
             return fact(facts, key[2:])
+        if key.startswith("p:"):
+            if pfacts is None:
+                raise KeyError(f"{key}: Study 3 has no analysed export yet")
+            return fact(pfacts, key[2:])
         if key == "reps":
             return str(study["reps"])
         if key == "n":
@@ -132,11 +167,12 @@ def main() -> int:
             return f"{fn(h2, nu, int(parts[2])):.2f}"
         raise KeyError(key)
 
-    for name in ("draft", "preregistration", "brief"):
-        text = (HERE / f"{name}.template.md").read_text()
+    names = [("draft", "draft-rehearsal")] if rehearsal else [("draft", "draft"), ("preregistration", "preregistration"), ("brief", "brief")]
+    for name, out_name in names:
+        text = pilot_blocks((HERE / f"{name}.template.md").read_text(), results=pfacts is not None)
         out = re.sub(r"\{\{([^}]+)\}\}", lambda m: value(m.group(1)), text)
-        (HERE / f"{name}.md").write_text(out)
-        print(f"{name}.md: {len(out.split())} words")
+        (HERE / f"{out_name}.md").write_text(out)
+        print(f"{out_name}.md: {len(out.split())} words" + (" (Study 3 from a SIMULATED group)" if rehearsal else ""))
     return 0
 
 

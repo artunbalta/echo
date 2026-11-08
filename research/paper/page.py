@@ -137,21 +137,48 @@ def figures() -> dict[str, tuple[str, str]]:
 
 
 
+# A banner only where the page must not be mistaken for the paper.
 STATUS = {
-    "draft": "Working draft. Studies 1 and 2 are pre-registered analyses of public data. Study 3's pilot data are not yet in, so its results are simulated.",
-    "brief": "Brief version of the working draft. All four studies are pre-registered analyses of public data; the working draft has every table, test and deviation.",
+    "draft": None,
+    "brief": None,
+    "draft-rehearsal": "REHEARSAL. Study 3's numbers below come from a SIMULATED group, not from people. This page shows how the paper will read once the pilot's export is analysed. Never share it, cite it or submit it.",
 }
+
+
+def pilot_curve(facts_name: str):
+    """Study 3's curve, from the analysis research/pilot/pilot_facts.py points to; None before there is one."""
+    path = RUNS / facts_name
+    if not path.exists():
+        return None
+    results = json.loads(Path(json.loads(path.read_text())["results_path"]).read_text())
+    c = results["curve"]
+    minutes = c["minutes"]
+    w = c["witnesses"]
+
+    def series(key: str, label: str, color: str, hero: bool = False) -> dict:
+        pts = [w[key][str(t)] for t in minutes]
+        return {"label": label, "color": color, "values": [q["skill"] for q in pts], "band": [[q["lo"], q["hi"]] for q in pts] if hero else None, "hero": hero}
+
+    lines = [{"label": lab, "value": c["lines"][k], "color": col} for k, lab, col in (("friends", "Friends", "--friends"), ("self", "Own words", "--self"), ("retest", "Own other visit", "--retest")) if c["lines"].get(k) is not None]
+    fx = c["crossings"]["echo_2l"].get("friends")
+    marks = [{"t": fx, "value": c["lines"]["friends"], "label": f"≈ {fx:.0f} min: as good as the friends"}] if fx is not None else []
+    svg = R.curve_chart(minutes, [series("echo_2l", R.WHO["echo_2l"][0], "--accent", True), series("echo_axes", "One-layer echo", "--axes")], lines, marks)
+    return svg, ("The minutes it takes: the echo's skill at the next choice, learned from the first t minutes of the first visit, "
+                 "against the friends, the person's own words and their other visit. The band is the 95% interval over people.")
 
 
 def main() -> int:
     for name in STATUS:
-        render(name)
+        if (HERE / f"{name}.md").exists():
+            render(name)
     return 0
 
 
 def render(name: str) -> None:
     text = (HERE / f"{name}.md").read_text()
     title = re.match(r"# (.+)", text).group(1)
+    # The sources nest lists by two spaces; Python-Markdown wants four.
+    text = re.sub(r"(?m)^((?:  )+)(- |\d+\. )", lambda m: "    " * (len(m.group(1)) // 2) + m.group(2), text)
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
     body = body.replace("<table>", '<div class="tablewrap"><table>').replace("</table>", "</table></div>")
     # Numbers stay on one line; prose cells wrap.
@@ -164,6 +191,9 @@ def render(name: str) -> None:
     body = re.sub(r'(<h2[^>]*>References[^<]*</h2>\s*)<ul>', r'\1<ul class="refs">', body)
     # The figures, numbered in the order they appear.
     figs, count = figures(), [0]
+    curve = pilot_curve("pilot-facts-rehearsal.json" if name == "draft-rehearsal" else "pilot-facts.json")
+    if curve:
+        figs["pilot_curve"] = curve
 
     def figure(m: "re.Match") -> str:
         svg, caption = figs[m.group(1)]
@@ -177,7 +207,7 @@ def render(name: str) -> None:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>{CSS}</style>
 <main class="page">
-<div class="status">{STATUS[name]}</div>
+{f'<div class="status">{STATUS[name]}</div>' if STATUS[name] else ""}
 {body}
 </main>
 """
