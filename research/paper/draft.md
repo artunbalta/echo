@@ -2,7 +2,7 @@
 
 **Artun Balta** · Imperial College London, London, United Kingdom · artun.balta@outlook.com
 
-*2026-11-08. Every number in this paper is filled in from the analysis code's own output
+*2026-11-10. Every number in this paper is filled in from the analysis code's own output
 (`research/paper/build.py`); none is typed by hand.*
 
 ## Abstract
@@ -627,6 +627,37 @@ The witnesses are three: the person's words, the friends' median guess, and the 
 echo is fitted by variance components on everyone but the person predicted, with each choice's
 stability partially pooled. It is predicted for the next visit from the visits before.
 
+**The village around the six.** The six are not all a visit holds. Something is going on near the
+person nearly all the time:
+
+- something happens a few strides ahead, every few seconds;
+- someone comes along the way and stops to meet them;
+- something lies by the way.
+
+In a played 25-minute visit, something was within reach or under way within 15 m for 92% of the time.
+Thirty of these moments are published paradigms, each set as village life, with its manipulation kept
+as randomised arms:
+
+- an old man who has fallen, with two onlookers or none (Darley & Latané, 1968);
+- fishers sure the shorter boat is the longer, unanimous or not (Asch, 1956);
+- a purse with two coins or nine (Cohn et al., 2019);
+- an honesty stall under a nazar charm or not (Bateson, Nettle & Roberts, 2006);
+- a knucklebone throw seen or hidden (Fischbacher & Föllmi-Heusi, 2013);
+- a loaf promised to someone's mother (Charness & Dufwenberg, 2006).
+
+The full list, its evidence and its arms are in Supplementary Information S5. Every moment's act trains
+the echo under a label the engine already reads, and none is a label of the six. Every moment a person
+saw is recorded, acted on or not, with its arm.
+
+The moments make three secondary, exploratory analyses possible:
+
+- whether the arms move behaviour the literature's way inside one world, with the same people;
+- how consistent a person is across visits, and across moments that read one thing;
+- how much of the echo's skill in a never-seen situation comes from the moments.
+
+Together they ask whether many looks at other situations can stand in for one look at the situation
+itself.
+
 **The debrief.** After a person's last visit they see who knew them best. For each of the six, it shows:
 
 - their words;
@@ -640,7 +671,8 @@ That debrief is also the product's loop (web decision C80).
 **Registration and power.** The study's analysis is registered (`research/paper/preregistration.md`)
 and fixed in code, run on the world's own export. Its central test, two layers against one, has
 power 82% at 20 friends with three visits, in simulations grounded
-in published ranges (Supplementary Information, S4).
+in published ranges (Supplementary Information, S4). The analyses of the moments are registered with it
+as estimates (RQ6–RQ8). At pilot size they describe; a between-arm test needs the open world's numbers.
 
 ## 6. Discussion
 
@@ -891,32 +923,120 @@ friends with two visits. It has 82% at 20 friends with three.
 
 <!-- figure:curve -->
 
+### S5. The village's moments
+
+Each moment is a published paradigm set as village life, with its manipulation as randomised arms where
+it has one. Each person meets one arm first, counterbalanced, then the others in turn. Grades follow
+our review of 71 paradigms (420 DOIs checked against Crossref). The registry is
+`packages/planet/lib/moments.ts`; the detail is in `docs/world-design/village-experiments.md`.
+
+| Moment | Paradigm | Arm | Read as | Evidence |
+|---|---|---|---|---|
+| An old man who has fallen | Bystander effect (Darley & Latané, 1968) | alone; two onlookers | helps (H9) | robust (Fischer et al., 2011) |
+| Fishers sure the shorter boat is longer | Conformity (Asch, 1956) | unanimous; one dissenter | agrees or differs (H3) | robust (Bond & Smith, 1996; Allen & Levine, 1971) |
+| People stopped, looking up | Crowd drawing power (Milgram, Bickman & Berkowitz, 1969) | one; five | looks up (H3) | replicated (Gallup et al., 2012) |
+| Boys teasing a smaller one | Participant roles (Salmivalli et al., 1996) | — | joins, stops it, stands by him (D9, D3, G1) | roles robust |
+| A field wall; a net to haul | Social loafing (Latané, Williams & Harkins, 1979; Ingham et al., 1974) | alone; a crew | joins; effort held (C11) | robust (Karau & Williams, 1993) |
+| A fishwife's basket meant for someone else | Excess change (Azar, Yosef & Bar-Eli, 2013) | — | returns or keeps (H2) | registered replication |
+| An old man playing the kaval | Aesthetic dwell; music reward (Mas-Herrero et al., 2013) | — | dwell (J2) | — |
+| Tea on an old woman's step | Answering a bid (Albert & Kessler, 1978) | — | joins, closes, ignores (G1, E4, E6) | weak as an experiment |
+| A hopelessly tangled net | Task persistence (Feather, 1961) | — | time held (G8) | reliable |
+| A loaf for someone's mother | Promises (Charness & Dufwenberg, 2006; Vanberg, 2008) | a hurry; none (Darley & Batson, 1973) | made, kept, broken (G7) | robust; hurry weak |
+| A man lying on the path at night | Piliavin, Rodin & Piliavin (1969) | a cane; a bottle | helps (H9) | mixed |
+| A fire with stories round it | Group affiliation | — | joins, watches, avoids (G1, A4) | — |
+| A young woman crying | Ease of escape (Batson et al., 1981) | on the way; to one side | sits with her (H9) | robust |
+| Dolphins in the bay | Awe (Keltner & Haidt, 2003; Piff et al., 2015) | — | dwell (J2) | unreplicated |
+| Someone at one end of a bench | Personal space (Sommer, 1959; Felipe & Sommer, 1966) | an elder; a peer | sits close or far (A1, A3) | robust; stable (Hayduk, 1983) |
+| An old man's tale stopped before its end | Curiosity paid in time (Loewenstein, 1994; Kang et al., 2009) | a 20 s pause; 45 s | asks or waits (D2) | effect robust |
+| A knucklebone throw | Lying for gain (Fischbacher & Föllmi-Heusi, 2013) | seen; unseen (Gneezy, Kajackaite & Sobel, 2018) | truth or tava (H2) | robust (Abeler, Nosenzo & Raymond, 2019) |
+| A stray ball that hits you | Apology (Ohbuchi, Kameda & Agarie, 1989) | an apology; none | forgives, retaliates (G10) | robust (Fehr, Gelfand & Nag, 2010) |
+| A greeting in passing | Courtesy across status | the headman; a water-carrier; anybody | warm, neutral, silent (G2, G3, G5) | stability untested |
+| A man who knocks into you and swears | Insult (Cohen et al., 1996) | — | smooths, persists, withdraws (G8, D8, G9) | no preregistered replication |
+| Someone on a narrow path | Giving way (Dabbs & Stokes, 1975) | an elder; a girl with jugs | steps aside or not (H2, D3) | mixed |
+| A pedlar asking the way; heavy jugs; a lantern gone out | Helping strangers (Levine et al., 1994, 2001) | — | helps (H9) | robust |
+| A purse in the grass | Civic honesty (Cohn et al., 2019) | two coins; nine | returns or takes (H2) | robust |
+| A field gate left open | Unenforced rules (Keizer, Lindenberg & Steg, 2008) | — | shuts it (H3) | mixed |
+| Rubbish by the way | Littering norms (Cialdini, Reno & Kallgren, 1990) | one piece; seven | picks it up (J5) | mixed |
+| A lamb caught in a fence | Costly help to a creature | — | frees it (H9) | — |
+| A fallen woodpile | Order as conscientiousness (Gosling et al., 2002) | — | stacks it (J5) | robust as a cue |
+| An honesty stall | Honesty boxes (Levitt, 2006); watching eyes (Bateson, Nettle & Roberts, 2006) | a nazar charm; none | one jar or three (H3, H2) | mixed (Dear, Dutton & Fox, 2019) |
+
+**Kept apart from the six.**
+
+- No moment uses a label of the six, and none begins within 60 m of a staging.
+- Awe waits eight minutes into a visit, because awe raises giving.
+- The review found that dividing a catch as the proposer was too close to the dictator item; that moment
+  was removed before any participant played.
+
 ## References
 
+- Abeler, J., Nosenzo, D., & Raymond, C. (2019). Preferences for truth-telling. *Econometrica, 87*(4), 1115–1153. https://doi.org/10.3982/ECTA14673
+- Albert, S., & Kessler, S. (1978). Ending social encounters. *Journal of Experimental Social Psychology, 14*(6), 541–553. https://doi.org/10.1016/0022-1031(78)90048-3
+- Allen, V. L., & Levine, J. M. (1971). Social support and conformity: The role of independent assessment of reality. *Journal of Experimental Social Psychology, 7*(1), 48–58. https://doi.org/10.1016/0022-1031(71)90054-0
 - Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of one, many: Using language models to simulate human samples. *Political Analysis, 31*(3), 337–351. https://doi.org/10.1017/pan.2023.2
+- Asch, S. E. (1956). Studies of independence and conformity: I. A minority of one against a unanimous majority. *Psychological Monographs, 70*(9), 1–70. https://doi.org/10.1037/h0093718
 - Awad, E., Dsouza, S., Kim, R., Schulz, J., Henrich, J., Shariff, A., Bonnefon, J.-F., & Rahwan, I. (2018). The Moral Machine experiment. *Nature, 563*(7729), 59–64. https://doi.org/10.1038/s41586-018-0637-6
+- Azar, O. H., Yosef, S., & Bar-Eli, M. (2013). Do customers return excessive change in a restaurant? A field experiment on dishonesty. *Journal of Economic Behavior & Organization, 93*, 219–226. https://doi.org/10.1016/j.jebo.2013.03.031
+- Bateson, M., Nettle, D., & Roberts, G. (2006). Cues of being watched enhance cooperation in a real-world setting. *Biology Letters, 2*(3), 412–414. https://doi.org/10.1098/rsbl.2006.0509
+- Batson, C. D., Duncan, B. D., Ackerman, P., Buckley, T., & Birch, K. (1981). Is empathic emotion a source of altruistic motivation? *Journal of Personality and Social Psychology, 40*(2), 290–302. https://doi.org/10.1037/0022-3514.40.2.290
 - Berg, J., Dickhaut, J., & McCabe, K. (1995). Trust, reciprocity, and social history. *Games and Economic Behavior, 10*(1), 122–142.
+- Bond, R., & Smith, P. B. (1996). Culture and conformity: A meta-analysis of studies using Asch's (1952b, 1956) line judgment task. *Psychological Bulletin, 119*(1), 111–137. https://doi.org/10.1037/0033-2909.119.1.111
 - Brown, W. (1910). Some experimental results in the correlation of mental abilities. *British Journal of Psychology, 3*(3), 296–322. https://doi.org/10.1111/j.2044-8295.1910.tb00207.x
+- Charness, G., & Dufwenberg, M. (2006). Promises and partnership. *Econometrica, 74*(6), 1579–1601. https://doi.org/10.1111/j.1468-0262.2006.00719.x
+- Cialdini, R. B., Reno, R. R., & Kallgren, C. A. (1990). A focus theory of normative conduct: Recycling the concept of norms to reduce littering in public places. *Journal of Personality and Social Psychology, 58*(6), 1015–1026. https://doi.org/10.1037/0022-3514.58.6.1015
+- Cohen, D., Nisbett, R. E., Bowdle, B. F., & Schwarz, N. (1996). Insult, aggression, and the southern culture of honor: An "experimental ethnography." *Journal of Personality and Social Psychology, 70*(5), 945–960. https://doi.org/10.1037/0022-3514.70.5.945
+- Cohn, A., Maréchal, M. A., Tannenbaum, D., & Zünd, C. L. (2019). Civic honesty around the globe. *Science, 365*(6448), 70–73. https://doi.org/10.1126/science.aau8712
+- Dabbs, J. M., & Stokes, N. A. (1975). Beauty is power: The use of space on the sidewalk. *Sociometry, 38*(4), 551. https://doi.org/10.2307/2786367
 - Dang, J., King, K. M., & Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? *Trends in Cognitive Sciences, 24*(4), 267–269. https://doi.org/10.1016/j.tics.2020.01.007
+- Darley, J. M., & Batson, C. D. (1973). "From Jerusalem to Jericho": A study of situational and dispositional variables in helping behavior. *Journal of Personality and Social Psychology, 27*(1), 100–108. https://doi.org/10.1037/h0034449
+- Darley, J. M., & Latané, B. (1968). Bystander intervention in emergencies: Diffusion of responsibility. *Journal of Personality and Social Psychology, 8*(4), 377–383. https://doi.org/10.1037/h0025589
+- Dear, K., Dutton, K., & Fox, E. (2019). Do "watching eyes" influence antisocial behavior? A systematic review & meta-analysis. *Evolution and Human Behavior, 40*(3), 269–280. https://doi.org/10.1016/j.evolhumbehav.2019.01.006
 - Eisenberg, I. W., Bissett, P. G., Enkavi, A. Z., Li, J., MacKinnon, D. P., Marsch, L. A., & Poldrack, R. A. (2019). Uncovering the structure of self-regulation through data-driven ontology discovery. *Nature Communications, 10*, 2319. https://doi.org/10.1038/s41467-019-10301-1
 - Enkavi, A. Z., Eisenberg, I. W., Bissett, P. G., Mazza, G. L., MacKinnon, D. P., Marsch, L. A., & Poldrack, R. A. (2019). Large-scale analysis of test–retest reliabilities of self-regulation measures. *PNAS, 116*(12), 5472–5477. https://doi.org/10.1073/pnas.1818430116
 - Epstein, S. (1979). The stability of behavior: I. On predicting most of the people much of the time. *Journal of Personality and Social Psychology, 37*(7), 1097–1126.
+- Feather, N. T. (1961). The relationship of persistence at a task to expectation of success and achievement related motives. *Journal of Abnormal and Social Psychology, 63*(3), 552–561. https://doi.org/10.1037/h0045671
+- Fehr, R., Gelfand, M. J., & Nag, M. (2010). The road to forgiveness: A meta-analytic synthesis of its situational and dispositional correlates. *Psychological Bulletin, 136*(5), 894–914. https://doi.org/10.1037/a0019993
+- Felipe, N. J., & Sommer, R. (1966). Invasions of personal space. *Social Problems, 14*(2), 206–214. https://doi.org/10.1525/sp.1966.14.2.03a00080
+- Fischbacher, U., & Föllmi-Heusi, F. (2013). Lies in disguise: An experimental study on cheating. *Journal of the European Economic Association, 11*(3), 525–547. https://doi.org/10.1111/jeea.12014
+- Fischer, P., Krueger, J. I., Greitemeyer, T., Vogrincic, C., Kastenmüller, A., Frey, D., Heene, M., Wicher, M., & Kainbacher, M. (2011). The bystander-effect: A meta-analytic review on bystander intervention in dangerous and non-dangerous emergencies. *Psychological Bulletin, 137*(4), 517–537. https://doi.org/10.1037/a0023304
 - Fleeson, W. (2001). Toward a structure- and process-integrated view of personality: Traits as density distributions of states. *Journal of Personality and Social Psychology, 80*(6), 1011–1027.
 - Forsythe, R., Horowitz, J. L., Savin, N. E., & Sefton, M. (1994). Fairness in simple bargaining experiments. *Games and Economic Behavior, 6*(3), 347–369.
 - Frederick, S., Loewenstein, G., & O'Donoghue, T. (2002). Time discounting and time preference: A critical review. *Journal of Economic Literature, 40*(2), 351–401.
 - Frey, R., Pedroni, A., Mata, R., Rieskamp, J., & Hertwig, R. (2017). Risk preference shares the psychometric structure of major psychological traits. *Science Advances, 3*(10), e1701381. https://doi.org/10.1126/sciadv.1701381
+- Gallup, A. C., Hale, J. J., Sumpter, D. J. T., Garnier, S., Kacelnik, A., Krebs, J. R., & Couzin, I. D. (2012). Visual attention and the acquisition of information in human crowds. *Proceedings of the National Academy of Sciences, 109*(19), 7245–7250. https://doi.org/10.1073/pnas.1116141109
+- Gneezy, U., Kajackaite, A., & Sobel, J. (2018). Lying aversion and the size of the lie. *American Economic Review, 108*(2), 419–453. https://doi.org/10.1257/aer.20161553
+- Gosling, S. D., Ko, S. J., Mannarelli, T., & Morris, M. E. (2002). A room with a cue: Personality judgments based on offices and bedrooms. *Journal of Personality and Social Psychology, 82*(3), 379–398. https://doi.org/10.1037/0022-3514.82.3.379
+- Hayduk, L. A. (1983). Personal space: Where we now stand. *Psychological Bulletin, 94*(2), 293–335. https://doi.org/10.1037/0033-2909.94.2.293
 - Hedge, C., Powell, G., & Sumner, P. (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. *Behavior Research Methods, 50*(3), 1166–1186. https://doi.org/10.3758/s13428-017-0935-1
 - Holt, C. A., & Laury, S. K. (2002). Risk aversion and incentive effects. *American Economic Review, 92*(5), 1644–1655.
+- Ingham, A. G., Levinger, G., Graves, J., & Peckham, V. (1974). The Ringelmann effect: Studies of group size and group performance. *Journal of Experimental Social Psychology, 10*(4), 371–384. https://doi.org/10.1016/0022-1031(74)90033-X
+- Kang, M. J., Hsu, M., Krajbich, I. M., Loewenstein, G., McClure, S. M., Wang, J. T., & Camerer, C. F. (2009). The wick in the candle of learning: Epistemic curiosity activates reward circuitry and enhances memory. *Psychological Science, 20*(8), 963–973. https://doi.org/10.1111/j.1467-9280.2009.02402.x
+- Karau, S. J., & Williams, K. D. (1993). Social loafing: A meta-analytic review and theoretical integration. *Journal of Personality and Social Psychology, 65*(4), 681–706. https://doi.org/10.1037/0022-3514.65.4.681
+- Keizer, K., Lindenberg, S., & Steg, L. (2008). The spreading of disorder. *Science, 322*(5908), 1681–1685. https://doi.org/10.1126/science.1161405
 - Kelley, T. L. (1927). *Interpretation of Educational Measurements.* World Book.
+- Keltner, D., & Haidt, J. (2003). Approaching awe, a moral, spiritual, and aesthetic emotion. *Cognition and Emotion, 17*(2), 297–314. https://doi.org/10.1080/02699930302297
+- Latané, B., Williams, K., & Harkins, S. (1979). Many hands make light the work: The causes and consequences of social loafing. *Journal of Personality and Social Psychology, 37*(6), 822–832. https://doi.org/10.1037/0022-3514.37.6.822
+- Levine, R. V., Martinez, T. S., Brase, G., & Sorenson, K. (1994). Helping in 36 U.S. cities. *Journal of Personality and Social Psychology, 67*(1), 69–82. https://doi.org/10.1037/0022-3514.67.1.69
+- Levine, R. V., Norenzayan, A., & Philbrick, K. (2001). Cross-cultural differences in helping strangers. *Journal of Cross-Cultural Psychology, 32*(5), 543–560. https://doi.org/10.1177/0022022101032005002
+- Levitt, S. D. (2006). White-collar crime writ small: A case study of bagels, donuts, and the honor system. *American Economic Review, 96*(2), 290–294. https://doi.org/10.1257/000282806777212161
+- Loewenstein, G. (1994). The psychology of curiosity: A review and reinterpretation. *Psychological Bulletin, 116*(1), 75–98. https://doi.org/10.1037/0033-2909.116.1.75
+- Mas-Herrero, E., Marco-Pallarés, J., Lorenzo-Seva, U., Zatorre, R. J., & Rodriguez-Fornells, A. (2013). Individual differences in music reward experiences. *Music Perception, 31*(2), 118–138. https://doi.org/10.1525/mp.2013.31.2.118
+- Milgram, S., Bickman, L., & Berkowitz, L. (1969). Note on the drawing power of crowds of different size. *Journal of Personality and Social Psychology, 13*(2), 79–82. https://doi.org/10.1037/h0028070
 - Mischel, W. (1968). *Personality and Assessment.* Wiley.
 - Mischel, W., & Shoda, Y. (1995). A cognitive-affective system theory of personality. *Psychological Review, 102*(2), 246–268.
 - Murphy, A. H. (1992). Climatology, persistence, and their linear combination as standards of reference in skill scores. *Weather and Forecasting, 7*(4), 692–698. https://doi.org/10.1175/1520-0434(1992)007<0692:CPATLC>2.0.CO;2
+- Ohbuchi, K., Kameda, M., & Agarie, N. (1989). Apology as aggression control: Its role in mediating appraisal of and response to harm. *Journal of Personality and Social Psychology, 56*(2), 219–227. https://doi.org/10.1037/0022-3514.56.2.219
 - Ouellette, J. A., & Wood, W. (1998). Habit and intention in everyday life: The multiple processes by which past behavior predicts future behavior. *Psychological Bulletin, 124*(1), 54–74. https://doi.org/10.1037/0033-2909.124.1.54
 - Park, J. S., Zou, C. Q., Shaw, A., Hill, B. M., Cai, C., Morris, M. R., Willer, R., Liang, P., & Bernstein, M. S. (2024). Generative agent simulations of 1,000 people. arXiv:2411.10109.
 - Peng, T., Gui, G., Brucks, M., Merlau, D. J., Fan, G. J., Ben Sliman, M., Johnson, E. J., et al. (2026). Digital twins as funhouse mirrors: Five key distortions. arXiv:2509.19088.
+- Piff, P. K., Dietze, P., Feinberg, M., Stancato, D. M., & Keltner, D. (2015). Awe, the small self, and prosocial behavior. *Journal of Personality and Social Psychology, 108*(6), 883–899. https://doi.org/10.1037/pspi0000018
+- Piliavin, I. M., Rodin, J., & Piliavin, J. A. (1969). Good Samaritanism: An underground phenomenon? *Journal of Personality and Social Psychology, 13*(4), 289–299. https://doi.org/10.1037/h0028433
+- Salmivalli, C., Lagerspetz, K., Björkqvist, K., Österman, K., & Kaukiainen, A. (1996). Bullying as a group process: Participant roles and their relations to social status within the group. *Aggressive Behavior, 22*(1), 1–15. https://doi.org/10.1002/(SICI)1098-2337(1996)22:1<1::AID-AB1>3.0.CO;2-T
 - Sheeran, P. (2002). Intention–behavior relations: A conceptual and empirical review. *European Review of Social Psychology, 12*(1), 1–36. https://doi.org/10.1080/14792772143000003
+- Sommer, R. (1959). Studies in personal space. *Sociometry, 22*(3), 247–260. https://doi.org/10.2307/2785668
 - Spearman, C. (1910). Correlation calculated from faulty data. *British Journal of Psychology, 3*(3), 271–295. https://doi.org/10.1111/j.2044-8295.1910.tb00206.x
 - Toubia, O., Gui, G. Z., Peng, T., Merlau, D. J., Li, A., & Chen, H. (2025). Twin-2K-500: A data set for building digital twins of over 2,000 people based on their answers to over 500 questions. *Marketing Science, 44*(6), 1446–1455. https://doi.org/10.1287/mksc.2025.0262
+- Vanberg, C. (2008). Why do people keep their promises? An experimental test of two explanations. *Econometrica, 76*(6), 1467–1480. https://doi.org/10.3982/ECTA7673
 - Wang, Hunt, Tang, & Joseph (2026). When can LLM digital twins reduce human measurement? From behavioral fidelity to statistical substitutability. arXiv:2609.07987.
 - Wilson, R. C., Geana, A., White, J. M., Ludvig, E. A., & Cohen, J. D. (2014). Humans use directed and random exploration to solve the explore–exploit dilemma. *Journal of Experimental Psychology: General, 143*(6), 2074–2081.
 - Youyou, W., Kosinski, M., & Stillwell, D. (2015). Computer-based personality judgments are more accurate than those made by humans. *PNAS, 112*(4), 1036–1040. https://doi.org/10.1073/pnas.1418680112

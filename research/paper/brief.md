@@ -2,7 +2,7 @@
 
 **Artun Balta** · Imperial College London, London, United Kingdom · artun.balta@outlook.com
 
-*2026-11-08. The full paper has every table, test and deviation. Every number below is filled in from the
+*2026-11-10. The full paper has every table, test and deviation. Every number below is filled in from the
 analysis code's own output (`research/paper/build.py`); none is typed by hand.*
 
 ## Abstract
