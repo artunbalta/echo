@@ -5,6 +5,9 @@
 Reads research/pilot/runs/study-16.json (the many-group study) and research/pilot/runs/power.json (the power
 run) for Study 3, and research/deeds/runs/facts.json for Studies 1 and 2. It fills the {{placeholders}} of
 `draft.template.md`, `preregistration.template.md` and `brief.template.md`, and writes `draft.md`, `preregistration.md` and `brief.md`.
+It also writes the journal submission's sources, `nhb.md`, `nhb-si.md` and `nhb-cover.md`, which `nhb.py` sets as files,
+and the DARS 2027 conference abstract, `dars.md`. Naming outputs (`build.py dars`) builds only those, so the drafts
+that print today's date keep theirs.
 An unknown placeholder fails.
 
 A Study 1–2 placeholder is {{f:key:format}}. The formats are:
@@ -15,6 +18,7 @@ A Study 1–2 placeholder is {{f:key:format}}. The formats are:
 - `p`: a p-value;
 - `pts`: a difference in accuracy points;
 - `abs3`: a magnitude, to three decimals;
+- `mln`: millions, to one decimal ("2.1 million");
 - `s`: as written.
 Minus signs are typographic throughout.
 """
@@ -62,6 +66,8 @@ def fact(facts: dict, spec: str) -> str:
         return f"{abs(x) * 100:.1f}"
     if fmt == "abs3":
         return f"{abs(x):.3f}"
+    if fmt == "mln":
+        return f"{x / 1e6:.1f} million"
     return minus(format(x, fmt))
 
 
@@ -96,6 +102,7 @@ def pilot_facts(rehearsal: bool) -> "dict | None":
 
 def main() -> int:
     rehearsal = "--rehearsal" in sys.argv
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
     facts_path = HERE.parent / "deeds" / "runs" / "facts.json"
     facts = json.loads(facts_path.read_text()) if facts_path.exists() else {}
     pfacts = pilot_facts(rehearsal)
@@ -117,6 +124,8 @@ def main() -> int:
         parts = key.split(":")
         if key == "date":
             return date.today().isoformat()
+        if key == "date:long":
+            return f"{date.today().day} {date.today():%B %Y}"
         if key.startswith("f:"):
             return fact(facts, key[2:])
         if key.startswith("p:"):
@@ -167,8 +176,13 @@ def main() -> int:
             return f"{fn(h2, nu, int(parts[2])):.2f}"
         raise KeyError(key)
 
-    names = [("draft", "draft-rehearsal")] if rehearsal else [("draft", "draft"), ("preregistration", "preregistration"), ("brief", "brief")]
+    # The journal version (nhb*) and the conference abstract (dars) are Studies 1–2 alone, so they never need
+    # Study 3's export.
+    nhb = [("nhb", "nhb"), ("nhb-si", "nhb-si"), ("nhb-cover", "nhb-cover")]
+    names = [("draft", "draft-rehearsal")] if rehearsal else [("draft", "draft"), ("preregistration", "preregistration"), ("brief", "brief"), *nhb, ("dars", "dars")]
     for name, out_name in names:
+        if only and name not in only:
+            continue
         text = pilot_blocks((HERE / f"{name}.template.md").read_text(), results=pfacts is not None)
         out = re.sub(r"\{\{([^}]+)\}\}", lambda m: value(m.group(1)), text)
         (HERE / f"{out_name}.md").write_text(out)
