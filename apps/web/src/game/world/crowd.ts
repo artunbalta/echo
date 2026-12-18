@@ -264,6 +264,8 @@ export const TASK_OF_TRADE: Readonly<Record<string, Task>> = {
 
 /** The pose a body is in. Everything here is the crowd's own short list, never the player's input. */
 export interface Pose {
+  /** Optional reveal for the local walking companion. */
+  echo?:number;
   /** three's world position of the feet. */
   x: number;
   y: number;
@@ -432,6 +434,7 @@ export class Crowd {
     }
     memory.frame = this.frames;
     this.coverage = p.portrait ? 1 : THREE.MathUtils.smoothstep(p.time-memory.born,0,.5);
+    if(p.echo!==undefined)this.coverage=p.echo;
     this.low = 0;
     if (this.close) {
       if (memory.detailed === Infinity) memory.detailed = p.time;

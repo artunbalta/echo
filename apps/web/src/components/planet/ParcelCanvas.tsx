@@ -84,6 +84,7 @@ import VillageLoad from "@/components/world/VillageLoad";
 import WorldCanvas from "@/components/world/WorldCanvas";
 import WorldHud from "@/components/world/WorldHud";
 import { createMeasureChain, type MeasureChain } from "@/game/world/measure";
+import {companionLayer, type Company} from "@/game/world/companion";
 import { parcelLayers, sliceOptionsFor } from "@/game/world/parcelWorld";
 import { createTouchControls } from "@/game/world/touchInput";
 import { useCoarsePointer } from "@/lib/pointerKind";
@@ -127,7 +128,7 @@ export interface ParcelCanvasProps {
   /**
    * A short look (C97, `lib/preview.ts`): the village for a visitor whose turn has not come.
    * The question about being watched is never asked, so someone who has never said yes to it is not
-   * measured and nothing is made or kept for them; a count runs from the moment the world is shown,
+   * measured by the study. Optional private game memory is local to this browser. A count runs from when the world is shown,
    * and at its end `onEnd` unmounts the world.
    */
   preview?: { onEnd: () => void } | null;
@@ -193,9 +194,11 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   const world = useRef<PlanetWorld | null>(null);
   const walk = useCallback(() => world.current?.context().layer<WalkLayer>("walk")?.tally() ?? null, []);
 
+  const company=useRef<Company|null>(null);
   const layers = useCallback(
     (built: PlanetWorld): WorldLayer[] => {
       const list = parcelLayers({ chain, lanterns, touch, slice: sliceOptionsFor(stations, { onReaction, onBeat: setBeat }) });
+      if(!stations&&!demo&&!pilot)list.push(companionLayer(()=>company.current));
       // A handle for the browser tests, and for anyone debugging in a console. Never in a
       // production bundle: the demo must not carry a way to move the player it did not earn.
       // The two layers are read out of the world's own registry, so this cannot go on naming
@@ -220,7 +223,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       if (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ECHO_WORLD_HANDLE === "1") (window as unknown as { __world?: PlanetWorld }).__world = built;
       return list;
     },
-    [chain, lanterns, touch, stations, onReaction],
+    [chain, lanterns, touch, stations, onReaction,demo,pilot],
   );
 
   // The village's changes (C44), fetched BEFORE the world is built so the browser generates the same
@@ -404,15 +407,17 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
     window.addEventListener("echo:talking", change);
     return () => window.removeEventListener("echo:talking", change);
   }, []);
-  const visit = useVisitEcho();
   const canRehearse = !!preview && !demo && !pilot && !stations;
   const privateVisit = (canRehearse || (lanterns && consent !== "unset")) && !worldRoom(here);
+  const visit=useVisitEcho(privateVisit,world,panelOpen||talking||inspecting);
+  company.current=privateVisit&&visit.enabled&&visit.companion?{state:visit.state,paused:panelOpen||talking||inspecting}:null;
   const mayMeet = privateVisit && !talking && shownAt !== null;
   useEffect(() => {
     if (!mayMeet) return;
     const meet = () => {
-      if (window.location.hash !== "#meet-your-echo") return;
-      openPanel("encounter");
+      const hash=window.location.hash;
+      if(hash!=="#meet-your-echo"&&hash!=="#your-echo")return;
+      openPanel(hash==="#your-echo"?"visit":"encounter");
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     };
     meet();
@@ -481,6 +486,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       {/* The place, the meter, the news, the map, the menu and the way back (C68): one HUD where
           there were five cards. */}
       <WorldHud
+        observe={privateVisit?visit.observe:undefined}
         world={() => world.current}
         name={hereName}
         owned={owned}
@@ -494,7 +500,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         mayMeet={mayMeet}
         preview={canRehearse}
         rooms={!pilot && !demo && !preview && roomable(here)}
-        under={pilot || preview ? null : <EnvelopeChip env={envelopes} />}
+        under={pilot || preview ? null : <>{mayMeet&&!panelOpen&&<VisitButton session={visit}/>}<EnvelopeChip env={envelopes} /></>}
         onBack={(e) => {
           // Leaving with envelopes never opened: asked once, and the second press goes.
           if (pilot || asked.current || envelopes.ready < LEAVING_AT) return;
@@ -551,8 +557,8 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
 
       {/* Everything within reach, and the act (C45): one prompt, the registry's verbs, the echo and
           the village told. It opens the conversation above with `T`. */}
-      <Interact world={() => world.current} cell={here} consent={consent} chain={chain} coarse={coarse} look={!!preview} />
-      <Gatherings world={() => world.current} cell={here} consent={consent} chain={chain} />
+      <Interact memory={privateVisit&&visit.enabled?visit:undefined} world={() => world.current} cell={here} consent={consent} chain={chain} coarse={coarse} look={!!preview} />
+      <Gatherings observe={privateVisit?visit.observe:undefined} world={() => world.current} cell={here} consent={consent} chain={chain} />
       {/* Now and then, the one encounter that would teach the echo most (C63), only with consent. */}
       <Director world={() => world.current} cell={here} consent={consent} chain={chain} pace={pilot ? "pilot" : demo ? "demo" : "world"} />
       <Moments world={() => world.current} chain={chain} pilot={pilot ? { n: pilot.n } : null} />
@@ -574,7 +580,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           <EnvelopesPanel env={envelopes} consent={consent} mayMeet={mayMeet} />
           {mayMeet && panel === "encounter" && world.current ? (
             <Suspense fallback={<VillageLoad />}>
-              <MeetYourEcho visit={visit.result} key={here} world={world.current} env={envelopes} consent={preview ? "declined" : consent} />
+              <MeetYourEcho memory={visit.enabled?visit.state:undefined} visit={visit.result} key={here} world={world.current} env={envelopes} consent={preview ? "declined" : consent} />
             </Suspense>
           ) : null}
           <EnvelopeAsides env={envelopes} coarse={coarse} leaving={leaving} onStay={() => setLeaving(false)} onLeave={() => window.location.assign("/")} />

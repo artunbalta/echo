@@ -591,16 +591,16 @@ export class People {
     const cam = this.ctx.camera;
     const range = this.target.set(p.x, p.y + 0.87, p.z).distanceToSquared(cam.position);
     if (!p.portrait && range > 46 * 46) return null;
-    const i = modelFor(look);
+    const i = p.echo===undefined ? modelFor(look):0;
     // Warm a nearby character before the camera turns to face them.
     if (range < 16 * 16 && !this.models.has(i)) this.request(i);
     this.target.applyMatrix4(cam.matrixWorldInverse);
-    if (!p.portrait && (this.target.z > 1 || Math.abs(this.target.x) > 1.6 - this.target.z * cam.aspect * 0.58))
+    if (p.echo===undefined && !p.portrait && (this.target.z > 1 || Math.abs(this.target.x) > 1.6 - this.target.z * cam.aspect * 0.58))
       return null;
     // Keep the last cast across small alternating changes in depth.
     const priority = this.recent.get(look) === this.frameNo - 1 ? range * .82 : range;
     this.ranges.push(priority);
-    if (!p.portrait) {
+    if (p.echo===undefined && !p.portrait) {
       const close = range < 10 * 10;
       if (this.used >= this.limit + (close ? 3 : 0) || (!close && priority > this.edge)) return null;
     }

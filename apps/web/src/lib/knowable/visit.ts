@@ -1,6 +1,4 @@
-/** A short-lived, opt-in prediction game. A forecast is fixed when the
- * question is presented. Only a person's own subsequent answer can test it.
- * There is deliberately no clock, identifier, storage, network or telemetry. */
+import { contextEvidence, replyLimit, type Domain, type Habit } from "./habits";
 export type Cost = "quick" | "delay" | "comfort";
 export type Choice = 0 | 1; // 0 = take on the cost. Independent of button position.
 export type Example = { cost: Cost; choice: Choice };
@@ -14,12 +12,13 @@ export type Forecast = {
 };
 export type Decision = Example & {
   speaker: string;
+  topic?: Domain;
   scene: number;
   forecast: Forecast;
   delegated: boolean;
   ignored?: boolean;
 };
-export type Visit = { initial: Example[]; log: Decision[] };
+export type Visit = { actions?: Habit[]; offset?: number; initial: Example[]; log: Decision[] };
 
 export function voyageExamples(choices: readonly Choice[]): Example[] {
   const costs: Cost[] = ["quick", "delay", "comfort", "delay"];
@@ -43,7 +42,7 @@ function frequency(history: readonly (Example & { weight: number })[], cost?: Co
   return a / (a + b);
 }
 
-export function forecastVisit(state: Visit, cost: Cost): Forecast {
+export function forecastVisit(state: Visit, cost: Cost, topic?: Domain): Forecast {
   const data = state.initial.map((x) => ({ ...x, weight: 0.5 }));
   // Rebuild from the retained evidence after corrections. Never replace
   // a historical forecast with a hindsight estimate.
@@ -61,14 +60,18 @@ export function forecastVisit(state: Visit, cost: Cost): Forecast {
     data.push({ cost: x.cost, choice: x.choice, weight: 1 });
   }
   const q = opinions(cost);
-  const p = q.reduce((sum, value, i) => sum + weights[i]! * value, 0);
+  const prior = q.reduce((sum, value, i) => sum + weights[i]! * value, 0);
+  const evidence = contextEvidence(state, cost, topic);
+  const nearby = data.filter((x) => x.cost === cost).length;
+  const strength = 2 + Math.sqrt(nearby);
+  const p = evidence.mass ? (prior * strength + evidence.support) / (strength + evidence.mass) : prior;
   return {
     cost,
     p,
     baseline: q[1]!,
     call: Math.abs(p - 0.5) < 1e-9 ? null : p > 0.5 ? 0 : 1,
-    history: data.length,
-    similar: data.filter((x) => x.cost === cost).length,
+    history: data.length + (evidence.mass > 0 ? 1 : 0),
+    similar: nearby,
   };
 }
 
@@ -78,11 +81,15 @@ export function decideVisit(
   scene: number,
   forecast: Forecast,
   action: Choice | "echo",
+  topic?: Domain,
 ): Visit {
-  if (state.log.some((x) => x.scene === scene)) return state;
+  if (scene !== (state.offset ?? 0) + state.log.length) return state;
   const choice = action === "echo" ? forecast.call : action;
   if (choice === null) return state;
-  const entry = { speaker, scene, cost: forecast.cost, forecast, choice, delegated: action === "echo" };
+  const entry = { speaker, scene, topic, cost: forecast.cost, forecast, choice, delegated: action === "echo" };
+  // Roll old pairs out together. The absolute scene number never goes backwards.
+  if (state.log.length >= replyLimit)
+    return { ...state, offset: (state.offset ?? 0) + 2, log: [...state.log.slice(2), entry] };
   return { ...state, log: [...state.log, entry] };
 }
 

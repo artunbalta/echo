@@ -75,6 +75,7 @@ export interface WorldHudProps {
   coarse: boolean;
   consent: ConsentState;
   /** The recognition meter, drawn under the name. */
+  observe?:import("./useVillageMemory").Observe;
   meter: ReactNode;
   /** Under the meter: the envelopes waiting to be opened (C89), or nothing. */
   under?: ReactNode;
@@ -93,7 +94,7 @@ export interface WorldHudProps {
   rooms?: boolean;
 }
 
-export default function WorldHud({ world, name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
+export default function WorldHud({ world, observe,name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
   const lang = useLang();
   const waiting = useWaiting();
   const panelOpen = usePanel() !== null;
@@ -116,6 +117,7 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
     setMapOpen(kept(MAP_KEY) === "open");
   }, []);
   const toggleMap = () => {
+    if(!mapOpen)observe?.("map","village");
     keep(MAP_KEY, mapOpen ? "closed" : "open");
     setMapOpen(!mapOpen);
   };

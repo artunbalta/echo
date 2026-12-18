@@ -10,13 +10,27 @@ The model is deliberately small enough to inspect after every choice. This follo
 
 ## The observation boundary
 
-1. A player opens a note or chooses a conversation with a resident. Each of three stories has two turns. Both routes share the same six turns. A conversation can continue by letter.
-2. A snapshot is made when each question opens. It contains the probability, the comparison forecast, the context, the amount of evidence and the directional prediction if any. The reply has no role in this computation. The snapshot stays in memory. It is not a cryptographic commitment.
+1. A player opens a note or chooses a conversation with a resident. Each of twelve stories has two turns. Both routes share the same 24 decisions. After the last pair, the next round revisits the stories. Repeated items must be separated from fresh items in an evaluation. A conversation can continue by letter.
+2. A snapshot is made when each question opens. It contains the probability, the comparison forecast, the context, the amount of evidence and the directional prediction if any. The reply has no role in this computation. The snapshot stays in the browser. It is not a cryptographic commitment.
 3. The player sees the predictions only after answering. The estimate for another similar situation can then change. Showing this feedback may influence future choices. An independent evaluation needs a group that receives no feedback until the end.
 4. A direct choice updates the model. A delegated choice influences dialogue but supplies neither an observation nor a test. Leaving or reading a note produces no inferred refusal. Tied forecasts make no directional prediction. The first unseeded choice has no earlier evidence and does not enter the error estimate.
-5. The player can exclude a reply from future learning. Future forecasts replay the retained sequence, including the changing model weights. The old test remains in the displayed historical score. Forgetting the visit resets this activity, including the imported history. It does not erase a separately saved ferry game.
+5. The player can exclude a reply from future learning. Future forecasts replay the retained sequence, including the changing model weights. The old test remains in the displayed historical score. Clearing village memory resets this activity and turns off local learning, including the imported history. It does not erase a separately saved ferry game.
 
-These rules apply to the private reply activity only. It runs in the current tab without a player identifier, storage write, service call or upload of replies. Four ferry answers can be brought in only by a separate opt-in when available. The other village systems for saved encounters, voice, research consent and the pilot remain separate. The preview clock pauses while the dialogue is open.
+## Optional device memory
+
+By default a visitor can answer notes in memory for one visit. The separate “Remember me on this device” control saves the current story record and learns from subsequent solo play in this browser. It does not sign anyone up for a study. An existing browser identity scopes the key if present. An anonymous guest shares the browser's guest slot. Nothing here syncs across devices. People sharing a browser profile can see its saved record. The four imported ferry choices are temporary, though an earlier stored forecast may reflect their influence.
+
+Storage retains up to 96 story decisions in pairs and 160 action observations with at most 32 per activity. This includes story indices, resident references, choice codes, frozen forecasts, exclusions, broad action and target types and guesses. No coordinates, real-world locations, audio, free text, wall-clock timestamps or trails are saved by this feature. Nearby navigation uses transient waypoints. The optional companion and demonstrations supply no evidence. The profile stays out of public rooms, pilots, research counts, the server's away simulation and the benchmark. Player-initiated actions in the ordinary game retain their existing server and consent rules.
+
+Use Manage memory to exclude observations or clear the profile. The current browser slot is also cleared by account erasure. A page checks for intervening changes before saving and listens for changes in other tabs. Simultaneous updates are not a transactional merge. Storage denial leaves replies playable for the visit.
+
+## What a village action can change
+
+The action stream includes completed interactions with objects, residents, animals, buildings and boats, plus crafting, pack changes, visits to gatherings and map use. Inventory and server-dependent successes wait for their respective confirmations in the full village. The preview can enact a local gesture without a lasting change to a pack. Abandonment, blocked approaches and simply walking past a resident carry no refusal label here. Repeated identical signals within 1.2 seconds are suppressed. Movement is sampled during active play in blocks of ten moving samples at 300 ms intervals. Resting or being away from the tab never supplies a negative reply.
+
+When several actions are available, the game scores the visible options from retained evidence before the input. Exact matches on the same object type receive six units, the same verb elsewhere three, and the same activity family 0.65. Earlier actions are discounted by 0.96 per intervening non-pace action. Recent direct story choices on a matching topic can shift this ranking. A tie or no positive support means abstention. The separate object tally covers scored completed choices only. The physical demonstration uses a restricted subset. It cannot spend inventory or commit a deed.
+
+Walking pace is estimated from the smoothed fraction of running blocks. The companion adjusts speed for separation, leaves more space or stays closer using earlier interactions and direct help choices, and lingers on familiar sights. It walks beside the player on clear ground and follows the recent path around obstacles. It never acts on another human's behalf in a room.
 
 Prediction can change what it measures. The distinction between direct and delegated actions follows the problem described by [Perdomo et al.](https://proceedings.mlr.press/v119/perdomo20a.html) and [Oesterheld et al.](https://proceedings.mlr.press/v216/oesterheld23a.html). Excluding delegated choices removes direct self-training. It cannot remove selection bias if people delegate the hardest cases. The correction controls implement a design recommendation consistent with [Amershi et al.](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/) and the control manipulation studied by [Dietvorst, Simmons and Massey](https://doi.org/10.1287/mnsc.2016.2643). Their results cannot establish that people will prefer this interface.
 
@@ -39,7 +53,9 @@ The ferry sequence is mapped to quick favour, delay, personal sacrifice and dela
 
 The mixture probability is p = Σ aᵢ qᵢ. After observing a direct answer, each candidate weight aᵢ is multiplied by qᵢ for a positive outcome and by 1 − qᵢ otherwise. The weights are then normalized. This is a finite sequential mixture, motivated by [Hoeting et al.](https://sites.stat.washington.edu/www/research/online/hoeting1999.pdf) and [Hutter](https://arxiv.org/abs/cs/0301014). The starting weights, discount and category boundaries are explicit assumptions. No guarantee that these candidates contain the true process is made.
 
-The context order in this release is quick, delay, personal, quick, delay, personal. At the first turn a refusal moves the same-context prediction from 50% to about 36%. The corresponding prediction for another cost is about 43%. Without further evidence, delegating the next reply leaves both values unchanged. Each estimate can be inspected by excluding a previous answer. A change after exclusion is a calculation under a changed input, never a causal explanation of the player's motives.
+With opted-in action memory, let M be the weight of the matched action observations and S the positive portion. Each explicit match on cost contributes 0.38, a topical match 0.26. Repeated verbs halve in weight each time going backwards. The final probability is (k p + S) / (k + M) with k = 2 + √n, where n counts related direct and imported examples. Running and walking do not enter this transfer. The private Meet Your Echo rehearsal can blend a related village estimate into its binary prediction with weight capped at 0.45. No rehearsal answer is written back. All weights are design assumptions pending a held-out test.
+
+The first six turns use quick, delay, personal, quick, delay, personal. At the first turn a refusal moves the same-context prediction from 50% to about 36%. The corresponding prediction for another cost is about 43%. Without further evidence, delegating the next reply leaves both values unchanged. Each estimate can be inspected by excluding a previous answer. A change after exclusion is a calculation under a changed input, never a causal explanation of the player's motives.
 
 ## What the numbers mean
 
@@ -47,7 +63,7 @@ The order of evaluation follows [Dawid's prequential approach](https://rss.onlin
 
 ### Reproducible synthetic checks
 
-Run `node --import tsx tests/replay/visit.mts` from `apps/web`. There are no player observations in this table. It enumerates binary replies, uses no ferry history and evaluates turns two through six. A repeat-last baseline assigns probability ⅔ to repeating the previous response.
+Run `node --import tsx tests/replay/visit.mts` from `apps/web`. This checks the initial six decisions with local action memory off. There are no player observations in this table. It enumerates binary replies, uses no ferry history and evaluates turns two through six. A repeat-last baseline assigns probability ⅔ to repeating the previous response.
 
 | Constructed sequence | Even | Overall | Same cost | Repeat last | Echo |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -24,6 +24,8 @@
  */
 import { BOOK_KEY } from "./envelopes";
 import { FORGET_EVENT } from "./keeper";
+import { keyForMemory } from "./habits";
+import { peekUserId } from "../identity";
 import { purgeFirst } from "../first/store";
 
 /** This browser's yes to adding to the count, and the id it adds under (`components/world/Envelopes.tsx`). */
@@ -57,7 +59,10 @@ export async function eraseFromCount(): Promise<CountErased> {
 
 /** Erase everything the envelopes keep: the count's rows first, then the record here and on the page. */
 export async function eraseEnvelopes(opts: { count?: boolean } = {}): Promise<CountErased> {
-  if (opts.count !== false) purgeFirst();
+  if (opts.count !== false) {
+    purgeFirst();
+    try { localStorage.removeItem(keyForMemory(peekUserId())); } catch { /* no browser storage */ }
+  }
   const count = opts.count === false ? "none" : await eraseFromCount();
   if (typeof window !== "undefined") window.dispatchEvent(new Event(FORGET_EVENT));
   try {

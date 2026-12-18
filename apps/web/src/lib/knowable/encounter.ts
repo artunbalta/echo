@@ -1,3 +1,4 @@
+import { forecastVisit, type Visit } from "./visit";
 import { predict } from "./adaptive";
 import { known, outcomesOf, ON } from "./calls";
 import type { Book, Envelope } from "./envelopes";
@@ -114,12 +115,35 @@ export function reply(prompt: Prompt, assist: boolean): Practice {
  * deliberate answers from this rehearsal and currently enabled, opened
  * envelopes are used. A first observation in the room always comes before
  * the first guess. No population or LLM request. */
-export async function anticipate(book: Book, allowed: boolean, notes: readonly Practice[], at: string) {
+export async function anticipate(
+  book: Book,
+  allowed: boolean,
+  notes: readonly Practice[],
+  at: string,
+  memory?: Visit,
+) {
   if (!notes.length || notes.length >= prompts.length)
     throw new Error("A rehearsal needs a previous choice and a next scene.");
   const history = memories(book, allowed).filter((e) => !e.ignored);
   const prompt = prompts[notes.length]!;
   const { call, evidence } = predict([...history, ...notes], prompt.kind, null, () => null);
+  // Only the private two-answer rehearsal can use this profile. Keep
+  // the research book and all previously sealed predictions unchanged.
+  if (memory) {
+    const personal = forecastVisit(
+      memory,
+      prompt.kind === "dark-lantern" ? "delay" : "quick",
+      prompt.kind === "caught-lamb" ? "animals" : "help",
+    );
+    if (personal.history && outcomesOf(prompt.kind).length === 2) {
+      const share = Math.min(0.45, 0.15 + 0.03 * personal.history);
+      const p = (1 - share) * call.dist[prompt.help]! + share * personal.p;
+      call.outcome = p > 0.5 ? prompt.help : ON;
+      call.p = Math.max(p, 1 - p);
+      call.act = p > 0.5;
+      evidence.personal = { [prompt.help]: p, [ON]: 1 - p };
+    }
+  }
   return seal(GENESIS, {
     n: 0,
     ref: "private-rehearsal",

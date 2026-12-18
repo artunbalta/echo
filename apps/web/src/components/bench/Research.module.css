@@ -496,3 +496,24 @@
     display: none;
   }
 }
+
+.film {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(42%, 56svh, 530px);
+  align-items: center;
+  gap: 5vw;
+  padding: clamp(28px, 4vw, 78px) 0;
+  border-bottom: 1px solid;
+}
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.film figcaption { margin-top: 12px; font-size: 14px; }
+@media (max-width: 800px) {
+  .film, .film > div { display: flex; flex-direction: column; align-items: stretch; }
+  .film { gap: 22px; }
+  .film > div { display: contents; }
+  .film figure { order: 1; width: min(100%, 410px); align-self: center; }
+  .film .lead, .film .actions { order: 2; margin: 0; }
+  .film .actions { gap: 6px 18px; }
+  .film .button { min-height: 48px; font-size: 16px; padding: 12px; }
+}
+@media print { .film { display: none; } }

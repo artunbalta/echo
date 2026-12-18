@@ -1,0 +1,175 @@
+"use client";
+import { useCallback, useEffect, useRef, useState, type SetStateAction, type RefObject } from "react";
+import type { PlanetWorld } from "@/game/world/PlanetWorld";
+import type { PlayerLayer } from "@/game/world/playerLayer";
+import { closePanel } from "@/lib/panels";
+import { peekUserId } from "@/lib/identity";
+import { FORGET_EVENT } from "@/lib/knowable/keeper";
+import { keyForMemory, packMemory, readMemory, remember, toHabit } from "@/lib/knowable/habits";
+import type { Visit } from "@/lib/knowable/visit";
+
+const empty = (): Visit => ({ initial: [], log: [] });
+function scope() {
+  try {
+    return keyForMemory(peekUserId());
+  } catch {
+    return null;
+  }
+}
+export type Observe = (verb: string, kind: string, predicted?: string) => void;
+
+export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
+  const [state, render] = useState<Visit>(empty);
+  const [enabled, toggle] = useState(false);
+  const [returned, welcome] = useState(false);
+  const [failed, fail] = useState(false);
+  const [companion, show] = useState(false);
+  const current = useRef(state);
+  const key = useRef<string | null>(null);
+  const write = useRef<string | null>(null);
+  const previous = useRef<string | null>(null);
+  const awake = useRef(active);
+  awake.current = active;
+  const reset = useCallback((value: Visit | null) => {
+    previous.current = null;
+    write.current = value ? key.current : null;
+    toggle(!!value);
+    welcome(!!value && !!(value.log.length || value.actions?.length));
+    current.current = value ?? empty();
+    render(current.current);
+    if (!value) show(false);
+  }, []);
+  const restore = useCallback(() => {
+    key.current = awake.current ? scope() : null;
+    let stored = null;
+    if (key.current)
+      try {
+        stored = localStorage.getItem(key.current);
+      } catch {
+        fail(true);
+      }
+    reset(readMemory(stored));
+    previous.current = stored;
+  }, [reset]);
+  const forget = useCallback(() => {
+    const k = key.current;
+    if (k)
+      try {
+        localStorage.removeItem(k);
+        fail(false);
+      } catch {
+        fail(true);
+      }
+    reset(null);
+  }, [reset]);
+  useEffect(() => {
+    if (!active) {
+      key.current = null;
+      reset(null);
+      return;
+    }
+    restore();
+    const changed = (e: StorageEvent) => {
+      if (e.key === null || e.key === "echo.userId" || e.key === key.current) {
+        closePanel("visit");
+        restore();
+      }
+    };
+    const check = () => {
+      if (scope() !== key.current) {
+        closePanel("visit");
+        restore();
+      }
+    };
+    const timer = setInterval(check, 1200);
+    window.addEventListener("storage", changed);
+    window.addEventListener(FORGET_EVENT, forget);
+    window.addEventListener("pageshow", check);
+    return () => {
+      window.removeEventListener("storage", changed);
+      window.removeEventListener(FORGET_EVENT, forget);
+      window.removeEventListener("pageshow", check);
+      clearInterval(timer);
+      write.current = null;
+    };
+  }, [active, restore, forget, reset]);
+  const set = useCallback(
+    (change: SetStateAction<Visit>) => {
+      if (!awake.current) return;
+      if (key.current !== scope()) {
+        restore();
+        return;
+      }
+      const before = current.current;
+      const next = typeof change === "function" ? change(before) : change;
+      if (next === before) return;
+      const k = write.current;
+      if (k) {
+        try {
+          // A stale tab may not resurrect an erased record or overwrite a newer one.
+          if (localStorage.getItem(k) !== previous.current) {
+            restore();
+            return;
+          }
+          const serialized = packMemory(next);
+          localStorage.setItem(k, serialized);
+          previous.current = serialized;
+          fail(false);
+        } catch {
+          write.current = null;
+          toggle(false);
+          fail(true);
+          show(false);
+        }
+      }
+      current.current = next;
+      render(next);
+    },
+    [restore],
+  );
+  const enable = useCallback(() => {
+    if (!awake.current || !key.current || key.current !== scope()) {
+      fail(true);
+      return;
+    }
+    write.current = key.current;
+    toggle(true);
+    set((s) => ({ ...s }));
+  }, [set]);
+  const last = useRef({ stamp: -Infinity, id: "" });
+  const observe = useCallback<Observe>(
+    (verb, kind, predicted) => {
+      if (!awake.current || !write.current || document.hidden) return;
+      const id = kind + "/" + verb,
+        stamp = performance.now();
+      if (last.current.id === id && stamp - last.current.stamp < 1200) return;
+      last.current = { id, stamp };
+      set((s) => remember(s, toHabit(verb, kind, predicted)));
+    },
+    [set],
+  );
+  useEffect(() => {
+    if (!enabled || paused || !active) return;
+    let moves = 0,
+      runs = 0,
+      jumped = false;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      const p = world.current?.context().layer<PlayerLayer>("player");
+      if (!p || p.act()) return;
+      const body = p.mover();
+      if (body.jumpT >= 0 && !jumped) observe("jump", "path");
+      jumped = body.jumpT >= 0;
+      if (!p.wantsToMove()) return;
+      if (body.state !== "walk" && body.state !== "run") return;
+      moves++;
+      if (body.state === "run") runs++;
+      if (moves >= 10) {
+        observe(p.aboard() ? "row" : runs > 5 ? "run" : "stroll", "path");
+        moves = runs = 0;
+      }
+    }, 300);
+    return () => clearInterval(timer);
+  }, [active, enabled, paused, observe, world]);
+  return { state, set, enabled, returned, failed, enable, forget, observe, companion, show };
+}

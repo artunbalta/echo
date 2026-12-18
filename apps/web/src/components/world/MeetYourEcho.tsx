@@ -43,7 +43,7 @@ function explanation(row: Envelope, tr: boolean) {
 }
 
 type Page = "hello" | "memory" | "why" | "warm" | "predict" | "result";
-type Props = { visit?: {calls:number; correct:number}; world: PlanetWorld; env: Envelopes; consent: ConsentState };
+type Props = { memory?:import("@/lib/knowable/visit").Visit; visit?: {calls:number; correct:number}; world: PlanetWorld; env: Envelopes; consent: ConsentState };
 
 export default function MeetYourEcho(props: Props) {
   // A revocation or an erasure while the portrait is open also drops any
@@ -51,7 +51,7 @@ export default function MeetYourEcho(props: Props) {
   return <Encounter key={props.consent + String(props.env.stopped)} {...props} />;
 }
 
-function Encounter({ world, env, consent, visit }: Props) {
+function Encounter({ world, env, consent, visit, memory }: Props) {
   const lang = useLang();
   const tr = lang === "tr";
   const choose = (turkish: string, english: string) => (tr ? turkish : english);
@@ -144,7 +144,7 @@ function Encounter({ world, env, consent, visit }: Props) {
     setBusy(true);
     setError(false);
     try {
-      const sealed = await anticipate(env.book, allowed, past, new Date().toISOString());
+      const sealed = await anticipate(env.book, allowed, past, new Date().toISOString(),memory);
       if (latest.current !== ticket) return;
       setNotes(past);
       setGuess(sealed);
@@ -227,7 +227,7 @@ function Encounter({ world, env, consent, visit }: Props) {
         </dl>
         <p>
           {choose("Bu turda kaç kez durduğuna", "I looked at how often you stopped in this rehearsal")}
-          {guess.looks.anywhere > i
+          {memory ? choose(" ve varsa benzer köy seçimlerine baktım."," and checked your village memory for related choices.") : guess.looks.anywhere > i
             ? choose(
                 " ve öğrenmeye açık köy anlarına baktım.",
                 " and the opened village choices you kept for learning.",
@@ -418,7 +418,7 @@ function Encounter({ world, env, consent, visit }: Props) {
               : choose("Aynı yoldayız. Ya kararlarımız?", "Same path. Same choices?")}
         </h2>
         <p>
-          {wrong >= 0
+          {memory&&wrong<0 ? choose("Bu cihazdaki köy hafızanı da kullanabilirim. Prova yanıtların burada kalır.","I can use your village memory on this device. Rehearsal answers stay out of that memory.") : wrong >= 0
             ? choose(
                 "İstersen birlikte o ana dönelim. Bana nerede yanıldığımı gösterebilirsin.",
                 "We could go back to that moment. You can tell me what to leave out next time.",

@@ -486,6 +486,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
             if (data.decided) next.push({ role: "decided", text: data.decided });
             window.dispatchEvent(new CustomEvent("echo:invited", { detail: { house: data.invited, host: talking.id } }));
           }
+          visit?.observe("talk","villager");
           setTurns(next);
           // Before you answer, your echo guesses what you will say and seals it (C108).
           if (wordsKept() && conv.current) {
@@ -524,6 +525,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
       }
     },
     [
+      visit?.observe,
       draft,
       talking,
       pending,
@@ -709,7 +711,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
           destination + " is about " + distance + " metres " + compass + " of us. Take a look at your map.")],
     ];
     const continuation = visit && visit.state.log.length % 2 ? visit.state.log.at(-1) : null;
-    const canAsk = visit && talking.age >= 13 && visit.state.log.length < 6 && (!continuation || continuation.speaker === talking.id);
+    const canAsk = visit && talking.age >= 13 && (!continuation || continuation.speaker === talking.id);
     const remembered = visit?.state.log.filter(x => x.speaker === talking.id).at(-1);
     const welcome = remembered ? (remembered.choice === 0 ? (turkish ? "Seni hatırladım. Yardımın için sağ ol." : "I remember you. Thanks again for helping.") :
       (turkish ? "Yeniden merhaba. Biraz vaktin var mı?" : "Good to see you again. Got a moment?")) : greeting;
@@ -732,6 +734,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
         }}>{continuation ? (turkish ? "Sonra ne oldu?" : "What happened next?") : (turkish ? "Bir şeye ihtiyacın var mı?" : "Need a hand?")}</button>}
         {choices.filter(([line]) => !turns.some(t => t.text === line)).map(([line,answer]) =>
           <button key={line} type="button" className="echo-reply" onClick={() => {
+            visit?.observe(line===choices.at(-1)?.[0]?"ask":"talk","villager");
             setTurns(ts => [...ts, { role:"stranger", text:line }, { role:"villager", text:answer }]);
             if (spot && line === choices.at(-1)?.[0] && distance >= 6) layer()?.indicate?.(talking.id,spot);
             ctx?.layer<PlayerLayer>("player")?.speakFor?.(.92);
@@ -819,7 +822,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
       </div>
       {memoryOn===false&&!worldRoom(cell)&&<p role="status" className="mt-2 px-5 text-xs text-ember">{turkish?"Bu konuşma şimdilik hafızaya kaydedilemiyor.":"This conversation can’t be remembered right now."}</p>}
       {!pending&&!forgetting&&!draft&&consent!=="unset"&&!worldRoom(cell)&&<div className="mt-3 flex flex-wrap gap-1.5 px-5" data-talk-choices>
-        {visit && !talking.room && talking.age >= 13 && visit.state.log.length<6 &&
+        {visit && !talking.room && talking.age >= 13 &&
           (visit.state.log.length%2===0 || visit.state.log.at(-1)?.speaker===talking.id) &&
           <button className="echo-reply" type="button" data-visit-ask onClick={() => {
             setAnecdote(true);

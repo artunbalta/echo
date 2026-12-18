@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useCrossing } from "@/components/first/Crossing";
 import { useLang } from "@/lib/lang";
 import { closePanel, openPanel } from "@/lib/panels";
@@ -18,8 +18,12 @@ import {
   type Visit,
 } from "@/lib/knowable/visit";
 
-type Pair = [string, string];
-type Scene = { cost: Cost; line: string; options: Pair; replies: Pair };
+import { story, storyLength, type Scene } from "./villageStories";
+import { allThingKinds, verbOf, type ThingKind } from "@echo/planet";
+import { verbLabel, nameText } from "@/lib/i18n";
+import { useVillageMemory } from "./useVillageMemory";
+import { historyOf, type Domain } from "@/lib/knowable/habits";
+
 function scenes(tr: boolean, helped: boolean): Scene[] {
   return tr
     ? [
@@ -118,22 +122,33 @@ function scenes(tr: boolean, helped: boolean): Scene[] {
       ];
 }
 
-export function useVisitEcho() {
-  const [state, set] = useState<Visit>({ initial: [], log: [] });
+export function useVisitEcho(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
+  const memory = useVillageMemory(active, world, paused);
+  const { state, set } = memory;
   const { round } = useCrossing();
   const available = voyageExamples(round?.choices ?? []);
   useEffect(() => {
     if (!round) set((s) => (s.initial.length ? { ...s, initial: [] } : s));
-  }, [round]);
+  }, [round, set]);
   useEffect(() => () => closePanel("visit"), []);
-  return { state, set, available, result: visitResults(state) };
+  return { ...memory, available, result: visitResults(state) };
 }
 type Session = ReturnType<typeof useVisitEcho>;
 
 export function VisitButton({ session }: { session: Session }) {
   const tr = useLang() === "tr";
   const { calls, correct } = session.result;
-  const label = session.state.log.length ? (tr ? "Aç" : "View") : tr ? "Dene" : "Try it";
+  const label = session.enabled
+    ? tr
+      ? "Açık"
+      : "On"
+    : session.state.log.length
+      ? tr
+        ? "Aç"
+        : "View"
+      : tr
+        ? "Dene"
+        : "Try it";
   return (
     <button
       data-visit-echo
@@ -167,7 +182,7 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
   const ref = useRef<HTMLDialogElement>(null);
   const { state, set, available, result } = session;
   const [inbox, setInbox] = useState(false);
-  const [person, setPerson] = useState(() => sender(world, state.log.length));
+  const [person, setPerson] = useState(() => sender(world, (state.offset ?? 0) + state.log.length));
   useEffect(() => {
     const dialog = ref.current!;
     const player = world.context().layer<PlayerLayer>("player");
@@ -184,14 +199,14 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
       player?.setInputEnabled(true);
     };
   }, [world]);
-  const more = state.log.length < 6;
+  const progress = (state.offset ?? 0) + state.log.length;
   const next = () => {
     const continuing = state.log.length % 2 ? state.log.at(-1)?.speaker : null;
     const resident = world.region.village?.settlement.people.find((p) => p.id === continuing);
     setPerson(
       resident
         ? { id: resident.id, name: resident.given + " " + resident.family }
-        : sender(world, state.log.length),
+        : sender(world, (state.offset ?? 0) + state.log.length),
     );
     setInbox(true);
   };
@@ -207,7 +222,10 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
         <h2 id="visit-title" className="font-serif text-3xl">
           {tr ? "Yankın" : "Your Echo"}
         </h2>
-        <button className="min-h-10 px-1 text-sm underline underline-offset-4" onClick={() => closePanel("visit")}>
+        <button
+          className="min-h-10 px-1 text-sm underline underline-offset-4 focus-visible:outline-black"
+          onClick={() => closePanel("visit")}
+        >
           {tr ? "Kapat" : "Close"}
         </button>
       </header>
@@ -244,21 +262,37 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
               </p>
             )}
             <p className="mb-4 text-[13px] text-neutral-600">
-              {tr
-                ? "Yanıtlar yalnızca bu ziyaret için kullanılır. Yankın iki seçenek eşitken tahminde bulunmaz. Kendi yanıtlarından öğrenmez."
-                : "Replies stay in this tab. Echo skips guesses until one answer looks more likely. Its own replies never count."}
+              {session.enabled
+                ? tr
+                  ? "Kendi yanıtları ve eşit tahminler puana girmez."
+                  : "Echo’s own replies and tied guesses never count."
+                : tr
+                  ? "Yanıtlar yalnızca bu ziyaret için kullanılır. Yankın iki seçenek eşitken tahminde bulunmaz. Kendi yanıtlarından öğrenmez."
+                  : "Only your own choices count. Memory is off until you turn it on."}
             </p>
           </div>
-          {state.log.length > 0 && <Estimates state={state} tr={tr} />}
-          {more && (
-            <button
-              type="button"
-              data-visit-note
-              className="min-h-12 w-full bg-black p-3 text-sm text-white"
-              onClick={next}
-            >
-              {tr ? "Köyden gelen notu aç" : "Read a village note"}
-            </button>
+
+          <Memory session={session} tr={tr} />
+          <button
+            type="button"
+            data-visit-note
+            className="min-h-12 w-full bg-black p-3 text-sm text-white"
+            onClick={next}
+          >
+            {progress
+              ? (tr ? "Sonraki not" : "Next village note") +
+                " · " +
+                ((progress % storyLength) + 1) +
+                " / " +
+                storyLength
+              : tr
+                ? "Köyden gelen notu aç"
+                : "Read a village note"}
+          </button>
+          {progress >= storyLength && (
+            <p className="mt-2 text-xs">
+              {tr ? "Yeni tur aynı öykülere geri döner." : "A new round revisits the same stories."}
+            </p>
           )}
           {!state.log.length && available.length > 0 && (
             <label className="mt-3 flex min-h-10 items-center gap-3 text-sm">
@@ -270,6 +304,11 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
               />
               {tr ? "Dört vapur yanıtımı da bu ziyarette kullan" : "Use my four ferry answers for this visit"}
             </label>
+          )}
+          {(state.log.length > 0 || !!state.actions?.length) && (
+            <div className="mt-5">
+              <Estimates state={state} tr={tr} />
+            </div>
           )}
           {state.log.length > 0 && <RecordOfVisit session={session} tr={tr} />}
         </>
@@ -340,7 +379,7 @@ function RecordOfVisit({ session, tr }: { session: Session; tr: boolean }) {
         {state.log.map((x, i) => (
           <li className="border-t border-black/20 py-2" key={x.scene}>
             <p>
-              {scenes(tr, true)[x.scene]!.options[x.choice]}{" "}
+              {story(x.scene, tr, true, scenes(tr, true)).options[x.choice]}{" "}
               {x.delegated
                 ? "(Echo)"
                 : x.forecast.call === null
@@ -379,9 +418,11 @@ function RecordOfVisit({ session, tr }: { session: Session; tr: boolean }) {
           </li>
         ))}
       </ol>
-      <button className="mt-3 min-h-10 underline underline-offset-4" onClick={() => set({ initial: [], log: [] })}>
-        {tr ? "Ziyareti sıfırla" : "Forget this visit"}
-      </button>
+      {!session.enabled && (
+        <button className="mt-3 min-h-10 underline underline-offset-4" onClick={session.forget}>
+          {tr ? "Ziyareti sıfırla" : "Forget this visit"}
+        </button>
+      )}
     </div>
   );
 }
@@ -405,35 +446,33 @@ export function Conversation({
 }) {
   const tr = useLang() === "tr";
   const { state, set } = session;
-  const [index, setIndex] = useState(state.log.length);
-  const previous = state.log[index - 1];
-  const scene = scenes(tr, previous?.choice === 0)[index];
-  const [prediction, predict] = useState(() => forecastVisit(state, scene?.cost ?? "quick"));
-  const answer = state.log[index];
+  const offset = state.offset ?? 0;
+  const [index, setIndex] = useState(offset + state.log.length);
+  const previous = state.log[index - offset - 1];
+  const scene = story(index, tr, previous?.choice === 0, scenes(tr, previous?.choice === 0));
+  const [prediction, predict] = useState(() => forecastVisit(state, scene.cost, scene.topic));
+  const answer = state.log[index - offset];
   const last = state.log
-    .slice(0, index)
+    .slice(0, index - offset)
     .filter((x) => x.speaker === person.id)
     .at(-1);
-  const more = index + 1 < 6 && (remote || index % 2 === 0);
-  const updatedChance = forecastVisit(state, prediction.cost).p;
+  const more = (remote && index % storyLength !== storyLength - 1) || index % 2 === 0;
+  const updatedChance = forecastVisit(state, prediction.cost, scene.topic).p;
   const button =
     "min-h-11 w-full border border-current/30 px-3 py-2 text-left text-sm hover:underline underline-offset-4";
   const advance = () => {
     if (remote && index % 2) onNext?.();
-    const next = scenes(tr, answer?.choice === 0)[index + 1]!;
+    const next = story(index + 1, tr, answer?.choice === 0, scenes(tr, answer?.choice === 0));
     onPrompt?.(next.line);
     setIndex(index + 1);
-    predict(forecastVisit(state, next.cost));
+    predict(forecastVisit(state, next.cost, next.topic));
   };
-  if (!scene)
-    return (
-      <p className="py-3">{tr ? "Şimdilik bu kadar. Görüşürüz." : "That’s everything for now. See you around."}</p>
-    );
+
   function choose(choice: Choice | "echo") {
-    const updated = decideVisit(state, person.id, index, prediction, choice);
+    const updated = decideVisit(state, person.id, index, prediction, choice, scene.topic);
     if (updated === state) return;
     set(updated);
-    const pick = updated.log[index]!.choice;
+    const pick = updated.log.at(-1)!.choice;
     speak?.(scene!.options[pick], scene!.replies[pick]);
   }
   return (
@@ -451,8 +490,8 @@ export function Conversation({
                 ? "Yardımın için sağ ol. "
                 : "Thanks again for helping. "
               : tr
-                ? "Geçen sefer acelen vardı. "
-                : "You were in a hurry last time. "}
+                ? "Seni yeniden görmek güzel. "
+                : "Good to see you again. "}
           </span>
         )}
         {answer && (
@@ -478,7 +517,13 @@ export function Conversation({
             </button>
           )}
           <p className="mt-1 text-xs opacity-75">
-            {tr ? "Yanıtların sadece bu ziyarette kullanılır." : "Echo uses your replies only during this visit."}
+            {session.enabled
+              ? tr
+                ? "Bu cihazda hatırlanır."
+                : "Remembered on this device."
+              : tr
+                ? "Yanıtların sadece bu ziyarette kullanılır."
+                : "Echo uses your replies only during this visit."}
           </p>
         </div>
       ) : (
@@ -525,6 +570,214 @@ export function Conversation({
         <button type="button" onClick={onBack} className="mt-2 min-h-10 text-[13px] underline underline-offset-4">
           {tr ? "Tahminleri gör" : "Review predictions"}
         </button>
+      )}
+    </div>
+  );
+}
+
+const domains: Record<Domain, [string, string]> = {
+  help: ["Helping", "Yardım"],
+  animals: ["Animals", "Hayvanlar"],
+  people: ["People", "İnsanlar"],
+  study: ["Looking closely", "İnceleme"],
+  collect: ["Gathering", "Toplama"],
+  make: ["Making things", "Üretim"],
+  roam: ["Exploring", "Keşif"],
+  rest: ["Resting", "Dinlenme"],
+  play: ["Play", "Oyun"],
+  trade: ["Trading", "Takas"],
+  pace: ["Pace", "Tempo"],
+};
+const actionLabels: Record<string, [string, string]> = {
+  jump: ["Jump", "Zıpla"],
+  stroll: ["Walk", "Yürü"],
+  run: ["Run", "Koş"],
+  map: ["Read the map", "Haritaya bak"],
+  attend: ["Join a gathering", "Topluluğa katıl"],
+  row: ["Row", "Kürek çek"],
+  ask: ["Ask for directions", "Yol sor"],
+  make: ["Craft an item", "Bir eşya yap"],
+  hold: ["Carry", "Taşı"],
+  drop: ["Put away", "Kaldır"],
+  discard: ["Discard", "Bırak"],
+};
+const validKinds = new Set<string>(allThingKinds());
+function actionName(verb: string, kind: string, tr: boolean) {
+  const label = validKinds.has(kind) ? verbOf(kind as ThingKind, verb)?.label : null;
+  if (label) return verbLabel(tr ? "tr" : "en", label);
+  return actionLabels[verb]?.[tr ? 1 : 0] ?? verb.replaceAll("-", " ");
+}
+function Memory({ session, tr }: { session: Session; tr: boolean }) {
+  const { state, set, enabled, failed, returned, show, companion } = session;
+  const [confirm, ask] = useState(false);
+  const stats = historyOf(state);
+  const activities = state.actions ?? [];
+  const tested = activities.filter((a) => a.predicted);
+  const n = stats.actions.length;
+  const lastAction = stats.actions.at(-1);
+  const nextMove =
+    stats.run > stats.walk
+      ? tr
+        ? "Koştuğunu gördüm. Sana daha hızlı ayak uyduracağım."
+        : "You tend to run. I’ll pick up my pace."
+      : stats.walk > stats.run
+        ? tr
+          ? "Genelde yürüyorsun. Ben de yavaşlayacağım."
+          : "You tend to walk. I’ll take it slower."
+        : stats.tally.study || stats.tally.rest
+          ? tr
+            ? "İlgini çeken şeylerin yanında biraz daha duracağım."
+            : "I’ll linger a little longer at things that catch your attention."
+          : tr
+            ? "Yankın temponu ve ilgi alanlarını örnek alır."
+            : "Your Echo follows your pace and takes an interest in the things you do.";
+  const replies = state.log.filter((x) => !x.delegated && !x.ignored).length;
+  return (
+    <div data-village-memory={enabled ? "on" : "off"} className="mb-4 border-t border-black/25 pt-3 text-sm">
+      {failed && (
+        <p role="alert" className="mb-3">
+          {tr
+            ? "Tarayıcı hafızasına erişilemedi. Cihaz ayarlarını kontrol et."
+            : "Browser storage is unavailable. Check your device settings."}
+        </p>
+      )}
+      {!enabled ? (
+        <>
+          <button
+            type="button"
+            data-enable-memory
+            onClick={session.enable}
+            className="min-h-11 w-full border border-black px-2 font-medium"
+          >
+            {tr ? "Beni bu cihazda hatırla" : "Remember me on this device"}
+          </button>
+          <p className="mt-2 text-[13px] text-neutral-600">
+            {tr
+              ? "Buradaki yanıtlarını ve bundan sonraki eylemlerini ve temponu bu tarayıcıda tutar. Ses, yazışma veya rota saklamaz."
+              : "Keep these replies and learn from future actions and walking pace in this browser. No audio, chat text or routes are saved."}
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="font-medium" data-memory-count>
+            {returned ? (tr ? "Tekrar hoş geldin. " : "Welcome back. ") : ""}
+            {tr
+              ? n + " gözlem · " + replies + " yanıt"
+              : n +
+                (n === 1 ? " observation · " : " observations · ") +
+                replies +
+                (replies === 1 ? " reply" : " replies")}
+          </p>
+          {lastAction && returned && (
+            <p className="mt-1 text-[13px]">
+              {tr ? "Son gözlem" : "Last seen"} · {actionName(lastAction.verb, lastAction.kind, tr)}
+            </p>
+          )}
+          {tested.length > 0 && (
+            <p className="mt-1" data-action-score>
+              {tr ? "Nesne seçimlerinde doğru tahmin" : "Object choices predicted correctly"} ·{" "}
+              {tested.filter((a) => a.verb === a.predicted).length}/{tested.length}
+            </p>
+          )}
+          <p className="my-2 text-[13px] text-neutral-600">
+            {stats.interests.length
+              ? (tr ? "En sık yaptıkların" : "Most frequent activities") +
+                " · " +
+                stats.interests
+                  .slice(0, 3)
+                  .map((d) => domains[d][tr ? 1 : 0] + " (" + stats.tally[d] + ")")
+                  .join(", ")
+              : tr
+                ? "Eşyaları incele, birine yardım et veya köyü gez."
+                : "Examine an object, help someone, or explore the village."}
+            {stats.run + stats.walk > 0 && (
+              <span className="mt-1 block">
+                {tr ? "Yürüyüş" : "Walking"} · {stats.walk}　{tr ? "Koşu" : "Running"} · {stats.run}
+              </span>
+            )}
+          </p>
+          <button
+            type="button"
+            data-companion-toggle
+            className="min-h-11 w-full border border-black px-2"
+            onClick={() => {
+              show(!companion);
+              closePanel("visit");
+            }}
+          >
+            {companion ? (tr ? "Yalnız yürü" : "Walk alone") : tr ? "Yankımla yürü" : "Walk with my Echo"}
+          </button>
+          <p className="mt-1 text-xs text-neutral-600">{nextMove}</p>
+          <details className="mt-1" data-manage-memory>
+            <summary className="cursor-pointer py-3 underline underline-offset-4">
+              {tr ? "Hafızayı yönet" : "Manage memory"}
+            </summary>
+            <p className="text-xs">
+              {tr
+                ? "Bu tarayıcıda son 160 gözlem (etkinlik başına 32) ve 96 konuşma kararı saklanır. Birini çıkarınca gelecek tahminler değişebilir."
+                : "This browser keeps the last 160 observations (32 per activity) and 96 story decisions. Excluding one can change future choices."}
+            </p>
+            <ol className="my-2 max-h-56 overflow-auto">
+              {activities
+                .map((a, i) => (
+                  <li key={i} className="flex items-center justify-between gap-3 border-t border-black/15 py-1">
+                    <span className={a.ignored ? "line-through" : ""}>
+                      {actionName(a.verb, a.kind, tr)}
+                      {validKinds.has(a.kind) && a.kind !== "villager"
+                        ? " · " + nameText(tr ? "tr" : "en", a.kind.replaceAll("-", " "))
+                        : ""}
+                    </span>
+                    {a.predicted && (
+                      <small>
+                        {tr ? "Tahmin" : "Guess"} · {actionName(a.predicted, a.kind, tr)}
+                      </small>
+                    )}
+                    <button
+                      type="button"
+                      className="min-h-10 underline"
+                      data-ignore-action={i}
+                      onClick={() =>
+                        set((s) => ({
+                          ...s,
+                          actions: s.actions?.map((h, j) => (i === j ? { ...h, ignored: !h.ignored } : h)),
+                        }))
+                      }
+                    >
+                      {a.ignored ? (tr ? "Geri al" : "Restore") : tr ? "Çıkar" : "Exclude"}
+                    </button>
+                  </li>
+                ))
+                .reverse()}
+            </ol>
+            {!confirm ? (
+              <button type="button" data-forget-memory className="min-h-10 underline" onClick={() => ask(true)}>
+                {tr ? "Köy hafızasını sil" : "Forget village memory"}
+              </button>
+            ) : (
+              <div>
+                <p>
+                  {tr
+                    ? "Bu cihazdaki köy hafızası silinsin ve öğrenme kapatılsın mı?"
+                    : "Clear village memory on this device and stop learning?"}
+                </p>
+                <button
+                  type="button"
+                  data-confirm-forget
+                  className="mr-5 min-h-10 underline"
+                  onClick={() => {
+                    session.forget();
+                    ask(false);
+                  }}
+                >
+                  {tr ? "Sil ve durdur" : "Clear and stop"}
+                </button>
+                <button type="button" className="min-h-10" onClick={() => ask(false)}>
+                  {tr ? "Vazgeç" : "Cancel"}
+                </button>
+              </div>
+            )}
+          </details>
+        </>
       )}
     </div>
   );

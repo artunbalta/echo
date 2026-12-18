@@ -7,9 +7,8 @@
  * email. A stranger asked to wait for a thing they have not seen has no reason to. So anyone may walk
  * in and look, for this long, and then the same short form stands where the village was.
  *
- * WHAT A LOOK IS NOT. It is not a visit: the question about being watched is never asked, so for
- * someone who has never said yes nothing is measured, nothing is sealed, no identity is made and
- * nothing is kept (`ParcelCanvas`'s `preview`).
+ * A preview never enables the study chain or creates a player identity. Visitors can separately
+ * choose local village memory in Your Echo. This setting never opts anyone into telemetry.
  *
  * Who is given a look and who the whole village is the server's to say, once, in `lib/previewPass.ts`.
  * This file is the number alone, so the landing can say it without carrying the server's half.

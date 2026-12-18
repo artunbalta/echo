@@ -35,7 +35,7 @@ const BEAT: Record<Gathering["kind"], Key> = {
   naming: "gathering.naming",
 };
 
-export default function Gatherings({ world, cell, consent, chain }: { world: () => PlanetWorld | null; cell: string; consent: ConsentState; chain: MeasureChain }) {
+export default function Gatherings({ world, cell, consent, chain, observe }: { observe?:import("./useVillageMemory").Observe; world: () => PlanetWorld | null; cell: string; consent: ConsentState; chain: MeasureChain }) {
   const [line, setLine] = useState<string | null>(null);
   const lang = useLang();
   const langRef = useRef(lang);
@@ -54,6 +54,7 @@ export default function Gatherings({ world, cell, consent, chain }: { world: () 
     };
 
     const tell = async (e: AttendEvent, at: { x: number; y: number }, audience: number) => {
+      if(e.kind==="joined")observe?.("attend",e.gathering.kind);
       const label = attendanceLabel(e);
       let knew = false;
       // The village hears of it (a deed), once the card has been answered either way.

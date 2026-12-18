@@ -194,13 +194,34 @@ export default function Bench() {
   return (
     <BenchShell>
       <StepBeacon name="bench" />
-      <section className={s.hero}>
+      <section className={s.film} id="two-visits">
         <div>
           <h1>
             Can AI predict
             <br />
             your answers?
           </h1>
+          <p className={s.lead}>
+            Kukauch needs a hand with a fishing net. You help on one visit and decline on the other.
+            When he asks you to stay until sundown, what will your Echo say?
+          </p>
+          <div className={s.actions}>
+            <Link href="/parcel/84dcee5ffffffff#your-echo" prefetch={false} className={s.button}>Try it in the village</Link>
+            <a href="#twin-audit" className={s.link}>Read the audit</a>
+          </div>
+        </div>
+        <figure>
+          <video data-two-visits controls playsInline preload="none" poster="/film/two-visits.jpg"
+            aria-label="Two visits to Kukauch. In the first, Echo offers to help mend the net. In the second, Echo leaves before dark."
+            src="/film/two-visits.mp4" width="1080" height="1350">
+            <a href="/film/two-visits.mp4">Watch two visits</a>
+          </video>
+          <figcaption>Gameplay demonstration · 20 seconds</figcaption>
+        </figure>
+      </section>
+      <section className={s.hero} id="twin-audit">
+        <div>
+          <h2>The twin audit</h2>
           <p className={s.lead}>
             In a study of {count(audit.people)} people, the crowd’s median answer beat {all(below)} AI twins we tested. When
             we added the person’s earlier answer to the same question, {all(pastRetest)} did better than simply repeating
