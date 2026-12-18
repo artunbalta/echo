@@ -287,8 +287,9 @@ function valueNoise(
   const gy = Math.floor(y / cellM);
   const u = fade(x / cellM - gx);
   const v = fade(y / cellM - gy);
-  const lo = corner(gx, gy) + (corner(gx + 1, gy) - corner(gx, gy)) * u;
-  const hi = corner(gx, gy + 1) + (corner(gx + 1, gy + 1) - corner(gx, gy + 1)) * u;
+  const a = corner(gx, gy), b = corner(gx, gy + 1);
+  const lo = a + (corner(gx + 1, gy) - a) * u;
+  const hi = b + (corner(gx + 1, gy + 1) - b) * u;
   return lo + (hi - lo) * v;
 }
 
@@ -373,10 +374,21 @@ function sceneSampler(
       const cellM = wavelength;
       const octaveSalt = salt + o;
       const cache = new Map<number, number>();
+      // A drawable octave spans at least two lattice steps. Its compact
+      // array includes the far corner of the last interpolated cell.
+      const edge = grid ? Math.ceil(grid.half * step / cellM) + 1 : 0;
+      const width = 2 * edge + 1;
+      const corners = grid ? new Float64Array(width * width).fill(NaN) : null;
       octaves.push({
         cellM,
         amplitude,
         corner: (i, j) => {
+          if (corners && Math.abs(i) <= edge && Math.abs(j) <= edge) {
+            const idx = (j + edge) * width + i + edge;
+            const value = corners[idx]!;
+            if (!Number.isNaN(value)) return value;
+            return corners[idx] = hashPosition(i * cellM, j * cellM, octaveSalt) * 2 - 1;
+          }
           const k = key(i, j);
           let value = cache.get(k);
           if (value === undefined) {
@@ -426,10 +438,7 @@ function sceneSampler(
     const k = key(i, j);
     let value = idx >= 0 ? denseOffsets![idx] : offset.get(k);
     if (value === undefined || Number.isNaN(value)) {
-      const x = i * step;
-      const y = j * step;
-      let sum = 0;
-      for (const octave of octaves) sum += octave.amplitude * valueNoise(x, y, octave.cellM, octave.corner);
+
       // The taper reads the LOWEST macro ground within one lattice step, not the ground underfoot.
       //
       // That one word is what makes "no coastline moves" exact rather than nearly true. Every
@@ -442,9 +451,13 @@ function sceneSampler(
       //
       // It is also why the taper is a smoothstep of the eroded height rather than a hard test: the
       // ramp is shifted one step seaward, not broken, so nothing steps at the edge of the band.
-      const h = erodedGroundAt(i, j);
-      const t = h <= 0 ? 0 : h >= detail.taperM ? 1 : fade(h / detail.taperM);
-      value = sum * t;
+      const h = groundAt(i, j) <= 0 ? 0 : erodedGroundAt(i, j);
+      value = 0;
+      if (h > 0) {
+        const x = i * step, y = j * step;
+        for (const octave of octaves) value += octave.amplitude * valueNoise(x, y, octave.cellM, octave.corner);
+        if (h < detail.taperM) value *= fade(h / detail.taperM);
+      }
       if (idx >= 0) denseOffsets![idx] = value;
       else offset.set(k, value);
     }
@@ -1074,9 +1087,11 @@ export function buildRegionScene(
       const x = at(i);
       const y = at(j);
       const d = patch.toDirection(x, y);
-      const elevation = normalisedHeight(field.elevation(d), calibration);
+      const raw = field.elevation(d);
+      const elevation = normalisedHeight(raw, calibration);
       macro[idx] = elevation * opts.heightScaleM;
-      const surface = elevation <= 0 ? "ocean" : biome(elevation, field.moisture(d), field.temperature(d));
+      const surface = elevation <= 0 ? "ocean" : biome(elevation, field.moisture(d),
+        field.temperatureAtElevation?.(d, raw) ?? field.temperature(d));
       biomes[idx] = biomeIndex.get(surface)!;
       // Interior membership was already decided by the projected H3 polygons.
       // Delegate ties and the one-step rim to the exact spherical cell lookup.

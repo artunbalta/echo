@@ -812,3 +812,30 @@ test("region membership reuses the projected polygons without changing parcel ow
     assert.equal(bound.contains(x, y), index >= 0);
   }
 });
+
+test("reusing raw altitude and compact noise corners preserves climate, mesh and continuous height", () => {
+  // Compare with a field that computes its own altitude and a height
+  // sampler without any region cache. Also walk beyond the dense grid.
+  const { temperatureAtElevation, ...independent } = field;
+  assert.ok(temperatureAtElevation);
+  let samples = 0;
+  const reused = {
+    ...field,
+    temperatureAtElevation(point: Parameters<typeof field.temperature>[0], raw: number) {
+      samples++;
+      assert.equal(raw, field.elevation(point));
+      return temperatureAtElevation!(point, raw);
+    },
+  };
+  const opts = { resolution: 24, heightScaleM: 2650 };
+  const fast = buildRegionScene(DEMO_CELL, 0, reused, calibration, RADIUS, opts);
+  const slow = buildRegionScene(DEMO_CELL, 0, independent, calibration, RADIUS, opts);
+  assert.ok(samples > 0);
+  assert.deepEqual(fast.chunks, slow.chunks);
+  assert.deepEqual(fast.composition, slow.composition);
+  const sample = createSceneHeight(createTangentPatch(DEMO_CELL, RADIUS), independent, calibration, opts);
+  for (let i = -140; i <= 140; i++) {
+    const x = i * 12.75, y = (i % 17) * 16.5;
+    assert.equal(fast.heightAt(x, y), sample(x, y));
+  }
+});

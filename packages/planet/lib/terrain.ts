@@ -100,6 +100,8 @@ export interface TerrainField {
   moisture(p: Vec3): number;
   /** How warm a place is, 0..1. Latitude and altitude, not a noise field. */
   temperature(p: Vec3): number;
+  /** Same temperature when the caller already sampled raw (pre-calibration) altitude. */
+  temperatureAtElevation?(p: Vec3, raw: number): number;
 }
 
 // ── seeding ─────────────────────────────────────────────────────────────────────
@@ -201,7 +203,7 @@ export function createTerrain(seed: string, tuning: TerrainTuning = DEFAULT_TUNI
     return clamp(0.5 + 0.52 * n + band, 0, 1);
   };
 
-  const temperature = (p: Vec3): number => {
+  const temperatureAtElevation = (p: Vec3, raw: number): number => {
     const [x, y, z] = p;
 
     // Latitude sets it, but measured as sin(latitude), which is the y component itself. That makes
@@ -215,7 +217,7 @@ export function createTerrain(seed: string, tuning: TerrainTuning = DEFAULT_TUNI
     // calibrated sea level, because the signature the design document specifies has no sea level in
     // it. Since calibration puts sea level a little below zero, the effect is that coastal lowland
     // gets no penalty and only real high ground is cold, which is the behaviour we wanted anyway.
-    temp -= t.lapseRate * Math.max(0, elevation(p));
+    temp -= t.lapseRate * Math.max(0, raw);
 
     // A small local term so isotherms are not perfect circles. Deliberately too weak to make a pole
     // warm or a tropic cold: latitude is not up for negotiation, section 5.5.
@@ -225,7 +227,8 @@ export function createTerrain(seed: string, tuning: TerrainTuning = DEFAULT_TUNI
     return clamp(temp, 0, 1);
   };
 
-  return { seed, tuning, elevation, moisture, temperature };
+  const temperature = (p: Vec3) => temperatureAtElevation(p, elevation(p));
+  return { seed, tuning, elevation, moisture, temperature, temperatureAtElevation };
 }
 
 // ── the seed, and the one land predicate ────────────────────────────────────────
