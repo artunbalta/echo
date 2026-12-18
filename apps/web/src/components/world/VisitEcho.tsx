@@ -133,16 +133,17 @@ type Session = ReturnType<typeof useVisitEcho>;
 export function VisitButton({ session }: { session: Session }) {
   const tr = useLang() === "tr";
   const { calls, correct } = session.result;
+  const label = session.state.log.length ? (tr ? "Aç" : "View") : tr ? "Dene" : "Try it";
   return (
     <button
       data-visit-echo
-      className="pointer-events-auto inline-flex min-h-10 items-center gap-2 bg-black px-3 text-[13px] text-white hover:bg-neutral-800"
+      className="pointer-events-auto inline-flex min-h-10 items-center gap-2 max-[390px]:gap-1 bg-black px-3 text-[13px] text-white hover:bg-neutral-800"
       type="button"
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => openPanel("visit")}
     >
       {tr ? "Yankın" : "Your Echo"}{" "}
-      <span className="tabular-nums text-white/75">{calls ? correct + "/" + calls : tr ? "Dene" : "Try it"}</span>
+      <span className="tabular-nums text-white/75">{calls ? correct + "/" + calls : label}</span>
     </button>
   );
 }
@@ -222,25 +223,29 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
       ) : (
         <>
           <div className="leading-snug" data-visit-summary>
-            {result.calls ? (
-              <p className="font-serif text-2xl">
+            <p className="mb-3 font-serif text-2xl">
+              {result.calls
+                ? tr
+                  ? "Doğru tahminler · " + result.correct + "/" + result.calls
+                  : "Correct predictions · " + result.correct + " of " + result.calls
+                : state.log.length
+                  ? tr
+                    ? "Henüz puanlanmış tahmin yok."
+                    : "No scored predictions yet."
+                  : tr
+                    ? "Sence ne diyeceğini bilebilir mi?"
+                    : "Can it guess what you’ll say?"}
+            </p>
+            {!state.log.length && (
+              <p className="my-3 text-sm">
                 {tr
-                  ? "Yankın " + result.calls + " tahminden " + result.correct + " tanesini bildi."
-                  : "Your Echo called " + result.correct + " of " + result.calls + " replies correctly."}
-              </p>
-            ) : (
-              <p className="font-serif text-2xl">
-                {tr ? "Sence ne diyeceğini bilebilir mi?" : "Can it guess what you’ll say?"}
+                  ? "Köylülerin notlarını yanıtla. Yankın sen seçmeden tahminde bulunur. İstersen bir yanıtı ona bırakabilirsin."
+                  : "Answer a note from the village. Your Echo makes a prediction before you choose. You can also let it speak for you."}
               </p>
             )}
-            <p className="my-3 text-sm">
-              {tr
-                ? "Köylülerin notlarını yanıtla. Yankın sen seçmeden tahminde bulunur. İstersen bir yanıtı ona bırakabilirsin."
-                : "Answer a note from the village. Your Echo makes a prediction before you choose. You can also let it speak for you."}
-            </p>
             <p className="mb-4 text-[13px] text-neutral-600">
               {tr
-                ? "Yalnızca bu ziyaret için. İlk yanıt ve eşit olasılıklar tahmin sayılmaz. Yankının yanıtlarından öğrenmez."
+                ? "Yanıtlar yalnızca bu ziyaret için kullanılır. Yankın iki seçenek eşitken tahminde bulunmaz. Kendi yanıtlarından öğrenmez."
                 : "Replies stay in this tab. Echo skips guesses until one answer looks more likely. Its own replies never count."}
             </p>
           </div>

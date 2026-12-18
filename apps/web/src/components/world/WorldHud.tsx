@@ -180,7 +180,7 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
           {title}
         </h1>
         {/* One row, and each thing in it says what it is: the echo's mark, and what it has waiting. */}
-        <div className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[370px]:[&>*]:px-1.5 max-[370px]:[&>*]:text-[12px]" : ""}`}>
+        <div className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[390px]:gap-1 max-[390px]:[&>*]:px-1 max-[390px]:[&>*]:text-[12px]" : ""}`}>
           {meter}
           {under}
           {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (
