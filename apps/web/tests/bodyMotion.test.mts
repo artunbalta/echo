@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Bone, Quaternion, Vector3 } from "three";
 import { PoseFollow, speechBeat } from "../src/game/world/bodyMotion";
+import { doorContact, reachPalm } from "../src/game/world/actionContact";
+import { createMeasureChain } from "../src/game/world/measure";
+import { type HouseFootprint } from "../src/game/world/settlementLayer";
+import { buildCharacter } from "../src/game/three/character";
+import { gestureCharacter } from "../src/game/three/gestures";
 
 test("gestures come to rest and use a single leading hand", () => {
   for (let offset=0; offset<7;offset+=1.1) {
@@ -37,9 +42,6 @@ test("hands ease independently of frame rate, planted feet and a new actor snap 
   assert.ok(Math.abs(animate(30)-animate(120))<1e-6);
 });
 
-import { doorContact, reachPalm } from "../src/game/world/actionContact";
-import { createMeasureChain } from "../src/game/world/measure";
-import { type HouseFootprint } from "../src/game/world/settlementLayer";
 
 test("the approach follows the door planks and the actual offset on each facade", () => {
   for (let i=0; i<32; i++) {
@@ -82,4 +84,23 @@ test("a preview cannot arm the collector or change stored consent", () => {
   } finally {
     guest.dispose();
   }
+});
+
+
+test("all three audible knocks have a separate strike and recoil", () => {
+  const actor = buildCharacter("visitor", true);
+  let impacts = 0, contacts = 0, touching = false;
+  for (let i = 0; i <= 120; i++) {
+    const frame = gestureCharacter(actor, "knock", { t: i / 100, holdS: 1.2, ahead: .32, side: 0, up: .8 });
+    const now = (frame.R?.[2] ?? 0) >= .295;
+    if (now && !touching) contacts++;
+    if (frame.released > impacts) {
+      assert.equal(now, true);
+      impacts = frame.released;
+    }
+    touching = now;
+  }
+  assert.equal(contacts, 3);
+  assert.equal(impacts, 3);
+  assert.equal(touching, false);
 });

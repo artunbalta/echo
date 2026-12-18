@@ -88,7 +88,7 @@ function gripShapes(mesh: Skin) {
     shapes.push(shape);
   }
   g.morphTargetsRelative = true;
-  g.morphAttributes.position = shapes;
+  g.morphAttributes = { ...g.morphAttributes, position: shapes };
   mesh.updateMorphTargets();
 }
 
