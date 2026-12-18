@@ -1,4 +1,4 @@
-import { forecastVisit, type Visit } from "./visit";
+import { forecastNote, type Visit } from "./visit";
 import { predict } from "./adaptive";
 import { known, outcomesOf, ON } from "./calls";
 import type { Book, Envelope } from "./envelopes";
@@ -130,7 +130,7 @@ export async function anticipate(
   // Only the private two-answer rehearsal can use this profile. Keep
   // the research book and all previously sealed predictions unchanged.
   if (memory) {
-    const personal = forecastVisit(
+    const personal = forecastNote(
       memory,
       prompt.kind === "dark-lantern" ? "delay" : "quick",
       prompt.kind === "caught-lamb" ? "animals" : "help",

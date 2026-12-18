@@ -1,3 +1,6 @@
+import { readChallenge } from "./challenge";
+import { nextSequence, predictTrial, readTrial, type Trial } from "./learning";
+import { storyLength } from "./notes";
 import type { Choice, Cost, Visit } from "./visit";
 
 // Keep only actions and broad context. No text, time, path, coordinates, item IDs or resident names.
@@ -16,6 +19,8 @@ export const domains = [
 ] as const;
 export type Domain = (typeof domains)[number];
 export type Habit = {
+  seq?: number;
+  trial?: Trial;
   verb: string;
   kind: string;
   domain: Domain;
@@ -36,7 +41,7 @@ const groups: [Domain, Set<string>][] = [
   [
     "people",
     words(
-      "talk ask greet greet-warm knock wave join attend nod bow thank say-true say-tava sit-tea sit-with sit-close sit-far listen ask-end respect sorry agree differ point scold laugh back",
+      "talk ask ask-work ask-more ask-need ask-place ask-next greet greet-warm knock wave join attend nod bow thank say-true say-tava sit-tea sit-with sit-close sit-far listen ask-end respect sorry agree differ point scold laugh back",
     ),
   ],
   [
@@ -82,7 +87,7 @@ export function remember(s: Visit, h: Habit): Visit {
   // Long runs should not expel every encounter from memory.
   const same = past.filter((a) => a.domain === h.domain);
   const drop = same.length >= 32 ? same[0] : past.length >= memoryLimit ? past[0] : undefined;
-  return { ...s, actions: [...(drop ? past.filter((a) => a !== drop) : past), h] };
+  return { ...s, actions: [...(drop ? past.filter((a) => a !== drop) : past), { ...h, seq: nextSequence(s) }] };
 }
 export function historyOf(s: Visit) {
   const actions = (s.actions ?? []).filter((h) => !h.ignored);
@@ -123,11 +128,13 @@ export function contextEvidence(s: Visit, cost: Cost, topic?: Domain) {
   }
   return { mass, support };
 }
-export function selectAction<T extends { id: string }>(s: Visit, kind: string, available: readonly T[]) {
-  let winner: T | undefined,
-    best = 0,
-    tie = false;
-  for (const v of available) {
+export function actionForecast<T extends { id: string }>(
+  s: Visit,
+  kind: string,
+  available: readonly T[],
+): { winner?: T; trial?: Trial } {
+  if (!available.length) return {};
+  const scores = available.map((v) => {
     const group = toHabit(v.id, kind).domain;
     let score = 0;
     let age = 0;
@@ -140,13 +147,24 @@ export function selectAction<T extends { id: string }>(s: Visit, kind: string, a
       if (entry.ignored || entry.delegated || !entry.topic || entry.topic !== group) continue;
       score += entry.choice === 0 ? 0.5 : -0.35;
     }
-    if (score > best) {
-      best = score;
-      winner = v;
-      tie = false;
-    } else if (score === best) tie = true;
-  }
-  return tie ? undefined : winner;
+    return Math.max(0, score);
+  });
+  if (available.length === 1) return scores[0] > 0 ? { winner: available[0] } : {};
+  const choices = available.map((v) => v.id);
+  if (choices.length > 4 || new Set(choices).size !== choices.length) return {};
+  const total = scores.reduce((sum, v) => sum + Math.sqrt(v), choices.length);
+  const trial = predictTrial(
+    s,
+    { kind: "object", key: kind, choices },
+    scores.map((v) => (1 + Math.sqrt(v)) / total),
+  );
+  const best = Math.max(...trial.p);
+  const winner =
+    trial.p.filter((v) => best - v < 1e-9).length === 1 ? available[trial.p.indexOf(best)] : undefined;
+  return { trial, winner };
+}
+export function selectAction<T extends { id: string }>(s: Visit, kind: string, available: readonly T[]) {
+  return actionForecast(s, kind, available).winner;
 }
 export function keyForMemory(subject: string) {
   return "echo.village.memory.v1." + (subject || "guest");
@@ -156,10 +174,16 @@ const pick = (x: unknown) => x === 0 || x === 1;
 const safe = (x: unknown) => typeof x === "string" && x.length <= 160 && /^[\w:./-]+$/.test(x);
 export function packMemory(s: Visit) {
   // The ferry is separately opted into for this visit only.
-  return JSON.stringify({ version: 1, offset: s.offset ?? 0, log: s.log, actions: s.actions ?? [] });
+  return JSON.stringify({
+    version: 1,
+    challenge: s.challenge,
+    offset: s.offset ?? 0,
+    log: s.log,
+    actions: s.actions ?? [],
+  });
 }
 export function readMemory(raw: string | null): Visit | null {
-  if (!raw || raw.length > 160000) return null;
+  if (!raw || raw.length > 360000) return null;
   try {
     const r = JSON.parse(raw);
     if (
@@ -175,6 +199,14 @@ export function readMemory(raw: string | null): Visit | null {
       r.actions.length > memoryLimit
     )
       return null;
+    const seqs = new Set<number>();
+    function sequence(id: number | undefined, t?: Trial) {
+      if (id === undefined && !t) return;
+      if (!id || !Number.isSafeInteger(id) || id < 1 || id > 1e10 || seqs.has(id))
+        throw Error("Invalid observation order");
+      seqs.add(id);
+      return id;
+    }
     const log: Visit["log"] = [];
     for (const x of r.log) {
       const f = x.forecast;
@@ -192,15 +224,27 @@ export function readMemory(raw: string | null): Visit | null {
         !(pick(f.call) || f.call === null)
       )
         return null;
+      const trial = readTrial(f.trial, x.choice === 0 ? "accept" : "decline", true);
+      if (
+        f.slot !== undefined &&
+        (!Number.isInteger(f.slot) || f.slot < 0 || f.slot >= storyLength || f.slot % 2 !== x.scene % 2)
+      )
+        return null;
+      if (trial && (x.delegated || f.slot === undefined || trial.p[0] !== f.p)) return null;
+      const seq = sequence(x.seq, trial);
+      if ((log.at(-1)?.seq ?? 0) >= (seq ?? Infinity) || (log.at(-1)?.seq && !seq)) return null;
       log.push({
+        seq,
         scene: x.scene,
         choice: x.choice,
         speaker: x.speaker,
         topic: x.topic,
         cost: x.cost,
         delegated: x.delegated,
-        ignored: x.ignored === true,
+        ignored: typeof x.ignored === "boolean" ? x.ignored : undefined,
         forecast: {
+          trial,
+          slot: f.slot,
           cost: f.cost,
           p: f.p,
           baseline: f.baseline,
@@ -213,12 +257,17 @@ export function readMemory(raw: string | null): Visit | null {
     const actions: Habit[] = [];
     for (const h of r.actions) {
       if (!safe(h.verb) || !safe(h.kind)) return null;
+      const trial = readTrial(h.trial, h.verb);
+      const seq = sequence(h.seq, trial);
+      if ((actions.at(-1)?.seq ?? 0) >= (seq ?? Infinity) || (actions.at(-1)?.seq && !seq)) return null;
       actions.push({
+        trial,
+        seq,
         ...toHabit(h.verb, h.kind, safe(h.predicted) ? h.predicted : undefined),
-        ignored: h.ignored === true,
+        ignored: typeof h.ignored === "boolean" ? h.ignored : undefined,
       });
     }
-    return { log, actions, offset: r.offset, initial: [] };
+    return { log, actions, challenge: readChallenge(r.challenge), offset: r.offset, initial: [] };
   } catch {
     return null;
   }

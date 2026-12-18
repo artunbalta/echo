@@ -207,6 +207,7 @@ export default function Bench() {
           </p>
           <div className={s.actions}>
             <Link href="/parcel/84dcee5ffffffff#your-echo" prefetch={false} className={s.button}>Try it in the village</Link>
+            <Link href="/parcel/84dcee5ffffffff#learning" prefetch={false} className={s.link}>See your loss curve</Link>
             <a href="#twin-audit" className={s.link}>Read the audit</a>
           </div>
         </div>

@@ -1,0 +1,357 @@
+.curve {
+  --hair: 1px solid #000;
+  color-scheme: light;
+  color: #000;
+  background: #fff;
+  font:
+    400 14px/1.35 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.014em;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  margin: 20px 0;
+  padding-top: 14px;
+  border-top: var(--hair);
+  container-type: inline-size;
+  scroll-margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.curve * {
+  box-sizing: border-box;
+}
+.curve:focus {
+  outline: none;
+}
+.curve :is(input, button, select, summary):focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+.curve :is(input, button, select, summary) {
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  accent-color: black;
+}
+.curve :is(button, select) {
+  margin: 0;
+  border-radius: 0;
+  color: black;
+  background: white;
+}
+.curve button {
+  min-height: 42px;
+  border: 0;
+  padding: 0;
+}
+.curve button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+.curve p {
+  margin: 0;
+}
+.head,
+.scrub,
+.toggle {
+  display: flex;
+  align-items: center;
+}
+.head {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.head h3 {
+  font:
+    500 22px/1.06 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.042em;
+  margin: 0;
+}
+.head span,
+.curve .note,
+.context {
+  font-size: 13px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1.23fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: var(--hair);
+  padding: 4px 7px;
+  font-size: 14px;
+}
+.toggle {
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  width: fit-content;
+}
+.toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.empty {
+  margin-top: 8px;
+}
+.empty button,
+.curve .download {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-align: left;
+}
+.chart {
+  display: flex;
+  height: clamp(95px, 30cqw, 124px);
+  margin: 12px 8px 7px 0;
+  gap: 10px;
+}
+.scale {
+  position: relative;
+  width: 2.6em;
+  font-size: 12px;
+}
+.scale span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot :is(path, polyline),
+.scores path {
+  fill: none;
+  stroke: black;
+  stroke-width: 1.5;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.plot .grid {
+  stroke-width: 0.6;
+  stroke-opacity: 0.36;
+}
+.plot .loss,
+.scores path.loss {
+  stroke-width: 2.4;
+}
+.plot .baselineLoss,
+.scores path.baselineLoss {
+  stroke-dasharray: 6 4;
+}
+.plot .neuralLoss,
+.scores path.neuralLoss {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: black;
+  transform: translateX(-0.5px);
+}
+.cursor i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #000;
+  background: white;
+}
+.cursor .loss {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: black;
+  z-index: 3;
+}
+.cursor .baselineLoss {
+  width: 10px;
+  height: 10px;
+  z-index: 2;
+}
+.cursor .neuralLoss {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  z-index: 1;
+}
+.plot input {
+  position: absolute;
+  z-index: 4;
+  appearance: none;
+  height: calc(100% + 16px);
+  width: calc(100% + 16px);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  left: -8px;
+  top: -8px;
+  cursor: ew-resize;
+  background: transparent;
+  touch-action: pan-y;
+}
+.plot input::-webkit-slider-thumb {
+  appearance: none;
+  border: 0;
+  width: 16px;
+  height: 16px;
+  background: transparent;
+}
+.plot input::-moz-range-thumb {
+  border: 0;
+  width: 16px;
+  height: 16px;
+  background: transparent;
+}
+.plot input::-moz-range-track {
+  border: 0;
+  background: transparent;
+}
+.scrub {
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.scrub button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 40px;
+}
+.scrub svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.4;
+}
+.curve .chosen {
+  font-size: 18px;
+  line-height: 1.17;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.scores {
+  width: 100%;
+  margin-block: 10px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.scores :is(th, td) {
+  font-weight: 400;
+  padding-block: 5px;
+  padding-inline: 3px 0;
+  text-align: right;
+  vertical-align: middle;
+}
+.scores tr {
+  border-bottom: var(--hair);
+}
+.scores th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.scores .active,
+.scores .active th,
+.scores .active td {
+  font-weight: 650;
+}
+.scores svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  overflow: visible;
+}
+.curve .note {
+  margin-block: 8px;
+}
+.details {
+  padding: 0;
+  margin: 0;
+}
+.details summary {
+  padding-block: 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.details p {
+  margin-bottom: 9px;
+}
+.details .scores {
+  margin-top: 0;
+}
+.details .scores :is(th, td):not(:first-child) {
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .scrub button:enabled:hover {
+    background: black;
+    color: white;
+  }
+  .details summary:hover,
+  .curve .download:hover,
+  .empty button:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@container (max-width:300px) {
+  .curve .filters select {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  .scores {
+    font-size: 12px;
+  }
+  .scores svg {
+    width: 15px;
+    margin-right: 4px;
+    overflow: hidden;
+  }
+  .curve .details th {
+    font-size: 12px;
+  }
+  .head h3 {
+    font-size: 20px;
+  }
+}
+@container (max-width:258px) {
+  .curve .filters {
+    gap: 4px;
+  }
+  .curve .filters select {
+    font-size: 12px;
+  }
+  .scores svg {
+    margin-right: 4px;
+  }
+  .details .scores :is(th, td) {
+    font-size: 11.5px;
+  }
+}

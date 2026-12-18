@@ -416,8 +416,9 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
     if (!mayMeet) return;
     const meet = () => {
       const hash=window.location.hash;
-      if(hash!=="#meet-your-echo"&&hash!=="#your-echo")return;
-      openPanel(hash==="#your-echo"?"visit":"encounter");
+      if(hash!=="#meet-your-echo"&&hash!=="#your-echo"&&hash!=="#learning")return;
+      visit.openLoss.current=hash==="#learning";
+      openPanel(hash==="#meet-your-echo"?"encounter":"visit");
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     };
     meet();

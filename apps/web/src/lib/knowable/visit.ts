@@ -1,8 +1,13 @@
+import { probes, type Challenge, type Snapshot } from "./challenge";
+import { nextSequence, notePrompt, predictTrial, type Trial } from "./learning";
+import { story, storyLength } from "./notes";
 import { contextEvidence, replyLimit, type Domain, type Habit } from "./habits";
 export type Cost = "quick" | "delay" | "comfort";
 export type Choice = 0 | 1; // 0 = take on the cost. Independent of button position.
 export type Example = { cost: Cost; choice: Choice };
 export type Forecast = {
+  trial?: Trial;
+  slot?: number;
   cost: Cost;
   p: number;
   baseline: number;
@@ -11,6 +16,7 @@ export type Forecast = {
   similar: number;
 };
 export type Decision = Example & {
+  seq?: number;
   speaker: string;
   topic?: Domain;
   scene: number;
@@ -18,7 +24,13 @@ export type Decision = Example & {
   delegated: boolean;
   ignored?: boolean;
 };
-export type Visit = { actions?: Habit[]; offset?: number; initial: Example[]; log: Decision[] };
+export type Visit = {
+  challenge?: Challenge;
+  actions?: Habit[];
+  offset?: number;
+  initial: Example[];
+  log: Decision[];
+};
 
 export function voyageExamples(choices: readonly Choice[]): Example[] {
   const costs: Cost[] = ["quick", "delay", "comfort", "delay"];
@@ -75,6 +87,45 @@ export function forecastVisit(state: Visit, cost: Cost, topic?: Domain): Forecas
   };
 }
 
+// Preview estimates and measured decisions share a policy. Only actual
+// choices with a frozen menu are allowed to become a measured example.
+export function forecastNote(s: Visit, cost: Cost, topic?: Domain, slot = -1): Forecast {
+  const f = forecastVisit(s, cost, topic);
+  const trial = predictTrial(s, notePrompt(slot, cost, topic), [f.p, 1 - f.p]);
+  const p = trial.p[0];
+  return {
+    ...f,
+    p,
+    call: Math.abs(p - 0.5) < 1e-9 ? null : p > 0.5 ? 0 : 1,
+    ...(slot >= 0 ? { slot, trial } : {}),
+  };
+}
+// Hold the opening arc fixed. Keep each two-part exchange together, and
+// never offer the same pair twice in a round. Only reorder unplayed pairs.
+export function nextNote(s: Visit): number {
+  const i = (s.offset ?? 0) + s.log.length;
+  const pos = i % storyLength;
+  if (pos % 2 === 1) return (s.log.at(-1)?.forecast.slot ?? pos - 1) + 1;
+  if (pos < 8) return pos;
+  const used = new Set(s.log.slice(-pos).map((row) => row.forecast.slot ?? row.scene % storyLength));
+  let best = pos,
+    high = -Infinity;
+  const entropy = (v: number) => -v * Math.log(v) - (1 - v) * Math.log(1 - v);
+  for (let slot = 8; slot < storyLength; slot += 2) {
+    if (used.has(slot)) continue;
+    const meta = story(slot, false, false, []);
+    const f = forecastNote(s, meta.cost, meta.topic, slot);
+    const a = f.trial!.neural[0],
+      b = f.trial!.ablated[0];
+    const disagreement = entropy((a + b) / 2) - (entropy(a) + entropy(b)) / 2;
+    const value = disagreement + 0.2 * entropy(f.p);
+    if (value > high) {
+      best = slot;
+      high = value;
+    }
+  }
+  return best;
+}
 export function decideVisit(
   state: Visit,
   speaker: string,
@@ -86,11 +137,39 @@ export function decideVisit(
   if (scene !== (state.offset ?? 0) + state.log.length) return state;
   const choice = action === "echo" ? forecast.call : action;
   if (choice === null) return state;
-  const entry = { speaker, scene, topic, cost: forecast.cost, forecast, choice, delegated: action === "echo" };
+  const delegated = action === "echo";
+  const entry = {
+    seq: nextSequence(state),
+    speaker,
+    scene,
+    topic,
+    cost: forecast.cost,
+    forecast: delegated ? { ...forecast, trial: undefined } : forecast,
+    choice,
+    delegated,
+  };
   // Roll old pairs out together. The absolute scene number never goes backwards.
-  if (state.log.length >= replyLimit)
-    return { ...state, offset: (state.offset ?? 0) + 2, log: [...state.log.slice(2), entry] };
-  return { ...state, log: [...state.log, entry] };
+  const next: Visit =
+    state.log.length >= replyLimit
+      ? { ...state, offset: (state.offset ?? 0) + 2, log: [...state.log.slice(2), entry] }
+      : { ...state, log: [...state.log, entry] };
+  if (delegated || !forecast.trial || state.challenge?.late) return next;
+  const n = scoredNotes(next);
+  if (!state.challenge && n === 6) next.challenge = { early: checkpoint(next), answers: [] };
+  if (state.challenge && n === 18) next.challenge = { ...state.challenge, late: checkpoint(next) };
+  return next;
+}
+
+export function scoredNotes(s: Visit) {
+  return s.log.filter((x) => x.forecast.trial && !x.delegated).length;
+}
+function checkpoint(s: Visit): Snapshot {
+  const forecasts = probes.map(([cost, topic], i) => forecastNote(s, cost, topic, storyLength + i).trial!);
+  return {
+    echo: forecasts.map((t) => t.p[0]),
+    neural: forecasts.map((t) => t.neural[0]),
+    frequency: forecasts.map((t) => t.baseline[0]),
+  };
 }
 
 export function visitResults({ log }: Visit) {

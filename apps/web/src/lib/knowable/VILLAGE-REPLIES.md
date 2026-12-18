@@ -1,5 +1,7 @@
 # ECHO / Village replies
 
+For the current forecasting system, adaptive order, log loss, blind comparison and memory limits, see [Stage 7](STAGE7.md). This note documents the underlying village rule and the separate directional and Brier summaries.
+
 ## What the game predicts
 
 Before a player answers a resident, can a short history of that player's decisions improve the probability assigned to their next reply? In this activity the predicted event is a choice to take on a cost. The score has no interpretation as a percentage of a person understood.
@@ -13,7 +15,7 @@ The model is deliberately small enough to inspect after every choice. This follo
 1. A player opens a note or chooses a conversation with a resident. Each of twelve stories has two turns. Both routes share the same 24 decisions. After the last pair, the next round revisits the stories. Repeated items must be separated from fresh items in an evaluation. A conversation can continue by letter.
 2. A snapshot is made when each question opens. It contains the probability, the comparison forecast, the context, the amount of evidence and the directional prediction if any. The reply has no role in this computation. The snapshot stays in the browser. It is not a cryptographic commitment.
 3. The player sees the predictions only after answering. The estimate for another similar situation can then change. Showing this feedback may influence future choices. An independent evaluation needs a group that receives no feedback until the end.
-4. A direct choice updates the model. A delegated choice influences dialogue but supplies neither an observation nor a test. Leaving or reading a note produces no inferred refusal. Tied forecasts make no directional prediction. The first unseeded choice has no earlier evidence and does not enter the error estimate.
+4. A direct choice updates the model. A delegated choice influences dialogue but supplies neither an observation nor a test. Leaving or reading a note produces no inferred refusal. Tied forecasts make no directional prediction. The first unseeded choice has no earlier evidence and stays out of the Brier estimate. It does enter the new log loss curve.
 5. The player can exclude a reply from future learning. Future forecasts replay the retained sequence, including the changing model weights. The old test remains in the displayed historical score. Clearing village memory resets this activity and turns off local learning, including the imported history. It does not erase a separately saved ferry game.
 
 ## Optional device memory
@@ -34,7 +36,7 @@ Walking pace is estimated from the smoothed fraction of running blocks. The comp
 
 Prediction can change what it measures. The distinction between direct and delegated actions follows the problem described by [Perdomo et al.](https://proceedings.mlr.press/v119/perdomo20a.html) and [Oesterheld et al.](https://proceedings.mlr.press/v216/oesterheld23a.html). Excluding delegated choices removes direct self-training. It cannot remove selection bias if people delegate the hardest cases. The correction controls implement a design recommendation consistent with [Amershi et al.](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/) and the control manipulation studied by [Dietvorst, Simmons and Massey](https://doi.org/10.1287/mnsc.2016.2643). Their results cannot establish that people will prefer this interface.
 
-## How a forecast is made
+## The village component of the forecast
 
 Let y = 1 mean accepting the cost. The underlying choice ID is 0 for that answer, whichever way the buttons are ordered. Let w be 1 for a direct reply and ½ for an imported ferry answer. A smoothed frequency is
 
@@ -53,7 +55,7 @@ The ferry sequence is mapped to quick favour, delay, personal sacrifice and dela
 
 The mixture probability is p = Σ aᵢ qᵢ. After observing a direct answer, each candidate weight aᵢ is multiplied by qᵢ for a positive outcome and by 1 − qᵢ otherwise. The weights are then normalized. This is a finite sequential mixture, motivated by [Hoeting et al.](https://sites.stat.washington.edu/www/research/online/hoeting1999.pdf) and [Hutter](https://arxiv.org/abs/cs/0301014). The starting weights, discount and category boundaries are explicit assumptions. No guarantee that these candidates contain the true process is made.
 
-With opted-in action memory, let M be the weight of the matched action observations and S the positive portion. Each explicit match on cost contributes 0.38, a topical match 0.26. Repeated verbs halve in weight each time going backwards. The final probability is (k p + S) / (k + M) with k = 2 + √n, where n counts related direct and imported examples. Running and walking do not enter this transfer. The private Meet Your Echo rehearsal can blend a related village estimate into its binary prediction with weight capped at 0.45. No rehearsal answer is written back. All weights are design assumptions pending a held-out test.
+With opted-in action memory, let M be the weight of the matched action observations and S the positive portion. Each explicit match on cost contributes 0.38, a topical match 0.26. Repeated verbs halve in weight each time going backwards. The village component before the neural mixture is (k p + S) / (k + M) with k = 2 + √n, where n counts related direct and imported examples. Running and walking do not enter this transfer. The private Meet Your Echo rehearsal can blend a related village estimate into its binary prediction with weight capped at 0.45. No rehearsal answer is written back. All weights are design assumptions pending a held-out test.
 
 The first six turns use quick, delay, personal, quick, delay, personal. At the first turn a refusal moves the same-context prediction from 50% to about 36%. The corresponding prediction for another cost is about 43%. Without further evidence, delegating the next reply leaves both values unchanged. Each estimate can be inspected by excluding a previous answer. A change after exclusion is a calculation under a changed input, never a causal explanation of the player's motives.
 

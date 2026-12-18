@@ -47,6 +47,7 @@
  * are kept, the same line whoever you are talking to.
  */
 import { workStory } from "./villageVoices";
+import { actionForecast } from "@/lib/knowable/habits";
 import { Conversation, type useVisitEcho } from "./VisitEcho";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { typingMs, type SaidMsg } from "@echo/shared";
@@ -712,6 +713,13 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     ];
     const continuation = visit && visit.state.log.length % 2 ? visit.state.log.at(-1) : null;
     const canAsk = visit && talking.age >= 13 && (!continuation || continuation.speaker === talking.id);
+    // Only menu ids go into private memory. Neither names nor dialogue text travel with them.
+    const topics = choices.map(([line,answer],i)=>({line,answer,id:[heard?"ask-more":"ask-work","ask-place","ask"][i]!}))
+      .filter(({line})=>!turns.some(t=>t.text===line));
+    const invitation=continuation?"ask-next":"ask-need";
+    const menu=canAsk?[{id:invitation},...topics]:topics;
+    const guess=visit?.enabled?actionForecast(visit.state,"conversation",menu):undefined;
+    const chooseTopic=(id:string)=>visit?.observe(id,"conversation",guess?.winner?.id,guess?.trial);
     const remembered = visit?.state.log.filter(x => x.speaker === talking.id).at(-1);
     const welcome = remembered ? (remembered.choice === 0 ? (turkish ? "Seni hatırladım. Yardımın için sağ ol." : "I remember you. Thanks again for helping.") :
       (turkish ? "Yeniden merhaba. Biraz vaktin var mı?" : "Good to see you again. Got a moment?")) : greeting;
@@ -728,13 +736,14 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
       <div aria-live="polite" className="my-4 text-[17px] leading-snug">{turns.at(-1)?.text ?? welcome}</div>
       <div className="flex flex-wrap gap-2" data-talk-choices>
         {canAsk && <button type="button" data-visit-ask className="echo-reply" onClick={() => {
+          chooseTopic(invitation);
           setAnecdote(true);
           ctx?.layer<PlayerLayer>("player")?.speakFor?.(.85);
           layer()?.replyFor?.(talking.id, 3.3, 1);
         }}>{continuation ? (turkish ? "Sonra ne oldu?" : "What happened next?") : (turkish ? "Bir şeye ihtiyacın var mı?" : "Need a hand?")}</button>}
-        {choices.filter(([line]) => !turns.some(t => t.text === line)).map(([line,answer]) =>
+        {topics.map(({line,answer,id}) =>
           <button key={line} type="button" className="echo-reply" onClick={() => {
-            visit?.observe(line===choices.at(-1)?.[0]?"ask":"talk","villager");
+            chooseTopic(id);
             setTurns(ts => [...ts, { role:"stranger", text:line }, { role:"villager", text:answer }]);
             if (spot && line === choices.at(-1)?.[0] && distance >= 6) layer()?.indicate?.(talking.id,spot);
             ctx?.layer<PlayerLayer>("player")?.speakFor?.(.92);

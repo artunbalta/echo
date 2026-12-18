@@ -52,12 +52,14 @@ import { landingLine, preparationMeasurement, provisioned, travelMeasurement, ty
 import { tradeMeasurement, type TradeReply } from "@/lib/barter";
 import { tradeLineTR } from "@/lib/residentLanguage";
 
-import {selectAction} from "@/lib/knowable/habits";
+import type { Trial } from "@/lib/knowable/learning";
+import {actionForecast,selectAction} from "@/lib/knowable/habits";
 import type { useVisitEcho } from "./VisitEcho";
 
 interface Acting {
   byEcho?:boolean;
   predicted?:string;
+  trial?:Trial;
   verb: Verb;
   thing: NearThing;
   startedAt: number;
@@ -284,7 +286,7 @@ export default function Interact({
 
   /** Tell the world: the deed and the mark, and who saw it. */
   const record = useCallback(
-    async (verb: Verb, thing: NearThing, item: string | null,predicted?:string) => {
+    async (verb: Verb, thing: NearThing, item: string | null,predicted?:string,trial?:Trial) => {
       const { interact, player } = layers();
       const at = interact?.bodyAt();
       if (!at) return;
@@ -325,7 +327,7 @@ export default function Interact({
           player?.setCarrying(false);
           return;
         }
-        if(res.ok&&!data.error)observe?.(verb.id,thing.kind,predicted);
+        if(res.ok&&!data.error)observe?.(verb.id,thing.kind,predicted,trial);
         // The pack, as the server now has it: the new thing in the hand, or the hand empty after a gift.
         if (data.pack) {
           setPack(data.pack);
@@ -425,7 +427,7 @@ export default function Interact({
   const refused = useRef(new Map<string, number>());
   /** A trade, or asking for something back for help (C58): the trade route answers, in the villager's words. */
   const tradeIt = useCallback(
-    async (verb: Verb, thing: NearThing) => {
+    async (verb: Verb, thing: NearThing, source:Acting) => {
       const { interact, villagers } = layers();
       const at = interact?.bodyAt() ?? { x: thing.x, y: thing.y };
       const person = thing.ref.slice(9);
@@ -454,7 +456,7 @@ export default function Interact({
           }
         }
         if (data.ok) {
-          observe?.(verb.id,thing.kind);
+          observe?.(verb.id,thing.kind,source.predicted,source.trial);
           refused.current.delete(person);
           void refreshDeeds();
           const w = worldRef.current();
@@ -473,7 +475,7 @@ export default function Interact({
   const wasInside = useRef(false);
   /** Your own house (C59): the home route does it, and answers with the house as it now is. */
   const homeIt = useCallback(
-    async (verb: Verb, thing: NearThing, heldMs: number) => {
+    async (verb: Verb, thing: NearThing, heldMs: number, source:Acting) => {
       const { ctx, player, interact } = layers();
       const home = ctx?.layer<HomeLayer>("home") ?? null;
       if (!ctx || !player || !home) return;
@@ -499,7 +501,7 @@ export default function Interact({
           say(HOME_REFUSALS[data.error ?? ""] ?? "It will not go.");
           return;
         }
-        observe?.(verb.id,thing.kind);
+        observe?.(verb.id,thing.kind,source.predicted,source.trial);
         home.setHome({ home: data.home, owner: true });
         if (data.pack) {
           setPack(data.pack);
@@ -534,7 +536,7 @@ export default function Interact({
 
   /** Answer what the director set out (C63): the route keeps the world straight; the pack follows. */
   const stageIt = useCallback(
-    async (verb: Verb, thing: NearThing) => {
+    async (verb: Verb, thing: NearThing, source:Acting) => {
       const { interact, player, ctx } = layers();
       const at = interact?.bodyAt();
       if (!at) return;
@@ -550,7 +552,7 @@ export default function Interact({
           say(data.error === "pack_full" ? `Your pack is full: ${PACK_SIZE} things. Put something down first (I).` : "It will not come away.");
           return;
         }
-        observe?.(verb.id,thing.kind);
+        observe?.(verb.id,thing.kind,source.predicted,source.trial);
         // The route may say what happened (C75: what the tide gave); otherwise the verb's own beat.
         say(beatText(lang, data.beat ?? verb.beat));
         ctx?.layer<DirectorLayer>("director")?.set(null);
@@ -586,7 +588,7 @@ export default function Interact({
       }
       // Your own land, house and things (C59): the home route.
       if (a.thing.kind === "land" || a.thing.kind === "home" || a.thing.kind === "furnishing") {
-        if (done) void homeIt(a.verb, a.thing, heldMs);
+        if (done) void homeIt(a.verb, a.thing, heldMs, a);
         return;
       }
       // What the director set out (C63): measured like any act, answered through its own route.
@@ -596,7 +598,7 @@ export default function Interact({
         // What they had when they chose (C75): three loaves of three is not three of five.
         if (a.verb.spends) m.opts.raw = { ...m.opts.raw, held: packRef.current[a.verb.spends.item] ?? 0 };
         if (chain.armed()) void chain.emitAction(m.action, m.opts);
-        if (done) void stageIt(a.verb, a.thing);
+        if (done) void stageIt(a.verb, a.thing, a);
         return;
       }
       // Someone who came into the room (C110): through the room to them, and nothing measured.
@@ -606,7 +608,7 @@ export default function Interact({
       }
       // A trade comes back with something (C58): its own route, its own measurement.
       if (a.verb.id === "trade" || a.verb.id === "ask-back") {
-        if (done) void tradeIt(a.verb, a.thing);
+        if (done) void tradeIt(a.verb, a.thing, a);
         return;
       }
       // A moment plays out, and a hidden thing says what was found (C86).
@@ -656,19 +658,22 @@ export default function Interact({
       if (done && animal && a.thing.kind === "dog" && a.verb.id !== "shoo") heel.current.lastKind = performance.now();
       const m = measurementFor(a.verb, a.thing, { heldMs, decisionMs: a.decisionMs, abandoned, distanceM: a.thing.distanceM, amount }, interact?.audience(at.x, at.y) ?? 0);
       if (chain.armed()) void chain.emitAction(m.action, m.opts);
-      if(done&&!a.recipe&&(!touchesTheWorld(a.verb)||look))observe?.(a.verb.id,a.thing.kind,a.predicted);
-      if (done && touchesTheWorld(a.verb) && consent !== "unset") void record(a.verb, a.thing, a.verb.needs === "carrying" ? carryingRef.current : null,a.predicted);
+      if(done&&!a.recipe&&(!touchesTheWorld(a.verb)||look))observe?.(a.verb.id,a.thing.kind,a.predicted,a.trial);
+      if (done && touchesTheWorld(a.verb) && !look && consent !== "unset") void record(a.verb, a.thing, a.verb.needs === "carrying" ? carryingRef.current : null,a.predicted,a.trial);
     },
     [chain, consent, lang, layers, record, say, tradeIt, homeIt, stageIt, offerIt,makeIt,look,observe],
   );
 
   // Only use choices available in the current prompt. Freeze the call
   // before the input and carry it until the act finishes or is rejected.
-  const prediction=useRef<{ref:string;id?:string}|null>(null);
+  const prediction=useRef<{ref:string;id?:string;trial?:Trial}|null>(null);
   const begin = useCallback(
     (verb: Verb, thing: NearThing, byEcho=false) => {
       if (actingRef.current || answered.current.has(thing.ref)) return;
       if (verb.id === "talk") {
+        const offered=prediction.current;
+        if(!byEcho&&offered?.ref===thing.ref&&offered.trial?.choices.includes("talk"))
+          observe?.("talk",thing.kind,offered.id,offered.trial);
         window.dispatchEvent(new CustomEvent("echo:talk"));
         return;
       }
@@ -689,10 +694,11 @@ export default function Interact({
       player.perform(verb.pose, { x: tx, y: ty }, { ...actFor(verb, thing, carryingRef.current, aim), seat: verb.gesture === "sit" ? seatOf(ctx, thing, verb.id) : null });
       walkedIn.current = true;
       const decisionMs = seenSince.current?.ref === thing.ref ? performance.now() - seenSince.current.at : 0;
-      setActing({ verb, thing, byEcho, predicted:!byEcho&&prediction.current?.ref===thing.ref?prediction.current.id:undefined, startedAt: performance.now(), decisionMs });
+      const frozen=!byEcho&&prediction.current?.ref===thing.ref?prediction.current:null;
+      setActing({ verb, thing, byEcho, predicted:frozen?.id,trial:frozen?.trial, startedAt: performance.now(), decisionMs });
       say(null);
     },
-    [carded, layers, say],
+    [carded, layers, say, observe],
   );
 
   /** Put what is in the hand back in the pack. */
@@ -888,7 +894,10 @@ export default function Interact({
       : [];
   // What the next stage of your house takes, when it is to hand and you have not got it (C59).
   const shortFor = near?.kind === "home" && homeNow?.home() ? nextStage(homeNow.home()!) : null;
-  prediction.current=memory&&near&&!aboard&&verbs.length>1?{ref:near.ref,id:selectAction(memory.state,near.kind,verbs)?.id}:null;
+  if (memory && near && !aboard && verbs.length > 1 && !near.ref.startsWith("person:")) {
+    const {winner,trial} = actionForecast(memory.state,near.kind,verbs);
+    prediction.current={ref:near.ref,id:winner?.id,trial};
+  } else prediction.current=null;
   const echoVerb = memory && near && !aboard && !/^(moment|staged|person|egg):/.test(near.ref)
     ? selectAction(memory.state,near.kind,verbs.filter(v=>v.holdS>0&&!v.spends&&!v.takes&&
        ["examine","look","read","touch","look-out","watch","play","stroke","scratch","fish","draw","pick-up","climb","respect","tidy","tend","knock","wade","search"].includes(v.id)))

@@ -6,6 +6,7 @@ import { closePanel } from "@/lib/panels";
 import { peekUserId } from "@/lib/identity";
 import { FORGET_EVENT } from "@/lib/knowable/keeper";
 import { keyForMemory, packMemory, readMemory, remember, toHabit } from "@/lib/knowable/habits";
+import type { Trial } from "@/lib/knowable/learning";
 import type { Visit } from "@/lib/knowable/visit";
 
 const empty = (): Visit => ({ initial: [], log: [] });
@@ -16,7 +17,7 @@ function scope() {
     return null;
   }
 }
-export type Observe = (verb: string, kind: string, predicted?: string) => void;
+export type Observe = (verb: string, kind: string, predicted?: string, trial?: Trial) => void;
 
 export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
   const [state, render] = useState<Visit>(empty);
@@ -138,13 +139,18 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
   }, [set]);
   const last = useRef({ stamp: -Infinity, id: "" });
   const observe = useCallback<Observe>(
-    (verb, kind, predicted) => {
+    (verb, kind, predicted, trial) => {
       if (!awake.current || !write.current || document.hidden) return;
       const id = kind + "/" + verb,
         stamp = performance.now();
       if (last.current.id === id && stamp - last.current.stamp < 1200) return;
       last.current = { id, stamp };
-      set((s) => remember(s, toHabit(verb, kind, predicted)));
+      set((s) =>
+        remember(s, {
+          ...toHabit(verb, kind, predicted),
+          trial: trial?.choices.includes(verb) ? trial : undefined,
+        }),
+      );
     },
     [set],
   );
