@@ -461,6 +461,12 @@ html { scroll-behavior: smooth; }
 [data-place-name] { font-family:Georgia,serif; letter-spacing:.015em; font-weight:400; }
 .hud-btn, .hud-pop { background-color:rgba(13,24,25,.72); border-color:#f2e1bd38; }
 .hud-btn:hover { background:#162326dc; }
+.village-overview { display:contents; }
+/* Keep the story actions together. The recognition meter has its own
+   row when a crossing is active, including when envelopes arrive. */
+[data-hud-actions]:has([data-letters]) [data-recognition] { flex-basis:100%; pointer-events:none; }
+[data-hud-actions]:has([data-letters]) [data-recognition] > div:first-child { width:fit-content; }
+[data-hud-actions]:has([data-letters]) [data-recognition] > div { pointer-events:auto; }
 .lantern-hud { position:absolute; top:1rem; left:50%; transform:translateX(-50%); z-index:19;
   color:#fff5da; width:min(390px,40vw); text-align:center; pointer-events:none; }
 .lantern-hud button,.lantern-dest { margin:0 auto; display:flex; align-items:center; gap:10px;
@@ -478,11 +484,26 @@ html { scroll-behavior: smooth; }
 .lantern-dest { padding:5px 13px; color:#ffd272; font-size:12px; margin-top:4px; border:0; }
 .lantern-dest span { color:#81eef6; }
 @media (max-width: 820px) {
-  .lantern-hud { top:6.2rem; width:min(96vw,400px); }
+  .village-overview {
+    position:absolute; top:.75rem; left:1rem; z-index:20;
+    display:flex; flex-direction:column; align-items:flex-start; gap:.5rem;
+    width:calc(100vw - 2rem); pointer-events:none;
+  }
+  .village-overview [data-hud-identity] { position:static; width:100%; max-width:100%; }
+  .village-overview [data-hud-actions] { padding-top:.55rem; }
+  .village-overview [data-hud-actions]:has([data-letters]) { gap:4px; }
+  .village-overview [data-hud-actions]:has([data-letters]) > :is(a,button) { font-size:12px; padding-inline:5px; }
+  .village-overview .lantern-hud {
+    position:static; order:1; align-self:center; transform:none; width:min(100%,400px);
+  }
+  @media (min-height:451px) { .village-overview:has([data-arrival]) .lantern-hud { display:none; } }
   .lantern-hud button { font-size:12px; min-height:44px; }
   .lantern-letter { font-size:14px; }
 }
 
+@media (max-width: 355px) {
+  .village-overview [data-hud-actions]:has([data-letters]) > [data-visit-echo] > span {display:none}
+}
 /* In-world focus and controls share one piece of parchment. */
 .echo-focus {
   position: absolute; z-index: 12; transform: translate(-50%, -100%);

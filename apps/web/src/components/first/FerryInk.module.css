@@ -1,0 +1,154 @@
+.ink {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sail {
+    animation: keel 5.7s ease-in-out infinite;
+  }
+  .smoke {
+    animation: draft 3.3s ease-in-out infinite;
+    transform-origin: 124px -87px;
+  }
+  .gulls {
+    animation: glide 9s ease-in-out infinite;
+  }
+  .roll {
+    animation: spill 1.9s cubic-bezier(0.27, 0.34, 0.48, 0.98) both;
+  }
+  .tumble {
+    animation: spin 1.9s cubic-bezier(0.27, 0.34, 0.48, 0.98) both;
+    transform-origin: 300px 136px;
+  }
+}
+@keyframes keel {
+  50% {
+    transform: translate(1px, 1.85px);
+  }
+}
+@keyframes draft {
+  50% {
+    transform: scale(1.18, 1.12) skewX(-8deg);
+  }
+}
+@keyframes glide {
+  50% {
+    transform: translate(9px, -4px) rotate(-5deg);
+  }
+}
+@keyframes spill {
+  from {
+    transform: translate(-31px, -28px);
+  }
+  to {
+    transform: translate(39px, 1px);
+  }
+}
+@keyframes spin {
+  0% {
+    transform: rotate(-343deg);
+  }
+  17% {
+    transform: translateY(-3px) rotate(-264deg);
+  }
+  39% {
+    transform: rotate(-166deg);
+  }
+  58% {
+    transform: translateY(-2px) rotate(-81deg);
+  }
+  82% {
+    transform: translateY(1px) rotate(-19deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rim {
+    animation: rim 5.4s ease-in-out infinite;
+    transform-origin: 152px 111px;
+  }
+  .rock {
+    animation: rock 5.4s ease-in-out infinite;
+    transform-origin: 152px 111px;
+  }
+  .rain {
+    animation: rain 1.45s linear infinite;
+  }
+  .drizzle {
+    animation: rain 1.06s -0.64s linear infinite;
+  }
+  .skiff {
+    animation: bob 5.6s ease-in-out infinite;
+    transform-origin: 68px 5px;
+  }
+  .drift {
+    animation: drift 9s ease-in-out infinite;
+    transform-origin: 302px 116px;
+  }
+}
+@keyframes rim {
+  0%,
+  24%,
+  46%,
+  100% {
+    transform: rotate(0);
+  }
+  17% {
+    transform: rotate(5deg);
+  }
+  37% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes rock {
+  0%,
+  24%,
+  46%,
+  100% {
+    transform: rotate(0);
+  }
+  17% {
+    transform: rotate(-1.5deg);
+  }
+  37% {
+    transform: rotate(-1deg);
+  }
+}
+@keyframes rain {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  17%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-11px, 26px);
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(1.4px) rotate(-0.8deg);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(-4px, 1px) rotate(-3deg);
+  }
+  21% {
+    transform: translate(3px, -1px) rotate(3deg);
+  }
+  53% {
+    transform: translate(8px, 1px) rotate(-2deg);
+  }
+  80% {
+    transform: translate(2px, -1px) rotate(3deg);
+  }
+}

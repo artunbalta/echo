@@ -730,3 +730,419 @@ button.primary,
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* The illustrated crossing */
+.stage > .scene,
+.stage > .score {
+  display: grid;
+  align-items: center;
+  width: min(100%, 1160px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 116px);
+}
+.stage > .scene {
+  grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+}
+.scene h1,
+.score h1,
+.unseal h1,
+.modal h2 {
+  font-family: "Times New Roman", Times, serif;
+  line-height: 0.99;
+  font-weight: 400;
+  letter-spacing: -0.052em;
+}
+.scene h1 {
+  font-size: clamp(52px, 5.35vw, 78px);
+  margin-bottom: 20px;
+}
+.page > .scroll > .stage {
+  padding-block: 18px;
+}
+.scene .time,
+.score .time {
+  font-size: 14px;
+  color: #343434;
+  letter-spacing: 0;
+}
+.scene .body {
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.42;
+}
+.scene .choices {
+  margin-top: 26px;
+}
+.scene .choices button {
+  min-height: 64px;
+  font-size: clamp(17px, 1.32vw, 20px);
+  gap: 10px;
+}
+.scene .choices button > span {
+  color: inherit;
+  font-size: 13px;
+  opacity: 0.68;
+}
+.scene .sigil {
+  margin-top: 12px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.scene .sigil code {
+  margin-left: 3px;
+  color: #555;
+}
+.scene .link {
+  min-height: 36px;
+  font-size: 14px;
+}
+.drawing {
+  width: 100%;
+  aspect-ratio: 440/170;
+}
+.page .drawing > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+.art .after {
+  font:
+    italic 21px/1.3 "Times New Roman",
+    serif;
+  color: black;
+  margin: 20px auto 0;
+  max-width: 80%;
+  text-align: center;
+  text-wrap: balance;
+  letter-spacing: -0.012em;
+}
+.unseal {
+  text-align: center;
+}
+.unseal .drawing {
+  width: min(90%, 490px);
+  margin: 0 auto 24px;
+}
+.unseal .body {
+  margin: auto;
+}
+.unseal h1 {
+  font-size: clamp(46px, 5vw, 72px);
+}
+.score h1 {
+  font-size: clamp(46px, 4.28vw, 63px);
+  margin-bottom: 18px;
+  text-wrap: balance;
+}
+.score em {
+  white-space: nowrap;
+}
+.score .observation {
+  font-size: clamp(18px, 1.65vw, 23px);
+  line-height: 1.4;
+  letter-spacing: -0.022em;
+  text-wrap: pretty;
+}
+.score .inspect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+  margin-top: 6px;
+}
+.inspect span {
+  font-variant-numeric: tabular-nums;
+}
+.score .row[data-crossing-actions] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 21px;
+}
+.row[data-crossing-actions] a[data-enter-village] {
+  background: white;
+  color: black;
+}
+.score .row .link {
+  font-size: 14px;
+  min-height: 44px;
+}
+.score .row .link + a {
+  border: 0;
+  min-height: 40px;
+  padding-block: 6px;
+}
+.score .receipts {
+  margin-top: 12px;
+}
+.score .receipts button {
+  padding-block: 16px;
+  min-height: 84px;
+}
+.score .receipts small {
+  font-size: 14px;
+  color: inherit;
+}
+.recap,
+.tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.recap {
+  font-size: 18px;
+  font-weight: 500;
+}
+.recap span {
+  font-size: 13px;
+  font-weight: 400;
+}
+.tools {
+  margin-top: 12px;
+}
+.details a.link {
+  min-height: 30px;
+  font-size: 13px;
+  color: #444;
+}
+.modal button.pass {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  width: 100%;
+  border-block: 1px solid;
+  padding: 16px 0;
+  column-gap: 10px;
+}
+.pass b {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.pass small {
+  font-size: 14px;
+  margin-top: 3px;
+  color: #444;
+}
+.pass svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.inviteHeading {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 24px 0 -6px;
+}
+.header,
+.footer {
+  padding-block: env(safe-area-inset-top, 0px) 0;
+}
+.footer {
+  padding-block: 0 env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 860px) {
+  .stage > .scene,
+  .stage > .score {
+    display: block;
+    max-width: 510px;
+  }
+  .page > .scroll > .stage {
+    padding-block: 14px;
+  }
+  .scene h1 {
+    font-size: clamp(40px, 10.5vw, 58px);
+    margin-bottom: 14px;
+  }
+  .scene .time {
+    font-size: 13px;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .scene .body {
+    font-size: clamp(17px, 4.65vw, 20px);
+    line-height: 1.42;
+  }
+  .scene .choices {
+    margin-top: 18px;
+  }
+  .scene .choices button {
+    min-height: 60px;
+    padding-block: 12px;
+  }
+  .scene .choices button > span {
+    min-width: 19px;
+  }
+  .scene .sigil,
+  .scene .link {
+    font-size: 13px;
+  }
+  .scene .sigil {
+    margin-top: 9px;
+  }
+  .scene .link {
+    min-height: 40px;
+  }
+  .art {
+    margin: 0 auto clamp(18px, 3.3dvh, 30px);
+  }
+  .art .after {
+    font-size: 17px;
+    margin-top: 10px;
+    max-width: 100%;
+  }
+  .drawing {
+    max-height: clamp(98px, 18.5dvh, 187px);
+  }
+  .score h1 {
+    font-size: clamp(43px, 9vw, 56px);
+    margin-bottom: 12px;
+  }
+  .score .time {
+    margin-bottom: 13px;
+    font-size: 13px;
+  }
+  .score .observation {
+    font-size: 18px;
+  }
+  .score .row[data-crossing-actions] {
+    margin-top: 10px;
+    gap: 4px;
+  }
+  .score .details {
+    margin-top: 26px;
+  }
+  .score .inspect {
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .score .receipts button {
+    padding-block: 12px;
+    min-height: 66px;
+  }
+  .score .receipts small {
+    font-size: 13px;
+  }
+  .score .receipts button > svg {
+    width: 16px;
+  }
+  .score .row .primary,
+  .score .row .secondary {
+    font-size: 15px;
+  }
+  .score .link {
+    font-size: 14px;
+  }
+}
+@media (max-width: 860px) and (max-height: 720px) {
+  .page > .scroll > .stage {
+    padding-block: 8px;
+  }
+  .header,
+  .footer {
+    min-height: 54px;
+    height: auto;
+  }
+  .art {
+    margin-bottom: 14px;
+  }
+  .art .after {
+    font-size: 16px;
+    margin-top: 6px;
+  }
+  .drawing {
+    max-height: 14dvh;
+  }
+  .scene h1 {
+    font-size: 38px;
+    margin-bottom: 10px;
+  }
+  .scene .time {
+    margin-bottom: 8px;
+  }
+  .scene .choices {
+    margin-top: 14px;
+  }
+  .scene .choices button {
+    min-height: 51px;
+    padding-block: 9px;
+  }
+  .scene .body {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .scene .sigil {
+    margin-top: 6px;
+    min-height: 37px;
+  }
+}
+@media (max-width: 480px) and (max-height: 595px) {
+  .scene .drawing {
+    max-height: 11dvh;
+  }
+  .scene .art {
+    margin-bottom: 9px;
+  }
+}
+@media (max-height: 490px) and (min-width: 575px) {
+  .stage > .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    max-width: 840px;
+    gap: 26px;
+  }
+  .scene .drawing {
+    max-height: 110px;
+  }
+  .scene .art .after {
+    font-size: 15px;
+  }
+  .scene .body {
+    font-size: 16px;
+  }
+  .scene .choices button {
+    min-height: 44px;
+    padding-block: 7px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene .prompt,
+  .score .verdict,
+  .unseal,
+  .score .details {
+    animation: arrive 0.31s ease-out both;
+  }
+  .score .details {
+    animation-delay: 90ms;
+  }
+  .scene .sigil > button {
+    animation: seal 0.35s 0.1s ease-out both;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes seal {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}

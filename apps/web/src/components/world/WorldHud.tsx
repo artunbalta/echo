@@ -28,7 +28,7 @@
  * NO BUTTON TAKES FOCUS. Space is jump and WASD walks, so a focused button would eat both; each one
  * cancels its mousedown, as the inspector and the meter do.
  */
-import { LetterLink } from "@/components/first/Crossing";
+import { ArrivalNote, LetterLink } from "@/components/first/Crossing";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -172,9 +172,10 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
   return (
     <>
       <div className="world-lens" aria-hidden="true" />
+      <div className="village-overview">
       {!study && <LanternHud world={world} hidden={consent==="unset"||panelOpen||controls||menuOpen||inspecting} coarse={coarse}/>}
       {/* ── top left: where you are, and your echo ──────────────────────────────── */}
-      <div className={`pointer-events-none absolute left-4 top-3 z-20 flex flex-col gap-1.5 ${preview ? "max-w-[calc(100vw-2rem)]" : "max-w-[min(380px,58vw)]"}`}>
+      <div data-hud-identity className={`pointer-events-none absolute left-4 top-3 z-20 flex flex-col gap-1.5 ${preview ? "max-w-[calc(100vw-2rem)]" : "max-w-[min(380px,58vw)]"}`}>
         <h1
           data-place-name
           className={`hud-shadow max-w-[54vw] truncate font-serif text-[22px] leading-tight text-parchment transition-opacity duration-[1500ms] max-sm:text-lg ${named ? "opacity-100" : "opacity-60"}`}
@@ -182,7 +183,7 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
           {title}
         </h1>
         {/* One row, and each thing in it says what it is: the echo's mark, and what it has waiting. */}
-        <div className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[390px]:gap-1 max-[390px]:[&>*]:px-1 max-[390px]:[&>*]:text-[12px]" : ""}`}>
+        <div data-hud-actions className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[390px]:gap-1 max-[390px]:[&>*]:px-1 max-[390px]:[&>*]:text-[12px]" : ""}`}>
           {meter}
           {under}
           {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (
@@ -195,6 +196,7 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
             </>
           ) : null}
         </div>
+        {!study && mayMeet && <ArrivalNote hidden={consent==="unset"||controls||panelOpen||mapOpen||menuOpen||inspecting}/>}
         {news.length > 0 ? (
           <ul data-village-news className="mt-0.5 space-y-1">
             {news.map((n, i) => (
@@ -205,6 +207,8 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
             ))}
           </ul>
         ) : null}
+      </div>
+
       </div>
 
       {/* ── top right: the map, the menu, the way out ───────────────────────────── */}

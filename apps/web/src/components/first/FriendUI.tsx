@@ -1,11 +1,17 @@
 "use client";
 
+import LinkCode from "./LinkCode";
 import { useState } from "react";
+import { seatLabel, type PublicScore } from "@/lib/first/friendCard";
 import type { Lang } from "@/lib/lang";
 import { letterProblem } from "@/lib/first/friend";
 import s from "./Friend.module.css";
 
-export function Icon({ name = "arrow" }: { name?: "arrow" | "copy" | "share" | "done" | "close" | "save" | "back" }) {
+export function Icon({
+  name = "arrow",
+}: {
+  name?: "arrow" | "copy" | "share" | "done" | "close" | "save" | "back";
+}) {
   return (
     <svg
       width="20"
@@ -69,19 +75,32 @@ export function problemText(lang: Lang, problem: ReturnType<typeof letterProblem
 }
 
 /** No clipboard reads. The recipient can always select the full link by hand. */
-export function TransferLink({ lang, hash, mode }: { lang: Lang; hash: string; mode: "invite" | "reply" | "recover" }) {
+export function TransferLink({
+  lang,
+  hash,
+  mode,
+}: {
+  lang: Lang;
+  hash: string;
+  mode: "invite" | "reply" | "recover" | "score";
+}) {
   const tr = lang === "tr";
   const invite = mode === "invite";
+  const score = mode === "score";
   const [visible, setVisible] = useState(false);
   const [notice, setNotice] = useState<"copied" | "select" | null>(null);
-  const url = window.location.origin + (invite ? "/duel" : "/first") + hash;
-  const text = invite
+  const url = window.location.origin + (invite || score ? "/duel" : "/first") + hash;
+  const text = score
     ? tr
-      ? "Beni yankımdan daha iyi tanıyor musun? Üç kararımı tahmin et."
-      : "Do you know me better than my Echo? Predict three of my decisions."
-    : tr
-      ? "Tahminlerim mühürlü. Davetini gönderdiğin tarayıcıda aç."
-      : "My guesses are sealed. Open this in the browser you invited me from.";
+      ? "Üç kararımı kim daha iyi tahmin etti? İşte sonuç."
+      : "Who guessed more of my three choices? Here’s the score."
+    : invite
+      ? tr
+        ? "Beni yankımdan daha iyi tanıyor musun? Üç kararımı tahmin et."
+        : "Do you know me better than my Echo? Predict three of my decisions."
+      : tr
+        ? "Tahminlerim mühürlü. Davetini gönderdiğin tarayıcıda aç."
+        : "My guesses are sealed. Open this in the browser you invited me from.";
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -98,9 +117,19 @@ export function TransferLink({ lang, hash, mode }: { lang: Lang; hash: string; m
       if (!(e instanceof Error && e.name === "AbortError")) setVisible(true);
     }
   };
-  const label = invite ? (tr ? "Daveti kopyala" : "Copy invitation") : tr ? "Yanıtı kopyala" : "Copy reply";
+  const label = score
+    ? tr
+      ? "Linki kopyala"
+      : "Copy score link"
+    : invite
+      ? tr
+        ? "Daveti kopyala"
+        : "Copy invitation"
+      : tr
+        ? "Yanıtı kopyala"
+        : "Copy reply";
   return (
-    <div className={s.transfer}>
+    <div className={s.transfer} data-transfer={mode}>
       <div className={s.actions}>
         <button type="button" className={s.primary} data-letter-copy onClick={() => void copy()}>
           <Icon name={notice === "copied" ? "done" : "copy"} />
@@ -137,19 +166,58 @@ export function TransferLink({ lang, hash, mode }: { lang: Lang; hash: string; m
       )}
       <span role="status" className={s.note}>
         {notice === "copied"
-          ? mode === "recover"
+          ? score
             ? tr
-              ? "Şimdi ilk tarayıcında aç."
-              : "Now open it in the original browser."
-            : tr
-              ? "Mesaja yapıştırıp arkadaşına gönder."
-              : "Paste it into a message to your friend."
+              ? "Yalnızca skor bağlantısı kopyalandı."
+              : "Copied the score-only link."
+            : mode === "recover"
+              ? tr
+                ? "Şimdi ilk tarayıcında aç."
+                : "Now open it in the original browser."
+              : tr
+                ? "Mesaja yapıştırıp arkadaşına gönder."
+                : "Paste it into a message to your friend."
           : notice === "select"
             ? tr
               ? "Bağlantıyı seçip kopyala."
               : "Select the link to copy it."
             : null}
       </span>
+      <LinkCode url={url} tr={tr} />
+    </div>
+  );
+}
+
+export function ScoreLine({
+  scores,
+  lang,
+  shared = false,
+  total = 3,
+}: {
+  scores: PublicScore[];
+  lang: Lang;
+  shared?: boolean;
+  total?: number;
+}) {
+  const high = Math.max(...scores.map(({ score }) => score));
+  return (
+    <div className={s.scores} data-seats={scores.length}>
+      {scores.map(({ seat, score }) => {
+        const label = shared
+          ? (lang === "tr"
+              ? { friend: "Arkadaş", echo: "Echo", self: "Oyuncu" }
+              : { friend: "Friend", echo: "Echo", self: "Player" })[seat]
+          : seatLabel(seat, lang);
+        return (
+          <div key={seat} data-score={seat} data-best={score === high}>
+            <span>{label}</span>
+            <strong>
+              {score}
+              <small> / {total}</small>
+            </strong>
+          </div>
+        );
+      })}
     </div>
   );
 }

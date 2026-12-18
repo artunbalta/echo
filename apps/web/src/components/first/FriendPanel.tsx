@@ -13,13 +13,13 @@ import {
   receiveFriend,
   replyId,
   savedReply,
-  type DuelSeat,
 } from "@/lib/first/friend";
-import { drawScores, seatLabel, type PublicScore } from "@/lib/first/friendCard";
+import { drawScores, seatLabel, scoreLink, type PublicScore } from "@/lib/first/friendCard";
 import { scenes, type Lang, type Picks } from "@/lib/first/story";
 import { step } from "@/lib/steps";
 import { FriendPredict } from "./FriendDuel";
-import { Icon, problemText, TransferLink } from "./FriendUI";
+import FerryInk from "./FerryInk";
+import { Icon, problemText, ScoreLine, TransferLink } from "./FriendUI";
 import s from "./Friend.module.css";
 
 interface FriendProps {
@@ -28,6 +28,7 @@ interface FriendProps {
   created?: number;
   actual?: Picks;
   echo?: Picks;
+  probabilities?: readonly number[];
   self?: Picks;
   onClose: () => void;
 }
@@ -40,10 +41,11 @@ export default function FriendPanel(props: FriendProps) {
 }
 
 function removeReplyHash() {
-  if (location.hash.startsWith("#reply")) history.replaceState(history.state, "", location.pathname + location.search);
+  if (location.hash.startsWith("#reply"))
+    history.replaceState(history.state, "", location.pathname + location.search);
 }
 
-function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps) {
+function Letter({ id, lang, created, actual, echo, self, probabilities, onClose }: FriendProps) {
   const tr = lang === "tr",
     reveal = !!actual && !!echo;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -58,6 +60,7 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
   const [issue, setIssue] = useState<Issue | null>(null);
   const [paste, setPaste] = useState("");
   const [more, setMore] = useState(false);
+  const [another, setAnother] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const close = () => {
     version.current++;
@@ -88,6 +91,7 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
         setGuesses(picks);
         setPaste("");
         setMore(false);
+        setAnother(false);
         setConfirmClear(false);
         return true;
       } catch (error) {
@@ -163,6 +167,7 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
   const handoff = (phase: "give" | "guest" | "return", hash?: string) => {
     dialog.current?.scrollTo(0, 0);
     setPass({ phase, hash });
+    setAnother(false);
     if (phase === "guest") step("duel_arrived");
   };
   const takeBack = async () => {
@@ -171,20 +176,25 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
   };
   const inviteControls = (
     <>
-      {invite && (
-        <button className={s.secondary + " " + s.passHere} type="button" data-pass-phone onClick={() => handoff("give")}>
-          {tr ? "Arkadaşım burada · Ekranı gizle" : "Friend here? Hide my screen"}
-          <Icon />
-        </button>
-      )}
       {invite && <TransferLink lang={lang} hash={invite} mode="invite" />}
-      <div className={s.manual}>
-        <button type="button" className={s.link} data-reply-toggle aria-expanded={more} onClick={() => setMore(!more)}>
+      <div className={s.alternate}>
+        {invite && (
+          <button className={s.link} type="button" data-pass-phone onClick={() => handoff("give")}>
+            {tr ? "Telefonu arkadaşıma ver" : "Pass my phone instead"}
+          </button>
+        )}
+        <button
+          type="button"
+          className={s.link}
+          data-reply-toggle
+          aria-expanded={more}
+          onClick={() => setMore(!more)}
+        >
           {more ? (tr ? "Kapat" : "Close") : tr ? "Yanıt bağlantısını yapıştır" : "Paste a reply link"}{" "}
           <Icon name={more ? "close" : "arrow"} />
         </button>
-        {more && pasteForm}
       </div>
+      {more && pasteForm}
     </>
   );
 
@@ -205,12 +215,23 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
           <span className={s.section}>{tr ? "Son Vapur" : "The Last Ferry"}</span>
           {pass ? (
             pass.phase === "guest" && (
-              <button type="button" className={s.link + " " + s.leave} data-pass-cancel onClick={() => handoff("return")}>
+              <button
+                type="button"
+                className={s.link + " " + s.leave}
+                data-pass-cancel
+                onClick={() => handoff("return")}
+              >
                 {tr ? "Vazgeç" : "Cancel"}
               </button>
             )
           ) : (
-            <button type="button" className={s.dismiss} aria-label={tr ? "Kapat" : "Close"} data-friend-close onClick={close}>
+            <button
+              type="button"
+              className={s.dismiss}
+              aria-label={tr ? "Kapat" : "Close"}
+              data-friend-close
+              onClick={close}
+            >
               <Icon name="close" />
             </button>
           )}
@@ -294,7 +315,12 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
             </p>
             {issue.problem === "occupied" && issue.hash ? (
               <div className={s.actions}>
-                <button type="button" data-reply-replace className={s.secondary} onClick={() => void refresh(issue.hash, true)}>
+                <button
+                  type="button"
+                  data-reply-replace
+                  className={s.secondary}
+                  onClick={() => void refresh(issue.hash, true)}
+                >
                   {tr ? "Eskisini değiştir" : "Replace previous"}
                 </button>
                 <button
@@ -358,19 +384,30 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
           </section>
         ) : showCompare ? (
           <div className={s.scoreLayout}>
-            <Result actual={actual} echo={echo} self={self} guesses={guesses} lang={lang} close={close} />
-            <details className={s.nextFriend}>
+            <Result
+              actual={actual}
+              echo={echo}
+              self={self}
+              guesses={guesses}
+              lang={lang}
+              probabilities={probabilities}
+              close={close}
+            />
+            <details className={s.nextFriend} onToggle={(e) => setAnother(e.currentTarget.open)}>
               <summary>{tr ? "Başka bir arkadaşınla dene" : "Try another friend"}</summary>
               <p className={s.note}>
                 {tr
                   ? "Bu tur tek yanıt saklar. Yeni mektup geldiğinde hangisini tutacağını seçebilirsin."
                   : "There’s one reply per round. When a new letter arrives you can choose which one to keep."}
               </p>
-              {inviteControls}
+              {another && inviteControls}
             </details>
           </div>
         ) : sealed ? (
           <section className={s.center} data-friend-waiting>
+            <div className={s.scoreInk}>
+              <FerryInk scene={4} />
+            </div>
             <p className={s.eyebrow}>{tr ? "Yanıt geldi" : "Reply received"}</p>
             <h2 id="friend-heading" className={s.title}>
               {tr ? "Sıra sende." : "Now it’s your turn."}
@@ -387,14 +424,17 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
           </section>
         ) : (
           <section className={s.center} data-friend-invite>
-            <p className={s.eyebrow}>{tr ? "Arkadaşına meydan oku" : "Challenge a friend"}</p>
+            <div className={s.scoreInk}>
+              <FerryInk scene={4} />
+            </div>
+            <p className={s.eyebrow}>{tr ? "Arkadaşın ve Yankın" : "Your friend against Echo"}</p>
             <h2 id="friend-heading" className={s.title}>
               {tr ? "Seni kim daha iyi tanıyor?" : "Who knows you better?"}
             </h2>
             <p className={s.body}>
               {tr
-                ? "Bir arkadaşına bu daveti gönder. Seçimlerini görmeden aynı üç sahnede seni tahmin edecek. Sana gönderdiği yanıtı bu tarayıcıda aç."
-                : "Send a friend this invitation. They’ll predict your choices in three scenes without seeing what you picked. Open their reply in this browser."}
+                ? "Arkadaşın üç kararını tahmin etsin. Seçimlerin gizli kalacak. Sana gönderdiği yanıtı bu tarayıcıda aç."
+                : "Send the invitation. Your friend gets three guesses and no hints. Open their reply in this browser to compare."}
             </p>
             {inviteControls}
             <p className={s.note}>
@@ -406,10 +446,14 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
                   FRIEND_DAYS +
                   " days."}
             </p>
-            <button type="button" className={s.primary} data-try-echo onClick={close}>
+            <button type="button" className={s.secondary} data-try-echo onClick={close}>
               {reveal ? (tr ? "Sonuçlara dön" : "Back to results") : tr ? "Yankımı dene" : "Try my Echo"} <Icon />
             </button>
-            {created && <a className={s.link} href={MEET_PATH}>{tr ? "Yankınla 3B görüş" : "Meet face to face in 3D"}</a>}
+            {created && (
+              <a className={s.link} href={MEET_PATH}>
+                {tr ? "Yankınla 3B görüş" : "Meet face to face in 3D"}
+              </a>
+            )}
           </section>
         )}
       </div>
@@ -417,92 +461,214 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
   );
 }
 
-type ScoreProps = { lang: Lang; actual: Picks; echo: Picks; self?: Picks; guesses: Picks; close: () => void };
-function Result({ lang, actual, echo, self, guesses, close }: ScoreProps) {
+export type ScoreProps = {
+  lang: Lang;
+  actual: Picks;
+  echo: Picks;
+  self?: Picks;
+  guesses: Picks;
+  probabilities?: readonly number[];
+  close: () => void;
+  local?: boolean;
+  study?: boolean;
+};
+const BEAT_MS = 4200;
+export function Result({
+  lang,
+  actual,
+  echo,
+  self,
+  guesses,
+  probabilities,
+  close,
+  local = false,
+  study = false,
+}: ScoreProps) {
   const tr = lang === "tr";
   const { cards, winners } = comparison(actual, echo, guesses, self);
   const [card, setCard] = useState(false);
-  const titles: Record<DuelSeat, string> = tr
-    ? { friend: "Arkadaşın önde.", echo: "Yankın önde.", self: "Kendini en iyi sen bildin." }
-    : { friend: "Your friend takes it.", echo: "Your Echo takes it.", self: "You knew yourself best." };
-  const title = winners.length === 1 ? titles[winners[0]] : tr ? "Berabere." : "A tie.";
+  const leading = cards[0].score >= cards[1].score ? guesses : echo;
+  const split = guesses.map((pick, i) => pick !== echo[i]);
+  const turning = split.findIndex((different, i) => different && actual[i] === leading[i]);
+  const [index, select] = useState(turning >= 0 ? turning : 0);
+  const [playing, play] = useState(false);
+  const selected = useRef<HTMLElement>(null);
+  const scenesForRound = scenes(lang).slice(1);
+  const moment = scenesForRound[index];
+  const p = probabilities?.[index];
+  const choiceChance = p === undefined ? null : actual[index] === 0 ? p : 1 - p;
+  const total = playing ? index + 1 : 3;
+  const scores = cards.map(({ seat, hits }) => ({ seat, score: hits.slice(0, total).filter(Boolean).length }));
+  const heading = tr
+    ? { friend: "Arkadaşın kazandı.", echo: "Yankın kazandı.", self: "Sen kazandın." }
+    : { friend: "Your friend wins.", echo: "Echo wins.", self: "You win." };
+  const tie =
+    winners.length === 3
+      ? tr
+        ? "Üçlü beraberlik."
+        : "A three-way tie."
+      : winners.includes("self")
+        ? winners.includes("friend")
+          ? tr
+            ? "Arkadaşınla beraberesin."
+            : "You and your friend tie."
+          : tr
+            ? "Yankınla beraberesin."
+            : "You and Echo tie."
+        : tr
+          ? "Başa baş."
+          : "It’s a tie.";
+  const title = winners.length === 1 ? heading[winners[0]] : tie;
+  useEffect(() => {
+    const el = selected.current;
+    el?.closest("[data-duel-scroll],dialog,main")?.scrollTo(0, 0);
+    el?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, [card]);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (index < 2) select(index + 1);
+      else play(false);
+    }, BEAT_MS);
+    const stop = () => {
+      if (document.hidden) play(false);
+    };
+    document.addEventListener("visibilitychange", stop);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", stop);
+    };
+  }, [playing, index]);
+  useEffect(() => {
+    if (!local) step("ferry_compared");
+  }, [local]);
+  const winner = cards[0].hits[index]
+    ? tr
+      ? "Arkadaşın bildi."
+      : "Your friend called it."
+    : tr
+      ? "Yankın bildi."
+      : "Echo called it.";
+  const outcome = split[index]
+    ? winner
+    : cards[0].hits[index]
+      ? tr
+        ? "İkisi de bildi."
+        : "Both saw it coming."
+      : tr
+        ? "İkisi de yanıldı."
+        : "They both missed it.";
   if (card)
-    return <Scorecard lang={lang} scores={cards.map(({ seat, score }) => ({ seat, score }))} back={() => setCard(false)} />;
+    return (
+      <div className={s.scoreLayout}>
+        <Scorecard lang={lang} scores={scores} back={() => setCard(false)} />
+      </div>
+    );
   return (
-    <section aria-live="polite" className={s.result} data-duel-result>
-      <p className={s.eyebrow}>{tr ? "Üç karar　·　Doğru tahminler" : "Three choices　·　Correct guesses"}</p>
-      <h2 id="friend-heading" className={s.title}>
-        {title}
-      </h2>
-      <div className={s.scores}>
-        {cards.map(({ seat, score }) => (
-          <div key={seat} data-score={seat} data-best={winners.includes(seat)}>
-            <span>{seatLabel(seat, lang)}</span>
-            <strong>
-              {score}
-              <small> / 3</small>
-            </strong>
-          </div>
+    <section ref={selected} className={s.result} data-duel-result>
+      <div className={s.resultTop}>
+        <p className={s.eyebrow}>
+          {playing
+            ? (tr ? "Tekrar · " : "Replay · ") + (index + 1) + " / 3"
+            : tr
+              ? "Üç kararda doğru tahminler"
+              : "Correct guesses in three decisions"}
+        </p>
+        <button
+          type="button"
+          data-duel-replay
+          className={s.link}
+          onClick={() => {
+            if (!playing) select(0);
+            play(!playing);
+          }}
+        >
+          {playing ? (tr ? "Tekrarı bitir" : "End replay") : tr ? "Tekrar izle" : "Replay"}
+        </button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="friend-heading" tabIndex={-1} className={s.title}>
+          {playing ? moment.title : title}
+        </h2>
+        <ScoreLine scores={scores} lang={lang} total={total} />
+      </div>
+      <div className={s.moments} role="group" aria-label={tr ? "Karşılaştırılacak sahne" : "Moment to compare"}>
+        {scenesForRound.map((scene, i) => (
+          <button
+            key={scene.key}
+            type="button"
+            data-result-row={i}
+            aria-pressed={index === i}
+            onClick={() => {
+              select(i);
+              play(false);
+            }}
+          >
+            <time>{scene.time}</time>
+            {scene.title}
+            {index === i && playing && <span className={s.timer} style={{ animationDuration: BEAT_MS + "ms" }} />}
+          </button>
         ))}
       </div>
-      <div className={s.rounds}>
-        {scenes(lang)
-          .slice(1)
-          .map((scene, i) => (
-            <details key={scene.title} data-result-row={i}>
-              <summary>
-                <div className={s.storyName}>
-                  <span>{scene.title}</span>
-                  <strong>{scene.options[actual[i]]}</strong>
-                </div>
-                <div className={s.marks}>
-                  {cards.map(({ seat, hits }) => (
-                    <span key={seat} data-correct={hits[i]}>
-                      <span>{seatLabel(seat, lang)}</span>
-                      <svg
-                        role="img"
-                        aria-label={hits[i] ? (tr ? "Bildi" : "Correct") : tr ? "Bilemedi" : "Missed"}
-                        width="18"
-                        height="18"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                      >
-                        <path d={hits[i] ? "M4 10l4 4 8-9" : "m5 5 10 10m-10 0L15 5"} />
-                      </svg>
-                    </span>
-                  ))}
-                </div>
-                <span className={s.plus} aria-hidden>
-                  +
-                </span>
-              </summary>
-              <div className={s.detail}>
-                <p>{scene.body}</p>
-                <dl>
-                  {cards.map(({ seat, picks }) => (
-                    <div key={seat}>
-                      <dt>{seatLabel(seat, lang)}</dt>
-                      <dd>{scene.options[picks[i]]}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </details>
+      <div key={index} className={s.detail} data-duel-frame={index} aria-live="polite">
+        <div className={s.recall}>
+          <div className={s.recallInk}>
+            <FerryInk scene={index + 1} />
+          </div>
+          <div>
+            <p>{outcome}</p>
+            <p>{moment.result[actual[index]]}</p>
+          </div>
+        </div>
+        <dl>
+          <div className={s.actual}>
+            <dt>{tr ? "Kararın" : "You chose"}</dt>
+            <dd>{moment.options[actual[index]]}</dd>
+          </div>
+          {cards.map(({ seat, picks, hits }) => (
+            <div data-correct={hits[index]} key={seat}>
+              <dt>{seat === "self" ? (tr ? "Tahminin" : "Your guess") : seatLabel(seat, lang)}</dt>
+              <dd>{moment.options[picks[index]]}</dd>
+              <svg
+                role="img"
+                aria-label={hits[index] ? (tr ? "Doğru" : "Correct") : tr ? "Yanlış" : "Missed"}
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              >
+                <path d={hits[index] ? "M4 10l4 4 8-9" : "m5 5 10 10m-10 0L15 5"} />
+              </svg>
+            </div>
           ))}
+        </dl>
+        {choiceChance !== null && (
+          <p className={s.note} data-duel-chance>
+            {tr
+              ? "Sen seçmeden önce Yankının bu karara verdiği olasılık"
+              : "Echo’s probability for your choice before you picked"}{" "}
+            · {choiceChance.toLocaleString(tr ? "tr-TR" : "en-US", { style: "percent", maximumFractionDigits: 2 })}
+          </p>
+        )}
       </div>
-      <p className={s.note}>
-        {tr
-          ? "Bu sonuç üç sahneye ait. Tahminleri görmek için bir sahneyi aç."
-          : "Only three decisions went into this result. Open a scene to see each guess."}
-      </p>
       <div className={s.actions}>
-        <button className={s.primary} type="button" data-score-card onClick={() => setCard(true)}>
-          <Icon name="share" />
-          {tr ? "Puan kartını gör" : "Preview scorecard"}
-        </button>
+        {!study && (
+          <button
+            className={s.primary}
+            type="button"
+            data-score-card
+            onClick={() => {
+              play(false);
+              setCard(true);
+            }}
+          >
+            <Icon name="share" />
+            {tr ? "Puan kartını gör" : "Preview scorecard"}
+          </button>
+        )}
         <button className={s.link} type="button" onClick={close}>
           {tr ? "Hikâyeye dön" : "Back to story"}
           <Icon />
@@ -515,6 +681,12 @@ function Result({ lang, actual, echo, self, guesses, close }: ScoreProps) {
 function Scorecard({ scores, lang, back }: { scores: PublicScore[]; lang: Lang; back: () => void }) {
   const tr = lang === "tr";
   const ref = useRef<HTMLCanvasElement>(null);
+  const ink = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current?.closest("section");
+    el?.closest("[data-duel-scroll],dialog,main")?.scrollTo(0, 0);
+    el?.querySelector("h2")?.focus({ preventScroll: true });
+  }, []);
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState(false);
   const [href, setHref] = useState("");
@@ -522,17 +694,39 @@ function Scorecard({ scores, lang, back }: { scores: PublicScore[]; lang: Lang; 
     if (!ref.current) return;
     let active = true,
       url = "";
-    drawScores(ref.current, lang, scores);
-    ref.current.toBlob((blob) => {
+    const canvas = ref.current;
+    const print = (picture?: HTMLImageElement) => {
       if (!active) return;
-      if (!blob) {
-        setProblem(true);
-        return;
+      try {
+        drawScores(canvas, lang, scores, picture);
+        canvas.toBlob((blob) => {
+          if (!active) return;
+          if (!blob) {
+            setProblem(true);
+            return;
+          }
+          url = URL.createObjectURL(blob);
+          setHref(url);
+          setFile(new File([blob], "echo.png", { type: "image/png" }));
+        });
+      } catch {
+        // Some browsers block SVG in a downloadable canvas.
+        if (picture) print();
+        else setProblem(true);
       }
-      url = URL.createObjectURL(blob);
-      setHref(url);
-      setFile(new File([blob], "echo.png", { type: "image/png" }));
-    });
+    };
+    // Bake in one static plate, identical for every outcome. No remote request.
+    const svg = ink.current?.querySelector("svg")?.cloneNode(true) as SVGSVGElement | undefined;
+    if (svg) {
+      svg.removeAttribute("style");
+      svg.setAttribute("width", "1320");
+      svg.setAttribute("height", "510");
+      const picture = new Image();
+      picture.onload = () => print(picture);
+      picture.onerror = () => print();
+      picture.src =
+        "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    } else print();
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
@@ -547,24 +741,28 @@ function Scorecard({ scores, lang, back }: { scores: PublicScore[]; lang: Lang; 
     }
   };
   return (
-    <section className={s.preview}>
+    <section className={s.preview} data-duel-preview>
+      <span hidden ref={ink}>
+        <FerryInk scene={4} />
+      </span>
       <canvas
         data-score-preview
         ref={ref}
         aria-label={scores.map((x) => seatLabel(x.seat, lang, "other") + " " + x.score + "/3").join(", ")}
       />
       <div>
-        <h2 id="friend-heading" className={s.title}>
+        <h2 id="friend-heading" tabIndex={-1} className={s.title}>
           {tr ? "Puan kartın" : "Your scorecard"}
         </h2>
         <p className={s.body}>
           {tr
-            ? "Yalnızca puanlar yer alır. İsimler, kararlar ve davet bağlantısı gizli kalır."
-            : "Just the scores. Names, individual choices and links stay private."}
+            ? "Kart ve bağlantı yalnızca toplam puanları ve dili içerir. Tahminlerini hatırlayan bir arkadaş bazı kararlarını çıkarabilir."
+            : "The card and link show only totals and language. Friends who remember their guesses may be able to infer some choices."}
         </p>
+        <TransferLink mode="score" lang={lang} hash={scoreLink(scores, lang)} />
         <div className={s.actions}>
           {href && (
-            <a data-download-card download="echo.png" href={href} className={s.primary}>
+            <a data-download-card download="echo.png" href={href} className={s.secondary}>
               <Icon name="save" />
               {tr ? "Kartı indir" : "Save card"}
             </a>
@@ -572,13 +770,15 @@ function Scorecard({ scores, lang, back }: { scores: PublicScore[]; lang: Lang; 
           {file && navigator.canShare?.({ files: [file] }) && (
             <button className={s.secondary} type="button" onClick={() => void share()}>
               <Icon name="share" />
-              {tr ? "Paylaş" : "Share"}
+              {tr ? "Görseli paylaş" : "Share image"}
             </button>
           )}
         </div>
         {problem && (
           <p className={s.note} role="alert">
-            {tr ? "Kart paylaşılamadı. Ekran görüntüsü alabilirsin." : "Couldn’t share the card. You can take a screenshot."}
+            {tr
+              ? "Kart paylaşılamadı. Ekran görüntüsü alabilirsin."
+              : "Couldn’t share the card. You can take a screenshot."}
           </p>
         )}
         <button type="button" className={s.link} onClick={back}>

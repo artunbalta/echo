@@ -1,0 +1,359 @@
+.page {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  height: 100dvh;
+  color-scheme: light;
+  color: black;
+  background: white;
+  font:
+    400 17px/1.43 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  letter-spacing: -0.015em;
+  overscroll-behavior: contain;
+}
+.shell {
+  width: min(1100px, 90%);
+  min-height: 100%;
+  display: flex;
+  margin: auto;
+  flex-direction: column;
+}
+.page header,
+.page footer,
+.counter,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.page header,
+.page footer {
+  font-size: 14px;
+  min-height: 76px;
+  padding: 12px 0;
+}
+.page header {
+  border-bottom: 1px solid;
+}
+.page header b {
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.075em;
+}
+.page header > *:last-child {
+  min-width: 60px;
+  text-align: right;
+}
+.page footer {
+  border-top: 1px solid;
+  margin-top: auto;
+}
+.page footer > *:last-child {
+  white-space: nowrap;
+}
+.content,
+.play {
+  width: min(100%, 630px);
+  margin: auto;
+  padding: clamp(32px, 6vh, 94px) 0;
+}
+.play {
+  width: min(100%, 695px);
+}
+.page h1,
+.page h2,
+.page h3,
+.lead,
+.figure {
+  font:
+    normal clamp(46px, 6vw, 82px) / 0.98 "Times New Roman",
+    Times,
+    serif;
+  margin: 0 0 24px;
+  letter-spacing: -0.05em;
+  outline: none;
+  text-wrap: balance;
+}
+.page h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  margin-bottom: 16px;
+}
+.page h3 {
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.page p {
+  margin: 0 0 16px;
+  max-width: 68ch;
+}
+.lead {
+  font-size: clamp(24px, 3.3vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.small,
+.page .small {
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.007em;
+}
+.page a,
+.page .plain,
+.page summary {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page button {
+  font:
+    500 16px/1.32 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.015em;
+  padding: 12px 20px;
+  border: 1px solid black;
+  border-radius: 0;
+  color: black;
+  background: white;
+  min-height: 46px;
+  text-align: center;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.page .plain {
+  padding: 0;
+  border: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.page .primary {
+  background: black;
+  color: white;
+}
+.page button:disabled {
+  background: #eee;
+  color: #565656;
+  border-color: #eee;
+  cursor: not-allowed;
+}
+.page :is(button, a, summary, input):focus-visible {
+  outline: 2px solid;
+  outline-offset: 4px;
+  outline-color: #000;
+}
+.actions {
+  display: flex;
+  gap: 10px 19px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 18px 0;
+}
+.page label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 16px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.page input[type="checkbox"] {
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  margin: 1px 0 0;
+  border: 1px solid;
+  border-radius: 0;
+  cursor: pointer;
+  flex: none;
+}
+.page input:checked {
+  background: black;
+  box-shadow: inset 0 0 0 3px white;
+}
+.checks {
+  border-top: 1px solid #aaa;
+  padding-top: 8px;
+  margin-top: 24px;
+}
+.counter {
+  font-size: 15px;
+}
+.progress {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-top: 10px;
+}
+.progress i {
+  flex: 1;
+  background: #ddd;
+  height: 3px;
+}
+.progress [data-past="true"] {
+  background: black;
+}
+.page h1.prompt {
+  font-size: clamp(30px, 4.2vw, 49px);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: pretty;
+  margin: clamp(32px, 6vh, 64px) 0;
+}
+.replies {
+  display: grid;
+  gap: 12px;
+}
+.replies button {
+  display: flex;
+  gap: 16px;
+  text-align: left;
+  align-items: center;
+  font-size: clamp(17px, 2vw, 21px);
+  min-height: 70px;
+}
+.replies span {
+  flex: none;
+  font-size: 13px;
+  border-right: 1px solid;
+  padding-right: 16px;
+}
+.page details {
+  margin: 12px 0;
+}
+.page summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 16px;
+}
+.page pre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font:
+    14px/1.43 "SFMono-Regular",
+    Menlo,
+    monospace;
+  padding: 16px 0;
+  margin: 20px 0;
+  border-block: 1px solid #aaa;
+}
+.page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0 16px;
+  font-size: 16px;
+}
+.page th,
+.page td {
+  font-weight: 400;
+  line-height: 1.2;
+  border-bottom: 1px solid #bbb;
+  padding: 10px 6px;
+  text-align: right;
+}
+.page th:first-child,
+.page td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.page th:last-child,
+.page td:last-child {
+  padding-right: 0;
+}
+.page thead th {
+  font-size: 14px;
+  border-color: black;
+}
+.probe {
+  padding: 20px 0;
+  border-top: 1px solid #999;
+}
+.probe strong {
+  font-weight: 500;
+}
+.probe div {
+  margin-top: 4px;
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .page button:not(:disabled, .plain):hover {
+    background: black;
+    color: white;
+  }
+  .page .primary:not(:disabled):hover {
+    background: white;
+    color: black;
+  }
+  .page .plain:hover,
+  .page summary:hover,
+  .page a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@media (max-width: 540px) {
+  .shell {
+    width: calc(100% - 40px);
+  }
+  .page {
+    font-size: 16px;
+  }
+  .page header,
+  .page footer {
+    font-size: 13px;
+    gap: 8px;
+    min-height: 60px;
+    padding: 6px 0;
+  }
+  .page header b {
+    font-size: 22px;
+  }
+  .page label {
+    font-size: 15px;
+  }
+  .page h1 {
+    margin-bottom: 18px;
+  }
+  .replies button {
+    padding: 12px 15px;
+    min-height: 64px;
+    gap: 12px;
+  }
+  .replies span {
+    padding-right: 12px;
+  }
+  .page table,
+  .page thead th {
+    font-size: 14px;
+  }
+  .actions {
+    gap: 9px 15px;
+  }
+  .page pre {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page h1.prompt {
+    animation: read 0.19s ease-out both;
+  }
+}
+@keyframes read {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

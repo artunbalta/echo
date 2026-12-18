@@ -21,6 +21,8 @@ import { ERASED, loadFirst, persist, purgeFirst } from "@/lib/first/store";
 import { hasFriend } from "@/lib/first/friend";
 import { MEET_PATH, OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { step } from "@/lib/steps";
+import { crossingReading } from "@/lib/first/reading";
+import FerryInk from "./FerryInk";
 import { Mark } from "./Objects";
 import Reflection, { Tomorrow } from "./Reflection";
 import s from "./First.module.css";
@@ -29,7 +31,11 @@ const FriendPanel = dynamic(() => import("./FriendPanel"), {
   ssr: false,
   loading: () => <div className={s.loading}>ECHO</div>,
 });
-type Panel = "invite" | "save" | "saveOnly" | "clear" | "info" | "self" | "reflect" | "tomorrow" | null;
+const PassRound = dynamic(() => import("./PassRound"), {
+  ssr: false,
+  loading: () => <div className={s.loading}>ECHO</div>,
+});
+type Panel = "pass" | "invite" | "save" | "saveOnly" | "clear" | "info" | "self" | "reflect" | "tomorrow" | null;
 
 function Sheet({ close, title, children }: { close: () => void; title: string; children: ReactNode }) {
   const el = useRef<HTMLDialogElement>(null);
@@ -104,6 +110,7 @@ function Self({ lang, save }: { lang: Lang; save: (p: Picks) => void }) {
 }
 
 type Field = {
+  pair?: boolean;
   onReveal: (v: Voyage) => void;
   onExit: () => void;
   onMeet: () => void;
@@ -112,7 +119,8 @@ type Field = {
 
 export default function First({ field }: { field?: Field } = {}) {
   const router = useRouter();
-  const { round: arrival, transfer } = useCrossing();
+  const { round: arrival, friend: arrivalFriend, transfer } = useCrossing();
+  const [guest, setGuest] = useState<{ id: string; picks: Picks }>();
   const [entering, setEntering] = useState(false);
   const preference = useLang();
   const lang = field ? "en" : preference,
@@ -136,6 +144,7 @@ export default function First({ field }: { field?: Field } = {}) {
     if (field) {
       // A playtest always starts empty, including on a device with a saved story or an invitation.
       setV(newVoyage());
+      if (field.pair) setPanel("pass");
       tick(Date.now());
       return () => {
         invalidated.current++;
@@ -149,13 +158,15 @@ export default function First({ field }: { field?: Field } = {}) {
       if (!alive || n !== invalidated.current) return;
       let active = loaded.v ?? newVoyage();
       let writeFailed = false;
-      if (arrival && (location.hash === "#letters" || location.hash === "#play")) {
+      const challenge = location.hash === "#challenge";
+      if (arrival && (location.hash === "#letters" || location.hash === "#play" || challenge)) {
         // A verified save takes priority if another tab updated this round.
         const candidate = loaded.v ?? arrival;
-        if (!loaded.error && candidate.id === arrival.id && !expired(candidate) && await intact(candidate)) {
+        if (!loaded.error && candidate.id === arrival.id && !expired(candidate) && (await intact(candidate))) {
           if (!alive || n !== invalidated.current) return;
           active = candidate;
-          if (location.hash === "#letters" && !candidate.opened) {
+          if (arrivalFriend) setGuest({ id: arrival.id, picks: arrivalFriend });
+          if ((location.hash === "#letters" || challenge) && !candidate.opened) {
             active = { ...candidate, opened: true };
             writeFailed = !!loaded.v && !persist(active, loaded.v);
             step("ferry_revealed");
@@ -175,7 +186,7 @@ export default function First({ field }: { field?: Field } = {}) {
       sessionID.current = loaded.v?.id ?? "";
       setV(active);
       setSaved(!!loaded.v && !writeFailed);
-      setError(writeFailed ? "storage" : loaded.error ?? null);
+      setError(writeFailed ? "storage" : (loaded.error ?? null));
       tick(Date.now());
       setAnswered(!!loaded.v && hasFriend(active.id));
       setPanel(
@@ -188,6 +199,10 @@ export default function First({ field }: { field?: Field } = {}) {
             : null,
       );
       if (location.hash === "#compare" && loaded.v?.opened) setPanel("invite");
+      if (challenge && active.opened && arrival?.id === active.id) {
+        setPanel(arrivalFriend ? "pass" : loaded.v ? "invite" : "save");
+        step("ferry_duel");
+      }
     }
     const sync = (e: StorageEvent) => {
       if (e.key === STORY_KEY || e.key === null) void hydrate();
@@ -196,6 +211,7 @@ export default function First({ field }: { field?: Field } = {}) {
     const fresh = () => {
       invalidated.current++;
       sessionID.current = "";
+      setGuest(undefined);
       setPanel(null);
       setV(newVoyage());
       setAnswered(false);
@@ -236,6 +252,8 @@ export default function First({ field }: { field?: Field } = {}) {
   }, [field, v]);
   const here = story[Math.min(i, 3)]!;
   const info = v ? compare(v) : undefined;
+  const local = v && guest?.id === v.id ? guest.picks : undefined;
+  const reading = v && i === 4 ? crossingReading(v, lang) : null;
   const dayTwo = !!(v && saved && opened && now - v.created >= RETURN_DELAY);
   const marked = !!(saved && v && answered);
   const title = tr ? "Son Vapur" : "The Last Ferry";
@@ -256,7 +274,6 @@ export default function First({ field }: { field?: Field } = {}) {
     setPanel(null);
     if (v && saved) {
       setAnswered(hasFriend(v.id));
-      if (opened && hasFriend(v.id)) step("ferry_compared");
     }
   };
   async function resolve(pick?: Pick) {
@@ -278,9 +295,9 @@ export default function First({ field }: { field?: Field } = {}) {
         if (!field && i === 0) step("ferry_chose");
         if (!field && i === 3) {
           step("ferry_finished");
-          if (location.hash === "#play" && await intact(next) && n === invalidated.current) {
+          if (location.hash === "#play" && (await intact(next)) && n === invalidated.current) {
             setEntering(true);
-            transfer(next);
+            transfer(next, local);
             step("walk_in");
             router.push(OPEN_VILLAGE_PATH);
           }
@@ -290,6 +307,7 @@ export default function First({ field }: { field?: Field } = {}) {
         if (n !== invalidated.current) return;
         if (ok) {
           update({ ...v, opened: true });
+          if (local) setPanel("pass");
           if (!field) step("ferry_revealed");
         } else setError("damaged");
       }
@@ -311,16 +329,21 @@ export default function First({ field }: { field?: Field } = {}) {
     setPanel(panel === "save" ? "invite" : null);
   }
   const invite = () => {
+    if (field?.pair) {
+      setPanel("pass");
+      return;
+    }
     if (field) {
       setPanel(null);
       field.onInvite();
       return;
     }
     if (!saved) setError(null);
-    setPanel(saved ? "invite" : "save");
+    setPanel(local && opened ? "pass" : saved ? "invite" : "save");
     step("ferry_duel");
   };
   const missed = v?.forecasts.findIndex((f, j) => f.call !== v.choices[j + 1]) ?? -1;
+  const highlight = reading?.focus ?? Math.max(0, missed);
   const footerError =
     error === "expired"
       ? tr
@@ -341,7 +364,7 @@ export default function First({ field }: { field?: Field } = {}) {
             : null;
   const inviteText = field
     ? "Invite a friend"
-    : marked
+    : local || marked
       ? opened
         ? tr
           ? "Sonuçları karşılaştır"
@@ -358,6 +381,7 @@ export default function First({ field }: { field?: Field } = {}) {
           : "Challenge a friend";
   function reset() {
     if (saved) purgeFirst();
+    setGuest(undefined);
     setPanel(null);
     setV(newVoyage());
     setError(null);
@@ -410,62 +434,92 @@ export default function First({ field }: { field?: Field } = {}) {
         <div className={s.stage}>
           {i < 4 ? (
             <section className={s.scene} key={i} data-story-scene={i}>
-              <div aria-live="polite">
-                <div className={s.time}>
-                  <b>{here.time}</b>
-                  <span />
-                  {tr ? "Karar" : "Choice"} 0{i + 1} / 04
+              <div className={s.art} aria-hidden="true">
+                <div className={s.drawing}>
+                  <FerryInk scene={i} />
                 </div>
-                <h1>{here.title}</h1>
                 {i > 0 && v && <p className={s.after}>{story[i - 1]!.result[v.choices[i - 1]!]}</p>}
-                <p className={s.body}>{here.body}</p>
               </div>
-              <div className={s.choices}>
-                {(i % 2 ? ([1, 0] as const) : ([0, 1] as const)).map((p, pos) => (
-                  <button key={p} disabled={!v || busy} data-choice={p} onClick={() => void resolve(p)}>
-                    <span>{pos === 0 ? "A" : "B"}</span>
-                    {here.options[p]}
-                    <Mark />
-                  </button>
-                ))}
-              </div>
-              <div className={s.sigil}>
-                {i === 0 ? (
-                  <>
-                    <Mark name="mail" />
-                    {tr
-                      ? "İlk kararından sonra ECHO sıradaki üçünü tahmin edecek."
-                      : "Your first choice helps ECHO predict the next three."}
-                  </>
-                ) : (
-                  <button onClick={() => setPanel("info")}>
-                    <Mark name="lock" />
-                    {tr ? "ECHO tahminini mühürledi" : "ECHO sealed a prediction"}{" "}
-                    <code>{v?.forecasts[i - 1]?.hash.slice(0, 8)}</code>
+              <div className={s.prompt}>
+                <div aria-live="polite" aria-atomic="true">
+                  <div className={s.time}>
+                    <b>{here.time}</b>
+                    <span />
+                    {tr ? "Karar" : "Choice"} 0{i + 1} / 04
+                  </div>
+                  <h1>{here.title}</h1>
+                  {i > 0 && v && <span className="sr-only">{story[i - 1]!.result[v.choices[i - 1]!]}</span>}
+                  <p className={s.body}>{here.body}</p>
+                </div>
+                <div className={s.choices}>
+                  {(i % 2 ? ([1, 0] as const) : ([0, 1] as const)).map((p, pos) => (
+                    <button key={p} disabled={!v || busy} data-choice={p} onClick={() => void resolve(p)}>
+                      <span>{pos === 0 ? "A" : "B"}</span>
+                      {here.options[p]}
+                      <Mark />
+                    </button>
+                  ))}
+                </div>
+                <div className={s.sigil}>
+                  {i === 0 ? (
+                    <>
+                      <Mark name="mail" />
+                      {tr
+                        ? "İlk seçimini göreyim. Sonraki üçünü tahmin edeceğim."
+                        : "Show me one choice. I’ll try to predict the next three."}
+                    </>
+                  ) : (
+                    <button onClick={() => setPanel("info")}>
+                      <Mark name="lock" />
+                      {tr ? "Tahminimi yazdım." : "My guess is sealed."}{" "}
+                      <code>{v?.forecasts[i - 1]?.hash.slice(0, 8)}</code>
+                    </button>
+                  )}
+                </div>
+                {i === 0 && v && (
+                  <button
+                    className={s.link}
+                    data-self
+                    disabled={!!v.self || busy}
+                    onClick={() => setPanel("self")}
+                  >
+                    {v.self
+                      ? tr
+                        ? "Kendi tahminlerin kilitli"
+                        : "Your guesses are locked"
+                      : tr
+                        ? "Ben de kendimi tahmin etmek istiyorum"
+                        : "Predict my own choices first"}
                   </button>
                 )}
               </div>
-              {i === 0 && v && (
-                <button className={s.link} data-self disabled={!!v.self || busy} onClick={() => setPanel("self")}>
-                  {v.self
-                    ? tr
-                      ? "Kendi tahminlerin kilitli"
-                      : "Your guesses are locked"
-                    : tr
-                      ? "Ben de kendimi tahmin etmek istiyorum"
-                      : "Predict my own choices first"}
-                </button>
-              )}
             </section>
           ) : entering ? (
             <section className={s.unseal} role="status">
-              <h1>{tr ? "Köye giriyorsun…" : "Entering the village…"}</h1>
-              <p className={s.body}>{tr ? "Tahminlerini köyde Zarflarım’dan açabilirsin." : "Open My letters in the village to see your predictions."}</p>
+              <div className={s.drawing}>
+                <FerryInk scene={4} />
+              </div>
+              <div className={s.time}>{tr ? "Köye varış" : "Arriving in the village"}</div>
+              <h1>
+                {tr ? "ECHO 3’te " + reading?.hits + " bildi." : "Echo got " + reading?.hits + " of 3 right."}
+              </h1>
+              <p className={s.body}>{reading?.note}</p>
             </section>
           ) : !opened ? (
             <section className={s.unseal}>
+              <div className={s.drawing}>
+                <FerryInk scene={4} />
+              </div>
               <div className={s.time}>{tr ? "Yolculuğun sonu" : "End of the crossing"}</div>
-              <h1>{tr ? "Üç mühürlü zarf." : "Three sealed letters."}</h1>
+              <h1>
+                {local || marked
+                  ? tr
+                    ? "İki tahminci. Üç karar."
+                    : "Two rivals. Three calls."
+                  : tr
+                    ? "Üç mühürlü zarf."
+                    : "Three sealed letters."}
+              </h1>
               <p className={s.body}>{story[3]!.result[v!.choices[3]!]}</p>
               <button className={s.primary} data-unseal onClick={() => void resolve()} disabled={busy}>
                 {tr ? "Zarflarımı aç" : "Open my letters"} <Mark name="mail" />
@@ -473,86 +527,155 @@ export default function First({ field }: { field?: Field } = {}) {
             </section>
           ) : v && info ? (
             <section className={s.score} data-reveal>
-              <div className={s.time}>
-                {tr ? "Son Vapur" : "The Last Ferry"} <span /> {tr ? "Sonuçlar" : "Results"}
-              </div>
-              <h1>
-                {tr ? "ECHO seni" : "ECHO got"} <em>{tr ? "3’te " + info.hits : info.hits + " of 3"}</em>{" "}
-                {tr ? "bildi." : "right."}
-              </h1>
-              <p className={s.after}>
-                {v.self &&
-                  (tr ? "Kendi tahminlerin " + info.self + "/3. " : "Your own guesses " + info.self + "/3. ")}
-                {tr
-                  ? "Üç an, bir hikâye. Her zarfı inceleyebilirsin."
-                  : "Open a prediction to see what shaped it."}
-              </p>
-              <div className={s.receipts}>
-                {v.forecasts.map((f, j) => (
+              <div className={s.verdict}>
+                <div className={s.time}>
+                  {title}
+                  <span />
+                  {tr ? "Sonuçlar" : "Results"}
+                </div>
+                <h1>
+                  {tr ? "ECHO " : "Echo got "}
+                  <em>{tr ? "3’te " + info.hits : info.hits + " of 3"}</em>
+                  {tr ? " bildi." : " right."}
+                </h1>
+                {v.self && (
+                  <p className={s.after}>
+                    {tr ? "Kendi tahminlerin " + info.self + "/3" : "Your own guesses " + info.self + "/3"}
+                  </p>
+                )}
+                <p className={s.observation} data-reading>
+                  {reading?.note}
+                </p>
+                {reading && (
                   <button
-                    key={j}
+                    type="button"
+                    className={s.inspect}
+                    data-key-call
                     onClick={() => {
-                      field?.onMeet();
-                      setRound(j);
+                      setRound(highlight);
                       setPanel("reflect");
+                      if (field) field.onMeet();
+                      else step("ferry_met");
                     }}
-                    data-receipt={j}
                   >
-                    <span className={s.index}>0{j + 1}</span>
-                    <div>
-                      <b>{story[j + 1]!.title}</b>
-                      <small>{story[j + 1]!.options[info.actual[j]!]}</small>
-                    </div>
-                    <span data-hit={f.call === info.actual[j]}>
-                      {f.call === info.actual[j] ? (tr ? "Bildi" : "Match") : tr ? "Yanıldı" : "Miss"}
-                    </span>
+                    {info.hits === 3
+                      ? tr
+                        ? "En güçlü tahminim"
+                        : "My strongest call"
+                      : tr
+                        ? "Beni şaşırtan an"
+                        : "Where I went wrong"}
+                    <span>{story[highlight + 1]!.time}</span>
                     <Mark />
                   </button>
-                ))}
-              </div>
-              <div className={s.row} data-crossing-actions>
-                {!field && (
-                  <Link data-enter-village className={s.primary} href={OPEN_VILLAGE_PATH} prefetch={false} onClick={() => {
-                    transfer(v);
-                    step("walk_in");
-                  }}>
-                    {tr ? "Köye gir" : "Enter the village"} <Mark />
-                  </Link>
                 )}
-                <button className={s.secondary} data-invite onClick={invite}>
-                  <Mark name="group" />
-                  {inviteText}
-                </button>
-                <button
-                  data-reflect
-                  className={field ? s.primary : s.link}
-                  onClick={() => {
-                    setRound(Math.max(0, missed));
-                    setPanel("reflect");
-                    if (field) field.onMeet();
-                    else step("ferry_met");
-                  }}
-                >
-                  {tr ? "Yankınla tanış" : "Meet your Echo"}
-                  {field && <Mark />}
-                </button>
+                <div className={s.row} data-crossing-actions>
+                  <button className={s.primary} data-invite onClick={invite}>
+                    {local || marked
+                      ? tr
+                        ? "Sonuçları karşılaştır"
+                        : "Compare scores"
+                      : field
+                        ? inviteText
+                        : tr
+                          ? "Arkadaşın daha iyi bilir mi?"
+                          : "Can a friend beat Echo?"}{" "}
+                    <Mark />
+                  </button>
+                  {!field && !saved && !local && (
+                    <button
+                      className={s.link}
+                      data-pass-direct
+                      onClick={() => {
+                        setPanel("pass");
+                        step("ferry_duel");
+                      }}
+                    >
+                      {tr ? "Bu telefonu paylaşarak oyna" : "Play on this phone together"}
+                    </button>
+                  )}
+                  {!field && (
+                    <Link
+                      data-enter-village
+                      className={s.secondary}
+                      href={OPEN_VILLAGE_PATH}
+                      prefetch={false}
+                      onClick={() => {
+                        transfer(v, local);
+                        step("walk_in");
+                      }}
+                    >
+                      {tr ? "Köye gir" : "Enter the village"} <Mark />
+                    </Link>
+                  )}
+                </div>
               </div>
-              {!field && (
-                <div className={s.row}>
+              <div className={s.details}>
+                <div className={s.recap}>
+                  {tr ? "Üç tahmin" : "Three predictions"}
+                  <span>{tr ? "Ayrıntılar için aç" : "Open any to replay"}</span>
+                </div>
+                <div className={s.receipts}>
+                  {v.forecasts.map((f, j) => (
+                    <button
+                      key={j}
+                      onClick={() => {
+                        field?.onMeet();
+                        setRound(j);
+                        setPanel("reflect");
+                      }}
+                      data-receipt={j}
+                    >
+                      <span className={s.index}>0{j + 1}</span>
+                      <div>
+                        <b>{story[j + 1]!.title}</b>
+                        <small>
+                          {tr ? "Sen" : "You"} · {story[j + 1]!.options[info.actual[j]!]}
+                        </small>
+                        {info.actual[j] !== f.call && <small>Echo · {story[j + 1]!.options[f.call]}</small>}
+                      </div>
+                      <span data-hit={f.call === info.actual[j]}>
+                        {f.call === info.actual[j] ? (tr ? "Bildi" : "Match") : tr ? "Yanıldı" : "Miss"}
+                      </span>
+                      <Mark />
+                    </button>
+                  ))}
+                </div>
+                <div className={s.tools}>
+                  <button
+                    data-reflect
+                    className={s.link}
+                    onClick={() => {
+                      setRound(highlight);
+                      setPanel("reflect");
+                      if (field) field.onMeet();
+                      else step("ferry_met");
+                    }}
+                  >
+                    {tr ? "Yankınla tanış" : "Meet your Echo"}
+                  </button>
+                  {!field && (
+                    <button
+                      className={s.link}
+                      data-return
+                      onClick={() => setPanel(saved ? "tomorrow" : "saveOnly")}
+                    >
+                      {dayTwo
+                        ? tr
+                          ? "Yeni mektubun"
+                          : "Your next letter"
+                        : tr
+                          ? "Yarınki mektup"
+                          : "Tomorrow’s letter"}
+                    </button>
+                  )}
+                </div>
+                {!field && (
                   <a className={s.link} href={MEET_PATH}>
                     {tr ? "Yankınla 3B görüş" : "Meet face to face in 3D"}
                   </a>
-                  <button className={s.link} data-return onClick={() => setPanel(saved ? "tomorrow" : "saveOnly")}>
-                    {dayTwo
-                      ? tr
-                        ? "Yeni mektubun"
-                        : "Your next letter"
-                      : tr
-                        ? "Yarınki mektup"
-                        : "Tomorrow’s letter"}
-                  </button>
-                </div>
-              )}
+                )}
+              </div>
             </section>
           ) : null}
         </div>
@@ -570,12 +693,14 @@ export default function First({ field }: { field?: Field } = {}) {
           </button>
         )}
         {!field && !opened && i === 0 && !v?.self && (
-          <a data-try-echo href={MEET_PATH}>{tr ? "3B görüşme" : "Try in 3D"}</a>
+          <a data-try-echo href={MEET_PATH}>
+            {tr ? "3B görüşme" : "Try in 3D"}
+          </a>
         )}
-        {v && !opened && (
-          <button disabled={busy} onClick={invite} data-invite>
+        {v && !opened && !field?.pair && (
+          <button disabled={busy || !!local} onClick={invite} data-invite>
             <Mark name="group" />
-            {inviteText}
+            {local ? (tr ? "Tahminler hazır" : "Friend’s guesses ready") : inviteText}
           </button>
         )}
         {field && (
@@ -595,9 +720,24 @@ export default function First({ field }: { field?: Field } = {}) {
           id={saved ? v.id : ""}
           lang={lang}
           actual={info?.actual}
+          probabilities={info ? v.forecasts.map((f) => f.p / 10000) : undefined}
           echo={info?.echo}
           self={info ? v.self : undefined}
           onClose={close}
+        />
+      )}
+      {panel === "pass" && v && (!field || field.pair) && (
+        <PassRound
+          lang={lang}
+          voyage={v}
+          picks={local}
+          study={field?.pair}
+          close={field?.pair && !opened ? field.onExit : close}
+          finish={(picks) => {
+            setGuest({ id: v.id, picks });
+            if (field?.pair) field.onInvite();
+          }}
+          returnToPlayer={close}
         />
       )}
       {panel === "self" && v && (
@@ -624,6 +764,16 @@ export default function First({ field }: { field?: Field } = {}) {
                 : "Come back tomorrow"
           }
         >
+          {panel === "save" && !local && (
+            <button className={s.pass} type="button" data-pass-now onClick={() => setPanel("pass")}>
+              <b>{tr ? "Aynı telefonda oyna" : "Pass this phone"}</b>
+              <small>{tr ? "Yan yanaysanız kayıt gerekmez." : "Play side by side. No save needed."}</small>
+              <Mark />
+            </button>
+          )}
+          {panel === "save" && (
+            <h3 className={s.inviteHeading}>{tr ? "Bağlantıyla davet et" : "Send a private link"}</h3>
+          )}
           <p>
             {panel === "save"
               ? tr
@@ -644,7 +794,13 @@ export default function First({ field }: { field?: Field } = {}) {
             <Mark />
           </button>
           <button className={s.link} onClick={close}>
-            {panel === "save" ? (tr ? "Davet etmeden oyna" : "Play without inviting a friend") : (tr ? "Vazgeç" : "Cancel")}
+            {panel === "save"
+              ? tr
+                ? "Davet etmeden oyna"
+                : "Play without inviting a friend"
+              : tr
+                ? "Vazgeç"
+                : "Cancel"}
           </button>
         </Sheet>
       )}

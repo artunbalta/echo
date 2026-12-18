@@ -220,6 +220,21 @@ export default function Bench() {
           <figcaption>Gameplay demonstration · 20 seconds</figcaption>
         </figure>
       </section>
+      <Section id="village-study" title="Does Echo learn from you?">
+        <p>
+          Make 24 decisions in the village. We save a prediction after six answers and another after
+          eighteen, then score both on the same six new situations. You see the difference at the end.
+        </p>
+        <p>
+          The test runs in this tab. You can leave at any time and decide whether to share a report.
+          Open to adults trying the village notes for the first time.
+        </p>
+        <div className={s.actions}>
+          <Link href="/playtest/study" prefetch={false} className={s.button}>Take the blind test</Link>
+          <Link href="/playtest/review" prefetch={false} className={s.link}>Review study files</Link>
+          <Link href="/playtest" prefetch={false} className={s.link}>Try the short playtest</Link>
+        </div>
+      </Section>
       <section className={s.hero} id="twin-audit">
         <div>
           <h2>The twin audit</h2>

@@ -169,8 +169,8 @@ function Export({ text, back, clear }: { text: string; back: () => void; clear: 
         {text}
       </pre>
       <p className={s.fine}>
-        Return the file or copied text to the person who invited you. They may know who sent it from your message. Clearing this
-        page won’t recall a shared copy.
+        Return the file or copied text to the person who invited you. They may know who sent it from your message.
+        Clearing this page won’t recall a shared copy.
       </p>
       <Check
         id="field-export"
@@ -200,7 +200,13 @@ function Export({ text, back, clear }: { text: string; back: () => void; clear: 
         </p>
       )}
       {copied === "manual" && (
-        <textarea className={s.json} aria-label="Report text" readOnly value={text} onFocus={(e) => e.currentTarget.select()} />
+        <textarea
+          className={s.json}
+          aria-label="Report text"
+          readOnly
+          value={text}
+          onFocus={(e) => e.currentTarget.select()}
+        />
       )}
       <div className={s.row}>
         <button className={s.link} type="button" onClick={back}>
@@ -272,7 +278,8 @@ export default function Field() {
       <div
         lang="en"
         onClickCapture={(e) => {
-          if (run.current && e.target instanceof Element && e.target.closest("[data-self]")) run.current.reach.self = true;
+          if (run.current && e.target instanceof Element && e.target.closest("[data-self]"))
+            run.current.reach.self = true;
         }}
       >
         <First field={hooks} />
@@ -319,19 +326,23 @@ export default function Field() {
       <div className={s.body}>
         {view === "welcome" ? (
           <>
-            <h1>ECHO playtest</h1>
-            <p>
-              Play a short story, open your letters and tell us what was clear or confusing. Allow about three minutes. Take
-              your time.
+            <div className={s.brand}>
+              <b>ECHO</b>
+              <span>Playtest · 3 minutes</span>
+            </div>
+            <h1>The Last Ferry</h1>
+            <p className={s.lead}>
+              Four choices on the way to the pier. Tell us what felt clear and where you got stuck.
             </p>
             <p>
-              We time the story until you open your letters and note which features you try. Your choices stay in memory on this
-              device. Nothing is sent automatically.
+              Play at your own pace. We measure the time from starting the story to opening your letters and note
+              which controls you use.
             </p>
             <p>
-              Feedback is optional. You can review a report without your story choices, then decide whether to return it
-              yourself. Use End playtest or close this tab to withdraw.
+              Feedback is optional. Your story choices stay in this tab. You can check your report before deciding
+              whether to share it yourself. Nothing is submitted automatically.
             </p>
+            <p className={s.fine}>Use End playtest or close this tab to withdraw.</p>
             <div className={s.checks}>
               <Check id="field-adult" checked={adult} onChange={setAdult}>
                 I’m 18 or older.
@@ -341,13 +352,23 @@ export default function Field() {
               </Check>
             </div>
             <div className={s.row}>
-              <button type="button" data-field-start className={s.primary} disabled={!adult || !opted} onClick={begin}>
+              <button
+                type="button"
+                data-field-start
+                className={s.primary}
+                disabled={!adult || !opted}
+                onClick={begin}
+              >
                 Start playtest
               </button>
               <button type="button" className={s.link} onClick={() => clear()}>
                 Decline
               </button>
             </div>
+            <footer className={s.footer}>
+              <a href="/playtest/pair">Playing with a friend?</a>
+              <a href="/playtest/study">Village study</a>
+            </footer>
           </>
         ) : view === "questions" && current ? (
           <>
@@ -360,8 +381,8 @@ export default function Field() {
                   Include a rounded prediction comparison.
                 </Check>
                 <p className={s.fine}>
-                  One number compares ECHO with a baseline across three predictions. Positive means less error. The score can
-                  reveal that you always chose the same kind of action.
+                  One number compares ECHO with a baseline across three predictions. Positive means less error. The
+                  score can reveal that you always chose the same kind of action.
                 </p>
               </div>
             )}
