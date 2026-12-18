@@ -7,7 +7,8 @@
  * someone walking at them, and a dog that has taken to the stranger (`setBonds`) comes to their side
  * and follows them about — waiting at the door when they go into a house.
  *
- * TWO DRAWS FOR EVERY ANIMAL IN THE VILLAGE. Every body, head, wing and fish is an instance of one
+ * Two shared draws cover the distant flock and stand in while near models stream in.
+ * In this fallback every body, head, wing and fish is an instance of one
  * unit sphere, and every leg, tail and horn of one unit cylinder, each coloured per instance — the
  * crowd's trick (C41), so a herd costs no more calls than a hen. Only the spheres cast a shadow.
  */
@@ -15,6 +16,7 @@
 import * as THREE from "three";
 import { ANIMALS, animalAt, animalsOf, worldDayIndex, type Animal, type AnimalAt, type WorldClock } from "@echo/planet";
 
+import { livestock } from "./livestock";
 import { hashUnit } from "./crowd";
 import type { LayerContext, WorldFrame, WorldLayer } from "./PlanetWorld";
 import type { SettlementLayer } from "./settlementLayer";
@@ -31,6 +33,8 @@ export interface NearAnimal {
 }
 
 export interface AnimalsLayer extends WorldLayer {
+  /** The loose hen in a passing encounter uses the same model as the flock. */
+  looseHen?(hen: THREE.Object3D, time: number): boolean;
   /** The nearest animal a stranger could act on within `r` metres of a local point. */
   nearest(x: number, y: number, r: number): NearAnimal | null;
   /** How much each dog has taken to this stranger, by animal id (0 … 1); from their deeds. */
@@ -88,6 +92,7 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
   const v = new THREE.Vector3();
   const sc = new THREE.Vector3();
   const colour = new THREE.Color();
+  let skins:ReturnType<typeof livestock>|undefined;
   let si = 0;
   let ci = 0;
 
@@ -124,6 +129,8 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
     root.compose(v.set(tx * frame.tileM, ground + at.z, ty * frame.tileM), q, sc.set(s, s, s));
     const shade = (list: readonly number[]) => list[Math.floor(hashUnit(a.id) * list.length)];
     const moving = at.activity === "walk";
+    if((a.kind==="dog"||a.kind==="goat"||a.kind==="hen")&&skins?.draw(a.kind,root,at.heading,t+a.phase,
+      moving,at.activity==="graze"||at.activity==="peck",down,a.phase))return;
     const step = Math.sin(t * 9 + a.phase) * (moving ? 0.5 : 0);
     if (a.kind === "dog") {
       const c = shade(PALETTE.dog);
@@ -172,10 +179,15 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
 
   return {
     name: "animals",
+    looseHen(hen,time) {
+      hen.updateMatrix();
+      return skins?.draw("hen",hen.matrix,hen.rotation.y - Math.PI/2,time,true,false,0) ?? false;
+    },
 
     async build(ctx: LayerContext, signal: AbortSignal) {
       const village = ctx.region.village;
       if (!village || signal.aborted) return;
+      skins=livestock(ctx);
       frame = ctx.frame;
       day = worldDayIndex(options.clock, Date.now());
       animals = animalsOf(village.settlement, village.plan, day);
@@ -195,6 +207,7 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
     update(dt, ctx) {
       const village = ctx.region.village;
       if (!village || !spheres || !cylinders || !frame) return;
+      skins?.begin(dt);
       const today = worldDayIndex(options.clock, Date.now());
       if (today !== day) {
         day = today;
@@ -311,6 +324,7 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
     drawn: () => drawnCount,
 
     dispose() {
+      skins?.dispose();
       for (const o of [spheres, cylinders]) {
         if (!o) continue;
         o.geometry.dispose();

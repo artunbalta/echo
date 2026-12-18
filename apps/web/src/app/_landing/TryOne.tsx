@@ -50,7 +50,7 @@ interface Copy {
 
 const COPY: Record<Lang, Copy> = {
   en: {
-    title: "How it works. Try one.",
+    title: "Two choices. One simple rule.",
     rail: ["You do something", "ECHO watches", "It calls what you do next"],
     ask1: { lines: ["A pouch of gold in the grass.", "No one is watching.", "What do you do?"], choices: { take: "I take it.", leave: "I leave it.", owner: "I look for its owner." } },
     saw: "ECHO saw",
@@ -62,12 +62,12 @@ const COPY: Record<Lang, Copy> = {
     call: { one: "You’ll take one jar.", three: "You’ll take three." },
     right: "And you did.",
     wrong: "You didn’t. Now it knows two things about you.",
-    after: "It had seen you once. In the village it sees everything you do, you can open every envelope, and when you leave it stays and chooses as you would.",
+    after: "In this example ECHO predicts three jars if you took the gold, and one otherwise. In the village you can open the envelopes and challenge its guesses.",
     join: "Join the waitlist",
     again: "Try it again",
   },
   tr: {
-    title: "Nasıl çalışır. Bir tane dene.",
+    title: "İki seçim, tek kural.",
     rail: ["Sen bir şey yaparsın", "ECHO bakar", "Sıradakini önceden yazar"],
     ask1: { lines: ["Otların arasında bir kese altın.", "Kimse bakmıyor.", "Sen ne yaparsın?"], choices: { take: "Alırım.", leave: "Bırakırım.", owner: "Sahibini ararım." } },
     saw: "ECHO gördü",
@@ -79,7 +79,7 @@ const COPY: Record<Lang, Copy> = {
     call: { one: "Bir kavanoz alacaksın.", three: "Üç tane alacaksın." },
     right: "Ve aldın.",
     wrong: "Öyle yapmadın. Artık senin hakkında iki şey biliyor.",
-    after: "Seni bir kez görmüştü. Köyde her yaptığını görür, her zarfı açabilirsin; sen çıkınca o kalır ve senin gibi seçer.",
+    after: "Bu örnekte ECHO, altını aldıysan üç kavanoz, diğer durumlarda bir kavanoz diye tahmin ediyor. Köyde zarfları açıp tahminlerine itiraz edebilirsin.",
     join: "Sıraya gir",
     again: "Bir daha dene",
   },

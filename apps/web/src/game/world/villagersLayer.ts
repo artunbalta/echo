@@ -1,3 +1,5 @@
+import {needWords} from "../../lib/residentLanguage";
+import { lifeLineTR, tradeWord } from "../../lib/residentLanguage";
 /**
  * The villagers layer (DECISIONS C41): the people of the anchor cell's village going about their day
  * — out of their doors before sunrise, to the boats and the fields and the workbench, onto the green
@@ -207,12 +209,15 @@ export interface VillagersLayer extends WorldLayer {
    * it. PRESENTATION ONLY, and only for this viewer: the schedule — what everyone else sees — is
    * unchanged, which is why this can exist without a server (C27, L2).
    */
+  replyFor?(id:string,duration:number):void;
+  portrait(): {x:number;y:number;z:number}|null;
   hold(id: string | null): void;
   /** A villager is being talked to (`hold`): their plate stays. */
   holding(): boolean;
 }
 
 interface PlayerLike {
+  deckAt?(x:number,y:number):number;
   position(): { x: number; y: number };
   seat?(): unknown;
 }
@@ -220,13 +225,13 @@ interface PlayerLike {
 /** The nameplate over whoever is nearest (C42). One plate, whoever it is over: someone who came into a village room wears it too (C107). */
 export const PLATE_CSS =
   "position:absolute;left:0;top:0;pointer-events:none;z-index:15;display:none;transform:translate(-50%,-100%);" +
-  "max-width:260px;padding:6px 10px;border-radius:10px;background:rgba(18,12,25,.86);color:#f4e9d0;" +
+  "width:max-content;max-width:min(260px,86vw);padding:6px 10px;border-radius:10px;background:rgba(18,12,25,.86);color:#f4e9d0;" +
   "font:12px/1.35 ui-sans-serif,system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)";
 
 /** A line said, in a bubble over whoever said it (C49): a villager's, and a line said in a village room (C101). */
 export const BUBBLE_CSS =
   "position:absolute;left:0;top:0;pointer-events:none;z-index:14;display:none;transform:translate(-50%,-100%);" +
-  "max-width:220px;padding:4px 9px;border-radius:12px;background:rgba(244,233,208,.9);color:#1c1326;" +
+  "width:max-content;max-width:min(220px,86vw);padding:4px 9px;border-radius:12px;background:rgba(244,233,208,.95);color:#1c1326;" +
   "font:11px/1.3 ui-sans-serif,system-ui,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)";
 
 /** Write a plate: the name, "age · trade", and the line of a life under them. */
@@ -241,7 +246,12 @@ export function fillPlate(el: HTMLElement, name: string, sub: string, line: stri
   const story = document.createElement("div");
   story.style.cssText = "margin-top:3px;color:#e8c98a";
   story.textContent = line;
-  el.append(title, under, story);
+  const speak=document.createElement("button");
+  speak.type="button";
+  speak.style.cssText="pointer-events:auto;cursor:pointer;display:block;margin:5px auto 0;padding:5px 13px;border-radius:18px;background:#f6e8c9;color:#272016;font:600 12px system-ui";
+  speak.textContent=document.documentElement?.lang==="tr"?"Sohbet et":"Start a conversation";
+  speak.onclick=()=>window.dispatchEvent(new CustomEvent("echo:talk"));
+  el.append(title, under, story,speak);
 }
 
 /** What a visitor's plate says (C53): here for the day, and whose guest. */
@@ -329,6 +339,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   /** A villager's own line to the stranger, held over them for a few seconds. */
   let spoken: { id: string; text: string; until: number } | null = null;
   let near: NearVillager | null = null;
+  let replyUntil=0;
   let held: { id: string; x: number; y: number; activity: string; heading: number } | null = null;
   /** Who has a seat on which bench today (the schedule's own seats, read back off the plans). */
   const benchOf = new Map<string, number>();
@@ -424,7 +435,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
 
       const day = worldDayIndex(options.clock, Date.now());
       refresh(day);
-      crowd = new Crowd(state.plans.length + 12, ctx.frame.tileM);
+      crowd = new Crowd(state.plans.length + 12, ctx.frame.tileM, ctx.layer?.<import("./playerLayer").PlayerLayer>("player")?.people?.());
       ctx.scene.add(crowd.group);
 
       boatMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -434,7 +445,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       boatMesh.receiveShadow = true;
       boatMesh.frustumCulled = false;
       boatMesh.count = state.moorings.length;
-      state.moorings.forEach((mo, i) => boatMesh!.setColorAt(i, tint.set(BOAT_PAINT[mo.household % BOAT_PAINT.length])));
+      state.moorings.forEach((mo, i) => boatMesh!.setColorAt(i, tint.set(BOAT_PAINT[mo.household % BOAT_PAINT.length]).lerp(new THREE.Color(0xffffff), .38)));
       if (boatMesh.instanceColor) boatMesh.instanceColor.needsUpdate = true;
       ctx.scene.add(boatMesh);
 
@@ -578,7 +589,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           }
         }
         const [tx, ty] = frame.fromLocalM(w.x, w.y);
-        const y = w.boat !== null ? 0.22 + Math.sin(seconds * 1.3 + w.boat) * 0.03 : Math.max(0, frame.heightAtTile(tx, ty));
+        const y = w.boat !== null ? 0.22 + Math.sin(seconds * 1.3 + w.boat) * 0.03 : Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity);
         const seen = lastAt.get(d.person);
         if (seen) {
           seen.x = w.x;
@@ -610,8 +621,9 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           if (last === undefined || seconds - last > 60) waved.set(d.person, seconds);
         } else if (dp > 7) nearMe.delete(d.person);
         const since = seconds - (waved.get(d.person) ?? -Infinity);
-        const wave = since >= 0 && since < 1.8 ? Math.sin((Math.PI * since) / 1.8) : 0;
+        const wave = held?.id!==d.person && since >= 0 && since < 1.8 ? Math.sin((Math.PI * since) / 1.8) : 0;
         let talk = speaking.has(d.person) ? 1 : 0;
+        if(held?.id===d.person)talk=Math.max(0,Math.min(1,(replyUntil-seconds)*3));
         if (!talk && w.activity === "stand" && company.has(d.person)) {
           const slot = (seconds + hashUnit(`${d.person}/talk`) * 7) / 3.4;
           const k = Math.floor(slot);
@@ -633,6 +645,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
             time: seconds,
             phase0: hashUnit(d.person) * Math.PI * 2,
             talk,
+            portrait:held?.id===d.person,
             lookYaw,
             wave,
             lantern,
@@ -720,22 +733,27 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         // Someone who came into a village room stands nearer, or is being talked to (C107): the plate is
         // theirs, drawn by their layer, and this one stands down. Never while a villager is held.
         const rival = held ? null : ctx.layer<WorldLayer & PlateRival>("others");
-        const plated = rival && (rival.holding() || (rival.nearestM() ?? Infinity) < (nearest?.d ?? Infinity)) ? null : nearest;
+        const plated = held ? null : rival && (rival.holding() || (rival.nearestM() ?? Infinity) < (nearest?.d ?? Infinity)) ? null : nearest;
         if (plated && plated.id !== labelled?.id) {
           const p = people.get(plated.id)!;
           const age = Math.floor(ageYears(p, day));
           // A child has a trade drawn for later, not one they work at: the panel says "a child", and so does this.
           // A decision to go is the most telling thing about anyone, and everyone can see it (C44).
           // A visitor's leaving is going home after the day (C53), not leaving for good.
+          const tr = document.documentElement?.lang === "tr";
+          const job = age >= 13 ? occupationOn(p, day) : "a child";
+          const events = life.get(p.id) ?? [];
+          const visiting = names.get(p.visiting ?? "");
+          const leaves = p.leftDay !== Infinity && p.leftDay > day;
           fillPlate(
             label,
             `${p.given} ${p.family}`,
-            `${age} · ${age >= 13 ? occupationOn(p, day) : "a child"}`,
+            `${age} · ${tr ? tradeWord(job) : job}`,
             p.visiting
-              ? visitorLine(names.get(p.visiting) ?? "someone")
-              : p.leftDay !== Infinity && p.leftDay > day
-                ? `Leaving ${village!.settlement.name} in ${p.leftDay - day} day${p.leftDay - day === 1 ? "" : "s"}.`
-                : lifeLine(life.get(p.id) ?? [], day, names),
+              ? tr ? `${visiting ?? "Bir yakını"} için bugün ziyarete geldi.` : visitorLine(visiting ?? "someone")
+              : leaves
+                ? tr ? `${p.leftDay - day} gün sonra köyden ayrılacak.` : `Leaving ${village!.settlement.name} in ${p.leftDay - day} day${p.leftDay - day === 1 ? "" : "s"}.`
+                : tr ? lifeLineTR(events, day, names) : lifeLine(events, day, names),
           );
         }
         labelled = plated ? { id: plated.id, x: plated.x, y: plated.y, z: plated.z } : null;
@@ -777,12 +795,13 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           if (asker) {
             const n = needs.get(asker.id)!;
             asked.add(n.id);
-            spoken = { id: asker.id, text: n.text, until: seconds + SAY_S };
+            spoken = { id: asker.id, text: needWords(n,typeof document!=="undefined"&&document.documentElement?.lang==="tr"), until: seconds + SAY_S };
           }
         }
         if (spoken && (spoken.until < seconds || !lastAt.has(spoken.id))) spoken = null;
         const weather = ctx.region.geography ? weatherAt(ctx.seed, ctx.region.cell, ctx.region.geography, day, hour, s) : null;
         const idle = [...lastAt].filter(([id, at]) => (at.activity === "stand" || at.activity === "sit" || at.activity === "work") && id !== held?.id && Math.hypot(at.x - mx, at.y - my) < 28);
+        const lang = typeof document !== "undefined" && document.documentElement?.lang === "tr" ? "tr" : "en";
         const said: { key: string; at: THREE.Vector3; text: string; d: number }[] = [];
         for (let i = 0; i < idle.length; i++) {
           for (let j = i + 1; j < idle.length; j++) {
@@ -796,7 +815,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
             const first = hashUnit(`${ia}+${ib}/${day}/${Math.floor(hour * 48)}`) < 0.5;
             const [speaker, listener, at] = first ? [pa, pb, a] : [pb, pa, b];
             if (spoken && (speaker.id === spoken.id || listener.id === spoken.id)) continue;
-            const text = chatter(s, speaker, listener, day, hour, { weather, deeds, changes: village.changes, plan: village.plan, needs });
+            const text = chatter(s, speaker, listener, day, hour, { lang, weather, deeds, changes: village.changes, plan: village.plan, needs });
             if (text) {
               said.push({ key: `${speaker.id}:${text}`, at: new THREE.Vector3(at.sx, at.sy + overHead(speaker.id), at.sz), text: `${speaker.given}: ${text}`, d: Math.hypot(at.x - mx, at.y - my) });
               speakingNext.add(speaker.id);
@@ -841,33 +860,44 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
 
     beforeRender(ctx) {
       const canvas = ctx.renderer.domElement;
-      // Bubbles that would overlap are stacked, the later one lifted above the earlier.
-      const placed: { x: number; y: number }[] = [];
+      // Project and measure the actual wrapped text. A long family name or
+      // a second line on touch screens can be taller than a whole speech bubble.
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      const placed: { x: number; half: number; top: number; bottom: number }[] = [];
+      function place(el: HTMLDivElement, plate: boolean) {
+        const x = (1 + head.x) * 0.5 * width;
+        let y = (1 - head.y) * 0.5 * height;
+        if (head.z > 1 || head.z < -1 || x < 0 || x > width || y < 0 || y > height || (!plate && held)) {
+          el.style.display = "none";
+          return;
+        }
+        el.style.display = "block";
+        const half = el.offsetWidth * 0.5, h = el.offsetHeight;
+        const cx = THREE.MathUtils.clamp(x, half + 6, width - half - 6);
+        // Each bump moves strictly upwards. The oldest bubble stays closest to the speaker.
+        for (;;) {
+          const other = placed.find((p) =>
+            Math.abs(cx - p.x) < half + p.half + 6 && y > p.top - 7 && y - h < p.bottom + 7);
+          if (!other) break;
+          y = other.top - 7;
+        }
+        if (!plate && y - h < (width < 600 ? 144 : 60)) {
+          el.style.display = "none";
+          return;
+        }
+        placed.push({ x: cx, half, top: y - h, bottom: y });
+        el.style.left = `${cx}px`;
+        el.style.top = `${y}px`;
+      }
+      if (labelled && label) {
+        head.set(labelled.x, labelled.y, labelled.z).project(ctx.camera);
+        place(label, true);
+      }
       for (const b of bubbles) {
         if (!b.at) continue;
         head.copy(b.at).project(ctx.camera);
-        if (head.z > 1) {
-          b.el.style.display = "none";
-          continue;
-        }
-        const x = ((head.x + 1) / 2) * canvas.clientWidth;
-        let y = ((1 - head.y) / 2) * canvas.clientHeight;
-        while (placed.some((p) => Math.abs(p.x - x) < 200 && Math.abs(p.y - y) < 30)) y -= 32;
-        placed.push({ x, y });
-        b.el.style.display = "block";
-        b.el.style.left = `${x}px`;
-        b.el.style.top = `${y}px`;
+        place(b.el, false);
       }
-      // Placed here, after the camera has moved, so the plate does not trail its person by a frame.
-      if (!label || !labelled) return;
-      head.set(labelled.x, labelled.y, labelled.z).project(ctx.camera);
-      if (head.z > 1) {
-        label.style.display = "none";
-        return;
-      }
-      label.style.display = "block";
-      label.style.left = `${((head.x + 1) / 2) * canvas.clientWidth}px`;
-      label.style.top = `${((1 - head.y) / 2) * canvas.clientHeight}px`;
     },
 
     drawn: () => drawn,
@@ -952,9 +982,17 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
     },
 
     holding: () => held !== null,
+    replyFor(id,duration){if(held?.id===id)replyUntil=performance.now()/1000+duration;},
+    portrait(){
+      if(!held)return null;
+      const at=lastAt.get(held.id),look=looks.get(held.id);
+      if(!at||!look)return null;
+      return {x:at.sx,y:at.sy+1.59*look.scale-(at.activity==="sit"?.44:0),z:at.sz};
+    },
 
     hold(id) {
       if (id === (held?.id ?? null)) return;
+      replyUntil=0;
       if (held) {
         const at = lastAt.get(held.id);
         released = at ? { id: held.id, x: at.x, y: at.y, at: performance.now() / 1000 } : null;

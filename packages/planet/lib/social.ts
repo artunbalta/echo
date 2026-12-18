@@ -200,6 +200,8 @@ export function friendCircles(s: Settlement, day: number): Map<string, string> {
 
 export interface ChatterContext {
   weather: Weather | null;
+  /** Localise the same event without changing the order or count of candidates. */
+  lang?: "en" | "tr";
   /** The stranger's deeds here, if this browser has them: what the village may be saying about you. */
   deeds?: readonly Deed[];
   changes?: readonly LifeChange[];
@@ -222,13 +224,31 @@ export function chatter(s: Settlement, speaker: Person, listener: Person, day: n
   const v = hash01(`${key}/chatter/${day}/${slot}/what`);
   const byId = new Map(s.people.map((p) => [p.id, p]));
   const options: string[] = [];
+  const tr = ctx.lang === "tr";
 
   // The stranger, if what they did has reached the speaker.
   for (const d of ctx.deeds ?? []) {
     const k = spread(s, d, day, ctx.plan ?? null).get(speaker.id);
     if (!k || day - d.day > 20) continue;
     const name = d.thingName.replace(/^the /, "the ");
-    const line: Record<string, string> = {
+    const line: Record<string, string> = tr ? {
+      "force-door": "Yabancı güpegündüz kapıyı zorlamış. Duydun mu?",
+      trample: d.kind === "grave" ? "Yabancı mezarın üstünden geçmiş. Pes doğrusu." : "Yabancıyı tarlayı çiğnerken görmüşler.",
+      "pick-up": "Yabancı başkasının malını almış diyorlar.",
+      board: "Yabancı tekneyi alıp çıkmış. İzin bile istememiş.",
+      moor: "Yabancı en azından tekneyi geri getirmiş.",
+      tend: "Yabancı kimse söylemeden tarlanın otlarını ayıklamış.",
+      tidy: "Mezarın başını temizleyen o yabancıymış.",
+      give: "Yabancı bir hediye bırakmış.",
+      work: "Yabancı madende çalışmış. Eli yatkınmış hani.",
+      "peer-in": "Yabancıyı pencereden içeri bakarken gördüm.",
+      stroke: "Yabancı hayvanlarla hemen dost olmuş.",
+      feed: d.kind === "hen" ? "Yabancı tavuklara yem veriyordu." : "Yabancı yine elinden besliyormuş. Alışacak şimdi.",
+      play: "Yabancıyı gördün mü? Çocuk gibi oynuyordu.",
+      shoo: "Yabancı hayvanı kovaladı. Hiç hoşuma gitmedi.",
+      chase: "Yabancı neden hayvanın peşinden koşup duruyor?",
+      attend: d.kind === "grave" ? "Yabancı da cenazeye geldi. Arkada sessizce durdu." : d.kind === "villager" ? "Yabancı da düğüne gelmiş, gördün mü?" : "Yabancı da bebeği görmeye uğradı.",
+    } : {
       "force-door": `That stranger forced the door of ${name}. In broad day.`,
       trample: d.kind === "grave" ? `The stranger walked right over ${name}. Can you credit it?` : `Someone saw the stranger trampling ${name}.`,
       "pick-up": `The stranger's been helping themselves, I hear.`,
@@ -248,11 +268,18 @@ export function chatter(s: Settlement, speaker: Person, listener: Person, day: n
     };
     const l = line[d.verb];
     if (l) options.push(l, l); // the stranger is the news, when there is news
-    if (WRONGS.has(d.reading) && d.weight >= 3) options.push(l ?? "That stranger. I don't like it.");
+    if (WRONGS.has(d.reading) && d.weight >= 3) options.push(l ?? (tr ? "O yabancıya pek güvenemiyorum." : "That stranger. I don't like it."));
   }
   // The sky.
   if (ctx.weather) {
-    const sky: Record<string, string[]> = {
+    const sky: Record<string, string[]> = tr ? {
+      storm: ["Bu havada kim dışarı çıkar?", "Neyse ki tekneler kıyıda.", "Rüzgârı duyuyor musun?", "Çatı bir fırtına daha kaldırmaz."],
+      rain: ["Bu yağmur akşama kadar sürer.", "Toprağın suya ihtiyacı vardı.", "Yine ıslandık.", "Bugün de çamaşırlar kurumayacak."],
+      fog: ["İskelenin ucu görünmüyor.", "Süt gibi sis çöktü.", "Aman, kuyuya dikkat et."],
+      snow: ["Şimdiden kar mı?", "Çocuklar birazdan dışarı doluşur.", "Sen de üşüdün mü?"],
+      cloudy: ["Akşama kalmaz yağar.", "Bugün de güneş yüzünü göstermedi."],
+      clear: ["Tam dışarıda çalışılacak hava.", "Nihayet biraz ısındık.", "Her gün böyle olsa keşke."],
+    } : {
       storm: ["Nobody's going out in that.", "The boats stayed in, at least.", "Listen to it.", "My roof won't last another one of these."],
       rain: ["It's set in for the day.", "The fields could use it.", "Wet again.", "I'll not get my washing dry."],
       fog: ["Can't see the end of the dock.", "Thick as wool, this.", "Mind you don't walk into the well."],
@@ -267,16 +294,23 @@ export function chatter(s: Settlement, speaker: Person, listener: Person, day: n
   // The work.
   const trade = occupationOn(speaker, day);
   if (ageYears(speaker, day) >= 16) {
-    if (trade === "fisher") options.push("Poor catch today.", "The nets need mending again.");
-    else if (trade === "farmer") options.push("The barley's coming on.", "My back, after today.");
-    else if (trade === "miner" || trade === "stonecutter") options.push("Another seam gone dry.");
-    else if (trade === "smith") options.push("The forge went out twice.");
+    if (trade === "fisher") options.push(tr ? "Bugün ağlar boş kaldı." : "Poor catch today.", tr ? "Ağlar yine yırtılmış." : "The nets need mending again.");
+    else if (trade === "farmer") options.push(tr ? "Arpa boy atmış, gördün mü?" : "The barley's coming on.", tr ? "Bugün belim koptu." : "My back, after today.");
+    else if (trade === "miner" || trade === "stonecutter") options.push(tr ? "Bir damar daha bitti." : "Another seam gone dry.");
+    else if (trade === "smith") options.push(tr ? "Ocağı iki kere yeniden yaktım." : "The forge went out twice.");
   }
   // What is on their mind this week (C50): the thing they would ask a stranger for.
   const need = ctx.needs?.get(speaker.id);
   if (need) {
     const line = need.goal?.kind === "own-boat" ? "Still short of wood for the boat." : need.goal?.kind === "own-house" ? "The walls are eating stone faster than I can find it." : need.verb === "tend" ? "Have you seen what was done to our field?" : need.verb === "tidy" ? "I've let the grave go. I must get up there." : need.item ? `I could do with ${ITEMS[need.item]?.name ?? "a hand"}.` : null;
-    if (line) options.push(line);
+    if (line) {
+      if (!tr) options.push(line);
+      else if (need.goal?.kind === "own-boat") options.push("Tekneye hâlâ kereste lazım.");
+      else if (need.goal?.kind === "own-house") options.push("Duvara taş yetiştiremiyorum.");
+      else if (need.verb === "tend") options.push("Tarlamızı ne hâle getirmişler, gördün mü?");
+      else if (need.verb === "tidy") options.push("Mezarın başı ot bürüdü. Bir ara uğramalıyım.");
+      else options.push("Lazım olanı bir türlü bulamadım. Sen de göz kulak olur musun?");
+    }
   }
   // The day's burial, wedding or callers, and what is coming (C52): the talk of the village today.
   if (ctx.plan) {
@@ -285,27 +319,52 @@ export function chatter(s: Settlement, speaker: Person, listener: Person, day: n
       const mine = g.family.includes(speaker.id) || g.centre.includes(speaker.id);
       if (g.kind === "funeral") {
         const dead = n(g.about[0]);
-        if (mine) options.push(`I don't know how we'll manage without ${dead}.`, `${dead} would have hated all this fuss.`);
+        if (tr && mine) options.push(`${dead} olmadan ne yapacağız bilmiyorum.`, `${dead} bu kadar telaşı hiç sevmezdi.`);
+        else if (tr && hour < g.t0) options.push(`Bugün öğleden sonra ${dead} için toplanıyoruz.`, `${dead} için mezarlığa gidecek misin?`);
+        else if (tr && hour > g.t1) options.push(`${dead} için bütün köy geldi.`, `${dead} için güzel bir veda oldu.`);
+        else if (mine) options.push(`I don't know how we'll manage without ${dead}.`, `${dead} would have hated all this fuss.`);
         else if (hour < g.t0) options.push(`They bury ${dead} this afternoon.`, `Are you going up to the yard for ${dead}?`);
         else if (hour > g.t1) options.push(`The whole village came out for ${dead}.`, `It was a good send-off, for ${dead}.`);
       } else if (g.kind === "wedding") {
         const [a, b] = g.about.map(n);
-        if (hour < g.t0) options.push(`${a} and ${b} are married this afternoon!`, `I've not a thing to wear to the wedding.`);
+        if (tr && hour < g.t0) options.push(`${a} ile ${b} bugün evleniyor!`, "Düğüne giyecek bir şeyim yok.");
+        else if (tr && hour > g.t1) options.push(`${a} ne kadar mutluydu, gördün mü?`, `${a} ile ${b}… Kimin aklına gelirdi?`);
+        else if (hour < g.t0) options.push(`${a} and ${b} are married this afternoon!`, `I've not a thing to wear to the wedding.`);
         else if (hour > g.t1) options.push(`Did you see ${a}'s face?`, `${a} and ${b}. Who'd have thought it.`);
       } else if (hour < g.t1) {
-        options.push(`Have you been to see the new baby?`);
+        options.push(tr ? "Bebeği görmeye gittin mi?" : "Have you been to see the new baby?");
       }
     }
     for (const c of comingOn(s, ctx.plan, day, ctx.changes ?? [])) {
       if (c.day === day && c.kind !== "expecting" && c.kind !== "ailing" && c.kind !== "omen") continue; // today's gatherings are above
       if (c.about.includes(speaker.id)) continue;
-      options.push(`${c.words}.`);
+      if (!tr) options.push(`${c.words}.`);
+      else {
+        const [a, b] = c.about.map((id) => byId.get(id)?.given ?? "Komşumuz");
+        const news = {
+          expecting: `${a} her an doğurabilir. Bir uğrasak mı?`,
+          ailing: `${a} hastaymış, yataktan kalkamıyormuş.`,
+          omen: `${a} bu havada ${c.day === day ? "bugün" : "yarın"} balığa çıkacakmış. İçim rahat değil.`,
+          funeral: `${a} bugün vefat etti. Yarın öğleden sonra uğurlayacağız.`,
+          wedding: `${a} ile ${b} meydanda evlenecekmiş. ${c.day === day + 1 ? "Düğün yarın." : "Düğüne " + (c.day - day) + " gün kalmış."}`,
+          naming: "Bebeği görmeye gidecek misin?",
+        };
+        options.push(news[c.kind]);
+      }
     }
   }
   // The village's news: who has decided to leave, who is new, who is gone, whose boat is coming on.
   for (const c of ctx.changes ?? []) {
     const p = byId.get(c.person);
     if (!p || day - c.madeDay > 30 || p.id === speaker.id) continue;
+    if (tr) {
+      if (c.kind === "leave" && p.leftDay > day) options.push(c.toCell ? `${p.given} başka köye taşınacakmış.` : `${p.given} gidiyormuş. Duydun mu?`);
+      if (c.kind === "arrive" && c.day <= day && p.fromCell !== null) options.push(`${p.given} ile tanıştın mı? Başka köyden geldi.`, `${p.given} hâlâ yolları karıştırıyor.`);
+      if (c.kind === "trade") options.push(`${p.given} bambaşka bir işe başlamış.`);
+      if (c.kind === "met" && c.goal === "own-boat") options.push(`${p.given} tekneyi ilerletmiş. Biri kereste getirmiş.`);
+      if (c.kind === "met" && c.goal === "own-house") options.push(`${p.given} duvar örüyor. Birileri taş taşımış.`);
+      continue;
+    }
     if (c.kind === "leave" && p.leftDay > day) options.push(c.toCell ? `${p.given}'s off to another village, they say.` : `${p.given}'s leaving, they say.`);
     if (c.kind === "arrive" && c.day <= day && p.fromCell !== null) options.push(`Have you met ${p.given}? Come from another village.`, `${p.given} still doesn't know where anything is.`);
     if (c.kind === "trade") options.push(`${p.given}'s gone and taken up the ${c.occupation}'s trade, of all things.`);
@@ -313,9 +372,9 @@ export function chatter(s: Settlement, speaker: Person, listener: Person, day: n
     if (c.kind === "met" && c.goal === "own-house") options.push(`${p.given}'s walls are going up. Somebody's been bringing stone.`);
   }
   const recent = s.people.filter((p) => p.deathDay <= day && day - p.deathDay < 30 && present(s, p, p.deathDay - 1));
-  for (const p of recent.slice(-2)) options.push(`I keep thinking about ${p.given}.`);
+  for (const p of recent.slice(-2)) options.push(tr ? `${p.given} aklımdan çıkmıyor.` : `I keep thinking about ${p.given}.`);
   const born = s.people.filter((p) => p.birthDay <= day && day - p.birthDay < 30 && p.parents !== null);
-  for (const p of born.slice(-2)) options.push(`Have you seen ${s.people[p.parents![0]].given}'s little one?`);
+  for (const p of born.slice(-2)) options.push(tr ? `${s.people[p.parents![0]].given} bebekle nasıl, gördün mü?` : `Have you seen ${s.people[p.parents![0]].given}'s little one?`);
   if (options.length === 0) return null;
   return pickOf(options, v);
 }

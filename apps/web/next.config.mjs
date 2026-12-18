@@ -7,6 +7,7 @@ const nextConfig = {
    * just there. `NEXT_DIST_DIR=.next-check next dev -p 3100` keeps the second one to itself; unset,
    * it is `.next` as always.
    */
+  devIndicators: false,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   transpilePackages: ["@echo/shared"],
   eslint: { ignoreDuringBuilds: true },

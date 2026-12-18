@@ -1,0 +1,41 @@
+ECHO   /   World assets
+
+Grab3D   ·   CC0
+Characters and animals have been adapted for the browser. Meshes were
+simplified, textures resized and unused animation tracks removed.
+
+game-chicken.glb   https://grab3d.com/models/animals/chicken/
+game-elderly-woman.glb   https://grab3d.com/models/characters/elderly-woman/
+game-female-mechanic.glb   https://grab3d.com/models/characters/female-mechanic/
+game-fisherman.glb   https://grab3d.com/models/characters/fisherman/
+game-goat.glb   https://grab3d.com/models/animals/goat/
+game-golden-retriever.glb   https://grab3d.com/models/animals/golden-retriever/
+game-hiker.glb   https://grab3d.com/models/characters/hiker/
+game-hoodie-teen.glb   https://grab3d.com/models/characters/hoodie-teen/
+game-man-in-t-shirt.glb   https://grab3d.com/models/characters/man-in-t-shirt/
+game-man.glb   https://grab3d.com/models/characters/man/
+game-mechanic.glb   https://grab3d.com/models/characters/mechanic/
+game-teacher.glb   https://grab3d.com/models/characters/teacher/
+game-teen-girl.glb   https://grab3d.com/models/characters/teen-girl/
+game-woman-base-character.glb   https://grab3d.com/models/characters/woman-base-character/
+game-woman-in-sweater.glb   https://grab3d.com/models/characters/woman-in-sweater/
+
+Poly Haven   ·   CC0   ·   https://polyhaven.com/license
+Colour maps, normal maps (-n), alpha masks, skies and foliage were
+resampled, repacked or converted for real-time rendering.
+
+clay_roof_tiles_02-n.webp, clay_roof_tiles_02.webp   https://polyhaven.com/a/clay_roof_tiles_02
+coast_sand_02-n.webp, coast_sand_02.webp   https://polyhaven.com/a/coast_sand_02
+fern_02.glb   https://polyhaven.com/a/fern_02
+grass_medium_01.glb   https://polyhaven.com/a/grass_medium_01
+grassy_cobblestone-n.webp, grassy_cobblestone.webp   https://polyhaven.com/a/grassy_cobblestone
+kloofendal_48d_partly_cloudy_puresky.webp   https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+palm_bark.webp   https://polyhaven.com/a/palm_bark
+qwantani_dusk_2_puresky.webp   https://polyhaven.com/a/qwantani_dusk_2_puresky
+rock_09.glb   https://polyhaven.com/a/rock_09
+rustic_stone_wall_02-n.webp, rustic_stone_wall_02.webp   https://polyhaven.com/a/rustic_stone_wall_02
+sandy_gravel.webp   https://polyhaven.com/a/sandy_gravel
+shrub_02.glb   https://polyhaven.com/a/shrub_02
+sparse_grass-n.webp, sparse_grass.webp   https://polyhaven.com/a/sparse_grass
+tree_small_02.webp, tree_small_02_leaves.webp   https://polyhaven.com/a/tree_small_02
+weathered_plank_siding-n.webp, weathered_plank_siding.webp   https://polyhaven.com/a/weathered_plank_siding

@@ -348,3 +348,20 @@ test("where the count cannot be reached, the mirror says that one thing is left,
   await page.locator("[data-mirror-erase-yes]").click();
   await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });
 });
+
+test("a local correction leaves the sealed score intact and survives reopening", async ({ page }) => {
+  await page.route("**/api/**", r => r.fulfill({ json: {} }));
+  await arrive(page, { book: bookOf("whole"), consent: true });
+  await page.locator("[data-envelopes-chip]").click();
+  const count = page.locator("[data-envelopes-count]");
+  const original = await count.innerText();
+  const row = page.locator("[data-envelope]").first();
+  await row.locator("details summary").click();
+  await row.locator("[data-learn-from='on']").click();
+  await expect(row.locator("[data-learn-from]")).toHaveAttribute("data-learn-from", "off");
+  await expect(count).toHaveText(original);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator("[data-phase='ready']").waitFor({timeout:60000});
+  await page.keyboard.press("o");
+  await expect(page.locator("[data-learn-from='off']")).toHaveCount(1);
+});

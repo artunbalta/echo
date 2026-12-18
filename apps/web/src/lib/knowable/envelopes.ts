@@ -5,7 +5,7 @@
  * An envelope is a seal (`seal.ts`) plus what happened: `did` is set once the moment is over and was
  * seen (the layer's rule, C88: near and in view for a second); a moment never seen leaves its envelope
  * sealed for good, and it is never shown. The record is also the echo's whole memory here: its next
- * call is made from the envelopes already settled (`callFor`), so nothing is counted that was not
+ * call is made from the envelopes already settled (`predict`), so nothing is counted that was not
  * first sealed.
  *
  * Nothing in this file touches the server. Erasing is `forget()`: the key is removed, and with it the
@@ -14,12 +14,18 @@
  */
 import type { MomentKind } from "@echo/planet";
 
-import { callFor, known, outcomeClass, wordsCall, type Look, type Opened, type Words } from "./calls";
+import { predict, type Forecasts } from "./adaptive";
+import { ON, known, outcomeClass, wordsCall, type Look, type Opened, type Words } from "./calls";
 import { crowdCall, priorOf, type CountRow, type Crowd } from "./crowd";
 import { GENESIS, seal, type Sealed } from "./seal";
 import { readTwin, twinCall, type Twin } from "./twin";
 
 export interface Envelope extends Sealed {
+  /** Local model-selection cache. The actual call and confidence are under the seal. */
+  forecasts?: Forecasts;
+  /** Local training only. Scoring, seals and previously sent rows stay intact. */
+  ignored?: boolean;
+  glimpse?: boolean;
   /** What became of the moment, as `outcomesOf` names it; null until it is over, or if it was never seen. */
   did: string | null;
   /** Whether the visitor has opened it. */
@@ -65,7 +71,7 @@ export function looksOf(book: Book): Look[] {
  */
 export async function sealMoment(
   book: Book,
-  m: { ref: string; kind: MomentKind; arm: string | null },
+  m: { ref: string; kind: MomentKind; arm: string | null; pressure?:boolean },
   at: string,
   crowd: Crowd | null = null,
   where: { cell?: string; here?: boolean } = {},
@@ -73,8 +79,13 @@ export async function sealMoment(
   if (book.chain.some((e) => e.ref === m.ref)) return book;
   // A kind that names no outcome a call could be held to (the errand's far end) gets no envelope.
   if (outcomeClass(m.kind, "none") === null) return book;
-  // The moment about to be met is read by its arm; the ones before it by their kind alone.
-  const call = callFor(looksOf(book), m.kind, (k) => priorOf(crowd, k, k === m.kind ? m.arm : null));
+  const { call, forecasts, evidence } = predict(
+    book.chain,
+    m.kind,
+    m.arm,
+    (k) => priorOf(crowd, k, k === m.kind ? m.arm : null),
+    m.pressure,
+  );
   const last = book.chain[book.chain.length - 1];
   const sealed = await seal(last?.hash ?? GENESIS, {
     n: last ? last.n + 1 : 0,
@@ -82,6 +93,7 @@ export async function sealMoment(
     kind: m.kind,
     arm: m.arm,
     call: call.outcome,
+    evidence,
     p: call.p,
     chance: call.chance,
     act: call.act,
@@ -93,15 +105,29 @@ export async function sealMoment(
   });
   // Where it was sealed is beside the seal and not under it: the seal is of the call, and a record kept
   // before these were written must still check whole.
-  const env: Envelope = { ...sealed, did: null, open: false, ...(where.cell ? { cell: where.cell } : {}), ...(where.here ? { here: true } : {}) };
+  const env: Envelope = { ...sealed, forecasts, did: null, open: false, ...(where.cell ? { cell: where.cell } : {}), ...(where.here ? { here: true } : {}) };
   return { ...book, chain: [...book.chain, env].slice(-KEEP) };
 }
 
 /** A seen moment is over: its envelope learns what was done. One with no envelope, or no outcome to hold a call to, changes nothing. */
-export function settle(book: Book, row: { ref: string; kind: MomentKind; outcome: string }): Book {
+export function settle(book: Book, row: { ref: string; kind: MomentKind; outcome: string; seenS?: number; nearestM?: number | null }): Book {
+  if (!known(row.kind)) return book;
   const did = outcomeClass(row.kind, row.outcome);
-  if (did === null || !book.chain.some((e) => e.ref === row.ref && e.did === null)) return book;
-  return { ...book, chain: book.chain.map((e) => (e.ref === row.ref && e.did === null ? { ...e, did } : e)) };
+  // A brief view from the far half of the 12 m observation radius is
+  // evidence of an outcome, but weak evidence of a preference. Keep the
+  // outcome for all audits. Only the local learner abstains by default.
+  const glimpse = did === ON && row.seenS !== undefined && row.seenS <= 2.5 &&
+    row.nearestM != null && row.nearestM > 6;
+  if (did === null || !book.chain.some((e) => e.ref === row.ref && e.kind === row.kind && e.did === null)) return book;
+  return { ...book, chain: book.chain.map((e) => (e.ref === row.ref && e.kind === row.kind && e.did === null ? { ...e, did, ...(glimpse ? { glimpse: true, ignored: true } : {}) } : e)) };
+}
+
+/** Change the evidence available to the next guess, never the original call. */
+export function learnFrom(book: Book, ref: string, use: boolean): Book {
+  return {
+    ...book,
+    chain: book.chain.map(e => e.ref === ref && e.open && e.did !== null ? { ...e, ignored: !use } : e),
+  };
 }
 
 /** Settled and not yet opened: what is waiting for the visitor. */

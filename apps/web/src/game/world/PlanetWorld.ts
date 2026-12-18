@@ -332,6 +332,29 @@ let worldsMade = 0;
 export const CAMERA_FOV_DEG = 50;
 
 export class PlanetWorld {
+  private portrait: { draw(dt: number): void; dispose(): void } | null = null;
+
+  /**
+   * A private portrait borrows this world's frame loop and WebGL context. Leave
+   * the simulation and the player's camera in place while looking away. In
+   * particular, a nearby moment must not acquire more "seen" time under it.
+   * A stale React cleanup may not interrupt a later portrait.
+   */
+  showPortrait(portrait: { draw(dt: number): void; dispose(): void }) {
+    if (this.disposed || this.phase !== "ready") {
+      portrait.dispose();
+      return () => {};
+    }
+    this.portrait?.dispose();
+    this.portrait = portrait;
+    return () => {
+      if (this.portrait !== portrait) return;
+      this.portrait = null;
+      portrait.dispose();
+      this.lastT = 0;
+    };
+  }
+
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, 1, 0.1, 6000);
   readonly frame: WorldFrame;
@@ -358,6 +381,25 @@ export class PlanetWorld {
   private readonly camPos = new THREE.Vector3();
   private readonly tmp = new THREE.Vector3();
   private infoSamples = 0;
+  private resolution={frames:0,seconds:0,slow:0,fast:0};
+  /** Only adjust the drawing buffer. Keep all simulation, camera, raycast
+   * and HUD coordinates in CSS pixels. Two slow windows down, six fast up. */
+  private adapt(dt:number){
+    const a=this.resolution;
+    a.frames++;a.seconds+=dt;
+    if(a.seconds<1.4)return;
+    const fps=a.frames/a.seconds;
+    a.seconds=0;a.frames=0;
+    a.slow=fps<43?a.slow+1:0;
+    a.fast=fps>57?a.fast+1:0;
+    if(a.slow<2&&a.fast<6)return;
+    const r=this.handle.renderer;
+    const cap=Math.min(coarsePointer()?1.5:2,window.devicePixelRatio||1);
+    const current=r.getPixelRatio();
+    const next=Math.min(cap,Math.max(.72,current+(a.slow?-.18:.1)));
+    if(Math.abs(next-current)>.02)r.setPixelRatio(next);
+    a.slow=a.fast=0;
+  }
   private infoAt = 0;
   /** The layer whose code is running right now, so `scene.add` can stamp whatever it adds. */
   private attributing: string | null = null;
@@ -638,6 +680,10 @@ export class PlanetWorld {
     const now = performance.now();
     const dt = this.lastT === 0 ? 1 / 60 : Math.min(0.1, (now - this.lastT) / 1000);
     this.lastT = now;
+    if (this.portrait) {
+      if (!document.hidden) this.portrait.draw(dt);
+      return;
+    }
     const ctx = this.context();
     // The layer's name is set around its own code, not only around its build: the meadow adds a
     // patch from inside `update` for the life of the page, and an attribution that stopped at build
@@ -658,6 +704,7 @@ export class PlanetWorld {
     if (this.reporting) this.beginFrame();
     this.handle.renderer.render(this.scene, this.camera);
     if (this.reporting) this.sampleInfo(now);
+    if(!document.hidden)this.adapt(dt);
   };
 
   /**
@@ -866,6 +913,8 @@ export class PlanetWorld {
 
   /** Dispose every layer and every geometry and material the scene holds. Lights stay. */
   private disposeLayers() {
+    this.portrait?.dispose();
+    this.portrait = null;
     for (const layer of this.layers) layer.dispose?.();
     const doomed: THREE.Object3D[] = [];
     this.scene.traverse((o) => {

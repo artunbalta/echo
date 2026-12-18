@@ -1,3 +1,4 @@
+import { palm } from "./botany";
 /**
  * One low-poly form per asset class (plan W2-3, the renderer half of packages/planet assets.ts).
  *
@@ -225,11 +226,7 @@ const bromeliad = () =>
   ]);
 
 /** A slim trunk and a crown of fronds, eleven metres up. 20 triangles. */
-const canopyPalm = () =>
-  merge([
-    { geometry: stem(0.17, 0.3, 10.4), colour: P.trunk, at: [0, 5.2, 0] },
-    ...fan(5, 0.55, 3.1, 1.15, 10.2, P.leaf, 0.2),
-  ]);
+const canopyPalm = () => palm("silhouette");
 
 /**
  * Understorey mass: three clumps, no stems, because at 120 m only the outline survives. The third
@@ -534,8 +531,20 @@ for (const id of Object.keys(SCATTER_GEOMETRY)) {
   const side = CARDED.has(id) ? THREE.DoubleSide : THREE.FrontSide;
   SCATTER_MATERIAL[id] = () => {
     const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: false, side });
+    if(id==="vine-tangle"){
+      material.onBeforeCompile=shader=>{
+        shader.vertexShader="varying vec3 vVine;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vVine=position;");
+        shader.fragmentShader="varying vec3 vVine;\n"+shader.fragmentShader.replace("#include <clipping_planes_fragment>",`
+          #include <clipping_planes_fragment>
+          float along=vVine.y*9.;
+          float across=(vVine.x+vVine.z)*7.+sin(along*.7);
+          if(abs(across)>.53+1.48*sin(along+across)) discard;
+        `);
+      };
+      material.customProgramCacheKey=()=>"trailing-leaves";
+    }
     // Five narrow blades in each inexpensive card; a single taper read as a solid pyramid.
-    if (id === "grass-tuft") {
+    if (id === "grass-tuft" || id === "reeds") {
       material.onBeforeCompile = shader => {
         shader.vertexShader = 'varying vec3 vBladePosition;\n' + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBladePosition = position;');
@@ -544,11 +553,11 @@ for (const id of Object.keys(SCATTER_GEOMETRY)) {
           #include <clipping_planes_fragment>
           float across = (vBladePosition.x + vBladePosition.z + .3) / .12;
           float bladeTop = .38 + .17 * fract(sin(floor(across) * 13.7 + 1.) * 4375.);
-          float height = vBladePosition.y / bladeTop;
+          float height = vBladePosition.y / (bladeTop * ${id==="reeds"?"3.9":"1."});
           if (height > 1. || abs(fract(across) - .5) > .24 * (1. - height) + .025) discard;
         `);
       };
-      material.customProgramCacheKey = () => 'distant-grass-blades-v2';
+      material.customProgramCacheKey = () => 'distant-grass-blades-v3-'+id;
     }
     return material;
   };

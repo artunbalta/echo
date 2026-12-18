@@ -371,7 +371,11 @@ export async function makeOuting(store: VillageStore, subject: string, away: { f
     const gist = gistOf(encounter);
     if (gist) told.push(`${me.given} told you: "${gist}"`);
     // They remember meeting the stranger, as they would: in their own words, the meeting counted.
-    if (encounter.spoke) await store.remember(subject, where.cell, me.id, { note: (note ?? before?.note ?? "").slice(0, 600), meetings, firstDay: before?.firstDay ?? when.day, lastDay: when.day });
+    if (encounter.spoke && stored !== null) await store.remember(subject, where.cell, me.id, {
+      ...(before?.topics ? { topics: before.topics } : {}),
+      note: (note ?? before?.note ?? "").slice(0, 600),
+      meetings, firstDay: before?.firstDay ?? when.day, lastDay: when.day,
+    }, stored);
     encounters.push(encounter);
   }
   const last = [...encounters].reverse().find((e) => e.spoke) ?? encounters.at(-1);

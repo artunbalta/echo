@@ -16,6 +16,8 @@
  */
 
 export const STEPS = [
+  "ferry_arrived", "ferry_chose", "ferry_finished", "ferry_revealed",
+  "ferry_duel", "ferry_compared", "ferry_met", "ferry_returned","duel_arrived","duel_finished",
   "landing", // the landing was opened
   "joined", // a place on the waitlist was taken (C97)
   "walk_in", // the way into the village was pressed: since C97, a short look

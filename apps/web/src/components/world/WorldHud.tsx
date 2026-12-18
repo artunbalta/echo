@@ -36,6 +36,7 @@ import { useSound } from "@/components/world/SoundToggle";
 import type { ConsentState } from "@/game/world/measure";
 import type { PlanetWorld } from "@/game/world/PlanetWorld";
 import { LANG_NAME, LANGS, setLang, t, useLang } from "@/lib/i18n";
+import LanternHud from "./LanternHud";
 import { openPanel, usePanel, useWaiting } from "@/lib/panels";
 import { useVillageNews } from "@/lib/villageNews";
 
@@ -85,11 +86,12 @@ export interface WorldHudProps {
    * inspector), and no meetings. What you see of yourself afterwards cannot shape what you did before.
    */
   study?: boolean;
+  mayMeet?: boolean;
   /** The village can be entered as a room with friends (C101): the menu offers the door. */
   rooms?: boolean;
 }
 
-export default function WorldHud({ world, name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false }: WorldHudProps) {
+export default function WorldHud({ world, name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false }: WorldHudProps) {
   const lang = useLang();
   const waiting = useWaiting();
   const panelOpen = usePanel() !== null;
@@ -156,9 +158,17 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
     setMenuOpen(false);
     window.dispatchEvent(new Event(event));
   };
+  const meet = () => {
+    setMenuOpen(false);
+    openPanel("encounter");
+  };
+  const meetTitle = lang === "tr" ? "Yankınla tanış" : "Meet your Echo";
+  const rings = "M9 8a3.75 3.75 0 1 1-7.5 0A3.75 3.75 0 1 1 9 8zM14.5 8a3.75 3.75 0 1 1-7.5 0A3.75 3.75 0 1 1 14.5 8z";
 
   return (
     <>
+      <div className="world-lens" aria-hidden="true" />
+      {!study && <LanternHud world={world} hidden={consent==="unset"||panelOpen||controls||menuOpen||inspecting} coarse={coarse}/>}
       {/* ── top left: where you are, and your echo ──────────────────────────────── */}
       <div className="pointer-events-none absolute left-4 top-3 z-20 flex max-w-[min(380px,58vw)] flex-col gap-1.5">
         <h1
@@ -171,6 +181,12 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
         <div className="flex flex-wrap items-center gap-1.5">
           {meter}
           {under}
+          {mayMeet && !study && !controls && !panelOpen && !menuOpen && !inspecting ? (
+            <button data-meet-echo type="button" onClick={meet} onMouseDown={noFocus}
+              className="hud-in pointer-events-auto flex h-7 items-center gap-1.5 rounded-full border border-[#f9d89a]/55 bg-[#14141e]/85 px-2.5 text-[12px] font-medium text-[#ffe7ba] hover:bg-[#171622]">
+              <Glyph d={rings} />{meetTitle}
+            </button>
+          ) : null}
         </div>
         {news.length > 0 ? (
           <ul data-village-news className="mt-0.5 space-y-1">
@@ -211,6 +227,10 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
             {study ? null : (
               <>
                 <p className={group}>{t(lang, "menu.group.echo")}</p>
+                {mayMeet && <button type="button" role="menuitem" data-hud-encounter onMouseDown={noFocus} onClick={meet} className={item}>
+                  <Glyph d={rings} />
+                  <span className="flex-1 text-[#ffe7ba]">{meetTitle}</span>
+                </button>}
                 <button type="button" role="menuitem" data-hud-envelopes onMouseDown={noFocus} onClick={ask("echo:envelopes")} className={item}>
                   <Glyph d="M1.5 3.5h13v9h-13zM1.8 3.9 8 8.6l6.2-4.7" />
                   <span className="flex-1">{t(lang, "menu.envelopes")}</span>

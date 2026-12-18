@@ -1,5 +1,9 @@
+import type { People } from "./people";
 /**
  * A village's people, drawn as a crowd (DECISIONS C41, SOC-4.A's problem from the other end).
+ *
+ * Close residents use a bounded pool of animated skins (C111). The following
+ * describes the far band and the instant fallback while a skin is loading.
  *
  * WHY NOT `buildCharacter` N TIMES. The player's rig is 23 meshes and 15,856 triangles, every one of
  * them casting, so one body is 46 draw calls of whole frame (C31) and an ordinary parcel spends 103
@@ -97,11 +101,11 @@ function partGeometry(name: PartName): THREE.BufferGeometry {
       const ears = [-1, 1].map((s) => paint(ellipsoid(0.067, 0.095, 0.062, s * 0.166, 0.12, 0, 6), WHITE));
       const eyes = [-1, 1].map((s) => paint(ellipsoid(0.03, 0.04, 0.03, s * 0.061, 0.157, 0.152, 5), () => 0.12));
       const nose = paint(ellipsoid(0.049, 0.05, 0.07, 0, 0.112, 0.163, 6), WHITE);
-      return merged([head, neck, ...ears, ...eyes, nose]);
+      return merged([head, neck, ...ears, ...eyes, nose]).scale(.47,.54,.57);
     }
     case "hair":
       // A cap over the crown and the back of the head.
-      return paint(ellipsoid(0.36, 0.22, 0.345, 0, 0.27, -0.015, 9), WHITE);
+      return paint(ellipsoid(0.177, 0.112, 0.193, 0, 0.145, -0.011, 9), WHITE);
     case "pelvis":
       // A short flared frustum where the trousers meet the shirt — and, drawn long, a skirt.
       return paint(new THREE.CylinderGeometry(0.135, 0.16, 0.17, 9, 1).scale(1, 1, 0.72).translate(0, -0.025, 0), WHITE);
@@ -121,6 +125,9 @@ function partGeometry(name: PartName): THREE.BufferGeometry {
 // ── who looks like what ─────────────────────────────────────────────────────────
 
 export interface Look {
+  age?:number;
+  occupation?:string;
+  variant?:number;
   skin: THREE.Color;
   cloth: THREE.Color;
   trousers: THREE.Color;
@@ -270,6 +277,7 @@ export interface Pose {
   time: number;
   /** Per-person offset so a crowd does not move in step. */
   phase0: number;
+  portrait?:boolean;
   /** Talking now (C84), 0 … 1: the hands move with the words and the head nods. */
   talk?: number;
   /** A turn of the head toward something, radians, beyond the body's facing (C84): the stranger, say. */
@@ -344,7 +352,10 @@ export class Crowd {
   private static readonly SKIRT = new THREE.Matrix4().compose(new THREE.Vector3(0, -0.067, 0), new THREE.Quaternion(), new THREE.Vector3(1.18, 2.12, 1.35));
   private static readonly HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
-  constructor(capacity: number, private readonly unitM: number) {
+  private joints=Array.from({length:8},()=>new THREE.Matrix4());
+  private close:ReturnType<People["take"]>=null;
+
+  constructor(capacity: number, private readonly unitM: number, private readonly people?: People | null) {
     this.capacity = Math.max(1, capacity);
     for (const name of PARTS) {
       const mesh = new THREE.InstancedMesh(partGeometry(name), this.material, this.capacity * PER_BODY[name]);
@@ -367,6 +378,7 @@ export class Crowd {
   }
 
   private put(name: PartName, matrix: THREE.Matrix4, colour: THREE.Color): void {
+    if(this.close)return;
     const mesh = this.meshes.get(name)!;
     const i = this.cursor.get(name)!;
     mesh.setMatrixAt(i, matrix);
@@ -386,6 +398,7 @@ export class Crowd {
     this.holding = false;
     if (this.count >= this.capacity) return;
     this.count++;
+    this.close=this.people?.take(p,look)??null;
     const speed = p.activity === "walk" || p.activity === "play" ? p.speed : 0;
     const amount = Math.min(1, speed);
     const run = THREE.MathUtils.clamp((speed - 1) / 0.6, 0, 1);
@@ -483,6 +496,7 @@ export class Crowd {
       this.at(this.hips, side * 0.087, 0, 0, hip, 0, 0, this.j1);
       this.put("thigh", this.j1, look.skirt ? look.cloth : look.trousers);
       this.at(this.j1, 0, -0.205, 0, knee, 0, 0, this.j2);
+      if(this.close){this.joints[side+1].copy(this.j1);this.joints[side+2].copy(this.j2);}
       this.put("shin", this.j2, look.trousers);
       this.at(this.j2, 0, -0.205, 0, ankle, 0, 0, this.j3);
       this.put("foot", this.j3, look.trousers);
@@ -542,6 +556,7 @@ export class Crowd {
       this.at(this.spine, side * 0.15, 0.275, 0, arm, 0, side * (lantern ? 0.2 : spread), this.j1);
       this.put("upperArm", this.j1, look.cloth);
       this.at(this.j1, 0, -0.17, 0, elbow, 0, 0, this.j2);
+      if(this.close){this.joints[side+5].copy(this.j1);this.joints[side+6].copy(this.j2);}
       this.put("forearm", this.j2, look.skin);
       (side > 0 ? this.palmR : this.palmL).set(0, -HAND, 0).applyMatrix4(this.j2);
       if (side > 0) this.gripM.copy(this.j2);
@@ -551,6 +566,12 @@ export class Crowd {
         this.holding = true;
       }
     }
+    if(this.close){
+      this.close.actor(p,look,this.hips,this.spine,this.neck,this.joints,this.unitM);
+      this.close.palm("Left",this.palmR);
+      this.close.palm("Right",this.palmL);
+      if(p.lantern&&!sitting)this.handAt.copy(this.palmL).y-=.15;
+    }
   }
 
   /** End a frame: hide what was not placed, and tell the GPU what moved. */
@@ -559,6 +580,7 @@ export class Crowd {
       const mesh = this.meshes.get(name)!;
       const used = this.cursor.get(name)!;
       for (let i = used; i < this.capacity * PER_BODY[name]; i++) mesh.setMatrixAt(i, Crowd.HIDDEN);
+      mesh.visible=used>0;
       mesh.count = Math.max(used, 1);
       if (used === 0) mesh.setMatrixAt(0, Crowd.HIDDEN);
       mesh.instanceMatrix.needsUpdate = true;
@@ -638,5 +660,5 @@ export function lookFor(id: string, occupation: string, age: number, sex: "f" | 
   else if (age < 17) scale *= 0.92 + (age - 13) * 0.02;
   if (age < 13) cloth.offsetHSL(0, 0.05, 0.08);
   const stoop = age >= 68 ? 0.12 + (age - 68) * 0.006 : 0;
-  return { skin, cloth, trousers, hair, scale, stoop, longHair: female && age >= 3, skirt: female && age >= 3 };
+  return { age, occupation, variant:hashUnit(id+"/face"), skin, cloth, trousers, hair, scale, stoop, longHair: female && age >= 3, skirt: female && age >= 3 };
 }

@@ -1,0 +1,456 @@
+import { approachAngle, Footing } from "./footing";
+import * as THREE from "three";
+import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import type { CharacterParts } from "../three/character";
+import type { Look, Pose } from "./crowd";
+import type { TerrainLayer } from "./terrainChunks";
+import type { LayerContext } from "./PlanetWorld";
+import { coarsePointer } from "../../lib/pointerKind";
+
+const MODELS = [
+  "hiker",
+  "man-in-t-shirt",
+  "fisherman",
+  "female-mechanic",
+  "woman-base-character",
+  "teacher",
+  "elderly-woman",
+  "mechanic",
+  "man",
+  "hoodie-teen",
+  "teen-girl",
+  "woman-in-sweater",
+];
+
+function modelFor(look: Look) {
+  const age = look.age ?? 32,
+    f = look.longHair,
+    trade = look.occupation;
+  const k = look.variant ?? 0.5;
+  if (age < 19) return f ? 10 : 9;
+  if (age >= 60) return f ? 6 : k < 0.62 ? 2 : 5;
+  if (trade === "farmer" || trade === "herder") return f ? (k < 0.52 ? 3 : 11) : k < 0.54 ? 7 : 1;
+  if (trade === "fisher" && !f) return 2;
+  if (trade === "smith" || trade === "miner" || trade === "carpenter") return f ? 3 : 7;
+  if (f) return k < 0.24 ? 4 : k < 0.82 ? 11 : 3;
+  return k < 0.37 ? 1 : k < 0.73 ? 8 : k < 0.88 ? 2 : 7;
+}
+type Skin = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+function template(gltf: GLTF) {
+  const mesh = gltf.scene.getObjectByName("char1") as Skin;
+  if (!mesh?.isSkinnedMesh) throw new Error("missing human skin");
+  mesh.frustumCulled = false;
+  mesh.castShadow = mesh.receiveShadow = true;
+  const mat = mesh.material;
+  mat.side = THREE.FrontSide;
+  mat.normalScale.setScalar(0.82);
+  return {
+    ...gltf,
+    dispose() {
+      mesh.geometry.dispose();
+      mat.dispose();
+      mesh.skeleton.dispose();
+      for (const t of new Set([mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap])) {
+        t?.dispose();
+        t?.image?.close?.();
+      }
+    },
+  };
+}
+type Template = ReturnType<typeof template>;
+const scratch = new THREE.Matrix4(),
+  rotation = new THREE.Matrix4(),
+  offset = new THREE.Vector3();
+const joint = new THREE.Quaternion(),
+  inverse = new THREE.Quaternion();
+const euler = new THREE.Euler();
+const down = new THREE.Vector3(0, -1, 0);
+
+// The imported joints have their own local axes. ECHO expresses gestures in
+// body coordinates. Conjugate through the neutral parent frame so all existing
+// trades and both hands can drive each streamed skeleton.
+class PersonMesh {
+  readonly root: THREE.Object3D;
+  private mesh: Skin;
+  private mixer: THREE.AnimationMixer;
+  private clips: THREE.AnimationAction[];
+  private bones: Record<string, THREE.Bone> = {};
+  private axes: Record<string, THREE.Quaternion> = {};
+  private rest: Record<string, THREE.Quaternion> = {};
+  // The mixer skips writes when two consecutive samples are identical. Keep
+  // its last unmodified pose separate from the procedural pass (including idle).
+  private sampled: { bone: THREE.Bone; q: THREE.Quaternion }[] = [];
+  private sampledHip = new THREE.Vector3();
+  private hip = new THREE.Vector3();
+  private speed = 0;
+  private last = 0;
+  private phase = 0;
+  private feet: Footing[] = [];
+  private yaw: number | null = null;
+  private load = 0;
+  private dye = { value: new THREE.Color(1, 1, 1) };
+  private warmth = { value: 0 };
+  readonly shirt = this.dye.value;
+
+  constructor(
+    model: Template,
+    private index = 0,
+  ) {
+    this.root = clone(model.scene);
+    this.mesh = this.root.getObjectByName("char1") as Skin;
+    this.mesh.material = this.mesh.material.clone();
+    this.mesh.material.onBeforeCompile = (shader) => {
+      shader.uniforms.uMain = { value: index === 0 ? 1 : 0 };
+      shader.uniforms.uDye = this.dye;
+      shader.uniforms.uWarm = this.warmth;
+      shader.fragmentShader =
+        "uniform vec3 uDye; uniform float uWarm,uMain;\n" +
+        shader.fragmentShader
+          .replace(
+            "#include <map_fragment>",
+            `
+          #include <map_fragment>
+          float accent=mix(smoothstep(.015,.105,diffuseColor.b-diffuseColor.r),
+            smoothstep(.045,.21,diffuseColor.r-diffuseColor.g*3.2),uMain);
+          diffuseColor.rgb*=mix(vec3(1.),uDye,accent);
+        `,
+          )
+          .replace(
+            "#include <opaque_fragment>",
+            `
+          outgoingLight+=diffuseColor.rgb*(.11+.13*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.));
+          outgoingLight+=uWarm*vec3(.84,.31,.064)*diffuseColor.rgb;
+          #include <opaque_fragment>
+        `,
+          );
+    };
+    this.root.updateMatrixWorld(true);
+    const b = this.bones;
+    for (const bone of this.mesh.skeleton.bones) b[bone.name] = bone;
+    this.hip.copy(b.Hips.position);
+    if (!index) this.feet = ["Left", "Right"].map((k) => new Footing(b[k + "UpLeg"], b[k + "Leg"], b[k + "Foot"]));
+    for (const side of ["Left", "Right"]) {
+      const a = b[side + "Arm"],
+        f = b[side + "ForeArm"];
+      const direction = f.position.clone().normalize().applyQuaternion(a.getWorldQuaternion(joint));
+      const rest = direction.clone().lerp(down, 0.92).normalize();
+      const change = new THREE.Quaternion().setFromUnitVectors(direction, rest);
+      const parent = a.parent!.getWorldQuaternion(inverse);
+      a.quaternion.copy(change.multiply(a.getWorldQuaternion(joint)).premultiply(parent.invert()));
+      this.root.updateMatrixWorld(true);
+    }
+    for (const bone of this.mesh.skeleton.bones) {
+      this.rest[bone.name] = bone.quaternion.clone();
+      this.axes[bone.name] = bone.parent!.getWorldQuaternion(new THREE.Quaternion());
+    }
+    this.sampled = this.mesh.skeleton.bones.map((bone) => ({ bone, q: bone.quaternion.clone() }));
+    this.sampledHip.copy(this.hip);
+    this.mixer = new THREE.AnimationMixer(this.root);
+    this.clips = ["walk", "run"].map((name) =>
+      this.mixer.clipAction(THREE.AnimationClip.findByName(model.animations, name)).play(),
+    );
+  }
+
+  private rotate(name: string, q: THREE.Quaternion) {
+    const a = this.axes[name];
+    this.bones[name].quaternion.copy(a).invert().multiply(q).multiply(a).multiply(this.rest[name]);
+  }
+
+  private walk(time: number, speed: number, phase = 0, cycle?: number) {
+    const dt = Math.min(0.1, Math.max(0, time - this.last));
+    this.last = time;
+    this.speed += (speed - this.speed) * (1 - Math.exp(-dt * 11));
+    const amount = Math.min(1, this.speed * 1.57),
+      run = THREE.MathUtils.smoothstep(this.speed, 1.02, 2.28);
+    this.phase = cycle ?? (this.phase + dt * (0.76 + 0.3 * Math.min(2.55, this.speed))) % 1;
+    for (let i = 0; i < 2; i++) {
+      const action = this.clips[i];
+      action.setEffectiveWeight(amount * (i ? run : 1 - run));
+      action.time = ((this.phase + phase) % 1) * action.getClip().duration;
+    }
+    for (const { bone, q } of this.sampled) bone.quaternion.copy(q);
+    this.bones.Hips.position.copy(this.sampledHip);
+    this.mixer.update(0);
+    for (const { bone, q } of this.sampled) q.copy(bone.quaternion);
+    this.sampledHip.copy(this.bones.Hips.position);
+    const hip = this.bones.Hips.position;
+    hip.x = THREE.MathUtils.clamp(hip.x, this.hip.x - 3, this.hip.x + 3);
+    hip.z = this.hip.z;
+    // Keep breathing and glances alive at a standstill.
+    this.bones.Spine.rotateX(0.015 * Math.sin(time * 1.79 + phase) * (1 - amount));
+    this.bones.Head.rotateY(0.068 * Math.sin(time * 0.77 + phase) * (1 - amount));
+    this.bones.RightForeArm.rotateX(-0.09 * (1 - amount));
+    this.bones.LeftForeArm.rotateX(-0.09 * (1 - amount));
+    this.warmth.value = 0;
+  }
+
+  player(
+    r: CharacterParts,
+    speed: number,
+    act: boolean,
+    air: boolean,
+    contact: boolean,
+    ground?: { ctx: LayerContext; cycle: number; dt: number; run: number },
+  ) {
+    this.root.position.copy(r.root.position);
+    this.root.rotation.copy(r.root.rotation);
+    const time = performance.now() * 0.001;
+    const previousSpeed = this.speed;
+    this.walk(time, act ? 0 : speed, 0, ground?.cycle);
+    if (ground && !act && !air) {
+      const { ctx, dt, run } = ground;
+      const { yaw, lead } = approachAngle(this.yaw ?? r.root.rotation.y, r.root.rotation.y, dt);
+      this.root.rotation.y = this.yaw = yaw;
+      const moving = Math.min(1, this.speed * 1.57);
+      this.load +=
+        (THREE.MathUtils.clamp(((this.speed - previousSpeed) / Math.max(0.001, dt)) * 0.022, -0.095, 0.125) -
+          this.load) *
+        (1 - Math.exp(-dt * 11));
+      // Eyes and shoulders turn ahead of the backpack. The torso takes
+      // weight under braking and leans into a bend with speed.
+      this.bones.Head.rotateY(lead * 0.55);
+      this.bones.neck.rotateY(lead * 0.17);
+      this.bones.Spine.rotateY(lead * 0.26);
+      this.bones.Spine.rotateX(0.04 * run + this.load + (r.carry.visible ? 0.052 : 0));
+      this.bones.Spine.rotateZ(
+        -lead * (0.058 + 0.17 * run) * moving + 0.012 * Math.sin(time * 1.13) * (1 - moving),
+      );
+      this.bones.Head.rotateX(-this.load * 0.7);
+      const rest = 1 - moving;
+      const shift = rest * (0.56 * Math.sin(time * 0.96) + 0.44 * Math.sin(time * 0.42));
+      const breath = Math.sin(time * 1.72) * rest;
+      this.bones.Hips.position.x += shift * 3.1;
+      this.bones.Spine02.rotateY(-shift * 0.092);
+      this.bones.Spine02.rotateZ(shift * 0.039);
+      this.bones.neck.rotateX(0.064 * rest + 0.022 * breath);
+      this.bones.RightShoulder.rotateZ(-0.047 * rest + 0.023 * breath);
+      this.bones.LeftShoulder.rotateZ(0.029 * rest - 0.019 * breath);
+      this.bones.RightForeArm.rotateX(-0.142 * rest - 0.059 * shift);
+      this.bones.LeftForeArm.rotateX(-0.092 * rest + 0.046 * shift);
+      this.root.position.y -= 0.021 * moving - 0.009 * run + 0.016 * Math.abs(lead);
+      for (let i = 0; i < 2; i++)
+        this.feet[i].step(ctx, this.root.position, (this.phase + i * 0.5) % 1, run, moving, lead, dt);
+    } else {
+      this.yaw = null;
+      this.load = 0;
+      for (const foot of this.feet) foot.release();
+    }
+    if (act || air) {
+      this.bones.Hips.position.copy(this.hip);
+      this.rotate("Hips", r.hips.quaternion);
+      this.rotate("Spine02", r.torso.quaternion);
+      this.rotate("Head", r.head.quaternion);
+      this.root.position.addScaledVector(
+        offset.copy(r.body.position).applyQuaternion(r.root.quaternion),
+        r.root.scale.y,
+      );
+      if (r.body.position.y < -0.13) this.root.position.y -= this.hip.y * 0.01 - 0.455 * r.root.scale.y - 0.095;
+      for (const left of [false, true]) {
+        const side = left ? "Left" : "Right";
+        this.rotate(side + "UpLeg", (left ? r.legR : r.legL).quaternion);
+        this.rotate(side + "Leg", (left ? r.kneeR : r.kneeL).quaternion);
+        this.rotate(side + "Foot", (left ? r.footR : r.footL).quaternion);
+      }
+    }
+    if (act || air || contact || r.carry.visible) {
+      this.rotate("LeftArm", r.armR.quaternion);
+      this.rotate("RightArm", r.armL.quaternion);
+      this.rotate("LeftForeArm", r.elbowR.quaternion);
+      this.rotate("RightForeArm", r.elbowL.quaternion);
+    }
+  }
+  palm(side: "Left" | "Right", out: THREE.Vector3) {
+    const h = this.bones[side + "Hand"];
+    h.updateWorldMatrix(true, false);
+    return out.set(0, 6, 0).applyMatrix4(h.matrixWorld);
+  }
+  soles(points: THREE.Vector3[]) {
+    this.bones.LeftFoot.getWorldPosition(points[0]);
+    this.bones.RightFoot.getWorldPosition(points[1]);
+  }
+  warm(strength: number) {
+    this.warmth.value = strength;
+  }
+  actor(
+    p: Pose,
+    look: Look,
+    hip: THREE.Matrix4,
+    spine: THREE.Matrix4,
+    head: THREE.Matrix4,
+    joints: THREE.Matrix4[],
+    unit: number,
+  ) {
+    this.root.position.set(p.x, p.y, p.z);
+    this.root.rotation.set(0, p.yaw, 0);
+    const scale = (look.scale * unit) / 1.6;
+    const young = THREE.MathUtils.clamp((16 - (look.age ?? 35)) / 12, 0, 1);
+    this.root.scale.set(scale * (0.95 + look.cloth.g * 0.29), scale, scale);
+    this.bones.Head.scale.setScalar(1 + 0.19 * young);
+    this.mesh.material.color.copy(look.cloth).lerp(WHITE, 0.73);
+    this.shirt.copy(look.cloth).multiplyScalar(3).lerp(WHITE, 0.32);
+    const moving = p.activity === "walk" || p.activity === "play";
+    this.walk(p.time, moving ? p.speed : 0, p.phase0);
+    const put = (bone: string, parent: THREE.Matrix4, child: THREE.Matrix4) => {
+      scratch.copy(parent).invert().multiply(child);
+      this.rotate(bone, joint.setFromRotationMatrix(rotation.extractRotation(scratch)));
+    };
+    put("Head", spine, head);
+    put("Spine02", hip, spine);
+    if (p.portrait) {
+      const t = p.time + p.phase0;
+      const talk = p.talk ?? 0;
+      this.bones.Head.rotateX(0.029 * Math.sin(t * 1.42) + 0.057 * talk * Math.sin(t * 6.2));
+      this.bones.Head.rotateY(0.046 * Math.sin(t * 0.89) + 0.044 * talk * Math.sin(t * 2.31));
+      this.bones.Spine02.rotateX(0.014 * Math.cos(t * 1.83));
+    }
+    if (!moving || p.lantern || p.wave || p.talk)
+      for (let i = 0; i < 4; i++) {
+        if (moving && i < 2) continue;
+        const side = i % 2 ? "Left" : "Right";
+        put(side + (i < 2 ? "UpLeg" : "Arm"), i < 2 ? hip : spine, joints[i * 2]);
+        put(side + (i < 2 ? "Leg" : "ForeArm"), joints[i * 2], joints[i * 2 + 1]);
+        if (i < 2 && p.activity === "sit") this.rotate(side + "Foot", joint.setFromEuler(euler.set(-0.12, 0, 0)));
+      }
+    if (!moving) {
+      this.bones.Hips.position.copy(this.hip);
+      if (p.activity === "sit" || p.activity === "row")
+        this.root.position.y = hip.elements[13] - (this.hip.y * 0.01 - 0.089) * scale;
+      if (p.activity === "sleep") {
+        this.root.rotateX(Math.PI / 2);
+        this.root.rotateZ(Math.PI);
+      }
+    }
+  }
+  dispose() {
+    this.root.removeFromParent();
+    this.mixer.stopAllAction();
+    this.mesh.skeleton.dispose();
+    this.mesh.material.dispose();
+  }
+}
+const WHITE = new THREE.Color(1, 1, 1);
+
+export class People {
+  private pool: PersonMesh[][] = MODELS.map(() => []);
+  private used = 0;
+  private ranges: number[] = [];
+  private edge = 46 * 46;
+  private cursor = MODELS.map(() => 0);
+  private limit = coarsePointer() ? 4 : 9;
+  private target = new THREE.Vector3();
+  readonly player: PersonMesh;
+  private paint;
+  private models = new Map<number, Template>();
+  private pending = new Set<number>();
+  private disposed = false;
+  private constructor(
+    private ctx: LayerContext,
+    hero: Template,
+    private loader: GLTFLoader,
+  ) {
+    this.paint = ctx.layer<TerrainLayer>("terrain")?.paint?.uniforms;
+    this.models.set(0, hero);
+    this.player = new PersonMesh(hero);
+    this.player.root.name = "traveller";
+    ctx.scene.add(this.player.root);
+  }
+  static async load(ctx: LayerContext, signal: AbortSignal) {
+    if (typeof document === "undefined") return null;
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    try {
+      // A slow or broken asset server should never hold the controls hostage.
+      const abort = new AbortController();
+      const stop = () => abort.abort();
+      if (signal.aborted) return null;
+      const timer = setTimeout(stop, 6500);
+      signal.addEventListener("abort", stop, { once: true });
+      let bytes: ArrayBuffer;
+      try {
+        const response = await fetch("/world/game-hiker.glb", { signal: abort.signal });
+        if (!response.ok) throw new Error("traveller " + response.status);
+        bytes = await response.arrayBuffer();
+      } finally {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", stop);
+      }
+      const hero = template(await loader.parseAsync(bytes, "/world/"));
+      if (signal.aborted) {
+        hero.dispose();
+        return null;
+      }
+      return new People(ctx, hero, loader);
+    } catch (error) {
+      console.warn("[people] using procedural rig", error);
+      return null;
+    }
+  }
+  // Only residents actually seen need their model. One request per
+  // archetype. Leave the instanced rig available during a slow download.
+  private request(i: number) {
+    if (this.pending.has(i) || this.disposed) return;
+    this.pending.add(i);
+    void this.loader
+      .loadAsync("/world/game-" + MODELS[i] + ".glb")
+      .then(template)
+      .then((model) => {
+        if (this.disposed) model.dispose();
+        else this.models.set(i, model);
+      })
+      .catch((error) => console.warn("[people] could not load", MODELS[i], error));
+  }
+  contacts() {
+    if (this.paint) this.player.soles(this.paint.uPrints.value);
+  }
+  begin() {
+    if (this.paint) this.paint.uResidents.value = 0;
+    for (const set of this.pool) for (const actor of set) actor.root.visible = false;
+    // Every layer submits to this pool. Use the preceding frame's nearest
+    // distances, so a far-away crowd submitted first cannot steal the cast
+    // of a scene right in front of the traveller.
+    this.ranges.sort((a, b) => a - b);
+    this.edge =
+      this.ranges.length <= this.limit ? 46 * 46 : (this.ranges[this.limit - 1] + this.ranges[this.limit]) * 0.5;
+    this.ranges.length = 0;
+    this.used = 0;
+    this.cursor.fill(0);
+  }
+  take(p: Pose, look: Look) {
+    const cam = this.ctx.camera;
+    const range = this.target.set(p.x, p.y + 0.87, p.z).distanceToSquared(cam.position);
+    if (!p.portrait && range > 46 * 46) return null;
+    const i = modelFor(look);
+    // Warm a nearby character before the camera turns to face them.
+    if (range < 16 * 16 && !this.models.has(i)) this.request(i);
+    this.target.applyMatrix4(cam.matrixWorldInverse);
+    if (!p.portrait && (this.target.z > 1 || Math.abs(this.target.x) > 1.6 - this.target.z * cam.aspect * 0.58))
+      return null;
+    this.ranges.push(range);
+    if (!p.portrait) {
+      const close = range < 10 * 10;
+      if (this.used >= this.limit + (close ? 3 : 0) || (!close && range > this.edge)) return null;
+    }
+    const model = this.models.get(i);
+    if (!model) {
+      this.request(i);
+      return null;
+    }
+    const slot = this.cursor[i]++;
+    if (this.paint && range < 18 * 18 && this.paint.uResidents.value < 9) {
+      this.paint.uPrints.value[2 + this.paint.uResidents.value++].set(p.x, p.y, p.z);
+    }
+    this.used++;
+    const actor = this.pool[i][slot] ?? (this.pool[i][slot] = new PersonMesh(model, i));
+    if (!actor.root.parent) this.ctx.scene.add(actor.root);
+    actor.root.visible = true;
+    return actor;
+  }
+  dispose() {
+    this.disposed = true;
+    this.player.dispose();
+    for (const set of this.pool) for (const actor of set) actor.dispose();
+    for (const m of this.models.values()) m.dispose();
+    this.models.clear();
+  }
+}

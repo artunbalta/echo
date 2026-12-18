@@ -55,7 +55,7 @@
  * when this route was terrain and a player, so it is the route's input that wants a guard, not this
  * list, but nobody should discover it from a spinner.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CROSSING, cellAtLocal, outsideBy, type Home, type LifeChange, type Look, type WorldEffect } from "@echo/planet";
 
@@ -90,11 +90,11 @@ import type { PlayerLayer } from "@/game/world/playerLayer";
 import { carryHandoff } from "@/game/world/crossTo";
 import type { HomeLayer } from "@/game/world/homeLayer";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
-import { roomable, worldQuery } from "@/lib/villageRoom";
+import { roomable, worldQuery, worldRoom } from "@/lib/villageRoom";
 import { useLang, type Lang } from "@/lib/lang";
 import { PREVIEW_MS } from "@/lib/preview";
 import { step } from "@/lib/steps";
-import { closePanel, usePanel } from "@/lib/panels";
+import { closePanel, openPanel, usePanel } from "@/lib/panels";
 import type { SliceLayer } from "@/game/world/sliceLayer";
 import type { PlanetWorld, WorldLayer } from "@/game/world/PlanetWorld";
 import type { WalkLayer } from "@/game/world/walkLayer";
@@ -139,8 +139,10 @@ const LOOK: Record<Lang, { left: (s: number) => string; keys: string; thumb: str
 
 /** How long the count's sentence must have been on the consent card for a yes to cover it. */
 const SENTENCE_READ_MS = 2000;
+const MeetYourEcho = lazy(() => import("@/components/world/MeetYourEcho"));
 
 export default function ParcelCanvas({ stations = null, demo = null, pilot = null, preview = null, ...manifest }: ParcelCanvasProps) {
+  const lanterns=!demo&&!pilot&&!preview&&!stations;
   // One chain for the life of the page. It arms itself if this browser has already consented.
   //
   // It is deliberately never disposed. Disposal is the right thing on a real unmount, and it is
@@ -159,7 +161,8 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   const [inspecting, setInspecting] = useState(false);
   // One thing open over the world at a time (C96): the inspector used to open over the mirror, each
   // with its own way of closing. A panel opening closes it, and it opening closes the panel.
-  const panelOpen = usePanel() !== null;
+  const panel = usePanel();
+  const panelOpen = panel !== null;
   useEffect(() => {
     if (panelOpen) setInspecting(false);
   }, [panelOpen]);
@@ -189,7 +192,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
 
   const layers = useCallback(
     (built: PlanetWorld): WorldLayer[] => {
-      const list = parcelLayers({ chain, touch, slice: sliceOptionsFor(stations, { onReaction, onBeat: setBeat }) });
+      const list = parcelLayers({ chain, lanterns, touch, slice: sliceOptionsFor(stations, { onReaction, onBeat: setBeat }) });
       // A handle for the browser tests, and for anyone debugging in a console. Never in a
       // production bundle: the demo must not carry a way to move the player it did not earn.
       // The two layers are read out of the world's own registry, so this cannot go on naming
@@ -214,7 +217,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       if (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ECHO_WORLD_HANDLE === "1") (window as unknown as { __world?: PlanetWorld }).__world = built;
       return list;
     },
-    [chain, touch, stations, onReaction],
+    [chain, lanterns, touch, stations, onReaction],
   );
 
   // The village's changes (C44), fetched BEFORE the world is built so the browser generates the same
@@ -294,7 +297,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       if (j.dropped || !live) return;
       const next = from.successor({ cell: j.cell, changes: changesThere });
       j.next = next;
-      for (const layer of parcelLayers({ chain, touch })) next.addLayer(layer);
+      for (const layer of parcelLayers({ chain, lanterns, touch })) next.addLayer(layer);
       try {
         await next.start();
       } catch {
@@ -352,7 +355,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       clearInterval(watch);
       drop();
     };
-  }, [chain, touch]);
+  }, [chain, lanterns, touch]);
 
   // ── your own land and house (C59) ─────────────────────────────────────────────────
   // Whose land this is and what stands on it, asked of the home route for the parcel the person is
@@ -390,6 +393,29 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   // The count starts when the world is on the screen, not when the page was asked for: the seconds a
   // slow machine spends building the ground are not seconds of looking.
   const [shownAt, setShownAt] = useState<number | null>(null);
+  // A solo, full visit only. No private memories exposed on a demo machine,
+  // no mid-study feedback and no second identity in a shared room.
+  const [talking, setTalking] = useState(false);
+  useEffect(() => {
+    const change = (e: Event) => setTalking(Boolean((e as CustomEvent).detail));
+    window.addEventListener("echo:talking", change);
+    return () => window.removeEventListener("echo:talking", change);
+  }, []);
+  const mayMeet = lanterns && !talking && consent !== "unset" && shownAt !== null && !worldRoom(here);
+  useEffect(() => {
+    if (!mayMeet) return;
+    const meet = () => {
+      if (window.location.hash !== "#meet-your-echo") return;
+      openPanel("encounter");
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    };
+    meet();
+    window.addEventListener("hashchange", meet);
+    return () => {
+      window.removeEventListener("hashchange", meet);
+      closePanel("encounter");
+    };
+  }, [mayMeet]);
   const [left, setLeft] = useState(PREVIEW_MS);
   const onEnd = preview?.onEnd;
   useEffect(() => {
@@ -460,6 +486,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         inspecting={inspecting}
         onToggleInspector={() => setInspecting((v) => !v)}
         study={!!pilot}
+        mayMeet={mayMeet}
         rooms={!pilot && !demo && roomable(here)}
         under={pilot ? null : <EnvelopeChip env={envelopes} />}
         onBack={(e) => {
@@ -537,7 +564,12 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           {/* How the echo sees you and what moved it, with your say over it (C61): `Y`, or the meter. */}
           <Mirror consent={consent} onAccept={() => chain.accept()} onRevoke={() => chain.revoke()} />
           {/* What the echo sealed before each moment, opened afterwards (C89): `O`, the envelope, the way out. */}
-          <EnvelopesPanel env={envelopes} consent={consent} />
+          <EnvelopesPanel env={envelopes} consent={consent} mayMeet={mayMeet} />
+          {mayMeet && panel === "encounter" && world.current ? (
+            <Suspense fallback={null}>
+              <MeetYourEcho key={here} world={world.current} env={envelopes} consent={consent} />
+            </Suspense>
+          ) : null}
           <EnvelopeAsides env={envelopes} coarse={coarse} leaving={leaving} onStay={() => setLeaving(false)} onLeave={() => window.location.assign("/")} />
         </>
       )}
@@ -562,7 +594,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           use it. The consent card is answered first: see the header. */}
       {/* Not while the envelopes are open (C89): the panel fills a phone's screen, and a thumbstick
           painted over its last lines would take the taps meant for them. */}
-      {coarse && (consent !== "unset" || preview) && !envelopes.open ? (
+      {coarse && (consent !== "unset" || preview) && !envelopes.open && panel !== "encounter" ? (
         <TouchControls handle={touch} />
       ) : null}
     </WorldCanvas>

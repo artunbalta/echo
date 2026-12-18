@@ -1,0 +1,395 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import First from "./First";
+import { pairedScore, type Voyage } from "@/lib/first/voyage";
+import {
+  atReveal,
+  blankFeedback,
+  newReportId,
+  obstacles,
+  report,
+  selectObstacle,
+  type Feedback,
+  type FieldResult,
+  type Obstacle,
+  type Reach,
+} from "@/lib/first/field";
+import s from "./Field.module.css";
+
+type View = "welcome" | "play" | "questions" | "preview" | "cleared" | "expired";
+const empty = (): Reach => ({ self: false, friend: false, meet: false });
+
+function Check({
+  checked,
+  onChange,
+  children,
+  id,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  children: ReactNode;
+  id: string;
+}) {
+  return (
+    <label className={s.check}>
+      <input type="checkbox" id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>{children}</span>
+    </label>
+  );
+}
+function Dialog({ children, close }: { children: ReactNode; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      className={s.dialog}
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      aria-labelledby="field-title"
+    >
+      {children}
+    </dialog>
+  );
+}
+
+function Survey({ value, change }: { value: Feedback; change: (v: Feedback) => void }) {
+  const { assisted, comprehension, clarity, friction } = value;
+  return (
+    <>
+      <fieldset>
+        <legend>Did anyone help you play?</legend>
+        <div className={s.row}>
+          {([false, true] as const).map((answer) => (
+            <button
+              key={Number(answer)}
+              type="button"
+              data-help={String(answer)}
+              aria-pressed={assisted === answer}
+              onClick={() => change({ ...value, assisted: assisted === answer ? null : answer })}
+            >
+              {answer ? "Yes" : "No"}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>When did ECHO make each prediction?</legend>
+        <div className={s.row}>
+          {(["before", "after", "unsure"] as const).map((answer) => (
+            <button
+              key={answer}
+              type="button"
+              data-understanding={answer}
+              aria-pressed={comprehension === answer}
+              onClick={() => change({ ...value, comprehension: comprehension === answer ? null : answer })}
+            >
+              {{ before: "Before my choice", after: "After my choice", unsure: "Not sure" }[answer]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>How clear was it what to do?</legend>
+        <div className={s.scale}>
+          <div className={s.row}>
+            {([1, 2, 3, 4, 5] as const).map((answer) => (
+              <button
+                key={answer}
+                type="button"
+                data-clarity={answer}
+                aria-pressed={clarity === answer}
+                onClick={() => change({ ...value, clarity: clarity === answer ? null : answer })}
+              >
+                {answer}
+              </button>
+            ))}
+          </div>
+          <div className={s.ticks}>
+            <span>Very unclear</span>
+            <span>Very clear</span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>What got in your way?</legend>
+        <div className={s.list}>
+          {(Object.keys(obstacles) as Obstacle[]).map((key) => (
+            <Check
+              id={"field-" + key}
+              key={key}
+              checked={friction.includes(key)}
+              onChange={() => change({ ...value, friction: selectObstacle(friction, key) })}
+            >
+              {obstacles[key]}
+            </Check>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
+
+function Export({ text, back, clear }: { text: string; back: () => void; clear: () => void }) {
+  const [allowed, setAllowed] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "manual" | "download" | null>(null);
+  const copy = async () => {
+    if (!allowed) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("yes");
+    } catch {
+      setCopied("manual");
+    }
+  };
+  const download = () => {
+    if (!allowed) return;
+    const url = URL.createObjectURL(new Blob([text + "\n"], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "echo-playtest.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setCopied("download");
+  };
+  return (
+    <>
+      <h1 tabIndex={-1}>Your report</h1>
+      <p>This is everything in the file. The random ID helps spot duplicate reports. Nothing has been sent.</p>
+      <pre className={s.json} data-field-report>
+        {text}
+      </pre>
+      <p className={s.fine}>
+        Return the file or copied text to the person who invited you. They may know who sent it from your message. Clearing this
+        page won’t recall a shared copy.
+      </p>
+      <Check
+        id="field-export"
+        checked={allowed}
+        onChange={(v) => {
+          setAllowed(v);
+          setCopied(null);
+        }}
+      >
+        I choose to export this report.
+      </Check>
+      <div className={s.row}>
+        <button type="button" disabled={!allowed} className={s.primary} data-field-download onClick={download}>
+          Download JSON
+        </button>
+        <button type="button" disabled={!allowed} data-field-copy onClick={() => void copy()}>
+          Copy report
+        </button>
+      </div>
+      {copied && (
+        <p role="status">
+          {copied === "manual"
+            ? "Select the text below and copy it."
+            : copied === "download"
+              ? "Check your downloads for echo-playtest.json."
+              : "Copied. Paste it into a message to your host."}
+        </p>
+      )}
+      {copied === "manual" && (
+        <textarea className={s.json} aria-label="Report text" readOnly value={text} onFocus={(e) => e.currentTarget.select()} />
+      )}
+      <div className={s.row}>
+        <button className={s.link} type="button" onClick={back}>
+          Edit feedback
+        </button>
+        <button className={s.link} type="button" data-field-clear onClick={clear}>
+          {copied ? "Finish and clear" : "Withdraw and clear"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+export default function Field() {
+  const [view, setView] = useState<View>("welcome");
+  const [modal, setModal] = useState<"invite" | "stop" | null>(null);
+  const [adult, setAdult] = useState(false),
+    [opted, setOpted] = useState(false);
+  const run = useRef<{ id: string; started: number; reach: Reach; result: FieldResult | null } | null>(null);
+  const [answers, setAnswers] = useState<Feedback>(blankFeedback);
+  const [include, setInclude] = useState(false);
+  const main = useRef<HTMLElement>(null);
+  const clear = useCallback((next: View = "cleared") => {
+    run.current = null;
+    setAdult(false);
+    setOpted(false);
+    setAnswers(blankFeedback());
+    setInclude(false);
+    setModal(null);
+    setView(next);
+  }, []);
+  useEffect(() => {
+    if (view !== "welcome" && view !== "play") {
+      main.current?.scrollTo(0, 0);
+      main.current?.querySelector("h1")?.focus({ preventScroll: true });
+    }
+  }, [view]);
+  const begin = () => {
+    if (!adult || !opted || run.current) return;
+    run.current = { started: performance.now(), id: newReportId(), reach: empty(), result: null };
+    setView("play");
+  };
+  const hooks = useMemo(
+    () => ({
+      lang: "en" as const,
+      onReveal: (v: Voyage) => {
+        const current = run.current;
+        if (!current || current.result || !v.opened) return;
+        current.result = atReveal(current.started, performance.now(), pairedScore(v));
+        if (!current.result) clear("expired");
+      },
+      onExit: () => {
+        if (run.current?.result) setView("questions");
+        else setModal("stop");
+      },
+      onInvite: () => {
+        if (run.current) run.current.reach.friend = true;
+        setModal("invite");
+      },
+      onMeet: () => {
+        if (run.current) run.current.reach.meet = true;
+      },
+    }),
+    [clear],
+  );
+
+  if (view === "play")
+    return (
+      <div
+        lang="en"
+        onClickCapture={(e) => {
+          if (run.current && e.target instanceof Element && e.target.closest("[data-self]")) run.current.reach.self = true;
+        }}
+      >
+        <First field={hooks} />
+        {modal && (
+          <Dialog close={() => setModal(null)}>
+            {modal === "invite" ? (
+              <>
+                <h2 id="field-title">Invites are off in this test.</h2>
+                <p>Your round stays on this screen. You can start a separate game with a friend afterwards.</p>
+              </>
+            ) : (
+              <>
+                <h2 id="field-title">Stop playing?</h2>
+                <p>You can leave feedback even if you didn’t reach the end.</p>
+              </>
+            )}
+            <div className={s.row}>
+              <button type="button" className={s.primary} onClick={() => setModal(null)}>
+                Keep playing
+              </button>
+              {modal === "stop" && (
+                <button
+                  type="button"
+                  data-field-early
+                  onClick={() => {
+                    setModal(null);
+                    setView("questions");
+                  }}
+                >
+                  Give feedback
+                </button>
+              )}
+              <button className={s.link} type="button" data-field-clear onClick={() => clear()}>
+                Withdraw and clear
+              </button>
+            </div>
+          </Dialog>
+        )}
+      </div>
+    );
+  const current = run.current;
+  return (
+    <main lang="en" ref={main} className={s.page} data-field-view={view}>
+      <div className={s.body}>
+        {view === "welcome" ? (
+          <>
+            <h1>ECHO playtest</h1>
+            <p>
+              Play a short story, open your letters and tell us what was clear or confusing. Allow about three minutes. Take
+              your time.
+            </p>
+            <p>
+              We time the story until you open your letters and note which features you try. Your choices stay in memory on this
+              device. Nothing is sent automatically.
+            </p>
+            <p>
+              Feedback is optional. You can review a report without your story choices, then decide whether to return it
+              yourself. Use End playtest or close this tab to withdraw.
+            </p>
+            <div className={s.checks}>
+              <Check id="field-adult" checked={adult} onChange={setAdult}>
+                I’m 18 or older.
+              </Check>
+              <Check id="field-consent" checked={opted} onChange={setOpted}>
+                I agree to take part in this playtest.
+              </Check>
+            </div>
+            <div className={s.row}>
+              <button type="button" data-field-start className={s.primary} disabled={!adult || !opted} onClick={begin}>
+                Start playtest
+              </button>
+              <button type="button" className={s.link} onClick={() => clear()}>
+                Decline
+              </button>
+            </div>
+          </>
+        ) : view === "questions" && current ? (
+          <>
+            <h1 tabIndex={-1}>How did it go?</h1>
+            <p>All questions are optional. Choose again to clear an answer.</p>
+            <Survey value={answers} change={setAnswers} />
+            {current.result?.score && (
+              <div className={s.optional}>
+                <Check id="field-score" checked={include} onChange={setInclude}>
+                  Include a rounded prediction comparison.
+                </Check>
+                <p className={s.fine}>
+                  One number compares ECHO with a baseline across three predictions. Positive means less error. The score can
+                  reveal that you always chose the same kind of action.
+                </p>
+              </div>
+            )}
+            <div className={s.row}>
+              <button type="button" data-field-review className={s.primary} onClick={() => setView("preview")}>
+                Review report
+              </button>
+              <button type="button" data-field-clear className={s.link} onClick={() => clear()}>
+                Withdraw and clear
+              </button>
+            </div>
+          </>
+        ) : view === "preview" && current ? (
+          <Export
+            text={JSON.stringify(report(current.id, current.result, current.reach, answers, include), null, 2)}
+            back={() => setView("questions")}
+            clear={() => clear()}
+          />
+        ) : (
+          <>
+            <h1 tabIndex={-1}>{view === "expired" ? "Session expired" : "Session cleared"}</h1>
+            <p>No playtest record remains on this page. Any copies you made are yours to manage.</p>
+            <a className={s.link} href="/first">
+              Play The Last Ferry outside the test
+            </a>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

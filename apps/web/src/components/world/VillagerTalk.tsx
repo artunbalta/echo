@@ -49,6 +49,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { typingMs, type SaidMsg } from "@echo/shared";
 
+import { tradeWord } from "@/lib/residentLanguage";
+import { topicOf } from "@/lib/villagerRecall";
 import { t as tr, useLang } from "@/lib/i18n";
 
 import type { LifeChange } from "@echo/planet";
@@ -74,7 +76,19 @@ const PARTING_M = 12;
 export { ANSWER_WAIT_MS } from "@/lib/villageRoom";
 
 /** What a refusal from the routes means, in the villager's world rather than the server's. */
-function trouble(status: number, error: string | undefined, name: string): string {
+function trouble(status: number, error: string | undefined, name: string, turkish: boolean): string {
+  if (turkish) {
+    if (error === "barred") return "Moderatör şu anda dünyada değişiklik yapmanı engelledi.";
+    if (status === 429) return `${name} biraz yalnız kalmak istiyor. Sonra tekrar uğra.`;
+    if (error === "too_far") return `${name} seni duyamayacak kadar uzakta.`;
+    if (error === "not_out") return `${name} içeri girdi.`;
+    if (error === "asleep") return `${name} uyuyor.`;
+    if (error === "at_sea") return `${name} denize açıldı.`;
+    if (error === "no_conversation") return "Söz yarım kaldı. Tekrar selam ver.";
+    if (status === 401 || status === 403) return "Önce ekrandaki kartı yanıtla.";
+    if (status === 413) return "Biraz daha kısa söylemeyi dene.";
+    return `${name} şu anda seni duyamıyor.`;
+  }
   if (error === "barred") return "A moderator has barred you from changing this world for now.";
   if (status === 429) return `${name} has had enough talk for now. Come back in a while.`;
   if (error === "too_far") return `${name} is too far away to hear you.`;
@@ -101,6 +115,10 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
   const [greeting, setGreeting] = useState<string | null>(null);
   const [voice, setVoice] = useState(false);
   const conv = useRef<string | null>(null);
+  const opening=useRef<Promise<boolean>|null>(null);
+  const [resume,setResume]=useState<string|null>(null);
+  const [memoryOn,setMemoryOn]=useState<boolean|null>(null);
+  const [forgetting,setForgetting]=useState(false);
   /** Which conversation this is: an answer that comes after the panel was closed, or opened on someone else, is dropped. */
   const epoch = useRef(0);
   /** The echo's sealed guess of your answer to the villager's last line, on its way or come (C108). */
@@ -158,6 +176,10 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
 
   const end = useCallback(() => {
     epoch.current++;
+    opening.current=null;
+    setMemoryOn(null);
+    setResume(null);
+    setForgetting(false);
     window.dispatchEvent(new CustomEvent("echo:talking", { detail: false }));
     layer()?.hold(null);
     others()?.hold(null);
@@ -181,6 +203,7 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
   /** Ask the server to begin: it checks where you both are and counts the meeting. */
   const begin = useCallback(
     async (who: NearVillager): Promise<boolean> => {
+      const attempt = epoch.current;
       const at = layer()?.playerPosition();
       if (!at) return false;
       try {
@@ -188,30 +211,55 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
         const res = await fetch("/api/village/talk/begin", {
           method: "POST",
           headers: identityHeaders({ "content-type": "application/json" }),
-          body: JSON.stringify({ cell, room: worldRoom(cell) ?? undefined, person: who.id, at }),
+          body: JSON.stringify({ cell, room: worldRoom(cell) ?? undefined, person: who.id, at, lang }),
         });
-        const data = (await res.json().catch(() => ({}))) as { conv?: string; recognised?: string | null; error?: string };
+        const data = (await res.json().catch(() => ({}))) as {
+          conv?: string;
+          recognised?: string | null;
+          welcome?: string | null;
+          prompt?: string | null;
+          remembers?: boolean;
+          error?: string;
+        };
+        if (attempt !== epoch.current) return false;
         if (!res.ok || !data.conv) {
-          setNote(trouble(res.status, data.error, who.name.split(" ")[0]));
+          setNote(trouble(res.status, data.error, who.name.split(" ")[0], lang === "tr"));
           return false;
         }
         conv.current = data.conv;
         // In a room, remembering you is in what they say, not a line before it (C110): a person has no such line.
-        setGreeting(worldRoom(cell) ? null : (data.recognised ?? null));
+        setMemoryOn(data.remembers ?? null);
+        setResume(data.prompt ?? null);
+        setGreeting(worldRoom(cell) ? null : (data.welcome ?? data.recognised ?? null));
         return true;
       } catch {
-        setNote(`${who.name.split(" ")[0]} does not seem to hear you.`);
+        if (attempt === epoch.current)
+          setNote(lang === "tr" ? "Sesini duymadı. Tekrar dener misin?" : `${who.name.split(" ")[0]} does not seem to hear you.`);
         return false;
       }
     },
-    [cell, layer],
+    [cell, layer, lang],
   );
+
+  const faceThem = useCallback((who: NearVillager) => {
+    const ctx = worldRef.current()?.context();
+    const at = who.room
+      ? ctx?.layer<OthersLayer>("others")?.whereIs(who.id)
+      : ctx?.layer<VillagersLayer>("villagers")?.whereIs(who.id);
+    if (!ctx || !at) return;
+    const [x, y] = ctx.frame.fromLocalM(at.x, at.y);
+    ctx.layer<PlayerLayer>("player")?.face({ x, y });
+  }, []);
 
   const start = useCallback(() => {
     const v = layer();
     const who = nearestToTalk(worldRef.current()?.context());
     if (!v || !who) return;
     epoch.current++;
+    opening.current=null;
+    setMemoryOn(null);
+    setResume(null);
+    setForgetting(false);
     if (who.room) others()?.hold(who.id);
     // In a room a villager stops and turns once you say something (C110), as a person who hears you does.
     else if (!worldRoom(cell)) v.hold(who.id);
@@ -224,9 +272,10 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
     conv.current = null;
     guess.current = null;
     if (consent === "unset") setNote("Answer the card first: talking needs the answer, either way.");
-    else if (!who.room) void begin(who);
-    setTimeout(() => input.current?.focus(), 0);
-  }, [layer, others, consent, begin, cell]);
+    else if (!who.room) opening.current=begin(who);
+    faceThem(who);
+    if(!coarse)setTimeout(() => input.current?.focus(), 0);
+  }, [layer, others, consent, begin, cell,faceThem,coarse]);
 
   // Who is near, four times a second; and whether the one being talked to has walked off.
   useEffect(() => {
@@ -254,7 +303,7 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
       }
     };
     const onTalk = () => {
-      if (!talking && near) start();
+      if (!talking) start();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("echo:talk", onTalk);
@@ -262,7 +311,7 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("echo:talk", onTalk);
     };
-  }, [near, talking, start, end]);
+  }, [talking, start, end]);
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
@@ -296,14 +345,6 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
   );
 
   /** Turn this body to the one being talked to (C110), as a villager turns to whoever talks to them. */
-  const faceThem = useCallback((who: NearVillager) => {
-    const ctx = worldRef.current()?.context();
-    const at = who.room ? ctx?.layer<OthersLayer>("others")?.whereIs(who.id) : ctx?.layer<VillagersLayer>("villagers")?.whereIs(who.id);
-    if (!ctx || !at) return;
-    const [x, y] = ctx.frame.fromLocalM(at.x, at.y);
-    ctx.layer<PlayerLayer>("player")?.face({ x, y });
-  }, []);
-
   // What the one you are talking to in a room says back (C107), as a villager's answer comes.
   useEffect(() => {
     if (!talking?.room) return;
@@ -317,121 +358,181 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
     });
   }, [talking, stopWaiting, voiceOf]);
 
-  const send = useCallback(async (spoken?: string) => {
-    const text = (spoken ?? draft).trim();
-    if (!talking || !text || pending) return;
-    if (voice && cloud) {
-      unlockCloud();
-      // Typed, it is said in your own voice where you have one; spoken aloud, it already was.
-      if (mine && spoken === undefined) void speakSelf(text, identityHeaders());
-    }
-    if (consent === "unset") {
-      setNote("Answer the card first: talking needs the answer, either way.");
-      return;
-    }
-    faceThem(talking);
-    if (talking.room) {
-      // Someone who came in (C107): through the room to them alone; their answer comes by `onTold`.
-      const said = talkInRoom(talking.id, text);
-      if (!said) {
-        setNote(`${talking.name.split(" ")[0]} does not seem to hear you.`);
+  const send = useCallback(
+    async (spoken?: string, suggested = false) => {
+      const text = (spoken ?? draft).trim();
+      if (!talking || !text || pending || forgetting) return;
+      if (voice && cloud) {
+        unlockCloud();
+        // Typed, it is said in your own voice where you have one; spoken aloud, it already was.
+        if (mine && spoken === undefined) void speakSelf(text, identityHeaders());
+      }
+      if (consent === "unset") {
+        setNote("Answer the card first: talking needs the answer, either way.");
+        return;
+      }
+      faceThem(talking);
+      if (talking.room) {
+        // Someone who came in (C107): through the room to them alone; their answer comes by `onTold`.
+        const said = talkInRoom(talking.id, text);
+        if (!said) {
+          setNote(`${talking.name.split(" ")[0]} does not seem to hear you.`);
+          return;
+        }
+        setDraft("");
+        setNote(null);
+        setTurns((ts) => [...ts, { role: "stranger", text: said }]);
+        // Your line is kept with your others when you let it be (C108); theirs never is.
+        keepSaid({ cell, room: worldRoom(cell), to: "person", said });
+        setPending(true);
+        stopWaiting();
+        const who = talking.name.split(" ")[0];
+        waiting.current = setTimeout(() => {
+          waiting.current = null;
+          setPending(false);
+          setNote(`${who} does not seem to hear you.`);
+          if (!coarse) setTimeout(() => input.current?.focus(), 0);
+        }, ANSWER_WAIT_MS);
+        if (!coarse) setTimeout(() => input.current?.focus(), 0);
         return;
       }
       setDraft("");
-      setNote(null);
-      setTurns((ts) => [...ts, { role: "stranger", text: said }]);
-      // Your line is kept with your others when you let it be (C108); theirs never is.
-      keepSaid({ cell, room: worldRoom(cell), to: "person", said });
       setPending(true);
-      stopWaiting();
-      const who = talking.name.split(" ")[0];
-      waiting.current = setTimeout(() => {
-        waiting.current = null;
-        setPending(false);
-        setNote(`${who} does not seem to hear you.`);
-        setTimeout(() => input.current?.focus(), 0);
-      }, ANSWER_WAIT_MS);
-      setTimeout(() => input.current?.focus(), 0);
-      return;
-    }
-    setDraft("");
-    setPending(true);
-    setNote(null);
-    // Heard, a villager in a room stops and turns to you now (C110); outside one they did when you came up.
-    const inRoom = worldRoom(cell) !== null;
-    if (inRoom) layer()?.hold(talking.id);
-    const sentAt = performance.now();
-    const mine_ = epoch.current;
-    const history = turns.filter((t) => t.role !== "decided") as { role: "stranger" | "villager"; text: string }[];
-    // The guess sealed before you wrote this goes back with it (C108); a line no guess waited for is kept as it is.
-    const sealed = guess.current;
-    guess.current = null;
-    const last = history[history.length - 1];
-    const heard = last?.role === "villager" ? last.text : null;
-    if (sealed) void sealed.then((box) => (box ? settleGuess(box, text) : keepSaid({ cell, room: worldRoom(cell), to: "villager", said: text, heard })));
-    else keepSaid({ cell, room: worldRoom(cell), to: "villager", said: text, heard });
-    const before = turns;
-    setTurns([...before, { role: "stranger", text }]);
-    try {
-      if (!conv.current && !(await begin(talking))) {
-        setTurns(before);
-        setDraft(text);
-        return;
-      }
-      const res = await fetch("/api/village/talk", {
-        method: "POST",
-        headers: identityHeaders({ "content-type": "application/json" }),
-        body: JSON.stringify({ cell, room: worldRoom(cell) ?? undefined, person: talking.id, message: text, history, conv: conv.current }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string; change?: LifeChange; decided?: string; invited?: string; voice?: string | null };
-      if (!res.ok || !data.reply) {
-        if (data.error === "no_conversation") conv.current = null;
-        setTurns(before);
-        setDraft(text);
-        setNote(trouble(res.status, data.error, talking.name.split(" ")[0]));
-      } else {
-        // In a room, as long as typing it would take (C110): an answer at once would say a villager gave it.
-        if (inRoom) {
-          const wait = typingMs(data.reply) - (performance.now() - sentAt);
-          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      setNote(null);
+      // Heard, a villager in a room stops and turns to you now (C110); outside one they did when you came up.
+      const inRoom = worldRoom(cell) !== null;
+      if (inRoom) layer()?.hold(talking.id);
+      const sentAt = performance.now();
+      const mine_ = epoch.current;
+      const history = turns.filter((t) => t.role !== "decided") as { role: "stranger" | "villager"; text: string }[];
+      // The guess sealed before you wrote this goes back with it (C108); a line no guess waited for is kept as it is.
+      const sealed = guess.current;
+      guess.current = null;
+      const last = history[history.length - 1];
+      const heard = last?.role === "villager" ? last.text : null;
+      // A suggestion is our wording. Never treat it as a sample of this player’s voice.
+      if (!suggested && sealed)
+        void sealed.then((box) =>
+          box ? settleGuess(box, text) : keepSaid({ cell, room: worldRoom(cell), to: "villager", said: text, heard }),
+        );
+      else if (!suggested) keepSaid({ cell, room: worldRoom(cell), to: "villager", said: text, heard });
+      const before = turns;
+      setTurns([...before, { role: "stranger", text }]);
+      try {
+        if (!conv.current) {
+          const ok = await (opening.current ?? begin(talking));
           if (epoch.current !== mine_) return;
+          opening.current = null;
+          if (!ok) {
+            setTurns(before);
+            setDraft(text);
+            return;
+          }
         }
-        const next: Turn[] = [...before, { role: "stranger", text }, { role: "villager", text: data.reply }];
-        if (data.change && data.decided) {
-          next.push({ role: "decided", text: data.decided });
-          adopt(data.change);
+        const res = await fetch("/api/village/talk", {
+          method: "POST",
+          headers: identityHeaders({ "content-type": "application/json" }),
+          body: JSON.stringify({
+            cell,
+            room: worldRoom(cell) ?? undefined,
+            person: talking.id,
+            message: text,
+            history: history.slice(-12),
+            conv: conv.current,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          reply?: string;
+          error?: string;
+          change?: LifeChange;
+          decided?: string;
+          invited?: string;
+          voice?: string | null;
+          remembered?: boolean;
+        };
+        if (epoch.current !== mine_) return;
+        if (!worldRoom(cell) && data.remembered !== undefined) setMemoryOn(data.remembered);
+        opening.current = null;
+        if (!res.ok || !data.reply) {
+          if (data.error === "no_conversation") conv.current = null;
+          setTurns(before);
+          setDraft(text);
+          setNote(trouble(res.status, data.error, talking.name.split(" ")[0], lang === "tr"));
+        } else {
+          // In a room, as long as typing it would take (C110): an answer at once would say a villager gave it.
+          if (inRoom) {
+            const wait = typingMs(data.reply) - (performance.now() - sentAt);
+            if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+            if (epoch.current !== mine_) return;
+          }
+          layer()?.replyFor?.(talking.id, Math.min(7, 0.56 + data.reply.length * 0.052));
+          const next: Turn[] = [...before, { role: "stranger", text }, { role: "villager", text: data.reply }];
+          if (data.change && data.decided) {
+            next.push({ role: "decided", text: data.decided });
+            adopt(data.change);
+          }
+          // Asked in (C54): their door is open to you for the day — the interior layer hears of it.
+          if (data.invited) {
+            if (data.decided) next.push({ role: "decided", text: data.decided });
+            window.dispatchEvent(new CustomEvent("echo:invited", { detail: { house: data.invited, host: talking.id } }));
+          }
+          setTurns(next);
+          // Before you answer, your echo guesses what you will say and seals it (C108).
+          if (wordsKept() && conv.current) {
+            const said = next.filter((t) => t.role !== "decided") as { role: "stranger" | "villager"; text: string }[];
+            guess.current = askGuess({
+              cell,
+              room: worldRoom(cell),
+              person: talking.id,
+              conv: conv.current,
+              history: said.slice(-16),
+            });
+          }
+          if (voice) {
+            // In their own voice when the stranger said yes to ElevenLabs (C60); in this browser's
+            // local voice otherwise, or when the cloud does not answer.
+            const p = personOf(talking.id);
+            const local = () => {
+              if (p) speak(data.reply!, { id: p.id, sex: p.sex, age: talking.age });
+            };
+            if (cloud)
+              void speakCloud({ cell, person: talking.id, text: data.reply, token: data.voice ?? null }, identityHeaders()).then(
+                (ok) => ok || local(),
+              );
+            else local();
+          }
         }
-        // Asked in (C54): their door is open to you for the day — the interior layer hears of it.
-        if (data.invited) {
-          if (data.decided) next.push({ role: "decided", text: data.decided });
-          window.dispatchEvent(new CustomEvent("echo:invited", { detail: { house: data.invited, host: talking.id } }));
-        }
-        setTurns(next);
-        // Before you answer, your echo guesses what you will say and seals it (C108).
-        if (wordsKept() && conv.current) {
-          const said = next.filter((t) => t.role !== "decided") as { role: "stranger" | "villager"; text: string }[];
-          guess.current = askGuess({ cell, room: worldRoom(cell), person: talking.id, conv: conv.current, history: said.slice(-16) });
-        }
-        if (voice) {
-          // In their own voice when the stranger said yes to ElevenLabs (C60); in this browser's
-          // local voice otherwise, or when the cloud does not answer.
-          const p = personOf(talking.id);
-          const local = () => {
-            if (p) speak(data.reply!, { id: p.id, sex: p.sex, age: talking.age });
-          };
-          if (cloud) void speakCloud({ cell, person: talking.id, text: data.reply, token: data.voice ?? null }, identityHeaders()).then((ok) => ok || local());
-          else local();
-        }
+      } catch {
+        if (epoch.current !== mine_) return;
+        setTurns(before);
+        setDraft(text);
+        setNote(`${talking.name.split(" ")[0]} does not seem to hear you.`);
+      } finally {
+        if (epoch.current !== mine_) return;
+        setPending(false);
+        if (!coarse) setTimeout(() => input.current?.focus(), 0);
       }
-    } catch {
-      setTurns(before);
-      setDraft(text);
-      setNote(`${talking.name.split(" ")[0]} does not seem to hear you.`);
-    } finally {
-      setPending(false);
-      setTimeout(() => input.current?.focus(), 0);
-    }
-  }, [draft, talking, pending, consent, turns, cell, begin, adopt, voice, personOf, cloud, mine, stopWaiting, faceThem, layer]);
+    },
+    [
+      draft,
+      talking,
+      pending,
+      forgetting,
+      consent,
+      turns,
+      cell,
+      begin,
+      adopt,
+      voice,
+      personOf,
+      cloud,
+      mine,
+      stopWaiting,
+      faceThem,
+      layer,
+      coarse,
+    ],
+  );
 
   const forget = useCallback(async () => {
     if (!talking || consent === "unset") return;
@@ -442,19 +543,40 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
       setGreeting(null);
       return;
     }
+    if (pending || forgetting) return;
+    const mine = epoch.current;
+    setForgetting(true);
     try {
+      await opening.current;
+      if (epoch.current !== mine) return;
       await ensureIdentity();
       const res = await fetch("/api/village/memory", {
         method: "DELETE",
         headers: identityHeaders({ "content-type": "application/json" }),
         body: JSON.stringify({ cell, room: worldRoom(cell) ?? undefined, person: talking.id }),
       });
-      setNote(res.ok ? `${talking.name.split(" ")[0]} will not remember you.` : `${talking.name.split(" ")[0]} could not forget you just now. Try again.`);
-      if (res.ok) setGreeting(null);
+      if (epoch.current !== mine) return;
+      if (!res.ok) throw Error("forget");
+      // A new encounter must start with a fresh token and an empty history.
+      conv.current = null;
+      opening.current = null;
+      guess.current = null;
+      setGreeting(null);
+      setTurns([]);
+      setMemoryOn(null);
+      setResume(null);
+      setNote(
+        lang === "tr"
+          ? "Bu tanışmayı unuttu. Tekrar yazarsan baştan tanışacaksınız."
+          : "They’ve forgotten you. Your next line starts a new meeting.",
+      );
     } catch {
-      setNote("That did not go through. Try again.");
+      if (epoch.current === mine)
+        setNote(lang === "tr" ? "Hafıza silinemedi. Tekrar dener misin?" : "That did not go through. Try again.");
+    } finally {
+      if (epoch.current === mine) setForgetting(false);
     }
-  }, [talking, consent, cell]);
+  }, [talking, consent, cell, pending, forgetting, lang]);
 
   const toggleVoice = useCallback(() => {
     const on = !voice;
@@ -548,18 +670,37 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
 
   // The prompt to talk is `Interact`'s now (C45); this is only the conversation.
   if (!talking) return null;
+  const turkish=lang==="tr";
+  const hasPier=!!worldRef.current()?.region.village?.plan.dock;
+  const greetingLine = turkish
+    ? (talking.age < 13 ? "Burada ne oynuyorsun?" : "Ne iş yapıyorsun?")
+    : (talking.age < 13 ? "What do you play here?" : "What do you do?");
+  const opener = resume ?? (greeting ? (turkish ? "Nerede kalmıştık?" : "Where did we leave off?") : greetingLine);
+  const resumed = resume ? topicOf(resume) : null;
+  const offer = turkish ? "Yardım edebilir miyim?" : "Can I help?";
+  const pier = turkish ? "İskele nerede?" : "Where is the pier?";
+  const well = turkish ? "Kuyu nerede?" : "Where is the well?";
+  const firstChoices = [
+    opener,
+    resumed === "help" ? greetingLine : offer,
+    hasPier && resumed !== "pier" ? pier : resumed === "well" ? greetingLine : well,
+  ];
+  const suggestions = turns.length
+    ? (turkish ? ["Nasıl yani?", "Peki, ya ailen?", "Teşekkür ederim."] : ["How so?", "And your family?", "Thank you."])
+    : firstChoices;
+
 
   return (
     <section
       data-talk-panel={talking.id}
-      aria-label={`Talking to ${talking.name}`}
+      aria-label={lang === "tr" ? `${talking.name} ile konuşuyorsun` : `Talking to ${talking.name}`}
       className="absolute bottom-6 left-1/2 z-40 w-[min(560px,92vw)] -translate-x-1/2 hud-pop hud-in text-parchment"
     >
       <header className="flex items-baseline justify-between gap-3 px-5 pt-4">
         <p className="font-serif text-lg text-parchment">
           {talking.name}
           <span className="ml-2 text-xs text-parchment/45">
-            {talking.age} · {talking.age >= 13 ? talking.occupation : tr(lang, "talk.child")}
+            {talking.age} · {talking.age >= 13 ? (lang === "tr" ? tradeWord(talking.occupation) : talking.occupation) : tr(lang, "talk.child")}
           </span>
         </p>
         <div className="flex shrink-0 items-baseline gap-3 text-xs text-parchment/50">
@@ -568,7 +709,7 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
               {voice ? tr(lang, "talk.voiceOn") : tr(lang, "talk.voiceOff")}
             </button>
           ) : null}
-          <button type="button" onClick={() => void forget()} data-talk-forget className="hover:text-parchment">
+          <button type="button" onClick={() => void forget()} disabled={pending||forgetting} data-talk-forget className="hover:text-parchment">
             {tr(lang, "talk.forget")}
           </button>
           <button type="button" onClick={end} aria-label={tr(lang, "talk.leave")} className="hover:text-parchment">
@@ -591,7 +732,7 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
       ) : null}
       <div ref={log} className="mt-2 max-h-[38vh] space-y-2 overflow-y-auto px-5">
         {greeting ? <p className="text-sm italic text-ember/80">{greeting}</p> : null}
-        {turns.length === 0 && !pending ? <p className="text-sm italic text-parchment/45">{tr(lang, worldRoom(cell) ? "talk.near" : "talk.looks", { name: first })}</p> : null}
+        {!greeting && turns.length === 0 && !pending ? <p className="text-sm italic text-parchment/45">{tr(lang, worldRoom(cell) ? "talk.near" : "talk.looks", { name: first })}</p> : null}
         {turns.map((t, i) =>
           t.role === "decided" ? (
             <p key={i} data-talk-decided className="rounded-lg bg-ember/10 px-3 py-1.5 text-sm italic text-ember">
@@ -607,6 +748,12 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
         {pending ? <p className="text-sm italic text-parchment/45">{tr(lang, "talk.thinks", { name: first })}</p> : null}
         {note ? <p className="text-sm italic text-ember/80">{note}</p> : null}
       </div>
+      {memoryOn===false&&!worldRoom(cell)&&<p role="status" className="mt-2 px-5 text-xs text-ember">{turkish?"Bu konuşma şimdilik hafızaya kaydedilemiyor.":"This conversation can’t be remembered right now."}</p>}
+      {!pending&&!forgetting&&!draft&&consent!=="unset"&&!worldRoom(cell)&&<div className="mt-3 flex flex-wrap gap-1.5 px-5" data-talk-choices>
+        {suggestions.filter(line=>!turns.some(t=>t.text===line)).map(line=>
+          <button className="echo-reply" key={line} type="button" onClick={()=>void send(line,true)}>{line}</button>
+        )}
+      </div>}
       <form
         className="flex gap-2 px-5 pb-2 pt-3"
         onSubmit={(e) => {

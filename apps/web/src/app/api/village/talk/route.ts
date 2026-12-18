@@ -32,6 +32,8 @@
  * fallback on (`fallbacks: "default"`), and the reply constrained to {@link REPLY_SCHEMA}.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import {rememberLine,topicContext,helpedThisWeek} from "@/lib/villagerRecall";
+import { localReply } from "@/lib/villageDialogue";
 import { NextResponse } from "next/server";
 import { roomOfRequest, worldKey } from "@echo/shared";
 import { ageYears, checkChange, doorOf, homeChanges, metOn, moveChanges, needOf, portable, present, residentsOn, visitChanges, weddingDays, type LifeChange, type SettledParcel } from "@echo/planet";
@@ -46,7 +48,6 @@ import {
   changeWords,
   decisionsLine,
   decisionsOffered,
-  mockReply,
   needLine,
   nowLine,
   parseReply,
@@ -56,7 +57,7 @@ import {
   villagerContext,
   whereNow,
   type Introducible,
-  type StrangerMemory,
+
 } from "@/lib/villager";
 import { destinationFor, singlesMet, villageNamed, writeMove } from "@/lib/moves";
 import { loadVillage, signLine, verifyConversation } from "@/lib/villageTalk";
@@ -137,10 +138,30 @@ export async function POST(req: Request) {
   if (!me || !present(s, me, day)) return bad("no_such_villager", 404);
   if (ageYears(me, day) < 4) return bad("too_young", 422);
 
-  const turn = history.length / 2;
+  // What this villager remembers of this stranger. `begin` has already counted this meeting.
+  const known = store ? await store.memoryOf(caller.subject, cell, person) : null;
+  const memory = known && known !== "none" ? known : null;
+  const meetings = memory?.meetings ?? 1;
+  const save = (note?: string) => rememberLine(store, caller.subject, cell, person, memory, message, note);
+  const fromFacts = async (need: ReturnType<typeof needOf>, source: string) => {
+    const priorDeeds = store && !need ? await store.deedsFor(caller.subject, cell) : null;
+    const reply = localReply(
+      s,
+      me,
+      day,
+      hour,
+      village.plan,
+      message,
+      history,
+      need,
+      memory,
+      helpedThisWeek(priorDeeds ?? [], person, day),
+    );
+    return answer({ reply, source, remembered: await save() });
+  };
   if (!KEY) {
     const effects = store ? ((await store.effectsFor(cell, day)) ?? []) : [];
-    return answer({ reply: mockReply(s, me, day, turn, needOf(s, village.plan, me, day, changes, effects)?.text ?? null), source: "mock" });
+    return fromFacts(needOf(s, village.plan, me, day, changes, effects), "mock");
   }
 
   // A paid reply is refused when it cannot be counted (C42) — on any deployment. Under `next dev`, on
@@ -153,10 +174,6 @@ export async function POST(req: Request) {
     return NextResponse.json(error, { status });
   }
 
-  // What this villager remembers of this stranger. `begin` has already counted this meeting.
-  const known = store ? await store.memoryOf(caller.subject, cell, person) : null;
-  const memory: StrangerMemory | null = known && known !== "none" ? known : null;
-  const meetings = memory?.meetings ?? 1;
   // Nothing is offered against a world the server could not read, or into a store it cannot write.
   const canDecide = store !== null && readable;
   // Between villages (C53): whom the stranger could tell them of — people the stranger has met — and home.
@@ -255,7 +272,7 @@ export async function POST(req: Request) {
   // What they would ask for this week (C50), which a stranger may already have met.
   const effects = store ? ((await store.effectsFor(cell, day)) ?? []) : [];
   const wanting = needLine(s, village.plan, me, day, changes, effects, deeds);
-  const late = [nowLine(s, village.plan, me, day, hour, changes), strangerLine(memory, day), doings, came, homeLine, seenTalking, wanting, decisionsLine(offers, meetings)].filter(Boolean).join("\n\n");
+  const late = [nowLine(s, village.plan, me, day, hour, changes), strangerLine(memory, day), topicContext(memory), doings, came, homeLine, seenTalking, wanting, decisionsLine(offers, meetings)].filter(Boolean).join("\n\n");
   // Constructed per request, with fetch looked up at call time, so a test's recorder sees the call.
   const client = new Anthropic({ apiKey: KEY, timeout: 25_000, maxRetries: 1, fetch: (url, init) => globalThis.fetch(url, init) });
 
@@ -296,7 +313,7 @@ export async function POST(req: Request) {
     }
     if (!reply || !reply.say) {
       console.info(`[villager] ${cell} ${me.id}: no usable reply (${r.stop_reason})`);
-      return answer({ reply: mockReply(s, me, day, turn), source: "empty" });
+      return fromFacts(needOf(s,village.plan,me,day,changes,effects),"empty");
     }
 
     // The decision, if there was one: offered, possible, and trusted — or not taken.
@@ -326,14 +343,7 @@ export async function POST(req: Request) {
       }
     } else if (reply.change) declined = "store-unavailable";
 
-    if (store) {
-      await store.remember(caller.subject, cell, person, {
-        note: reply.remember.slice(0, TALK_LIMITS.noteChars),
-        meetings,
-        firstDay: memory?.firstDay ?? day,
-        lastDay: day,
-      });
-    }
+    const remembered=await save(reply.remember.slice(0,TALK_LIMITS.noteChars));
 
     const u = r.usage;
     console.info(
@@ -343,6 +353,7 @@ export async function POST(req: Request) {
     return answer({
       reply: reply.say.slice(0, TALK_LIMITS.replyChars),
       source: "claude",
+      remembered,
       ...(unknown.length ? { unverified: unknown } : {}),
       ...(recorded ? { change: recorded, decided: `${decidedWords(recorded)}${married ? ` ${married}` : ""}` } : {}),
       ...(invited ? { invited, decided: `${me.given} asks you in.` } : {}),
@@ -352,6 +363,6 @@ export async function POST(req: Request) {
     else if (err instanceof Anthropic.APIError) console.warn(`[villager] model error ${err.status}: ${err.message}`);
     else console.warn("[villager] failed:", (err as Error).message);
     // The villager does not vanish because the model did: they answer from their facts.
-    return answer({ reply: mockReply(s, me, day, turn), source: "unavailable" });
+    return fromFacts(needOf(s,village.plan,me,day,changes,effects),"unavailable");
   }
 }

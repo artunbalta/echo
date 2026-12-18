@@ -14,9 +14,8 @@
  * Turkish opened a Turkish site nobody had asked for.
  *
  * WHAT THE SERVER RENDERS. English, unless the page was built in another language and says so with
- * `ServedLang` (C97): the landing is built in both, and a reader who chose Turkish is handed the
- * Turkish one (`middleware.ts`, `lib/langOf.ts`), so its words do not all change a moment after they
- * appear. A page with no `ServedLang` renders English on the server and switches on the client.
+ * `ServedLang` (C97): the landing reads its explicit route language directly. / is always English and /tr
+ * is always Turkish. A page with no `ServedLang` renders English on the server and switches on the client.
  */
 import { useEffect, useSyncExternalStore } from "react";
 

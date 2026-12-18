@@ -470,3 +470,19 @@ test("C50: a need met says what was done, and whether it was this stranger or so
   // The next week, nothing of it: a new week's need, or none.
   assert.ok(!needLine(v.settlement, v.plan, me, need.until + 1, met, [], [gift]).includes("This stranger"));
 });
+
+test("fallback responds to the question in Turkish and English with the real village and current need",async()=>{
+  const {localReply}=await import("../src/lib/villageDialogue");
+  const {s,plan}=sampleVillage();
+  const who=s.people.find(p=>present(s,p,0)&&ageYears(p,0)>=18)!;
+  const need={id:"shell",person:who.id,item:"shell",text:"Have you got a shell?",since:0,until:7};
+  const reply=(message:string)=>localReply(s,who,0,.38,plan,message,[],need);
+  assert.ok(reply("Adın ne?").includes(who.given));
+  assert.ok(reply("Where am I?").includes(s.name));
+  assert.ok(reply("Burası neresi?").includes(s.name));
+  assert.match(reply("Neye ihtiyacın var?"),/deniz kabuğu/);
+  assert.equal(reply("Can I help?"),need.text);
+  assert.match(reply("İskele nerede?"),/iskele yok/);
+  assert.match(reply("Kaç yaşındasın?"),new RegExp(String(Math.floor(ageYears(who,0)))));
+  assert.notEqual(reply("Ne iş yapıyorsun?"),reply("Adın ne?"));
+});

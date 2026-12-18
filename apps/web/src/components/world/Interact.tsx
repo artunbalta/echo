@@ -39,6 +39,7 @@ import type { PlayerLayer } from "@/game/world/playerLayer";
 import { seatOf } from "@/game/world/seats";
 import { nearestToTalk, type OthersLayer } from "@/game/world/othersLayer";
 import type { OfferKind } from "@echo/shared";
+import {FocusTarget} from "./FocusTarget";
 import OfferCard from "./OfferCard";
 import type { NearVillager, VillagersLayer } from "@/game/world/villagersLayer";
 import { measurementFor, recipeVerb, touchesTheWorld, verbsInHand } from "@/lib/acts";
@@ -49,6 +50,7 @@ import { ensureIdentity, identityHeaders } from "@/lib/identity";
 import { offerTo, onSettled, useRoomView, worldQuery, worldRoom } from "@/lib/villageRoom";
 import { landingLine, preparationMeasurement, provisioned, travelMeasurement, type LandingAnswer } from "@/lib/landing";
 import { tradeMeasurement, type TradeReply } from "@/lib/barter";
+import { tradeLineTR } from "@/lib/residentLanguage";
 
 interface Acting {
   verb: Verb;
@@ -330,7 +332,11 @@ export default function Interact({
         if (verb.deed) void refreshDeeds();
         // Who saw it matters only for what somebody would think about: cutting a reed is nobody's business.
         const seen = verb.deed ? (data.seenBy ?? []) : [];
-        if (seen.length === 1) say(`${seen[0]} saw you.`, 5200);
+        if (lang === "tr" && seen.length) {
+          const who = seen.length > 3 ? `${seen.slice(0, 3).join(", ")} ve ${seen.length - 3} kişi daha` : new Intl.ListFormat("tr").format(seen);
+          say(`${who} seni gördü.`, 5200);
+        }
+        else if (seen.length === 1) say(`${seen[0]} saw you.`, 5200);
         else if (seen.length <= 3 && seen.length > 1) say(`${seen.slice(0, -1).join(", ")} and ${seen.at(-1)} saw you.`, 5200);
         else if (seen.length > 3) say(`${seen.slice(0, 3).join(", ")} and ${seen.length - 3} others saw you.`, 5200);
         // The very thing somebody needed (C50): they say so, to your face if they are there.
@@ -346,15 +352,15 @@ export default function Interact({
           const w = worldRef.current();
           for (const m of data.met) {
             const d = villagers?.distanceTo(m.person) ?? null;
-            if (d !== null && d < 20) villagers?.say(m.person, m.words);
-            else say(`${m.name} will be glad of it.`, 5200);
+            if (d !== null && d < 20) villagers?.say(m.person, beatText(lang, m.words));
+            else say(lang === "tr" ? `${m.name} buna çok sevinecek.` : `${m.name} will be glad of it.`, 5200);
           }
         }
       } catch {
         // The act happened; the village did not hear of it. Nothing to show the person.
       }
     },
-    [cell, layers, say, refreshDeeds],
+    [cell, layers, say, refreshDeeds, lang],
   );
 
   /**
@@ -425,8 +431,9 @@ export default function Interact({
         const data = (await res.json().catch(() => ({}))) as TradeReply;
         if (data.words) {
           const d = villagers?.distanceTo(person) ?? null;
-          if (d !== null && d < 20) villagers?.say(person, data.words);
-          else say(`${thing.name}: “${data.words}”`, 5200);
+          const line = lang === "tr" ? tradeLineTR(data) : data.words;
+          if (d !== null && d < 20) villagers?.say(person, line);
+          else say(`${thing.name}: “${line}”`, 5200);
         }
         if (data.pack) {
           setPack(data.pack);
@@ -444,10 +451,10 @@ export default function Interact({
         } else refused.current.set(person, (refused.current.get(person) ?? 0) + 1);
         for (const m of tradeMeasurement(verb.id as "trade" | "ask-back", data, pressing, interact?.audience(at.x, at.y) ?? 0, person)) if (chain.armed()) void chain.emitAction(m.action, m.opts);
       } catch {
-        say("They do not seem to hear you.");
+        say(lang === "tr" ? "Galiba seni duymadı." : "They do not seem to hear you.");
       }
     },
-    [cell, layers, say, refreshDeeds, chain],
+    [cell, layers, say, refreshDeeds, chain, lang],
   );
 
   /** Set something down, turned it or took it up since stepping in (C59): the room is read on the way out. */
@@ -592,7 +599,7 @@ export default function Interact({
         setNear(null);
       }
       if (done && told) say(beatText(lang, told), 6500);
-      else if (done && a.verb.beat) say(MOMENTARY.has(a.thing.kind) ? beatText(lang, a.verb.beat) : a.verb.beat);
+      else if (done && a.verb.beat) say(beatText(lang, a.verb.beat));
       // Something done for a villager changes the terms: asking them again is not pressing (C58).
       if (done && a.thing.ref.startsWith("villager:") && a.verb.deed && !["harm", "theft", "trespass", "disrespect"].includes(a.verb.deed.reading)) refused.current.delete(a.thing.ref.slice(9));
       // What goes into the pack, or out of it, is the server's to say (see `record`); making something is too.
@@ -978,18 +985,18 @@ export default function Interact({
           ) : null}
         </div>
       ) : aboard ? (
-        <div data-interact-prompt="aboard" className={`absolute bottom-28 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 ${coarse ? "" : "pointer-events-none"}`}>
-          <span className="rounded-full bg-ink-deep/80 px-3 py-1 text-xs text-parchment backdrop-blur-md">{t(lang, "prompt.in", { name: aboard.thing.name })}</span>
+        <div data-interact-prompt="aboard" className={`absolute bottom-28 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 pointer-events-auto`}>
+          <span className="rounded-full bg-ink-deep/80 px-3 py-1 text-xs text-parchment backdrop-blur-md">{t(lang, "prompt.in", { name: nameText(lang, aboard.thing.name) })}</span>
           {verbs.map((v, i) =>
             coarse ? (
               <button key={v.id} type="button" onClick={() => begin(v, near ?? { ...aboard.thing, distanceM: 0 })} className="rounded-full bg-parchment px-3.5 py-1.5 text-xs font-medium text-ink shadow">
                 {verbLabel(lang, v.label)}
               </button>
             ) : (
-              <span key={v.id} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
+              <button type="button" onClick={()=>begin(v,near??{...aboard.thing,distanceM:0})} key={v.id} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
                 <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">{KEY_LABEL[i]}</span>
                 {verbLabel(lang, v.label)}
-              </span>
+              </button>
             ),
           )}
           {shore ? (
@@ -998,49 +1005,38 @@ export default function Interact({
                 {t(lang, "prompt.ashore")}
               </button>
             ) : (
-              <span className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
+              <button type="button" onClick={stepAshore} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
                 <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">Q</span>
                 {t(lang, "prompt.ashore")}
-              </span>
+              </button>
             )
           ) : null}
         </div>
       ) : near || talkHint ? (
         // Above the consent card while it stands (C94): on arrival the nearest tuft of grass put its
         // prompt across the card's first line.
-        <div data-interact-prompt={near?.ref ?? ""} className={`absolute left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 ${carded ? "bottom-64" : "bottom-28"} ${coarse ? "" : "pointer-events-none"}`}>
-          {near ? (
-            <span className="rounded-full bg-ink-deep/80 px-3 py-1 text-xs text-parchment backdrop-blur-md">{nameText(lang, title(near))}</span>
-          ) : null}
-          {verbs.map((v, i) =>
-            coarse ? (
-              <button key={v.id} type="button" onClick={() => near && begin(v, near)} className="rounded-full bg-parchment px-3.5 py-1.5 text-xs font-medium text-ink shadow">
-                {verbLabel(lang, v.label)}
+        <div hidden={carded}>
+          {near && !carded && near.kind!=="villager" && <FocusTarget world={world} thing={near} title={nameText(lang,title(near))}/>}
+          <div data-interact-prompt={near?.ref??""} className={"echo-action-bar"+(coarse?" echo-touch":"")}>
+            {near && <div className="echo-action-subject">
+              <strong>{nameText(lang,title(near))}</strong>
+              <span>{near.distanceM.toFixed(1).replace(".",lang==="tr"?",":".")} m</span>
+            </div>}
+            {talkHint && <button type="button" data-talk-prompt onClick={()=>window.dispatchEvent(new CustomEvent("echo:talk"))}>
+              {t(lang,"prompt.talk",{name:talkHint})}{!coarse&&<kbd>T</kbd>}
+            </button>}
+            {verbs.map((verb,i)=>
+              <button type="button" key={verb.id} data-action={verb.id} onClick={()=>near&&begin(verb,near)}>
+                {verb.id==="talk"&&near?t(lang,"prompt.talk",{name:near.name.split(" ")[0]}):verbLabel(lang,verb.label)}
+                {!coarse&&<kbd>{KEY_LABEL[i]}</kbd>}
               </button>
-            ) : (
-              <span key={v.id} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
-                <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">{KEY_LABEL[i]}</span>
-                {verbLabel(lang, v.label)}
-              </span>
-            ),
-          )}
-          {talkHint ? (
-            coarse ? (
-              <button type="button" data-talk-prompt onClick={() => window.dispatchEvent(new CustomEvent("echo:talk"))} className="rounded-full bg-parchment px-3.5 py-1.5 text-xs font-medium text-ink shadow">
-                {t(lang, "prompt.talk", { name: talkHint })}
-              </button>
-            ) : (
-              <span data-talk-prompt className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
-                <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">T</span>
-                {t(lang, "prompt.talk", { name: talkHint })}
-              </span>
-            )
-          ) : null}
+            )}
           {short ? (
             <span data-home-short className="rounded-full bg-ink-deep/55 px-3 py-1 text-xs text-parchment/60 backdrop-blur-md">
               {short}
             </span>
           ) : null}
+          </div>
         </div>
       ) : null}
       {(carrying || packCount(pack) > 0) && coarse ? (

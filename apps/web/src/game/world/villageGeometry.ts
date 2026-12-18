@@ -50,6 +50,10 @@ export class Mesher {
   readonly positions: number[] = [];
   readonly normals: number[] = [];
   readonly colors: number[] = [];
+  // Material coordinates in the building's own frame survive merging.
+  readonly surface: number[] = [];
+  finish = 0;
+  constructor(private readonly mapped = false) {}
   private readonly m = new THREE.Matrix4();
   private readonly a = new THREE.Vector3();
   private readonly b = new THREE.Vector3();
@@ -66,6 +70,7 @@ export class Mesher {
   }
 
   tri(p: readonly number[], q: readonly number[], r: readonly number[], color: RGB): void {
+    if (this.mapped) for (const pt of [p,q,r]) this.surface.push(pt[0],pt[1],pt[2],this.finish);
     this.a.set(p[0], p[1], p[2]).applyMatrix4(this.m);
     this.b.set(q[0], q[1], q[2]).applyMatrix4(this.m);
     this.c.set(r[0], r[1], r[2]).applyMatrix4(this.m);
@@ -101,6 +106,7 @@ export class Mesher {
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.positions, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.colors, 3));
+    if (this.mapped) g.setAttribute("surface", new THREE.Float32BufferAttribute(this.surface, 4));
     g.computeBoundingSphere();
     return g;
   }
@@ -110,6 +116,7 @@ export class Mesher {
 
 interface Swatch {
   wall: RGB;
+  timber: boolean;
   frame: RGB | null;
   roof: RGB;
   roofUnder: RGB;
@@ -123,17 +130,17 @@ function swatch(style: VillageStyle): Swatch {
   const frame = style.walls === "stone" ? null : style.walls === "timber" ? rgb(PALETTE.trunk) : rgb(PALETTE.wood);
   const roofHex =
     style.roof === "slate" ? PALETTE.rock
-    : style.roof === "shingle" ? PALETTE.trunk
+    : style.roof === "shingle" ? 0x9d4631
     : style.roof === "tile" ? PALETTE.clay
     : PALETTE.thatch;
-  return { wall, frame, roof: rgb(roofHex), roofUnder: mix(roofHex, PALETTE.shadow, 0.55) };
+  return { wall, timber: style.walls === "timber", frame, roof: rgb(roofHex), roofUnder: mix(roofHex, PALETTE.shadow, 0.55) };
 }
 
 const DOOR = rgb(PALETTE.trunk);
-const GLASS = mix(PALETTE.shadow, PALETTE.trunk, 0.4);
-const STONE = rgb(PALETTE.rock);
+const GLASS = rgb(0x397080);
+const STONE = rgb(0x9c8a77);
 const STONE_OLD = mix(PALETTE.rock, PALETTE.lichen, 0.6);
-const RUIN = mix(PALETTE.rock, PALETTE.humus, 0.35);
+const RUIN = rgb(0xb9a17a);
 const DECK = rgb(PALETTE.woodLight);
 const DECK_ALT = mix(PALETTE.woodLight, PALETTE.wood, 0.5);
 const POST = rgb(PALETTE.trunk);
@@ -192,6 +199,104 @@ function variation(key: string): () => number {
 
 const STOREY_M = 2.6;
 
+// The seed has an independent architectural stream. Furniture and entry
+// points are shared with the server and must keep using the old stream.
+function ridgeTiles(m:Mesher,y:number,width:number,colour:RGB) {
+  const count=Math.ceil(width/.46);
+  for(let k=0;k<count;k++) {
+    const z=width*(k/count-.5),step=width/count;
+    const arc=(j:number,r:number,z:number)=>[r*Math.cos(j*Math.PI/6),y+r*Math.sin(j*Math.PI/6)-.045,z];
+    for(let j=0;j<6;j++){
+      m.quad(arc(j,.168,z),arc(j+1,.168,z),arc(j+1,.143,z+step),arc(j,.143,z+step),colour);
+      m.quad(arc(j,.168,z),arc(j,.132,z),arc(j+1,.132,z),arc(j+1,.168,z),POST);
+    }
+  }
+}
+
+/** Ivy runners along the boards. Their bases and the rail beneath are
+ * fixed in plot coordinates, and stay on the wall through a cutaway. */
+function trailingIvy(m:Mesher,d:number,w:number,height:number,r:()=>number) {
+  const side=r()<.5?1:-1;
+  const x=-d*.5-.205;
+  const z=(w*.5-.22)*side;
+  const dark=rgb(0x354721);
+  const top=height-.32;
+  for(let line=0;line<7;line++){
+    const u=line*.177;
+    const length=(line<2?height-.25:.19+r()*.65);
+    const root=(h:number)=>[x-.072*Math.sin(8*h+line),top-h,z-side*(u+.094*Math.sin(line*12+h*4))];
+    const n=Math.ceil(length*8);
+    for(let j=0;j<n;j++){
+      const h=j*.121;
+      const base=root(h),b=root(h+.124);
+      m.tri(base,b,[b[0],b[1],b[2]+.028],dark);
+      for(const polarity of [-1,1]) {
+        const endZ=base[2]+polarity*(.048+r()*.14),endY=base[1]-.06-.13*r();
+        const mid=(base[2]+endZ)*.5, y=(base[1]+endY)*.5;
+        const tip=[base[0]-.087,endY,endZ],a=[base[0]-.12,y+.028,mid-.091],c=[base[0]-.083,y+.03,mid+.091];
+        const color=mix(0x284524,0x88943d,r()*.9);
+        m.tri(base,tip,c,color);
+        m.tri(base,a,tip,color);
+      }
+    }
+  }
+}
+
+function roofLight(m:Mesher,glow:Mesher,side:number,z:number,end:number,ridge:number,slope:number,lit:boolean,trim:RGB) {
+  const x=side*(end-.73);
+  const floor=ridge-Math.abs(x)*slope;
+  const e=floor+.76, top=e+.42;
+  const p=(u:number,v:number,h:number)=>[x+side*u,h,z+side*v];
+  m.finish=2;
+  for(const a of [-1,1]){
+    const near=p(0,a*.71,floor-.02), high=p(0,a*.71,e), rear=p(-.76/slope,a*.71,e);
+    if(a>0)m.tri(near,high,rear,DECK_ALT);
+    else m.tri(near,rear,high,DECK_ALT);
+  }
+  m.finish=0;
+  m.box(x-side*.04,floor+.35,z,.12,.84,1.42,POST);
+  m.tri(p(0,-.71,e),p(0,0,top),p(0,.71,e),trim);
+  m.finish=5;
+  m.box(x+side*.03,floor+.365,z,.042,.63,1.02,GLASS);
+  if(lit)glow.box(x+side*.051,floor+.365,z,.02,.55,.97,GLOW);
+  m.finish=0;
+  for(const q of [-.55,0,.55])m.box(x+side*.076,floor+.368,z+q,.085,.72,.055,DECK);
+  for(const dy of [.032,.36,.71])m.box(x+side*.08,floor+dy,z,.19,.069,1.22,DECK);
+  for(const a of [-1,1]){
+    const u=-(top-floor)/slope;
+    const A=p(.24,0,top+.04),B=p(.24,a*.86,e-.024),C=p(u,a*.86,e-.024),D=p(u,0,top+.04);
+    m.finish=3;
+    if(a>0)m.quad(A,B,C,D,DECK_ALT);
+    else m.quad(A,D,C,B,DECK_ALT);
+    m.finish=0;
+    const T=p(.24,0,top-.084),U=p(.24,a*.86,e-.138);
+    if(a>0)m.quad(A,T,U,B,POST);
+    else m.quad(A,B,U,T,POST);
+  }
+}
+
+// Slightly cupped leaves, flower heads, trailing runners below the sill.
+function windowBox(m:Mesher,x:number,y:number,z:number,face:number,r:()=>number) {
+  const point=(u:number,v:number,h:number)=>[x+u*face,y+h,z+v*face];
+  const clay=[0xab5636,0x865031,0x973f2a][Math.floor(r()*3)];
+  const poppy=rgb([0xf9d275,0xf25d47,0xffecb6][Math.floor(r()*3)]);
+  m.box(x+face*.248,y-.541,z,.237,.217,.98,rgb(clay),SOIL);
+  m.box(x+face*.246,y-.457,z,.264,.056,1.034,rgb(clay+0x130d09),SOIL);
+  for(let i=0;i<19;i++){
+    const v=(r()-.5)*.94,h=-.42+r()*.23;
+    const origin=point(.23,v,-.44);
+    const mid=point(.294+r()*.09,v,h);
+    const tip=point(.38+r()*.123,v+r()*.15-.078,h-.2*r());
+    const left=point(.345,v-.059,h-.041),right=point(.345,v+.065,h-.023);
+    m.tri(origin,mid,left,rgb(0x42632c));m.tri(origin,right,mid,rgb(0x345223));
+    m.tri(left,mid,tip,rgb(0x809238));m.tri(mid,right,tip,rgb(0x63802a));
+    if(i%3===0)for(let k=0;k<6;k++){
+      const petal=(j:number)=>point(.389,v+Math.cos(j*1.047)*.046,h+Math.sin(j*1.047)*.053);
+      m.tri(mid,petal(k+1),petal(k),poppy);
+    }
+  }
+}
+
 /**
  * One house in its own frame: +x is the way the door faces (the plot's depth), z is across (its
  * width), the floor is y = 0. Lit windows go to `glow`, which only a lived-in house gets.
@@ -201,6 +306,7 @@ function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch
   const w = plot.widthM;
   const r = variation(`${seed}/plot/${plot.index}`);
   // The stone skirt every house stands on, down to the lowest ground under it.
+  m.finish = 1;
   m.box(0, -skirt / 2 + 0.12, 0, d + 0.25, skirt + 0.24, w + 0.25, STONE);
 
   if (state === "foundation") {
@@ -216,14 +322,30 @@ function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch
     const sides = [[d / 2, 0, 0.35, w], [-d / 2, 0, 0.35, w], [0, w / 2, d, 0.35], [0, -w / 2, d, 0.35]] as const;
     sides.forEach(([x, z, sx, sz], i) => {
       const h = i === open ? 0.35 : 0.6 + r() * 1.3;
-      m.box(x, h / 2, z, sx, h, sz, RUIN);
+      const n = Math.ceil(Math.max(sx,sz)/.82);
+      for(let j=0;j<n;j++) {
+        const t=(j+.5)/n-.5, dx=sx>sz?t*sx:0, dz=sx>sz?0:t*sz;
+        const top=h*(.56+.45*r());
+        m.box(x+dx,top/2,z+dz,sx>sz?sx/n:sx,top,sz>sx?sz/n:sz,RUIN);
+        if(r()<.65) m.box(x+dx,top,z+dz,sx>sz?sx/n+.025:sx+.06,.074,sz>sx?sz/n+.025:sz+.06,STONE_OLD);
+      }
     });
     m.box(0.3, 0.12, 0, d * 0.8, 0.18, 0.22, mix(PALETTE.trunk, PALETTE.humus, 0.5)); // the fallen ridge beam
     return { door: 0, hearth: 0 };
   }
 
   const H = STOREY_M * plot.storeys;
-  m.box(0, H / 2, 0, d, H, w, sw.wall);
+  // Independent stream: painting a shutter must never move the door.
+  const tint=variation(seed+"/paint/"+plot.index);
+  const detail=variation(seed+"/architecture/"+plot.index);
+  const limewash=detail()<.43;
+  const wash=limewash?rgb([0xf0ddae,0xd99b67,0xcee2da,0xe3cfb1][Math.floor(detail()*4)]):sw.timber ? rgb([0xe5b47a,0xa4c9c2,0xe0cb9d,0xc58966,0xdbd8b4][Math.floor(tint()*5)]) : sw.wall;
+  const trim=rgb([0x336a66,0x8e4630,0x455d68,0x67744d,0x78452c,0xa8895e][(Math.floor(tint()*6)+plot.index)%6]);
+  const lime=rgb(0xf0d7a2);
+  const cladding=limewash?6:sw.timber?2:sw.frame?6:1;
+  m.finish = cladding+H*.01;
+  m.box(0,H/2,0,d,H,w,wash);
+  m.finish=0;
 
   // Timber framing: corner posts, and a rail at every storey line.
   if (sw.frame) {
@@ -238,57 +360,210 @@ function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch
   }
 
   // The roof: a gable whose ridge runs across, so the eaves are over the door.
-  const ov = 0.45;
+  const ov = .39+detail()*.22;
+  pitch*=.92+.18*detail();
   const rise = (d / 2) * Math.tan(pitch);
   const drop = ov * Math.tan(pitch);
   const zE = w / 2 + ov * 0.7;
   const ridge = H + rise;
   const eave = H - drop;
   const t = 0.14; // thickness
+  const end=d/2+ov;
+  ridgeTiles(m,ridge,2*zE+.14,mix(0xc45f35,0x652817,detail()*.57));
+  const soffit=rgb(0x423025);
+  for(const side of [-1,1]) {
+    m.box(side*end,eave-.09,0,.12,.21,2*zE+.04,soffit);
+    m.box(side*(end+.079),eave-.093,0,.116,.108,2*zE+.068,rgb(0x554437));
+    for(let q=0;q<Math.ceil(w*.89);q++)m.box(side*(end+.136),eave-.092,(q+.5)*w/Math.ceil(w*.89)-w*.5,.031,.114,.037,POST);
+    m.box(side*end,eave-.025,0,.135,.054,2*zE+.05,DECK);
+    for(let z=-w/2+.14;z<w/2;z+=.68)
+      m.box(side*(d/2+.195),eave-.17,z,.46,.13,.115,POST);
+    m.box(0,H-.075,side*w/2,d,.17,.15,POST);
+    m.box(0,H+rise*.44,side*w/2,.17,rise*.93,.16,POST);
+    for(const dir of [-1,1]){
+      const z=side*(zE+.004);
+      const a=[0,ridge,z], b=[dir*end,eave,z], c=[dir*end,eave-.18,z], e=[0,ridge-.18,z];
+      if(side*dir<0) m.quad(a,b,c,e,POST);
+      else m.quad(e,c,b,a,POST);
+    }
+    for(const a of [-1,1]) m.box(a*d*.31,1.31,side*(w/2+.02),.13,2.51,.1,POST);
+  }
+  m.finish=3;
+  const fired=rgb([0x9f4126,0x713b27,0x81432a,0xb66b45,0x74473b][plot.index%5]);
   // Top faces, then their undersides a thickness lower.
-  m.quad([d / 2 + ov, eave, zE], [d / 2 + ov, eave, -zE], [0, ridge, -zE], [0, ridge, zE], sw.roof);
-  m.quad([-d / 2 - ov, eave, -zE], [-d / 2 - ov, eave, zE], [0, ridge, zE], [0, ridge, -zE], sw.roof);
+  m.quad([d / 2 + ov, eave, zE], [d / 2 + ov, eave, -zE], [0, ridge, -zE], [0, ridge, zE], fired);
+  m.quad([-d / 2 - ov, eave, -zE], [-d / 2 - ov, eave, zE], [0, ridge, zE], [0, ridge, -zE], fired);
+  m.finish=0;
   m.quad([d / 2 + ov, eave - t, -zE], [d / 2 + ov, eave - t, zE], [0, ridge - t, zE], [0, ridge - t, -zE], sw.roofUnder);
   m.quad([-d / 2 - ov, eave - t, zE], [-d / 2 - ov, eave - t, -zE], [0, ridge - t, -zE], [0, ridge - t, zE], sw.roofUnder);
+  m.finish=cladding;
   // The gables, in the wall's own colour.
-  m.tri([d / 2, H, w / 2], [0, ridge - t, w / 2], [-d / 2, H, w / 2], sw.wall);
-  m.tri([-d / 2, H, -w / 2], [0, ridge - t, -w / 2], [d / 2, H, -w / 2], sw.wall);
+  m.tri([d / 2, H, w / 2], [0, ridge - t, w / 2], [-d / 2, H, w / 2], wash);
+  m.tri([-d / 2, H, -w / 2], [0, ridge - t, -w / 2], [d / 2, H, -w / 2], wash);
 
+  m.finish=0;
   // The door, on the front, and the windows: both faces, every storey.
   const doorZ = (r() - 0.5) * (w * 0.4);
   m.box(d / 2 + 0.04, 0.95, doorZ, 0.1, 1.9, 0.95, DOOR);
   const lit = state === "lived";
+  const roofDetail=variation(seed+"/roof/"+plot.index);
+  const backLights=Array.from({length:plot.storeys},()=> (r()-.5)*w*.5);
+  const cz = (r() < 0.5 ? 1 : -1) * (w / 2 - 0.8);
+  if(lit && w>4.3 && roofDetail()<.72)trailingIvy(m,d,w,H,roofDetail);
+  if (w>4.35 && rise>1.04 && (end-.73)*Math.tan(pitch)>1.04 && roofDetail()<.69 && (!limewash || plot.storeys>1)) {
+    roofLight(m,glow,-1,-Math.sign(cz)*w*.196,end,ridge,Math.tan(pitch),lit,trim);
+    if(w>6.1 && detail()<.54)roofLight(m,glow,1,-w*.216,end,ridge,Math.tan(pitch),lit,trim);
+  }
+  // Recessed timber panels and bronze strap hinges.
+  for(let k=0;k<6;k++)m.box(d*.5+.096,.96,doorZ+(k-2.5)*.153,.032,1.82,.143,mix(0x572f1e,0x97603a,detail()));
+  for(const height of [.32,1.56])m.box(d*.5+.126,height,doorZ-.31,.026,.058,.37,rgb(0x382d20));
+  for(const s of [-1,1]) {
+    m.box(d/2+.07,1,doorZ+s*.55,.16,2.04,.11,POST);
+    m.box(d/2+.1,1+s*.56,doorZ,.035,.104,.92,DECK_ALT);
+  }
+  m.box(d/2+.083,2,doorZ,.21,.16,1.32,trim);
+  m.box(d/2+.145,.94,doorZ+.31,.085,.091,.091,rgb(0xe0a339));
+  m.box(d/2+.27,.14,doorZ,.49,.22,1.24,STONE,DECK);
+  m.box(d/2+.14,1.81,doorZ-.78,.32,.073,.11,POST);
+  m.box(d/2+.26,1.626,doorZ-.78,.157,.303,.157,DOOR);
+  if(lit) glow.box(d/2+.26,1.63,doorZ-.78,.17,.208,.17,GLOW);
   const window = (x: number, y: number, z: number, face: 1 | -1) => {
-    m.box(x, y, z, 0.08, 0.72, 0.68, GLASS);
-    if (lit) glow.box(x + face * 0.03, y, z, 0.04, 0.6, 0.56, GLOW);
+    m.box(x,y,z,.10,1.05,1.02,POST);
+    m.finish=5;
+    m.box(x+face*.05,y,z,.05,.9,.84,GLASS);
+    m.finish=0;
+    if (lit) glow.box(x+face*.073,y,z,.02,.87,.82,GLOW);
+    for(const dir of [-1,1]){
+      m.box(x+face*.045,y,z+dir*.731,.112,1.088,.412,trim);
+      m.box(x+face*.093,y,z+dir*.731,.026,.95,.321,POST);
+      for(let n=-5;n<=5;n++){
+        const v=z+dir*.731, h=y+n*.085;
+        m.quad([x+face*.11,h+.039,v-face*.16],[x+face*.11,h+.039,v+face*.16],
+          [x+face*.143,h-.035,v+face*.16],[x+face*.143,h-.035,v-face*.16],trim);
+      }
+      m.box(x+face*.092,y,z+dir*.467,.105,1.06,.071,lime);
+      m.box(x+face*.105,y-.738,z+dir*.411,.215,.27,.086,POST);
+      m.box(x+face*.095,y+dir*.51,z,.16,.073,1.09,lime);
+      for(const dy of [-.31,.31]) m.box(x+face*.107,y+dy,z+dir*.71,.032,.06,.34,POST);
+    }
+    m.box(x+face*.091,y,z,.04,.94,.046,lime);
+    m.box(x+face*.091,y+.068,z,.04,.052,.86,lime);
+    m.box(x+face*.14,y-.601,z,.32,.128,1.24,trim);
+    if(lit&&detail()<.61)windowBox(m,x,y,z,face,detail);
   };
   for (let k = 0; k < plot.storeys; k++) {
     const y = k * STOREY_M + 1.45;
     const zs = k === 0 ? [doorZ + (doorZ > 0 ? -1.6 : 1.6)] : [-w / 4, w / 4];
     for (const z of zs) if (Math.abs(z) < w / 2 - 0.5) window(d / 2 + 0.04, y, z, 1);
-    window(-d / 2 - 0.04, y, (r() - 0.5) * (w * 0.5), -1);
+    const rear=backLights[k];
+    const backs=w>5.24?[-w*.232+rear*.13,w*.224+rear*.074]:[rear*.66];
+    for(const z of backs)window(-d*.5-.04,y,z,-1);
+    for(const side of [-1,1]) {
+      if(d<3.2 || (k>0&&detail()<.38))continue;
+      const z=side*(w*.5+.062);
+      m.box(0,y,z,1.26,1.265,.126,POST);
+      m.finish=5;
+      m.box(0,y,z+side*.07,1.08,1.11,.033,GLASS);
+      if(lit)glow.box(0,y,z+side*.085,1.036,1.07,.015,GLOW);
+      m.finish=0;
+      for(const x of [-.56,0,.56])m.box(x,y,z+side*.12,.048,1.18,.08,lime);
+      for(const dy of [-.58,.1,.58])m.box(0,y+dy,z+side*.109,1.15,.048,.075,lime);
+      m.box(0,y-.676,z+side*.093,1.53,.14,.33,STONE,DECK);
+      m.box(0,y+.728,z+side*.117,1.48,.13,.39,POST,trim);
+    }
+  }
+
+  // Hand-built details all live in the existing opaque draw. No extra
+  // colliders in the street or across the door, including on a narrow plot.
+  for(const side of [-1,1]){
+    const wall=side*(w/2+.041);
+    if (rise>.72) {
+      const high=H+rise*.35;
+      m.box(0,high,wall,.77,.49,.11,DOOR);
+      for(let k=-2;k<=2;k++) m.box(0,high+k*.083,wall+side*.061,.79,.041,.09,DECK);
+    }
+    // Rain chain at the corner, going from the gutter down to a stone pad.
+    const lineX=side*(d*.5-.14),lineZ=side*(w*.5+.112);
+    m.box(lineX,eave*.5,lineZ,.092,eave,.086,POST);
+    for(const y of [.29,eave-.25])m.box(lineX,y,lineZ,.124,.07,.122,DECK);
+    m.box(lineX,.034,lineZ,.36,.11,.33,STONE);
+  }
+  if(lit && w>4.6){
+    const awning=tint()>.36;
+    const front=awning?1:-1;
+    const center=awning?doorZ:0;
+    const span=awning?1.22:Math.min(2.5,w*.39);
+    const reach=awning?1.1:.86;
+    const top=awning?2.36:2.18;
+    const shade=awning?trim:rgb(0xa6713e);
+    const edge=front*(d*.5+reach);
+    const count=awning?7:9;
+    for(let i=0;i<count;i++){
+      const z=center+span*(i*2/count-1),endZ=z+2*span/count;
+      const fabric=awning && i%2?shade:awning?rgb(0xe8c493):mix(0x663d21,0xaf7540,detail());
+      const from=front*d*.5;
+      const a=[from,top,z],b=[from,top,endZ],c=[edge,top-.28,endZ],e=[edge,top-.28,z];
+      if(front>0)m.quad(a,b,c,e,fabric);
+      else m.quad(e,c,b,a,fabric);
+      const hem=top-.402;
+      const f=[edge,hem,z],g=[edge,hem,endZ],mid=[edge,hem-.061,(z+endZ)*.5];
+      if(front>0){m.quad(f,g,c,e,fabric);m.tri(mid,g,f,fabric);}
+      else {m.quad(e,c,g,f,fabric);m.tri(f,g,mid,fabric);}
+    }
+    m.box(edge,top-.318,center,.052,.071,span*2+.17,POST);
+    for (const side of [-1,1]) {
+      const z=center+side*span;
+      m.box(front*(d*.5+reach*.5),top-.363,z,reach,.092,.094,POST);
+      m.box(front*(d*.5+.092),top-.47,z,.156,.42,.13,POST);
+    }
   }
 
   // A chimney through the back slope, near one gable. An emptied house keeps its chimney cold.
-  const cz = (r() < 0.5 ? 1 : -1) * (w / 2 - 0.8);
   const cx = -d / 4;
   const roofAt = ridge - (Math.abs(cx) / (d / 2)) * rise;
+  m.finish=1;
   m.box(cx, (roofAt + ridge + 0.9) / 2, cz, 0.7, ridge + 0.9 - roofAt + 0.4, 0.7, STONE, STONE);
+  m.finish=1;
+  m.box(cx,ridge+.95,cz,.79,.25,.79,STONE);
+  m.finish=0;
+  m.box(cx,ridge+1.095,cz,.9,.08,.9,POST);
+  for(const side of [-1,1]){
+    const x=cx+side*.166,h=ridge+1.145;
+    for(let i=0;i<10;i++){
+      const v=(k:number,r:number,u:number)=>[x+r*Math.cos(k*Math.PI/5),h+u,cz+r*Math.sin(k*Math.PI/5)];
+      m.quad(v(i,.16,0),v(i,.122,.31),v(i+1,.122,.31),v(i+1,.16,0),rgb(0x8b4430));
+      m.quad(v(i,.154,.285),v(i,.154,.349),v(i+1,.154,.349),v(i+1,.154,.285),rgb(0xaa5738));
+      m.tri(v(i,.15,.329),[x,h+.327,cz],v(i+1,.15,.329),rgb(0x241913));
+    }
+  }
   return { door: doorZ, hearth: cz };
 }
 
 /** The well on the green: a stone ring, two posts, a little roof. */
 function well(m: Mesher, sw: Swatch): void {
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const x = Math.cos(a) * 0.75;
-    const z = Math.sin(a) * 0.75;
-    m.box(x, 0.4, z, 0.55, 0.8, 0.55, STONE);
+  m.finish=1;
+  for(let row=0;row<4;row++)for(let i=0;i<16;i++){
+    const point=(edge:number,h:number,r:number):RGB=>{
+      const a=(i+row*.5+edge)*Math.PI/8;
+      return [Math.cos(a)*r,row*.204+h,Math.sin(a)*r];
+    };
+    const r=row===3?1.04:.99;
+    const a=point(0,0,r),b=point(.99,0,r),c=point(.99,.202,r),d=point(0,.202,r);
+    const e=point(0,0,.64),f=point(.99,0,.64),g=point(.99,.202,.64),h=point(0,.202,.64);
+    m.quad(a,d,c,b,STONE);m.quad(f,g,h,e,STONE);m.quad(d,h,g,c,STONE);m.quad(e,h,d,a,STONE);
   }
+  m.finish=2;
+  m.box(0,1.55,0,.09,.09,1.88,POST);
+  m.box(.04,1.112,0,.024,.89,.024,POST);
+  m.box(0,1.53,.94,.065,.42,.048,POST);
+  m.box(0,1.34,1.035,.067,.065,.21,POST);
+  m.box(0,2.41,0,.13,.14,2.14,POST);
   m.box(0, 1.1, 0.75, 0.14, 2.2, 0.14, POST);
   m.box(0, 1.1, -0.75, 0.14, 2.2, 0.14, POST);
+  m.finish=3;
   m.quad([0.7, 2.0, 1.0], [0.7, 2.0, -1.0], [0, 2.5, -1.0], [0, 2.5, 1.0], sw.roof);
   m.quad([-0.7, 2.0, -1.0], [-0.7, 2.0, 1.0], [0, 2.5, 1.0], [0, 2.5, -1.0], sw.roof);
+  m.finish=0;
 }
 
 // ── the whole village ───────────────────────────────────────────────────────────
@@ -322,20 +597,53 @@ export const BOAT_PAINT = [0x4e6d7a, 0x7a4a3a, 0x5d6b4a, 0x6b6a5a, 0x8a6a3a] as 
  */
 export function boatForm(): THREE.BufferGeometry {
   const m = new Mesher();
-  const hull = rgb(PALETTE.wood);
-  const inside = mix(PALETTE.wood, PALETTE.shadow, 0.35);
-  const L = 3.4;
-  const B = 1.5;
-  const H = 0.6;
-  m.box(-0.35, H / 2, 0, L, H, B, hull, inside);
-  // The bow: a wedge closing to a stem.
-  const x0 = -0.35 + L / 2;
-  m.quad([x0, 0, B / 2], [x0, H, B / 2], [x0 + 1.25, H, 0], [x0 + 1.25, 0.1, 0], hull);
-  m.quad([x0 + 1.25, 0.1, 0], [x0 + 1.25, H, 0], [x0, H, -B / 2], [x0, 0, -B / 2], hull);
-  m.tri([x0, H, B / 2], [x0, H, -B / 2], [x0 + 1.25, H, 0], inside);
-  // A thwart and an oar laid along it.
-  m.box(-0.2, H - 0.05, 0, 0.25, 0.08, B - 0.1, rgb(PALETTE.woodLight));
-  m.box(-0.6, H + 0.02, 0.3, 2.6, 0.06, 0.08, rgb(PALETTE.woodLight));
+  // Stations along a carvel-built skiff. The chines narrow at the water,
+  // with a raked stem and a nearly square transom. +X is still forward.
+  const shell = rgb(0xc9824b), dark = rgb(0x71462f), lip = rgb(0xffda85);
+  const paint = [rgb(0x96704e),rgb(0xc7bdb0),rgb(0xeee0cb),rgb(0xd8bd9f),rgb(0x9a3f28)];
+  const layers = [-.145,.012,.146,.286,.434,.495];
+  const n = 24;
+  const point = (i:number, side:number, j:number, inner=0):RGB => {
+    const t=i/n,v=j/5;
+    const beam=(.61+.21*Math.sin(Math.PI*t)-.61*t**3.4)*(.59+.41*Math.sqrt(v));
+    const x=-2.05+4.65*t+(.17-.46*t**3)*(1-v);
+    const lift=.116*(1-t)**6+.275*t**6;
+    return [x,layers[j]+lift,side*Math.max(.012,beam-inner)];
+  };
+  for(const side of [-1,1]){
+    const face=(a:RGB,b:RGB,c:RGB,d:RGB,col:RGB)=>{
+      if(side>0)m.quad(a,b,c,d,col);else m.quad(d,c,b,a,col);
+    };
+    for(let i=0;i<n;i++){
+      const k=i+1;
+      for(let j=0;j<5;j++){
+        face(point(i,side,j),point(k,side,j),point(k,side,j+1),point(i,side,j+1),paint[j]);
+        if(j>=1)face(point(i,side,j+1,.055),point(k,side,j+1,.055),point(k,side,j,.055),point(i,side,j,.055),j%2?shell:dark);
+      }
+      face(point(i,side,5),point(k,side,5),point(k,side,5,.074),point(i,side,5,.074),lip);
+      if(side===1) {
+        m.quad(point(i,1,1),point(k,1,1),point(k,-1,1),point(i,-1,1),dark);
+        m.quad(point(i,1,0),point(i,-1,0),point(k,-1,0),point(k,1,0),shell);
+      }
+    }
+  }
+  for(const i of [0,n]){
+    const side=i===0?1:-1;
+    for(let j=0;j<5;j++){
+      m.quad(point(i,-side,j),point(i,side,j),point(i,side,j+1),point(i,-side,j+1),paint[j]);
+      m.quad(point(i,-side,j+1),point(i,side,j+1),point(i,side,j),point(i,-side,j),shell);
+    }
+  }
+  for (const i of [4,10,16]) {
+    const [x,,beam]=point(i,1,4);
+    m.box(x,.394,0,.29,.055,beam*2-.045,shell,lip);
+    m.box(x,.22,0,.11,.334,.15,dark);
+  }
+  for(const side of [-1,1]){
+    m.box(-.32,.46,side*.46,2.46,.047,.048,lip);
+    m.box(-1.48,.46,side*.46,.63,.058,.164,shell);
+    m.box(.02,.532,side*.74,.088,.136,.087,dark);
+  }
   return m.geometry();
 }
 
@@ -525,7 +833,7 @@ export function stallForm(goods: readonly string[]): THREE.BufferGeometry {
 export function buildVillage(frame: WorldFrame, v: SettledParcel, day: number): VillageForms {
   const { plan, settlement } = v;
   const sw = swatch(plan.style);
-  const built = new Mesher();
+  const built = new Mesher(true);
   const glow = new Mesher();
   const footprints: VillageForms["footprints"] = [];
   const seed = `${settlement.seed}/${settlement.cell}`;
@@ -543,6 +851,7 @@ export function buildVillage(frame: WorldFrame, v: SettledParcel, day: number): 
     built.setTransform(mat);
     glow.setTransform(mat);
     const at = house(built, glow, plot, state, sw, plan.style.pitch, floor - low + 0.4, seed);
+    built.finish=0;
     if (state !== "foundation") {
       footprints.push({
         x: plot.x,
@@ -626,16 +935,32 @@ export function buildVillage(frame: WorldFrame, v: SettledParcel, day: number): 
     const rootH = groundAt(frame, dock.root.x, dock.root.y);
     const deck = Math.max(0.75, rootH + 0.25);
     built.setTransform(placement(frame, dock.root.x, dock.root.y, dock.heading, deck));
-    const planks = Math.ceil(dock.lengthM / 0.9);
+    built.finish=4;
+    // A short gangway rises from the bank onto the deck.
+    for(let n=0;n<10;n++){
+      const u=n/10,v=(n+1)/10;
+      const h=(t:number)=>(rootH+.035-deck)*(1-t)+.07*t;
+      const x=(t:number)=>(t-1)*2.4;
+      built.quad([x(u),h(u),-1.1],[x(u),h(u),1.1],[x(v),h(v),1.1],[x(v),h(v),-1.1],n%2?DECK:DECK_ALT);
+    }
+    const planks = Math.ceil(dock.lengthM / .36);
     for (let i = 0; i < planks; i++) {
       const x = (i + 0.5) * (dock.lengthM / planks);
-      built.box(x, 0, 0, dock.lengthM / planks - 0.04, 0.14, 2.2, i % 3 === 0 ? DECK_ALT : DECK);
+      built.box(x, 0, 0, dock.lengthM / planks - 0.014, 0.14, 2.2, i % 3 === 0 ? DECK_ALT : DECK);
     }
+    built.finish=2;
     for (let x = 1.5; x < dock.lengthM; x += 3) {
-      for (const z of [1.05, -1.05]) built.box(x, -1.3, z, 0.22, 2.6, 0.22, POST);
+      for (const z of [1.05, -1.05]) {
+        built.box(x, -1.03, z, .17, 3.26, .17, POST);
+        built.box(x,.6,z,.2,.072,.2,DECK,DECK_ALT);
+        for(const h of [.44,.472,.504])built.box(x,h,z,.19,.023,.19,rgb(0xb89063));
+      }
+      built.box(x,-.147,0,.19,.174,2.4,POST);
+
     }
   }
 
+  built.finish=0;
   // The mine (C45): a timbered mouth in a heap of broken rock, facing the village, with the spoil and
   // a cart of ore beside it. The heap stops a body; the mouth is where you stand.
   const mine = plan.mine;

@@ -15,7 +15,7 @@ for (const [first, second, call, right] of [
     page.on("request", (r) => {
       if (r.method() !== "GET" && !r.url().includes("/api/steps")) sent.push(`${r.method()} ${new URL(r.url()).pathname}`);
     });
-    await page.goto("/");
+    await page.goto("/village");
     const how = page.locator("#how");
     await how.scrollIntoViewIfNeeded();
     await how.locator(`[data-choice="${first}"]`).click();
@@ -34,7 +34,7 @@ for (const [first, second, call, right] of [
 }
 
 test("the finding is the audit's own count, and every twin has a row", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/village");
   const evidence = page.locator("#evidence");
   await expect(evidence.locator("[data-finding]")).toHaveText(/^\d+ of \d+$/);
   const [below, total] = (await evidence.locator("[data-finding]").innerText()).split(" of ").map(Number);

@@ -1,15 +1,10 @@
-/**
- * The landing, in Turkish (DECISIONS C97): the same page (`_landing/Landing.tsx`), built in Turkish
- * so that its first paint is. It is what a Turkish reader is handed at `/` (`middleware.ts`), and an
- * address of its own for a link meant to be read in Turkish.
- */
 import type { Metadata } from "next";
 
 import { ServedLang } from "@/lib/servedLang";
 import Landing from "../_landing/Landing";
 
-const title = "ECHO. Yaptıklarından seni öğrenen, sonra senin gibi davranan bir agent.";
-const description = "ECHO, tarayıcında gezdiğin küçük bir köy. Orada ne söylediğine değil, ne yaptığına bakar. Köy sırayla açılıyor: sıraya gir.";
+const title = "ECHO · Seni en iyi kim tanıyor?";
+const description = "Sen, en yakın arkadaşın, yoksa ECHO mu? Son Vapur’u oyna, mühürlü tahminleri karşılaştır ve 3B köye gir.";
 
 export const metadata: Metadata = {
   title,

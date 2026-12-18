@@ -94,11 +94,16 @@ test("the page is in two voices, drawn in the film's pixels, and still for whoev
   assert.match(layout, /Jersey_15\(\{\s*subsets: \["latin", "latin-ext"\]/);
   const css = read("src/app/globals.css");
   assert.match(css, /\.font-display \{ font-family: var\(--font-display\)/);
-  // The order of the page, and its headline in the pixel face.
+  // The order of the page, and the new playable introduction.
   const landing = code("src/app/_landing/Landing.tsx");
-  const order = ["<Film />", "<TryOne />", "<Evidence />", "<CharacterSelect />", "<Closing />"].map((tag) => landing.indexOf(tag));
+  const village = code("src/app/_landing/Village.tsx");
+  const order = ["<Film />", "<TryOne />", "<Evidence />", "<CharacterSelect />", "<Closing />"].map((tag) => village.indexOf(tag));
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]!)), `sections out of order: ${order.join(", ")}`);
-  assert.match(landing, /<h1 className="hero-title font-display /);
+  assert.match(landing, /<h1>[^]*?Seni en iyi[^]*?Who knows/);
+  assert.ok(landing.indexOf("data-first-play") > 0 && landing.indexOf("data-first-play") < landing.indexOf("data-first-invite"));
+  assert.doesNotMatch(landing, /<img|<video|HeroPlanet/);
+  assert.match(landing, /prefers-reduced-motion: no-preference/);
+  assert.match(village, /<h2 className="hero-title font-display /);
   // A scene that moves only while it is looked at, and not at all for someone who asked.
   const scene = code("src/app/_landing/PixelScene.tsx");
   assert.match(scene, /prefers-reduced-motion: reduce/);

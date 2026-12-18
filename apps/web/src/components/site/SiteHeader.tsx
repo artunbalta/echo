@@ -10,7 +10,7 @@
  * address. Now the same places are on every page, in the same order, and the one filled button is the
  * page's main action.
  *
- * THAT ACTION IS THE WAITLIST (C97). The village opens in turns, so the button that said "Walk in"
+ * On landing pages the short story is playable immediately (C113). Elsewhere the village opens in turns, so the button that said "Walk in"
  * says "Join the waitlist" and leads to the form at the head of the landing. The row is three places
  * where it was five: how it works, the evidence, the story. The twin audit and your data are in the
  * footer, which lists everything. And there is no hairline under the header: once the page has moved
@@ -101,7 +101,8 @@ export function LangToggle({ className = "" }: { className?: string }) {
  * so it is clear until the page has scrolled. Everywhere else it is solid from the start.
  */
 export default function SiteHeader({ over = false }: { over?: boolean }) {
-  const copy = SITE_COPY[useLang()];
+  const lang = useLang();
+  const copy = SITE_COPY[lang];
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -146,8 +147,8 @@ export default function SiteHeader({ over = false }: { over?: boolean }) {
           <LangToggle className="hidden md:inline-flex" />
           {/* Over the landing's hero the filled button is the form's own, a hand's width below; two of
               them on one screen is two main actions. So this one is outlined until the page moves. */}
-          <Link href={to(JOIN_HREF)} data-site-join onClick={() => window.dispatchEvent(new Event("echo:join"))} className={`btn btn-sm ${solid ? "btn-primary" : "btn-ghost"}`}>
-            {copy.join}
+          <Link href={onLanding(path) ? "/first" : to(JOIN_HREF)} data-site-join onClick={() => { if (!onLanding(path)) window.dispatchEvent(new Event("echo:join")); else if (lang === "tr") setLang("tr"); }} className={`btn btn-sm ${solid ? "btn-primary" : "btn-ghost"}`}>
+            {onLanding(path) ? lang==="tr" ? "Oyna" : "Play now" : copy.join}
           </Link>
           <button type="button" data-site-menu aria-label={open ? copy.close : copy.menu} aria-expanded={open} onClick={() => setOpen((o) => !o)} className="grid h-9 w-9 place-items-center rounded-full bg-parchment/[0.08] text-parchment/85 hover:text-parchment md:hidden">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">

@@ -1,4 +1,5 @@
 "use client";
+import { calibration,personalisation } from "@/lib/knowable/adaptive";
 
 /**
  * The envelopes (DECISIONS C89): what the echo sealed about the stranger before each moment they met,
@@ -44,7 +45,7 @@ import { t, useLang, type Key, type Lang } from "@/lib/i18n";
 import { FAMILY_NAMES, tally, type Family, type Said, type Words } from "@/lib/knowable/calls";
 import { ROWS_MAX, type Crowd } from "@/lib/knowable/crowd";
 import { readTwin, TWIN_TEXT, type Twin } from "@/lib/knowable/twin";
-import { asOpened, BOOK_KEY, emptyBook, markSent, openAll, opened, sealMoment, settle, unsent, waiting, type Book, type Envelope } from "@/lib/knowable/envelopes";
+import { asOpened, BOOK_KEY, emptyBook, learnFrom, markSent, openAll, opened, sealMoment, settle, unsent, waiting, type Book, type Envelope } from "@/lib/knowable/envelopes";
 import { ADDING_KEY, eraseFromCount, VISITOR_KEY } from "@/lib/knowable/erase";
 import { FORGET_EVENT, keeper, numberer, refOf, type Keeper } from "@/lib/knowable/keeper";
 import { encodeGuess, GUESS_MIN, pickForFriend } from "@/lib/knowable/guessLink";
@@ -182,10 +183,10 @@ export function useEnvelopes(world: () => PlanetWorld | null, consent: ConsentSt
       const from = numberOf(l);
       // Where it is sealed goes with it: a raft may cross before it is sent, and a demo's are never sent.
       l.onBegan((m) =>
-        apply((b) => sealMoment(b, { ref: refOf(page.current, from, m.ref), kind: m.kind, arm: m.arm }, new Date().toISOString(), crowd.current, { cell: cellRef.current, here: !countableRef.current })),
+        apply((b) => sealMoment(b, { ref: refOf(page.current, from, m.ref), kind: m.kind, arm: m.arm,pressure:m.pressure }, new Date().toISOString(), crowd.current, { cell: cellRef.current, here: !countableRef.current })),
       );
       l.onOver((row) => {
-        if (row.lane !== "errand") apply((b) => settle(b, { ref: refOf(page.current, from, row.ref), kind: row.kind, outcome: row.outcome }));
+        if (row.lane !== "errand") apply((b) => settle(b, { ref: refOf(page.current, from, row.ref), kind: row.kind, outcome: row.outcome, seenS: row.seenS, nearestM: row.nearestM }));
       });
     };
     hook();
@@ -385,7 +386,7 @@ function basis(lang: Lang, e: Envelope): string {
   return e.looks.anywhere > 0 ? t(lang, "env.anywhere") : t(lang, "env.first");
 }
 
-function Row({ e, lang, i }: { e: Envelope; lang: Lang; i: number }) {
+function Row({ e, lang, i, apply }: { e: Envelope; lang: Lang; i: number; apply: Envelopes["apply"] }) {
   const words = momentWords(lang, e.kind, e.arm);
   const hit = e.call === e.did;
   const time = new Date(e.at).toLocaleTimeString(lang === "tr" ? "tr-TR" : "en-GB");
@@ -417,6 +418,34 @@ function Row({ e, lang, i }: { e: Envelope; lang: Lang; i: number }) {
         <p className="mt-1 text-[11px] text-parchment/40">
           {basis(lang, e)} <span className="tabular-nums">· {t(lang, "env.sealedAt", { time })}</span>
         </p>
+        <details className="mt-1 text-xs text-parchment/70">
+          <summary className="cursor-pointer py-1">
+            {lang === "tr" ? `Tahmin anındaki güven %${Math.round(e.p * 100)}` : `Confidence at the time ${Math.round(e.p * 100)}%`}
+            {e.ignored && (lang === "tr" ? " · Öğrenmeye kapalı" : " · Excluded from learning")}
+          </summary>
+          {e.evidence&&<div data-forecast-basis className="my-2 space-y-1.5">
+            <p className="leading-relaxed">{lang==="tr"
+              ? (e.evidence.pressure?"Acele bir işin vardı. ":"")+(e.evidence.matched<3?"Bu koşullardaki seçimlerini henüz pek bilmiyorum.":`Aynı olayla benzer koşullarda ${e.evidence.matched} kez karşılaşmıştın.`)
+              : (e.evidence.pressure?"You had a deadline. ":"")+(e.evidence.matched<3?"I’ve seen very few choices under these conditions.":`I had seen ${e.evidence.matched} earlier choices in this situation.`)}</p>
+            {Object.entries(e.evidence.personal).sort((a,b)=>b[1]-a[1]).map(([outcome,p],rank)=>
+              <div key={outcome} className="grid grid-cols-[minmax(0,1fr)_4.5rem_2.5rem] items-center gap-2">
+                <span>{rank+1}. {outcomeWords(lang,e.kind,outcome)}</span>
+                <span className="h-1 overflow-hidden rounded bg-parchment/15"><span className="block h-full bg-ember" style={{width:(p*100)+"%"}}/></span>
+                <span className="text-right tabular-nums">{lang==="tr"?"%":""}{Math.round(p*100)}{lang!=="tr"?"%":""}</span>
+              </div>)}
+          </div>}
+          {e.glimpse && <p>{lang === "tr"
+            ? "Bu anı uzaktan, kısa süreliğine gördün. Bu yüzden başlangıçta öğrenmenin dışında tuttuk."
+            : "This was a brief, distant glimpse. It was left out of learning by default."}</p>}
+          <p>{lang === "tr"
+            ? "Bu ayar yalnızca bu tarayıcıdaki sonraki tahminleri etkiler. Geçmiş sonuçlar ve paylaşılmış kayıtlar aynı kalır."
+            : "This affects future guesses in this browser only. Scores and shared records stay the same."}</p>
+          <button type="button" className="my-2 underline underline-offset-4 text-parchment" data-learn-from={e.ignored ? "off" : "on"}
+            onClick={() => apply(b => learnFrom(b, e.ref, Boolean(e.ignored)))}>
+            {e.ignored ? (lang === "tr" ? "Bu seçimden öğren" : "Learn from this choice")
+              : (lang === "tr" ? "Bu seçimden öğrenme" : "Leave this choice out")}
+          </button>
+        </details>
       </div>
     </li>
   );
@@ -503,7 +532,7 @@ export function TwinWords({ lang, onMade, onBack }: { lang: Lang; onMade: (twin:
 }
 
 /** The opening: the envelopes, the count, the person's own words, and their say over all of it. */
-export function EnvelopesPanel({ env, consent }: { env: Envelopes; consent: ConsentState }) {
+export function EnvelopesPanel({ env, consent, mayMeet = false }: { env: Envelopes; consent: ConsentState; mayMeet?: boolean }) {
   const lang = useLang();
   const { book, apply, open, setOpen } = env;
   // What was waiting as the panel opened: shown first, and then marked opened in the record.
@@ -544,6 +573,14 @@ export function EnvelopesPanel({ env, consent }: { env: Envelopes; consent: Cons
   const before = all.filter((e) => !fresh.includes(e.ref));
   const count = tally(now.map(asOpened));
   const whole = tally(all.map(asOpened));
+  const fit=calibration(all);
+  const paired=personalisation(all);
+  const compare=(skill:number|null,n:number)=>{
+    if(n<8||skill===null)return lang==="tr"?"Henüz yeterli örnek yok":"Too few comparable choices";
+    const pct=Math.round(Math.abs(skill)*100);
+    if(pct===0)return lang==="tr"?"Hatalar birbirine yakın":"Similar scores";
+    return lang==="tr"?`Hata %${pct} daha ${skill>0?"düşük":"yüksek"}`:`${pct}% ${skill>0?"lower":"higher"} error`;
+  };
   const firsts = all.filter((e) => e.looks.same === 0);
   const seen = all.filter((e) => e.looks.same > 0);
   const right = (es: Envelope[]) => es.filter((e) => e.call === e.did).length;
@@ -641,6 +678,12 @@ export function EnvelopesPanel({ env, consent }: { env: Envelopes; consent: Cons
           </div>
         ) : (
           <div className="min-h-0 overflow-y-auto px-5 pb-4">
+            {mayMeet && all.length > 0 && <button type="button" data-envelopes-encounter
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-[#f9d89a]/30 bg-[#f9d89a]/5 px-4 py-3 text-left text-[14px] text-[#ffe7ba] hover:bg-[#f9d89a]/10"
+              onClick={() => openPanel("encounter")}>
+              {lang === "tr" ? "Yankınla tanış ve bu tahminleri ona sor" : "Meet your Echo and ask about these guesses"}
+              <span aria-hidden="true">→</span>
+            </button>}
             {all.length === 0 ? (
               <p data-envelopes-empty className="mt-2 pb-2 text-[13px] leading-relaxed text-parchment/60">
                 {t(lang, env.stopped ? "env.stopped" : consent === "accepted" ? "env.none" : "env.off")}
@@ -653,7 +696,7 @@ export function EnvelopesPanel({ env, consent }: { env: Envelopes; consent: Cons
                   <>
                     <ul className="mt-1 divide-y divide-parchment/[0.07]">
                       {now.map((e, i) => (
-                        <Row key={e.ref} e={e} lang={lang} i={i} />
+                        <Row key={e.ref} apply={apply} e={e} lang={lang} i={i} />
                       ))}
                     </ul>
                     <p data-envelopes-count className="mt-2 border-t border-parchment/10 pt-3 font-serif text-[16px] leading-snug text-parchment">
@@ -664,6 +707,28 @@ export function EnvelopesPanel({ env, consent }: { env: Envelopes; consent: Cons
                   </>
                 ) : null}
 
+                {fit && <details className="my-3 border-y border-parchment/15 py-3 text-[13px] leading-relaxed text-parchment/80" data-forecast-calibration>
+                  <summary className="cursor-pointer text-parchment">{lang==="tr"?"Tahminlerin güvenilirliği":"How reliable are these guesses?"} · {fit.hits}/{fit.n}</summary>
+                  <p className="mt-2">{lang==="tr"
+                    ? `Seçimden önce ortalama güven %${Math.round(fit.expected*100)} idi. Açtığın ${fit.n} tahminin ${fit.hits} tanesi tuttu. Bu, oyundaki seçimlerinin bir ölçüsü.`
+                    : `Mean confidence before you chose was ${Math.round(fit.expected*100)}%. Of the ${fit.n} guesses you opened, ${fit.hits} came true. This measures choices in this game.`}</p>
+                  {fit.n<20&&<p>{lang==="tr"?"Örnek henüz küçük. Birkaç seçim bu oranı çok değiştirebilir.":"Still a small sample. A few choices can change that rate a lot."}</p>}
+                  {fit.pairs>0&&<p>{lang==="tr"
+                    ? `Köyle karşılaştırılabilen ${fit.pairs} seçimde senin yankın ${fit.pairedHits}, köyün çoğunluğu ${fit.crowdHits} kez doğru tahmin etti.`
+                    : `On ${fit.pairs} choices with both forecasts available, your echo got ${fit.pairedHits} right and the village majority got ${fit.crowdHits} right.`}</p>}
+                  <p className="mt-1 text-parchment/60">{lang==="tr"?"En olası seçim için Brier hatası":"Brier score for the favourite"} · {fit.brier.toFixed(3)} {lang==="tr"?"(0 en iyi)":"(0 is best)"}</p>
+                  {paired.paired>0&&<div data-personalisation className="mt-3 border-t border-parchment/10 pt-3">
+                    <p className="font-medium text-parchment">{lang==="tr"?"Geçmişini bilmek işe yarıyor mu?":"Does knowing your history help?"}</p>
+                    <p className="my-1 text-parchment/65">{lang==="tr"
+                      ?"Her seçimin öncesinde iki tahmin yapıyorum. Biri geçmişini kullanıyor, diğeri ilk kez gelmişsin gibi hesaplanıyor. Tüm seçeneklere verdiğim olasılıkların hatasını karşılaştırıyorum."
+                      :"Before you choose, I make two forecasts. One uses your history and one treats you as a newcomer. I compare errors across all the possible outcomes."}</p>
+                    {[[lang==="tr"?"Daha önce gördüğün olaylar":"Repeat encounters",paired.repeat],[lang==="tr"?"İlk kez gördüğün olaylar":"New encounters",paired.transfer]].map(([name,g])=>{
+                      if(typeof g==="string"||!g.n)return null;
+                      return <p key={String(name)}>{String(name)} ({g.n}) · {compare(g.skill,g.n)}</p>
+                    })}
+                    <p className="text-xs text-parchment/60 mt-1">{lang==="tr"?"Bu karşılaştırma yalnızca açtığın, iki tahmini de mühürlenmiş oyun anlarını kapsıyor.":"Only opened encounters with both forecasts sealed are included."}</p>
+                  </div>}
+                </details>}
                 {saw.length > 0 ? (
                   <div data-envelopes-saw className="mt-3 border-l-2 border-echo/50 pl-3.5">
                     <p className="text-[11px] uppercase tracking-[0.14em] text-parchment/45">{t(lang, "env.saw")}</p>
@@ -730,7 +795,7 @@ export function EnvelopesPanel({ env, consent }: { env: Envelopes; consent: Cons
                         .slice(-40)
                         .reverse()
                         .map((e) => (
-                          <Row key={e.ref} e={e} lang={lang} i={0} />
+                          <Row key={e.ref} apply={apply} e={e} lang={lang} i={0} />
                         ))}
                     </ul>
                   </details>

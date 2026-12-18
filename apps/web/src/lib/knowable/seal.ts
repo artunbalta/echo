@@ -17,10 +17,12 @@
  */
 import type { MomentKind } from "@echo/planet";
 
+import type { Evidence } from "./adaptive";
 import type { Call } from "./calls";
 
 /** What a seal fixes: which moment, the call, and when. */
 export interface SealBody {
+  evidence?:Evidence;
   /** Its place in the chain, from 0. */
   n: number;
   /** The moment, as the layer names it (`moment:<id>`). */
@@ -55,7 +57,33 @@ export const GENESIS = "0".repeat(64);
 
 /** A seal's fields in one fixed spelling: the same call always hashes the same. */
 export function spelling(prev: string, b: SealBody): string {
-  return JSON.stringify([prev, b.n, b.ref, b.kind, b.arm, b.call, Number(b.p.toFixed(6)), Number(b.chance.toFixed(6)), b.act, b.words, b.crowd, b.twin, b.looks.same, b.looks.family, b.looks.anywhere, b.at]);
+  // Preserve the exact spelling of every legacy envelope. New envelopes
+  // also commit to both distributions and the context known before play.
+  const e = b.evidence;
+  const ordered = (d: Record<string, number>) =>
+    Object.keys(d)
+      .sort()
+      .map((k) => [k, d[k]]);
+  const extension = e ? ["paired-1", e.pressure, e.matched, ordered(e.personal), ordered(e.baseline)] : [];
+  return JSON.stringify([
+    prev,
+    b.n,
+    b.ref,
+    b.kind,
+    b.arm,
+    b.call,
+    Number(b.p.toFixed(6)),
+    Number(b.chance.toFixed(6)),
+    b.act,
+    b.words,
+    b.crowd,
+    b.twin,
+    b.looks.same,
+    b.looks.family,
+    b.looks.anywhere,
+    b.at,
+    ...extension,
+  ]);
 }
 
 async function sha256(text: string): Promise<string> {

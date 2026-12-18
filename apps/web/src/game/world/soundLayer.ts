@@ -34,6 +34,7 @@ import type { WeatherLayer } from "./weatherLayer";
 export interface SoundLayer extends WorldLayer {
   setMuted(muted: boolean): void;
   muted(): boolean;
+  chime(note:number,pan:number):void;
   /** For tests and the page: whether the graph exists, the levels now, and how many one-shots played. */
   debug(): { started: boolean; mix: Mix | null; shots: number; steps: number; state: string | null; seaM: number | null; ground: Ground | null; level: number };
 }
@@ -474,6 +475,13 @@ export function soundLayer(options: { clock: WorldClock }): SoundLayer {
       } else void ac.resume?.();
     },
     muted: () => muted,
+    chime(note,pan) {
+      if(!ac || muted) return;
+      const hz=[329.63,392,493.88,659.25][note%4];
+      tone(ac.currentTime,1.7,"sine",hz,hz*.999,.13,pan);
+      tone(ac.currentTime,.74,"sine",2.015*hz,2.01*hz,.047,pan);
+      tone(ac.currentTime+.17,1.95,"sine",hz*.5,hz*.5,.061,-pan);
+    },
     debug: () => {
       let level = 0;
       if (meter && meterBuf) {

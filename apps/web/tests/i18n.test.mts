@@ -27,7 +27,7 @@ test("the site is English, and Turkish only for whoever chose it: the browser's 
   const fs = await import("node:fs");
   const src = (path: string) => fs.readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   // Nothing that decides the language reads what the browser is set to.
-  for (const file of ["lib/lang.ts", "lib/langOf.ts", "middleware.ts", "app/layout.tsx"]) assert.doesNotMatch(src(file), /navigator\.language|accept-language/i, file);
+  for (const file of ["lib/lang.ts", "lib/langOf.ts", "app/_landing/Landing.tsx", "app/layout.tsx"]) assert.doesNotMatch(src(file), /navigator\.language|accept-language/i, file);
   // With no choice made, the page is read in the language it was built in: English, but for the page built in Turkish.
   assert.match(src("lib/lang.ts"), /\(\) => choice\(\) \?\? served/);
   assert.match(src("lib/servedLang.tsx"), /createContext<Lang>\("en"\)/);

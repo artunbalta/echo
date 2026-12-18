@@ -19,6 +19,8 @@
  */
 import { useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 
+import IdentityPanel from "@/components/bench/IdentityPanel";
+import { identityShuffle, type IdentityCheck } from "@/lib/knowable/identityShuffle";
 import { Leaderboard, type ReferenceRow } from "@/components/bench/Leaderboard";
 import { AuditError, auditAsync, panelOf, type AuditProgress, type AuditResult, type Items, type Panel, type Table } from "@/lib/knowable/audit";
 import { CsvError, itemsFromCsv, itemsToCsv, tableFromCsv, tableToCsv } from "@/lib/knowable/csv";
@@ -35,6 +37,7 @@ interface TwinSlot {
   error?: string;
 }
 interface Done {
+  checks: Record<string, IdentityCheck>;
   result: AuditResult;
   synthetic: boolean;
   seconds: number;
@@ -169,7 +172,12 @@ export default function AuditTool() {
             ? `Two twins are both named "${repeated}". Give each its own name.`
             : null;
 
+  const invalidate = () => {
+    stop.current?.abort();
+    setDone(null);
+  };
   const touched = () => {
+    invalidate();
     setSynthetic(false);
     setFailure(null);
   };
@@ -217,10 +225,21 @@ export default function AuditTool() {
     const began = performance.now();
     try {
       const result = await auditAsync(panel, given, { onProgress: setProgress, signal: mine.signal });
-      setDone({ result, synthetic: isSynthetic, seconds: (performance.now() - began) / 1000, when: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" });
+      const checks: [string, IdentityCheck][] = [];
+      const names = Object.keys(given);
+      const review = said(items) && said(earlier) && said(truth) && panel === together?.panel ? items.data : null;
+      const badScale = review && said(earlier) && said(truth) && !!outside(review, [earlier.data, truth.data]);
+      for (const name of names) {
+        setProgress({ done: checks.length, total: names.length, label: "the identity shuffle" });
+        const table = given[name]!;
+        const warn = !!badScale || (!!review && !!outside(review, [table]));
+        checks.push([name, await identityShuffle(panel, table, warn, mine.signal)]);
+      }
+      if (mine.signal.aborted) return;
+      setDone({ result, checks: Object.fromEntries(checks), synthetic: isSynthetic, seconds: (performance.now() - began) / 1000, when: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" });
       requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) {
-      if ((err as Error).name === "AbortError") return;
+      if (mine.signal.aborted || (err as Error).name === "AbortError") return;
       setFailure(err instanceof AuditError ? err.message : "The audit stopped on something it did not expect in these files. Nothing was sent anywhere.");
     } finally {
       if (stop.current === mine) {
@@ -286,7 +305,7 @@ export default function AuditTool() {
         <h1 className="max-w-[18ch] font-serif text-[clamp(2.1rem,5.2vw,3.6rem)] leading-[1.05] tracking-[-.025em] text-parchment">What do your twins know about a person?</h1>
         <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-parchment/75">
           Bring a panel that answered the same items twice, and your twins&rsquo; predictions of the second answers. For each twin you get its accuracy against the crowd, and its share of what is knowable about a
-          person.
+          person. Shuffle the identities to see what matching each person adds, then download a one-page brief.
         </p>
         <p className="mt-5 inline-flex max-w-2xl items-start gap-3 rounded-xl border border-echo/40 bg-echo/[0.08] px-4 py-3 text-[14.5px] leading-snug text-parchment">
           <svg viewBox="0 0 16 16" className="mt-0.5 h-4 w-4 shrink-0 text-echo-soft" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
@@ -356,13 +375,14 @@ export default function AuditTool() {
                           <input
                             value={t.name}
                             onChange={(e) => {
+                              invalidate();
                               const name = e.target.value;
                               setTwins((now) => now.map((x) => (x.key === t.key ? { ...x, name } : x)));
                             }}
                             className="w-full rounded-lg bg-white/[0.07] px-3 py-1.5 text-[14px] text-parchment outline-none focus:bg-white/[0.12]"
                           />
                         </label>
-                        <button type="button" onClick={() => setTwins((now) => now.filter((x) => x.key !== t.key))} className="shrink-0 text-[12.5px] text-parchment/55 hover:text-parchment" aria-label={`Remove ${t.name}`}>
+                        <button type="button" onClick={() => { invalidate(); setTwins((now) => now.filter((x) => x.key !== t.key)); }} className="shrink-0 text-[12.5px] text-parchment/55 hover:text-parchment" aria-label={`Remove ${t.name}`}>
                           Remove
                         </button>
                       </div>
@@ -507,6 +527,8 @@ function Results({ done, anchor }: { done: Done; anchor: React.RefObject<HTMLDiv
       <p className="mt-2 text-[13px] text-parchment/50">
         Audited in {seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s, in this browser. {when}.
       </p>
+
+      <IdentityPanel checks={done.checks} result={result} synthetic={synthetic} when={when} download={download} />
 
       <div className="mt-8">
         <Leaderboard result={result} references={references} />

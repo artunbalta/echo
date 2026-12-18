@@ -1,3 +1,4 @@
+import type { WeatherLayer } from "./weatherLayer";
 /**
  * The terrain layer (contract W2-4): the ground, the sea, and the box the shadows fall in.
  *
@@ -51,7 +52,10 @@ import { buildRegionScene, type RegionScene } from "@echo/planet";
 import { coarsePointer } from "../../lib/pointerKind";
 import { PALETTE } from "../three/palette";
 import { paintRegionGround } from "./groundColour";
-import { patchGroundGrain } from "./groundGrain";
+import { relief, villagePrint, pigment, type Landscape } from "./landscape";
+import { surfacePaint } from "./coast";
+import type { PlayerLayer } from "./playerLayer";
+import { skyState, type SkyLayer } from "./skyLayer";
 import { ALBEDO_FIX, KEY_DISTANCE_M } from "./skyLayer";
 import type { LayerContext, WorldLayer } from "./PlanetWorld";
 
@@ -92,6 +96,8 @@ export interface TerrainLayer extends WorldLayer {
   /** The built region, for layers that read the chunks or the composition. Null until built. */
   readonly region: RegionScene | null;
   /** One mesh per chunk, in the region's cell order. */
+  readonly landscape: Landscape | null;
+  readonly paint: ReturnType<typeof surfacePaint> | null;
   readonly chunks: readonly THREE.Mesh[];
   /** The sea, or null for a region with no water in it. */
   readonly water: THREE.Mesh | null;
@@ -102,7 +108,7 @@ export interface TerrainLayer extends WorldLayer {
  * asks for were measured and rejected on the island world (palette.ts explains), and this plane
  * is larger still, so they belong in a shader if they come at all.
  */
-const WATER = 0x2374b0;
+
 
 /**
  * Where the key comes from WHEN THERE IS NO SKY LAYER: the bible's west, sixteen degrees up, a
@@ -151,6 +157,8 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
   let water: THREE.Mesh | null = null;
   let ground: THREE.MeshLambertMaterial | null = null;
   let key: THREE.DirectionalLight | null = null;
+  let landscape: Landscape | null = null;
+  let paint: ReturnType<typeof surfacePaint> | null = null;
   let scene: THREE.Scene | null = null;
   // True only when no sky layer had claimed the air by the time this layer built. It is what turns
   // the static-dusk fallback on, and what it cleans up on the way out.
@@ -167,6 +175,13 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
       mesh.geometry.dispose();
     }
     chunks.length = 0;
+    landscape?.ground.texture.dispose();
+    landscape?.print.texture.dispose();
+    landscape = null;
+    paint?.dispose();
+    paint?.uniforms.uPigment.value.dispose();
+    if (!water) paint?.waterMaterial.dispose();
+    paint = null;
     ground?.dispose();
     ground = null;
     if (water) {
@@ -217,13 +232,13 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
     // is exactly how it is paid because a world is built once: 30 ms on the ordinary parcel and
     // 42 on the demo, against region builds of 193 and 199. It allocates about 7 MB of typed arrays
     // that are dead by the end of this line, so it is a step in a build and never a frame cost.
-    const paint = paintRegionGround(built, ctx.seed);
-    if (paint.strays > 0 || paint.unlabelled > 0) {
+    const colours = paintRegionGround(built, ctx.seed);
+    if (colours.strays > 0 || colours.unlabelled > 0) {
       // Neither can happen while the builder lays its lattice the way it says it does. Both are
       // silent if they do: the ground would simply be painted from the wrong cell, or left on the
       // table's flat colour, and both look like a build that worked.
       console.warn(
-        `[terrain] ground colour: ${paint.strays} vertices off the lattice and ${paint.unlabelled} with no biome in the table`,
+        `[terrain] ground colour: ${colours.strays} vertices off the lattice and ${colours.unlabelled} with no biome in the table`,
       );
     }
     if (signal.aborted) return;
@@ -247,12 +262,9 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
 
     // Interpolate the shared height lattice normals: rolling ground has continuous light,
     // while its geometry, coast and collision surface remain the same planet data.
-    ground = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: false });
-    // The metre-scale grain (task A28). It is a patch on this material rather than a material of
-    // its own because everything else about the ground - the shadow map, the fog, the two lights,
-    // the vertex colours - is three's and none of it is worth reimplementing to add twelve hashes.
-    // groundGrain.ts carries the derivation and the reason it multiplies rather than adds.
-    patchGroundGrain(ground);
+    landscape = { ground: relief(built), print: villagePrint(ctx.region.village?.plan) };
+    paint = surfacePaint(landscape, pigment(), ctx.layer<SkyLayer>("sky")?.state() ?? skyState(.5));
+    ground = paint.groundMaterial;
     let chunkIndex = -1;
     for (const chunk of built.chunks) {
       chunkIndex++;
@@ -264,7 +276,7 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
       // Three normalised bytes a vertex: which two materials this ground swings between, and how
       // far apart they are. Zero on the sea floor, which is how the grain is masked without a
       // branch in the shader. 1.2 MB over the whole disk against the colour attribute's 4.8.
-      geometry.setAttribute("grainAxis", new THREE.BufferAttribute(paint.grain[chunkIndex]!, 3, true));
+      geometry.setAttribute("grainAxis", new THREE.BufferAttribute(colours.grain[chunkIndex]!, 3, true));
       // The builder's sphere, so three never walks 40k vertices to find one it already knows.
       const [cx, cy, cz] = chunk.bounds.centre;
       geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), chunk.bounds.radius);
@@ -293,15 +305,7 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
       const size = (built.extentM + fogFar) * 2.5;
       const geometry = new THREE.PlaneGeometry(size, size, 1, 1);
       geometry.rotateX(-Math.PI / 2);
-      const material = new THREE.MeshLambertMaterial({
-        color: WATER,
-        transparent: true,
-        opacity: 0.86,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
-      });
-      water = new THREE.Mesh(geometry, material);
+      water = new THREE.Mesh(geometry, paint.waterMaterial);
       water.name = "terrain:water";
       water.position.set(0, built.waterLevelY, 0);
       water.receiveShadow = true;
@@ -347,8 +351,8 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
     cam.updateProjectionMatrix();
     // Sixteen degrees of sun makes every up-facing triangle a grazing one; the normal bias moves
     // the sample along the surface normal so those do not shadow themselves in stripes.
-    key.shadow.normalBias = 0.6;
-    key.shadow.bias = -0.0002;
+    key.shadow.normalBias = 0.075;
+    key.shadow.bias = -0.000045;
     // A directional light shines at its target, and the target only tracks when it is in the
     // scene graph. Moving both together keeps the direction fixed while the box follows the player.
     if (!key.target.parent) ctx.scene.add(key.target);
@@ -398,6 +402,17 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
    * snapping stops the shadows swimming as the camera eases, and most frames change nothing.
    */
   const update = (_dt: number, ctx: LayerContext) => {
+    if (paint) {
+      const u = paint.uniforms;
+      u.uTime.value += _dt;
+      const weather=ctx.layer<WeatherLayer>("weather")?.weather();
+      const rain=weather?.kind==="snow"?0:weather?.fall??0;
+      u.uRain.value=THREE.MathUtils.damp(u.uRain.value,rain,1.6,_dt);
+      u.uNight.value = 1 - THREE.MathUtils.smoothstep(u.uSolar.value.y, -.19, .1);
+      u.uSignal.value.z += _dt;
+      const at = ctx.layer<PlayerLayer>("player")?.position();
+      if (at) ctx.frame.toScene(at.x, at.y, at.liftM, u.uWalker.value);
+    }
     if (!key) return;
     ctx.camera.getWorldDirection(forward);
     tmp.copy(ctx.camera.position).addScaledVector(forward, CAMERA_TO_TARGET_M);
@@ -412,6 +427,8 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
 
   return {
     name: "terrain",
+    get landscape() { return landscape; },
+    get paint() { return paint; },
     get region() {
       return region;
     },
