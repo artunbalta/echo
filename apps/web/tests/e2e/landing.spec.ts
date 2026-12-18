@@ -1,6 +1,11 @@
 import results from "../../src/lib/knowable/data/twin2k-audit.json";
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  // A browser rehearsal must not count as a visitor or seed a live registry.
+  await page.route("**/api/**", (route) => route.fulfill({ status: 204 }));
+});
+
 /**
  * The landing's "try one" (DECISIONS C100), played as a visitor plays it: two answers, and the card out
  * of the envelope says what was written from the first and whether the second bore it out. Nothing is

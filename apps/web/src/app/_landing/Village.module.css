@@ -9,8 +9,11 @@
 .planet {position:relative;text-align:center}
 .planet>p{margin-top:15px;font-size:14px}
 .globe {width:100%;aspect-ratio:1;position:relative;--globe-fill:.94;isolation:isolate}
+.globe,.globe>[data-planet],.globe>[data-planet]>canvas {background:transparent;box-shadow:none}
 .globe canvas {filter:grayscale(1);image-rendering:auto}
-.globe>div>canvas{filter:grayscale(1) contrast(1.22) brightness(1.06)}
+.firstFrame {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:transparent}
+.globe>[data-here="true"]~.firstFrame {display:none}
+.globe>div>canvas,.firstFrame{filter:grayscale(1) contrast(1.22) brightness(1.06)}
 .globe>svg {filter:grayscale(1)}
 .globe>div:not([data-planet]) {filter:grayscale(1)}
 .globe :global(.hero-card) {background:white;color:black;border:1px solid black;border-radius:0;box-shadow:none;text-align:left;z-index:61}

@@ -1,3 +1,4 @@
+import { pouchOutline, pouchStrokes } from "./pouch";
 import type { Lang } from "@/lib/lang";
 
 // Built against the 28.5-second score from echo-calls-it. Drawing depends
@@ -169,13 +170,8 @@ export function frame(canvas: HTMLCanvasElement, lang: Lang, time: number, poste
     }
     const bag = (x: number, y: number, z: number, angle = 0) => {
       move(x, y, z, angle);
-      path(
-        "M-48 -150Q-38 -167 -21 -158Q-8 -172 9 -158Q25 -171 46 -151L29 -126C30 -98 95 -65 74 -23C55 13 -59 7 -72 -21C-89 -66 -35 -102 -29 -125Z",
-      );
-      stroke("M-33 -126Q2 -119 36 -126", 5, paper);
-      stroke("M30 -123C60 -126 78 -147 83 -124C90 -106 42 -107 31 -123Q81 -95 76 -74", 5);
-      stroke("M-27 -111C-50 -66 -61 -60 -54 -34", 5, paper);
-      stroke("M-9 -114Q-13 -89 -23 -77", 4, paper);
+      path(pouchOutline);
+      for (const { d, width, white } of pouchStrokes) stroke(d, width, white ? paper : ink);
       back();
     };
     const person = (x: number, y: number, z: number, phase: number, bend: number) => {

@@ -376,11 +376,6 @@ html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) { .twin-line, .twin-mark { transition: none; } }
 
-/* What arrives after the words (the planet, once it has drawn a frame) comes in, it does not pop. */
-.arrive { opacity: 0; transition: opacity 0.9s ease; }
-.arrive[data-here="true"] { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .arrive { transition: none; } }
-
 /* ---- The sign-in modal (components/AuthModal.tsx) ----
    Nothing mounts it since sign-in was removed from the landing. Its few rules are kept, scoped to the
    modal, so the day it returns it looks as it did; none of them is a control of the site (C96: those

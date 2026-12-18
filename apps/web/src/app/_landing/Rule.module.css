@@ -151,18 +151,11 @@
     animation: rise 0.38s cubic-bezier(0.2, 0.9, 0.2, 1);
   }
   .seal {
-    transform-origin: 240px 149px;
+    transform-origin: 0 39px;
     animation: stamp 0.42s 0.22s both;
   }
   .letter {
     animation: rise 0.52s 0.1s both;
-  }
-  .glint {
-    transform-origin: 342px 141px;
-    animation: shine 2.5s infinite;
-  }
-  .bee {
-    animation: buzz 3s infinite;
   }
   .rule .prompt > button[data-choice] {
     transition: padding 0.16s;
@@ -189,30 +182,5 @@
   }
   100% {
     transform: scale(1);
-  }
-}
-@keyframes shine {
-  0%,
-  75%,
-  100% {
-    transform: scale(0.78);
-  }
-  85% {
-    transform: scale(1.18);
-  }
-}
-@keyframes buzz {
-  0%,
-  100% {
-    transform: translate(0);
-  }
-  30% {
-    transform: translate(12px, -15px);
-  }
-  55% {
-    transform: translate(17px, -5px);
-  }
-  80% {
-    transform: translate(6px, -8px);
   }
 }

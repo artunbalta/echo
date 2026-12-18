@@ -29,5 +29,5 @@ export async function GET() {
     seaLevel: calibration.seaLevel,
     peakElevation: calibration.peakElevation,
     commons: Object.fromEntries(commons.choices.map((c) => [c.cell, c.name])),
-  });
+  }, { headers: { "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" } });
 }

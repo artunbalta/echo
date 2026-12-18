@@ -197,7 +197,7 @@ test("the parcel the landing names is the parcel it draws under the pointer", as
   // turning planet has no stable answer for any pixel. Set here rather than in the config so this
   // file says out loud what it depends on.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/#world", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(
     () => {
       const probe = (window as any).__globeProbe;
@@ -241,7 +241,7 @@ test("the parcel the landing names is the parcel it draws under the pointer", as
   const drawn = await drawnAt(page, samples, disk.rect);
 
   // What the page SAYS about each of them: a real click at that pixel, then its own card.
-  const said: Array<{ text: string; href: string | null } | null> = [];
+  const said: Array<{ text: string; href: string | null; commons: boolean } | null> = [];
   for (const point of samples) {
     await page.mouse.move(point.x, point.y);
     await page.waitForTimeout(50);
@@ -249,11 +249,9 @@ test("the parcel the landing names is the parcel it draws under the pointer", as
     await page.waitForTimeout(120);
     said.push(
       await page.evaluate(() => {
-        const label = [...document.querySelectorAll("p")].find((p) => /^(A parcel|Open water), at /.test(p.textContent ?? ""));
-        const commons = [...document.querySelectorAll("p")].find((p) => /One of twelve public commons/.test(p.textContent ?? ""));
-        const card = (label ?? commons)?.closest("div");
+        const card = document.querySelector<HTMLElement>("[data-picked]");
         if (!card) return null;
-        return { text: card.innerText, href: card.querySelector("a[href^='/parcel/']")?.getAttribute("href") ?? null };
+        return { text: card.innerText, commons: card.hasAttribute("data-commons"), href: card.querySelector("a[href^='/parcel/']")?.getAttribute("href") ?? null };
       }),
     );
     const dismiss = page.getByRole("button", { name: /Keep looking|Point somewhere else/ });
@@ -283,19 +281,19 @@ test("the parcel the landing names is the parcel it draws under the pointer", as
     if (!ground) failures.push(`${where}: nothing is drawn there, so the sample lattice is wrong`);
     if (!card) failures.push(`${where}: the page answered a click with no card at all`);
     if (!ground || !card) continue;
-    if (/One of twelve public commons/.test(card.text)) {
+    if (card.commons) {
       commons++;
       continue;
     }
 
-    const printed = /at (-?\d+\.\d+), (-?\d+\.\d+)/.exec(card.text);
+    const printed = /(-?\d+\.\d+)° · (-?\d+\.\d+)°/.exec(card.text);
     if (!printed) {
       failures.push(`${where}: the card named no coordinates: ${JSON.stringify(card.text)}`);
       continue;
     }
     const lat = Number(printed[1]);
     const lng = Number(printed[2]);
-    const says = /Open water/.test(card.text) ? "water" : "parcel";
+    const says = /The open ocean/.test(card.text) ? "water" : "parcel";
     if (says === "water") waterAnswers++;
     else landAnswers++;
 
@@ -394,7 +392,7 @@ test("the hexagon and the arrow are over the ground the card names", async ({ pa
   const calibration: Calibration = { seaLevel: world.seaLevel, peakElevation: world.peakElevation, landFraction: 0.6 };
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/#world", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(
     () => {
       const probe = (window as any).__globeProbe;
@@ -465,7 +463,7 @@ test("the hexagon and the arrow are over the ground the card names", async ({ pa
 
   // Where the inset's line ends: the circle the page draws, read out of its own SVG.
   const arrow = await page.evaluate(() => {
-    const circle = document.querySelector("svg circle[r='7']") as SVGCircleElement | null;
+    const circle = document.querySelector("#world svg circle[r='7']") as SVGCircleElement | null;
     if (!circle) return null;
     const box = (circle.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
     return { x: box.left + Number(circle.getAttribute("cx")), y: box.top + Number(circle.getAttribute("cy")) };
@@ -477,12 +475,11 @@ test("the hexagon and the arrow are over the ground the card names", async ({ pa
   await page.mouse.click(at.x, at.y);
   await page.waitForTimeout(200);
   const card = await page.evaluate(() => {
-    const label = [...document.querySelectorAll("p")].find((p) => /^(A parcel|Open water), at /.test(p.textContent ?? ""));
-    const box = label?.closest("div");
+    const box = document.querySelector<HTMLElement>("[data-picked]");
     return box ? { text: box.innerText, href: box.querySelector("a[href^='/parcel/']")?.getAttribute("href") ?? null } : null;
   });
   expect(card, "the click produced no card, so there is nothing to compare against").not.toBeNull();
-  const printed = /at (-?\d+\.\d+), (-?\d+\.\d+)/.exec(card!.text)!;
+  const printed = /(-?\d+\.\d+)° · (-?\d+\.\d+)°/.exec(card!.text)!;
   const cell = latLngToCell(Number(printed[1]), Number(printed[2]), resolution);
 
   // A parcel's own width, in degrees, off its own boundary rather than out of a table.

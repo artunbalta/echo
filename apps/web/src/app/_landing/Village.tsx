@@ -17,16 +17,18 @@ const copy = { peek:(seconds:number) => `Explore for ${seconds} seconds` };
 
 export function GlobeSection({ full = false }: { full?: boolean }) {
   const tr = useLang()==="tr";
-  const [visible, mount] = useState(false);
+  const [visible, mount] = useState(full);
+  const [unavailable, setUnavailable] = useState(false);
   const planet = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (full) return;
     if (typeof IntersectionObserver === "undefined") { mount(true); return; }
     const io = new IntersectionObserver(entries=>{
       if (entries.some(e=>e.isIntersecting)){mount(true);io.disconnect()}
-    },{rootMargin:"130px"});
+    },{rootMargin:"640px 0px"});
     if(planet.current) io.observe(planet.current);
     return ()=>io.disconnect();
-  },[]);
+  },[full]);
   const Title = full ? "h1" : "h2";
   return <section id="world" className={s.world} data-full={full}>
     <div className={s.intro}>
@@ -39,8 +41,11 @@ export function GlobeSection({ full = false }: { full?: boolean }) {
       <Link prefetch={false} className={s.access} href={full?"#waitlist":"/village#waitlist"}>{tr?"Tam erişim için sıraya gir":"Join the village waitlist"}</Link>
     </div>
     <div className={s.planet} ref={planet}>
-      <div className={s.globe}>{visible && <HeroPlanet />}</div>
-      <p>{tr?"Gezegende bir yere dokun.":"Pick a place on the globe."}</p>
+      <div className={s.globe}>
+        {visible && <HeroPlanet onUnavailable={setUnavailable} />}
+        {visible && <img className={s.firstFrame} alt="" width="1080" height="1080" src="/assets/globe-90b49c3b661b.webp" />}
+      </div>
+      {!unavailable && <p>{tr?"Gezegende bir yere dokun.":"Pick a place on the globe."}</p>}
     </div>
   </section>
 }

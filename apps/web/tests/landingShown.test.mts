@@ -99,3 +99,12 @@ test("both languages have the same story, film, experiment and route to the vill
   assert.match(village, /<CharacterSelect/);
   assert.match(code("src/game/planet/PlanetGlobe.ts"), /!this.options.reducedMotion/);
 });
+
+test("the scene and film use a single drawing of the pouch", () => {
+  for (const file of ["TryOne.tsx", "filmFrames.ts"]) {
+    const source = code("src/app/_landing/" + file);
+    assert.match(source, /import \{ pouchOutline, pouchStrokes \} from "\.\/pouch"/);
+    assert.ok(source.split("pouchOutline").length > 2);
+    assert.ok(source.split("pouchStrokes").length > 2);
+  }
+});
