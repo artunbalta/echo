@@ -1,4 +1,6 @@
-import { approachAngle, Footing } from "./footing";
+import { reachPalm } from "./actionContact";
+import { PoseFollow } from "./bodyMotion";
+import { approachAngle, Footing, strideHz } from "./footing";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -38,9 +40,62 @@ function modelFor(look: Look) {
   return k < 0.37 ? 1 : k < 0.73 ? 8 : k < 0.88 ? 2 : 7;
 }
 type Skin = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+// These skins have wrists but no phalanges. Derive a relaxed curl and
+// a closed grip from each skin's bind pose once per model. The two morph
+// weights are per actor; the shared geometry stays immutable during play.
+function gripShapes(mesh: Skin) {
+  const g = mesh.geometry;
+  const { position, skinIndex, skinWeight } = g.attributes;
+  if (g.morphAttributes.position?.length) return;
+  const local = new THREE.Vector3(), original = new THREE.Vector3();
+  const shapes = [];
+  for (const side of ["Left", "Right"]) {
+    const index = mesh.skeleton.bones.findIndex(b => b.name === side + "Hand");
+    if (index < 0) return;
+    const bind = mesh.skeleton.boneInverses[index].clone().multiply(mesh.bindMatrix);
+    const inverseBind = bind.clone().invert();
+    const sign = side === "Left" ? 1 : -1;
+    let tip = 0;
+    const fingers = [];
+    for (let i = 0; i < position.count; i++) {
+      for (let j = 0; j < 4; j++) {
+        if (skinIndex.getComponent(i,j) !== index || skinWeight.getComponent(i,j) < 0.35) continue;
+        local.fromBufferAttribute(position,i).applyMatrix4(bind);
+        if (local.y > 4) { fingers.push(i); tip = Math.max(tip, local.y); }
+        break;
+      }
+    }
+    const shape = new THREE.BufferAttribute(new Float32Array(position.count * 3),3);
+    const base = tip * .435;
+    for (const i of fingers) {
+      original.fromBufferAttribute(position,i);
+      local.copy(original).applyMatrix4(bind);
+      if (local.y <= base) continue;
+      // Roll the distal half of the hand around a cylinder in palm space.
+      // The two hands have opposite thumb axes.
+      const radius = tip * .166;
+      const angle = Math.min(3.2, (local.y - base) / radius);
+      const depth = (sign * local.x - local.z) * Math.SQRT1_2;
+      const r = THREE.MathUtils.clamp(radius - depth * .46, radius*.52, radius*1.44);
+      const curl = r * (1 - Math.cos(angle)) * Math.SQRT1_2;
+      const arc = r * Math.sin(angle);
+      local.y = THREE.MathUtils.lerp(local.y, base + arc, THREE.MathUtils.smoothstep(angle,0,.65));
+      local.x += sign * curl;
+      local.z -= curl;
+      local.applyMatrix4(inverseBind).sub(original);
+      shape.setXYZ(i, local.x, local.y, local.z);
+    }
+    shapes.push(shape);
+  }
+  g.morphTargetsRelative = true;
+  g.morphAttributes.position = shapes;
+  mesh.updateMorphTargets();
+}
+
 function template(gltf: GLTF) {
   const mesh = gltf.scene.getObjectByName("char1") as Skin;
   if (!mesh?.isSkinnedMesh) throw new Error("missing human skin");
+  gripShapes(mesh);
   mesh.frustumCulled = false;
   mesh.castShadow = mesh.receiveShadow = true;
   const mat = mesh.material;
@@ -84,6 +139,8 @@ class PersonMesh {
   private sampled: { bone: THREE.Bone; q: THREE.Quaternion }[] = [];
   private sampledHip = new THREE.Vector3();
   private hip = new THREE.Vector3();
+  private readonly follow: PoseFollow;
+  phaseKey: number | undefined;
   private speed = 0;
   private last = 0;
   private phase = 0;
@@ -129,6 +186,7 @@ class PersonMesh {
     this.root.updateMatrixWorld(true);
     const b = this.bones;
     for (const bone of this.mesh.skeleton.bones) b[bone.name] = bone;
+    this.follow = new PoseFollow(this.mesh.skeleton.bones);
     this.hip.copy(b.Hips.position);
     if (!index) this.feet = ["Left", "Right"].map((k) => new Footing(b[k + "UpLeg"], b[k + "Leg"], b[k + "Foot"]));
     for (const side of ["Left", "Right"]) {
@@ -139,6 +197,14 @@ class PersonMesh {
       const change = new THREE.Quaternion().setFromUnitVectors(direction, rest);
       const parent = a.parent!.getWorldQuaternion(inverse);
       a.quaternion.copy(change.multiply(a.getWorldQuaternion(joint)).premultiply(parent.invert()));
+      this.root.updateMatrixWorld(true);
+      // The bind pose already bends the elbows out and forward. Establish
+      // a neutral forearm once, before saving the rest pose. Gestures can
+      // then specify elbow flexion without doubling that bend.
+      const fore = b[side + "Hand"].position.clone().normalize().applyQuaternion(f.getWorldQuaternion(joint));
+      const hang = new THREE.Vector3(side === "Left" ? 0.034 : -0.034, -1, 0.053).normalize();
+      change.setFromUnitVectors(fore, hang);
+      f.quaternion.copy(change.multiply(f.getWorldQuaternion(joint)).premultiply(a.getWorldQuaternion(inverse).invert()));
       this.root.updateMatrixWorld(true);
     }
     for (const bone of this.mesh.skeleton.bones) {
@@ -164,7 +230,7 @@ class PersonMesh {
     this.speed += (speed - this.speed) * (1 - Math.exp(-dt * 11));
     const amount = Math.min(1, this.speed * 1.57),
       run = THREE.MathUtils.smoothstep(this.speed, 1.02, 2.28);
-    this.phase = cycle ?? (this.phase + dt * (0.76 + 0.3 * Math.min(2.55, this.speed))) % 1;
+    this.phase = cycle ?? (this.phase + dt * strideHz(1.65 * this.speed, run)) % 1;
     for (let i = 0; i < 2; i++) {
       const action = this.clips[i];
       action.setEffectiveWeight(amount * (i ? run : 1 - run));
@@ -197,6 +263,7 @@ class PersonMesh {
     this.root.position.copy(r.root.position);
     this.root.rotation.copy(r.root.rotation);
     const time = performance.now() * 0.001;
+    const elapsed = time - this.last;
     const previousSpeed = this.speed;
     this.walk(time, act ? 0 : speed, 0, ground?.cycle);
     if (ground && !act && !air) {
@@ -227,8 +294,10 @@ class PersonMesh {
       this.bones.neck.rotateX(0.064 * rest + 0.022 * breath);
       this.bones.RightShoulder.rotateZ(-0.047 * rest + 0.023 * breath);
       this.bones.LeftShoulder.rotateZ(0.029 * rest - 0.019 * breath);
-      this.bones.RightForeArm.rotateX(-0.142 * rest - 0.059 * shift);
-      this.bones.LeftForeArm.rotateX(-0.092 * rest + 0.046 * shift);
+      this.bones.RightForeArm.rotateX(-0.072 * rest - 0.041 * shift);
+      this.bones.LeftForeArm.rotateX(-0.036 * rest + 0.035 * shift);
+      this.bones.RightHand.rotateZ(-0.076 * rest + 0.034 * breath);
+      this.bones.LeftHand.rotateZ(0.061 * rest - 0.017 * breath);
       this.root.position.y -= 0.021 * moving - 0.009 * run + 0.016 * Math.abs(lead);
       for (let i = 0; i < 2; i++)
         this.feet[i].step(ctx, this.root.position, (this.phase + i * 0.5) % 1, run, moving, lead, dt);
@@ -260,6 +329,25 @@ class PersonMesh {
       this.rotate("LeftForeArm", r.elbowR.quaternion);
       this.rotate("RightForeArm", r.elbowL.quaternion);
     }
+    const base = r.root.position.y;
+    this.root.position.y = base + this.follow.update(
+      elapsed, this.root.position.y - base, !act && !air, elapsed > 0.24 || elapsed < 0, contact || r.carry.visible,
+    );
+  }
+  grip(left: number, right: number, elapsed: number) {
+    const weights = this.mesh.morphTargetInfluences;
+    if (!weights) return;
+    const blend = -Math.expm1(-19 * elapsed);
+    weights[0] = THREE.MathUtils.lerp(weights[0],left,blend);
+    weights[1] = THREE.MathUtils.lerp(weights[1],right,blend);
+  }
+  reach(side: "Left" | "Right", at: THREE.Vector3, weight: number) {
+    reachPalm(this.bones[side+"Arm"], this.bones[side+"ForeArm"], this.bones[side+"Hand"], at,
+      this.root.rotation.y, side === "Left" ? 1 : -1, weight);
+  }
+  direction(side: "Left" | "Right", out: THREE.Vector3) {
+    this.bones[side+"ForeArm"].getWorldPosition(offset);
+    return this.palm(side, out).sub(offset).normalize();
   }
   palm(side: "Left" | "Right", out: THREE.Vector3) {
     const h = this.bones[side + "Hand"];
@@ -283,7 +371,16 @@ class PersonMesh {
     unit: number,
   ) {
     this.root.position.set(p.x, p.y, p.z);
-    this.root.rotation.set(0, p.yaw, 0);
+    const elapsed = p.time - this.last;
+    const fresh = p.phase0 !== this.phaseKey || elapsed > 0.24 || elapsed < 0;
+    this.phaseKey = p.phase0;
+    if (fresh) {
+      this.phase = 0;
+      this.speed = p.speed;
+      this.yaw = p.yaw;
+    }
+    this.yaw = approachAngle(this.yaw ?? p.yaw, p.yaw, fresh ? 0 : elapsed).yaw;
+    this.root.rotation.set(0, this.yaw, 0);
     const scale = (look.scale * unit) / 1.6;
     const young = THREE.MathUtils.clamp((16 - (look.age ?? 35)) / 12, 0, 1);
     this.root.scale.set(scale * (0.95 + look.cloth.g * 0.29), scale, scale);
@@ -291,7 +388,13 @@ class PersonMesh {
     this.mesh.material.color.copy(look.cloth).lerp(WHITE, 0.73);
     this.shirt.copy(look.cloth).multiplyScalar(3).lerp(WHITE, 0.32);
     const moving = p.activity === "walk" || p.activity === "play";
-    this.walk(p.time, moving ? p.speed : 0, p.phase0);
+    const idle = p.talk ? .12 : moving ? .38 : .28;
+    this.grip(
+      p.task || p.load === "both" || p.load === "right" ? .83 : idle,
+      p.task || p.lantern || (p.load && p.load !== "right") ? .83 : idle,
+      fresh ? 1 : elapsed,
+    );
+    this.walk(p.time, moving ? p.speed : 0, p.phase0 / (Math.PI * 2));
     const put = (bone: string, parent: THREE.Matrix4, child: THREE.Matrix4) => {
       scratch.copy(parent).invert().multiply(child);
       this.rotate(bone, joint.setFromRotationMatrix(rotation.extractRotation(scratch)));
@@ -305,9 +408,13 @@ class PersonMesh {
       this.bones.Head.rotateY(0.046 * Math.sin(t * 0.89) + 0.044 * talk * Math.sin(t * 2.31));
       this.bones.Spine02.rotateX(0.014 * Math.cos(t * 1.83));
     }
-    if (!moving || p.lantern || p.wave || p.talk)
+    if (!moving || p.lantern || p.wave || p.talk || p.load)
       for (let i = 0; i < 4; i++) {
         if (moving && i < 2) continue;
+        if (moving && !p.talk && !p.wave && p.load !== "both") {
+          if (i === 2 && !p.lantern && p.load !== "left" && p.load !== "staff") continue;
+          if (i === 3 && p.load !== "right") continue;
+        }
         const side = i % 2 ? "Left" : "Right";
         put(side + (i < 2 ? "UpLeg" : "Arm"), i < 2 ? hip : spine, joints[i * 2]);
         put(side + (i < 2 ? "Leg" : "ForeArm"), joints[i * 2], joints[i * 2 + 1]);
@@ -315,6 +422,22 @@ class PersonMesh {
       }
     if (!moving) {
       this.bones.Hips.position.copy(this.hip);
+      if (p.activity === "stand" || (p.activity === "work" && !p.task)) {
+        const t = p.time, phase = p.phase0;
+        // Move the pelvis over the supporting leg, then counter-rotate
+        // the shoulders. The loaded side changes on a slower rhythm.
+        const weight = 0.65 * Math.sin(0.54*t + phase) + 0.35 * Math.sin(1.01*t + 2.4*phase);
+        const breath = Math.sin(t * (1.5 + 0.17 * Math.cos(phase)) + phase);
+        this.bones.Hips.position.x += 2.1 * weight;
+        this.bones.Spine.rotateZ(-0.035 * weight);
+        this.bones.Spine02.rotateY(0.058 * weight);
+        this.bones.neck.rotateY(-0.03 * weight);
+        this.bones.neck.rotateX(0.019 * breath);
+        this.bones.LeftShoulder.rotateZ(0.021 * breath + 0.039 * weight);
+        this.bones.RightShoulder.rotateZ(-0.018 * breath + 0.036 * weight);
+        this.bones.LeftHand.rotateZ(0.08 + 0.024 * weight);
+        this.bones.RightHand.rotateZ(-0.076 - 0.031 * weight);
+      }
       if (p.activity === "sit" || p.activity === "row")
         this.root.position.y = hip.elements[13] - (this.hip.y * 0.01 - 0.089) * scale;
       if (p.activity === "sleep") {
@@ -322,6 +445,9 @@ class PersonMesh {
         this.root.rotateZ(Math.PI);
       }
     }
+    this.root.position.y = p.y + this.follow.update(
+      elapsed, this.root.position.y - p.y, moving, fresh, !!p.task || !!p.lantern || !!p.load,
+    );
   }
   dispose() {
     this.root.removeFromParent();
@@ -441,7 +567,15 @@ export class People {
       this.paint.uPrints.value[2 + this.paint.uResidents.value++].set(p.x, p.y, p.z);
     }
     this.used++;
-    const actor = this.pool[i][slot] ?? (this.pool[i][slot] = new PersonMesh(model, i));
+    // Keep a person's pose history when another resident leaves the frame.
+    const cast = this.pool[i];
+    for (let k = slot + 1; cast[slot]?.phaseKey !== p.phase0 && k < cast.length; k++) {
+      if (cast[k].phaseKey !== p.phase0) continue;
+      const old = cast[slot];
+      cast[slot] = cast[k];
+      cast[k] = old;
+    }
+    const actor = cast[slot] ?? (cast[slot] = new PersonMesh(model, i));
     if (!actor.root.parent) this.ctx.scene.add(actor.root);
     actor.root.visible = true;
     return actor;

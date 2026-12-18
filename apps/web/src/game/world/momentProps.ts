@@ -87,9 +87,15 @@ export function momentProps(s: number, mat: Mat, geo: Geo, keep: (m: THREE.Mater
   shaft.position.set(1.05 * s, 0.6 * s, 0);
   cart.add(bed, shaft);
   const ball = mesh(new THREE.SphereGeometry(0.12 * s, 8, 6), mat(0xd8c9a0));
-  const bucketGeo = geo(new THREE.CylinderGeometry(0.14 * s, 0.11 * s, 0.24 * s, 8));
+  const bucketGeo = geo(new THREE.CylinderGeometry(0.14 * s, 0.11 * s, 0.24 * s, 16));
   const bucketMat = mat(0x6a5a44);
   const buckets = Array.from({ length: 3 }, () => new THREE.Mesh(bucketGeo, bucketMat));
+  const handle = geo(new THREE.TorusGeometry(0.135 * s, .013 * s, 6, 18, Math.PI));
+  for (const bucket of buckets) {
+    const hoop = new THREE.Mesh(handle, darkWood);
+    hoop.position.y = .095 * s;
+    bucket.add(hoop);
+  }
   const hen = new THREE.Group();
   const henMat = mat(0xe8e0cc);
   const henBody = mesh(new THREE.SphereGeometry(0.16 * s, 7, 5), henMat);
@@ -199,14 +205,27 @@ export function momentProps(s: number, mat: Mat, geo: Geo, keep: (m: THREE.Mater
     d.scale.set(3.2, 0.9, 1);
     return d;
   });
-  const jugGeo = geo(new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 0.42 * s, 8));
+  const jugGeo = geo(new THREE.LatheGeometry([
+    [0,-.21],[.106,-.21],[.13,-.19],[.15,-.11],[.153,-.045],[.143,.035],
+    [.126,.08],[.071,.134],[.058,.15],[.058,.19],[.071,.195],[.071,.21],
+    [.05,.21],[.046,.135],[0,.1],
+  ].map(([x,y]) => new THREE.Vector2(x*s,y*s)),20));
   const jugMat = mat(0xa8603e);
   const jugs = Array.from({ length: 2 }, () => new THREE.Mesh(jugGeo, jugMat));
-  const sackGeo = geo(new THREE.SphereGeometry(0.24 * s, 7, 5));
+  const jugHandle = geo(new THREE.TorusGeometry(.069*s,.016*s,8,16,Math.PI));
+  for (const jug of jugs) {
+    const hoop = new THREE.Mesh(jugHandle, jugMat);
+    hoop.position.y = .194 * s;
+    jug.add(hoop);
+  }
+  const sackGeo = geo(new THREE.SphereGeometry(0.197 * s, 14, 10));
   const sackMat = mat(0xb8a47c);
   const sacks = Array.from({ length: 2 }, () => {
     const k = new THREE.Mesh(sackGeo, sackMat);
     k.scale.set(1, 1.3, 0.9);
+    const tie = mesh(new THREE.CylinderGeometry(.046*s, .058*s, .075*s, 10), darkWood);
+    tie.position.y = .195*s;
+    k.add(tie);
     return k;
   });
   // A water-carrier's yoke across the shoulders, a bucket hanging at each end.

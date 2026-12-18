@@ -223,6 +223,8 @@ interface Figure {
   wave?: number;
   lookUp?: number;
   lantern?: boolean;
+  load?: "jugs" | "sacks" | "staff" | "bucket";
+  bucket?: number;
   /** What they are working at, while they work (C98, `crowd.ts`). */
   task?: Task;
   /** Sitting on something: its top, metres above the ground (`Pose.seatM`). */
@@ -368,6 +370,13 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
   let streak: THREE.Mesh | null = null;
   let door: THREE.Group | null = null;
   const handAt = new THREE.Vector3();
+  const palmA = new THREE.Vector3(), palmB = new THREE.Vector3(), grip = new THREE.Matrix4();
+  const hang = (o: THREE.Object3D, palm: THREE.Vector3, drop: number, yaw: number) => {
+    o.visible = true;
+    o.position.copy(palm);
+    o.position.y -= drop * S();
+    o.rotation.set(0, yaw, 0);
+  };
   const eggMeshes = new Map<string, THREE.Object3D>();
 
   const lanes: Record<"people" | "passer", { live: Live | null; nextAt: number; count: number }> = {
@@ -440,9 +449,9 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     }
   };
   /** Something in the stranger's hands for an errand (the loaf, a jug), or not. */
-  const carry = (on: boolean) => {
-    const player = ctxRef?.layer<WorldLayer & { setCarrying?(on: boolean): void }>("player");
-    if (typeof player?.setCarrying === "function") player.setCarrying(on);
+  const carry = (on: boolean, item: "jug" | "loaf" = "loaf") => {
+    const player = ctxRef?.layer<WorldLayer & { setCarrying?(on: boolean, item?: "jug" | "loaf"): void }>("player");
+    if (typeof player?.setCarrying === "function") player.setCarrying(on, item);
   };
   const sayLine = (text: string) => {
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("echo:moment-line", { detail: { text } }));
@@ -1052,20 +1061,19 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         for (let i = 0; i < 3; i++) {
           const f = arriveOrLeave(i, where[i]!);
           if (f && t < l.arrive) {
-            out.push(f);
+            f.load = "bucket"; f.bucket = i; out.push(f);
             continue;
           }
           // The line moves along: the first draws water and goes, then the next steps up.
           const turnsGone = Math.max(0, Math.floor((t - l.arrive) / step));
           if (i < turnsGone) {
             const w = walking(along(c, l.facing, 1.7), along(c, l.facing + 1.4, 12), l.arrive + (i + 1) * step, WALK_MPS, t);
-            if (w.moving) out.push({ x: w.p.x, y: w.p.y, heading: w.heading, activity: "walk", speed: 1 });
+            if (w.moving) out.push({ x: w.p.x, y: w.p.y, heading: w.heading, activity: "walk", speed: 1, load: "bucket", bucket: i });
             continue;
           }
           const place_ = i - turnsGone;
           const at = along(c, l.facing, 1.7 + 1.25 * place_);
-          out.push({ x: at.x, y: at.y, heading: toward(at, c), activity: place_ === 0 ? "work" : "stand", task: "draw", speed: 0, talk: done?.verb === "cut" && i === 2 && sinceDone < 3 ? 0.9 : 0 });
-          if (buckets[i]) place(buckets[i]!, along(at, toward(at, c) + 0.9, 0.35), 0.5);
+          out.push({ x: at.x, y: at.y, heading: toward(at, c), activity: place_ === 0 ? "work" : "stand", task: "draw", load: "bucket", bucket: i, speed: 0, talk: done?.verb === "cut" && i === 2 && sinceDone < 3 ? 0.9 : 0 });
         }
         if (t > l.arrive + 3 * step + 6) close("people", l.t0 + t, l);
         break;
@@ -1437,18 +1445,12 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         if (l.kind === "greeting" && stopped && !done) fig.wave = l.arm?.id === "low" ? 0 : 0.4;
         if (dark && l.kind !== "dark-lantern") fig.lantern = true;
         out.push(fig);
-        // What they carry.
-        const hand = along(l.at, heading + Math.PI / 2, 0.42);
-        const other = along(l.at, heading - Math.PI / 2, 0.42);
-        if (l.kind === "rude-bump") {
-          place(P.sacks[0]!, hand, 0.55 * s, yawOf(heading));
-          place(P.sacks[1]!, other, 0.55 * s, yawOf(heading));
-        } else if (l.kind === "narrow-way" && l.arm?.id === "elder") place(P.staff, hand, 0.8 * s, yawOf(heading));
-        else if (l.kind === "narrow-way" || l.kind === "heavy-jugs") {
-          place(P.jugs[0]!, hand, 0.25 * s, yawOf(heading));
-          place(P.jugs[1]!, other, 0.25 * s, yawOf(heading));
-        } else if (l.kind === "ask-way") place(P.pack, along(l.at, heading + Math.PI, 0.25), 1.15 * s, yawOf(heading));
-        else if (l.kind === "greeting" && l.arm?.id === "high") place(P.staff, hand, 0.8 * s, yawOf(heading));
+        // The rendered palms, after their walking pose, anchor these loads.
+        if (l.kind === "rude-bump") fig.load = "sacks";
+        else if (l.kind === "narrow-way" && l.arm?.id === "elder") fig.load = "staff";
+        else if (l.kind === "narrow-way" || l.kind === "heavy-jugs") fig.load = "jugs";
+        else if (l.kind === "ask-way") place(P.pack, along(l.at, heading + Math.PI, 0.25), 1.15 * s, yawOf(heading));
+        else if (l.kind === "greeting" && l.arm?.id === "high") fig.load = "staff";
         else if (l.kind === "greeting" && l.arm?.id === "low") place(P.yoke, l.at, 0, yawOf(heading));
         break;
       }
@@ -1643,7 +1645,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       spoke: false,
       reported: false,
     };
-    if (l.kind === "bread-errand" || l.kind === "heavy-jugs") carry(true);
+    if (l.kind === "bread-errand" || l.kind === "heavy-jugs") carry(true, l.kind === "heavy-jugs" ? "jug" : "loaf");
   };
 
   /** What a live moment offers to be acted on, with the arm it carries. */
@@ -1868,7 +1870,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         if (!l.outcome && l.lane === "people" && t > def.lifeS) l.outcome = { verb: "expired", at: now };
         for (const [i, f] of play(l, t).entries()) {
           const [tx, ty] = frame.fromLocalM(f.x, f.y);
-          const lantern = !!f.lantern;
+          const lantern = !!f.lantern && !f.load;
           crowd.pose(
             {
               x: tx * frame.tileM,
@@ -1884,10 +1886,22 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
               lantern,
               lookUp: f.lookUp,
               task: f.task,
+              load: f.load === "staff" ? "staff" : f.load === "bucket" ? (f.activity === "work" ? undefined : "right") : f.load ? "both" : undefined,
               seatM: f.seatM,
             },
             l.looks[i] ?? l.looks[0]!,
           );
+          if (f.load) {
+            crowd.hands(grip, palmA, palmB);
+            const yaw = yawOf(f.heading);
+            if (f.load === "bucket") hang(buckets[f.bucket!]!, palmA, .23, yaw);
+            else if (f.load === "staff") hang(props.staff, palmB, .33, yaw);
+            else {
+              const drop = f.load === "jugs" ? .263 : .26;
+              hang(props[f.load][0]!, palmA, drop, yaw);
+              hang(props[f.load][1]!, palmB, drop, yaw);
+            }
+          }
           if (f.activity === "sit") sat.push({ x: f.x, y: f.y });
           const flame = lamps === 0 ? lamp : lamps === 1 ? lamp2 : null;
           if (lantern && flame && crowd.lanternAt(handAt)) {
@@ -1906,8 +1920,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         const f = stepErrand(errand, dt, now);
         if (f) {
           const [tx, ty] = frame.fromLocalM(f.x, f.y);
-          crowd.pose({ x: tx * frame.tileM, y: Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity), z: ty * frame.tileM, yaw: f.heading + Math.PI / 2, activity: f.activity, speed: f.speed, time: now, phase0: 1.3, talk: f.talk, wave: f.wave, lantern: !!f.lantern, task: f.task }, errand.look);
-          if (errand.kind === "escort" && errand.from === "heavy-jugs" && props) place(props.jugs[1]!, along(errand.at, errand.heading - Math.PI / 2, 0.42), 0.25 * S(), yawOf(errand.heading));
+          crowd.pose({ x: tx * frame.tileM, y: Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity), z: ty * frame.tileM, yaw: f.heading + Math.PI / 2, activity: f.activity, speed: f.speed, time: now, phase0: 1.3, talk: f.talk, wave: f.wave, load: errand.from === "heavy-jugs" ? "right" : undefined, lantern: !!f.lantern, task: f.task }, errand.look);
+          if (errand.kind === "escort" && errand.from === "heavy-jugs" && props) {
+            crowd.hands(grip, palmA, palmB);
+            hang(props.jugs[1]!, palmA, .263, yawOf(errand.heading));
+          }
           const flame = lamps === 0 ? lamp : lamps === 1 ? lamp2 : null;
           if (f.lantern && flame && crowd.lanternAt(handAt)) {
             flame.position.copy(handAt);

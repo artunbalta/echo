@@ -5,9 +5,9 @@
   display: none !important;
 }
 .room {
-  --light: #fff5e2;
-  --brass: #f5d095;
-  --mist: #d7dfdf;
+  --light: #ffffff;
+  --emphasis: #ffffff;
+  --mist: #dcdcdc;
   position: fixed;
   inset: 0;
   height: 100dvh;
@@ -21,13 +21,13 @@
     linear-gradient(
       to right,
       transparent 14%,
-      rgba(10, 15, 23, 0.08) 34%,
-      rgba(8, 15, 24, 0.89) 60%,
-      rgba(5, 11, 19, 0.99) 95%
+      rgba(0, 0, 0, 0.08) 34%,
+      rgba(0, 0, 0, 0.89) 60%,
+      rgba(0, 0, 0, 0.99) 95%
     ),
-    linear-gradient(to bottom, rgba(3, 9, 16, 0.56), transparent 28%, transparent 55%, rgba(3, 10, 18, 0.76));
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.56), transparent 28%, transparent 55%, rgba(0, 0, 0, 0.76));
   border: none;
-  font-family: var(--font-sans), sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   overflow: hidden;
   text-align: left;
   animation: meet-in 0.55s both;
@@ -40,7 +40,7 @@
   background: transparent;
 }
 .room[data-fallback] {
-  background: radial-gradient(circle at 23% 43%, #5c5f6a, #162233 35%, #080f17 78%);
+  background: radial-gradient(circle at 23% 43%, #626262, #242424 35%, #0f0f0f 78%);
 }
 .room header,
 .room footer,
@@ -60,7 +60,7 @@
 .room footer {
   padding-bottom: max(env(safe-area-inset-bottom), clamp(16px, 3.7vh, 40px));
   font-size: 13px;
-  color: #e2e3df;
+  color: #e1e1e1;
   min-height: 72px;
 }
 .room footer span {
@@ -96,7 +96,7 @@
 }
 .room button:focus-visible,
 .first:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--emphasis);
   outline-offset: 3px;
 }
 .room button:not(:disabled):hover,
@@ -120,9 +120,9 @@
   font-weight: 300;
   width: 42px;
   height: 42px;
-  border: 1px solid #f2dcb964;
-  border-radius: 50%;
-  background: #08111b59;
+  border: 1px solid #d8d8d864;
+  border-radius: 0;
+  background: #11111159;
 }
 .room header button:hover span:last-child,
 .turn button:hover {
@@ -130,13 +130,12 @@
 }
 .identity {
   font:
-    normal clamp(20px, 2vw, 28px) / 1.2 Georgia,
-    serif;
+    normal clamp(20px, 2vw, 28px) / 1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: -0.025em;
-  color: #fff2d9;
+  color: #ffffff;
 }
 .identity svg {
-  color: var(--brass);
+  color: var(--emphasis);
 }
 .script {
   overflow: auto;
@@ -153,8 +152,7 @@
 }
 .script h2 {
   font:
-    normal clamp(34px, 4.1vw, 72px) / 1.08 Georgia,
-    serif;
+    normal clamp(34px, 4.1vw, 72px) / 1.08 "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: -0.043em;
   text-wrap: balance;
   outline: none;
@@ -176,7 +174,7 @@
   font-weight: 650;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--emphasis);
   margin-top: 0;
   margin-bottom: 1.4em;
   max-width: none;
@@ -201,7 +199,7 @@
 }
 .lab summary {
   cursor: pointer;
-  color: var(--brass);
+  color: var(--emphasis);
   padding-block: 6px;
 }
 .lab p {
@@ -223,7 +221,7 @@
   font-variant-numeric: tabular-nums;
 }
 .lab div[aria-current="true"] {
-  color: var(--brass);
+  color: var(--emphasis);
   font-weight: 600;
 }
 .lab meter {
@@ -238,7 +236,7 @@
   background: currentColor;
 }
 .lab meter::-moz-meter-bar {
-  background: var(--brass);
+  background: var(--emphasis);
 }
 .lab meter {
   color: inherit;
@@ -249,12 +247,12 @@
   align-items: baseline;
   row-gap: 9px;
   column-gap: 16px;
-  border-block: 1px solid #f8e1c739;
+  border-block: 1px solid #e0e0e039;
   padding: 16px 0;
   margin-top: 20px;
 }
 .duet dt {
-  color: #d9dedb;
+  color: #dbdbdb;
   font-size: 14px;
 }
 .duet dd {
@@ -262,7 +260,7 @@
   line-height: 1.24;
 }
 .duet dd:first-of-type {
-  color: var(--brass);
+  color: var(--emphasis);
 }
 .actions,
 .options {
@@ -275,8 +273,8 @@
 .options button,
 .first {
   padding: 12px 20px;
-  border: 1px solid #eee6d549;
-  border-radius: 30px;
+  border: 1px solid #e3e3e349;
+  border-radius: 0;
   font-size: 16px;
   font-weight: 560;
   line-height: 1.25;
@@ -285,12 +283,12 @@
 }
 .actions button:first-child {
   background: var(--light);
-  color: #1b2027;
+  color: #212121;
 }
 .actions button:not(:disabled):hover,
 .options button:not(:disabled):hover {
-  background: var(--brass);
-  color: #1b2027;
+  background: var(--emphasis);
+  color: #212121;
   text-decoration: none;
 }
 .options {
@@ -333,12 +331,12 @@
   .room {
     background: linear-gradient(
       180deg,
-      #040e17b3,
+      #0e0e0eb3,
       transparent 15%,
       transparent 25%,
-      #07101aa1 38%,
-      #071019f2 54%,
-      #070e16 90%
+      #101010a1 38%,
+      #101010f2 54%,
+      #0e0e0e 90%
     );
   }
   .room[open] {
@@ -390,7 +388,7 @@
   }
   .duet {
     margin-top: 14px;
-    border-color: #ede6dc52;
+    border-color: #e5e5e552;
     padding: 12px 0;
     gap: 8px;
   }
@@ -411,7 +409,7 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .room {
-    background: linear-gradient(to right, transparent 14%, #08101a80 38%, #08101ae8 48%, #08101a);
+    background: linear-gradient(to right, transparent 14%, #11111180 38%, #111111e8 48%, #111111);
   }
   .room header,
   .room footer {

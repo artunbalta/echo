@@ -43,7 +43,7 @@ import {FocusTarget} from "./FocusTarget";
 import OfferCard from "./OfferCard";
 import type { NearVillager, VillagersLayer } from "@/game/world/villagersLayer";
 import { measurementFor, recipeVerb, touchesTheWorld, verbsInHand } from "@/lib/acts";
-import { actFor } from "@/lib/actSites";
+import { actFor, carriedItem } from "@/lib/actSites";
 import { beatText, nameText, t, useLang, verbLabel } from "@/lib/i18n";
 import { closePanel, usePanel } from "@/lib/panels";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
@@ -321,11 +321,11 @@ export default function Interact({
           setPack(data.pack);
           if (verb.gives) {
             setCarrying(verb.gives);
-            player?.setCarrying(true);
+            player?.setCarrying(true, carriedItem(verb.gives));
           } else if (verb.needs === "carrying") {
             const left = item && (data.pack[item] ?? 0) > 0 ? item : null;
             setCarrying(left);
-            player?.setCarrying(left !== null);
+            player?.setCarrying(left !== null, left ? carriedItem(left) : undefined);
           }
         }
         if (data.effect) interact?.addMark(data.effect as never);
@@ -545,7 +545,7 @@ export default function Interact({
           setPack(data.pack);
           if (verb.gives) {
             setCarrying(verb.gives);
-            player?.setCarrying(true);
+            player?.setCarrying(true, carriedItem(verb.gives));
           }
         }
       } catch {
@@ -784,6 +784,13 @@ export default function Interact({
       const a = actingRef.current;
       if (a) {
         // The act's clock is the body's (C98): it starts when the feet have reached the thing.
+        if (player?.act?.()?.obstructed) {
+          player.release();
+          setActing(null);
+          setProgress(0);
+          say(lang === "tr" ? "Kapının önü kapalı. Eşiğe biraz daha yaklaş." : "The way is blocked. Step closer to the door.");
+          return;
+        }
         const held = player?.actSeconds() ?? (performance.now() - a.startedAt) / 1000;
         if (a.verb.holdS > 0) {
           setProgress(Math.min(1, held / a.verb.holdS));
@@ -843,7 +850,7 @@ export default function Interact({
       setTalkable(nearestToTalk(layers().ctx));
     }, 120);
     return () => clearInterval(id);
-  }, [layers, finish]);
+  }, [layers, finish, say, lang]);
 
   // In a boat the verbs are the boat's own (bringing it back) and fishing over the side.
   const fishing = aboard ? verbOf("dock", "fish") : null;
@@ -1085,7 +1092,7 @@ export default function Interact({
                   {n > 1 ? ` ×${n}` : ""}
                 </span>
                 <span className="flex gap-2 text-xs">
-                  <button type="button" data-hold={id} onClick={() => { setCarrying(id); layers().player?.setCarrying(true); setPackOpen(false); }} className="rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/20">
+                  <button type="button" data-hold={id} onClick={() => { setCarrying(id); layers().player?.setCarrying(true, carriedItem(id)); setPackOpen(false); }} className="rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/20">
                     Hold
                   </button>
                   <button type="button" onClick={() => void discard(id)} className="rounded-full px-2 py-0.5 text-white/50 hover:text-white">

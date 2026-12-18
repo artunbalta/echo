@@ -16,7 +16,7 @@ import {
 } from "@/lib/first/voyage";
 import { ERASED, loadFirst, persist, purgeFirst } from "@/lib/first/store";
 import { hasFriend } from "@/lib/first/friend";
-import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
+import { MEET_PATH } from "@/lib/openVillage";
 import { step } from "@/lib/steps";
 import { Mark } from "./Objects";
 import Reflection, { Tomorrow } from "./Reflection";
@@ -488,8 +488,8 @@ export default function First({ field }: { field?: Field } = {}) {
               </div>
               {!field && (
                 <div className={s.row}>
-                  <a className={s.link} href={OPEN_VILLAGE_PATH}>
-                    {tr ? "3B köye gir" : "Visit the 3D village"} ↗
+                  <a className={s.link} href={MEET_PATH}>
+                    {tr ? "Yankınla 3B görüş" : "Meet face to face in 3D"}
                   </a>
                   <button className={s.link} data-return onClick={() => setPanel(saved ? "tomorrow" : "saveOnly")}>
                     {dayTwo
@@ -517,6 +517,9 @@ export default function First({ field }: { field?: Field } = {}) {
             <Mark name="lock" />
             {saved ? (tr ? "7 günlük kayıt" : "Saved for 7 days") : tr ? "Bu sekmeye özel" : "Private to this tab"}
           </button>
+        )}
+        {!field && !opened && i === 0 && !v?.self && (
+          <a data-try-echo href={MEET_PATH}>{tr ? "3B görüşme" : "Try in 3D"}</a>
         )}
         {v && !opened && (
           <button disabled={busy} onClick={invite} data-invite>
@@ -590,7 +593,7 @@ export default function First({ field }: { field?: Field } = {}) {
             <Mark />
           </button>
           <button className={s.link} onClick={close}>
-            {tr ? "Vazgeç" : "Cancel"}
+            {panel === "save" ? (tr ? "Davet etmeden oyna" : "Play without inviting a friend") : (tr ? "Vazgeç" : "Cancel")}
           </button>
         </Sheet>
       )}

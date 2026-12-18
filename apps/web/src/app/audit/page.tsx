@@ -12,14 +12,19 @@ import { BenchShell } from "@/components/bench/BenchShell";
 import StepBeacon from "@/components/StepBeacon";
 
 const description =
-  "Bring a panel that answered the same items twice and your twins' predictions. Get each twin's accuracy against the crowd and its share of what is knowable about a person. It runs in your browser: nothing is uploaded.";
+  "Compare your AI twin’s predictions with the crowd and with shuffled people. Audit two rounds of answers in your browser and download a one-page report.";
 
 export const metadata: Metadata = {
-  title: "Audit your twins · echo",
+  title: "Audit your AI twin · ECHO",
   description,
   alternates: { canonical: "/audit" },
-  openGraph: { title: "The twin audit: what do your twins know about a person?", description, type: "website", url: "/audit" },
-  twitter: { card: "summary_large_image", title: "The twin audit", description },
+  openGraph: {
+    title: "Audit your AI twin",
+    description,
+    type: "website",
+    url: "/audit",
+  },
+  twitter: { card: "summary_large_image", title: "Audit your AI twin", description },
 };
 
 export default function Audit() {
@@ -27,6 +32,12 @@ export default function Audit() {
     <BenchShell>
       {/* Counted as the page opens, before any panel is in it; nothing is sent after that (C92). */}
       <StepBeacon name="audit" />
+      <noscript>
+        <p>
+          Enable JavaScript to process your files on this device. You can read <a href="/bench">the research</a> without
+          JavaScript.
+        </p>
+      </noscript>
       <AuditTool />
     </BenchShell>
   );

@@ -74,6 +74,7 @@ export function soundLayer(options: { clock: WorldClock }): SoundLayer {
   let ground: Ground | null = null;
   let lastFalls: number | null = null;
   let lastJump = -1;
+  let lastKnock = 0;
   let snowing = false;
   let toolClock = 0;
   let lastThunder = 0;
@@ -431,6 +432,15 @@ export function soundLayer(options: { clock: WorldClock }): SoundLayer {
       // The stranger's own feet, as the gait puts them down: a step is heard when a foot is drawn
       // landing, not on a clock of its own, so a run is quicker because the legs are; the oars dip
       // every third stroke of the same count; a jump lands with a thud.
+      const act = player.act?.();
+      const knocks = act?.gesture === "knock" && act.arrived ? act.released : 0;
+      if (knocks > lastKnock) {
+        const tap = ac.currentTime;
+        burst(tap, 0.038, "lowpass", 1460, 0.44);
+        tone(tap, 0.124, "sine", 189 + knocks * 4, 128, .25);
+        tone(tap, 0.071, "sine", 376, 270, .09);
+      }
+      lastKnock = knocks;
       const mv = player.mover();
       const speed = Math.hypot(mv.vx, mv.vy) * frame.tileM;
       const [tx, ty] = frame.fromLocalM(me.x, me.y);

@@ -461,7 +461,7 @@ function Encounter({ world, env, consent }: Props) {
         </div>
         {!count && (
           <a href="/first" className={css.first}>
-            {choose("Arkadaşınla ayrı bir tur oyna", "Start a separate round with a friend")} ↗
+            {choose("Arkadaşınla ayrı bir tur oyna", "Start a separate round with a friend")}
           </a>
         )}
       </>

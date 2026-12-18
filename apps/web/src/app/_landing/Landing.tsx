@@ -4,6 +4,12 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { setLang } from "@/lib/lang";
 import { useServedLang } from "@/lib/servedLang";
+import { PrintFooter } from "@/components/site/PrintNav";
+import { MEET_PATH } from "@/lib/openVillage";
+import Film from "./Film";
+import TryOne from "./TryOne";
+import LegendBook from "./LegendBook";
+import { GlobeSection } from "./Village";
 import { step } from "@/lib/steps";
 import s from "./Landing.module.css";
 
@@ -62,19 +68,20 @@ function Faces() {
   );
 }
 
-const villageLinks = ["#waitlist", "#character", "#world", "#how", "#evidence", "#film"];
+const villageLinks = ["#waitlist", "#character"];
 export default function Landing() {
   const lang = useServedLang();
   const tr = lang === "tr";
   const info = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    document.documentElement.lang = lang;
+    setLang(lang);
     step("landing");
     // Keep previous waitlist and character links usable after separating the world from the game.
     const follow = () => {
       if (villageLinks.includes(location.hash)) {
         setLang(lang);
         location.replace("/village" + location.search + location.hash);
+
       }
     };
     follow();
@@ -83,7 +90,8 @@ export default function Landing() {
   }, [lang]);
   const chooseLanguage = () => setLang(lang);
   return (
-    <div className={s.page} lang={lang}>
+    <div data-paper lang={lang}>
+      <div className={s.page}>
       <header className={s.header}>
         <span className={s.logo}>ECHO</span>
         <nav>
@@ -134,9 +142,11 @@ export default function Landing() {
       </main>
       <footer className={s.footer}>
         <Link href="/playtest" prefetch={false}>
-          {tr ? "Oyun testine katıl (EN)" : "Join the playtest"} <span aria-hidden="true">↗</span>
+          {tr ? "Oyun testi" : "Join the playtest"} <span aria-hidden="true">↗</span>
         </Link>
         <nav>
+          <a href="#film">{tr ? "Filmi izle" : "Watch the film"}</a>
+          <Link href={MEET_PATH} prefetch={false} onClick={chooseLanguage}>{tr?"Yankınla tanış":"Meet your Echo"}</Link>
           <Link href="/audit" prefetch={false} onClick={chooseLanguage}>
             {tr ? "Modeli denetle" : "Model audit"}
           </Link>
@@ -172,6 +182,19 @@ export default function Landing() {
           {tr ? "Oyna" : "Play"} <Arrow />
         </Link>
       </dialog>
+      </div>
+      <Film />
+      <TryOne />
+      <LegendBook />
+      <section id="evidence" className={s.study}>
+        <h2>{tr?"ECHO seni nasıl tanıyor?":"How does ECHO know?"}</h2>
+        <div>
+          <p>{tr?"Her tahminin iki hâli var. Biri yalnızca o anı görüyor. Diğeri önceki seçimlerini de biliyor. Aradaki farkı ölçüyoruz.":"One prediction uses only the situation. A second takes your earlier choices into account. We measure what that history adds."}</p>
+          <Link href="/bench" prefetch={false}>{tr?"Araştırmayı oku":"Read the research"} <Arrow /></Link>
+        </div>
+      </section>
+      <GlobeSection />
+      <PrintFooter lang={lang} />
     </div>
   );
 }

@@ -134,6 +134,7 @@ export default function HeroPlanet() {
       // it would open under the thumb on the way to a scroll and be left standing there.
       const hovers = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       instance = new PlanetGlobe(host.current, {
+        paper: true,
         seed: world.seed,
         seaLevel: world.seaLevel,
         peakElevation: world.peakElevation,

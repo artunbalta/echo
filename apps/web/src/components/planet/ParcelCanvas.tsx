@@ -79,6 +79,7 @@ import ReportPanel from "@/components/world/ReportPanel";
 import Interact from "@/components/world/Interact";
 import Gatherings from "@/components/world/Gatherings";
 import VillagerTalk from "@/components/world/VillagerTalk";
+import VillageLoad from "@/components/world/VillageLoad";
 import WorldCanvas from "@/components/world/WorldCanvas";
 import WorldHud from "@/components/world/WorldHud";
 import { createMeasureChain, type MeasureChain } from "@/game/world/measure";
@@ -126,9 +127,9 @@ export interface ParcelCanvasProps {
    * A short look (C97, `lib/preview.ts`): the village for a visitor whose turn has not come.
    * The question about being watched is never asked, so someone who has never said yes to it is not
    * measured and nothing is made or kept for them; a count runs from the moment the world is shown,
-   * and at its end `onEnd` is handed the last frame.
+   * and at its end `onEnd` unmounts the world.
    */
-  preview?: { onEnd: (still: string | null) => void } | null;
+  preview?: { onEnd: () => void } | null;
 }
 
 /** The look's two lines, in both languages: how long is left, and how to move. */
@@ -150,7 +151,8 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   // keeps the same instance, so a cleanup that disposed would leave every development mount
   // holding a dead chain. What is left running is the collector's 2 s interval, which flushes an
   // empty buffer and sends nothing.
-  const chain = useMemo<MeasureChain>(() => createMeasureChain(), []);
+  const guest = !!preview;
+  const chain = useMemo<MeasureChain>(() => createMeasureChain({ preview: guest }), [guest]);
   const { posterior, log, consent } = useMeasureChain(chain);
 
   // One handle for the life of the page, for the same reason the chain is: the world is built with
@@ -393,7 +395,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   // The count starts when the world is on the screen, not when the page was asked for: the seconds a
   // slow machine spends building the ground are not seconds of looking.
   const [shownAt, setShownAt] = useState<number | null>(null);
-  // A solo, full visit only. No private memories exposed on a demo machine,
+  // A solo visit or a private guest rehearsal. No private memories exposed on a demo machine,
   // no mid-study feedback and no second identity in a shared room.
   const [talking, setTalking] = useState(false);
   useEffect(() => {
@@ -401,7 +403,8 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
     window.addEventListener("echo:talking", change);
     return () => window.removeEventListener("echo:talking", change);
   }, []);
-  const mayMeet = lanterns && !talking && consent !== "unset" && shownAt !== null && !worldRoom(here);
+  const canRehearse = !!preview && !demo && !pilot && !stations;
+  const mayMeet = (canRehearse || (lanterns && consent !== "unset")) && !talking && shownAt !== null && !worldRoom(here);
   useEffect(() => {
     if (!mayMeet) return;
     const meet = () => {
@@ -418,32 +421,31 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   }, [mayMeet]);
   const [left, setLeft] = useState(PREVIEW_MS);
   const onEnd = preview?.onEnd;
+  const paused = useRef(0);
+  const pausedAt = useRef<number | null>(null);
+  const meeting = panel === "encounter" || talking;
   useEffect(() => {
     if (!onEnd || shownAt === null) return;
+    if (meeting) {
+      pausedAt.current ??= performance.now();
+      return;
+    }
+    if (pausedAt.current !== null) {
+      paused.current += performance.now() - pausedAt.current;
+      pausedAt.current = null;
+    }
     const tick = setInterval(() => {
-      const rest = PREVIEW_MS - (performance.now() - shownAt);
+      const rest = PREVIEW_MS - (performance.now() - shownAt - paused.current);
       setLeft(Math.max(0, rest));
       if (rest > 0) return;
       clearInterval(tick);
-      // The last frame, to stand still behind the waitlist. Drawn and read in one task, because a
-      // WebGL canvas keeps its picture only until the browser has shown it.
-      let still: string | null = null;
-      try {
-        const w = world.current;
-        if (w) {
-          w.handle.renderer.render(w.scene, w.camera);
-          still = w.handle.canvas.toDataURL("image/jpeg", 0.7);
-        }
-      } catch {
-        // No picture; the waitlist stands on the page's own colour.
-      }
-      onEnd(still);
+      onEnd();
     }, 200);
     return () => clearInterval(tick);
-  }, [onEnd, shownAt]);
+  }, [onEnd, shownAt, meeting]);
   const look = LOOK[useLang()];
 
-  if (changes === null) return <div className="relative h-full w-full" data-phase="changes" />;
+  if (changes === null) return <div className="relative h-full w-full" data-phase="changes"><VillageLoad /></div>;
 
   return (
     <WorldCanvas
@@ -487,8 +489,8 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         onToggleInspector={() => setInspecting((v) => !v)}
         study={!!pilot}
         mayMeet={mayMeet}
-        rooms={!pilot && !demo && roomable(here)}
-        under={pilot ? null : <EnvelopeChip env={envelopes} />}
+        rooms={!pilot && !demo && !preview && roomable(here)}
+        under={pilot || preview ? null : <EnvelopeChip env={envelopes} />}
         onBack={(e) => {
           // Leaving with envelopes never opened: asked once, and the second press goes.
           if (pilot || asked.current || envelopes.ready < LEAVING_AT) return;
@@ -499,7 +501,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         meter={
           // Handed the same chain state the inspector gets, so the glance and the panel cannot
           // disagree; what it may say about it is decided in recognitionReading.ts. None in a pilot visit.
-          pilot ? null : <RecognitionMeter posterior={posterior} log={log} consent={consent} sealing={!envelopes.stopped} onInspect={() => setInspecting((v) => !v)} />
+          pilot || preview ? null : <RecognitionMeter posterior={posterior} log={log} consent={consent} sealing={!envelopes.stopped} onInspect={() => setInspecting((v) => !v)} />
         }
       />
 
@@ -513,7 +515,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
 
       {/* A look: how long is left, and the one thing needed to use it. In the place the how-to card
           takes on a visit, which a look never shows (it follows the consent question). */}
-      {preview && shownAt !== null ? (
+      {preview && !meeting && shownAt !== null ? (
         <div data-preview-left={Math.ceil(left / 1000)} className="pointer-events-none absolute left-1/2 top-16 z-20 flex -translate-x-1/2 flex-col items-center gap-2 max-sm:top-[5.5rem]">
           <p className="hud-pop px-4 py-1.5 text-[13px] tabular-nums text-parchment">{look.left(Math.ceil(left / 1000))}</p>
           <p className="hud-shadow text-center text-[13px] text-parchment/85">{coarse ? look.thumb : look.keys}</p>
@@ -521,7 +523,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       ) : null}
 
       {/* Never asked on a look: unanswered is off (see the header), so a look by someone who has never
-          said yes measures nothing. A browser that said yes on an earlier visit is still watched. */}
+          said yes measures nothing. A guest never inherits consent from an earlier visit. */}
       <ConsentCard
         consent={preview ? "declined" : consent}
         crowd={envelopes.count.on}
@@ -540,7 +542,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
 
       {/* Talking to a villager, where the cell has a village (C42). It reads the villagers layer out of
           the same ref the minimap does, so a parcel with no village simply never shows it. */}
-      <VillagerTalk world={() => world.current} cell={here} consent={consent} coarse={coarse} />
+      <VillagerTalk preview={guest} world={() => world.current} cell={here} consent={consent} coarse={coarse} />
 
       {/* Everything within reach, and the act (C45): one prompt, the registry's verbs, the echo and
           the village told. It opens the conversation above with `T`. */}
@@ -560,14 +562,14 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           {demo ? <DemoOverlay demo={demo} /> : null}
           <EchoPairs consent={consent} />
           {/* A village room with friends (C101): the door, the room's chip and the line said. Not in the demo. */}
-          {demo ? null : <RoomPanel cell={manifest.cell} world={() => world.current} standIn={standIn} words={words} />}
+          {demo || preview ? null : <RoomPanel cell={manifest.cell} world={() => world.current} standIn={standIn} words={words} />}
           {/* How the echo sees you and what moved it, with your say over it (C61): `Y`, or the meter. */}
           <Mirror consent={consent} onAccept={() => chain.accept()} onRevoke={() => chain.revoke()} />
           {/* What the echo sealed before each moment, opened afterwards (C89): `O`, the envelope, the way out. */}
           <EnvelopesPanel env={envelopes} consent={consent} mayMeet={mayMeet} />
           {mayMeet && panel === "encounter" && world.current ? (
-            <Suspense fallback={null}>
-              <MeetYourEcho key={here} world={world.current} env={envelopes} consent={consent} />
+            <Suspense fallback={<VillageLoad />}>
+              <MeetYourEcho key={here} world={world.current} env={envelopes} consent={preview ? "declined" : consent} />
             </Suspense>
           ) : null}
           <EnvelopeAsides env={envelopes} coarse={coarse} leaving={leaving} onStay={() => setLeaving(false)} onLeave={() => window.location.assign("/")} />
@@ -594,7 +596,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           use it. The consent card is answered first: see the header. */}
       {/* Not while the envelopes are open (C89): the panel fills a phone's screen, and a thumbstick
           painted over its last lines would take the taps meant for them. */}
-      {coarse && (consent !== "unset" || preview) && !envelopes.open && panel !== "encounter" ? (
+      {coarse && !talking && (consent !== "unset" || preview) && !envelopes.open && panel !== "encounter" ? (
         <TouchControls handle={touch} />
       ) : null}
     </WorldCanvas>

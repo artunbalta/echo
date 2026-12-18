@@ -76,11 +76,27 @@ export function identityBrief({ check: c, twin: t, model, when, synthetic }: Opt
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>ECHO · ${key} · ${tag}</title>
 <style>
-@page{size:A4;margin:16mm}*{box-sizing:border-box}body{color:#182d2a;background:#faf9f4;font:15px/1.48 system-ui,sans-serif;margin:auto;max-width:775px;padding:30px}
-header{display:flex;justify-content:space-between;gap:1em;border-bottom:2px solid #173d34;padding-bottom:12px;font-size:13px}
-strong,small{letter-spacing:.08em}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1}h1{font-size:36px;margin:22px 0 12px}h2{font-size:22px;margin:24px 0 6px}
-aside{color:#75451f;font-size:14px;font-weight:600;margin:14px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:6px 0;border-bottom:1px solid #b9c9bb;text-align:left;font-weight:400}td{font-weight:600;text-align:right}p{margin:6px 0 14px}footer{font-size:13px;color:#374e49}
-@media print{body{background:white;padding:0;font-size:10.5pt}h1{font-size:24pt}footer{font-size:9pt}th,td{padding:4px 0}}
+@page { size:A4; margin:16mm; }
+* { box-sizing:border-box; }
+body { color:#000; background:#fff; font:16px/1.42 "Helvetica Neue",Helvetica,Arial,sans-serif; letter-spacing:-.018em; margin:auto; max-width:800px; padding:clamp(22px,5vw,40px); }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; border-bottom:1px solid; padding-bottom:18px; font-size:14px; }
+h1,h2 { font-weight:500; line-height:1.04; letter-spacing:-.05em; text-wrap:balance; }
+h1 { font-size:clamp(34px,5vw,54px); margin:30px 0 16px; }
+h2 { font-size:28px; margin:32px 0 12px; }
+aside { font-size:14px; font-weight:600; margin:14px 0; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-top:22px; }
+th,td { padding:10px 0; border-bottom:1px solid #ccc; text-align:left; font-weight:400; }
+td { font-weight:600; text-align:right; padding-left:10px; }
+p { margin:6px 0 14px; }
+footer { font-size:14px; }
+@media print {
+  body { padding:0; font-size:10.5pt; }
+  header { padding-bottom:12px; }
+  h1 { font-size:24pt; margin:20px 0 12px; }
+  h2 { font-size:16pt; margin:20px 0 6px; }
+  footer { font-size:9pt; }
+  th,td { padding:4px 0; }
+}
 </style><body>
 <header><strong>ECHO / TWIN AUDIT</strong><span>${key} · ${stamp}</span></header>
 <aside>${warning}</aside>

@@ -1,5 +1,7 @@
 "use client";
 
+import { MEET_PATH } from "@/lib/openVillage";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   clearFriend,
@@ -404,9 +406,10 @@ function Letter({ id, lang, created, actual, echo, self, onClose }: FriendProps)
                   FRIEND_DAYS +
                   " days."}
             </p>
-            <button type="button" className={s.link} onClick={close}>
-              {reveal ? (tr ? "Sonuçlara dön" : "Back to results") : tr ? "Oynamaya devam et" : "Keep playing"} <Icon />
+            <button type="button" className={s.primary} data-try-echo onClick={close}>
+              {reveal ? (tr ? "Sonuçlara dön" : "Back to results") : tr ? "Yankımı dene" : "Try my Echo"} <Icon />
             </button>
+            {created && <a className={s.link} href={MEET_PATH}>{tr ? "Yankınla 3B görüş" : "Meet face to face in 3D"}</a>}
           </section>
         )}
       </div>

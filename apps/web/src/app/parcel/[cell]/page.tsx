@@ -65,11 +65,7 @@ export default async function ParcelPage({
   const look = isPreview((await cookies()).get(PASS_COOKIE)?.value) || (process.env.NODE_ENV !== "production" && query.look === "1");
 
   return (
-    // Not a dead colour, which is why it changed rather than went. The GL canvas is opaque and
-    // covers the viewport, so this is only ever seen in the moments without a world: the paint
-    // before the renderer exists, and, for a cell with no dry ground to spawn on, permanently
-    // behind the failure message. The blue that was here said noon under a sky that opens at dusk.
-    <main className="relative h-[100dvh] w-screen overflow-hidden bg-ink">
+    <main data-village className="relative h-[100dvh] w-screen overflow-hidden bg-white">
       <ParcelVisit
         look={look}
         cell={cell}

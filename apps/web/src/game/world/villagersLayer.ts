@@ -225,14 +225,14 @@ interface PlayerLike {
 /** The nameplate over whoever is nearest (C42). One plate, whoever it is over: someone who came into a village room wears it too (C107). */
 export const PLATE_CSS =
   "position:absolute;left:0;top:0;pointer-events:none;z-index:15;display:none;transform:translate(-50%,-100%);" +
-  "width:max-content;max-width:min(260px,86vw);padding:6px 10px;border-radius:10px;background:rgba(18,12,25,.86);color:#f4e9d0;" +
-  "font:12px/1.35 ui-sans-serif,system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)";
+  "width:max-content;max-width:min(260px,86vw);padding:6px 10px;background:rgba(0,0,0,.87);color:#fff;" +
+  "font:12px/1.35 Helvetica,Arial,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)";
 
 /** A line said, in a bubble over whoever said it (C49): a villager's, and a line said in a village room (C101). */
 export const BUBBLE_CSS =
   "position:absolute;left:0;top:0;pointer-events:none;z-index:14;display:none;transform:translate(-50%,-100%);" +
-  "width:max-content;max-width:min(220px,86vw);padding:4px 9px;border-radius:12px;background:rgba(244,233,208,.95);color:#1c1326;" +
-  "font:11px/1.3 ui-sans-serif,system-ui,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+  "width:max-content;max-width:min(220px,86vw);padding:4px 9px;background:rgba(255,255,255,.96);color:#000;" +
+  "font:11px/1.3 Helvetica,Arial,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)";
 
 /** Write a plate: the name, "age · trade", and the line of a life under them. */
 export function fillPlate(el: HTMLElement, name: string, sub: string, line: string): void {
@@ -244,11 +244,11 @@ export function fillPlate(el: HTMLElement, name: string, sub: string, line: stri
   under.style.cssText = "opacity:.75";
   under.textContent = sub;
   const story = document.createElement("div");
-  story.style.cssText = "margin-top:3px;color:#e8c98a";
+  story.style.cssText = "margin-top:3px;color:#eee";
   story.textContent = line;
   const speak=document.createElement("button");
   speak.type="button";
-  speak.style.cssText="pointer-events:auto;cursor:pointer;display:block;margin:5px auto 0;padding:5px 13px;border-radius:18px;background:#f6e8c9;color:#272016;font:600 12px system-ui";
+  speak.style.cssText="pointer-events:auto;cursor:pointer;display:block;margin:5px auto 0;padding:5px 13px;background:white;color:black;font:500 13px Helvetica,Arial,sans-serif";
   speak.textContent=document.documentElement?.lang==="tr"?"Sohbet et":"Start a conversation";
   speak.onclick=()=>window.dispatchEvent(new CustomEvent("echo:talk"));
   el.append(title, under, story,speak);
@@ -620,8 +620,13 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           const last = waved.get(d.person);
           if (last === undefined || seconds - last > 60) waved.set(d.person, seconds);
         } else if (dp > 7) nearMe.delete(d.person);
-        const since = seconds - (waved.get(d.person) ?? -Infinity);
-        const wave = held?.id!==d.person && since >= 0 && since < 1.8 ? Math.sin((Math.PI * since) / 1.8) : 0;
+        // People notice the arrival at different times. Only someone facing
+        // the visitor will wave, and not everybody in a group greets at once.
+        const greeting = hashUnit(d.person + "/hello");
+        const since = seconds - (waved.get(d.person) ?? -Infinity) - 0.24 - greeting * 1.6;
+        const wave = held?.id !== d.person && greeting < 0.48 && still && w.activity !== "work"
+          && Math.abs(lookYaw ?? Math.PI) < 1.32 && since >= 0 && since < 1.56
+          ? Math.sin(Math.PI * since / 1.56) ** 2 : 0;
         let talk = speaking.has(d.person) ? 1 : 0;
         if(held?.id===d.person)talk=Math.max(0,Math.min(1,(replyUntil-seconds)*3));
         if (!talk && w.activity === "stand" && company.has(d.person)) {
@@ -633,6 +638,9 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         // has it on the ground beside them. Not the children, and not at sea.
         const grown = look.scale > 0.86;
         const lantern = dark && grown && w.boat === null && (w.activity === "walk" || (late && watch.has(d.person) && w.activity === "stand"));
+        const trade = tasks.get(d.person);
+        const task = trade && work?.available(trade) && w.boat === null && (w.activity === "work" || w.activity === "stoop") &&
+          dp < WORK_SEEN_M && held?.id !== d.person ? trade : undefined;
         crowd.pose(
           {
             x: tx * frame.tileM,
@@ -649,15 +657,14 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
             lookYaw,
             wave,
             lantern,
-            task: tasks.get(d.person),
+            task,
             // On a bench, the hips are on the plank whatever the body's size.
             seatM: bench !== undefined && w.activity === "sit" ? BENCH.seatTopM : undefined,
           },
           look,
         );
         // At work, the thing worked on and the tool (C98), for whoever is near enough to be seen at it.
-        const task = tasks.get(d.person);
-        if (task && work && w.boat === null && (w.activity === "work" || w.activity === "stoop") && dp < WORK_SEEN_M) {
+        if (task && work) {
           crowd.hands(gripM, palmR, palmL);
           const at = { task, x: tx * frame.tileM, y, z: ty * frame.tileM, yaw: w.heading + Math.PI / 2, scale: (look.scale * frame.tileM) / 1.6, lx: w.x, ly: w.y, seen: seconds };
           work.put(task, at, at.yaw, at.scale, seconds + hashUnit(d.person) * Math.PI * 2, gripM, palmR, palmL);

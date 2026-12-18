@@ -14,7 +14,11 @@ import ParcelCanvas, { type ParcelCanvasProps } from "@/components/planet/Parcel
 import PreviewGate from "@/components/world/PreviewGate";
 
 export default function ParcelVisit({ look, ...parcel }: Omit<ParcelCanvasProps, "preview"> & { look: boolean }) {
-  const [ended, setEnded] = useState<{ still: string | null } | null>(null);
-  if (ended) return <PreviewGate still={ended.still} />;
-  return <ParcelCanvas {...parcel} preview={look ? { onEnd: (still) => setEnded({ still }) } : null} />;
+  const [ended, setEnded] = useState(false);
+  function meet() {
+    window.history.replaceState(window.history.state, "", "#meet-your-echo");
+    setEnded(false);
+  }
+  if (ended) return <PreviewGate onMeet={meet} />;
+  return <ParcelCanvas {...parcel} preview={look ? { onEnd: () => setEnded(true) } : null} />;
 }

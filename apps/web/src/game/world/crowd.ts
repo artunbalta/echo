@@ -1,3 +1,4 @@
+import { speechBeat } from "./bodyMotion";
 import type { People } from "./people";
 /**
  * A village's people, drawn as a crowd (DECISIONS C41, SOC-4.A's problem from the other end).
@@ -286,6 +287,8 @@ export interface Pose {
   wave?: number;
   /** A lantern in the other hand (C84): that arm held out a little and steadier, and the hand's place kept for the light. */
   lantern?: boolean;
+  /** Occupied hands in the sign convention of the procedural rig. */
+  load?: "both" | "left" | "right" | "staff";
   /** The head tipped back to look up, radians (C87: people stopped in the way, looking up at a roof). */
   lookUp?: number;
   /** What they are working at, while `activity` is "work" or "stoop" (C98). */
@@ -310,6 +313,7 @@ const THIGH = 0.072;
 const PARTS: PartName[] = ["torso", "head", "hair", "pelvis", "thigh", "shin", "foot", "upperArm", "forearm"];
 
 export class Crowd {
+  private static readonly DOWN = new THREE.Vector3(0,-1,0);
   readonly meshes = new Map<PartName, THREE.InstancedMesh>();
   readonly group = new THREE.Group();
   private readonly material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -435,10 +439,10 @@ export class Crowd {
 
     let torsoX = run * 0.12 + look.stoop;
     let headX = -run * 0.06;
-    if (p.activity === "work") torsoX += job ? job.torso : 0.08;
+    if (p.activity === "work" && job) torsoX += job.torso;
     if (p.activity === "stoop") torsoX += 0.5 + (job ? job.torso : work * 0.06);
     if (p.activity === "row") torsoX += 0.25 + Math.sin(p.time * 3) * 0.25;
-    if (p.activity === "stoop" || p.activity === "work") headX = job ? job.head : 0.2;
+    if (p.activity === "stoop" || job) headX = job ? job.head : 0.2;
     if (p.activity === "mourn") {
       headX = 0.42;
       torsoX += 0.05;
@@ -451,7 +455,11 @@ export class Crowd {
     this.put("torso", this.spine, look.cloth);
     headX += talk * Math.sin(p.time * 5.2 + p.phase0) * 0.07;
     const wander = p.lookYaw === undefined ? idle * Math.sin(p.time * 0.33 + p.phase0 * 1.7) * 0.32 : 0;
-    const headYaw = THREE.MathUtils.clamp((p.lookYaw ?? 0) + wander, -1.1, 1.1);
+    const gaze = p.lookYaw ?? 0;
+    // Keep looking ahead when someone passes behind, instead of flipping
+    // the neck through 120 degrees as atan2 wraps around.
+    const headYaw = THREE.MathUtils.clamp(gaze + wander, -1.04, 1.04)
+      * (1 - THREE.MathUtils.smoothstep(Math.abs(gaze), 1.45, 2.62));
     this.at(this.spine, 0, 0.36, 0, headX, Math.sin(phase) * 0.025 * amount + headYaw, 0, this.neck);
     this.put("head", this.neck, look.skin);
     this.put("hair", this.neck, look.hair);
@@ -506,12 +514,14 @@ export class Crowd {
     for (const side of [-1, 1]) {
       let arm = (side < 0 ? 1 : -1) * Math.sin(phase) * 0.4 * amount;
       let elbow = -0.18 - run * 0.8 - Math.max(0, side < 0 ? Math.cos(phase) : -Math.cos(phase)) * 0.2 * amount;
-      let spread = 0.065;
+      // Let the upper arm hang slightly behind the ribcage. The wrists
+      // should reach the side seams, not hover in front of the waist.
+      const hang = idle * Math.sin(p.time * 1.33 + p.phase0 + side * 0.73);
+      arm += idle * (0.065 + side * 0.029) + hang * 0.026;
+      elbow += idle * (0.055 - side * 0.024) - hang * 0.03;
+      let spread = 0.052 + 0.012 * hang;
       if (job) {
         [arm, elbow, spread] = side < 0 ? job.L : job.R;
-      } else if (p.activity === "work") {
-        arm = -0.55 + work * 0.35 * side;
-        elbow = -0.7 - work * 0.3;
       } else if (p.activity === "stoop") {
         arm = -0.95 + work * 0.25;
         elbow = -0.4;
@@ -519,8 +529,8 @@ export class Crowd {
         arm = -1.1 + Math.sin(p.time * 3) * 0.45;
         elbow = -0.5 - Math.cos(p.time * 3) * 0.3;
       } else if (p.activity === "fish") {
-        arm = -0.9;
-        elbow = -0.6;
+        arm = -0.15 + Math.sin(p.time * 0.89 + p.phase0) * 0.07;
+        elbow = -0.24;
       } else if (floor) {
         // Arms round the knees.
         arm = -0.95;
@@ -537,15 +547,28 @@ export class Crowd {
         elbow = -0.25;
       }
       // Talking hands (C84): one hand and then the other, at the speed of speech.
-      if (talk > 0 && !sitting && p.activity !== "work" && p.activity !== "stoop") {
-        const beat = Math.sin(p.time * (side > 0 ? 3.7 : 2.9) + p.phase0 + (side > 0 ? 0 : 1.9));
-        arm = arm * (1 - talk) + talk * (-0.45 - 0.35 * Math.max(0, beat));
-        elbow = elbow * (1 - talk) + talk * (-1.15 - 0.35 * beat);
+      if (talk > 0 && !job && !sitting && p.activity !== "stoop") {
+        const beat = talk * speechBeat(p.time, p.phase0, side);
+        arm = THREE.MathUtils.lerp(arm, -0.29, beat);
+        elbow = THREE.MathUtils.lerp(elbow, -1.09 - 0.17 * Math.sin(p.time * 5.4 + p.phase0), beat);
+        spread += 0.17 * beat;
       }
       // A wave (C84): the right arm raised, the forearm going side to side.
       if (wave > 0 && side > 0) {
-        arm = arm * (1 - wave) + wave * -2.55;
-        elbow = elbow * (1 - wave) + wave * (-0.55 + Math.sin(p.time * 13) * 0.4);
+        arm = arm * (1 - wave) + wave * -1.48;
+        elbow = elbow * (1 - wave) + wave * (-1.38 + Math.sin(p.time * 10) * 0.14);
+        spread += wave * 0.51;
+      }
+      if (p.load === "both" || p.load === (side > 0 ? "right" : "left")) {
+        // A load hangs under the shoulder. Constrain arm swing and keep
+        // the vessel clear of the thigh as the supporting leg changes.
+        arm = 0.043 + side * 0.081 * Math.sin(phase - 0.42) * amount;
+        elbow = -0.16 - 0.03 * Math.sin(phase * 2) * amount;
+        spread = 0.27;
+      } else if (p.load === "staff" && side < 0) {
+        arm = -0.19 - 0.15 * amount * Math.sin(phase);
+        elbow = -1.19;
+        spread = 0.16;
       }
       // A lantern (C84): carried out from the body, swinging less than an empty hand would.
       const lantern = p.lantern === true && side < 0 && !sitting;
@@ -555,7 +578,7 @@ export class Crowd {
       }
       this.at(this.spine, side * 0.15, 0.275, 0, arm, 0, side * (lantern ? 0.2 : spread), this.j1);
       this.put("upperArm", this.j1, look.cloth);
-      this.at(this.j1, 0, -0.17, 0, elbow, 0, 0, this.j2);
+      this.at(this.j1, 0, -0.17, 0, elbow, 0, side > 0 ? wave * Math.sin(p.time * 10) * 0.28 : 0, this.j2);
       if(this.close){this.joints[side+5].copy(this.j1);this.joints[side+6].copy(this.j2);}
       this.put("forearm", this.j2, look.skin);
       (side > 0 ? this.palmR : this.palmL).set(0, -HAND, 0).applyMatrix4(this.j2);
@@ -570,6 +593,12 @@ export class Crowd {
       this.close.actor(p,look,this.hips,this.spine,this.neck,this.joints,this.unitM);
       this.close.palm("Left",this.palmR);
       this.close.palm("Right",this.palmL);
+      if (job) {
+        // The prop orientation follows the actual forearm after smoothing.
+        this.close.direction("Left", this.v);
+        this.q.setFromUnitVectors(Crowd.DOWN, this.v);
+        this.gripM.makeRotationFromQuaternion(this.q).setPosition(this.palmR);
+      }
       if(p.lantern&&!sitting)this.handAt.copy(this.palmL).y-=.15;
     }
   }

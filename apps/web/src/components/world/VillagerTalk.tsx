@@ -103,7 +103,7 @@ function trouble(status: number, error: string | undefined, name: string, turkis
   return `${name} does not seem to hear you.`;
 }
 
-export default function VillagerTalk({ world, cell, consent, coarse }: { world: () => PlanetWorld | null; cell: string; consent: ConsentState; coarse: boolean }) {
+export default function VillagerTalk({ world, cell, consent, coarse, preview = false }: { preview?: boolean; world: () => PlanetWorld | null; cell: string; consent: ConsentState; coarse: boolean }) {
   const lang = useLang();
   const [how, setHow] = useState(false);
   const [near, setNear] = useState<NearVillager | null>(null);
@@ -271,11 +271,15 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
     setGreeting(null);
     conv.current = null;
     guess.current = null;
-    if (consent === "unset") setNote("Answer the card first: talking needs the answer, either way.");
+    if (preview) {
+      setGreeting(lang === "tr" ? "Merhaba, ben " + who.name.split(" ")[0] + ". Buraya ilk kez mi geliyorsun?" :
+        "Hi, I’m " + who.name.split(" ")[0] + ". First time here?");
+      v.replyFor?.(who.id, 2.3);
+    } else if (consent === "unset") setNote("Answer the card first: talking needs the answer, either way.");
     else if (!who.room) opening.current=begin(who);
     faceThem(who);
-    if(!coarse)setTimeout(() => input.current?.focus(), 0);
-  }, [layer, others, consent, begin, cell,faceThem,coarse]);
+    if(!coarse && !preview)setTimeout(() => input.current?.focus(), 0);
+  }, [layer, others, consent, begin, cell,faceThem,coarse,preview,lang]);
 
   // Who is near, four times a second; and whether the one being talked to has walked off.
   useEffect(() => {
@@ -672,6 +676,43 @@ export default function VillagerTalk({ world, cell, consent, coarse }: { world: 
   if (!talking) return null;
   const turkish=lang==="tr";
   const hasPier=!!worldRef.current()?.region.village?.plan.dock;
+  if (preview) {
+    // On a short visit no visitor id, microphone or typed words are needed.
+    // Give real directions using the settlement plan and the player's heading.
+    const ctx = worldRef.current()?.context();
+    const plan = ctx?.region.village?.plan;
+    const spot = plan?.dock?.root ?? plan?.centre;
+    const at = layer()?.playerPosition();
+    const destination = hasPier ? (turkish ? "İskele" : "The pier") : (turkish ? "Kuyu" : "The well");
+    const distance = at && spot ? Math.round(Math.hypot(spot.x-at.x, spot.y-at.y)) : 0;
+    const heading = at && spot ? Math.atan2(spot.y-at.y,spot.x-at.x) : 0;
+    const bearing = (Math.round(heading / (Math.PI / 4)) + 8) % 8;
+    const compass = (turkish ? ["doğu","kuzeydoğu","kuzey","kuzeybatı","batı","güneybatı","güney","güneydoğu"]
+      : ["east","northeast","north","northwest","west","southwest","south","southeast"])[bearing];
+    const choices = [
+      [turkish ? "Evet, burası neresi?" : "Yes. Where am I?", plan && ctx?.region.village ?
+        (turkish ? "Burası " + ctx.region.village.settlement.name + ". Ben buralıyım." : "You’re in " + ctx.region.village.settlement.name + ". I live just up the road.") : (turkish ? "Köyün kıyısındasın." : "You’re at the edge of the village.")],
+      [turkish ? destination + " nerede?" : "Where’s the " + (hasPier ? "pier?" : "well?"),
+        distance < 6 ? (turkish ? "Tam yanındasın." : "You’re right beside it.") :
+        (turkish ? destination + " " + compass + " yönünde, yaklaşık " + distance + " metre ileride." :
+          destination + " is about " + distance + " metres " + compass + " of us. Take a look at your map.")],
+    ];
+    return <section data-talk-panel={talking.id} aria-label={talking.name} className="hud-pop hud-in absolute bottom-6 left-1/2 z-40 w-[min(500px,92vw)] -translate-x-1/2 p-5 text-white">
+      <header className="flex items-center justify-between gap-4">
+        <strong className="text-lg font-medium tracking-tight">{talking.name}</strong>
+        <button type="button" className="min-h-10 underline underline-offset-4" onClick={end}>{turkish ? "Ayrıl" : "Leave"}</button>
+      </header>
+      <div aria-live="polite" className="my-4 text-[17px] leading-snug">{turns.at(-1)?.text ?? greeting}</div>
+      <div className="flex flex-wrap gap-2" data-talk-choices>
+        {choices.filter(([line]) => !turns.some(t => t.text === line)).map(([line,answer]) =>
+          <button key={line} type="button" className="echo-reply" onClick={() => {
+            setTurns(ts => [...ts, { role:"stranger", text:line }, { role:"villager", text:answer }]);
+            layer()?.replyFor?.(talking.id, Math.min(5, 0.7 + answer.length * 0.045));
+          }}>{line}</button>)}
+        <button type="button" className="echo-reply" onClick={end}>{turkish ? "Teşekkürler." : "Thanks."}</button>
+      </div>
+    </section>;
+  }
   const greetingLine = turkish
     ? (talking.age < 13 ? "Burada ne oynuyorsun?" : "Ne iş yapıyorsun?")
     : (talking.age < 13 ? "What do you play here?" : "What do you do?");

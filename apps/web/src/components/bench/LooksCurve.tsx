@@ -50,14 +50,18 @@ function Panel({ panel }: { panel: LooksPanel }) {
     .join(" ");
   return (
     <figure className="m-0 min-w-0">
-      <figcaption className="mb-2 min-h-[2.4em] text-[12.5px] leading-tight">
-        <span className="block text-parchment/90">{panel.label}</span>
-        <span className="block tabular-nums text-parchment/50">
+      <figcaption className="mb-2 min-h-[2.4em] text-[14px] leading-tight">
+        <span className="block">{panel.label}</span>
+        <span className="block tabular-nums">
           ρ {fixed(panel.rho, 2)} · {count(panel.people)} browsers
         </span>
       </figcaption>
-      <div className="grid grid-cols-[2.4rem_minmax(0,1fr)]" role="img" aria-label={`${panel.label}: forecast and measured skill after ${panel.points.map((p) => p.n).join(", ")} visits`}>
-        <div className="relative h-28 text-[11px] tabular-nums text-parchment/55">
+      <div
+        className="grid grid-cols-[2.4rem_minmax(0,1fr)]"
+        role="img"
+        aria-label={`${panel.label}: forecast and measured skill after ${panel.points.map((p) => p.n).join(", ")} visits`}
+      >
+        <div className="relative h-28 text-[11px] tabular-nums">
           {[0, tick].map((v) => (
             <span key={v} className="absolute right-2 -translate-y-1/2" style={{ top: `${y(v)}%` }}>
               {plain(v)}
@@ -66,17 +70,47 @@ function Panel({ panel }: { panel: LooksPanel }) {
         </div>
         <div className="relative h-28">
           {[0, tick].map((v) => (
-            <span key={v} className="kn-mark absolute inset-x-0 h-px" style={{ top: `${y(v)}%`, background: v === 0 ? "var(--kn-ref)" : "var(--kn-grid)" }} />
+            <span
+              key={v}
+              className="kn-mark absolute inset-x-0 h-px"
+              style={{ top: `${y(v)}%`, background: v === 0 ? "var(--kn-ref)" : "var(--kn-grid)" }}
+            />
           ))}
-          <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            <polyline points={curve} fill="none" stroke="var(--kn-zero)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <svg
+            className="absolute inset-0 h-full w-full overflow-visible"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <polyline
+              points={curve}
+              fill="none"
+              stroke="var(--kn-zero)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
           {panel.points.map((p) => (
             <span key={p.n}>
-              <span className="kn-mark absolute w-0.5 -translate-x-1/2 rounded-full" style={{ left: `${x(p.n)}%`, top: `${y(p.hi)}%`, height: `${y(p.lo) - y(p.hi)}%`, background: "var(--kn-look)" }} />
+              <span
+                className="kn-mark absolute w-0.5 -translate-x-1/2 rounded-full"
+                style={{
+                  left: `${x(p.n)}%`,
+                  top: `${y(p.hi)}%`,
+                  height: `${y(p.lo) - y(p.hi)}%`,
+                  background: "var(--kn-look)",
+                }}
+              />
               <span
                 className="kn-mark absolute h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                style={{ left: `${x(p.n)}%`, top: `${y(p.obs)}%`, background: "var(--kn-look)", boxShadow: "0 0 0 2px var(--kn-ring)" }}
+                style={{
+                  left: `${x(p.n)}%`,
+                  top: `${y(p.obs)}%`,
+                  background: "var(--kn-look)",
+                  boxShadow: "0 0 0 2px var(--kn-ring)",
+                }}
               />
               {/* a hit area a pointer can find */}
               <span
@@ -88,7 +122,7 @@ function Panel({ panel }: { panel: LooksPanel }) {
           ))}
         </div>
         <span />
-        <div className="relative h-5 text-[11px] tabular-nums text-parchment/55">
+        <div className="relative h-5 text-[11px] tabular-nums">
           {panel.points.map((p) => (
             <span key={p.n} className="absolute top-1 -translate-x-1/2" style={{ left: `${x(p.n)}%` }}>
               {p.n}
@@ -103,14 +137,14 @@ function Panel({ panel }: { panel: LooksPanel }) {
 export function LooksCurve({ panels }: { panels: LooksPanel[] }) {
   return (
     <div>
-      <ul className="mb-5 flex flex-wrap gap-x-6 gap-y-1.5 text-[12.5px] text-parchment/65">
+      <ul className="mb-5 flex flex-wrap gap-x-6 gap-y-1.5 text-[14px]">
         <li className="inline-flex items-center gap-2">
           <span className="kn-mark h-0.5 w-5 rounded-full" style={{ background: "var(--kn-zero)" }} />
-          forecast, from pairs of visits alone
+          Forecast from pairs of visits
         </li>
         <li className="inline-flex items-center gap-2">
           <span className="kn-mark h-[10px] w-[10px] rounded-full" style={{ background: "var(--kn-look)" }} />
-          measured on held-out visits, with its 95% interval
+          Measured on held-out visits with a 95% interval
         </li>
       </ul>
       <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 xl:grid-cols-6">
@@ -118,15 +152,16 @@ export function LooksCurve({ panels }: { panels: LooksPanel[] }) {
           <Panel key={p.key} panel={p} />
         ))}
       </div>
-      <p className="mt-4 text-[12.5px] leading-relaxed text-parchment/50">
-        Across: visits already seen. Up: skill, the share of the variance in the next visit&rsquo;s choice that is predicted. Each panel has its own vertical scale.
+      <p className="mt-4 text-[14px] leading-relaxed">
+        The horizontal axis counts earlier visits. The vertical axis shows the share of variation predicted for the next
+        visit. Each chart uses its own vertical scale.
       </p>
       <details className="mt-3 text-[13px]">
-        <summary className="cursor-pointer text-parchment/60 hover:text-parchment">The same points as a table</summary>
+        <summary className="cursor-pointer">View the data behind the charts</summary>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] max-w-3xl border-collapse text-left tabular-nums">
             <thead>
-              <tr className="border-b border-parchment/15 text-[11.5px] text-parchment/50">
+              <tr className="border-b border-black/20 text-[12px]">
                 <th className="py-1.5 pr-3 font-medium">Contrast</th>
                 <th className="py-1.5 pr-3 text-right font-medium">Visits</th>
                 <th className="py-1.5 pr-3 text-right font-medium">Forecast</th>
@@ -137,7 +172,7 @@ export function LooksCurve({ panels }: { panels: LooksPanel[] }) {
             <tbody>
               {panels.flatMap((panel) =>
                 panel.points.map((p) => (
-                  <tr key={`${panel.key}${p.n}`} className="border-b border-parchment/[0.07] text-parchment/80">
+                  <tr key={`${panel.key}${p.n}`} className="border-b border-black/20">
                     <td className="py-1.5 pr-3">{p.n === 1 ? panel.label : ""}</td>
                     <td className="py-1.5 pr-3 text-right">{p.n}</td>
                     <td className="py-1.5 pr-3 text-right">{fixed(p.pred, 4)}</td>

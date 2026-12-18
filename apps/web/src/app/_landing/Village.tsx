@@ -3,99 +3,70 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import SiteFooter from "@/components/site/SiteFooter";
-import SiteHeader from "@/components/site/SiteHeader";
+import { PrintPage } from "@/components/site/PrintNav";
 import WaitlistForm from "@/components/site/WaitlistForm";
 import { useLang } from "@/lib/lang";
-import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
+import { MEET_PATH, OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { PREVIEW_SECONDS } from "@/lib/preview";
 import { step } from "@/lib/steps";
-import { WRAP } from "./Section";
-import Closing from "./Closing";
-import Evidence from "./Evidence";
-import Film from "./Film";
-import TryOne from "./TryOne";
-import CharacterSelect from "./CharacterSelect";
+import s from "./Village.module.css";
 
 const HeroPlanet = dynamic(() => import("@/components/planet/HeroPlanet"), { ssr: false });
-const SCROLLS = "html, body {height:auto;overflow:visible;background:#0b1212}";
-const copy = {
-  peek: (seconds: number) => `${seconds}-second village preview`,
-};
+const CharacterSelect = dynamic(() => import("./CharacterSelect"), {ssr:false});
+const copy = { peek:(seconds:number) => `Explore for ${seconds} seconds` };
 
-export default function Village() {
-  const lang = useLang(),
-    tr = lang === "tr";
+export function GlobeSection({ full = false }: { full?: boolean }) {
+  const tr = useLang()==="tr";
   const [visible, mount] = useState(false);
   const planet = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") {
-      mount(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          mount(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px" },
-    );
-    if (planet.current) io.observe(planet.current);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <div className="relative bg-ink font-sans text-parchment antialiased">
-      <style dangerouslySetInnerHTML={{ __html: SCROLLS }} />
-      <SiteHeader over />
-      <main>
-        <section id="world" className="hero scroll-mt-14">
-          <div ref={planet} className="hero-planet">
-            <div className="hero-globe">{visible && <HeroPlanet />}</div>
-            <p className="hero-hint">
-              {tr ? "Bir köy seçmek için gezegene dokun." : "Touch the planet to choose a village."}
-            </p>
-          </div>
-          <div className={WRAP + " hero-row"}>
-            <div className="hero-words">
-              <h2 className="hero-title font-display text-balance text-parchment">
-                {tr ? "Köyde hayat devam ediyor." : "The village lives on."}
-              </h2>
-              <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-parchment/75 sm:text-lg">
-                {tr
-                  ? "Kıyıya in, köylülerle tanış, bir gün sonra geri dön. Köydeki yankın oradaki seçimlerinden öğrenir. Kısa hikâyen ayrı kalır."
-                  : "Walk to the shore, meet the villagers, come back tomorrow. Your Echo here learns from choices in the village. The short story stays separate."}
-              </p>
-              <div id="waitlist" className="mt-8 scroll-mt-28">
-                <WaitlistForm
-                  where="landing"
-                  after={
-                    <a href="#character" className="text-link mt-4 inline-block text-[15px]">
-                      {tr ? "Karakterini seç" : "Choose your character"}
-                    </a>
-                  }
-                />
-              </div>
-              <Link
-                href={OPEN_VILLAGE_PATH}
-                data-walk-in
-                onClick={() => step("walk_in")}
-                className="text-link mt-7 inline-block text-[15px]"
-              >
-                {tr ? `Köye ${PREVIEW_SECONDS} saniye göz at` : copy.peek(PREVIEW_SECONDS)}
-              </Link>
-            </div>
-          </div>
-        </section>
-        <Film />
-        <TryOne />
-        <Evidence />
-        <CharacterSelect />
-        <Closing />
-      </main>
-      <SiteFooter />
+    if (typeof IntersectionObserver === "undefined") { mount(true); return; }
+    const io = new IntersectionObserver(entries=>{
+      if (entries.some(e=>e.isIntersecting)){mount(true);io.disconnect()}
+    },{rootMargin:"130px"});
+    if(planet.current) io.observe(planet.current);
+    return ()=>io.disconnect();
+  },[]);
+  const Title = full ? "h1" : "h2";
+  return <section id="world" className={s.world} data-full={full}>
+    <div className={s.intro}>
+      <Title>{tr ? "Köyde bir gün." : "A day in the village."}</Title>
+      <p>{tr ? "Kıyıya in, bir komşunla konuş ya da kendi yankınla yüz yüze gel. Deneme sırasında köyün saati durur." : "Walk down to the shore, talk to a neighbour or meet your Echo face to face. The clock stops while you try it."}</p>
+      <div className={s.links}>
+        <a href={MEET_PATH} data-village-echo className={s.primary}>{tr?"Yankınla tanış":"Meet your Echo"}</a>
+        <a href={OPEN_VILLAGE_PATH} data-walk-in onClick={()=>step("walk_in")}>{tr?`Köyü ${PREVIEW_SECONDS} saniye gez`:copy.peek(PREVIEW_SECONDS)}</a>
+      </div>
+      <Link prefetch={false} className={s.access} href={full?"#waitlist":"/village#waitlist"}>{tr?"Tam erişim için sıraya gir":"Join the village waitlist"}</Link>
     </div>
-  );
+    <div className={s.planet} ref={planet}>
+      <div className={s.globe}>{visible && <HeroPlanet />}</div>
+      <p>{tr?"Gezegende bir yere dokun.":"Pick a place on the globe."}</p>
+    </div>
+  </section>
+}
+
+export default function Village() {
+  const tr=useLang()==="tr";
+  const [character, setCharacter] = useState(false);
+  useEffect(()=>{
+    function go() {
+      const hash=location.hash;
+      if(hash==="#character")setCharacter(true);
+      if(["#film","#how","#story","#evidence"].includes(hash))location.replace((tr?"/tr":"/")+hash);
+    }
+    go();window.addEventListener("hashchange",go);
+    return ()=>window.removeEventListener("hashchange",go);
+  },[tr]);
+  return <PrintPage>
+    <GlobeSection full/>
+    <section id="waitlist" className={s.wait}>
+      <div><h2>{tr?"Köye geri dön.":"Stay a little longer."}</h2>
+        <p>{tr?"Tam erişim açıldığında sana haber verelim.":"We’ll email you when a place opens up for a full visit."}</p></div>
+      <div><WaitlistForm where="landing"/>
+        <a href="#character" className={s.access} onClick={()=>setCharacter(true)}>{tr?"Karakterini seç":"Choose your character"}</a></div>
+    </section>
+    <div className={s.characters} id="character">
+      {character && <CharacterSelect />}
+    </div>
+  </PrintPage>
 }

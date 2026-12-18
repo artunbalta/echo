@@ -85,6 +85,7 @@ export interface PlanetGlobeProbe {
 }
 
 export interface PlanetGlobeOptions {
+  paper?: boolean;
   seed: string;
   seaLevel: number;
   peakElevation: number;
@@ -192,6 +193,7 @@ export class PlanetGlobe {
   private idleDistance = 4.35;
   private idleOffsetX = 0;
   private observer: ResizeObserver | null = null;
+  private viewport: IntersectionObserver | null = null;
   private disposed = false;
   private lastFrameAt = 0;
   private hover: THREE.Group | null = null;
@@ -219,7 +221,7 @@ export class PlanetGlobe {
 
     // The page's own ink (C68), so the hero and every section under it are one ground: it was a
     // dark green here, and the landing turned from green to violet as it scrolled.
-    this.scene.background = new THREE.Color("#1c1326");
+    this.scene.background = new THREE.Color(options.paper ? "#fff" : "#1c1326");
     this.scene.add(this.planet);
     this.camera.position.set(0, 0.22, this.idleDistance);
 
@@ -281,6 +283,19 @@ export class PlanetGlobe {
       this.observer.observe(host);
     }
     this.loop();
+    if (options.paper && typeof IntersectionObserver !== "undefined") {
+      this.viewport = new IntersectionObserver(([entry]) => {
+        if (this.disposed) return;
+        if (!entry.isIntersecting) {
+          cancelAnimationFrame(this.frame);
+          this.frame = 0;
+        } else if (!this.frame) {
+          this.lastFrameAt = 0;
+          this.loop();
+        }
+      });
+      this.viewport.observe(host);
+    }
   }
 
   private buildTerrain(): void {
@@ -767,6 +782,7 @@ export class PlanetGlobe {
     cancelAnimationFrame(this.frame);
     window.removeEventListener("resize", this.resize);
     this.observer?.disconnect();
+    this.viewport?.disconnect();
     this.host.removeEventListener("pointermove", this.onPointerMove);
     this.host.removeEventListener("pointerleave", this.onPointerLeave);
     this.host.removeEventListener("click", this.onClick);

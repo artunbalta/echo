@@ -1,59 +1,31 @@
 "use client";
 
-/**
- * Where a short look ends (DECISIONS C97, `lib/preview.ts`): the waitlist, standing where the
- * village was.
- *
- * The village is gone from the page by the time this is drawn (`components/planet/ParcelVisit.tsx`
- * unmounts it), so nothing behind this card is running, listening for a key or making a sound; what
- * is seen behind it is the last frame of the look, held still. The card says what happened in one
- * sentence, asks for the same two things the landing asks for (`components/site/WaitlistForm.tsx`),
- * and has one way back.
- */
-import Link from "next/link";
 import { useEffect } from "react";
-
+import { PrintHeader } from "@/components/site/PrintNav";
 import WaitlistForm from "@/components/site/WaitlistForm";
-import { useLang, type Lang } from "@/lib/lang";
+import { useLang } from "@/lib/lang";
 import { step } from "@/lib/steps";
+import { PREVIEW_SECONDS } from "@/lib/preview";
 
-const COPY: Record<Lang, { title: string; body: string; home: string }> = {
-  en: {
-    title: "The rest opens in turns.",
-    body: "For now the village opens to the people on the waitlist, a few at a time. Leave your name and we will write to you when it is your turn.",
-    home: "Back to the front page",
-  },
-  tr: {
-    title: "Devamı sırayla açılıyor.",
-    body: "Köy şimdilik bekleme listesindekilere azar azar açılıyor. Adını bırak, sıran geldiğinde sana yazalım.",
-    home: "Ana sayfaya dön",
-  },
-};
-
-export default function PreviewGate({ still }: { still: string | null }) {
-  const copy = COPY[useLang()];
-  // How far people come (C92): a look that reached its end.
+export default function PreviewGate({ onMeet }: { onMeet: () => void }) {
+  const tr = useLang() === "tr";
   useEffect(() => step("gated"), []);
   return (
-    <div data-preview-gate className="absolute inset-0 overflow-y-auto bg-ink">
-      {still ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a frame of this page's own canvas, held in memory
-        <img src={still} alt="" aria-hidden className="pointer-events-none fixed inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[6px]" />
-      ) : null}
-      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-ink/60 via-ink/75 to-ink" />
-      <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col justify-center px-5 py-10">
-        <Link href="/" className="mb-10 flex w-fit items-center gap-2.5" aria-label="echo">
-          <img src="/logo.png" alt="" width={28} height={28} draggable={false} className="h-7 w-7 select-none rounded" />
-          <span className="font-pixel text-lg font-bold lowercase tracking-wide text-parchment">echo</span>
-        </Link>
-        <h1 className="text-balance text-[clamp(1.75rem,6vw,2.4rem)] font-semibold leading-[1.1] tracking-[-.025em] text-parchment">{copy.title}</h1>
-        <p className="mt-4 text-[16.5px] leading-relaxed text-parchment/75">{copy.body}</p>
-        <WaitlistForm where="gate" className="mt-8" />
-        <p className="mt-8">
-          <Link href="/" className="text-link text-[15px]">
-            {copy.home}
-          </Link>
-        </p>
+    <div data-preview-gate className="absolute inset-0 overflow-y-auto bg-white text-black">
+      <PrintHeader/>
+      <div className="mx-auto my-[6dvh] w-[88vw] max-w-[680px] pb-10">
+        <p className="text-base tracking-tight">{tr ? PREVIEW_SECONDS + " saniyelik köy turu bitti." : "Your " + PREVIEW_SECONDS + "-second village visit has ended."}</p>
+        <h1 className="mt-5 text-balance text-[clamp(42px,6vw,78px)] font-medium leading-[.99] tracking-[-.064em]">{tr ? "Yankın ne yapardı?" : "What would your Echo do?"}</h1>
+        <p className="mt-5 max-w-[46ch] text-lg leading-snug tracking-tight">{tr ? "Bir seçim yap. Yankın bir sonrakini tahmin etsin. Görüşmede süre sınırı yok." : "Make one choice and see if your Echo can predict the next. Take as long as you like."}</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
+          <button data-try-echo type="button" className="bg-black px-6 py-3.5 text-base font-medium text-white hover:bg-neutral-800" onClick={onMeet}>{tr ? "Yankımı dene" : "Try my Echo"}</button>
+          <a href="/first" className="py-3 underline underline-offset-4">{tr ? "Hikâyeyi oyna" : "Play the story"}</a>
+        </div>
+        <section className="mt-[7dvh] border-t border-black pt-6">
+          <h2 className="text-[25px] font-medium leading-tight tracking-[-.04em]">{tr ? "Köyde daha uzun kalmak ister misin?" : "Want a longer visit?"}</h2>
+          <p className="mt-2 tracking-tight">{tr ? "Köyde yer açılınca sana e-posta gönderelim." : "Join the waitlist and we’ll email you when a place opens up."}</p>
+          <WaitlistForm where="gate" className="mt-6" />
+        </section>
       </div>
     </div>
   );

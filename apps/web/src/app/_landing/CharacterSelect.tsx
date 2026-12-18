@@ -217,6 +217,9 @@ type Seats = {
 const TILE_SIZE = "box-content w-[72px] lg:w-[144px]";
 
 export default function CharacterSelect() {
+  useEffect(() => {
+    if (location.hash === "#character") document.getElementById("character")?.scrollIntoView();
+  }, []);
   const lang = useLang();
   const copy = COPY[lang];
   const [selected, setSelected] = useState<Selection>(null);
@@ -422,7 +425,7 @@ export default function CharacterSelect() {
   const full = seats?.available === true && seats.remaining === 0;
 
   return (
-    <section id="character" className={SECTION}>
+    <section data-character className={SECTION}>
       {/* Three blocks in reading order: the words, the roster, the form. Stacked on a phone; from
           `sm` the roster takes the right column for the height of the other two, small until `lg`
           and at twice the size from there. */}
@@ -957,7 +960,7 @@ function Joined({
   emailed: boolean;
 }) {
   return (
-    <section id="character" className={SECTION}>
+    <section data-character className={SECTION}>
       <div className={`${WRAP} flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-12`}>
         <div className="box-content w-[144px] shrink-0 overflow-hidden rounded-xl border border-parchment/15 bg-ink-deep">
           {entry ? <Portrait entry={entry} fallbackScale={4} /> : <Silhouette breathing={false} />}

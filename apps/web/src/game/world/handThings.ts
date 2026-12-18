@@ -108,7 +108,7 @@ export function handThings(s: number): HandThings {
     },
     jug: () => {
       const g = new THREE.Group();
-      g.add(mesh(new THREE.SphereGeometry(0.13 * s, 8, 6), mat(0x9a5a3a)), mesh(new THREE.CylinderGeometry(0.05 * s, 0.07 * s, 0.14 * s, 8), mat(0x9a5a3a), 0, 0.15, 0));
+      g.add(mesh(new THREE.SphereGeometry(0.13 * s, 16, 12), mat(0x9a5a3a)), mesh(new THREE.CylinderGeometry(0.05 * s, 0.07 * s, 0.14 * s, 16), mat(0x9a5a3a), 0, 0.15, 0));
       return g;
     },
     log: () => {

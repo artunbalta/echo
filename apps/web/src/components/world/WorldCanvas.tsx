@@ -1,5 +1,7 @@
 "use client";
 
+import VillageLoad from "./VillageLoad";
+
 /**
  * The bare mount for the planet world (contract, plan §4). Owned by C0 as a scaffold; A3 fills
  * the host, A6 wires it into the hero. Nothing about the landing lives here: it takes the world
@@ -129,13 +131,7 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
   return (
     <div className={className ?? "relative h-full w-full"}>
       <div ref={host} className="absolute inset-0" data-phase={phase} />
-      {phase !== "ready" ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
-          <p className="hud-pop px-4 py-2 text-xs text-parchment/80">
-            {phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : t(lang, "build.ground")}
-          </p>
-        </div>
-      ) : null}
+      {phase !== "ready" && <VillageLoad error={phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : undefined} />}
       {/* The readout, which exists for exactly one reason: a phone has no devtools, and DECISIONS
           C23 ends on the fact that this frame has never been measured on one. Rendered only when a
           reading exists, which is only when the URL asked for it (C68): development still measures

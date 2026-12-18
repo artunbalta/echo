@@ -1,0 +1,216 @@
+.film {
+  width: min(89.6vw, 1440px);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: clamp(54px, 8vw, 130px) 0;
+  color: #000;
+  background: #fff;
+  font:
+    400 16px/1.32 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 20px;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.player {
+  position: relative;
+  width: 100%;
+  background: #fff;
+}
+.player[data-expanded] {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(14px, env(safe-area-inset-left));
+}
+.stage {
+  width: 100%;
+  aspect-ratio: 2;
+  position: relative;
+}
+.player[data-expanded] .stage {
+  aspect-ratio: auto;
+  flex: 1;
+}
+.player button,
+.film summary {
+  color: #000;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.player button:focus-visible,
+.film summary:focus-visible,
+.film .next:focus-visible,
+.film input:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+.player button {
+  border: 0;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+.player .picture {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.picture canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.next {
+  color: #000;
+  background: #fff;
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 24px;
+  align-items: center;
+  white-space: nowrap;
+  padding: 12px 23px;
+  border: 1px solid;
+  min-height: 48px;
+  font-size: 19px;
+  line-height: 1;
+  text-decoration: none;
+}
+.next:hover,
+.transcript summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.controls {
+  display: flex;
+  gap: clamp(8px, 1.2vw, 17px);
+  align-items: center;
+  min-height: 62px;
+  font-size: 15px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.controls button:first-child {
+  min-width: 112px;
+  justify-content: flex-start;
+}
+.controls button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.controls svg {
+  height: 22px;
+  width: 22px;
+  fill: #000;
+}
+.controls button:disabled {
+  cursor: default;
+}
+.controls input {
+  --position: 0%;
+  flex: 1;
+  width: 0;
+  min-width: 44px;
+  cursor: pointer;
+  height: 44px;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  background:
+    linear-gradient(#000, #000) left center / var(--position) 4px no-repeat,
+    linear-gradient(#000, #000) left center / 100% 1px no-repeat;
+}
+.controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: #000;
+  border: 0;
+  border-radius: 50%;
+}
+.controls input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: #000;
+  border: 0;
+  border-radius: 50%;
+}
+.transcript {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.transcript summary {
+  width: max-content;
+  padding: 6px 0 14px;
+}
+.transcript p {
+  font-size: 18px;
+  line-height: 1.46;
+  max-width: 58ch;
+  margin-bottom: 1em;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage {
+    aspect-ratio: 640/856;
+  }
+}
+@media (max-width: 700px) {
+  .controls {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .controls button:first-child {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .controls button span {
+    display: none;
+  }
+  .next {
+    font-size: 16px;
+    bottom: 6%;
+    padding: 10px 18px;
+    min-height: 40px;
+  }
+}
+@media (max-height: 490px) {
+  .next {
+    bottom: 1%;
+    font-size: 14px;
+    min-height: 34px;
+    padding: 8px 14px;
+  }
+  .controls {
+    min-height: 46px;
+  }
+}

@@ -10,7 +10,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -74,40 +74,28 @@ test("trying one keeps nothing and calls from the one thing it saw", () => {
   for (const lang of ["en", "tr"]) assert.match(src, new RegExp(`${lang}: \\{\\s*title:`));
 });
 
-test("the film is the site's own file: its letters beside it, its language the page's, its last button the waitlist", () => {
-  const film = read("public/film/echo-calls-it.html");
-  assert.doesNotMatch(film, /fonts\.googleapis|fonts\.gstatic|<script[^>]+src=|<link[^>]+href="http/, "the film asks someone else for something");
-  for (const f of ["jersey15-latin", "jersey15-latin-ext", "pixelifysans-latin", "pixelifysans-latin-ext"]) {
-    assert.match(film, new RegExp(`url\\(fonts/${f}\\.woff2\\)`));
-    assert.ok(existsSync(resolve(WEB, `public/film/fonts/${f}.woff2`)) && statSync(resolve(WEB, `public/film/fonts/${f}.woff2`)).size > 2000, f);
-  }
-  assert.match(film, /lang = Q\.get\('lang'\) \|\| 'en'/);
-  assert.doesNotMatch(film, /navigator\.language/);
-  assert.match(film, /<a id="walk" href="\/#waitlist" target="_top"/);
-  const frame = code("src/app/_landing/Film.tsx");
-  assert.match(frame, /src=\{`\/film\/echo-calls-it\.html\?lang=\$\{lang\}`\}/);
-  assert.match(frame, /loading="lazy"/);
+test("the bilingual film plays locally on demand and ends on the first choice", () => {
+  const player = code("src/app/_landing/Film.tsx");
+  const art = code("src/app/_landing/filmFrames.ts");
+  assert.match(player, /useServedLang\(\)/);
+  assert.match(player, /<audio preload="none"[^>]+src="\/film\/the-dot\.m4a"/);
+  assert.ok(statSync(resolve(WEB, "public/film/the-dot.m4a")).size > 10000);
+  assert.match(player, /prefers-reduced-motion: reduce/);
+  assert.match(player, /href="\/first"/);
+  assert.match(player, /<summary>/);
+  assert.match(art, /Helvetica Neue/);
+  assert.doesNotMatch(player + art, /<iframe|https?:|Jersey|Pixelify|navigator\.language/);
 });
 
-test("the page is in two voices, drawn in the film's pixels, and still for whoever asked for less motion", () => {
-  const layout = code("src/app/layout.tsx");
-  assert.match(layout, /Jersey_15\(\{\s*subsets: \["latin", "latin-ext"\]/);
-  const css = read("src/app/globals.css");
-  assert.match(css, /\.font-display \{ font-family: var\(--font-display\)/);
-  // The order of the page, and the new playable introduction.
+test("both languages have the same story, film, experiment and route to the village", () => {
   const landing = code("src/app/_landing/Landing.tsx");
   const village = code("src/app/_landing/Village.tsx");
-  const order = ["<Film />", "<TryOne />", "<Evidence />", "<CharacterSelect />", "<Closing />"].map((tag) => village.indexOf(tag));
-  assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]!)), `sections out of order: ${order.join(", ")}`);
+  const order = ["data-first-play", "data-first-invite", "<Film />", "<TryOne />", "<LegendBook />", 'id="evidence"', "<GlobeSection />", "<PrintFooter"].map((tag) => landing.indexOf(tag));
+  assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]!)), "section order " + order.join(", "));
   assert.match(landing, /<h1>[^]*?Seni en iyi[^]*?Who knows/);
-  assert.ok(landing.indexOf("data-first-play") > 0 && landing.indexOf("data-first-play") < landing.indexOf("data-first-invite"));
-  assert.doesNotMatch(landing, /<img|<video|HeroPlanet/);
+  assert.doesNotMatch(landing, /<img|<video|HeroPlanet|font-display/);
   assert.match(landing, /prefers-reduced-motion: no-preference/);
-  assert.match(village, /<h2 className="hero-title font-display /);
-  // A scene that moves only while it is looked at, and not at all for someone who asked.
-  const scene = code("src/app/_landing/PixelScene.tsx");
-  assert.match(scene, /prefers-reduced-motion: reduce/);
-  assert.match(scene, /if \(!still\) raf = requestAnimationFrame\(loop\)/);
-  assert.match(scene, /IntersectionObserver/);
-  for (const rule of [".says, .scene-in { animation: none; }", ".twin-line, .twin-mark { transition: none; }", ".hero-words > * { animation: none; }"]) assert.ok(css.includes(rule), rule);
+  assert.match(village, /IntersectionObserver/);
+  assert.match(village, /<CharacterSelect/);
+  assert.match(code("src/game/planet/PlanetGlobe.ts"), /!this.options.reducedMotion/);
 });

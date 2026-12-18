@@ -526,3 +526,54 @@ html { scroll-behavior: smooth; }
   .echo-action-subject {padding:0 .45rem}
   .echo-reply {font-size:12px;min-height:36px;}
 }
+
+/* The game owns a fixed viewport. Documents use native scrolling, including hash navigation. */
+html:has([data-paper]),body:has([data-paper]) {
+  height:auto; overflow:visible; background:#fff; color:#000; color-scheme:light;
+}
+[data-paper] {
+  background:white;color:black;font:400 16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.018em;-webkit-font-smoothing:antialiased;
+}
+html:has([data-paper] dialog[open]),body:has([data-paper] dialog[open]) {overflow:hidden}
+html:has([data-village]),body:has([data-village]){background:#fff}
+:is([data-village-loading],[data-preview-gate],main[data-village]) {
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+main[data-village] :is(.font-serif,.font-display,.font-pixel,.font-sans) {font-family:inherit}
+main[data-village] :is(.hud-pop,.hud-btn,.panel) {background:rgba(10,10,10,.86);border:1px solid #fff4;color:white;border-radius:0;box-shadow:none;backdrop-filter:none}
+main[data-village] :is(.hud-pop,.panel) {background:rgba(12,12,12,.96)}
+main[data-village] .hud-btn:is(:hover,[aria-expanded=true],[aria-pressed=true]){background:#000;border-color:white}
+main[data-village] :is(.text-parchment,.text-echo,.text-ember){color:white}
+main[data-village] :is(.hud-pop,.hud-btn,[data-hud-menu-open],.panel) {filter:grayscale(1)}
+main[data-village] :is(.hud-pop,.panel) :is(button,a,.field,kbd) {border-radius:0}
+main[data-village] [data-preview-left]{width:max-content;max-width:84vw;top:max(96px,10vh)}
+main[data-village] [data-preview-left] p {background:rgba(0,0,0,.76);padding:5px 12px;border:0; color:white;text-shadow:none}
+main[data-village] [data-preview-left] p + p {background:none;text-shadow:0 1px 5px #000,0 1px 2px black}
+:is([data-preview-gate],[data-paper]) :is([data-waitlist-form],[data-waitlist-done]) :is(label,p),
+main[data-village] [data-preview-gate] [data-waitlist-done] p {font-family:inherit;color:black}
+:is([data-preview-gate],[data-paper]) :is([data-waitlist-form],#character) .field {
+  color:black;background:white;box-shadow:none;border-radius:0;border:1px solid #999;
+  font:inherit;padding:10px 12px;min-width:0;width:100%;
+}
+:is([data-preview-gate],[data-paper]) .field::placeholder {color:#666}
+:is([data-preview-gate],[data-paper]) .field:focus-visible {outline:2px solid #000;outline-offset:2px}
+:is([data-preview-gate],[data-paper]) :is([data-waitlist-form],#character) .btn-primary {background:#000;color:white;border-radius:0;box-shadow:none;border:0;font:500 16px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif}
+:is([data-preview-gate],[data-paper]) [data-waitlist-error] {font-weight:600;text-decoration:underline;text-underline-offset:3px}
+:is([data-preview-gate],[data-paper]) button:disabled {cursor:default}
+@media(max-width:480px) {main[data-village] [data-meet-echo] {font-size:13px;padding-inline:12px}}
+
+
+main[data-village] :is(.echo-action-bar,.echo-action-bar button,.echo-action-bar kbd,.echo-reply,[data-talk-panel] input,[data-talk-panel] button) {border-radius:0;box-shadow:none}
+main[data-village] .echo-action-bar {color:white;background:#000d;filter:grayscale(1);border-color:#fff4}
+main[data-village] .echo-action-bar button:first-of-type,main[data-village] .echo-action-bar button:hover,main[data-village] .echo-reply:hover {background:white;color:black}
+main[data-village] .echo-reply {border:1px solid #fff6;min-height:44px;font-size:14px}
+main[data-village] [data-talk-panel] {max-height:68dvh;overflow-y:auto}
+main[data-village] [data-talk-panel] .italic {font-style:normal}
+@media(max-height:480px){main[data-village] [data-talk-panel]{bottom:6px;max-height:59dvh}}
+
+@media(min-width:850px) and (min-aspect-ratio: 1.15) {
+  main[data-village] [data-talk-panel] { left:auto;right:4vw;bottom:6vh;max-width:42vw;transform:none;translate:none;animation:none }
+}
+main[data-village]:has([data-acting]) [data-preview-left] p+p { display:none }

@@ -111,11 +111,11 @@ test("the route asks once and hands it down; a look is never asked the question,
   assert.match(page, /process\.env\.NODE_ENV !== "production" && query\.look === "1"/);
 
   const visit = read("components/planet/ParcelVisit.tsx");
-  assert.match(visit, /if \(ended\) return <PreviewGate still=\{ended\.still\} \/>;/);
+  assert.match(visit, /if \(ended\) return <PreviewGate onMeet=\{meet\} \/>;/);
 
   const canvas = read("components/planet/ParcelCanvas.tsx");
   assert.match(canvas, /consent=\{preview \? "declined" : consent\}/);
-  assert.match(canvas, /PREVIEW_MS - \(performance\.now\(\) - shownAt\)/);
+  assert.match(canvas, /PREVIEW_MS - \(performance\.now\(\) - shownAt - paused.current\)/);
   // The pilot's visit and the demo's mount the canvas themselves and pass no look.
   for (const own of ["components/pilot/PilotFlow.tsx", "components/demo/YouDemo.tsx"]) assert.doesNotMatch(read(own), /preview=/);
 });
@@ -124,7 +124,8 @@ test("the landing leads with the ungated short story and keeps the full village 
   const landing = read("app/_landing/Landing.tsx");
   const village = read("app/_landing/Village.tsx");
   assert.match(village, /<WaitlistForm\s+where="landing"/);
-  assert.ok(village.indexOf("<WaitlistForm") < village.indexOf("data-walk-in"), "the form stands before the look");
+  assert.ok(village.indexOf("data-village-echo") < village.indexOf("data-walk-in") && village.indexOf("data-walk-in") < village.indexOf("<WaitlistForm"), "try the Echo and walk before registration");
+  assert.match(village, /href=\{MEET_PATH\}/);
   // What the page is made of, apart from what its comments say went.
   const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.doesNotMatch(code(landing), /Splash|Lenis|italic|eyebrow/);

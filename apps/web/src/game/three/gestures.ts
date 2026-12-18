@@ -49,6 +49,9 @@ export interface GestureFrame {
 }
 
 export interface GestureState {
+  /** Palm goals shared by the procedural and skinned rigs, in actor space. */
+  R?: V | null;
+  L?: V | null;
   /** Something is in the hand, or in both. */
   grip: boolean;
   twoHanded: boolean;
@@ -297,10 +300,18 @@ const MOTIONS: Record<Gesture, Motion> = {
     return { sit: seated ? 1 : 0, crouch: seated ? 0 : 0.22, pitch: (seated ? 0.1 : -0.12) - heave * 0.14, shift: [-0.05 * heave, 0, 0], legs: seated ? undefined : { L: [-0.5, 0.5, 0], R: [0.25, 0.35, -0.3] }, R: hand(0), L: mirror(hand(Math.PI)), grip: true, two: true, progress: k };
   },
   knock: (f, k) => {
-    // The knuckles on the door, three times.
-    const rap = Math.max(0, Math.sin(clamp((k - 0.22) / 0.6) * Math.PI * 3)) ** 3;
+    // Three short strikes, each with a wind-up and a softer rebound.
+    const stroke = clamp((k - 0.2) / 0.63) * 3;
+    const beat = stroke % 1;
+    const rap = seg(beat, 0.1, 0.43) * (1 - seg(beat, 0.57, 0.94));
     const at = thing(f, 0.84);
-    return { pitch: 0.08, R: k < 0.2 ? mixV(HIP, [0.08, at[1], at[2] - 0.12], seg(k, 0, 0.2)) : k > 0.85 ? mixV([0.08, at[1], at[2] - 0.12], HIP, seg(k, 0.85, 1)) : [0.08, at[1], at[2] - 0.12 + rap * 0.1], released: Math.min(3, Math.floor(clamp((k - 0.22) / 0.6) * 3 + 0.5)) };
+    const raise = seg(k, 0, 0.2) * (1 - seg(k, 0.83, 1));
+    const reach: V = [0.071, at[1] - 0.012 * (1 - rap), at[2] - 0.097 * (1 - rap) - 0.02];
+    return {
+      pitch: raise * (0.036 + rap * 0.023), twist: -0.08 * raise,
+      nod: -0.044 * raise, shift: [0.012 * raise, 0, 0],
+      R: mixV(HIP, reach, raise), released: Math.min(3, Math.floor(stroke + 0.5)),
+    };
   },
   push: (f, k) => {
     // Shoulders down behind it and the legs driving.
@@ -763,7 +774,7 @@ export function gestureCharacter(p: CharacterParts, gesture: Gesture, f: Gesture
     hand(-1, s.L);
   }
   p.root.updateMatrixWorld(true);
-  return { grip: (s.grip ?? false) && w > 0.5, twoHanded: s.two ?? false, released: s.released ?? 0, progress: s.progress ?? k, advance: (s.advance ?? 0) * w };
+  return { R: s.R, L: s.L, grip: (s.grip ?? false) && w > 0.5, twoHanded: s.two ?? false, released: s.released ?? 0, progress: s.progress ?? k, advance: (s.advance ?? 0) * w };
 }
 
 const a = new THREE.Vector3();

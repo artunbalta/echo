@@ -122,3 +122,30 @@ test("a missing hiker and reduced motion yield a working distant silhouette enco
   await expect(scene).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a guest can rehearse, resume the visit and return after time runs out", async ({page}) => {
+  await page.addInitScript(() => {
+    const now = performance.now.bind(performance);
+    performance.now = () => now() + Number(document.body?.dataset.elapsed ?? 0);
+  });
+  await page.goto(village + "?look=1#meet-your-echo", {waitUntil:"domcontentloaded"});
+  const meeting = page.locator("[data-encounter]");
+  await expect(meeting).toBeVisible({timeout:90000});
+  await expect(page.locator("[data-recall]")).toHaveCount(0);
+  await page.evaluate(() => {document.body.dataset.elapsed="45000"});
+  await page.locator("[data-rehearse]").click();
+  await page.locator("[data-response=act]").click();
+  await expect(meeting).toHaveAttribute("data-encounter", "predict");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-preview-left]")).toBeVisible();
+  await page.locator("[data-meet-echo]").click();
+  await expect(meeting).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-preview-left]")).toBeVisible();
+  await page.evaluate(() => {document.body.dataset.elapsed="90000"});
+  await expect(page.locator("[data-preview-gate]")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.locator("[data-preview-gate] [data-try-echo]").click();
+  await expect(meeting).toBeVisible({timeout:90000});
+  expect(await page.evaluate(() => localStorage.getItem("echo.calls"))).toBeNull();
+});

@@ -13,3 +13,6 @@ export const OPEN_VILLAGE = "84dcee5ffffffff";
 
 /** Where "walk in" leads. */
 export const OPEN_VILLAGE_PATH = `/parcel/${OPEN_VILLAGE}`;
+
+/** A full visitor can inspect their memories. A guest can rehearse without a save. */
+export const MEET_PATH = OPEN_VILLAGE_PATH + "#meet-your-echo";

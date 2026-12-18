@@ -181,10 +181,10 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
         <div className="flex flex-wrap items-center gap-1.5">
           {meter}
           {under}
-          {mayMeet && !study && !controls && !panelOpen && !menuOpen && !inspecting ? (
+          {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (
             <button data-meet-echo type="button" onClick={meet} onMouseDown={noFocus}
-              className="hud-in pointer-events-auto flex h-7 items-center gap-1.5 rounded-full border border-[#f9d89a]/55 bg-[#14141e]/85 px-2.5 text-[12px] font-medium text-[#ffe7ba] hover:bg-[#171622]">
-              <Glyph d={rings} />{meetTitle}
+              className="hud-in pointer-events-auto inline-flex min-h-[40px] items-center bg-white px-4 text-sm font-medium tracking-tight text-black hover:bg-neutral-200">
+              {meetTitle}
             </button>
           ) : null}
         </div>
@@ -229,7 +229,7 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
                 <p className={group}>{t(lang, "menu.group.echo")}</p>
                 {mayMeet && <button type="button" role="menuitem" data-hud-encounter onMouseDown={noFocus} onClick={meet} className={item}>
                   <Glyph d={rings} />
-                  <span className="flex-1 text-[#ffe7ba]">{meetTitle}</span>
+                  <span className="flex-1 text-white">{meetTitle}</span>
                 </button>}
                 <button type="button" role="menuitem" data-hud-envelopes onMouseDown={noFocus} onClick={ask("echo:envelopes")} className={item}>
                   <Glyph d="M1.5 3.5h13v9h-13zM1.8 3.9 8 8.6l6.2-4.7" />
