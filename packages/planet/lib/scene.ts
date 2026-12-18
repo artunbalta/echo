@@ -325,6 +325,15 @@ export function createSceneHeight(
   calibration: Calibration,
   options: SceneHeightOptions,
 ): (x: number, y: number) => number {
+  return sceneSampler(patch, field, calibration, options);
+}
+
+// Region construction supplies a dense buffer of macro samples. Isolated
+// props and points outside that lattice keep using the sparse cache.
+function sceneSampler(
+  patch: TangentPatch, field: TerrainField, calibration: Calibration, options: SceneHeightOptions,
+  grid?: { half: number; size: number; ground: Float64Array },
+): (x: number, y: number) => number {
   const heightScaleM = options.heightScaleM;
   const step = options.resolution;
   if (!(step > 0)) throw new RangeError(`resolution must be a positive step in metres, got ${step}`);
@@ -383,6 +392,12 @@ export function createSceneHeight(
   }
 
   const groundAt = (i: number, j: number): number => {
+    if (grid && Math.abs(i) <= grid.half && Math.abs(j) <= grid.half) {
+      const idx = (j + grid.half) * grid.size + i + grid.half;
+      const cached = grid.ground[idx]!;
+      if (!Number.isNaN(cached)) return cached;
+      return grid.ground[idx] = macroAt(i * step, j * step);
+    }
     const k = key(i, j);
     let value = ground.get(k);
     if (value === undefined) {
@@ -404,10 +419,13 @@ export function createSceneHeight(
     return lowest;
   };
 
+  const denseOffsets = grid ? new Float64Array(grid.ground.length).fill(NaN) : null;
   const offsetAt = (i: number, j: number): number => {
+    const idx = grid && Math.abs(i) <= grid.half && Math.abs(j) <= grid.half
+      ? (j + grid.half) * grid.size + i + grid.half : -1;
     const k = key(i, j);
-    let value = offset.get(k);
-    if (value === undefined) {
+    let value = idx >= 0 ? denseOffsets![idx] : offset.get(k);
+    if (value === undefined || Number.isNaN(value)) {
       const x = i * step;
       const y = j * step;
       let sum = 0;
@@ -427,7 +445,8 @@ export function createSceneHeight(
       const h = erodedGroundAt(i, j);
       const t = h <= 0 ? 0 : h >= detail.taperM ? 1 : fade(h / detail.taperM);
       value = sum * t;
-      offset.set(k, value);
+      if (idx >= 0) denseOffsets![idx] = value;
+      else offset.set(k, value);
     }
     return value;
   };
@@ -999,14 +1018,6 @@ export function buildRegionScene(
     const [lat, lng] = cellToLatLng(c);
     return patch.toLocal(latLngToVec3(lat, lng)) ?? [0, 0];
   });
-  // THE height function, built once and handed out on the scene, so the mesh, the mover, the camera
-  // and every prop are seated by one piece of code. The displacement lives on this same lattice.
-  const heightAt = createSceneHeight(patch, field, calibration, {
-    heightScaleM: opts.heightScaleM,
-    resolution: step,
-    ...("detail" in opts ? { detail: opts.detail } : {}),
-  });
-
   // The lattice: grid line i is at (i - half) * step, so the anchor centre is a vertex and every
   // vertex is an integer multiple of the step. One extra line past the bound each side, so the
   // emitted rim never runs out of corners.
@@ -1021,8 +1032,13 @@ export function buildRegionScene(
   //    step of an inside point. Everything else is never sampled, which is what keeps the corners
   //    of the square from costing 40% of the build.
   const inside = new Uint8Array(n * n);
+  const cellOf = new Int16Array(n * n).fill(-1);
   for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) if (bound.contains(at(i), at(j))) inside[j * n + i] = 1;
+    for (let i = 0; i < n; i++) {
+      const idx = j * n + i;
+      cellOf[idx] = bound.locate(at(i), at(j));
+      if (cellOf[idx]! >= 0) inside[idx] = 1;
+    }
   }
   const needed = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
@@ -1043,7 +1059,7 @@ export function buildRegionScene(
   //    and nothing else, so a vertex shared by two chunks is sampled once and copied twice.
   const heights = new Float64Array(n * n);
   const biomes = new Uint8Array(n * n);
-  const cellOf = new Int16Array(n * n).fill(-1);
+  const macro = new Float64Array(n * n).fill(NaN);
   const biomeIndex = new Map<Biome, number>();
   BIOMES.forEach((b, i) => biomeIndex.set(b, i));
   const cellAtLocal = (x: number, y: number): number => {
@@ -1057,10 +1073,27 @@ export function buildRegionScene(
       if (!needed[idx]) continue;
       const x = at(i);
       const y = at(j);
-      heights[idx] = heightAt(x, y);
-      biomes[idx] = biomeIndex.get(biomeAtLocal(patch, field, calibration, x, y))!;
-      cellOf[idx] = cellAtLocal(x, y);
+      const d = patch.toDirection(x, y);
+      const elevation = normalisedHeight(field.elevation(d), calibration);
+      macro[idx] = elevation * opts.heightScaleM;
+      const surface = elevation <= 0 ? "ocean" : biome(elevation, field.moisture(d), field.temperature(d));
+      biomes[idx] = biomeIndex.get(surface)!;
+      // Interior membership was already decided by the projected H3 polygons.
+      // Delegate ties and the one-step rim to the exact spherical cell lookup.
+      const c = cellOf[idx]!;
+      if (c < 0 || cellOf[idx-1] !== c || cellOf[idx+1] !== c || cellOf[idx-n] !== c || cellOf[idx+n] !== c) {
+        cellOf[idx] = cellAtLocal(x, y);
+      }
     }
+  }
+
+  const heightAt = sceneSampler(patch, field, calibration, {
+    heightScaleM: opts.heightScaleM, resolution: step,
+    ...("detail" in opts ? { detail: opts.detail } : {}),
+  }, { half, size: n, ground: macro });
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const idx = j * n + i;
+    if (needed[idx]) heights[idx] = heightAt(at(i), at(j));
   }
 
   // 3. Vertex normals by central difference over the lattice, in three's frame. A local normal is

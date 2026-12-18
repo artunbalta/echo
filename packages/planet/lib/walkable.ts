@@ -81,11 +81,14 @@ function insideConvex(polygon: ReadonlyArray<readonly [number, number]>, x: numb
  * A point is in the region when it is inside any of them. The gnomonic projection keeps every
  * cell convex, so membership is a sign test per edge.
  */
-export function regionBound(cell: string, k: number, radiusKm: number): RegionBound {
+export function regionBound(cell: string, k: number, radiusKm: number): RegionBound & {
+  /** Index in gridDisk order. A negative index is outside the union. */
+  locate(x: number, y: number): number;
+} {
   const anchor = createTangentPatch(cell, radiusKm);
-  const polygons: Array<Array<[number, number]>> = [];
+  const polygons: Array<{ index: number; points: [number, number][]; x0: number; y0: number; x1: number; y1: number }> = [];
   let radiusM = 0;
-  for (const c of gridDisk(cell, k)) {
+  for (const [index, c] of gridDisk(cell, k).entries()) {
     const polygon: Array<[number, number]> = [];
     for (const [lat, lng] of cellToBoundary(c)) {
       const local = anchor.toLocal(latLngToVec3(lat, lng));
@@ -93,13 +96,21 @@ export function regionBound(cell: string, k: number, radiusKm: number): RegionBo
       polygon.push([local[0], local[1]]);
       radiusM = Math.max(radiusM, Math.hypot(local[0], local[1]));
     }
-    if (polygon.length >= 3) polygons.push(polygon);
+    if (polygon.length >= 3) {
+      const xs = polygon.map(([x]) => x), ys = polygon.map(([, y]) => y);
+      polygons.push({ index, points: polygon, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+    }
   }
   const r2 = radiusM * radiusM;
-  return {
-    radiusM,
-    contains: (x, y) => x * x + y * y <= r2 && polygons.some((p) => insideConvex(p, x, y)),
-  };
+  function locate(x: number, y: number) {
+    if (x * x + y * y > r2) return -1;
+    for (const p of polygons) {
+      if (x < p.x0 || x > p.x1 || y < p.y0 || y > p.y1) continue;
+      if (insideConvex(p.points, x, y)) return p.index;
+    }
+    return -1;
+  }
+  return { radiusM, locate, contains: (x, y) => locate(x, y) >= 0 };
 }
 
 // ── walkability ─────────────────────────────────────────────────────────────────

@@ -14,9 +14,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cellToChildren, getResolution, gridDisk } from "h3-js";
+import { cellToChildren, getResolution, gridDisk, latLngToCell } from "h3-js";
 
-import { cellAreaKm2 } from "../lib/geo.js";
+import { cellAreaKm2, vec3ToLatLng } from "../lib/geo.js";
 import { landFractionOfCell } from "../lib/land.js";
 import { PLANET_PARAMS } from "../lib/manifest.js";
 import { seedInventory } from "../lib/rounds.js";
@@ -797,3 +797,18 @@ function insideWithSlack(
   }
   return true;
 }
+
+test("region membership reuses the projected polygons without changing parcel ownership", () => {
+  const res = getResolution(DEMO_CELL);
+  const patch = createTangentPatch(DEMO_CELL, RADIUS);
+  const bound = regionBound(DEMO_CELL, 1, RADIUS);
+  const cells = gridDisk(DEMO_CELL, 1);
+  const step = bound.radiusM / 48;
+  for (let i = -48; i <= 48; i++) for (let j = -48; j <= 48; j++) {
+    const x = (i + .267) * step, y = (j + .307) * step;
+    const [lat, lng] = vec3ToLatLng(...patch.toDirection(x, y));
+    const index = cells.indexOf(latLngToCell(lat, lng, res));
+    assert.equal(bound.locate(x, y), index);
+    assert.equal(bound.contains(x, y), index >= 0);
+  }
+});
