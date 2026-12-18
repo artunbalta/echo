@@ -8,7 +8,19 @@ The coefficients in [model.ts](model.ts) are authored assumptions. No player dat
 
 For a scene with coefficients (b, u, v, w), a hypothesis (r, t, e) gives probability **q = sigmoid(b + ur + vt + we)**. The cart and the ticket share time pressure. Rain and rowing share physical cost. The scene-only baseline averages q under the prior. For the personalized forecast, multiply each prior mass by q for each previous choice of option 0, or 1 − q for option 1, using that earlier scene's coefficients. Normalize these masses and average the new scene's q. No random sampling is needed.
 
-All probabilities and the weighted standard deviation of q across hypotheses are sealed in basis points. The spread describes disagreement among assumptions. It does not establish calibration or a confidence interval. Option 0 wins at or above 5000 basis points. For an explanation, flip each earlier answer separately, keep all others fixed, and show the largest absolute change in the next probability. Earliest wins a tie. This describes sensitivity of a computation. A person's reasons remain unknown.
+All probabilities and the weighted standard deviation of q across hypotheses are sealed in basis points. The spread describes disagreement among assumptions. It does not establish calibration or a confidence interval. Option 0 wins at or above 5000 basis points. These are probabilities assigned by this model. A person's reasons remain unknown.
+
+### Explanation and replay
+
+The question “Why?” uses the conditional Shapley decomposition. For target scene t and a subset S of its earlier answers, v(S) is the model probability for t in basis points, conditioned on just those observations. Omitted likelihood factors integrate to one. The scene indices and target never change. Average each answer's marginal contribution v(S ∪ {i}) − v(S) across every ordering. For n answers each subset has weight |S|! (n − |S| − 1)! / n!. Assign leftover basis points in descending order of fractional remainder. The displayed contributions plus the scene prior exactly reconstruct the sealed probability, even when the contributions have different signs.
+
+The question “What if?” begins by reversing the single earlier answer with the largest absolute impact, with the earliest breaking ties. The player can then change any combination of answers. Recompute the joint posterior for each combination because the effects need not add linearly. The reversal count shows how many individual flips cross the decision threshold. Neither replay changes the record.
+
+### Prospective comparison
+
+[All 16 paths](AUDIT.md) compare model 2 with a scene-only forecast, a context-free preference model and a sequential mixture. Each probability is fixed before its answer is scored. The mixture's weights update after the outcome. Its total likelihood must equal the average sequence likelihood of the three experts. The test suite checks this identity, invariance to future answers and conditional contributions against an independent enumeration of complete histories. Run `node --import tsx scripts/crossingAudit.mts` from `apps/web` to reproduce the table.
+
+The two new benchmarks are for offline analysis only. They do not enter the live model, saved record, invitation, or field export. A controlled study would still need frozen items, participant-level splits and a predeclared primary comparison. Do not select a winner by treating the possible paths as equally frequent users.
 
 ### Integrity and evaluation
 

@@ -35,6 +35,12 @@ const bp = (x: number) => Math.round(10000 * x);
 /** Only answers already made in this run can change the next probabilities.
  * Both predictions target the same scene. No fitting to the current outcome. */
 export function predict(past: readonly Pick[]) {
+  return posterior(past, (1 << past.length) - 1);
+}
+
+// Omitting an observation integrates over that answer. Its scene remains
+// in the timeline so the forecast target and the other loadings never move.
+function posterior(past: readonly Pick[], observed: number) {
   const target = past.length;
   if (!FERRY_STOPS[target] || !past.every((x) => x === 0 || x === 1)) throw Error("history");
   let total = 0,
@@ -43,7 +49,9 @@ export function predict(past: readonly Pick[]) {
     priorMean = 0;
   for (const { prior, p } of hypotheses) {
     let weight = prior;
-    for (const [i, answer] of past.entries()) weight *= answer === 0 ? p[i]! : 1 - p[i]!;
+    for (const [i, answer] of past.entries()) {
+      if (observed & (1 << i)) weight *= answer === 0 ? p[i]! : 1 - p[i]!;
+    }
     const q = p[target]!;
     priorMean += prior * q;
     total += weight;
@@ -63,14 +71,54 @@ export function predict(past: readonly Pick[]) {
 
 /** Replay one changed answer at a time, holding every other earlier answer
  * fixed. Sensitivity of the forecast only, never a claim about motives. */
-export function explain(past: readonly Pick[]) {
+function alternatives(past: readonly Pick[]) {
   if (!past.length) throw Error("history");
   const original = predict(past);
-  const flips = past.map((answer, index) => {
+  return past.map((answer, index) => {
     const changed = [...past];
     changed[index] = answer === 0 ? 1 : 0;
     const alternative = predict(changed);
     return { index, alternative, delta: alternative.p - original.p };
   });
-  return flips.reduce((best, f) => (Math.abs(f.delta) > Math.abs(best.delta) ? f : best));
+}
+
+export function explain(past: readonly Pick[]) {
+  return alternatives(past).reduce((best, f) => (Math.abs(f.delta) > Math.abs(best.delta) ? f : best));
+}
+
+// Exact conditional Shapley values on the sealed probability scale. At
+// most 4 earlier observations, so even the ticket needs only 16 subsets.
+export function decompose(past: readonly Pick[]) {
+  const flips = alternatives(past);
+  const n = past.length;
+  const values = Array.from({ length: 1 << n }, (_, mask) => posterior(past, mask).p);
+  const factorial = [1, 1, 2, 6, 24];
+  const orders = factorial[n]!;
+  const pieces = past.map((_, index) => {
+    const bit = 1 << index;
+    let sum = 0;
+    for (let mask = 0; mask < values.length; mask++) {
+      if (mask & bit) continue;
+      let k = 0;
+      for (let m = mask; m; m &= m - 1) k++;
+      const count = factorial[k]! * factorial[n - 1 - k]!;
+      sum += count * (values[mask | bit]! - values[mask]!);
+    }
+    return { index, points: Math.floor(sum / orders), remainder: ((sum % orders) + orders) % orders };
+  });
+  // Distribute rounding remainders. The displayed signed contributions
+  // reconstruct the stored integer probability exactly, including ties.
+  const baseline = values[0]!;
+  const p = values[values.length - 1]!;
+  const residual = p - baseline - pieces.reduce((total, part) => total + part.points, 0);
+  const ranked = [...pieces].sort((a, b) => b.remainder - a.remainder);
+  for (let i = 0; i < residual; i++) ranked[i]!.points++;
+  const effects = pieces.map(({ index, points }) => ({ ...flips[index]!, points }));
+  return {
+    baseline,
+    p,
+    effects,
+    strongest: effects.reduce((a, b) => Math.abs(a.points) >= Math.abs(b.points) ? a : b),
+    reversals: effects.filter((e) => (e.alternative.p >= 5000) !== (p >= 5000)).length,
+  };
 }

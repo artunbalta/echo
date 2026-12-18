@@ -123,11 +123,11 @@ export default function Landing() {
           </h1>
           <p>
             {tr
-              ? "Dört karar ver. Sen, bir arkadaşın ve ECHO aynı üç kararı tahmin etmeye çalışın."
+              ? "Dört karar ver. Köye vardığında ECHO’nun tahminlerini bir arkadaşınınkilerle karşılaştır."
               : "Can a friend predict your next three choices better than ECHO?"}
           </p>
           <div className={s.actions}>
-            <Link href="/first" data-first-play onClick={chooseLanguage} className={s.play}>
+            <Link href="/first#play" data-first-play onClick={chooseLanguage} className={s.play}>
               {tr ? "Oyna" : "Play"} <Arrow />
             </Link>
             <Link href="/first#invite" data-first-invite onClick={chooseLanguage} className={s.friend}>
@@ -135,7 +135,7 @@ export default function Landing() {
             </Link>
           </div>
           <div className={s.hint}>
-            {tr ? "Yaklaşık 90 saniye. Üyelik gerekmez." : "About 90 seconds. No account needed."}
+            {tr ? "Yaklaşık 90 saniye. Üyelik gerekmez." : "Four choices, then the village. No account needed."}
           </div>
         </div>
         <Faces />
@@ -178,7 +178,7 @@ export default function Landing() {
             ? "Seçimlerin bu cihazda kalır. Üç karar kişiliğini ölçmeye yetmez."
             : "Your choices stay on this device. Three predictions can’t tell you who you are."}
         </p>
-        <Link className={s.play} href="/first" onClick={chooseLanguage}>
+        <Link className={s.play} href="/first#play" onClick={chooseLanguage}>
           {tr ? "Oyna" : "Play"} <Arrow />
         </Link>
       </dialog>

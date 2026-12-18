@@ -30,6 +30,9 @@ test("Turkish mobile visitor can start without the globe, compare their own inte
   await expect(page.locator("[data-first-play]")).toBeVisible();
   await page.locator("[data-first-play]").click();
   await expect(page.locator("[data-story-scene] h1")).toHaveText("Yokuş aşağı");
+  // The standalone crossing has no world handoff. Its API and storage
+  // isolation are tested separately from the landing journey below.
+  await page.goto("/first");
   await page.locator("[data-self]").click();
   const modal = page.getByRole("dialog");
   for (const i of [0, 3, 4]) await modal.locator("button[aria-pressed]").nth(i).click();
@@ -90,4 +93,42 @@ test("a damaged local envelope fails closed", async ({ page }) => {
   await page.reload();
   await expect(page.locator("main [role=alert]")).toContainText("verify");
   await expect(page.locator("[data-reveal]")).toHaveCount(0);
+});
+
+test("Play goes straight to the village on choice four and brings the sealed letters back in memory", async ({ page }) => {
+  await page.route("**/api/**", r => r.fulfill({ json: {} }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("[data-first-play]").click();
+  await expect(page).toHaveURL(/\/first#play$/);
+  for (const [i, option] of [0, 1, 1, 0].entries()) {
+    await page.locator(`[data-story-scene="${i}"] [data-choice="${option}"]`).click();
+  }
+  await expect(page).toHaveURL(/\/parcel\/84dcee5ffffffff$/, { timeout: 30000 });
+  const decline = page.locator("[data-consent-no]");
+  const letters = page.locator("[data-letters]");
+  await expect(decline.or(letters).first()).toBeVisible({ timeout: 30000 });
+  if (await decline.isVisible()) await decline.click();
+  await expect(page.locator("[data-phase=ready]")).toBeVisible({ timeout: 30000 });
+  await expect(letters).toBeVisible();
+  if (await page.locator("[data-hud-controls-ok]").isVisible()) await page.locator("[data-hud-controls-ok]").click();
+  await letters.click();
+  await expect(page.locator("[data-reveal]")).toContainText("1 of 3");
+  await page.locator('[data-receipt="2"]').click();
+  await page.locator("[data-why]").click();
+  await expect(page.locator("[data-effect]")).toHaveCount(3);
+  await expect(page.locator("[data-decomposition]")).toContainText("34.68%");
+  await page.locator("[data-what]").click();
+  const trial = page.locator("[data-trial]");
+  await expect(page.locator("blockquote")).toContainText("51.62%");
+  await trial.getByText("Restore my choices").click();
+  await expect(page.locator("blockquote")).toContainText("still make the same call");
+  await trial.getByText("Help push the cart").click();
+  await trial.getByText("Give up my spot").click();
+  await expect(page.locator("blockquote")).toContainText("would change my call");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-reveal]")).toContainText("1 of 3");
+  expect(await page.evaluate(() => localStorage.getItem("echo.first.ferry.1"))).toBeNull();
+  await page.reload();
+  await expect(page.locator('[data-story-scene="0"]')).toBeVisible();
 });

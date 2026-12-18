@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCrossing } from "./Crossing";
 import { setLang, useLang } from "@/lib/lang";
 import { scenes, type Picks, type Pick, type Lang } from "@/lib/first/story";
 import {
@@ -16,7 +19,7 @@ import {
 } from "@/lib/first/voyage";
 import { ERASED, loadFirst, persist, purgeFirst } from "@/lib/first/store";
 import { hasFriend } from "@/lib/first/friend";
-import { MEET_PATH } from "@/lib/openVillage";
+import { MEET_PATH, OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { step } from "@/lib/steps";
 import { Mark } from "./Objects";
 import Reflection, { Tomorrow } from "./Reflection";
@@ -108,6 +111,9 @@ type Field = {
 };
 
 export default function First({ field }: { field?: Field } = {}) {
+  const router = useRouter();
+  const { round: arrival, transfer } = useCrossing();
+  const [entering, setEntering] = useState(false);
   const preference = useLang();
   const lang = field ? "en" : preference,
     tr = lang === "tr";
@@ -141,11 +147,35 @@ export default function First({ field }: { field?: Field } = {}) {
       const n = ++invalidated.current;
       const loaded = await loadFirst();
       if (!alive || n !== invalidated.current) return;
-      const active = loaded.v ?? newVoyage();
+      let active = loaded.v ?? newVoyage();
+      let writeFailed = false;
+      if (arrival && (location.hash === "#letters" || location.hash === "#play")) {
+        // A verified save takes priority if another tab updated this round.
+        const candidate = loaded.v ?? arrival;
+        if (!loaded.error && candidate.id === arrival.id && !expired(candidate) && await intact(candidate)) {
+          if (!alive || n !== invalidated.current) return;
+          active = candidate;
+          if (location.hash === "#letters" && !candidate.opened) {
+            active = { ...candidate, opened: true };
+            writeFailed = !!loaded.v && !persist(active, loaded.v);
+            step("ferry_revealed");
+          }
+        }
+        if (!alive || n !== invalidated.current) return;
+        transfer(null);
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+      // Someone returning with a finished save can walk in immediately.
+      if (!arrival && location.hash === "#play" && loaded.v?.opened) {
+        setEntering(true);
+        transfer(loaded.v);
+        step("walk_in");
+        router.replace(OPEN_VILLAGE_PATH);
+      }
       sessionID.current = loaded.v?.id ?? "";
       setV(active);
-      setSaved(!!loaded.v);
-      setError(loaded.error ?? null);
+      setSaved(!!loaded.v && !writeFailed);
+      setError(writeFailed ? "storage" : loaded.error ?? null);
       tick(Date.now());
       setAnswered(!!loaded.v && hasFriend(active.id));
       setPanel(
@@ -246,7 +276,15 @@ export default function First({ field }: { field?: Field } = {}) {
         if (n !== invalidated.current) return;
         update(next);
         if (!field && i === 0) step("ferry_chose");
-        if (!field && i === 3) step("ferry_finished");
+        if (!field && i === 3) {
+          step("ferry_finished");
+          if (location.hash === "#play" && await intact(next) && n === invalidated.current) {
+            setEntering(true);
+            transfer(next);
+            step("walk_in");
+            router.push(OPEN_VILLAGE_PATH);
+          }
+        }
       } else if (i === 4) {
         const ok = await intact(v);
         if (n !== invalidated.current) return;
@@ -419,6 +457,11 @@ export default function First({ field }: { field?: Field } = {}) {
                 </button>
               )}
             </section>
+          ) : entering ? (
+            <section className={s.unseal} role="status">
+              <h1>{tr ? "Köye giriyorsun…" : "Entering the village…"}</h1>
+              <p className={s.body}>{tr ? "Tahminlerini köyde Zarflarım’dan açabilirsin." : "Open My letters in the village to see your predictions."}</p>
+            </section>
           ) : !opened ? (
             <section className={s.unseal}>
               <div className={s.time}>{tr ? "Yolculuğun sonu" : "End of the crossing"}</div>
@@ -467,10 +510,22 @@ export default function First({ field }: { field?: Field } = {}) {
                   </button>
                 ))}
               </div>
-              <div className={s.row}>
+              <div className={s.row} data-crossing-actions>
+                {!field && (
+                  <Link data-enter-village className={s.primary} href={OPEN_VILLAGE_PATH} prefetch={false} onClick={() => {
+                    transfer(v);
+                    step("walk_in");
+                  }}>
+                    {tr ? "Köye gir" : "Enter the village"} <Mark />
+                  </Link>
+                )}
+                <button className={s.secondary} data-invite onClick={invite}>
+                  <Mark name="group" />
+                  {inviteText}
+                </button>
                 <button
                   data-reflect
-                  className={s.primary}
+                  className={field ? s.primary : s.link}
                   onClick={() => {
                     setRound(Math.max(0, missed));
                     setPanel("reflect");
@@ -479,11 +534,7 @@ export default function First({ field }: { field?: Field } = {}) {
                   }}
                 >
                   {tr ? "Yankınla tanış" : "Meet your Echo"}
-                  <Mark />
-                </button>
-                <button className={s.secondary} data-invite onClick={invite}>
-                  <Mark name="group" />
-                  {inviteText}
+                  {field && <Mark />}
                 </button>
               </div>
               {!field && (

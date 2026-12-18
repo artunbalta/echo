@@ -1,5 +1,5 @@
 import { reachPalm } from "./actionContact";
-import { PoseFollow } from "./bodyMotion";
+import { PoseFollow, phraseBeat } from "./bodyMotion";
 import { approachAngle, Footing, strideHz } from "./footing";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -43,6 +43,9 @@ type Skin = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 // These skins have wrists but no phalanges. Derive a relaxed curl and
 // a closed grip from each skin's bind pose once per model. The two morph
 // weights are per actor; the shared geometry stays immutable during play.
+const strikingHand = new WeakMap<THREE.BufferGeometry, number[]>();
+const contactPoint = new THREE.Vector3(), contactGoal = new THREE.Vector3();
+
 function gripShapes(mesh: Skin) {
   const g = mesh.geometry;
   const { position, skinIndex, skinWeight } = g.attributes;
@@ -65,6 +68,7 @@ function gripShapes(mesh: Skin) {
         break;
       }
     }
+    if (side === "Left") strikingHand.set(g, fingers);
     const shape = new THREE.BufferAttribute(new Float32Array(position.count * 3),3);
     const base = tip * .435;
     for (const i of fingers) {
@@ -345,6 +349,30 @@ class PersonMesh {
     reachPalm(this.bones[side+"Arm"], this.bones[side+"ForeArm"], this.bones[side+"Hand"], at,
       this.root.rotation.y, side === "Left" ? 1 : -1, weight);
   }
+  /** Project the actual curled fingers onto the plane. Changing the elbow
+   * also changes the hand angle, so refine the correction on the new pose. */
+  knockContact(plane: THREE.Vector3, outward: THREE.Vector3, gap: number, weight: number) {
+    const tips = strikingHand.get(this.mesh.geometry);
+    if (!tips?.length || weight <= 0) return;
+    // SkinnedMesh updates its inverse bind on updateMatrixWorld. Solve
+    // against this frame even before the renderer has visited the actor.
+    this.mesh.parent?.updateWorldMatrix(true, false);
+    this.mesh.updateMatrixWorld(true);
+    for (let pass = 0; pass < 3; pass++) {
+      this.palm("Left", contactGoal);
+      let nearest = Infinity;
+      for (const index of tips) {
+        this.mesh.getVertexPosition(index, contactPoint);
+        contactPoint.applyMatrix4(this.mesh.matrixWorld).sub(plane);
+        nearest = Math.min(nearest, contactPoint.dot(outward));
+      }
+      const correction = gap - nearest;
+      if (Math.abs(correction) < .0007) break;
+      contactGoal.addScaledVector(outward, THREE.MathUtils.clamp(correction, -.09, .09) * weight);
+      this.reach("Left", contactGoal, 1);
+      if (weight < 1) break;
+    }
+  }
   direction(side: "Left" | "Right", out: THREE.Vector3) {
     this.bones[side+"ForeArm"].getWorldPosition(offset);
     return this.palm(side, out).sub(offset).normalize();
@@ -388,10 +416,13 @@ class PersonMesh {
     this.mesh.material.color.copy(look.cloth).lerp(WHITE, 0.73);
     this.shirt.copy(look.cloth).multiplyScalar(3).lerp(WHITE, 0.32);
     const moving = p.activity === "walk" || p.activity === "play";
-    const idle = p.talk ? .12 : moving ? .38 : .28;
+    const idle = moving ? .38 : .28;
+    const beat = (side: number) => p.phrase === undefined || p.load || p.task ? 0 :
+      (p.talk ?? 0) * phraseBeat(p.phrase - .115, p.phase0, side);
+    const left = beat(1), right = p.lantern ? 0 : beat(-1);
     this.grip(
-      p.task || p.load === "both" || p.load === "right" ? .83 : idle,
-      p.task || p.lantern || (p.load && p.load !== "right") ? .83 : idle,
+      p.task || p.load === "both" || p.load === "right" ? .83 : idle * (1 - left),
+      p.task || p.lantern || (p.load && p.load !== "right") ? .83 : idle * (1 - right),
       fresh ? 1 : elapsed,
     );
     this.walk(p.time, moving ? p.speed : 0, p.phase0 / (Math.PI * 2));
@@ -404,7 +435,7 @@ class PersonMesh {
     if (p.portrait) {
       const t = p.time + p.phase0;
       const talk = p.talk ?? 0;
-      this.bones.Head.rotateX(0.029 * Math.sin(t * 1.42) + 0.057 * talk * Math.sin(t * 6.2));
+      this.bones.Head.rotateX(0.029 * Math.sin(t * 1.42) + 0.014 * talk * Math.sin(t * 6.2));
       this.bones.Head.rotateY(0.046 * Math.sin(t * 0.89) + 0.044 * talk * Math.sin(t * 2.31));
       this.bones.Spine02.rotateX(0.014 * Math.cos(t * 1.83));
     }
@@ -444,6 +475,14 @@ class PersonMesh {
         this.root.rotateX(Math.PI / 2);
         this.root.rotateZ(Math.PI);
       }
+    }
+    if (left || right) {
+      this.bones.LeftShoulder.rotateY(-.09 * left);
+      this.bones.RightShoulder.rotateY(.09 * right);
+      this.bones.LeftForeArm.rotateY(.37 * left);
+      this.bones.RightForeArm.rotateY(-.37 * right);
+      this.bones.LeftHand.rotateX(.16 * left);
+      this.bones.RightHand.rotateX(.16 * right);
     }
     this.root.position.y = p.y + this.follow.update(
       elapsed, this.root.position.y - p.y, moving, fresh, !!p.task || !!p.lantern || !!p.load,

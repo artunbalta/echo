@@ -28,6 +28,7 @@
  * NO BUTTON TAKES FOCUS. Space is jump and WASD walks, so a focused button would eat both; each one
  * cancels its mousedown, as the inspector and the meter do.
  */
+import { LetterLink } from "@/components/first/Crossing";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -182,10 +183,13 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
           {meter}
           {under}
           {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (
+            <>
+            <LetterLink className="hud-in pointer-events-auto inline-flex min-h-[40px] items-center bg-black px-2 text-[13px] font-medium text-white hover:bg-neutral-800" />
             <button data-meet-echo type="button" onClick={meet} onMouseDown={noFocus}
-              className="hud-in pointer-events-auto inline-flex min-h-[40px] items-center bg-white px-4 text-sm font-medium tracking-tight text-black hover:bg-neutral-200">
+              className="hud-in pointer-events-auto inline-flex min-h-[40px] items-center bg-white px-4 text-sm max-sm:px-2 max-sm:text-[13px] font-medium tracking-tight text-black hover:bg-neutral-200">
               {meetTitle}
             </button>
+            </>
           ) : null}
         </div>
         {news.length > 0 ? (

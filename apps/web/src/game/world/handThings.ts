@@ -64,6 +64,7 @@ interface Shot {
 const TOOLS: ReadonlySet<HandItem> = new Set<HandItem>(["hammer", "pickaxe", "brush"]);
 
 export function handThings(s: number): HandThings {
+  const horizontal = new THREE.Vector3(1, 0, 0);
   const group = new THREE.Group();
   group.name = "player:hand";
   const materials: THREE.Material[] = [];
@@ -102,7 +103,7 @@ export function handThings(s: number): HandThings {
     },
     coin: () => mesh(new THREE.CylinderGeometry(0.03 * s, 0.03 * s, 0.01 * s, 8), mat(0xd9b24a)),
     loaf: () => {
-      const o = mesh(new THREE.SphereGeometry(0.1 * s, 8, 5), mat(0xb9824a));
+      const o = mesh(new THREE.SphereGeometry(0.1 * s, 24, 16), mat(0xb9824a));
       o.scale.set(1.5, 0.7, 0.9);
       return o;
     },
@@ -112,8 +113,7 @@ export function handThings(s: number): HandThings {
       return g;
     },
     log: () => {
-      const o = mesh(new THREE.CylinderGeometry(0.07 * s, 0.07 * s, 0.55 * s, 7), wood);
-      o.rotation.z = Math.PI / 2;
+      const o = mesh(new THREE.CylinderGeometry(0.07 * s, 0.07 * s, 0.55 * s, 20).rotateZ(Math.PI / 2), wood);
       return o;
     },
     stone: () => mesh(new THREE.BoxGeometry(0.28 * s, 0.16 * s, 0.2 * s), stone),
@@ -202,7 +202,8 @@ export function handThings(s: number): HandThings {
       if (showing && showing !== kind) one(showing).visible = false;
       const o = one(kind);
       o.position.copy(at);
-      if (along && TOOLS.has(kind)) o.quaternion.setFromUnitVectors(up, along);
+      if (along && kind === "log") o.quaternion.setFromUnitVectors(horizontal, along);
+      else if (along && TOOLS.has(kind)) o.quaternion.setFromUnitVectors(up, along);
       else o.rotation.set(0, yaw, 0);
       o.visible = true;
       showing = kind;

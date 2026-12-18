@@ -209,7 +209,7 @@ export interface VillagersLayer extends WorldLayer {
    * it. PRESENTATION ONLY, and only for this viewer: the schedule — what everyone else sees — is
    * unchanged, which is why this can exist without a server (C27, L2).
    */
-  replyFor?(id:string,duration:number):void;
+  replyFor?(id:string,duration:number,delay?:number):void;
   portrait(): {x:number;y:number;z:number}|null;
   hold(id: string | null): void;
   /** A villager is being talked to (`hold`): their plate stays. */
@@ -339,7 +339,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   /** A villager's own line to the stranger, held over them for a few seconds. */
   let spoken: { id: string; text: string; until: number } | null = null;
   let near: NearVillager | null = null;
-  let replyUntil=0;
+  let replyStart = 0, replyUntil = 0;
   let held: { id: string; x: number; y: number; activity: string; heading: number } | null = null;
   /** Who has a seat on which bench today (the schedule's own seats, read back off the plans). */
   const benchOf = new Map<string, number>();
@@ -628,8 +628,12 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           && Math.abs(lookYaw ?? Math.PI) < 1.32 && since >= 0 && since < 1.56
           ? Math.sin(Math.PI * since / 1.56) ** 2 : 0;
         let talk = speaking.has(d.person) ? 1 : 0;
-        if(held?.id===d.person)talk=Math.max(0,Math.min(1,(replyUntil-seconds)*3));
-        if (!talk && w.activity === "stand" && company.has(d.person)) {
+        const phrase = held?.id === d.person && replyStart > 0 ? seconds - replyStart : undefined;
+        if (held?.id === d.person) {
+          talk = phrase === undefined ? 0 : THREE.MathUtils.smoothstep(phrase, 0, .16) *
+            (1 - THREE.MathUtils.smoothstep(seconds, replyUntil - .32, replyUntil));
+        }
+        if (!talk && held?.id !== d.person && w.activity === "stand" && company.has(d.person)) {
           const slot = (seconds + hashUnit(`${d.person}/talk`) * 7) / 3.4;
           const k = Math.floor(slot);
           if (hashUnit(`${d.person}/${k}`) < 0.3) talk = Math.sin(Math.PI * (slot - k));
@@ -653,6 +657,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
             time: seconds,
             phase0: hashUnit(d.person) * Math.PI * 2,
             talk,
+            phrase,
             portrait:held?.id===d.person,
             lookYaw,
             wave,
@@ -989,7 +994,11 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
     },
 
     holding: () => held !== null,
-    replyFor(id,duration){if(held?.id===id)replyUntil=performance.now()/1000+duration;},
+    replyFor(id, duration, delay = 0) {
+      if (held?.id !== id) return;
+      replyStart = performance.now() / 1000 + delay;
+      replyUntil = replyStart + duration;
+    },
     portrait(){
       if(!held)return null;
       const at=lastAt.get(held.id),look=looks.get(held.id);
@@ -999,7 +1008,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
 
     hold(id) {
       if (id === (held?.id ?? null)) return;
-      replyUntil=0;
+      replyStart = replyUntil = 0;
       if (held) {
         const at = lastAt.get(held.id);
         released = at ? { id: held.id, x: at.x, y: at.y, at: performance.now() / 1000 } : null;

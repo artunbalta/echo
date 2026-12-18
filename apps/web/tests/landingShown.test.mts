@@ -81,7 +81,7 @@ test("the bilingual film plays locally on demand and ends on the first choice", 
   assert.match(player, /<audio preload="none"[^>]+src="\/film\/the-dot\.m4a"/);
   assert.ok(statSync(resolve(WEB, "public/film/the-dot.m4a")).size > 10000);
   assert.match(player, /prefers-reduced-motion: reduce/);
-  assert.match(player, /href="\/first"/);
+  assert.match(player, /href="\/first#play"/);
   assert.match(player, /<summary>/);
   assert.match(art, /Helvetica Neue/);
   assert.doesNotMatch(player + art, /<iframe|https?:|Jersey|Pixelify|navigator\.language/);

@@ -21,6 +21,7 @@
 
 import * as THREE from "three";
 import type { ColliderIndex } from "@echo/planet";
+import { phraseBeat } from "./bodyMotion";
 import { doorContact } from "./actionContact";
 import type { HouseFootprint, SettlementLayer } from "./settlementLayer";
 import { wallBoomLimit,cylinderBoomLimit } from "./cameraObstacles";
@@ -100,6 +101,7 @@ export interface PlayerLayer extends WorldLayer {
    * to whoever talks to them. Nothing while walking, in an act or in a boat; the next step turns it again.
    */
   face(at: { x: number; y: number }): void;
+  speakFor?(duration: number): void;
   /** The seat the body is on, or null: whoever sits beside it keeps clear of it. */
   seat(): Seat | null;
   wantsToMove(): boolean;
@@ -275,11 +277,14 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
   let advance = 0;
   let wants = false;
   let carrying = false;
+  let speechStart = 0, speechLength = 0, carryLift = 0;
+  const otherPalm = new THREE.Vector3(), loadAxis = new THREE.Vector3();
   let cargo: HandItem = "log";
   let doorFor: ((ref: string) => ReturnType<typeof doorContact> | null) | undefined;
   let doorway: { x: number; y: number; floor: number } | null = null;
   let obstructed = false;
   const palmTarget = new THREE.Vector3();
+  const doorPlane = new THREE.Vector3(), outward = new THREE.Vector3();
   const carryAt = new THREE.Vector3();
   let boating = false;
   let rafting = false;
@@ -480,10 +485,6 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
               acting.arrived = true;
               acting.heading = facing;
               acting.t = 0;
-              if (acting.act.gesture === "knock") {
-                const feet = Math.max(0, ctx.frame.heightAtTile(state.x, state.y)) + deckLift + stepLift;
-                acting.act.upM = THREE.MathUtils.clamp(doorway.floor + 1.29 - feet, 1.2, 1.52);
-              }
             }
           }
         } else {
@@ -594,6 +595,10 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       if (acting?.act && acting.arrived && acting.target) {
         const a = acting.act;
         const ahead = Math.hypot(acting.target.x - state.x, acting.target.y - state.y);
+        if (doorway && a.gesture === "knock") {
+          // Keep the knuckles at chest height as the last step settles.
+          a.upM = THREE.MathUtils.clamp(doorway.floor + 1.55 - parts.root.position.y, 1.26, 1.4);
+        }
         now = gestureCharacter(parts, a.gesture, { t: acting.t, holdS: a.holdS, ahead, side: 0, up: a.upM / ctx.frame.tileM, variant: a.verb, weight: Math.min(1, acting.t / 0.16), seated: acting.seat?.topM != null });
         advance = now.advance;
         if(people) {
@@ -603,6 +608,16 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
           const weight = THREE.MathUtils.smoothstep(acting.t, 0, 0.17);
           if (now.R) people.player.reach("Left", parts.root.localToWorld(palmTarget.fromArray(now.R)), weight);
           if (now.L) people.player.reach("Right", parts.root.localToWorld(palmTarget.fromArray(now.L)), weight);
+          if (doorway && a.gesture === "knock" && now.R) {
+            const k = acting.t / a.holdS;
+            const engage = THREE.MathUtils.smoothstep(k, .105, .225) *
+              (1 - THREE.MathUtils.smoothstep(k, .817, .94));
+            const tile = ctx.frame.tileM;
+            doorPlane.set(acting.target.x * tile, 0, acting.target.y * tile);
+            outward.set(doorway.x - acting.target.x, 0, doorway.y - acting.target.y).normalize();
+            const gap = Math.max(0, ahead - now.R[2] - .02) * tile;
+            people.player.knockContact(doorPlane, outward, gap + .0015, engage);
+          }
           people.player.palm("Left",hand);
           if(now.twoHanded) hand.lerp(people.player.palm("Right",sendTo),.5);
         } else handPoint(parts, now.twoHanded, hand);
@@ -678,25 +693,55 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       if(!now) people?.player.player(parts, speed, !!acting?.arrived || !!easing || boating, state.jumpT>=0,contactWeight>.01,{ctx,cycle:(animTime*9/(2*Math.PI)+.30)%1,dt,run:runBlend});
       if (people && contactWeight > .01 && !gestured && !easing && !carrying)
         people.player.reach(contactSide > 0 ? "Left" : "Right", contactTarget, contactWeight);
+      // The load stays in the body's turning frame. The object and both
+      // hands share one rigid pair of contact points, even while braking.
       if (carrying && !gestured && things) {
-        // Use the load itself, in the same grip used for picking it up.
-        const span = cargo === "log" ? .208 : cargo === "loaf" ? .106 : cargo === "jug" ? .118 : .065;
-        const sway = Math.sin(animTime * 18) * .013 * Math.min(1, speed);
-        const hold = (side: -1 | 1) => {
-          parts!.root.localToWorld(palmTarget.set(side * span / ctx.frame.tileM, .66 + sway, .22));
+        const scale = ctx.frame.tileM / 1.6;
+        const log = cargo === "log", jug = cargo === "jug", stone = cargo === "stone";
+        const span = log ? .191 : jug ? .124 : stone ? .136 : cargo === "loaf" ? .117 : .068;
+        const lift = THREE.MathUtils.smoothstep(carryLift, 0, .3);
+        carryLift += dt;
+        const gait = animTime * 9, motion = Math.min(1, speed);
+        const height = (log ? 1.024 : jug ? 1.094 : 1.06) - .095 * (1-lift)
+          + .009 * Math.sin(gait * 2 - .65) * motion + .003 * Math.sin(performance.now() * .0019);
+        const forward = (jug ? .367 : .33) + .033 * (1 - lift);
+        const gripYaw = people?.player.root.rotation.y ?? yaw;
+        loadAxis.set(Math.cos(gripYaw), log ? .028 * Math.sin(gait - .3) * motion : 0, -Math.sin(gripYaw)).normalize();
+        carryAt.copy(parts.root.position);
+        carryAt.x += Math.sin(gripYaw) * forward * scale;
+        carryAt.z += Math.cos(gripYaw) * forward * scale;
+        carryAt.y += height * scale;
+        for (const side of [1, -1] as const) {
+          palmTarget.copy(carryAt).addScaledVector(loadAxis, side * span * scale);
           if (people) people.player.reach(side > 0 ? "Left" : "Right", palmTarget, 1);
-          else reachCharacter(parts!, side, palmTarget, 1);
-        };
-        hold(1); hold(-1);
-        if (people) people.player.palm("Left", carryAt).lerp(people.player.palm("Right", sendTo), .5);
-        else handPoint(parts, true, carryAt);
-        carryAt.y += cargo === "jug" ? -.005 : .035;
-        things.hold(cargo, carryAt, yaw);
+          else reachCharacter(parts, side, palmTarget, 1);
+        }
+        if (people) {
+          people.player.palm("Left", carryAt);
+          people.player.palm("Right", otherPalm);
+          loadAxis.subVectors(carryAt, otherPalm).normalize();
+          carryAt.lerp(otherPalm, .5);
+        } else handPoint(parts, true, carryAt);
+        carryAt.y += (jug ? .035 : log ? .061 : stone ? .059 : .036) * scale;
+        things.hold(cargo, carryAt, gripYaw, log ? loadAxis : undefined);
         parts.carry.visible = false;
+      }
+      const speaking = performance.now() / 1000 - speechStart;
+      const canTalk = !carrying && !gestured && !easing && !moving && !boating && !contact && speaking < speechLength;
+      const beat = canTalk ? phraseBeat(speaking, 0, 1) *
+        (1 - THREE.MathUtils.smoothstep(speaking, speechLength - .27, speechLength)) : 0;
+      if (beat > 0) {
+        // Give the visible player the first turn in the exchange.
+        parts.root.localToWorld(palmTarget.set(.165 + .048 * Math.sin(4 * speaking),
+          .672 + .085 * beat, .254 + .036 * beat));
+        if (people) people.player.reach("Left", palmTarget, beat);
+        else reachCharacter(parts, 1, palmTarget, beat);
       }
       const grip = now?.grip ? .81 : carrying ? .67 : contact ? 0 : .28;
       const fist = acting?.act?.gesture === "knock" && acting.arrived;
-      people?.player.grip(fist ? .98 : grip, now?.twoHanded || carrying ? grip : .26, dt);
+      const fistWeight = fist ? THREE.MathUtils.smoothstep(acting!.t, .02, .20) *
+        (1 - THREE.MathUtils.smoothstep(acting!.t / acting!.act!.holdS, .83, 1)) : 0;
+      people?.player.grip(THREE.MathUtils.lerp(grip * (1-beat), .99, fistWeight), now?.twoHanded || carrying ? grip : .26, dt);
       things?.update(dt);
       people?.contacts();
       // The camera. The ground it must stay above is the ground the feet stand on: the sea sheet
@@ -737,7 +782,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
           const x = doorway.x * ctx.frame.tileM, z = doorway.y * ctx.frame.tileM;
           const y = tmp.y + 1.26;
           doorFocus.set(x - nx * .2, y, z - nz * .2);
-          const lx = nx * .62 - nz * .77, lz = nz * .62 + nx * .77;
+          const lx = nx * .265 - nz * .964, lz = nz * .265 + nx * .964;
           const room = cameraObstacles?.([x,y,z],[lx,.12,lz],2.15) ?? 2.15;
           frameDoor = room > .94;
           if (frameDoor) doorLens.set(x + lx*room, y + .12*room, z + lz*room);
@@ -804,6 +849,10 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       acting = null;
       now = null;
     },
+    speakFor(duration) {
+      speechStart = performance.now() / 1000;
+      speechLength = duration;
+    },
     face(at) {
       if (acting || boating || state.state === "walk" || state.state === "run") return;
       const dx = at.x - state.x;
@@ -822,6 +871,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
     actSeconds: () => (acting ? (acting.act ? (acting.arrived ? acting.t : 0) : null) : null),
     inFlight: () => things?.flying() ?? 0,
     setCarrying(on, item = "log") {
+      if (on !== carrying || item !== cargo) carryLift = 0;
       carrying = on;
       cargo = item;
     },

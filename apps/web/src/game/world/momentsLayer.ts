@@ -28,6 +28,7 @@
  * schedule everyone sees) is untouched. Its people are passers-by drawn by this layer, not villagers
  * taken out of their day.
  */
+import { HangingLoad } from "./bodyMotion";
 import * as THREE from "three";
 import {
   BENCH,
@@ -371,11 +372,18 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
   let door: THREE.Group | null = null;
   const handAt = new THREE.Vector3();
   const palmA = new THREE.Vector3(), palmB = new THREE.Vector3(), grip = new THREE.Matrix4();
+  const loads = new WeakMap<THREE.Object3D, HangingLoad>();
   const hang = (o: THREE.Object3D, palm: THREE.Vector3, drop: number, yaw: number) => {
     o.visible = true;
-    o.position.copy(palm);
-    o.position.y -= drop * S();
-    o.rotation.set(0, yaw, 0);
+    if (o === props?.staff) {
+      o.position.copy(palm);
+      o.position.y -= drop * S();
+      o.rotation.set(0, yaw, 0);
+      return;
+    }
+    let load = loads.get(o);
+    if (!load) loads.set(o, load = new HangingLoad());
+    load.place(o, palm, drop * S(), yaw, clock.seconds());
   };
   const eggMeshes = new Map<string, THREE.Object3D>();
 

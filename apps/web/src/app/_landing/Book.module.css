@@ -164,7 +164,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 10% 8.5% 3% 13%;
+  padding: 10% 10.5% 3%;
 }
 .cover::before {
   content: "";
@@ -178,6 +178,8 @@
   font-size: 5.3cqw;
   line-height: 0.99;
   letter-spacing: -0.05em;
+  align-self: center;
+  text-align: center;
   max-width: 7.1em;
   text-wrap: balance;
   font-weight: 500;
@@ -256,9 +258,24 @@
 .reverse {
   transform: rotateY(180deg);
 }
-.front:has(.cover) {
+.front:has(.cover), .reverse:has(.cover), .turn :is(.front,.reverse):has(.words) {
   padding: 0;
 }
+.turn .words {width:100%;height:100%;padding:8%}
+.binding:is([data-opening="true"],[data-closing="true"]) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.binding:is([data-opening="true"],[data-closing="true"]) > .illustration {visibility:hidden}
+.binding:is([data-opening="true"],[data-closing="true"]) > .words {
+  background:white;
+  outline:1px solid;
+  box-shadow: 2px 2px white,3px 3px black,5px 5px white,6px 6px black,8px 8px white,11px 11px black;
+}
+.turn {z-index:2}
+.front,.reverse {-webkit-backface-visibility:hidden}
+.binding[data-turning="true"] .art * {animation-play-state:paused}
 @media (prefers-reduced-motion: no-preference) {
   .turn {
     animation: flip 0.56s cubic-bezier(0.35, 0.1, 0.35, 1) both;
@@ -269,9 +286,7 @@
   .binding[data-opening="true"] {
     animation: open 0.56s cubic-bezier(0.35, 0.1, 0.35, 1) both;
   }
-  .binding[data-opening="true"] .illustration {
-    animation: reveal 0.56s cubic-bezier(0.35, 0.1, 0.35, 1) both;
-  }
+  .binding[data-closing="true"] {animation: open 0.56s cubic-bezier(0.35, 0.1, 0.35, 1) reverse both}
   .sail {
     animation: sail 5s ease-in-out infinite;
     transform-origin: 110px 178px;
@@ -299,25 +314,9 @@
     transform: rotateY(180deg);
   }
 }
-@keyframes reveal {
-  0%,
-  52% {
-    visibility: hidden;
-  }
-  53%,
-  100% {
-    visibility: visible;
-  }
-}
 @keyframes open {
-  from {
-    translate: -25%;
-    clip-path: inset(-12% -12% -12% 50%);
-  }
-  to {
-    translate: 0;
-    clip-path: inset(-12% -12% -12% -12%);
-  }
+  from {translate:-25%}
+  to {translate:0}
 }
 @keyframes sail {
   0%,
@@ -465,11 +464,17 @@
   .reverse {
     display: none;
   }
-  .front {
-    padding: 15%;
+  .turn .front {
+    display:flex;
+    flex-direction:column;
+    padding:0;
+    border:none;
   }
+  .turn .words { height:49%;padding:2% 8% 10% }
+  .turn {transform-origin:left center;animation-name:mobileFlip}
+  .turn.back {transform-origin:right center;animation-name:mobileBack}
   .turn p:not(.cover p) {
-    font-size: 7cqw;
+    font-size: 6.6cqw;
   }
 }
 @media (max-width: 355px) {
@@ -489,8 +494,5 @@
     display: none;
   }
 }
-@media (max-width: 600px) {
-  .binding[data-opening="true"] .illustration {
-    animation: none;
-  }
-}
+@keyframes mobileFlip {from {transform:rotateY(0)} to {transform:rotateY(-90deg)}}
+@keyframes mobileBack {from {transform:rotateY(0)} to {transform:rotateY(90deg)}}

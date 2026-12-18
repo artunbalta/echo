@@ -233,7 +233,7 @@ export default function Film() {
             <canvas ref={art} aria-hidden="true" />
           </button>
           {ended && (
-            <a className={s.next} href="/first" onClick={() => setLang(lang)}>
+            <a className={s.next} href="/first#play" onClick={() => setLang(lang)}>
               {tr ? "Oyna" : "Play ECHO"} <span aria-hidden="true">→</span>
             </a>
           )}

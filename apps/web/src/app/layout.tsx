@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Jersey_15, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
+import { CrossingProvider } from "@/components/first/Crossing";
 
 // The wordmark's face, and the legend book's. Exposed as --font-pixel, which tailwind.config maps to
 // the `font-pixel` utility.
@@ -82,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // `lang` is said again before the page's script runs by a page built in another language
     // (`app/tr/page.tsx`), and by `useLang` after it; React is told not to mind the difference.
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${pixel.variable} ${display.variable}`}>
-      <body>{children}</body>
+      <body><CrossingProvider>{children}</CrossingProvider></body>
     </html>
   );
 }

@@ -181,6 +181,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
     setResume(null);
     setForgetting(false);
     window.dispatchEvent(new CustomEvent("echo:talking", { detail: false }));
+    worldRef.current()?.context()?.layer<PlayerLayer>("player")?.speakFor?.(0);
     layer()?.hold(null);
     others()?.hold(null);
     stopWaiting();
@@ -376,6 +377,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
         return;
       }
       faceThem(talking);
+      worldRef.current()?.context()?.layer<PlayerLayer>("player")?.speakFor?.(Math.min(1.5, .61 + .018 * text.length));
       if (talking.room) {
         // Someone who came in (C107): through the room to them alone; their answer comes by `onTold`.
         const said = talkInRoom(talking.id, text);
@@ -707,7 +709,8 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
         {choices.filter(([line]) => !turns.some(t => t.text === line)).map(([line,answer]) =>
           <button key={line} type="button" className="echo-reply" onClick={() => {
             setTurns(ts => [...ts, { role:"stranger", text:line }, { role:"villager", text:answer }]);
-            layer()?.replyFor?.(talking.id, Math.min(5, 0.7 + answer.length * 0.045));
+            ctx?.layer<PlayerLayer>("player")?.speakFor?.(.92);
+            layer()?.replyFor?.(talking.id, Math.min(5, 0.7 + answer.length * 0.045), .75);
           }}>{line}</button>)}
         <button type="button" className="echo-reply" onClick={end}>{turkish ? "Teşekkürler." : "Thanks."}</button>
       </div>

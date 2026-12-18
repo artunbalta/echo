@@ -120,6 +120,14 @@ const path = (k: number, ...pts: V[]): V => {
 const cycle = (t: number, periodS: number): [n: number, u: number] => [Math.floor(t / periodS), (t % periodS) / periodS];
 
 // Where a hand is when it is somewhere a hand often is.
+// Minimum-jerk interpolation between rest poses (zero terminal velocity and acceleration).
+function settle(t: number, a: number, b: number) {
+  const u = clamp((t - a) / (b - a));
+  return u * u * u * (10 + u * (6 * u - 15));
+}
+function strike(t: number, start: number, contact: number, end: number) {
+  return settle(t, start, contact) * (1 - settle(t, contact + .017, end));
+}
 const HIP: V = [0.19, 0.4, 0.03];
 const CHEST: V = [0.08, 0.62, 0.2];
 const MOUTH: V = [0.03, 0.87, 0.15];
@@ -300,17 +308,30 @@ const MOTIONS: Record<Gesture, Motion> = {
     return { sit: seated ? 1 : 0, crouch: seated ? 0 : 0.22, pitch: (seated ? 0.1 : -0.12) - heave * 0.14, shift: [-0.05 * heave, 0, 0], legs: seated ? undefined : { L: [-0.5, 0.5, 0], R: [0.25, 0.35, -0.3] }, R: hand(0), L: mirror(hand(Math.PI)), grip: true, two: true, progress: k };
   },
   knock: (f, k) => {
-    // Three short strikes, each with a wind-up and a softer rebound.
-    const stroke = clamp((k - 0.2) / 0.63) * 3;
-    const beat = stroke % 1;
-    const rap = seg(beat, 0.1, 0.43) * (1 - seg(beat, 0.57, 0.94));
+    // Unequal taps with a pause before the third. The shoulder leads the
+    // approach, the elbow extends last, then the hand recoils clear of wood.
     const at = thing(f, 0.84);
-    const raise = seg(k, 0, 0.2) * (1 - seg(k, 0.83, 1));
-    const reach: V = [0.071, at[1] - 0.012 * (1 - rap), at[2] - 0.097 * (1 - rap) - 0.02];
+    const lift = settle(k, 0, .225);
+    const settleBack = settle(k, .825, 1);
+    const first = strike(k, .208, .30, .397);
+    const second = strike(k, .402, .485, .581);
+    const third = strike(k, .586, .692, .813);
+    const rap = first + second + third;
+    const raised = lift * (1 - settleBack);
+    const recoil = hill(k, .335, .391, .449) + hill(k, .52, .58, .64) + hill(k, .73, .8, .86);
+    const high = .004 * second - .006 * third;
+    const reach: V = [.076 + .019 * recoil, at[1] + high - .024 * (1 - rap),
+      at[2] - .020 - .082 * (1 - rap) - .012 * recoil];
+    const wrist = mixV(HIP, reach, raised);
+    wrist[2] += .071 * Math.sin(Math.PI * raised);
+    wrist[0] += .05 * Math.sin(Math.PI * raised);
+    const drive = hill(k,.16,.28,.4) + .73 * hill(k,.38,.46,.59) + .88 * hill(k,.57,.67,.82);
     return {
-      pitch: raise * (0.036 + rap * 0.023), twist: -0.08 * raise,
-      nod: -0.044 * raise, shift: [0.012 * raise, 0, 0],
-      R: mixV(HIP, reach, raise), released: Math.min(3, Math.floor(stroke + 0.5)),
+      pitch: .042 * raised + .026 * drive, twist: -.096 * raised - .035 * drive,
+      roll: -.019 * raised, nod: -.051 * raised + .025 * recoil,
+      shift: [.013 * raised, -.006 * drive, .012 * drive],
+      R: wrist, L: [-.183, .4 + .012 * raised, .025 - .026 * drive],
+      released: Number(k >= .3) + Number(k >= .485) + Number(k >= .692),
     };
   },
   push: (f, k) => {

@@ -681,3 +681,52 @@ button.primary,
 
 .footer [data-try-echo] { font:inherit; font-size:14px; min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;white-space:nowrap }
 @media(max-width:680px) { .footer [data-try-echo] {font-size:12px} }
+
+.row[data-crossing-actions] { flex-wrap:wrap }
+.row[data-crossing-actions] a[data-enter-village] {color:#fff;background:#000;text-decoration:none}
+@media(max-width:680px) {
+  .row[data-crossing-actions] a[data-enter-village] {width:100%}
+}
+
+.breakdown, .trial {
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.breakdown b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.breakdown > div:last-of-type {
+  border-top: 1px solid currentColor;
+  margin-top: 5px;
+}
+.breakdown p, .trial p {
+  font-size: 14px;
+  margin: 8px 0 12px;
+  color: #474747;
+}
+.trial > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #ccc;
+}
+.trial button[aria-pressed] {
+  font: inherit;
+  padding: 10px 8px;
+  min-height: 46px;
+  color: #555;
+  text-align: left;
+}
+.trial button[aria-pressed=true] {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

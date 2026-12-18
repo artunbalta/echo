@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Bone, Quaternion, Vector3 } from "three";
-import { PoseFollow, speechBeat } from "../src/game/world/bodyMotion";
+import { Bone, Object3D, Quaternion, Vector3 } from "three";
+import { HangingLoad, phraseBeat, PoseFollow, speechBeat } from "../src/game/world/bodyMotion";
 import { doorContact, reachPalm } from "../src/game/world/actionContact";
 import { createMeasureChain } from "../src/game/world/measure";
 import { type HouseFootprint } from "../src/game/world/settlementLayer";
@@ -103,4 +103,42 @@ test("all three audible knocks have a separate strike and recoil", () => {
   assert.equal(contacts, 3);
   assert.equal(impacts, 3);
   assert.equal(touching, false);
+});
+
+test("a swinging load stays on the hand, settles at rest and resets after a teleport", () => {
+  for (const hz of [30, 60, 120]) {
+    const load = new HangingLoad(), prop = new Object3D(), palm = new Vector3();
+    const length = .265;
+    let max = 0;
+    for (let i = 0; i <= hz * 4; i++) {
+      const t = i / hz;
+      palm.set(.22 * Math.sin(4 * Math.min(2,t)), 1.1, Math.min(2,t) * .8);
+      load.place(prop, palm, length, t * 1.35, t);
+      const handle = new Vector3(0,length,0).applyQuaternion(prop.quaternion).add(prop.position);
+      assert.ok(handle.distanceTo(palm) < 1e-9);
+      const sway = Math.hypot(prop.position.x - palm.x, prop.position.z - palm.z);
+      assert.ok(sway <= length * .291);
+      max = Math.max(max, sway);
+    }
+    assert.ok(max > .02);
+    assert.ok(Math.abs(prop.position.x - palm.x) < .002);
+    palm.x += 6;
+    load.place(prop, palm, length, 1.5, 4 + 1/hz);
+    assert.equal(prop.position.x, palm.x);
+    assert.equal(prop.position.z, palm.z);
+  }
+});
+
+test("each phrase starts at rest and leaves pauses between asymmetric accents", () => {
+  for (const phase of [0, .79, 1.2, 3.7, 8]) {
+    let rest = 0, active = 0;
+    for (let i = -30; i < 600; i++) {
+      const l = phraseBeat(i/60, phase, -1), r = phraseBeat(i/60, phase, 1);
+      assert.equal(l * r, 0);
+      if (i <= 0) assert.equal(l + r, 0);
+      if (l + r === 0) rest++;
+      if (l + r > .55) active++;
+    }
+    assert.ok(rest > 80 && active > 90);
+  }
 });

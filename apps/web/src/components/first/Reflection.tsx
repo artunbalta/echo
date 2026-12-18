@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import { step } from "@/lib/steps";
-import { explain } from "@/lib/first/model";
+import { decompose, predict } from "@/lib/first/model";
 import { forecast, RETURN_DELAY, type Voyage } from "@/lib/first/voyage";
 import { scenes, type Lang, type Pick } from "@/lib/first/story";
 import { Mark } from "./Objects";
@@ -61,16 +61,27 @@ export default function Reflection({
   const all = scenes(lang);
   const [n, select] = useState(start),
     [mode, set] = useState<"honest" | "why" | "what">("honest");
-  const influence = v.model === 2 ? explain(v.choices.slice(0, n + 1)) : undefined;
-  const j = influence?.index ?? n;
+  const [changes, change] = useState<number>();
+  const quoteRef = useRef<HTMLQuoteElement>(null);
+  useEffect(() => {
+    if (mode !== "honest") quoteRef.current?.scrollIntoView({ block: "nearest" });
+  }, [mode, changes]);
+  const history = v.choices.slice(0, n + 1);
+  const analysis = v.model === 2 ? decompose(history) : undefined;
+  const j = analysis?.strongest.index ?? n;
+  const sensitive = analysis?.effects.reduce((a, b) => Math.abs(a.delta) >= Math.abs(b.delta) ? a : b);
+  const mask = changes ?? (1 << (sensitive?.index ?? n));
+  const trial = history.map((p, i) => mask & (1 << i) ? (1 - p) as Pick : p);
   const f = v.forecasts[n]!,
     a = v.choices[n + 1]!,
     prev = v.choices[j]!;
   const scene = all[n + 1]!,
     past = all[j]!,
     match = f.call === a;
-  const alt = influence?.alternative ?? forecast([...v.choices.slice(0, n), (1 - prev) as Pick], 1);
-  const percent = (p: number) => (tr ? "%" + (p / 100).toFixed(1).replace(".", ",") : (p / 100).toFixed(1) + "%");
+  const alt = analysis ? predict(trial) : forecast(trial, 1);
+  const points = (b: number) => (b < 0 ? "−" : b > 0 ? "+" : "") +
+    (Math.abs(b) / 100).toFixed(2).replace(".", tr ? "," : ".") + (tr ? " puan" : " pp");
+  const percent = (p: number) => (tr ? "%" + (p / 100).toFixed(2).replace(".", ",") : (p / 100).toFixed(2) + "%");
   const title = tr ? "Yankınla tanış" : "Meet your Echo";
   const actions = tr
     ? [
@@ -97,10 +108,10 @@ export default function Reflection({
       : tr
         ? `Bir önceki anda ${then}. Önümde sadece ${n + 1} seçimin vardı. Sonuncusuna en çok ağırlığı verdim.`
         : `You ${then}. I gave your latest choice the most weight.`;
-  const what = influence
+  const what = analysis
     ? tr
-      ? `“${past.options[1 - prev]}” deseydin “${scene.options[0]}” için tahminim ${percent(f.p)} yerine ${percent(alt.p)} olurdu. Bu bir prova. Mühür değişmedi.`
-      : `If you’d picked “${past.options[1 - prev]}”, my estimate for “${scene.options[0]}” would shift from ${percent(f.p)} to ${percent(alt.p)}. The seal stays intact.`
+      ? `Bu bir prova. “${scene.options[0]}” için tahminim ${percent(alt.p)} olurdu. Mühürlü tahminim ${percent(f.p)}. ${alt.call === f.call ? "Aynı seçeneği söylerdim." : "Bu kez diğer seçeneği söylerdim."}`
+      : `I’d put “${scene.options[0]}” at ${percent(alt.p)}. My sealed estimate was ${percent(f.p)}. ${alt.call === f.call ? "I’d still make the same call." : "That would change my call."}`
     : tr
       ? `Önceki seçimin “${past.options[1 - prev]}” olsaydı bu kez “${scene.options[alt.call]}” derdim. Bu bir prova.`
       : `Had you chosen “${past.options[1 - prev]}”, I’d have guessed “${scene.options[alt.call]}”. The seal stays intact.`;
@@ -154,6 +165,7 @@ export default function Reflection({
             key={i}
             onClick={() => {
               select(i);
+              change(undefined);
               set("honest");
             }}
             aria-pressed={n === i}
@@ -162,9 +174,41 @@ export default function Reflection({
           </button>
         ))}
       </div>
-      <blockquote aria-live="polite" key={n + mode}>
-        “{quote}”
+      <blockquote ref={quoteRef} aria-live="polite" key={n + mode}>
+        {quote}
       </blockquote>
+      {analysis && mode === "why" && (
+        <div className={s.breakdown} data-decomposition>
+          <div><span>{tr ? "Seçimlerinden önce" : "Before your choices"}</span><b>{percent(analysis.baseline)}</b></div>
+          {analysis.effects.map(({ index, points: effect }) => (
+            <div key={index} data-effect={index}>
+              <span>{all[index]!.options[history[index]!]}</span><b>{points(effect)}</b>
+            </div>
+          ))}
+          <div><span>{scene.options[0]}</span><b>{percent(f.p)}</b></div>
+          <p>{tr
+            ? `Her seçimin etkisini, yanıtları olası her sırada hesaba katarak puan cinsinden ölçtüm. Tek tek tersine çevirdiğim ${history.length} yanıtın ${analysis.reversals} tanesi tahminimi değiştirdi.`
+            : `I averaged each choice’s effect in percentage points (pp) across every order of adding the answers. Reversing one answer at a time changed my call in ${analysis.reversals} of ${history.length} cases.`}</p>
+        </div>
+      )}
+      {analysis && mode === "what" && (
+        <div className={s.trial} data-trial>
+          <p>{tr ? "Önceki seçimlerini değiştirip dene. Mühür aynı kalır." : "Try different answers. Your sealed guess stays intact."}</p>
+          {history.map((original, i) => (
+            <div role="group" aria-label={all[i]!.title} key={i}>
+              {all[i]!.options.map((label, option) => (
+                <button key={option} aria-pressed={option === trial[i]}
+                  onClick={() => change(option === original ? mask & ~(1 << i) : mask | (1 << i))}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          ))}
+          <button className={s.link} onClick={() => change(0)}>
+            {tr ? "İlk seçimlerime dön" : "Restore my choices"}
+          </button>
+        </div>
+      )}
       <div className={s.record}>
         <div>
           <span>{tr ? "Mühürlü tahmin" : "Sealed guess"}</span>

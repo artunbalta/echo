@@ -1,4 +1,4 @@
-import { speechBeat } from "./bodyMotion";
+import { phraseBeat, speechBeat } from "./bodyMotion";
 import type { People } from "./people";
 /**
  * A village's people, drawn as a crowd (DECISIONS C41, SOC-4.A's problem from the other end).
@@ -281,6 +281,8 @@ export interface Pose {
   portrait?:boolean;
   /** Talking now (C84), 0 … 1: the hands move with the words and the head nods. */
   talk?: number;
+  /** Time since this spoken line began, independent of the walking clock. */
+  phrase?: number;
   /** A turn of the head toward something, radians, beyond the body's facing (C84): the stranger, say. */
   lookYaw?: number;
   /** A wave (C84), 0 … 1: the right arm up and the hand going. */
@@ -428,6 +430,8 @@ export class Crowd {
     const idle = !sleeping && speed === 0 && (p.activity === "stand" || p.activity === "sit" || p.activity === "work") ? 1 : 0;
     const talk = Math.min(1, Math.max(0, p.talk ?? 0));
     const wave = Math.min(1, Math.max(0, p.wave ?? 0));
+    const accent = p.phrase === undefined ? 0 : talk *
+      (phraseBeat(p.phrase, p.phase0, 1) - phraseBeat(p.phrase, p.phase0, -1));
     const bobY = sleeping
       ? Math.sin(p.time * 0.9 + p.phase0) * 0.004 // breathing
       : (speed > 0 ? Math.cos(phase * 2) * 0.009 * amount : Math.sin(p.time * 1.7 + p.phase0) * 0.002) - 0.035 * amount - 0.055 * run - (sitting ? (p.seatM !== undefined ? HIP - THIGH - p.seatM / s : floor ? FLOOR_DROP : SIT_DROP) : 0);
@@ -451,9 +455,14 @@ export class Crowd {
       headX -= p.lookUp;
       torsoX -= p.lookUp * 0.15;
     }
-    this.at(this.body, 0, 0.43, 0, torsoX, -Math.sin(phase) * 0.065 * amount + (job ? job.twist : 0), 0, this.spine);
+    const loadSide = p.load === "left" ? -1 : p.load === "right" ? 1 : 0;
+    torsoX += .041 * Math.abs(accent) + (p.load === "both" ? .033 : 0);
+    this.at(this.body, 0, 0.43, 0, torsoX,
+      -Math.sin(phase) * .065 * amount + (job ? job.twist : -.095 * accent),
+      loadSide * .053 - accent * .028, this.spine);
     this.put("torso", this.spine, look.cloth);
-    headX += talk * Math.sin(p.time * 5.2 + p.phase0) * 0.07;
+    headX += p.phrase === undefined ? talk * Math.sin(p.time * 5.2 + p.phase0) * .07 :
+      .072 * Math.abs(accent) - .045 * talk * Math.sin(p.phrase * 5.7);
     const wander = p.lookYaw === undefined ? idle * Math.sin(p.time * 0.33 + p.phase0 * 1.7) * 0.32 : 0;
     const gaze = p.lookYaw ?? 0;
     // Keep looking ahead when someone passes behind, instead of flipping
@@ -546,12 +555,18 @@ export class Crowd {
         arm = -0.05;
         elbow = -0.25;
       }
-      // Talking hands (C84): one hand and then the other, at the speed of speech.
-      if (talk > 0 && !job && !sitting && p.activity !== "stoop") {
-        const beat = talk * speechBeat(p.time, p.phase0, side);
-        arm = THREE.MathUtils.lerp(arm, -0.29, beat);
-        elbow = THREE.MathUtils.lerp(elbow, -1.09 - 0.17 * Math.sin(p.time * 5.4 + p.phase0), beat);
-        spread += 0.17 * beat;
+      // Free hand only. The forearm follows the shoulder, with a short
+      // outward arc when making a point and a softer open gesture on replies.
+      let sweep = 0;
+      if (talk > 0 && !job && !sleeping && p.activity !== "stoop" && !p.load && !(p.lantern && side < 0)) {
+        const t = p.phrase;
+        const lead = talk * (t === undefined ? speechBeat(p.time, p.phase0, side) : phraseBeat(t, p.phase0, side));
+        const beat = t === undefined ? lead : talk * phraseBeat(t - .077, p.phase0, side);
+        const open = .5 + .5 * Math.sin((t ?? p.time) * 3.15 + p.phase0);
+        arm = THREE.MathUtils.lerp(arm, -.32 - .18 * open, lead);
+        elbow = THREE.MathUtils.lerp(elbow, -.99 - .41 * (1-open), beat);
+        spread += (.09 + .21 * open) * lead;
+        sweep = side * beat * (.41 * open - .27);
       }
       // A wave (C84): the right arm raised, the forearm going side to side.
       if (wave > 0 && side > 0) {
@@ -576,7 +591,7 @@ export class Crowd {
         arm = arm * 0.35 - 0.15;
         elbow = -0.3;
       }
-      this.at(this.spine, side * 0.15, 0.275, 0, arm, 0, side * (lantern ? 0.2 : spread), this.j1);
+      this.at(this.spine, side * 0.15, 0.275, 0, arm, sweep, side * (lantern ? 0.2 : spread), this.j1);
       this.put("upperArm", this.j1, look.cloth);
       this.at(this.j1, 0, -0.17, 0, elbow, 0, side > 0 ? wave * Math.sin(p.time * 10) * 0.28 : 0, this.j2);
       if(this.close){this.joints[side+5].copy(this.j1);this.joints[side+6].copy(this.j2);}

@@ -154,7 +154,7 @@ export default function TryOne() {
                 </p>
               </div>
               <div className={s.actions}>
-                <a href="/first" className={s.action}>
+                <a href="/first#play" className={s.action}>
                   {copy.play}
                   {next}
                 </a>

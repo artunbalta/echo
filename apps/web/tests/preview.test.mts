@@ -132,7 +132,7 @@ test("the landing leads with the ungated short story and keeps the full village 
   for (const part of ["app/_landing/Section.tsx", "app/_landing/TryOne.tsx", "app/_landing/Evidence.tsx", "app/_landing/Film.tsx", "app/_landing/Closing.tsx", "components/site/SiteFooter.tsx"]) {
     assert.doesNotMatch(code(read(part)), /border-[tblr]\b|border-y\b|className="eyebrow|italic/, part);
   }
-  assert.match(landing, /href="\/first"\s+data-first-play/);
+  assert.match(landing, /href="\/first#play"\s+data-first-play/);
   assert.match(landing, /href="\/playtest"/);
   assert.match(landing, /href="\/village"/);
   assert.doesNotMatch(landing, /WaitlistForm|HeroPlanet|<video|<img/);

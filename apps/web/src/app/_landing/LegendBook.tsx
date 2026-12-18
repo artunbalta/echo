@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLang, type Lang } from "@/lib/lang";
 import { BEATS } from "./legend";
 import s from "./Book.module.css";
@@ -33,17 +33,36 @@ export default function LegendBook({ standalone = false }: { standalone?: boolea
   const lang = useLang();
   const copy = COPY[lang];
   const Heading = standalone ? "h1" : "h2";
-  const [{ page, from }, setSpread] = useState<{ page: number; from?: number }>({ page: 0 });
+  const [{ page, from, compact }, setSpread] = useState<{ page: number; from?: number; compact?: boolean }>({ page: 0 });
+  const turning = from !== undefined;
+  const back = turning && from > page;
+  const closing = back && page === 0;
+  // Keep the stationary half of the old spread in place until the leaf lands.
+  const left = turning && !compact && !back ? from : page;
+  const right = back && !compact ? from : page;
+  useEffect(() => {
+    if (from === undefined) return;
+    // Covers viewport changes and animations cancelled by reduced motion.
+    const finish = () => setSpread({ page });
+    const size = matchMedia("(max-width: 600px)");
+    size.addEventListener("change", finish);
+    const timer = setTimeout(finish, 750);
+    return () => {
+      size.removeEventListener("change", finish);
+      clearTimeout(timer);
+    };
+  }, [from, page]);
   const nextControl = useRef<HTMLButtonElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = BEATS[page];
   const end = page === last;
   function goTo(n: number) {
-    if (n < 0 || n > last || n === page) return;
+    if (turning || n < 0 || n > last || n === page) return;
     if (n === 0 && document.activeElement?.hasAttribute("data-legend-prev")) {
       nextControl.current?.focus({ preventScroll: true });
     }
-    setSpread({ page: n, from: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? undefined : page });
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setSpread({ page: n, from: reduced ? undefined : page, compact: matchMedia("(max-width: 600px)").matches });
   }
   function onKey(e: KeyboardEvent) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -100,46 +119,48 @@ export default function LegendBook({ standalone = false }: { standalone?: boolea
       >
         <div
           className={s.binding}
-          data-cover={page === 0}
-          data-opening={from === 0}
+          data-cover={page === 0 && (!closing || compact)}
+          data-opening={from === 0 && !compact}
+          data-closing={closing && !compact}
+          data-turning={turning}
           onClick={(e) => {
             if (window.getSelection()?.toString()) return;
             const bounds = e.currentTarget.getBoundingClientRect();
             goTo(page + (page > 0 && e.clientX < bounds.left + bounds.width / 2 ? -1 : 1));
           }}
         >
-          {page === 0 ? (
+          {page === 0 && (!closing || compact) ? (
             <Cover lang={lang} />
           ) : (
             <>
-              <div className={s.illustration}>
-                <Drawing page={page} lang={lang} />
+              <div className={s.illustration} data-art-page={left} aria-hidden={turning}>
+                {left !== 0 && <Drawing page={left} lang={lang} />}
               </div>
-              <div className={s.words}>
-                <p>{current.line[lang]}</p>
-                <span aria-hidden="true">{page}</span>
-              </div>
+              <Words index={right} lang={lang} />
             </>
           )}
-          {page > 0 && from !== undefined && (
+          {turning && (
             <div
               key={page}
               aria-hidden="true"
-              className={from > page ? `${s.turn} ${s.back}` : s.turn}
-              onAnimationEnd={() => setSpread((state) => (state.page === page ? { page } : state))}
+              className={back ? `${s.turn} ${s.back}` : s.turn}
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setSpread({ page });
+              }}
             >
               <div className={s.front}>
-                {from === 0 ? (
-                  <Cover lang={lang} />
-                ) : from > page ? (
-                  <Drawing page={from} lang={lang} />
-                ) : (
-                  <p>{BEATS[from].line[lang]}</p>
-                )}
+                {from === 0 ? <Cover lang={lang} /> : compact ? (
+                  <>
+                    <div className={s.illustration}><Drawing page={from} lang={lang} /></div>
+                    <Words index={from} lang={lang} />
+                  </>
+                ) : back ? <Drawing page={from} lang={lang} /> : <Words index={from} lang={lang} />}
               </div>
-              <div className={s.reverse}>
-                {from > page ? <p>{current.line[lang]}</p> : <Drawing page={page} lang={lang} />}
-              </div>
+              {!compact && (
+                <div className={s.reverse}>
+                  {closing ? <Cover lang={lang} /> : back ? <Words index={page} lang={lang} /> : <Drawing page={page} lang={lang} />}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -163,7 +184,7 @@ export default function LegendBook({ standalone = false }: { standalone?: boolea
             {arrow}
           </button>
           {end && (
-            <a className={s.play} href="/first">
+            <a className={s.play} href="/first#play">
               {copy.play}
               {arrow}
             </a>
@@ -197,6 +218,15 @@ export default function LegendBook({ standalone = false }: { standalone?: boolea
         </ol>
       </noscript>
     </section>
+  );
+}
+
+function Words({ index, lang }: { index: number; lang: Lang }) {
+  return (
+    <div className={s.words}>
+      <p>{BEATS[index].line[lang]}</p>
+      <span aria-hidden="true">{index}</span>
+    </div>
   );
 }
 
