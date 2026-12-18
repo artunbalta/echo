@@ -20,7 +20,7 @@ const grows = new Set(["forest", "rainforest", "beach", "grassland", "savanna", 
 export function understory(ctx: LayerContext) {
   const land = ctx.layer<TerrainLayer>("terrain")?.landscape;
   const loader = new GLTFLoader();
-  const parts: { place: (x: number, z: number) => void; dispose: () => void }[] = [];
+  const parts: { clip: () => void; place: (x: number, z: number) => void; dispose: () => void }[] = [];
   const clock = { value: 0 },
     feet = { value: new THREE.Vector3() };
   const mobile = coarsePointer();
@@ -116,7 +116,37 @@ export function understory(ctx: LayerContext) {
       lastZ = Infinity;
     const previous = new THREE.Vector3(),
       dir = new THREE.Vector3();
+    // The placement cache deliberately spans a wider arc than the camera.
+    // Keep that cache intact while submitting only the visible instances.
+    const capacity = inst.instanceMatrix.count;
+    const placement = ctx.mobileView ? {
+      matrices:new Float32Array(capacity*16), colours:new Float32Array(capacity*3),
+      radii:new Float32Array(capacity), shown:new Int32Array(capacity), count:0,
+    } : null;
+    const bounds = new THREE.Sphere();
+    // Rotations and nonuniform scale are included. Wind adds at most
+    // 1.33 times the bend coefficient. The other shader terms only shrink.
+    geo.computeBoundingBox();
+    const extent = geo.boundingBox!.max.length() + .3;
     parts.push({
+      clip() {
+        if (!placement || !ctx.mobileView || !inst.instanceColor) return;
+        let visible = 0, changed = false;
+        for (let i = 0; i < placement.count; i++) {
+          bounds.center.fromArray(placement.matrices,16*i+12);
+          bounds.radius = placement.radii[i]!;
+          if (!ctx.mobileView.eye.intersectsSphere(bounds)) continue;
+          if (placement.shown[visible] !== i) {
+            for (let k=0; k<16; k++) inst.instanceMatrix.array[visible*16+k] = placement.matrices[i*16+k]!;
+            for (let k=0; k<3; k++) inst.instanceColor.array[visible*3+k] = placement.colours[i*3+k]!;
+            placement.shown[visible] = i;
+            changed = true;
+          }
+          visible++;
+        }
+        inst.count = visible;
+        if (changed) inst.instanceColor.needsUpdate = inst.instanceMatrix.needsUpdate = true;
+      },
       dispose() {
         inst.removeFromParent();
         inst.dispose();
@@ -138,6 +168,7 @@ export function understory(ctx: LayerContext) {
         const kind = biomeAtLocal(ctx.frame.patch, ctx.field, ctx.calibration, px, -pz);
         const dry = kind === "savanna" || kind === "tundra" || kind === "desert";
         inst.count = 0;
+        if (placement) placement.count = 0;
         if (!grows.has(kind) && !rock) return;
         for (let i = cx - grid; i <= cx + grid; i++)
           for (let j = cz - grid; j <= cz + grid; j++) {
@@ -173,12 +204,19 @@ export function understory(ctx: LayerContext) {
             dummy.rotation.set(0.08 * rand() - 0.04, rand() * 6.283, 0.09 * rand() - 0.045);
             dummy.scale.set(size * (0.77 + 0.56 * rand()), size, size * (index === 2 ? 1.35 : 1));
             dummy.updateMatrix();
+            if (placement) placement.radii[inst.count] = dummy.matrix.getMaxScaleOnAxis()*extent;
             inst.setMatrixAt(inst.count, dummy.matrix);
             if (rock) color.setRGB(1.29, 1.47, 1.65);
             else if (dry) color.setRGB(1.19, 0.85, 0.56);
             else color.setRGB(0.81 + rand() * 0.59, 0.83 + rand() * 0.27, 0.59 + rand() * 0.34);
             inst.setColorAt(inst.count++, color.multiplyScalar(0.7 + 0.38 * rand()));
           }
+        if (placement && inst.instanceColor) {
+          placement.count = inst.count;
+          placement.matrices.set(inst.instanceMatrix.array);
+          placement.colours.set(inst.instanceColor.array);
+          placement.shown.fill(-1);
+        }
         inst.instanceMatrix.needsUpdate = true;
         if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
       },
@@ -194,6 +232,7 @@ export function understory(ctx: LayerContext) {
       feet.value.copy(pos);
       for (const part of parts) part.place(pos.x, pos.z);
     },
+    clip() { for (const part of parts) part.clip(); },
     dispose() {
       disposed = true;
       for (const part of parts) part.dispose();

@@ -88,11 +88,12 @@ export interface WorldHudProps {
    */
   study?: boolean;
   mayMeet?: boolean;
+  preview?: boolean;
   /** The village can be entered as a room with friends (C101): the menu offers the door. */
   rooms?: boolean;
 }
 
-export default function WorldHud({ world, name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false }: WorldHudProps) {
+export default function WorldHud({ world, name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
   const lang = useLang();
   const waiting = useWaiting();
   const panelOpen = usePanel() !== null;
@@ -171,15 +172,15 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
       <div className="world-lens" aria-hidden="true" />
       {!study && <LanternHud world={world} hidden={consent==="unset"||panelOpen||controls||menuOpen||inspecting} coarse={coarse}/>}
       {/* ── top left: where you are, and your echo ──────────────────────────────── */}
-      <div className="pointer-events-none absolute left-4 top-3 z-20 flex max-w-[min(380px,58vw)] flex-col gap-1.5">
+      <div className={`pointer-events-none absolute left-4 top-3 z-20 flex flex-col gap-1.5 ${preview ? "max-w-[calc(100vw-2rem)]" : "max-w-[min(380px,58vw)]"}`}>
         <h1
           data-place-name
-          className={`hud-shadow font-serif text-[22px] leading-tight text-parchment transition-opacity duration-[1500ms] max-sm:text-lg ${named ? "opacity-100" : "opacity-60"}`}
+          className={`hud-shadow max-w-[54vw] truncate font-serif text-[22px] leading-tight text-parchment transition-opacity duration-[1500ms] max-sm:text-lg ${named ? "opacity-100" : "opacity-60"}`}
         >
           {title}
         </h1>
         {/* One row, and each thing in it says what it is: the echo's mark, and what it has waiting. */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[370px]:[&>*]:px-1.5 max-[370px]:[&>*]:text-[12px]" : ""}`}>
           {meter}
           {under}
           {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (

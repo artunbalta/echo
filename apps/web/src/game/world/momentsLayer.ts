@@ -63,6 +63,7 @@ import {
   type WorldClock,
 } from "@echo/planet";
 
+import { clearLeg, crossingRoute, outsidePicture } from "./arrival";
 import { Crowd, hashUnit, lookFor, type Look, type Task } from "./crowd";
 import type { AnimalsLayer } from "./animalsLayer";
 import { stumpGeometry, treeRings } from "./oldWood";
@@ -676,6 +677,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     const [ax, ay] = frame!.toLocalM((ctx.camera.position.x + fwd.x * 10) / frame!.tileM, (ctx.camera.position.z + fwd.z * 10) / frame!.tileM);
     const [cx, cy] = frame!.toLocalM(ctx.camera.position.x / frame!.tileM, ctx.camera.position.z / frame!.tileM);
     const heading = Math.atan2(ay - cy, ax - cx);
+    // A passer used to materialise 15–19 metres straight ahead.
+    // Plan the approach in camera space, from outside the picture.
+    const half = Math.atan(Math.tan(ctx.camera.fov * Math.PI / 360) * ctx.camera.aspect);
+    const outside = (p: P, margin = 1.4) => outsidePicture({ x: cx,y: cy }, heading, half, p, margin);
+    const clear = (x:number, y:number) => openGround(g,x,y);
     const id = `${seed}|${lane}|${next.n}`;
     const avoid: P[] = [...waysides.map((w) => w.spot), ...(lanes.people.live ? [lanes.people.live.spot] : []), ...(staged ? [{ x: staged.x, y: staged.y }] : [])];
     let spot: P | null = null;
@@ -684,10 +690,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     let seatAlong = 0;
     let path: Live["path"] = null;
     if (lane === "passer") {
-      path = passerPath(me, heading, id, g, PASS[next.kind]?.sideM ?? MOMENT.passer.sideM);
+      path = passerPath(me, heading, id, g, Math.max(.78, PASS[next.kind]?.sideM ?? MOMENT.passer.sideM));
+      if (path) path = crossingRoute(path, outside, clear, me);
       if (path) {
         spot = path.meet;
-        facing = toward(path.from, path.to);
+        facing = toward(path.from, path.meet);
       }
     } else if (def.where === "sky" || def.where === "sea") {
       const s = def.where === "sea" ? seaSpot(me, heading, id, g) : { x: me.x, y: me.y, facing: heading };
@@ -758,7 +765,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     if (!spot) {
       // No bench with room on it: the rotation moves on, it does not wait for one.
       if (def.where === "bench" && lane !== "wayside") lanes[lane].count = next.n;
-      later(lane === "wayside" ? 4 : 6);
+      later(lane === "passer" ? 2 : lane === "wayside" ? 4 : 6);
       return;
     }
     // A loaf asked to be carried has its door already: if there is none, the rotation moves on.
@@ -786,7 +793,18 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     lastMet.set(next.kind, now);
     // Someone at their own door steps out of it, and goes back in when it is over.
     const doorway = def.where === "door" && next.kind !== "banging-door" ? along(spot, toward(spot, me) + Math.PI, 0.9) : null;
-    const entry = path ? path.from : doorway ?? entryPoint(spot, me, id, g);
+    let entry = path ? path.from : doorway ?? entryPoint(spot, me, id, g);
+    if (lane === "people" && !doorway && def.where !== "sky" && def.where !== "sea") {
+      const width = next.kind === "village-dance" ? 3.6 : 2;
+      // Prefer dry ground with a continuous approach. At an enclosed
+      // destination the crowd shader handles the short remaining reveal.
+      for (let k = 0; k < 24; k++) {
+        const candidate = k ? along(spot, heading + Math.PI/2 + k*Math.PI/12, MOMENT.entryM) : entry;
+        if (!outside(candidate, width) || !clearLeg(candidate, spot, clear)) continue;
+        entry = candidate;
+        break;
+      }
+    }
     const exit = path ? path.to : doorway ?? along(spot, toward(entry, spot), MOMENT.entryM);
     const l: Live = {
       id, kind: next.kind, lane, arm, spot, facing, entry, exit, t0: now, arrive: 0, near: false, outcome: null, aim: null, looks: [], longAt: null, landedAt: null,
@@ -810,7 +828,8 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     // Its people walk in; a passer is already on their way; things by the way, the sky and the sea are just there.
     const walkIn = lane === "people" && def.where !== "sky" && def.where !== "sea" && next.kind !== "banging-door";
     if (walkIn) {
-      const far = Math.max(0, ...spots(l).map((s) => dist(entry, s)));
+      const marks = spots(l);
+      const far = Math.max(0, ...marks.map((s,i) => dist(along(entry, l.facing+Math.PI/2, (i-(marks.length-1)/2)*.8),s)));
       l.arrive = far / (def.children ? RUN_MPS : WALK_MPS);
     } else l.arrive = lane === "people" ? 0.5 : 0;
     if (lane === "wayside") {
@@ -881,6 +900,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     L.live = null;
     const [g0, g1] = MOMENT.lanes[lane].gapS;
     L.nextAt = now + g0 + hashUnit(`${seed}|gap|${lane}|${L.count}`) * (g1 - g0);
+    // An offscreen departure has already spent part of its gap out
+    // of earshot. Avoid an empty street when every other scene is far away.
+    if (lane === "passer" && dist(l.at,me)>15 && !lives().some(x=>!x.outcome && dist(x.spot,me)<15)) {
+      L.nextAt = now + g0 * .5;
+    }
   };
 
   // ── C86's choreography, as it was ─────────────────────────────────────────────────────────
@@ -1437,7 +1461,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       case "heavy-jugs":
       case "dark-lantern": {
         const stopped = l.stoppedAt !== null;
-        const heading = stopped ? toward(l.at, me) : l.path ? toward(l.at, l.path.to) : l.facing;
+        const heading = stopped ? toward(l.at, me) : l.path ? toward(l.at, destination(l)) : l.facing;
         const ps = PASS[l.kind]!;
         const fig: Figure = { x: l.at.x, y: l.at.y, heading, activity: stopped ? "stand" : "walk", speed: stopped ? 0 : ps.mps / WALK_MPS, talk: stopped ? 0.4 : 0 };
         if (done && sinceDone < 1.8) {
@@ -1541,13 +1565,17 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
   };
 
   /** Move a passer along: on their way, stopped to meet the stranger, then on past (C87). */
+  const destination = (l: Live) => l.path!.from === l.path!.to && !l.met ? l.path!.meet : l.path!.to;
   const stepPasser = (l: Live, dt: number, now: number) => {
     const ps = PASS[l.kind];
     if (!ps || !l.path) return;
     if (l.stoppedAt === null) {
-      const d = dist(l.at, l.path.to);
+      if (!l.met && l.path.from === l.path.to && dist(l.at,l.path.meet) < .02) {
+        l.path = { ...l.path, from:l.path.meet };
+      }
+      const d = dist(l.at, destination(l));
       const step = Math.min(d, ps.mps * dt);
-      if (d > 1e-6) l.at = along(l.at, toward(l.at, l.path.to), step);
+      if (d > 1e-6) l.at = along(l.at, toward(l.at, destination(l)), step);
       // Meeting the stranger: they stop, once, a stride or two away.
       if (!l.met && !l.outcome && dist(l.at, me) < ps.stopM) {
         l.met = true;
@@ -1920,7 +1948,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         }
         // Over once its people have walked off: a few seconds after the end, or its life and a walk.
         if (l.lane === "people" && lanes.people.live === l && l.outcome && now - l.outcome.at > 3.5 + MOMENT.entryM / WALK_MPS) close("people", now, l);
-        if (l.lane === "passer" && lanes.passer.live === l && l.path && l.stoppedAt === null && dist(l.at, l.path.to) < 0.3) close("passer", now, l);
+        if (l.lane === "passer" && lanes.passer.live === l && l.path && l.stoppedAt === null && dist(l.at, destination(l)) < 0.3 && destination(l) === l.path.to) close("passer", now, l);
         if (l.lane === "passer" && lanes.passer.live === l && now - l.t0 > 60) close("passer", now, l);
       }
       if (errand) {

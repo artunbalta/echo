@@ -78,6 +78,7 @@ import { EnvelopeAsides, EnvelopeChip, EnvelopesPanel, LEAVING_AT, useEnvelopes 
 import ReportPanel from "@/components/world/ReportPanel";
 import Interact from "@/components/world/Interact";
 import Gatherings from "@/components/world/Gatherings";
+import { useVisitEcho, VisitLetters, VisitButton } from "@/components/world/VisitEcho";
 import VillagerTalk from "@/components/world/VillagerTalk";
 import VillageLoad from "@/components/world/VillageLoad";
 import WorldCanvas from "@/components/world/WorldCanvas";
@@ -403,8 +404,10 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
     window.addEventListener("echo:talking", change);
     return () => window.removeEventListener("echo:talking", change);
   }, []);
+  const visit = useVisitEcho();
   const canRehearse = !!preview && !demo && !pilot && !stations;
-  const mayMeet = (canRehearse || (lanterns && consent !== "unset")) && !talking && shownAt !== null && !worldRoom(here);
+  const privateVisit = (canRehearse || (lanterns && consent !== "unset")) && !worldRoom(here);
+  const mayMeet = privateVisit && !talking && shownAt !== null;
   useEffect(() => {
     if (!mayMeet) return;
     const meet = () => {
@@ -423,7 +426,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   const onEnd = preview?.onEnd;
   const paused = useRef(0);
   const pausedAt = useRef<number | null>(null);
-  const meeting = panel === "encounter" || talking;
+  const meeting = panel === "encounter" || panel === "visit" || talking;
   useEffect(() => {
     if (!onEnd || shownAt === null) return;
     if (meeting) {
@@ -489,6 +492,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         onToggleInspector={() => setInspecting((v) => !v)}
         study={!!pilot}
         mayMeet={mayMeet}
+        preview={canRehearse}
         rooms={!pilot && !demo && !preview && roomable(here)}
         under={pilot || preview ? null : <EnvelopeChip env={envelopes} />}
         onBack={(e) => {
@@ -501,7 +505,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         meter={
           // Handed the same chain state the inspector gets, so the glance and the panel cannot
           // disagree; what it may say about it is decided in recognitionReading.ts. None in a pilot visit.
-          pilot || preview ? null : <RecognitionMeter posterior={posterior} log={log} consent={consent} sealing={!envelopes.stopped} onInspect={() => setInspecting((v) => !v)} />
+          canRehearse && mayMeet && !panelOpen ? <VisitButton session={visit} /> : pilot || preview ? null : <RecognitionMeter posterior={posterior} log={log} consent={consent} sealing={!envelopes.stopped} onInspect={() => setInspecting((v) => !v)} />
         }
       />
 
@@ -516,9 +520,9 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       {/* A look: how long is left, and the one thing needed to use it. In the place the how-to card
           takes on a visit, which a look never shows (it follows the consent question). */}
       {preview && !meeting && shownAt !== null ? (
-        <div data-preview-left={Math.ceil(left / 1000)} className="pointer-events-none absolute left-1/2 top-16 z-20 flex -translate-x-1/2 flex-col items-center gap-2 max-sm:top-[5.5rem]">
+        <div data-preview-left={Math.ceil(left / 1000)} className="pointer-events-none absolute right-4 top-[4rem] z-20 flex flex-col items-end gap-1 max-sm:top-[6.5rem] sm:right-4">
           <p className="hud-pop px-4 py-1.5 text-[13px] tabular-nums text-parchment">{look.left(Math.ceil(left / 1000))}</p>
-          <p className="hud-shadow text-center text-[13px] text-parchment/85">{coarse ? look.thumb : look.keys}</p>
+          <p className="hud-shadow text-right text-[12px] text-parchment/85 max-sm:hidden">{coarse ? look.thumb : look.keys}</p>
         </div>
       ) : null}
 
@@ -542,7 +546,8 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
 
       {/* Talking to a villager, where the cell has a village (C42). It reads the villagers layer out of
           the same ref the minimap does, so a parcel with no village simply never shows it. */}
-      <VillagerTalk preview={guest} world={() => world.current} cell={here} consent={consent} coarse={coarse} />
+      {privateVisit && panel === "visit" && world.current && <VisitLetters session={visit} world={world.current} />}
+      <VillagerTalk visit={privateVisit ? visit : undefined} preview={guest} world={() => world.current} cell={here} consent={consent} coarse={coarse} />
 
       {/* Everything within reach, and the act (C45): one prompt, the registry's verbs, the echo and
           the village told. It opens the conversation above with `T`. */}
@@ -569,7 +574,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           <EnvelopesPanel env={envelopes} consent={consent} mayMeet={mayMeet} />
           {mayMeet && panel === "encounter" && world.current ? (
             <Suspense fallback={<VillageLoad />}>
-              <MeetYourEcho key={here} world={world.current} env={envelopes} consent={preview ? "declined" : consent} />
+              <MeetYourEcho visit={visit.result} key={here} world={world.current} env={envelopes} consent={preview ? "declined" : consent} />
             </Suspense>
           ) : null}
           <EnvelopeAsides env={envelopes} coarse={coarse} leaving={leaving} onStay={() => setLeaving(false)} onLeave={() => window.location.assign("/")} />
@@ -596,7 +601,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           use it. The consent card is answered first: see the header. */}
       {/* Not while the envelopes are open (C89): the panel fills a phone's screen, and a thumbstick
           painted over its last lines would take the taps meant for them. */}
-      {coarse && !talking && (consent !== "unset" || preview) && !envelopes.open && panel !== "encounter" ? (
+      {coarse && !talking && (consent !== "unset" || preview) && !envelopes.open && !meeting ? (
         <TouchControls handle={touch} />
       ) : null}
     </WorldCanvas>

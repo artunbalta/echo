@@ -15,6 +15,7 @@
  * that has to keep the village's ground clear, and it reads the same plan from the region.
  */
 
+import { staticVisibility } from "./visibility";
 import * as THREE from "three";
 import { timeOfDay, type WorldClock } from "@echo/planet";
 
@@ -116,6 +117,7 @@ export function windowLight(t: number): number {
 
 export function settlementLayer(options: { clock: WorldClock }): SettlementLayer {
   let forms: VillageForms | null = null;
+  let cull: ReturnType<typeof staticVisibility> | undefined;
   let frame: WorldFrame | null = null;
   const owned: { dispose(): void }[] = [];
   let glow: THREE.Mesh | null = null;
@@ -155,6 +157,7 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
       built.name = "settlement:built";
       built.castShadow = true;
       built.receiveShadow = true;
+      if (ctx.mobileView) cull = staticVisibility(built, 6);
       const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
       depth.onBeforeCompile = cutaway(uniforms);
       built.customDepthMaterial = depth;
@@ -168,6 +171,10 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
 
       owned.push(forms.built, forms.glow, material, glowMaterial);
       ctx.scene.add(built, glow);
+    },
+
+    beforeRender(ctx) {
+      if (ctx.mobileView) cull?.(ctx.mobileView);
     },
 
     update(_dt, ctx) {
@@ -231,6 +238,7 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
       for (const o of owned) o.dispose();
       owned.length = 0;
       forms = null;
+      cull = undefined;
       glow = null;
       glowMaterial = null;
     },

@@ -299,6 +299,11 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
       if (cylinders.instanceColor) cylinders.instanceColor.needsUpdate = true;
     },
 
+    // Includes any loose hen added by the later moments layer.
+    beforeRender(ctx) {
+      if (ctx.mobileView) skins?.cull(ctx.mobileView);
+    },
+
     nearest(x, y, r) {
       let best: NearAnimal | null = null;
       for (const [id, p] of lastPos) {

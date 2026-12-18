@@ -46,6 +46,8 @@
  * panel open on a villager looks as one open on a person does; the line under the input says that your words
  * are kept, the same line whoever you are talking to.
  */
+import { workStory } from "./villageVoices";
+import { Conversation, type useVisitEcho } from "./VisitEcho";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { typingMs, type SaidMsg } from "@echo/shared";
 
@@ -103,8 +105,9 @@ function trouble(status: number, error: string | undefined, name: string, turkis
   return `${name} does not seem to hear you.`;
 }
 
-export default function VillagerTalk({ world, cell, consent, coarse, preview = false }: { preview?: boolean; world: () => PlanetWorld | null; cell: string; consent: ConsentState; coarse: boolean }) {
+export default function VillagerTalk({ world, cell, consent, coarse, visit, preview = false }: { visit?: ReturnType<typeof useVisitEcho>; preview?: boolean; world: () => PlanetWorld | null; cell: string; consent: ConsentState; coarse: boolean }) {
   const lang = useLang();
+  const [anecdote, setAnecdote] = useState(false);
   const [how, setHow] = useState(false);
   const [near, setNear] = useState<NearVillager | null>(null);
   const [talking, setTalking] = useState<NearVillager | null>(null);
@@ -265,6 +268,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
     // In a room a villager stops and turns once you say something (C110), as a person who hears you does.
     else if (!worldRoom(cell)) v.hold(who.id);
     window.dispatchEvent(new CustomEvent("echo:talking", { detail: true }));
+    setAnecdote(false);
     setTalking(who);
     // Someone who came in begins where they left off: what they said to you a moment ago (C107).
     setTurns(who.room ? toldFrom(who.id).map((l) => ({ role: "villager" as const, text: l.text })) : []);
@@ -678,7 +682,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
   if (!talking) return null;
   const turkish=lang==="tr";
   const hasPier=!!worldRef.current()?.region.village?.plan.dock;
-  if (preview) {
+  if (preview || (anecdote && visit)) {
     // On a short visit no visitor id, microphone or typed words are needed.
     // Give real directions using the settlement plan and the player's heading.
     const ctx = worldRef.current()?.context();
@@ -691,29 +695,50 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
     const bearing = (Math.round(heading / (Math.PI / 4)) + 8) % 8;
     const compass = (turkish ? ["doğu","kuzeydoğu","kuzey","kuzeybatı","batı","güneybatı","güney","güneydoğu"]
       : ["east","northeast","north","northwest","west","southwest","south","southeast"])[bearing];
+    const [story, question, detail] = workStory(talking.occupation, talking.age, turkish);
+    const heard = turns.some(t=> t.text === story);
+    const workQuestion = talking.age < 13 ? (turkish ? "Ne oynuyorsunuz?" : "What do you play?") :
+      (turkish ? "Ne iş yapıyorsun?" : "What do you do?");
     const choices = [
-      [turkish ? "Evet, burası neresi?" : "Yes. Where am I?", plan && ctx?.region.village ?
+      heard ? [question,detail] : [workQuestion,story],
+      [turkish ? "Burası neresi?" : "Where am I?", plan && ctx?.region.village ?
         (turkish ? "Burası " + ctx.region.village.settlement.name + ". Ben buralıyım." : "You’re in " + ctx.region.village.settlement.name + ". I live just up the road.") : (turkish ? "Köyün kıyısındasın." : "You’re at the edge of the village.")],
       [turkish ? destination + " nerede?" : "Where’s the " + (hasPier ? "pier?" : "well?"),
         distance < 6 ? (turkish ? "Tam yanındasın." : "You’re right beside it.") :
         (turkish ? destination + " " + compass + " yönünde, yaklaşık " + distance + " metre ileride." :
           destination + " is about " + distance + " metres " + compass + " of us. Take a look at your map.")],
     ];
-    return <section data-talk-panel={talking.id} aria-label={talking.name} className="hud-pop hud-in absolute bottom-6 left-1/2 z-40 w-[min(500px,92vw)] -translate-x-1/2 p-5 text-white">
+    const continuation = visit && visit.state.log.length % 2 ? visit.state.log.at(-1) : null;
+    const canAsk = visit && talking.age >= 13 && visit.state.log.length < 6 && (!continuation || continuation.speaker === talking.id);
+    const remembered = visit?.state.log.filter(x => x.speaker === talking.id).at(-1);
+    const welcome = remembered ? (remembered.choice === 0 ? (turkish ? "Seni hatırladım. Yardımın için sağ ol." : "I remember you. Thanks again for helping.") :
+      (turkish ? "Yeniden merhaba. Biraz vaktin var mı?" : "Good to see you again. Got a moment?")) : greeting;
+    return <section data-talk-panel={talking.id} aria-label={talking.name} className="hud-pop hud-in absolute bottom-6 left-1/2 z-40 max-h-[87dvh] w-[min(500px,92vw)] -translate-x-1/2 overflow-auto p-5 text-white">
       <header className="flex items-center justify-between gap-4">
         <strong className="text-lg font-medium tracking-tight">{talking.name}</strong>
-        <button type="button" className="min-h-10 underline underline-offset-4" onClick={end}>{turkish ? "Ayrıl" : "Leave"}</button>
+        <button type="button" className="min-h-10 underline underline-offset-4" data-talk-leave onClick={end}>{turkish ? "Ayrıl" : "Leave"}</button>
       </header>
-      <div aria-live="polite" className="my-4 text-[17px] leading-snug">{turns.at(-1)?.text ?? greeting}</div>
+      {anecdote && visit ? <Conversation person={talking} session={visit} onBack={end} onPrompt={(line) => layer()?.replyFor?.(talking.id,Math.min(5, .68+line.length*.043))} speak={(line,reply) => {
+        const duration = Math.min(2.3, .42 + line.length*.038);
+        ctx?.layer<PlayerLayer>("player")?.speakFor?.(duration);
+        layer()?.replyFor?.(talking.id, Math.min(5, .68 + reply.length*.043), duration + .16);
+      }}/> : <>
+      <div aria-live="polite" className="my-4 text-[17px] leading-snug">{turns.at(-1)?.text ?? welcome}</div>
       <div className="flex flex-wrap gap-2" data-talk-choices>
+        {canAsk && <button type="button" data-visit-ask className="echo-reply" onClick={() => {
+          setAnecdote(true);
+          ctx?.layer<PlayerLayer>("player")?.speakFor?.(.85);
+          layer()?.replyFor?.(talking.id, 3.3, 1);
+        }}>{continuation ? (turkish ? "Sonra ne oldu?" : "What happened next?") : (turkish ? "Bir şeye ihtiyacın var mı?" : "Need a hand?")}</button>}
         {choices.filter(([line]) => !turns.some(t => t.text === line)).map(([line,answer]) =>
           <button key={line} type="button" className="echo-reply" onClick={() => {
             setTurns(ts => [...ts, { role:"stranger", text:line }, { role:"villager", text:answer }]);
+            if (spot && line === choices.at(-1)?.[0] && distance >= 6) layer()?.indicate?.(talking.id,spot);
             ctx?.layer<PlayerLayer>("player")?.speakFor?.(.92);
             layer()?.replyFor?.(talking.id, Math.min(5, 0.7 + answer.length * 0.045), .75);
           }}>{line}</button>)}
         <button type="button" className="echo-reply" onClick={end}>{turkish ? "Teşekkürler." : "Thanks."}</button>
-      </div>
+      </div></>}
     </section>;
   }
   const greetingLine = turkish
@@ -794,6 +819,12 @@ export default function VillagerTalk({ world, cell, consent, coarse, preview = f
       </div>
       {memoryOn===false&&!worldRoom(cell)&&<p role="status" className="mt-2 px-5 text-xs text-ember">{turkish?"Bu konuşma şimdilik hafızaya kaydedilemiyor.":"This conversation can’t be remembered right now."}</p>}
       {!pending&&!forgetting&&!draft&&consent!=="unset"&&!worldRoom(cell)&&<div className="mt-3 flex flex-wrap gap-1.5 px-5" data-talk-choices>
+        {visit && !talking.room && talking.age >= 13 && visit.state.log.length<6 &&
+          (visit.state.log.length%2===0 || visit.state.log.at(-1)?.speaker===talking.id) &&
+          <button className="echo-reply" type="button" data-visit-ask onClick={() => {
+            setAnecdote(true);
+            layer()?.replyFor?.(talking.id, 3);
+          }}>{turkish ? "Yankımla dene" : "Try with Echo"}</button>}
         {suggestions.filter(line=>!turns.some(t=>t.text===line)).map(line=>
           <button className="echo-reply" key={line} type="button" onClick={()=>void send(line,true)}>{line}</button>
         )}

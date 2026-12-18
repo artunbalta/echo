@@ -152,6 +152,7 @@ class PersonMesh {
   private yaw: number | null = null;
   private load = 0;
   private dye = { value: new THREE.Color(1, 1, 1) };
+  readonly reveal = { value: 1 };
   private warmth = { value: 0 };
   readonly shirt = this.dye.value;
 
@@ -166,12 +167,14 @@ class PersonMesh {
       shader.uniforms.uMain = { value: index === 0 ? 1 : 0 };
       shader.uniforms.uDye = this.dye;
       shader.uniforms.uWarm = this.warmth;
+      shader.uniforms.uReveal = this.reveal;
       shader.fragmentShader =
-        "uniform vec3 uDye; uniform float uWarm,uMain;\n" +
+        "uniform vec3 uDye; uniform float uWarm,uMain,uReveal;\n" +
         shader.fragmentShader
           .replace(
             "#include <map_fragment>",
             `
+          if(uReveal < 1. && fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))) >= uReveal) discard;
           #include <map_fragment>
           float accent=mix(smoothstep(.015,.105,diffuseColor.b-diffuseColor.r),
             smoothstep(.045,.21,diffuseColor.r-diffuseColor.g*3.2),uMain);
@@ -501,6 +504,8 @@ export class People {
   private pool: PersonMesh[][] = MODELS.map(() => []);
   private used = 0;
   private ranges: number[] = [];
+  private readonly recent = new WeakMap<Look, number>();
+  private frameNo = 0;
   private edge = 46 * 46;
   private cursor = MODELS.map(() => 0);
   private limit = coarsePointer() ? 4 : 9;
@@ -574,6 +579,7 @@ export class People {
     // Every layer submits to this pool. Use the preceding frame's nearest
     // distances, so a far-away crowd submitted first cannot steal the cast
     // of a scene right in front of the traveller.
+    this.frameNo++;
     this.ranges.sort((a, b) => a - b);
     this.edge =
       this.ranges.length <= this.limit ? 46 * 46 : (this.ranges[this.limit - 1] + this.ranges[this.limit]) * 0.5;
@@ -591,10 +597,12 @@ export class People {
     this.target.applyMatrix4(cam.matrixWorldInverse);
     if (!p.portrait && (this.target.z > 1 || Math.abs(this.target.x) > 1.6 - this.target.z * cam.aspect * 0.58))
       return null;
-    this.ranges.push(range);
+    // Keep the last cast across small alternating changes in depth.
+    const priority = this.recent.get(look) === this.frameNo - 1 ? range * .82 : range;
+    this.ranges.push(priority);
     if (!p.portrait) {
       const close = range < 10 * 10;
-      if (this.used >= this.limit + (close ? 3 : 0) || (!close && range > this.edge)) return null;
+      if (this.used >= this.limit + (close ? 3 : 0) || (!close && priority > this.edge)) return null;
     }
     const model = this.models.get(i);
     if (!model) {
@@ -617,6 +625,7 @@ export class People {
     const actor = cast[slot] ?? (cast[slot] = new PersonMesh(model, i));
     if (!actor.root.parent) this.ctx.scene.add(actor.root);
     actor.root.visible = true;
+    this.recent.set(look, this.frameNo);
     return actor;
   }
   dispose() {

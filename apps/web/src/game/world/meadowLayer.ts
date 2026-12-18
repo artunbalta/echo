@@ -179,6 +179,7 @@ export function meadowLayer(): MeadowLayer {
         if (!patches.has(`${gx+x}:${gz+z}`)) { buildPatch(gx+x, gz+z); return; }
       }
     },
+    beforeRender(ctx) { if (ctx.mobileView) border?.clip(); },
     regrow() {
       for (const mesh of patches.values()) { mesh.removeFromParent(); mesh.dispose(); }
       patches.clear();

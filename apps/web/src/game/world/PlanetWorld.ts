@@ -18,6 +18,7 @@
  * back to whoever had it before. A world built with a handle never disposes the renderer.
  */
 
+import { VillageView } from "./visibility";
 import * as THREE from "three";
 import {
   createSceneHeight,
@@ -173,6 +174,8 @@ export interface RegionInfo {
 }
 
 export interface LayerContext {
+  /** Final camera and directional light for mobile visibility tests. */
+  readonly mobileView?: VillageView;
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;
   readonly renderer: THREE.WebGLRenderer;
@@ -380,6 +383,7 @@ export class PlanetWorld {
   private follow: (() => { x: number; y: number; liftM?: number }) | null = null;
   private readonly camPos = new THREE.Vector3();
   private readonly tmp = new THREE.Vector3();
+  private readonly mobileView = coarsePointer() ? new VillageView() : undefined;
   private infoSamples = 0;
   private resolution={frames:0,seconds:0,slow:0,fast:0};
   /** Only adjust the drawing buffer. Keep all simulation, camera, raycast
@@ -412,6 +416,8 @@ export class PlanetWorld {
   private restoreScene: (() => void) | null = null;
   private restoreRenderer: (() => void) | null = null;
   private readonly bufferSize = new THREE.Vector2();
+  /** Opt-in, sampled just after the real scene draw, never a separate RAF. */
+  onPresented?: (renderer: THREE.WebGLRenderer) => void;
   phase: BuildPhase = "idle";
   info: RenderInfo | null = null;
   /** How long each layer's build ran, milliseconds, for the last build (C57: what a crossing costs the frame). */
@@ -597,6 +603,7 @@ export class PlanetWorld {
   context(): LayerContext {
     return {
       scene: this.scene,
+      ...(this.mobileView && { mobileView: this.mobileView }),
       camera: this.camera,
       renderer: this.handle.renderer,
       frame: this.frame,
@@ -694,6 +701,10 @@ export class PlanetWorld {
     }
     this.attributing = null;
     this.stepCamera(dt);
+    if (this.mobileView) {
+      const key = this.scene.getObjectByName("key");
+      this.mobileView.update(this.camera, key instanceof THREE.DirectionalLight && ctx.renderer.shadowMap.enabled ? key : null);
+    }
     // After the camera, before the renderer: see WorldLayer.beforeRender for why the scatter's
     // frustum cull cannot live in `update`.
     for (const layer of this.layers) {
@@ -703,6 +714,7 @@ export class PlanetWorld {
     this.attributing = null;
     if (this.reporting) this.beginFrame();
     this.handle.renderer.render(this.scene, this.camera);
+    this.onPresented?.(this.handle.renderer);
     if (this.reporting) this.sampleInfo(now);
     if(!document.hidden)this.adapt(dt);
   };

@@ -43,7 +43,7 @@ function explanation(row: Envelope, tr: boolean) {
 }
 
 type Page = "hello" | "memory" | "why" | "warm" | "predict" | "result";
-type Props = { world: PlanetWorld; env: Envelopes; consent: ConsentState };
+type Props = { visit?: {calls:number; correct:number}; world: PlanetWorld; env: Envelopes; consent: ConsentState };
 
 export default function MeetYourEcho(props: Props) {
   // A revocation or an erasure while the portrait is open also drops any
@@ -51,7 +51,7 @@ export default function MeetYourEcho(props: Props) {
   return <Encounter key={props.consent + String(props.env.stopped)} {...props} />;
 }
 
-function Encounter({ world, env, consent }: Props) {
+function Encounter({ world, env, consent, visit }: Props) {
   const lang = useLang();
   const tr = lang === "tr";
   const choose = (turkish: string, english: string) => (tr ? turkish : english);
@@ -453,6 +453,10 @@ function Encounter({ world, env, consent }: Props) {
           <button data-rehearse onClick={() => setPage("warm")}>
             {choose("Beni tahmin et", "Predict my choice")}
           </button>
+          {visit && <button data-meet-notes onClick={() => openPanel("visit")}>
+            {visit.calls ? choose("Köydeki tahminler", "Village replies") + " · " + visit.correct + "/" + visit.calls
+              : choose("Benim yerime yanıtla", "Reply for me")}
+          </button>}
           {allowed && env.ready > 0 && (
             <button data-meet-letters onClick={() => openPanel("guesses")}>
               {choose("Zarflarımı aç", "Open my letters")} ({env.ready})

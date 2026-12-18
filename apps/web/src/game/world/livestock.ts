@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { partitionFlock, type VillageView } from "./visibility";
 import type { LayerContext } from "./PlanetWorld";
 import type { NearAnimal } from "./animalsLayer";
 
@@ -60,7 +61,13 @@ function flock(ctx: LayerContext, g: GLTF, kind: "hen" | "goat") {
         );
     };
   }
+  // Neck rotation preserves radius about its pivot. The extra .81 covers
+  // the ankle swing (.20), look (.078), lying down (.48) and gait (.041).
+  geometry.computeBoundingSphere();
+  const sphere = geometry.boundingSphere!;
+  const radius = sphere.radius + sphere.center.distanceTo(new THREE.Vector3(0, .27, 0)) + .81;
   let poses: THREE.InstancedBufferAttribute;
+  let main = 0, shadow = 0;
   function build(capacity: number) {
     const batch = new THREE.InstancedMesh(geometry, part.material, capacity);
     poses = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -70,6 +77,10 @@ function flock(ctx: LayerContext, g: GLTF, kind: "hen" | "goat") {
     batch.frustumCulled = false;
     batch.castShadow = batch.receiveShadow = true;
     batch.customDepthMaterial = depth;
+    if (ctx.mobileView) {
+      batch.onBeforeShadow = () => { batch.count = shadow; };
+      batch.onAfterShadow = () => { batch.count = main; };
+    }
     batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     ctx.scene.add(batch);
     return batch;
@@ -79,6 +90,10 @@ function flock(ctx: LayerContext, g: GLTF, kind: "hen" | "goat") {
     at = new THREE.Vector3(),
     tint = new THREE.Color();
   return {
+    cull(view: VillageView) {
+      shadow = partitionFlock(view, batch, poses, radius);
+      main = batch.count;
+    },
     reset() {
       batch.count = 0;
     },
@@ -200,6 +215,9 @@ export function livestock(ctx: LayerContext) {
   request("hen");
   request("goat");
   return {
+    cull(view: VillageView) {
+      for (const flock of flocks.values()) flock.cull(view);
+    },
     begin(delta: number) {
       dt = delta;
       count = 0;

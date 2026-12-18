@@ -209,6 +209,7 @@ export interface VillagersLayer extends WorldLayer {
    * it. PRESENTATION ONLY, and only for this viewer: the schedule — what everyone else sees — is
    * unchanged, which is why this can exist without a server (C27, L2).
    */
+  indicate?(id:string,point:{x:number;y:number}):void;
   replyFor?(id:string,duration:number,delay?:number):void;
   portrait(): {x:number;y:number;z:number}|null;
   hold(id: string | null): void;
@@ -340,6 +341,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   let spoken: { id: string; text: string; until: number } | null = null;
   let near: NearVillager | null = null;
   let replyStart = 0, replyUntil = 0;
+  let pointing: { heading:number; start:number } | null = null;
   let held: { id: string; x: number; y: number; activity: string; heading: number } | null = null;
   /** Who has a seat on which bench today (the schedule's own seats, read back off the plans). */
   const benchOf = new Map<string, number>();
@@ -348,9 +350,11 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   let hosting: { id: string; plot: number } | null = null;
   /** Who sleeps in the house the stranger is in, today. */
   let indoorsOf: { key: string; ids: string[] } = { key: "", ids: [] };
-  let released: { id: string; x: number; y: number; at: number } | null = null;
-  /** How long a released villager takes to walk back into their day, seconds. */
-  const RELEASE_S = 2.5;
+  // Pause only the person in conversation. After saying goodbye, let
+  // their feet follow the planned path at up to 1.18x until back on time.
+  // Interpolating straight to the live clock used to cut through buildings.
+  const delays = new Map<string, number>();
+  let previousHour = -1;
   /** The player's last position (local metres) and the sky's last hour, for the calls between frames. */
   const playerAt = { x: Infinity, y: Infinity };
   // Presentation only (C84), for this viewer: who waved at the stranger and when, who is near them
@@ -486,7 +490,9 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       const sky = ctx.layer<SkyLayer>("sky");
       const hour = sky ? sky.timeOfDay() : timeOfDay(options.clock, Date.now());
       const day = worldDayIndex(options.clock, Date.now());
-      if (day !== state.day) refresh(day);
+      if (day !== state.day) { delays.clear(); refresh(day); }
+      const advance = previousHour < 0 ? 0 : Math.max(0, hour - previousHour);
+      previousHour = hour;
       const seconds = performance.now() / 1000;
 
       // The boats first: the fishers in them stand on their decks.
@@ -532,7 +538,13 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       for (const d of state.plans) {
         // The one who asked the stranger in is inside with them (C54), not where their day has them.
         if (d.person === hostIn) continue;
-        const w = whereabouts(d, hour, state.boats, state.moorings);
+        let delay = delays.get(d.person) ?? 0;
+        if (held?.id === d.person) delay = Math.min(hour, delay + advance);
+        else if (delay) delay = Math.max(0,delay - advance * .18);
+        if (delay) delays.set(d.person, delay);
+        else if (delays.size) delays.delete(d.person);
+        const w = whereabouts(d, hour - delay, state.boats, state.moorings);
+        if (delay && w.activity === "walk") w.speed *= 1.18;
         if (held && held.id === d.person) {
           // Talking: where they stood when it began, turned to the player, sitting if they sat.
           w.x = held.x;
@@ -540,21 +552,15 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           w.visible = true;
           // Someone sitting stays the way their seat faces, and turns their head (`lookYaw`, below).
           w.heading = held.activity === "sit" ? held.heading : Math.atan2(my - held.y, mx - held.x);
+          if (pointing && held.activity !== "sit") {
+            const age = seconds-pointing.start;
+            const weight = THREE.MathUtils.smoothstep(age,0,.65)*(1-THREE.MathUtils.smoothstep(age,2.15,2.98));
+            const angle = pointing.heading-w.heading;
+            w.heading += weight * .87 * Math.atan2(Math.sin(angle),Math.cos(angle));
+            if (age >= 3) pointing = null;
+          }
           w.activity = held.activity === "sit" ? "sit" : "stand";
           w.speed = 0;
-        } else if (released && released.id === d.person) {
-          const k = (seconds - released.at) / RELEASE_S;
-          if (k >= 1 || !w.visible) released = null;
-          else {
-            // Back into the day: a short walk from where the conversation left them.
-            const tx0 = released.x + (w.x - released.x) * k;
-            const ty0 = released.y + (w.y - released.y) * k;
-            w.heading = Math.atan2(w.y - released.y, w.x - released.x);
-            w.x = tx0;
-            w.y = ty0;
-            w.activity = "walk";
-            w.speed = 1;
-          }
         }
         if (!w.visible) {
           lastAt.delete(d.person);
@@ -614,6 +620,12 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         if (still && dp < 6) {
           const rel = Math.atan2(dyp, dxp) - w.heading;
           lookYaw = Math.atan2(Math.sin(rel), Math.cos(rel));
+          if (held?.id === d.person && pointing) {
+            const age = seconds - pointing.start;
+            const weight = THREE.MathUtils.smoothstep(age,0,.4)*(1-THREE.MathUtils.smoothstep(age,2.1,2.7));
+            const to = pointing.heading-w.heading;
+            lookYaw += weight * (Math.atan2(Math.sin(to),Math.cos(to))-lookYaw);
+          }
         }
         if (still && w.activity !== "work" && dp < 4.5 && !nearMe.has(d.person)) {
           nearMe.add(d.person);
@@ -700,7 +712,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           if (!p || p.deathDay <= day || p.birthDay > day) continue;
           const d = state.plans.find((x) => x.person === id);
           // The ill lie in bed all day (C66).
-          const home = id === hostIn ? "awake" : homeState(d, hour, door, isAiling(p, day));
+          const home = id === hostIn ? "awake" : homeState(d, hour - (delays.get(id) ?? 0), door, isAiling(p, day));
           if (home === "out" || home === "away") continue;
           const spot = indoors.forced ? indoors.room.wall.get(id) : home === "asleep" ? indoors.room.beds.get(id) : indoors.room.seats.get(id);
           if (!spot) continue;
@@ -994,6 +1006,10 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
     },
 
     holding: () => held !== null,
+    indicate(id, point) {
+      if (!held || held.id !== id) return;
+      pointing = { heading: Math.atan2(point.y-held.y,point.x-held.x), start: performance.now()/1000 + .68 };
+    },
     replyFor(id, duration, delay = 0) {
       if (held?.id !== id) return;
       replyStart = performance.now() / 1000 + delay;
@@ -1009,19 +1025,15 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
     hold(id) {
       if (id === (held?.id ?? null)) return;
       replyStart = replyUntil = 0;
-      if (held) {
-        const at = lastAt.get(held.id);
-        released = at ? { id: held.id, x: at.x, y: at.y, at: performance.now() / 1000 } : null;
-        held = null;
-      }
+      pointing = null;
+      held = null;
       if (id) {
         const at = lastAt.get(id);
         const d = state.plans.find((x) => x.person === id);
         if (!at || !d) return;
         // The sky's hour, as everywhere in this layer: never the clock's (see the header).
-        const w = whereabouts(d, lastHour, state.boats, state.moorings);
+        const w = whereabouts(d, lastHour - (delays.get(id) ?? 0), state.boats, state.moorings);
         held = { id, x: at.x, y: at.y, activity: w.activity, heading: at.heading ?? w.heading };
-        if (released?.id === id) released = null;
       }
     },
 

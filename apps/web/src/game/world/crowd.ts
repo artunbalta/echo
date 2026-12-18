@@ -321,6 +321,10 @@ export class Crowd {
   private readonly material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   private readonly capacity: number;
   private count = 0;
+  private frames = 0;
+  private readonly continuity = new WeakMap<Look,{ frame:number; born:number; detailed:number }>();
+  private low = 0;
+  private coverage = 1;
   private readonly cursor = new Map<PartName, number>();
   // Scratch, reused every frame: the hook this runs from may not allocate.
   private readonly m = new THREE.Matrix4();
@@ -363,8 +367,22 @@ export class Crowd {
 
   constructor(capacity: number, private readonly unitM: number, private readonly people?: People | null) {
     this.capacity = Math.max(1, capacity);
+    // The two rigs share a complementary screen-door mask during
+    // promotion. Both stay opaque with normal depth writes.
+    this.material.onBeforeCompile = shader => {
+      shader.vertexShader = "attribute vec2 reveal; varying vec2 vReveal;\n" +
+        shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vReveal = reveal;");
+      shader.fragmentShader = "varying vec2 vReveal;\n" +
+        shader.fragmentShader.replace("#include <color_fragment>", `
+          #include <color_fragment>
+          if(vReveal.x > 0. || vReveal.y < 1.) {
+            float n = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+            if(n < vReveal.x || n >= vReveal.y) discard;
+          }`);
+    };
     for (const name of PARTS) {
       const mesh = new THREE.InstancedMesh(partGeometry(name), this.material, this.capacity * PER_BODY[name]);
+      mesh.geometry.setAttribute("reveal",new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*2),2).setUsage(THREE.DynamicDrawUsage));
       mesh.name = `villagers:${name}`;
       mesh.castShadow = CASTS.has(name);
       mesh.receiveShadow = true;
@@ -379,14 +397,16 @@ export class Crowd {
 
   /** Start a frame: every instance hidden until `pose` places it. */
   begin(): void {
+    this.frames++;
     this.count = 0;
     for (const name of PARTS) this.cursor.set(name, 0);
   }
 
   private put(name: PartName, matrix: THREE.Matrix4, colour: THREE.Color): void {
-    if(this.close)return;
+    if(this.close && this.low >= this.coverage)return;
     const mesh = this.meshes.get(name)!;
     const i = this.cursor.get(name)!;
+    mesh.geometry.getAttribute("reveal").setXY(i,this.low,this.coverage);
     mesh.setMatrixAt(i, matrix);
     mesh.setColorAt(i, colour);
     this.cursor.set(name, i + 1);
@@ -405,6 +425,19 @@ export class Crowd {
     if (this.count >= this.capacity) return;
     this.count++;
     this.close=this.people?.take(p,look)??null;
+    let memory = this.continuity.get(look);
+    if (!memory || memory.frame < this.frames - 1) {
+      memory = { frame:this.frames, born:this.frames > 1 ? p.time : -Infinity, detailed:this.close ? -Infinity : Infinity };
+      this.continuity.set(look, memory);
+    }
+    memory.frame = this.frames;
+    this.coverage = p.portrait ? 1 : THREE.MathUtils.smoothstep(p.time-memory.born,0,.5);
+    this.low = 0;
+    if (this.close) {
+      if (memory.detailed === Infinity) memory.detailed = p.time;
+      this.low = p.portrait ? 1 : this.coverage * THREE.MathUtils.smoothstep(p.time-memory.detailed,0,.32);
+      this.close.reveal.value = this.low;
+    } else memory.detailed = Infinity;
     const speed = p.activity === "walk" || p.activity === "play" ? p.speed : 0;
     const amount = Math.min(1, speed);
     const run = THREE.MathUtils.clamp((speed - 1) / 0.6, 0, 1);
@@ -625,6 +658,7 @@ export class Crowd {
       const used = this.cursor.get(name)!;
       for (let i = used; i < this.capacity * PER_BODY[name]; i++) mesh.setMatrixAt(i, Crowd.HIDDEN);
       mesh.visible=used>0;
+      if (used) mesh.geometry.getAttribute("reveal").needsUpdate = true;
       mesh.count = Math.max(used, 1);
       if (used === 0) mesh.setMatrixAt(0, Crowd.HIDDEN);
       mesh.instanceMatrix.needsUpdate = true;

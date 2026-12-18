@@ -1,3 +1,4 @@
+import { staticVisibility } from "./visibility";
 import type { WeatherLayer } from "./weatherLayer";
 /**
  * The terrain layer (contract W2-4): the ground, the sea, and the box the shadows fall in.
@@ -154,6 +155,7 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
 
   let region: RegionScene | null = null;
   const chunks: THREE.Mesh[] = [];
+  const batches: ReturnType<typeof staticVisibility>[] = [];
   let water: THREE.Mesh | null = null;
   let ground: THREE.MeshLambertMaterial | null = null;
   let key: THREE.DirectionalLight | null = null;
@@ -175,6 +177,7 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
       mesh.geometry.dispose();
     }
     chunks.length = 0;
+    batches.length = 0;
     landscape?.ground.texture.dispose();
     landscape?.print.texture.dispose();
     landscape = null;
@@ -289,6 +292,7 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
       mesh.castShadow = true;
       ctx.scene.add(mesh);
       chunks.push(mesh);
+      if (ctx.mobileView) batches.push(staticVisibility(mesh, 120));
       // One chunk per macrotask: this is where an unmount during the build lands.
       await yieldToLoop();
       if (signal.aborted) {
@@ -440,6 +444,9 @@ export function terrainLayer(options: TerrainLayerOptions = {}): TerrainLayer {
     },
     build,
     update,
+    beforeRender(ctx) {
+      if (ctx.mobileView) for (const cull of batches) cull(ctx.mobileView);
+    },
     dispose,
   };
 }
