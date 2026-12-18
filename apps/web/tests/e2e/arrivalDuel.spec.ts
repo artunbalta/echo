@@ -54,6 +54,12 @@ test("the arrival opens a private challenge with the same crossing on mobile", a
   const controls = page.locator("[data-hud-controls-ok]");
   if (await controls.isVisible()) await controls.click();
   await expect(page.locator("[data-arrival]")).toContainText("1 of 3", { timeout: 14000 });
+  const timer = page.locator("[data-preview-left]");
+  if (await timer.isVisible()) {
+    const clock = (await timer.boundingBox())!;
+    const note = (await page.locator("[data-arrival]").boundingBox())!;
+    expect(note.y).toBeGreaterThanOrEqual(clock.y + clock.height);
+  }
   await page.locator("[data-arrival-compare]").click();
   await page.locator("[data-pass-now]").click();
   await page.locator("[data-local-begin]").click();

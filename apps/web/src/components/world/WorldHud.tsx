@@ -196,7 +196,14 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
             </>
           ) : null}
         </div>
-        {!study && mayMeet && <ArrivalNote hidden={consent==="unset"||controls||panelOpen||mapOpen||menuOpen||inspecting}/>}
+        {/* Guest previews never show the research consent panel. The
+            private crossing is available as soon as the preview is ready. */}
+        {!study && mayMeet && (
+          <ArrivalNote
+            preview={preview}
+            hidden={(!preview && consent === "unset") || controls || panelOpen || mapOpen || menuOpen || inspecting}
+          />
+        )}
         {news.length > 0 ? (
           <ul data-village-news className="mt-0.5 space-y-1">
             {news.map((n, i) => (

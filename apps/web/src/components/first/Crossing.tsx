@@ -55,7 +55,7 @@ export function LetterLink({ className }: { className: string }) {
 
 // Show once on arrival. Moving off or dismissing leaves the permanent
 // Guesses button in place. Never put the note over a first-visit prompt.
-export function ArrivalNote({ hidden }: { hidden: boolean }) {
+export function ArrivalNote({ hidden, preview }: { hidden: boolean; preview: boolean }) {
   const { round, friend } = useCrossing();
   const tr = useLang() === "tr";
   const [closed, dismiss] = useState(false);
@@ -88,7 +88,7 @@ export function ArrivalNote({ hidden }: { hidden: boolean }) {
   return (
     <aside
       data-arrival
-      className="hud-in pointer-events-auto relative mt-1 w-[min(305px,calc(100vw-2rem))] bg-white px-4 pt-3 text-black [@media(max-height:450px)]:hidden"
+      className={`hud-in pointer-events-auto relative mt-1 w-[min(305px,calc(100vw-2rem))] bg-white px-4 pt-3 text-black [@media(max-height:450px)]:hidden ${preview ? "max-sm:mt-14" : ""}`}
     >
       <h2
         className="pr-7 text-[22px] leading-tight tracking-tight"
