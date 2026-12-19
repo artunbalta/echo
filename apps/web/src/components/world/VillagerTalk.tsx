@@ -488,7 +488,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
             if (data.decided) next.push({ role: "decided", text: data.decided });
             window.dispatchEvent(new CustomEvent("echo:invited", { detail: { house: data.invited, host: talking.id } }));
           }
-          visit?.observe("talk","villager");
+          if (!talking.room) visit?.observe("talk","villager",undefined,undefined,talking.id);
           setTurns(next);
           // Before you answer, your echo guesses what you will say and seals it (C108).
           if (wordsKept() && conv.current) {
@@ -713,16 +713,17 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
           destination + " is about " + distance + " metres " + compass + " of us. Take a look at your map.")],
     ];
     const continuation = visit && visit.state.log.length % 2 ? visit.state.log.at(-1) : null;
-    const canAsk = visit && talking.age >= 13 && (!continuation || continuation.speaker === talking.id);
+    const canAsk = visit && !talking.room && talking.age >= 13 && (!continuation || continuation.speaker === talking.id);
     // Only menu ids go into private memory. Neither names nor dialogue text travel with them.
     const topics = choices.map(([line,answer],i)=>({line,answer,id:[heard?"ask-more":"ask-work","ask-place","ask"][i]!}))
       .filter(({line})=>!turns.some(t=>t.text===line));
     const invitation=continuation?"ask-next":"ask-need";
     const menu=canAsk?[{id:invitation},...topics]:topics;
-    const guess=visit?.enabled?actionForecast(visit.state,"conversation",menu):undefined;
+    const resident = talking.room ? undefined : talking.id;
+    const guess=visit?.enabled?actionForecast(visit.state,"conversation",menu,resident):undefined;
     function chooseTopic(id:string,delegated=false){
       if(!talking)return;
-      if(!delegated)visit?.observe(id,"conversation",guess?.winner?.id,guess?.trial);
+      if(!delegated)visit?.observe(id,"conversation",guess?.winner?.id,guess?.trial,resident);
       if(canAsk&&id===invitation){
         setAnecdote(true);
         ctx?.layer<PlayerLayer>("player")?.speakFor?.(.85);

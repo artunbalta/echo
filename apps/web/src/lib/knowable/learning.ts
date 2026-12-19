@@ -10,6 +10,7 @@ import { scenes, story, storyLength } from "./notes";
 
 // Store distributions, never a fitted reconstruction of a historical score.
 export type Trial = {
+  local?: { base: number; familiar: number; candidate: number };
   choices: string[];
   p: number[];
   baseline: number[];
@@ -355,7 +356,18 @@ export function readTrial(t: Trial | undefined, chosen: string, story = false): 
     combine(t.mix, [t.prior, t.baseline, t.neural, t.ablated]).some((v, i) => Math.abs(v - t.p[i]) > 1e-9)
   )
     throw Error("Invalid mixture");
+  let local: Trial["local"];
+  if (t.local !== undefined) {
+    if (
+      !story ||
+      !t.local ||
+      ![t.local.base, t.local.familiar, t.local.candidate].every((n) => Number.isFinite(n) && n > 0 && n < 1)
+    )
+      throw Error("Invalid local forecast");
+    local = { base: t.local.base, familiar: t.local.familiar, candidate: t.local.candidate };
+  }
   return {
+    ...(local && { local }),
     prior: t.prior,
     mix: t.mix,
     choices: ids,

@@ -31,6 +31,8 @@ import { nameText } from "@/lib/i18n";
 import { useVillageMemory } from "./useVillageMemory";
 import { Skills, NoteBar } from "./Readiness";
 import { readiness } from "@/lib/knowable/readiness";
+import { clearContext, counts, emptyAreas, responseBand } from "@/lib/knowable/villageContext";
+import { contextScore } from "@/lib/knowable/villageNet";
 import { historyOf } from "@/lib/knowable/habits";
 
 export function useVisitEcho(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
@@ -247,6 +249,7 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
             session={session}
             person={person}
             remote
+            visible={view === "notes"}
             inspect={change}
             onNext={next}
             onBack={() => setInbox(false)}
@@ -316,7 +319,9 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
                   checked={!!state.initial.length}
                   onChange={(e) => set({ ...state, initial: e.target.checked ? available : [] })}
                 />
-                {tr ? "Dört vapur yanıtımı da bu ziyarette kullan" : "Use my four ferry answers for this visit"}
+                {tr
+                  ? "Dört vapur yanıtımı da bu ziyarette kullan"
+                  : "Use my four ferry answers for this visit"}
               </label>
             )}
             {(state.log.length > 0 || !!state.actions?.length) && (
@@ -343,7 +348,9 @@ function Estimates({ state, tr }: { state: Visit; tr: boolean }) {
     <div className="mb-5" data-visit-estimates>
       <h3 className="font-medium">{tr ? "Bir dahaki sefere ne yapardın?" : "Would you help next time?"}</h3>
       <p className="mb-2 text-[13px] text-neutral-600">
-        {tr ? "Yankının tahmini ve benzer seçim sayın" : "Echo’s estimate and your replies in similar situations"}
+        {tr
+          ? "Yankının tahmini ve benzer seçim sayın"
+          : "Echo’s estimate and your replies in similar situations"}
       </p>
       {(["quick", "delay", "comfort"] as const).map((cost) => {
         const forecast = forecastNote(state, cost);
@@ -359,7 +366,9 @@ function Estimates({ state, tr }: { state: Visit; tr: boolean }) {
         );
       })}
       <p className="text-[12px] text-neutral-600">
-        {tr ? "Aşağıdan bir seçimi çıkararak farkı görebilirsin." : "Ignore an answer below to see what changes."}
+        {tr
+          ? "Aşağıdan bir seçimi çıkararak farkı görebilirsin."
+          : "Ignore an answer below to see what changes."}
       </p>
     </div>
   );
@@ -446,6 +455,7 @@ export function Conversation({
   session,
   person,
   remote = false,
+  visible = true,
   onBack,
   onNext,
   speak,
@@ -455,6 +465,7 @@ export function Conversation({
   session: Session;
   person: Person;
   remote?: boolean;
+  visible?: boolean;
   onBack: () => void;
   onNext?: () => void;
   inspect?: (page: "loss" | "test") => void;
@@ -469,10 +480,28 @@ export function Conversation({
   const [prediction, predict] = useState(() => {
     const slot = nextNote(state);
     const prompt = story(slot, tr, previous?.choice === 0, scenes(tr, previous?.choice === 0));
-    return forecastNote(state, prompt.cost, prompt.topic, slot);
+    return forecastNote(state, prompt.cost, prompt.topic, slot, person.id);
   });
   const scene = story(prediction.slot!, tr, previous?.choice === 0, scenes(tr, previous?.choice === 0));
   const answer = state.log[index - offset];
+  // The current reply is never timed as a prediction input. Only a
+  // completed, uninterrupted human decision may inform a later one.
+  const start = useRef<number | null>(null);
+  const timing = visible && !answer && !!state.areas && session.enabled;
+  useEffect(() => {
+    if (!timing || document.hidden || !document.hasFocus()) return;
+    start.current = performance.now();
+    const cancel = () => {
+      start.current = null;
+    };
+    window.addEventListener("blur", cancel);
+    document.addEventListener("visibilitychange", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("blur", cancel);
+      document.removeEventListener("visibilitychange", cancel);
+    };
+  }, [index, timing, person.id]);
   const last = state.log
     .slice(0, index - offset)
     .filter((x) => x.speaker === person.id)
@@ -481,7 +510,7 @@ export function Conversation({
   const [automatic, allow] = useState<string | null>(null);
   const earned = readiness(state, prediction.cost);
   const trusted = earned.ready && Math.max(prediction.p, 1 - prediction.p) >= earned.needs.sure;
-  const updatedChance = forecastNote(state, prediction.cost, scene.topic, prediction.slot).p;
+  const updatedChance = forecastNote(state, prediction.cost, scene.topic, prediction.slot, person.id).p;
   const button =
     "min-h-11 w-full border border-current/30 px-3 py-2 text-left text-sm hover:underline underline-offset-4";
   const advance = () => {
@@ -490,11 +519,15 @@ export function Conversation({
     const next = story(slot, tr, answer?.choice === 0, scenes(tr, answer?.choice === 0));
     onPrompt?.(next.line);
     setIndex(index + 1);
-    predict(forecastNote(state, next.cost, next.topic, slot));
+    predict(forecastNote(state, next.cost, next.topic, slot, person.id));
   };
 
   function choose(choice: Choice | "echo") {
-    const updated = decideVisit(state, person.id, index, prediction, choice, scene.topic);
+    const band =
+      choice !== "echo" && timing && start.current !== null
+        ? responseBand(performance.now() - start.current)
+        : undefined;
+    const updated = decideVisit(state, person.id, index, prediction, choice, scene.topic, band);
     if (updated === state) return;
     set(updated);
     const pick = updated.log.at(-1)!.choice;
@@ -545,7 +578,12 @@ export function Conversation({
           {([0, 1] as const).map((i) => {
             const choice = (index % 3 === 1 || index === 5 ? 1 - i : i) as Choice;
             return (
-              <button className={button} key={choice} data-visit-choice={choice} onClick={() => choose(choice)}>
+              <button
+                className={button}
+                key={choice}
+                data-visit-choice={choice}
+                onClick={() => choose(choice)}
+              >
                 {scene.options[choice]}
               </button>
             );
@@ -558,7 +596,12 @@ export function Conversation({
             </button>
           )}
           {prediction.call !== null && (
-            <button className={button} data-visit-delegate data-trusted={trusted} onClick={() => choose("echo")}>
+            <button
+              className={button}
+              data-visit-delegate
+              data-trusted={trusted}
+              onClick={() => choose("echo")}
+            >
               {trusted
                 ? tr
                   ? "Yankım yanıtlasın"
@@ -648,7 +691,11 @@ export function Conversation({
         </>
       )}
       {remote && (more || !answer) && (
-        <button type="button" onClick={onBack} className="mt-2 min-h-10 text-[13px] underline underline-offset-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-2 min-h-10 text-[13px] underline underline-offset-4"
+        >
           {tr ? "Tahminleri gör" : "Review predictions"}
         </button>
       )}
@@ -660,6 +707,11 @@ function Memory({ session, tr }: { session: Session; tr: boolean }) {
   const { state, set, enabled, failed, returned, show, companion } = session;
   const [confirm, ask] = useState(false);
   const stats = historyOf(state);
+  const context = counts(state);
+  const score = state.areas && contextScore(state);
+  const disclosure = tr
+    ? "Ziyaret ettiğin bölgelerin sayısını, konuştuğun köylüleri ve önceki kararlarının yaklaşık süresini bu tarayıcıda tutar. Rota, ses ve yazışma kaydedilmez."
+    : "This browser remembers area visit counts, which villagers you talk to and rough response times. No routes, audio or chat text are saved.";
   const activities = state.actions ?? [];
   const tested = activities.filter((a) => a.predicted);
   const n = stats.actions.length;
@@ -702,8 +754,9 @@ function Memory({ session, tr }: { session: Session; tr: boolean }) {
           </button>
           <p className="mt-2 text-[13px] text-neutral-600">
             {tr
-              ? "Buradaki yanıtlarını ve bundan sonraki eylemlerini ve temponu bu tarayıcıda tutar. Ses, yazışma veya rota saklamaz."
-              : "Keep these replies and learn from future actions and walking pace in this browser. No audio, chat text or routes are saved."}
+              ? "Yanıtlarını ve bundan sonraki eylemlerini ve temponu hatırlar. "
+              : "Keep these replies, future actions and walking pace. "}
+            {disclosure}
           </p>
         </>
       ) : (
@@ -717,6 +770,36 @@ function Memory({ session, tr }: { session: Session; tr: boolean }) {
                 replies +
                 (replies === 1 ? " reply" : " replies")}
           </p>
+          {state.areas ? (
+            <div data-context-count className="mt-2 text-[13px]">
+              {tr
+                ? `${context.visits} bölge ziyareti · ${context.residents} köylü · ${context.timed} süreli yanıt`
+                : `Area visits ${context.visits} · Villagers ${context.residents} · Timed replies ${context.timed}`}
+              {score && (
+                <p data-context-loss className="mt-1 tabular-nums text-neutral-600">
+                  {tr
+                    ? `Aynı ${score.n} yanıtta ortalama kayıp. İpuçlarıyla `
+                    : `Mean loss on the same ${score.n} ${score.n === 1 ? "reply" : "replies"}. With context `}
+                  {score.after.toFixed(3)}
+                  {tr ? ", ipuçları olmadan " : ", without "}
+                  {score.before.toFixed(3)}
+                  {tr ? ". Düşük değer daha iyi." : ". Lower is better."}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="my-2 text-[13px]">
+              {disclosure}
+              <button
+                type="button"
+                data-enable-context
+                className="block min-h-10 underline"
+                onClick={() => set((s) => ({ ...s, areas: emptyAreas() }))}
+              >
+                {tr ? "Bu ipuçlarını kullan" : "Use village context"}
+              </button>
+            </div>
+          )}
           {lastAction && returned && (
             <p className="mt-1 text-[13px]">
               {tr ? "Son gözlem" : "Last seen"} · {actionName(lastAction.verb, lastAction.kind, tr)}
@@ -766,10 +849,23 @@ function Memory({ session, tr }: { session: Session; tr: boolean }) {
                 ? "Bu tarayıcıda son 160 gözlem (etkinlik başına 32) ve 96 konuşma kararı saklanır. Birini çıkarınca gelecek tahminler değişebilir."
                 : "This browser keeps the last 160 observations (32 per activity) and 96 story decisions. Excluding one can change future choices."}
             </p>
+            {state.areas && (
+              <button
+                type="button"
+                data-clear-context
+                className="min-h-10 underline"
+                onClick={() => set(clearContext)}
+              >
+                {tr ? "Bölge, sohbet ve süre ipuçlarını sil ve kapat" : "Clear and turn off village context"}
+              </button>
+            )}
             <ol className="my-2 max-h-56 overflow-auto">
               {activities
                 .map((a, i) => (
-                  <li key={i} className="flex items-center justify-between gap-3 border-t border-black/15 py-1">
+                  <li
+                    key={i}
+                    className="flex items-center justify-between gap-3 border-t border-black/15 py-1"
+                  >
                     <span className={a.ignored ? "line-through" : ""}>
                       {actionName(a.verb, a.kind, tr)}
                       {validKinds.has(a.kind) && a.kind !== "villager"
@@ -799,7 +895,12 @@ function Memory({ session, tr }: { session: Session; tr: boolean }) {
                 .reverse()}
             </ol>
             {!confirm ? (
-              <button type="button" data-forget-memory className="min-h-10 underline" onClick={() => ask(true)}>
+              <button
+                type="button"
+                data-forget-memory
+                className="min-h-10 underline"
+                onClick={() => ask(true)}
+              >
                 {tr ? "Köy hafızasını sil" : "Forget village memory"}
               </button>
             ) : (

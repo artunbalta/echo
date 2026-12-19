@@ -57,14 +57,20 @@ test("a guest can return, review a real object choice and continue beyond six wi
   await page.locator("[data-visit-note]").tap();
   for (let i = 0; i < 7; i++) {
     await expect(page.locator("[data-visit-conversation]")).toHaveAttribute("data-visit-conversation", String(i));
+    if (i === 0) await page.waitForTimeout(500); // A human-paced reply clears the accidental tap cutoff.
     await page.locator('[data-visit-choice="0"]').tap();
     await page.locator("[data-visit-next]").tap();
   }
   expect((await record()).log).toHaveLength(7);
+  expect((await record()).log[0].band).toBeDefined();
+  expect((await record()).log[0].forecast.trial.local).toBeUndefined();
+  expect((await record()).log[1].forecast.trial.local).toBeDefined();
   await page.reload({ waitUntil: "domcontentloaded" });
   await panel.waitFor({ timeout: 60000 });
   await panel.tap();
   await expect(page.locator("[data-memory-count]")).toContainText("Welcome back");
+  await expect(page.locator("[data-context-count]")).toContainText("Timed replies");
+  await expect(page.locator("[data-context-loss]")).toContainText("Lower is better");
   await page.locator("[data-visit-note]").tap();
   await expect(page.locator("[data-visit-conversation]")).toContainText("He trusts you now");
   await page.getByText("Review predictions").tap();
@@ -76,6 +82,12 @@ test("a guest can return, review a real object choice and continue beyond six wi
   await expect(page.locator("[data-action-score]")).toContainText("1/1");
   await page.locator("[data-manage-memory] summary").tap();
   await page.locator("[data-ignore-action]").first().tap();
+  await page.locator("[data-clear-context]").tap();
+  await expect(page.locator("[data-enable-context]")).toBeVisible();
+  const erased = await record();
+  expect(erased.areas).toBeUndefined();
+  expect(erased.log[0].band).toBeUndefined();
+  expect(erased.log).toHaveLength(7);
   await page.locator("[data-forget-memory]").tap();
   await page.locator("[data-confirm-forget]").tap();
   expect(await record()).toBeNull();

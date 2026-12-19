@@ -1,5 +1,7 @@
 # Stage 7 · Personal forecasting in the village
 
+See [Echo V8](VILLAGE-08.md) for optional area counts, resident contacts, response-time bands and the local comparison.
+
 Open [Your Echo](https://echovirtualworld.com/parcel/84dcee5ffffffff#learning) and answer a note. The graph starts empty. The comparison is personal to a browser profile. Turning on memory saves the current visit locally and enables learning from subsequent solo activity. A guest slot is shared by anyone using that browser. A reset clears the local record including the blind test. The game provides no cross-device sync for this profile.
 
 ## 7.1 · Which decisions count

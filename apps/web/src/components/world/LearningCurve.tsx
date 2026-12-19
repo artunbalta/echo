@@ -115,7 +115,10 @@ function Graph({
   const ceiling = axisTop(max);
   const x = (i: number) => (last ? (100 * i) / last : 50);
   const y = (v: number) => 100 * (1 - v / ceiling);
-  const tick = useMemo(() => new Intl.NumberFormat(tr ? "tr-TR" : "en", { maximumSignificantDigits: 3 }), [tr]);
+  const tick = useMemo(
+    () => new Intl.NumberFormat(tr ? "tr-TR" : "en", { maximumSignificantDigits: 3 }),
+    [tr],
+  );
   const label = tr ? "Seçimi incele" : "Inspect a choice";
   const summary = tr
     ? `${index + 1} / ${points.length}. Yankın ${tick.format(selected.loss)}, sıklık ${tick.format(selected.baselineLoss)}, ağ ${tick.format(selected.neuralLoss)}.`
@@ -135,7 +138,11 @@ function Graph({
           <path d="M0 0H100M0 50H100M0 100H100" className={s.grid} />
           {last > 0 &&
             models.map((m) => (
-              <polyline key={m} className={s[m]} points={values.map((v, i) => x(i) + "," + y(v[m])).join(" ")} />
+              <polyline
+                key={m}
+                className={s[m]}
+                points={values.map((v, i) => x(i) + "," + y(v[m])).join(" ")}
+              />
             ))}
         </svg>
         <div aria-hidden="true" className={s.cursor} style={{ left: `${x(index)}%` }}>
@@ -345,12 +352,23 @@ export default function LearningCurve({ state, tr }: { state: Visit; tr: boolean
                   ? "Değerler nat cinsinden. Kısa bir geçmiş, öğrenmeyi göstermeye yetmez."
                   : "Loss is in nats. A short history can’t establish that Echo is learning."}
               </p>
+              {point.row.local && (
+                <p className={s.note} data-context-comparison>
+                  {tr ? "Seçtiğin yanıta köy ipuçları olmadan " : "For the reply you chose, Echo gave "}
+                  {percent.format(point.row.pick === 0 ? point.row.local.base : 1 - point.row.local.base)}
+                  {tr ? ", ipuçlarıyla " : " without village context and "}
+                  {percent.format(point.row.p[point.row.pick])}
+                  {tr ? " olasılık verdi." : " with it."}
+                </p>
+              )}
               <details className={s.details} data-mixture>
-                <summary>{tr ? "Yankım bu tahmini nasıl yaptı?" : "How did Echo make this forecast?"}</summary>
+                <summary>
+                  {tr ? "Yankım bu tahmini nasıl yaptı?" : "How did Echo make this forecast?"}
+                </summary>
                 <p>
                   {tr
-                    ? "Bu seçimde kullanılan ağırlıklar. İlk iki kararda köy kuralları geçerli. Sonra geçmişte daha az hata yapan tahminlere daha fazla ağırlık verilir."
-                    : "These weights were set before this choice. Village rules handle the first two decisions of each type. For letters, Echo compares requests, topics and patterns in earlier replies. Models that predicted better get more weight."}
+                    ? "Ağırlıklar yanıtından önce belirlenir. Yankın önceki kararlarını ve izin verdiysen köydeki davranışlarını kullanır."
+                    : "Weights are fixed before you choose. Echo uses earlier replies and, with your permission, patterns from your village visits."}
                 </p>
                 <table className={s.scores}>
                   <thead>
@@ -361,22 +379,24 @@ export default function LearningCurve({ state, tr }: { state: Visit; tr: boolean
                     </tr>
                   </thead>
                   <tbody>
-                    {[point.row.prior, point.row.baseline, point.row.neural, point.row.ablated].map((dist, i) => (
-                      <tr key={i}>
-                        <th scope="row">
-                          {
-                            [
-                              tr ? "Köy kuralları" : "Village rules",
-                              names.baselineLoss,
-                              names.neuralLoss,
-                              tr ? "İzsiz ağ" : "No trace",
-                            ][i]
-                          }
-                        </th>
-                        <td>{percent.format(dist[point.row.pick])}</td>
-                        <td>{percent.format(point.row.mix[i])}</td>
-                      </tr>
-                    ))}
+                    {[point.row.prior, point.row.baseline, point.row.neural, point.row.ablated].map(
+                      (dist, i) => (
+                        <tr key={i}>
+                          <th scope="row">
+                            {
+                              [
+                                tr ? "Köy kuralları" : "Village rules",
+                                names.baselineLoss,
+                                names.neuralLoss,
+                                tr ? "İzsiz ağ" : "No trace",
+                              ][i]
+                            }
+                          </th>
+                          <td>{percent.format(dist[point.row.pick])}</td>
+                          <td>{percent.format(point.row.mix[i])}</td>
+                        </tr>
+                      ),
+                    )}
                   </tbody>
                 </table>
               </details>
@@ -448,7 +468,12 @@ export default function LearningCurve({ state, tr }: { state: Visit; tr: boolean
                   ? "CSV, filtrelenmiş olay numaralarını, seçenek sayılarını, sıfırdan başlayan seçim indekslerini ve kayıpları, olasılıkları ve model ağırlıklarını içerir. Dosya seçimlerini açığa çıkarabilir."
                   : "The CSV includes filtered event IDs, option counts, zero-based picks, losses, probabilities and model weights. This file can reveal your choices."}
               </p>
-              <button className={s.download} data-learning-download type="button" onClick={() => download(points)}>
+              <button
+                className={s.download}
+                data-learning-download
+                type="button"
+                onClick={() => download(points)}
+              >
                 {tr ? "Filtrelenmiş puanları indir (CSV)" : "Download filtered scores (CSV)"}
               </button>
             </>

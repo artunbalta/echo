@@ -1,5 +1,7 @@
 # ECHO / Village replies
 
+See [Echo V8](VILLAGE-08.md) for optional area counts, resident contacts, response-time bands and the local comparison.
+
 For the current forecasting system, adaptive order, log loss, blind comparison and memory limits, see [Stage 7](STAGE7.md). This note documents the underlying village rule and the separate directional and Brier summaries.
 
 ## What the game predicts

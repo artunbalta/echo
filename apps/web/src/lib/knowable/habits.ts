@@ -1,9 +1,10 @@
+import { readAreas } from "./villageContext";
 import { readChallenge } from "./challenge";
 import { nextSequence, predictTrial, readTrial, type Trial } from "./learning";
 import { storyLength } from "./notes";
 import type { Choice, Cost, Visit } from "./visit";
 
-// Keep only actions and broad context. No text, time, path, coordinates, item IDs or resident names.
+// Keep only actions and broad context. No text, timestamps, path, coordinates, item IDs or resident names.
 export const domains = [
   "help",
   "animals",
@@ -22,6 +23,7 @@ export type Habit = {
   seq?: number;
   trial?: Trial;
   verb: string;
+  resident?: string;
   kind: string;
   domain: Domain;
   predicted?: string;
@@ -87,7 +89,10 @@ export function remember(s: Visit, h: Habit): Visit {
   // Long runs should not expel every encounter from memory.
   const same = past.filter((a) => a.domain === h.domain);
   const drop = same.length >= 32 ? same[0] : past.length >= memoryLimit ? past[0] : undefined;
-  return { ...s, actions: [...(drop ? past.filter((a) => a !== drop) : past), { ...h, seq: nextSequence(s) }] };
+  return {
+    ...s,
+    actions: [...(drop ? past.filter((a) => a !== drop) : past), { ...h, seq: nextSequence(s) }],
+  };
 }
 export function historyOf(s: Visit) {
   const actions = (s.actions ?? []).filter((h) => !h.ignored);
@@ -132,6 +137,7 @@ export function actionForecast<T extends { id: string }>(
   s: Visit,
   kind: string,
   available: readonly T[],
+  resident?: string,
 ): { winner?: T; trial?: Trial } {
   if (!available.length) return {};
   const scores = available.map((v) => {
@@ -141,7 +147,11 @@ export function actionForecast<T extends { id: string }>(
     for (const h of (s.actions ?? []).slice().reverse()) {
       if (h.ignored || h.domain === "pace") continue;
       const exact = h.verb === v.id;
-      score += (exact ? (kind === h.kind ? 6 : 3) : group === h.domain ? 0.65 : 0) * Math.pow(0.96, age++);
+      const known = s.areas && resident && h.resident === resident && kind === "conversation";
+      score +=
+        (known ? 2 : 1) *
+        (exact ? (kind === h.kind ? 6 : 3) : group === h.domain ? 0.65 : 0) *
+        Math.pow(0.96, age++);
     }
     for (const entry of s.log.slice(-24)) {
       if (entry.ignored || entry.delegated || !entry.topic || entry.topic !== group) continue;
@@ -176,6 +186,7 @@ export function packMemory(s: Visit) {
   // The ferry is separately opted into for this visit only.
   return JSON.stringify({
     version: 1,
+    areas: s.areas,
     challenge: s.challenge,
     offset: s.offset ?? 0,
     log: s.log,
@@ -199,6 +210,7 @@ export function readMemory(raw: string | null): Visit | null {
       r.actions.length > memoryLimit
     )
       return null;
+    const areas = r.areas === undefined ? undefined : readAreas(r.areas);
     const seqs = new Set<number>();
     function sequence(id: number | undefined, t?: Trial) {
       if (id === undefined && !t) return;
@@ -224,6 +236,7 @@ export function readMemory(raw: string | null): Visit | null {
         !(pick(f.call) || f.call === null)
       )
         return null;
+      if (x.band !== undefined && (!areas || x.delegated || ![0, 1, 2].includes(x.band))) return null;
       const trial = readTrial(f.trial, x.choice === 0 ? "accept" : "decline", true);
       if (
         f.slot !== undefined &&
@@ -238,6 +251,7 @@ export function readMemory(raw: string | null): Visit | null {
         scene: x.scene,
         choice: x.choice,
         speaker: x.speaker,
+        ...(x.band !== undefined && { band: x.band }),
         topic: x.topic,
         cost: x.cost,
         delegated: x.delegated,
@@ -257,17 +271,30 @@ export function readMemory(raw: string | null): Visit | null {
     const actions: Habit[] = [];
     for (const h of r.actions) {
       if (!safe(h.verb) || !safe(h.kind)) return null;
+      if (
+        h.resident !== undefined &&
+        (!areas || !safe(h.resident) || !["villager", "conversation"].includes(h.kind))
+      )
+        return null;
       const trial = readTrial(h.trial, h.verb);
       const seq = sequence(h.seq, trial);
       if ((actions.at(-1)?.seq ?? 0) >= (seq ?? Infinity) || (actions.at(-1)?.seq && !seq)) return null;
       actions.push({
         trial,
         seq,
+        ...(h.resident !== undefined && { resident: h.resident }),
         ...toHabit(h.verb, h.kind, safe(h.predicted) ? h.predicted : undefined),
         ignored: typeof h.ignored === "boolean" ? h.ignored : undefined,
       });
     }
-    return { log, actions, challenge: readChallenge(r.challenge), offset: r.offset, initial: [] };
+    return {
+      ...(areas && { areas }),
+      log,
+      actions,
+      challenge: readChallenge(r.challenge),
+      offset: r.offset,
+      initial: [],
+    };
   } catch {
     return null;
   }

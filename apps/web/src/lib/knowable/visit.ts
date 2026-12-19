@@ -1,3 +1,5 @@
+import type { Areas, Band } from "./villageContext";
+import { villageForecast } from "./villageNet";
 import { probes, type Challenge, type Snapshot } from "./challenge";
 import { nextSequence, notePrompt, predictTrial, type Trial } from "./learning";
 import { story, storyLength } from "./notes";
@@ -18,6 +20,7 @@ export type Forecast = {
 export type Decision = Example & {
   seq?: number;
   speaker: string;
+  band?: Band;
   topic?: Domain;
   scene: number;
   forecast: Forecast;
@@ -27,6 +30,7 @@ export type Decision = Example & {
 export type Visit = {
   challenge?: Challenge;
   actions?: Habit[];
+  areas?: Areas;
   offset?: number;
   initial: Example[];
   log: Decision[];
@@ -59,7 +63,12 @@ export function forecastVisit(state: Visit, cost: Cost, topic?: Domain): Forecas
   // Rebuild from the retained evidence after corrections. Never replace
   // a historical forecast with a hindsight estimate.
   const weights = [0.15, 0.25, 0.4, 0.2];
-  const opinions = (key: Cost) => [0.5, frequency(data), frequency(data, key), frequency(data, undefined, 0.6)];
+  const opinions = (key: Cost) => [
+    0.5,
+    frequency(data),
+    frequency(data, key),
+    frequency(data, undefined, 0.6),
+  ];
   for (const x of state.log) {
     if (x.ignored || x.delegated) continue;
     const q = opinions(x.cost);
@@ -89,12 +98,15 @@ export function forecastVisit(state: Visit, cost: Cost, topic?: Domain): Forecas
 
 // Preview estimates and measured decisions share a policy. Only actual
 // choices with a frozen menu are allowed to become a measured example.
-export function forecastNote(s: Visit, cost: Cost, topic?: Domain, slot = -1): Forecast {
+export function forecastNote(s: Visit, cost: Cost, topic?: Domain, slot = -1, speaker?: string): Forecast {
   const f = forecastVisit(s, cost, topic);
-  const trial = predictTrial(s, notePrompt(slot, cost, topic), [f.p, 1 - f.p]);
+  const raw = predictTrial(s, notePrompt(slot, cost, topic), [f.p, 1 - f.p]);
+  // Frozen test probes are identical to Study 07.
+  const trial = slot < storyLength ? villageForecast(s, raw, cost, topic, speaker) : raw;
   const p = trial.p[0];
   return {
     ...f,
+    history: trial.local ? Math.max(1, f.history) : f.history,
     p,
     call: Math.abs(p - 0.5) < 1e-9 ? null : p > 0.5 ? 0 : 1,
     ...(slot >= 0 ? { slot, trial } : {}),
@@ -133,6 +145,7 @@ export function decideVisit(
   forecast: Forecast,
   action: Choice | "echo",
   topic?: Domain,
+  band?: Band,
 ): Visit {
   if (scene !== (state.offset ?? 0) + state.log.length) return state;
   const choice = action === "echo" ? forecast.call : action;
@@ -141,6 +154,7 @@ export function decideVisit(
   const entry = {
     seq: nextSequence(state),
     speaker,
+    ...(state.areas && !delegated && band !== undefined ? { band } : {}),
     scene,
     topic,
     cost: forecast.cost,
