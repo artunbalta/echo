@@ -2,6 +2,10 @@
 
 This is a ready-to-run exploratory protocol. No participants, outcomes or registration are claimed. Pin the version and analysis plan in a dated study record before recruitment.
 
+## Live collection
+
+For all three protocols, use the [private dashboard](https://echovirtualworld.com/playtest/dashboard) to follow consenting runs. Use Copy link in the selected tab to invite participants. Both friends must agree on the shared device. Results update without a file transfer. Keep the live cohort separate from manually returned files. The identifiers differ and the two sources can overlap. See [collection and scoring](../live/README.md) for fields, retention, withdrawal and interpretation. The host review column below covers optional offline alternatives.
+
 ## Choose the right link
 
 | Goal | Participant page | Host review |
@@ -23,7 +27,7 @@ Count starts, pairs returning a note, successful handoffs and comparisons reache
 1. Record the build commit, protocol, start and end dates, recruitment channel, eligibility checks, intended sample, stopping rule, primary contrast and deletion date. If multiple builds must run, review each separately. The schema tag identifies a protocol, not a deployment.
 2. For a feasibility round, consider the first 30 eligible starts or 14 days, whichever comes first. This is a practical way to learn about completion and the variance of player-level gains. It provides no guarantee of statistical power. Keep a tally of starts independently of files returned. Do not replace withdrawals, repeat poor runs, stop when the effect turns positive or inspect subgroups to select a preferred result.
 3. Recruit English readers aged 18 or over who have never used the village notes or the blind test. Ask for one unaided attempt. Explain how to contact the host privately, who can access files, how to request deletion and when the host will remove them. Keep identifying correspondence away from the review folder.
-4. Use the invitation in [Study review](https://echovirtualworld.com/playtest/review) and append the host-specific details. No route automatically sends invitations, saves a participant profile or submits a research report. Hosting and return channels may identify users. The random run ID allows file deduplication only.
+4. Use the invitation in [Study review](https://echovirtualworld.com/playtest/review) and append the host-specific details. Only an explicit opt-in enables live reporting. Invitations remain manual. Hosting and return channels may identify users. The random run ID allows file deduplication only.
 
 ## Participant flow
 

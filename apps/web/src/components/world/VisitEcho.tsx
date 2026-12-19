@@ -1,5 +1,7 @@
 "use client";
 
+import { useLive, OptIn, Sync } from "@/components/live/Sharing";
+import { villageReading } from "@/lib/live/readings";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useCrossing } from "@/components/first/Crossing";
 import { useLang } from "@/lib/lang";
@@ -31,6 +33,13 @@ import { historyOf } from "@/lib/knowable/habits";
 
 export function useVisitEcho(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
   const memory = useVillageMemory(active, world, paused);
+  const live = useLive("village");
+  const { active: sharing, publish } = live;
+  useEffect(() => {
+    if (!active || !sharing) return;
+    const next = villageReading(memory.state, live.seconds());
+    if (JSON.stringify(live.latest()?.log) !== JSON.stringify(next.log)) publish(next);
+  }, [memory.state, active, sharing, publish]);
   const { state, set } = memory;
   const { round } = useCrossing();
   const available = voyageExamples(round?.choices ?? []);
@@ -39,7 +48,7 @@ export function useVisitEcho(active: boolean, world: RefObject<PlanetWorld | nul
   }, [round, set]);
   useEffect(() => () => closePanel("visit"), []);
   const openLoss = useRef(false);
-  return { ...memory, available, openLoss, result: visitResults(state) };
+  return { ...memory, live, available, openLoss, result: visitResults(state) };
 }
 type Session = ReturnType<typeof useVisitEcho>;
 
@@ -184,14 +193,36 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
           )}
           <NetworkView state={state} tr={tr} />
           <LearningCurve state={state} tr={tr} />
+          {!session.live.active && (
+            <details className="my-4 border-t border-black pt-3 text-sm">
+              <summary className="cursor-pointer underline underline-offset-4">
+                {tr ? "Araştırmaya katıl" : "Share with ECHO research"}
+              </summary>
+              <OptIn live={session.live} village tr={tr} />
+              <button
+                type="button"
+                data-village-live
+                disabled={!session.live.opted}
+                className="min-h-11 bg-black px-4 text-white disabled:opacity-40"
+                onClick={() => session.live.start(villageReading(state, 0))}
+              >
+                {tr ? "Bu ziyaret için paylaş" : "Share for this visit"}
+              </button>
+            </details>
+          )}
+          <Sync live={session.live} tr={tr} />
           <p className="text-xs text-neutral-600">
-            {session.enabled
+            {session.live.active
               ? tr
-                ? "Bu cihazda saklanır."
-                : "Saved on this device."
-              : tr
-                ? "Sadece bu ziyarette. Saklamak için Köy sekmesinden hafızayı aç."
-                : "This visit only. Turn on memory in Village to keep these scores."}
+                ? "Paylaşım bu ziyarette açık. Cihaz hafızasını Köy sekmesinden yönetebilirsin."
+                : "Sharing is on for this visit. Manage device memory in the Village tab."
+              : session.enabled
+                ? tr
+                  ? "Bu cihazda saklanır."
+                  : "Saved on this device."
+                : tr
+                  ? "Sadece bu ziyarette. Saklamak için Köy sekmesinden hafızayı aç."
+                  : "This visit only. Turn on memory in Village to keep these scores."}
           </p>
         </>
       )}

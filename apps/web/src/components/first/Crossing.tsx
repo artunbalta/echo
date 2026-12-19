@@ -121,6 +121,14 @@ export function ArrivalNote({ hidden, preview }: { hidden: boolean; preview: boo
             : "Can a friend beat Echo?"}
         <span aria-hidden="true">→</span>
       </Link>
+      <Link
+        href="/first#ticket"
+        prefetch={false}
+        data-arrival-ticket
+        className="block pb-3 text-[13px] underline underline-offset-4"
+      >
+        {tr ? "Yarınki bilet" : "Tomorrow’s ticket"}
+      </Link>
     </aside>
   );
 }

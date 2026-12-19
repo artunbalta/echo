@@ -1,4 +1,7 @@
 "use client";
+import { useLive, OptIn, Sync } from "@/components/live/Sharing";
+import { ferryReading } from "@/lib/live/readings";
+import { blank, type Reading } from "@/lib/live/protocol";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import First from "./First";
@@ -221,6 +224,8 @@ function Export({ text, back, clear }: { text: string; back: () => void; clear: 
 }
 
 export default function Field() {
+  const live = useLive("ferry");
+  const snapshot = useRef<Reading>(blank("ferry"));
   const [view, setView] = useState<View>("welcome");
   const [modal, setModal] = useState<"invite" | "stop" | null>(null);
   const [adult, setAdult] = useState(false),
@@ -231,6 +236,7 @@ export default function Field() {
   const main = useRef<HTMLElement>(null);
   const clear = useCallback((next: View = "cleared") => {
     run.current = null;
+    snapshot.current = blank("ferry");
     setAdult(false);
     setOpted(false);
     setAnswers(blankFeedback());
@@ -247,27 +253,63 @@ export default function Field() {
   const begin = () => {
     if (!adult || !opted || run.current) return;
     run.current = { started: performance.now(), id: newReportId(), reach: empty(), result: null };
+    if (live.opted) live.start();
     setView("play");
   };
+  function capture(v?: Voyage, stopped = false) {
+    const r = run.current;
+    if (!r) return;
+    const seconds = r.result?.seconds ?? Math.max(1, Math.round((performance.now() - r.started) / 1000));
+    snapshot.current = {
+      ...(v ? ferryReading(v, "ferry", seconds) : snapshot.current),
+      seconds,
+      ...(stopped ? { phase: "stopped" as const } : {}),
+      invited: r.reach.friend,
+      reflected: r.reach.meet,
+      predictedSelf: r.reach.self,
+    };
+    live.publish(snapshot.current);
+  }
+  function sendFeedback() {
+    const data: Reading = {
+      ...snapshot.current,
+      assisted: answers.assisted ?? undefined,
+      comprehension: answers.comprehension ?? undefined,
+      clarity: answers.clarity ?? undefined,
+      friction: answers.friction,
+    };
+    if (live.active) live.publish(data);
+    else if (live.opted) live.start(data);
+    else return;
+    clear();
+  }
   const hooks = useMemo(
     () => ({
       lang: "en" as const,
+      onChoice: (v: Voyage) => capture(v),
       onReveal: (v: Voyage) => {
         const current = run.current;
         if (!current || current.result || !v.opened) return;
         current.result = atReveal(current.started, performance.now(), pairedScore(v));
         if (!current.result) clear("expired");
+        else capture(v);
       },
       onExit: () => {
         if (run.current?.result) setView("questions");
         else setModal("stop");
       },
       onInvite: () => {
-        if (run.current) run.current.reach.friend = true;
+        if (run.current) {
+          run.current.reach.friend = true;
+          capture();
+        }
         setModal("invite");
       },
       onMeet: () => {
-        if (run.current) run.current.reach.meet = true;
+        if (run.current) {
+          run.current.reach.meet = true;
+          capture();
+        }
       },
     }),
     [clear],
@@ -282,7 +324,7 @@ export default function Field() {
             run.current.reach.self = true;
         }}
       >
-        <First field={hooks} />
+        <First field={{ ...hooks, sharing: live.active ? <Sync live={live} /> : undefined }} />
         {modal && (
           <Dialog close={() => setModal(null)}>
             {modal === "invite" ? (
@@ -306,13 +348,22 @@ export default function Field() {
                   data-field-early
                   onClick={() => {
                     setModal(null);
+                    capture(undefined, true);
                     setView("questions");
                   }}
                 >
                   Give feedback
                 </button>
               )}
-              <button className={s.link} type="button" data-field-clear onClick={() => clear()}>
+              <button
+                className={s.link}
+                type="button"
+                data-field-clear
+                onClick={() => {
+                  if (live.active) live.drop();
+                  clear();
+                }}
+              >
                 Withdraw and clear
               </button>
             </div>
@@ -338,11 +389,10 @@ export default function Field() {
               Play at your own pace. We measure the time from starting the story to opening your letters and note
               which controls you use.
             </p>
-            <p>
-              Feedback is optional. Your story choices stay in this tab. You can check your report before deciding
-              whether to share it yourself. Nothing is submitted automatically.
+            <p>Feedback is optional. Play privately or share results as you go. No file is required.</p>
+            <p className={s.fine}>
+              Use End playtest to withdraw. Closing this tab leaves any shared results in place.
             </p>
-            <p className={s.fine}>Use End playtest or close this tab to withdraw.</p>
             <div className={s.checks}>
               <Check id="field-adult" checked={adult} onChange={setAdult}>
                 I’m 18 or older.
@@ -351,6 +401,7 @@ export default function Field() {
                 I agree to take part in this playtest.
               </Check>
             </div>
+            <OptIn live={live} />
             <div className={s.row}>
               <button
                 type="button"
@@ -375,7 +426,20 @@ export default function Field() {
             <h1 tabIndex={-1}>How did it go?</h1>
             <p>All questions are optional. Choose again to clear an answer.</p>
             <Survey value={answers} change={setAnswers} />
-            {current.result?.score && (
+            {!live.active && <OptIn live={live} />}
+            {(live.active || live.opted) && (
+              <div className={s.row}>
+                <button data-field-send className={s.primary} onClick={sendFeedback}>
+                  Send results and feedback
+                </button>
+                {live.active && (
+                  <button className={s.link} onClick={() => clear()}>
+                    Finish without feedback
+                  </button>
+                )}
+              </div>
+            )}
+            {!live.active && current.result?.score && (
               <div className={s.optional}>
                 <Check id="field-score" checked={include} onChange={setInclude}>
                   Include a rounded prediction comparison.
@@ -387,9 +451,11 @@ export default function Field() {
               </div>
             )}
             <div className={s.row}>
-              <button type="button" data-field-review className={s.primary} onClick={() => setView("preview")}>
-                Review report
-              </button>
+              {!live.active && (
+                <button type="button" data-field-review className={s.primary} onClick={() => setView("preview")}>
+                  Review report
+                </button>
+              )}
               <button type="button" data-field-clear className={s.link} onClick={() => clear()}>
                 Withdraw and clear
               </button>
@@ -404,12 +470,13 @@ export default function Field() {
         ) : (
           <>
             <h1 tabIndex={-1}>{view === "expired" ? "Session expired" : "Session cleared"}</h1>
-            <p>No playtest record remains on this page. Any copies you made are yours to manage.</p>
+            <p>This tab’s answers have been cleared. Any copies you made are yours to manage.</p>
             <a className={s.link} href="/first">
               Play The Last Ferry outside the test
             </a>
           </>
         )}
+        <Sync live={live} />
       </div>
     </main>
   );

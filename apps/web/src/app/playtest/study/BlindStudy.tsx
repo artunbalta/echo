@@ -1,4 +1,6 @@
 "use client";
+import { useLive, OptIn, Sync } from "@/components/live/Sharing";
+import { studyReading } from "@/lib/live/readings";
 
 import { useEffect, useRef, useState } from "react";
 import { answerStudy, startStudy, studyReport, studyScores, type StudySession } from "@/lib/first/blindStudy";
@@ -68,6 +70,7 @@ function Results({ run }: { run: StudySession }) {
 }
 
 export default function BlindStudy() {
+  const live = useLive("study");
   const [step, setStep] = useState<Step>("welcome");
   const [adult, age] = useState(false);
   const [first, eligibility] = useState(false);
@@ -77,6 +80,7 @@ export default function BlindStudy() {
   const [message, setMessage] = useState("");
   const [run, change] = useState<StudySession | null>(null);
   const main = useRef<HTMLElement>(null);
+  const started = useRef(0);
   const invocation = useRef(0);
   const count = run?.count ?? 0;
   const complete = count === completed;
@@ -102,6 +106,8 @@ export default function BlindStudy() {
   }
   function start() {
     if (canStart && !run) {
+      started.current = performance.now();
+      if (live.opted) live.start();
       change(startStudy());
       move("play");
     }
@@ -110,7 +116,8 @@ export default function BlindStudy() {
     if (step !== "play" || !run) return;
     const next = answerStudy(run, count, pick);
     change(next);
-    if (next.count === completed) move("offer");
+    if (live.active) live.publish(studyReading(next, live.seconds()));
+    if (next.count === completed) move(live.active ? "result" : "offer");
   }
   function download() {
     if (!allowed || !report) return;
@@ -136,7 +143,15 @@ export default function BlindStudy() {
     }
   }
   const exit = (
-    <button type="button" className={s.plain} data-study-clear onClick={clear}>
+    <button
+      type="button"
+      className={s.plain}
+      data-study-clear
+      onClick={() => {
+        if (live.active) live.drop();
+        clear();
+      }}
+    >
       Withdraw and clear
     </button>
   );
@@ -170,12 +185,11 @@ export default function BlindStudy() {
                 earlier choices help predict later ones. You’ll see the scores at the end.
               </p>
               <p>
-                This study starts with a blank history. Your answers stay in this tab. You can preview an optional
-                report and decide whether to send it yourself. Nothing is submitted automatically.
+                This study starts with a blank history. Play privately or share results as you go. Your replies
+                stay on this device. No file is required.
               </p>
               <p className={s.small}>
-                Use Stop or close the tab to leave. If someone invited you, ask how they will handle your file and
-                how to request deletion before sharing.
+                Use Stop to withdraw and delete a shared run. Closing this tab leaves any shared results in place.
               </p>
               <div className={s.checks}>
                 <label>
@@ -206,6 +220,7 @@ export default function BlindStudy() {
                   I choose to take part in this study.
                 </label>
               </div>
+              <OptIn live={live} />
               <div className={s.actions}>
                 <button data-study-start className={s.primary} disabled={!canStart} onClick={start}>
                   Open the first letter
@@ -241,14 +256,24 @@ export default function BlindStudy() {
             <>
               <h1 tabIndex={-1}>Stop here?</h1>
               <p>
-                You’ve answered {count} of 24 notes. You can clear this session or preview a report that only
-                records how far you got and a random run ID.
+                You’ve answered {count} of 24 notes.{" "}
+                {live.active
+                  ? "End here to keep what you’ve shared, or withdraw to delete the run."
+                  : "You can clear this session or preview a progress report."}
               </p>
               <div className={s.actions}>
                 <button className={s.primary} onClick={() => move("play")}>
                   Keep playing
                 </button>
-                <button onClick={() => move("offer")} data-study-early>
+                <button
+                  onClick={() => {
+                    if (live.active && run) {
+                      live.publish({ ...studyReading(run, live.seconds()), phase: "stopped" });
+                      clear();
+                    } else move("offer");
+                  }}
+                  data-study-early
+                >
                   End here
                 </button>
                 {exit}
@@ -258,6 +283,23 @@ export default function BlindStudy() {
           {step === "offer" && (
             <>
               <h1 tabIndex={-1}>Your report</h1>
+              {complete && run && (
+                <>
+                  <OptIn live={live} />
+                  <button
+                    className={s.primary}
+                    data-study-direct
+                    disabled={!live.opted}
+                    onClick={() => {
+                      live.start(studyReading(run, Math.round((performance.now() - started.current) / 1000)));
+                      move("result");
+                    }}
+                  >
+                    Share and see results
+                  </button>
+                </>
+              )}
+              <h3 style={{ marginTop: 28 }}>Optional file</h3>
               <p>
                 No report has been sent. The file contains a random run ID to spot duplicates, the study version
                 and the number of notes you answered.
@@ -301,8 +343,8 @@ export default function BlindStudy() {
               <pre data-study-report>{report}</pre>
               {include && (
                 <p className={s.small}>
-                  Positive differences favour Echo after 18 replies. For trace, a positive value favours the network
-                  that saw recent history. Each value is rounded to 0.02.
+                  Positive differences favour Echo after 18 replies. For trace, a positive value favours the
+                  network that saw recent history. Each value is rounded to 0.02.
                 </p>
               )}
               <label>
@@ -342,7 +384,7 @@ export default function BlindStudy() {
               <Results run={run} />
               <div className={s.actions}>
                 <button className={s.primary} data-study-clear onClick={clear}>
-                  Finish and clear
+                  Finish and clear this tab
                 </button>
               </div>
             </>
@@ -364,7 +406,7 @@ export default function BlindStudy() {
           ) : (
             <span>Voluntary · 18+</span>
           )}
-          <span>This tab only</span>
+          {live.status === "off" ? <span>Private by default</span> : <Sync live={live} />}
         </footer>
       </div>
     </main>

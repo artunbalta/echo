@@ -40,7 +40,7 @@ function Invitation() {
       <p className={r.quote} ref={prompt}>
         Would you try a short study about choices in a village? It takes about five minutes. You must be 18 or
         older and new to ECHO’s village letters and blind test. Play once, on your own, and choose the replies you
-        would give. Sharing a report is optional. You can stop at any time. Nothing is submitted automatically.
+        would give. You can stop at any time. Live sharing is optional and off by default.
         <br />
         <br />
         https://echovirtualworld.com/playtest/study
@@ -352,7 +352,7 @@ export default function StudyReview() {
           </section>
         </div>
         <footer>
-          <a href="/playtest">Ferry playtest</a>
+          <a href="/playtest/dashboard">Live dashboard</a>
           <a href="/playtest/study">Village study</a>
         </footer>
       </div>

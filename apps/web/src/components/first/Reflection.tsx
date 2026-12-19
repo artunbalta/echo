@@ -1,14 +1,14 @@
 "use client";
 import { useRef, useEffect, useState, type ReactNode } from "react";
-import { step } from "@/lib/steps";
+
 import { decompose, predict } from "@/lib/first/model";
-import { forecast, RETURN_DELAY, type Voyage } from "@/lib/first/voyage";
+import { forecast, type Voyage } from "@/lib/first/voyage";
 import { scenes, type Lang, type Pick } from "@/lib/first/story";
 import { Mark } from "./Objects";
 import s from "./First.module.css";
 
 type Base = { v: Voyage; lang: Lang; close: () => void };
-function Room({
+export function Room({
   children,
   close,
   lang,
@@ -69,9 +69,9 @@ export default function Reflection({
   const history = v.choices.slice(0, n + 1);
   const analysis = v.model === 2 ? decompose(history) : undefined;
   const j = analysis?.strongest.index ?? n;
-  const sensitive = analysis?.effects.reduce((a, b) => Math.abs(a.delta) >= Math.abs(b.delta) ? a : b);
-  const mask = changes ?? (1 << (sensitive?.index ?? n));
-  const trial = history.map((p, i) => mask & (1 << i) ? (1 - p) as Pick : p);
+  const sensitive = analysis?.effects.reduce((a, b) => (Math.abs(a.delta) >= Math.abs(b.delta) ? a : b));
+  const mask = changes ?? 1 << (sensitive?.index ?? n);
+  const trial = history.map((p, i) => (mask & (1 << i) ? ((1 - p) as Pick) : p));
   const f = v.forecasts[n]!,
     a = v.choices[n + 1]!,
     prev = v.choices[j]!;
@@ -79,8 +79,10 @@ export default function Reflection({
     past = all[j]!,
     match = f.call === a;
   const alt = analysis ? predict(trial) : forecast(trial, 1);
-  const points = (b: number) => (b < 0 ? "−" : b > 0 ? "+" : "") +
-    (Math.abs(b) / 100).toFixed(2).replace(".", tr ? "," : ".") + (tr ? " puan" : " pp");
+  const points = (b: number) =>
+    (b < 0 ? "−" : b > 0 ? "+" : "") +
+    (Math.abs(b) / 100).toFixed(2).replace(".", tr ? "," : ".") +
+    (tr ? " puan" : " pp");
   const percent = (p: number) => (tr ? "%" + (p / 100).toFixed(2).replace(".", ",") : (p / 100).toFixed(2) + "%");
   const title = tr ? "Yankınla tanış" : "Meet your Echo";
   const actions = tr
@@ -179,26 +181,42 @@ export default function Reflection({
       </blockquote>
       {analysis && mode === "why" && (
         <div className={s.breakdown} data-decomposition>
-          <div><span>{tr ? "Seçimlerinden önce" : "Before your choices"}</span><b>{percent(analysis.baseline)}</b></div>
+          <div>
+            <span>{tr ? "Seçimlerinden önce" : "Before your choices"}</span>
+            <b>{percent(analysis.baseline)}</b>
+          </div>
           {analysis.effects.map(({ index, points: effect }) => (
             <div key={index} data-effect={index}>
-              <span>{all[index]!.options[history[index]!]}</span><b>{points(effect)}</b>
+              <span>{all[index]!.options[history[index]!]}</span>
+              <b>{points(effect)}</b>
             </div>
           ))}
-          <div><span>{scene.options[0]}</span><b>{percent(f.p)}</b></div>
-          <p>{tr
-            ? `Her seçimin etkisini, yanıtları olası her sırada hesaba katarak puan cinsinden ölçtüm. Tek tek tersine çevirdiğim ${history.length} yanıtın ${analysis.reversals} tanesi tahminimi değiştirdi.`
-            : `I averaged each choice’s effect in percentage points (pp) across every order of adding the answers. Reversing one answer at a time changed my call in ${analysis.reversals} of ${history.length} cases.`}</p>
+          <div>
+            <span>{scene.options[0]}</span>
+            <b>{percent(f.p)}</b>
+          </div>
+          <p>
+            {tr
+              ? `Her seçimin etkisini, yanıtları olası her sırada hesaba katarak puan cinsinden ölçtüm. Tek tek tersine çevirdiğim ${history.length} yanıtın ${analysis.reversals} tanesi tahminimi değiştirdi.`
+              : `I averaged each choice’s effect in percentage points (pp) across every order of adding the answers. Reversing one answer at a time changed my call in ${analysis.reversals} of ${history.length} cases.`}
+          </p>
         </div>
       )}
       {analysis && mode === "what" && (
         <div className={s.trial} data-trial>
-          <p>{tr ? "Önceki seçimlerini değiştirip dene. Mühür aynı kalır." : "Try different answers. Your sealed guess stays intact."}</p>
+          <p>
+            {tr
+              ? "Önceki seçimlerini değiştirip dene. Mühür aynı kalır."
+              : "Try different answers. Your sealed guess stays intact."}
+          </p>
           {history.map((original, i) => (
             <div role="group" aria-label={all[i]!.title} key={i}>
               {all[i]!.options.map((label, option) => (
-                <button key={option} aria-pressed={option === trial[i]}
-                  onClick={() => change(option === original ? mask & ~(1 << i) : mask | (1 << i))}>
+                <button
+                  key={option}
+                  aria-pressed={option === trial[i]}
+                  onClick={() => change(option === original ? mask & ~(1 << i) : mask | (1 << i))}
+                >
                   {label}
                 </button>
               ))}
@@ -254,83 +272,6 @@ export default function Reflection({
       <button className={s.link} onClick={invite}>
         {tr ? "Bir de arkadaşıma sor" : "Ask a friend too"} <Mark />
       </button>
-    </Room>
-  );
-}
-
-export function Tomorrow({
-  v,
-  lang,
-  close,
-  ready,
-  update,
-}: Base & { ready: boolean; update: (next: Voyage) => void }) {
-  const tr = lang === "tr",
-    title = tr ? "Dönüş bileti" : "The return ticket";
-  const options = tr ? ["Biletimi veririm", "Vapura binerim"] : ["Give up my ticket", "Board the ferry"];
-  const guess = v.tomorrow!;
-  const opens = new Date(v.created + RETURN_DELAY).toLocaleString(tr ? "tr-TR" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-  return (
-    <Room lang={lang} title={title} close={close}>
-      <div className={s.time}>
-        {tr ? "İkinci mektup" : "Second letter"} <Mark name="lock" /> <code>{guess.hash.slice(0, 8)}</code>
-      </div>
-      <h1>{title}</h1>
-      {!ready ? (
-        <>
-          <p className={s.body}>
-            {tr
-              ? `Yeni bir seçim seni bekliyor. ${opens} itibarıyla bu cihazda tekrar açabilirsin. Kaydın ilk gününden itibaren yedi gün geçerli.`
-              : `A new decision awaits. Reopen this page on this device from ${opens}. Your save lasts seven days from the start.`}
-          </p>
-          <button className={s.primary} onClick={close}>
-            {tr ? "Görüşürüz" : "See you then"}
-          </button>
-        </>
-      ) : (
-        <>
-          <p className={s.body}>
-            {tr
-              ? "Sabah seferinde son bileti aldın. Dün yağmurda bekleyen yolcu limana koşarak geldi. Bir sonraki vapur iki saat sonra."
-              : "You have the last ticket. Yesterday’s passenger comes running down the pier. The next crossing is two hours away."}
-          </p>
-          {v.revisit === undefined ? (
-            <div className={s.choices}>
-              {([0, 1] as const).map((p) => (
-                <button
-                  key={p}
-                  onClick={() => {
-                    update({ ...v, revisit: p });
-                    step("ferry_returned");
-                  }}
-                >
-                  {options[p]}
-                  <Mark />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className={s.record}>
-              <div>
-                <span>ECHO</span>
-                {options[guess.call]}
-              </div>
-              <div>
-                <span>{tr ? "Sen" : "You"}</span>
-                {options[v.revisit]}
-              </div>
-              <p>
-                {tr
-                  ? "Bu tahmin ilk günün dört kararından geldi. Arkadaş turun ayrı kalır."
-                  : "This guess used yesterday’s four choices. Your friend round stays separate."}
-              </p>
-            </div>
-          )}
-        </>
-      )}
     </Room>
   );
 }

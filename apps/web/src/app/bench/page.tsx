@@ -226,7 +226,7 @@ export default function Bench() {
           eighteen, then score both on the same six new situations. You see the difference at the end.
         </p>
         <p>
-          The test runs in this tab. You can leave at any time and decide whether to share a report.
+          You can play privately or share your results live. You can stop at any time.
           Open to adults trying the village notes for the first time.
         </p>
         <div className={s.actions}>

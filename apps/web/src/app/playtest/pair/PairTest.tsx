@@ -1,4 +1,7 @@
 "use client";
+import { useLive, OptIn, Sync } from "@/components/live/Sharing";
+import { ferryReading } from "@/lib/live/readings";
+import { type Reading } from "@/lib/live/protocol";
 
 import { useEffect, useRef, useState } from "react";
 import First from "@/components/first/First";
@@ -7,6 +10,7 @@ import s from "../Study.module.css";
 // One attempt per pair. Track milestones only, without retaining the Voyage,
 // either person's answers, their scores or the regular story's saved state.
 export default function PairTest() {
+  const live = useLive("pair");
   const [phase, set] = useState<"ready" | "play" | "feedback" | "done">("ready");
   const [player, consentPlayer] = useState(false);
   const [friend, consentFriend] = useState(false);
@@ -39,9 +43,25 @@ export default function PairTest() {
       <First
         field={{
           pair: true,
-          onInvite: () => recordHandback(seconds()),
-          onReveal: () => recordComparison(seconds()),
-          onExit: () => set("feedback"),
+          sharing: live.active ? <Sync live={live} /> : undefined,
+          onInvite: () => {
+            const t = seconds();
+            recordHandback(t);
+            if (live.active) live.publish({ ...live.latest()!, seconds: t, handoff: t });
+          },
+          onChoice: (v) => {
+            if (live.active) live.publish({ ...ferryReading(v, "pair", seconds()), handoff: handback });
+          },
+          onReveal: (v, picks) => {
+            const t = seconds();
+            recordComparison(t);
+            if (live.active) live.publish({ ...ferryReading(v, "pair", t, picks), handoff: handback });
+          },
+          onExit: () => {
+            if (live.active && !comparison)
+              live.publish({ ...live.latest()!, phase: "stopped", seconds: seconds() });
+            set("feedback");
+          },
           onMeet: () => {},
         }}
       />
@@ -69,9 +89,8 @@ export default function PairTest() {
                 plays the story alone. Then look at both sets of guesses and the player’s choices together.
               </p>
               <p className={s.small}>
-                This voluntary test times the handoff and the comparison. No answers or scores go into the
-                feedback. Nothing is submitted automatically. Either person can stop and clear the session by
-                closing this tab.
+                This test times the handoff and comparison. Live scores require both permissions below. Closing the
+                tab stops updates. Delete shared results on the feedback screen or privacy page.
               </p>
               <div className={s.checks}>
                 <label>
@@ -93,6 +112,7 @@ export default function PairTest() {
                   I’m the friend, 18 or older, and I agree to take part.
                 </label>
               </div>
+              <OptIn live={live} pair />
               <div className={s.actions}>
                 <button
                   className={s.primary}
@@ -100,6 +120,7 @@ export default function PairTest() {
                   disabled={!player || !friend}
                   onClick={() => {
                     clock.current = performance.now();
+                    if (live.opted) live.start();
                     set("play");
                   }}
                 >
@@ -133,45 +154,73 @@ export default function PairTest() {
                   </button>
                 ))}
               </div>
-              <p style={{ whiteSpace: "pre-line", borderBlock: "1px solid", paddingBlock: 18 }} data-pair-report>
-                {report}
-              </p>
-              <p className={s.small}>
-                Return this note to the person who invited you if you wish. They may know you from your message.
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  id="pair-share"
-                  checked={permission}
-                  onChange={(e) => allow(e.target.checked)}
-                />
-                We both agree to copy this note.
-              </label>
-              <div className={s.actions}>
-                <button
-                  data-pair-copy
-                  disabled={!permission}
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(report);
-                      share("Copied.");
-                    } catch {
-                      share("Select the text above to copy it.");
-                    }
-                  }}
-                >
-                  Copy feedback
-                </button>
-                <button data-pair-clear className={s.primary} onClick={clear}>
-                  Clear and leave
-                </button>
-              </div>
-              <p role="status">{sharing}</p>
+              {live.active ? (
+                <>
+                  <Sync live={live} />
+                  <div className={s.actions}>
+                    <button
+                      className={s.primary}
+                      data-pair-send
+                      onClick={() => {
+                        live.publish({ ...live.latest()!, problem: friction as Reading["problem"] });
+                        clear();
+                      }}
+                    >
+                      Send feedback
+                    </button>
+                    <button className={s.plain} onClick={clear}>
+                      Finish without feedback
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p
+                    style={{ whiteSpace: "pre-line", borderBlock: "1px solid", paddingBlock: 18 }}
+                    data-pair-report
+                  >
+                    {report}
+                  </p>
+                  <p className={s.small}>
+                    Return this note to the person who invited you if you wish. They may know you from your
+                    message.
+                  </p>
+                  <label>
+                    <input
+                      type="checkbox"
+                      id="pair-share"
+                      checked={permission}
+                      onChange={(e) => allow(e.target.checked)}
+                    />
+                    We both agree to copy this note.
+                  </label>
+                  <div className={s.actions}>
+                    <button
+                      data-pair-copy
+                      disabled={!permission}
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(report);
+                          share("Copied.");
+                        } catch {
+                          share("Select the text above to copy it.");
+                        }
+                      }}
+                    >
+                      Copy feedback
+                    </button>
+                    <button data-pair-clear className={s.primary} onClick={clear}>
+                      Clear and leave
+                    </button>
+                  </div>
+                  <p role="status">{sharing}</p>
+                </>
+              )}
             </>
           ) : (
             <>
-              <h1 tabIndex={-1}>Session cleared.</h1>
+              <h1 tabIndex={-1}>Session closed.</h1>
+              <Sync live={live} />
               <p>You can close this tab. Any copy you made stays on your clipboard.</p>
             </>
           )}

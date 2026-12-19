@@ -7,16 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCrossing } from "./Crossing";
 import { setLang, useLang } from "@/lib/lang";
 import { scenes, type Picks, type Pick, type Lang } from "@/lib/first/story";
-import {
-  choose,
-  compare,
-  expired,
-  intact,
-  newVoyage,
-  RETURN_DELAY,
-  STORY_KEY,
-  type Voyage,
-} from "@/lib/first/voyage";
+import { choose, compare, expired, intact, newVoyage, STORY_KEY, type Voyage } from "@/lib/first/voyage";
 import { ERASED, loadFirst, persist, purgeFirst } from "@/lib/first/store";
 import { hasFriend } from "@/lib/first/friend";
 import { MEET_PATH, OPEN_VILLAGE_PATH } from "@/lib/openVillage";
@@ -24,7 +15,11 @@ import { step } from "@/lib/steps";
 import { crossingReading } from "@/lib/first/reading";
 import FerryInk from "./FerryInk";
 import { Mark } from "./Objects";
-import Reflection, { Tomorrow } from "./Reflection";
+import Reflection, { Room } from "./Reflection";
+import ReturnTicket, { Slip } from "./ReturnTicket";
+import { opensAt } from "@/lib/first/return";
+import { useLive, OptIn, Sync } from "@/components/live/Sharing";
+import { ferryReading } from "@/lib/live/readings";
 import s from "./First.module.css";
 
 const FriendPanel = dynamic(() => import("./FriendPanel"), {
@@ -111,7 +106,9 @@ function Self({ lang, save }: { lang: Lang; save: (p: Picks) => void }) {
 
 type Field = {
   pair?: boolean;
-  onReveal: (v: Voyage) => void;
+  onReveal: (v: Voyage, friend?: Picks) => void;
+  onChoice?: (v: Voyage) => void;
+  sharing?: ReactNode;
   onExit: () => void;
   onMeet: () => void;
   onInvite: () => void;
@@ -119,6 +116,8 @@ type Field = {
 
 export default function First({ field }: { field?: Field } = {}) {
   const router = useRouter();
+  const ticket = useLive("ticket");
+  const [missing, notify] = useState(false);
   const { round: arrival, friend: arrivalFriend, transfer } = useCrossing();
   const [guest, setGuest] = useState<{ id: string; picks: Picks }>();
   const [entering, setEntering] = useState(false);
@@ -158,15 +157,16 @@ export default function First({ field }: { field?: Field } = {}) {
       if (!alive || n !== invalidated.current) return;
       let active = loaded.v ?? newVoyage();
       let writeFailed = false;
+      const ticketLink = location.hash === "#ticket";
       const challenge = location.hash === "#challenge";
-      if (arrival && (location.hash === "#letters" || location.hash === "#play" || challenge)) {
+      if (arrival && (location.hash === "#letters" || location.hash === "#play" || challenge || ticketLink)) {
         // A verified save takes priority if another tab updated this round.
         const candidate = loaded.v ?? arrival;
         if (!loaded.error && candidate.id === arrival.id && !expired(candidate) && (await intact(candidate))) {
           if (!alive || n !== invalidated.current) return;
           active = candidate;
           if (arrivalFriend) setGuest({ id: arrival.id, picks: arrivalFriend });
-          if ((location.hash === "#letters" || challenge) && !candidate.opened) {
+          if ((location.hash === "#letters" || challenge || ticketLink) && !candidate.opened) {
             active = { ...candidate, opened: true };
             writeFailed = !!loaded.v && !persist(active, loaded.v);
             step("ferry_revealed");
@@ -198,6 +198,11 @@ export default function First({ field }: { field?: Field } = {}) {
               : "save"
             : null,
       );
+      if (ticketLink) {
+        if (active.opened) setPanel(loaded.v ? "tomorrow" : "saveOnly");
+        else notify(true);
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
       if (location.hash === "#compare" && loaded.v?.opened) setPanel("invite");
       if (challenge && active.opened && arrival?.id === active.id) {
         setPanel(arrivalFriend ? "pass" : loaded.v ? "invite" : "save");
@@ -211,6 +216,7 @@ export default function First({ field }: { field?: Field } = {}) {
     const fresh = () => {
       invalidated.current++;
       sessionID.current = "";
+      ticket.detach();
       setGuest(undefined);
       setPanel(null);
       setV(newVoyage());
@@ -248,13 +254,21 @@ export default function First({ field }: { field?: Field } = {}) {
   useEffect(() => {
     if (!field || !v?.opened || revealed.current) return;
     revealed.current = true;
-    field.onReveal(v);
+    field.onReveal(v, guest?.id === v.id ? guest.picks : undefined);
   }, [field, v]);
   const here = story[Math.min(i, 3)]!;
   const info = v ? compare(v) : undefined;
   const local = v && guest?.id === v.id ? guest.picks : undefined;
   const reading = v && i === 4 ? crossingReading(v, lang) : null;
-  const dayTwo = !!(v && saved && opened && now - v.created >= RETURN_DELAY);
+  const dayTwo = !!(v && saved && opened && now >= opensAt(v));
+  useEffect(() => {
+    if (!v || !saved || !v.opened || v.model !== 2 || field) return;
+    ticket.start(
+      ferryReading(v, "ticket", Math.min(604800, Math.max(0, Math.round((Date.now() - v.created) / 1000)))),
+      v.id,
+      true,
+    );
+  }, [saved, v?.id, opened]);
   const marked = !!(saved && v && answered);
   const title = tr ? "Son Vapur" : "The Last Ferry";
   useEffect(() => {
@@ -292,6 +306,7 @@ export default function First({ field }: { field?: Field } = {}) {
         const next = await choose(v, pick);
         if (n !== invalidated.current) return;
         update(next);
+        field?.onChoice?.(next);
         if (!field && i === 0) step("ferry_chose");
         if (!field && i === 3) {
           step("ferry_finished");
@@ -326,6 +341,8 @@ export default function First({ field }: { field?: Field } = {}) {
     sessionID.current = v.id;
     setSaved(true);
     setError(null);
+    if (panel === "saveOnly" && v.opened && ticket.opted)
+      ticket.start(ferryReading(v, "ticket", Math.max(0, Math.round((Date.now() - v.created) / 1000))), v.id);
     setPanel(panel === "save" ? "invite" : null);
   }
   const invite = () => {
@@ -381,6 +398,8 @@ export default function First({ field }: { field?: Field } = {}) {
           : "Challenge a friend";
   function reset() {
     if (saved) purgeFirst();
+    ticket.detach();
+    notify(false);
     setGuest(undefined);
     setPanel(null);
     setV(newVoyage());
@@ -431,6 +450,13 @@ export default function First({ field }: { field?: Field } = {}) {
         </nav>
       </header>
       <main ref={body} className={s.scroll} tabIndex={-1}>
+        {missing && i === 0 && (
+          <p className={s.warn} role="status">
+            {tr
+              ? "Bu tarayıcıda kayıtlı bilet yok. İlk oynadığın tarayıcıyı kullan."
+              : "No saved ticket here. Open the link in the browser you used to play."}
+          </p>
+        )}
         <div className={s.stage}>
           {i < 4 ? (
             <section className={s.scene} key={i} data-story-scene={i}>
@@ -654,22 +680,19 @@ export default function First({ field }: { field?: Field } = {}) {
                   >
                     {tr ? "Yankınla tanış" : "Meet your Echo"}
                   </button>
-                  {!field && (
-                    <button
-                      className={s.link}
-                      data-return
-                      onClick={() => setPanel(saved ? "tomorrow" : "saveOnly")}
-                    >
-                      {dayTwo
-                        ? tr
-                          ? "Yeni mektubun"
-                          : "Your next letter"
-                        : tr
-                          ? "Yarınki mektup"
-                          : "Tomorrow’s letter"}
-                    </button>
-                  )}
                 </div>
+                {!field && (
+                  <>
+                    <Slip
+                      lang={lang}
+                      v={v}
+                      saved={saved}
+                      ready={dayTwo}
+                      open={() => setPanel(saved ? "tomorrow" : "saveOnly")}
+                    />
+                    <Sync live={ticket} tr={tr} />
+                  </>
+                )}
                 {!field && (
                   <a className={s.link} href={MEET_PATH}>
                     {tr ? "Yankınla 3B görüş" : "Meet face to face in 3D"}
@@ -686,10 +709,18 @@ export default function First({ field }: { field?: Field } = {}) {
         )}
       </main>
       <footer className={s.footer}>
-        {(!field || opened) && (
+        {(!field || opened || !!field.sharing) && (
           <button onClick={() => setPanel("info")}>
             <Mark name="lock" />
-            {saved ? (tr ? "7 günlük kayıt" : "Saved for 7 days") : tr ? "Bu sekmeye özel" : "Private to this tab"}
+            {field?.sharing
+              ? "Live sharing"
+              : saved
+                ? tr
+                  ? "7 günlük kayıt"
+                  : "Saved for 7 days"
+                : tr
+                  ? "Bu sekmeye özel"
+                  : "Private to this tab"}
           </button>
         )}
         {!field && !opened && i === 0 && !v?.self && (
@@ -764,6 +795,7 @@ export default function First({ field }: { field?: Field } = {}) {
                 : "Come back tomorrow"
           }
         >
+          {panel === "saveOnly" && v && <Slip lang={lang} v={v} ready={false} saved />}
           {panel === "save" && !local && (
             <button className={s.pass} type="button" data-pass-now onClick={() => setPanel("pass")}>
               <b>{tr ? "Aynı telefonda oyna" : "Pass this phone"}</b>
@@ -788,6 +820,7 @@ export default function First({ field }: { field?: Field } = {}) {
               ? "İzin verirsen bu tur, tahminler ve davet anahtarı bu tarayıcıda 7 gün tutulur. İstediğin an silebilirsin."
               : "With your permission this round, guesses and invitation key stay in this browser for 7 days. Erase them at any time."}
           </p>
+          {panel === "saveOnly" && v?.model === 2 && <OptIn live={ticket} tr={tr} ticket />}
           {error === "storage" && <p role="alert">{footerError}</p>}
           <button className={s.primary} data-save onClick={allow}>
             {tr ? "Bu cihazda sakla ve devam et" : "Save here and continue"}
@@ -836,19 +869,34 @@ export default function First({ field }: { field?: Field } = {}) {
               : "Your browser seals each guess with SHA-256 before the options appear. Compare the short codes later as a local consistency check."}
           </p>
           <p>
-            {field
-              ? "This round stays in memory. Review the optional feedback before sharing it."
-              : tr
-                ? "Kararların sunucuya veya köyüne gitmez. Yalnızca hangi adımların açıldığı isimsiz sayılır. Kaydetmezsen tur sekmeyi yenileyince kaybolur."
-                : "Decisions stay out of the server and your village. Only anonymous step counts are sent. Reloading clears an unsaved round."}
+            {field?.sharing
+              ? "You chose live sharing. End the test for sharing controls. You can also delete the shared run from the privacy page on this browser."
+              : field
+                ? "This round stays in memory. Review the optional feedback before sharing it."
+                : tr
+                  ? "Kararların sunucuya veya köyüne gitmez. Yalnızca hangi adımların açıldığı isimsiz sayılır. Kaydetmezsen tur sekmeyi yenileyince kaybolur."
+                  : "Decisions stay out of the server and your village. Only anonymous step counts are sent. Reloading clears an unsaved round."}
           </p>
+          {field?.sharing}
           <button className={s.primary} onClick={close}>
             {tr ? "Anladım" : "Got it"}
           </button>
         </Sheet>
       )}
       {panel === "reflect" && v && <Reflection v={v} lang={lang} start={round} close={close} invite={invite} />}
-      {panel === "tomorrow" && v && <Tomorrow v={v} ready={dayTwo} close={close} update={update} lang={lang} />}
+      {panel === "tomorrow" && v?.opened && (
+        <Room lang={lang} close={close} title={tr ? "Dönüş bileti" : "The return ticket"}>
+          <ReturnTicket
+            v={v}
+            ready={dayTwo}
+            close={close}
+            update={update}
+            lang={lang}
+            live={ticket}
+            enter={() => transfer(v, local)}
+          />
+        </Room>
+      )}
     </div>
   );
 }
