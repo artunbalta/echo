@@ -7,6 +7,7 @@ import { useServedLang } from "@/lib/servedLang";
 import { PrintFooter } from "@/components/site/PrintNav";
 import { MEET_PATH } from "@/lib/openVillage";
 import { ReturnEntry } from "@/components/first/ReturnEntry";
+import Join from "./Join";
 import Film from "./Film";
 import TryOne from "./TryOne";
 import LegendBook from "./LegendBook";
@@ -69,7 +70,7 @@ function Faces() {
   );
 }
 
-const villageLinks = ["#waitlist", "#character"];
+const villageLinks = ["#character"];
 export default function Landing() {
   const lang = useServedLang();
   const tr = lang === "tr";
@@ -77,7 +78,7 @@ export default function Landing() {
   useEffect(() => {
     setLang(lang);
     step("landing");
-    // Keep previous waitlist and character links usable after separating the world from the game.
+    // The character roster is on the village page. The waitlist is now here.
     const follow = () => {
       if (villageLinks.includes(location.hash)) {
         setLang(lang);
@@ -92,7 +93,7 @@ export default function Landing() {
   return (
     <div data-paper lang={lang}>
       <div className={s.page}>
-        <header className={s.header}>
+        <header className={s.header} id="waitlist">
           <span className={s.logo}>ECHO</span>
           <nav>
             <button onClick={() => info.current?.showModal()}>{tr ? "Nasıl oynanır?" : "How to play"}</button>
@@ -103,6 +104,7 @@ export default function Landing() {
               {tr ? "Köy" : "The village"}
             </Link>
           </nav>
+          <Join tr={tr} />
         </header>
         <main className={s.main}>
           <div className={s.copy}>

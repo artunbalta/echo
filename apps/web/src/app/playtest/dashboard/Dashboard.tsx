@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import Waitlist from "./Waitlist";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Evidence, Cohorts, groupOf } from "./Evidence";
 import { names, average, type WindowPlan, type RecordRow, type Kind } from "@/lib/live/protocol";
 import { score, median, metricNames, number, signed } from "@/lib/live/summary";
@@ -191,7 +192,7 @@ export default function Dashboard() {
   const [age, period] = useState(30);
   const cache = useRef(new Map<string, { version: string; row: RecordRow }>());
   const main = useRef<HTMLDivElement>(null);
-  const lock = () => {
+  const lock = useCallback(() => {
     cache.current.clear();
     storePlans([]);
     chooseScope("open");
@@ -200,7 +201,7 @@ export default function Dashboard() {
     choose(null);
     ask(false);
     screen("private");
-  };
+  }, []);
   useEffect(() => {
     if (mode === "private") return;
     let alive = true;
@@ -380,6 +381,7 @@ export default function Dashboard() {
               </div>
             </div>
             {problem && <p role="alert">{problem}</p>}
+            <Waitlist onLock={lock} />
             <nav className={s.nav}>
               {tracks.map((k) => (
                 <button key={k} aria-pressed={k === kind} data-track={k} onClick={() => pick(k)}>

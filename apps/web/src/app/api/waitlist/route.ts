@@ -133,6 +133,9 @@ async function readSelfie(
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
 
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return NextResponse.json({ error: "Invalid signup." }, { status: 400 });
+
   // 1. Honeypot. A bot fills every field it finds; a human never sees this one. Answer 200 so the
   //    bot has no signal to adapt to, but write nothing. Returning 400 would just teach it.
   if (typeof body.website === "string" && body.website.trim() !== "") {
@@ -140,9 +143,11 @@ export async function POST(req: Request) {
   }
 
   // 2. Validation.
-  const name = typeof body.name === "string" ? body.name.trim() : "";
+  // The first-screen form only asks for email. Never accept character changes on it.
+  const landing = body.entry === "landing";
+  const name = landing ? "" : typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!name) return NextResponse.json({ error: "Tell us what to call you." }, { status: 400 });
+  if (!name && !landing) return NextResponse.json({ error: "Tell us what to call you." }, { status: 400 });
   if (name.length > MAX_NAME)
     return NextResponse.json({ error: "That name is too long." }, { status: 400 });
   if (!validEmail(email))
@@ -150,15 +155,15 @@ export async function POST(req: Request) {
 
   // The language the form was read in, for the confirmation's words.
   const lang = body.lang === "tr" ? "tr" : "en";
-  const source = body.characterSource === "selfie" ? "selfie" : "premade";
-  const characterRef = typeof body.characterRef === "string" ? body.characterRef.slice(0, 64) : null;
+  const source = !landing && body.characterSource === "selfie" ? "selfie" : "premade";
+  const characterRef = !landing && typeof body.characterRef === "string" ? body.characterRef.slice(0, 64) : null;
   // Never persist a data URL: uploadSheet() returns one inline when Storage is unconfigured, and a
   // base64 sprite sheet does not belong in a text column. Null means "no art persisted", which the
   // premade path can always rebuild from character_ref anyway (styleFromId is deterministic).
-  const rawSprite = typeof body.characterSpriteUrl === "string" ? body.characterSpriteUrl : "";
+  const rawSprite = !landing && typeof body.characterSpriteUrl === "string" ? body.characterSpriteUrl : "";
   const spriteUrl = /^https?:\/\//i.test(rawSprite) ? rawSprite.slice(0, 2048) : null;
   const attributes =
-    body.characterAttributes && typeof body.characterAttributes === "object"
+    !landing && body.characterAttributes && typeof body.characterAttributes === "object"
       ? body.characterAttributes
       : null;
 
@@ -243,6 +248,12 @@ export async function POST(req: Request) {
   //
   //     And when they last signed up, for whether a repeat is answered with the confirmation again.
   const had = await admin.from("waitlist").select("character_source, character_ref, updated_at").eq("email", email).maybeSingle();
+  // Give the same public acknowledgement for an existing address. Keep its name,
+  // character and seat intact and do not trigger a second email.
+  if (landing) {
+    if (had.error) return NextResponse.json({ ok: false }, { status: 503 });
+    if (had.data) return NextResponse.json({ ok: true });
+  }
   const row = (had.data ?? null) as { character_source?: string; character_ref?: string | null; updated_at?: string | null } | null;
   let joinSource: "selfie" | "premade" = source;
   let joinRef = characterRef;
@@ -287,6 +298,12 @@ export async function POST(req: Request) {
       { error: "Every spot is taken.", full: true, taken: r.taken ?? CAP, cap: CAP, remaining: 0 },
       { status: 409 },
     );
+  }
+
+  if (landing) {
+    if (r.ok !== true) return NextResponse.json({ ok: false }, { status: 503 });
+    if (!r.already) await sendJoinedEmail({to:email, name, seat:r.seat ?? null, lang, portraitPending:false});
+    return NextResponse.json({ok:true});
   }
 
   // 5. The photo path. THE SEAT IS ALREADY TAKEN and nothing below can lose it.

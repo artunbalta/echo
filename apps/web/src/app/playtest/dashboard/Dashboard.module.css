@@ -465,3 +465,65 @@
     row-gap: 2px;
   }
 }
+
+.wait {
+  border-block: 1px solid;
+  padding: 10px 0 16px;
+  margin-bottom: 24px;
+}
+.wait strong span {
+  font-weight: 400;
+  margin-left: 0.5em;
+}
+.wait progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  background: #eee;
+  border: 0;
+  margin: 4px 0;
+}
+.wait progress::-webkit-progress-bar {
+  background: #eee;
+}
+.wait progress::-webkit-progress-value {
+  background: black;
+}
+.wait progress::-moz-progress-bar {
+  background: black;
+}
+.wait button:disabled {
+  color: #666;
+  text-decoration: none;
+}
+.contacts {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.contacts li {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
+.contacts li > span {
+  min-width: 48px;
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .contacts li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .contacts li > small {
+    grid-column: 2;
+  }
+  .wait .flex {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}

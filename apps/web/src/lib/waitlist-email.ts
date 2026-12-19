@@ -103,7 +103,7 @@ const JOINED: Record<"en" | "tr", { subject: (seat: number | null) => string; on
 /** The confirmation's paragraphs, in order: the text part is these, and the HTML is these with a frame. */
 function joinedLines({ name, seat, lang, portraitPending }: JoinedArgs): string[] {
   const c = JOINED[lang];
-  return [`${name},`, seat ? `${c.on} ${c.seat(seat)}` : c.on, c.what, c.next, ...(portraitPending ? [c.portrait] : []), c.notYou];
+  return [...(name ? [`${name},`] : []), seat ? `${c.on} ${c.seat(seat)}` : c.on, c.what, c.next, ...(portraitPending ? [c.portrait] : []), c.notYou];
 }
 
 /** Send the confirmation of a place taken. True when the provider took it. */

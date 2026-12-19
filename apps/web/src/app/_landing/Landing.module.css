@@ -352,3 +352,73 @@
 .footer nav{gap:16px}
 }
 @media(max-width:355px){.footer nav {gap:11px}.footer{font-size:11.5px}}
+
+.header {
+  gap: 2.7vw;
+}
+.header nav {margin-left:auto}
+.join {
+  width: clamp(316px, 26vw, 425px);
+  min-width: 0;
+  letter-spacing: -.018em;
+  font-size: 15px;
+}
+.join form {
+  display: flex;
+  align-items: stretch;
+  min-height: 46px;
+}
+.join input[type=email] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  border-radius: 0;
+  color: black;
+  background: white;
+  border: 1px solid black;
+  border-right: 0;
+  padding: 0 14px;
+}
+.join input::placeholder {color:#555}
+.join input:focus-visible, .join button:focus-visible {outline:2px solid black;outline-offset:2px;z-index:1}
+.page .join button {
+  background: black;
+  color: white;
+  padding: 0 18px;
+  font: inherit;
+  font-weight:500;
+  white-space:nowrap;
+}
+.join button:hover { text-decoration:underline;text-underline-offset:4px }
+.join button:disabled {cursor:wait}
+.join p {margin:0;text-wrap:balance}
+.join p[role=alert] {margin-top:5px;font-size:14px}
+@media (max-width: 1050px) {
+  .header nav {gap:18px}
+}
+@media (max-width: 870px) {
+  .header {height:auto;flex-wrap:wrap;gap:0;align-content:start;padding-top:14px}
+  .join {width:100%;margin:10px 0 5px}
+  .join p {min-height:44px;display:flex;align-items:center}
+  .join p[role=alert]{min-height:0}
+  .logo,.header nav {min-height:44px;display:flex;align-items:center}
+  .header nav {gap:clamp(10px,3.6vw,20px)}
+}
+@media (max-width:700px) {
+  .main {gap:clamp(20px,3.3svh,36px);padding:20px 0 28px}
+  .faces {width:clamp(88px,16svh,162px)}
+}
+@media (max-width:400px) {
+  .header nav{gap:11px}
+  .page .join button {padding:0 13px;font-size:14px}
+}
+@media (max-width:360px) {
+  .logo {font-size:20px}
+  .header nav {font-size:12px;gap:9px}
+  .actions {gap:14px}
+  .friend {font-size:14px}
+}
+.page {grid-template-columns:minmax(0,1fr)}
+.main,.copy,.header,.footer {min-width:0}
+@media(max-width:360px){.page {padding-inline:16px}.header nav{font-size:11.8px}}
