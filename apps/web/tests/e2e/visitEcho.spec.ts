@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { decideVisit, forecastNote, type Visit } from "../../src/lib/knowable/visit";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -31,9 +32,15 @@ test("private village replies test Echo in sequence without teaching it its own 
   await page.locator("[data-visit-note]").tap();
   await expect(page.locator("[data-visit-delegate]")).toHaveCount(0);
   await page.locator('[data-visit-choice="1"]').tap();
-  // Study 07, replaying the refusal for the same quick favour gives p = 0.405381.
-  // The following all-day request has a different estimate (0.348903).
-  await expect(page.locator("[data-visit-change]")).toContainText("50% → 41%");
+  // Replay the same favour, including its story slot. The generic preview
+  // and the following all-day request each have different model inputs.
+  const empty: Visit = { initial: [], log: [] };
+  const favour = forecastNote(empty, "quick", undefined, 0);
+  const declined = decideVisit(empty, "local", 0, favour, 1);
+  const again = forecastNote(declined, "quick", undefined, 0).p;
+  expect(favour.p).toBe(0.5);
+  expect(again).toBeLessThan(favour.p);
+  await expect(page.locator("[data-visit-change]")).toContainText("50% → " + Math.round(100 * again) + "%");
   await page.locator("[data-visit-next]").tap();
   await expect(page.locator("[data-visit-conversation]")).toContainText("The post held");
   await page.locator("[data-visit-delegate]").tap();

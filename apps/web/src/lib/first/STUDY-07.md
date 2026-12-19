@@ -88,3 +88,11 @@ node --import tsx scripts/virtualPlayers.mts 1024 1739321513 --export "$D" > "$D
 node --import tsx scripts/compareMixed.mts "$V6" 802327045 8192 --export "$D" > "$D/mixed-results.json"
 node --import tsx scripts/checkCrossing.mts "$V6" 16384 659149035 > "$D/transfer-results.json"
 ```
+
+## Why the two goals conflict
+
+Consider a single predictor seeing only the semantic prefix and current context, with a neutral first forecast. Require its expected Brier loss to be at most V2’s on every one of the 28 scripts at both windows. Its mixed gain against the non-neural control is bounded above by that same gain plus any nonnegative weighted sum of its 56 scripted gains over V2. For each choice prefix we can maximise this sum analytically over all probabilities, including predictors far larger than the shipped network. Each set of nonnegative weights yields a bound even if optimisation stops early.
+
+Across four scrambled integrations the resulting numerical upper bounds on the mixed gain were 0.470–0.472% at six and 0.6580–0.6581% at twelve. These apply to the specified integrated simulations, subject to numerical approximation. The released V7 can exceed them because it still trails V2 on some scripts. Neither the bounds nor the synthetic transfer results establish a limit on human behaviour.
+
+After generating the scratch inputs above, run `(cd "$D" && python3 "$P/frontier.py")` for the multipliers and numerical bounds. The first 28 multipliers follow the script order at six, the next 28 at twelve.
