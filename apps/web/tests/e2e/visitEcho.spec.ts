@@ -31,7 +31,9 @@ test("private village replies test Echo in sequence without teaching it its own 
   await page.locator("[data-visit-note]").tap();
   await expect(page.locator("[data-visit-delegate]")).toHaveCount(0);
   await page.locator('[data-visit-choice="1"]').tap();
-  await expect(page.locator("[data-visit-change]")).toContainText("50% → 36%");
+  // Study 04, replaying the refusal for the same quick favour gives p = 0.406778.
+  // The following all-day request has a different estimate (0.358635).
+  await expect(page.locator("[data-visit-change]")).toContainText("50% → 41%");
   await page.locator("[data-visit-next]").tap();
   await expect(page.locator("[data-visit-conversation]")).toContainText("The post held");
   await page.locator("[data-visit-delegate]").tap();
