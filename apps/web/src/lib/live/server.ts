@@ -9,7 +9,17 @@ import {
 } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { adminClient } from "../supabaseAdmin";
-import { consentVersion, parseReading, retention, type Reading, type RecordRow } from "./protocol";
+import {
+  studyVersion,
+  studyConsent,
+  validAdvance,
+  type WindowPlan,
+  consentVersion,
+  parseReading,
+  retention,
+  type Reading,
+  type RecordRow,
+} from "./protocol";
 
 const bucket = "echo-research-83";
 const site = process.env.VERCEL_ENV === "production" ? "runs" : "sandbox";
@@ -142,8 +152,18 @@ export async function write(id: string, v: number, data: Reading) {
         (prior.data.count > data.count || (prior.data.phase === "finished" && data.phase !== "finished"))))
   )
     return 200;
+  if (prior && !validAdvance(prior.data, data)) return 409;
+  if (prior?.data.study && prior.data.phase !== "playing") return 200;
   const now = new Date().toISOString();
-  const row = { id, v, start: prior?.start ?? now, updated: now, data, consent: consentVersion };
+  const row = {
+    id,
+    v,
+    firstCount: prior?.firstCount ?? (prior ? undefined : data.count),
+    start: prior?.start ?? now,
+    updated: now,
+    data,
+    consent: data.study ? studyConsent : consentVersion,
+  };
   const store = storage();
   const { error } = prior
     ? await store.update(path(id), seal(row), options)
@@ -208,12 +228,10 @@ export async function fetchRows(ids: string[]) {
   if (ids.length > 24 || !ids.every((id) => typeof id === "string" && runPattern.test(id)))
     throw Error("invalid batch");
   const [out, hidden] = await Promise.all([Promise.all(ids.map(read)), files(revoked)]);
+  const removed = new Set(hidden.map((f) => f.id));
   return out.filter(
     (item): item is RecordRow =>
-      !!item &&
-      item !== "deleted" &&
-      !hidden.some((f) => f.id === item.id) &&
-      Date.parse(item.start) > Date.now() - retention,
+      !!item && item !== "deleted" && !removed.has(item.id) && Date.parse(item.start) > Date.now() - retention,
   );
 }
 export async function sweepLive() {
@@ -234,4 +252,44 @@ export async function sweepLive() {
   } catch {
     console.warn("[research] Could not finish expiry sweep");
   }
+}
+
+// Immutable dated windows. Create competes for a single unique object per
+// sequence number, so concurrent presses can never reset a live window.
+const windows = site + "-" + studyVersion + "-windows";
+const windowDays = 14 * 86400000;
+async function listWindows() {
+  const { data, error } = await storage().list(windows, { limit: 8, sortBy: { column: "name", order: "desc" } });
+  if (error) throw Error("list windows");
+  return data
+    .filter((f) => /^\d{8}\.json$/.test(f.name))
+    .map((f) => {
+      const opens = Date.parse(f.created_at ?? "");
+      if (!Number.isFinite(opens)) throw Error("window creation");
+      const id = createHmac("sha256", key("window"))
+        .update(f.name + f.created_at)
+        .digest("hex")
+        .slice(0, 16);
+      return {
+        slot: parseInt(f.name, 10),
+        plan: { id, opens, closes: opens + windowDays, version: studyVersion } as WindowPlan,
+      };
+    });
+}
+export async function windowPlans() {
+  return (await listWindows()).map((w) => w.plan).filter((p) => p.closes + retention > Date.now());
+}
+export async function startWindow() {
+  const last = (await listWindows())[0];
+  if (last && last.plan.closes > Date.now()) return last.plan;
+  const next = String((last?.slot ?? 0) + 1).padStart(8, "0");
+  const { error } = await storage().upload(
+    windows + "/" + next + ".json",
+    JSON.stringify({ version: studyVersion, days: 14 }),
+    options,
+  );
+  const first = (await listWindows())[0];
+  if (!first || first.plan.closes <= Date.now() || (error && first.plan.id === last?.plan.id))
+    throw Error("start window");
+  return first.plan;
 }

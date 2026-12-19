@@ -350,7 +350,7 @@ export default function LearningCurve({ state, tr }: { state: Visit; tr: boolean
                 <p>
                   {tr
                     ? "Bu seçimde kullanılan ağırlıklar. İlk iki kararda köy kuralları geçerli. Sonra geçmişte daha az hata yapan tahminlere daha fazla ağırlık verilir."
-                    : "These weights were set before this choice. Village rules handle the first two decisions of each type. Then the mix shifts toward forecasts with lower past loss."}
+                    : "These weights were set before this choice. Village rules handle the first two decisions of each type. For letters, Echo compares requests, topics and patterns in earlier replies. Models that predicted better get more weight."}
                 </p>
                 <table className={s.scores}>
                   <thead>

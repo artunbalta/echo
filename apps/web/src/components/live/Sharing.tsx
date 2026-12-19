@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useRef, useState, useEffect } from "react";
-import { blank, consentVersion, retention, type Reading, type Kind, names } from "@/lib/live/protocol";
+import {
+  blank,
+  studyConsent,
+  consentVersion,
+  retention,
+  type Reading,
+  type Kind,
+  names,
+} from "@/lib/live/protocol";
 import s from "./Sharing.module.css";
 
 const prefix = "echo.research.delete.";
@@ -93,7 +101,12 @@ export function useLive(kind: Kind) {
             clear(r);
             break;
           }
-          const code = await send({ secret: r.key, consent: consentVersion, v, data: r.current });
+          const code = await send({
+            secret: r.key,
+            consent: r.current.study ? studyConsent : consentVersion,
+            v,
+            data: r.current,
+          });
           if (code === 410) {
             forget(r.key);
             clear(r);
@@ -150,6 +163,15 @@ export function useLive(kind: Kind) {
   const retry = useCallback(() => {
     if (ref.current) void pump(ref.current);
   }, [pump]);
+  useEffect(() => {
+    if (status !== "failed" && status !== "eraseFailed") return;
+    const timer = setTimeout(retry, 8000);
+    window.addEventListener("online", retry);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", retry);
+    };
+  }, [status, retry]);
   const detach = useCallback(() => {
     ref.current = null;
     set("off");

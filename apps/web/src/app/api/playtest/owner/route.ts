@@ -8,6 +8,8 @@ import {
   headers,
   json,
   manifest,
+  windowPlans,
+  startWindow,
   respond,
   setOwner,
   validKey,
@@ -21,7 +23,8 @@ export const maxDuration = 30;
 export async function GET(req: NextRequest) {
   try {
     if (!authorized(req)) return failure(401);
-    return respond({ files: await manifest(), now: Date.now() });
+    const [files, plans] = await Promise.all([manifest(), windowPlans()]);
+    return respond({ files, plans, now: Date.now() });
   } catch {
     return failure();
   }
@@ -53,6 +56,7 @@ export async function POST(req: NextRequest) {
       );
     }
     if (!authorized(req)) return failure(401);
+    if (content.startWindow === true) return respond({ plan: await startWindow() });
     if (content.logout === true) return setOwner(respond({ ok: true }), false);
     if (typeof content.remove === "string" && /^[0-9a-f]{32}$/.test(content.remove)) {
       await withdraw(content.remove);

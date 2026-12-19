@@ -1,6 +1,6 @@
 import { fromHere } from "@/lib/fromHere";
 import { rateLimit } from "@/lib/rateLimit";
-import { consentVersion, parseReading } from "@/lib/live/protocol";
+import { consentVersion, studyConsent, parseReading } from "@/lib/live/protocol";
 import { failure, idFrom, json, respond, withdraw, write } from "@/lib/live/server";
 export const runtime = "nodejs";
 export async function POST(req: Request) {
@@ -10,7 +10,13 @@ export async function POST(req: Request) {
   if (!id) return failure(400);
   const remove = x.remove === true;
   const record = parseReading(x.data);
-  if (!remove && (!record || x.consent !== consentVersion || !Number.isSafeInteger(x.v) || x.v < 1))
+  if (
+    !remove &&
+    (!record ||
+      x.consent !== (record.study ? studyConsent : consentVersion) ||
+      !Number.isSafeInteger(x.v) ||
+      x.v < 1)
+  )
     return failure(400);
   try {
     const rate = await rateLimit(req, {

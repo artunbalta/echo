@@ -1,3 +1,5 @@
+import { probes } from "./challenge";
+import { LetterPolicy } from "./letterPolicy";
 import { nameText } from "../i18n";
 import type { Visit, Cost } from "./visit";
 import type { Domain } from "./habits";
@@ -75,9 +77,16 @@ const trust = (edge: number) => 0.12 + 0.76 / (1 + Math.exp(-0.8 * edge));
 function combine(mix: number[], components: number[][]) {
   return components[0].map((_, i) => components.reduce((total, p, j) => total + mix[j] * p[i], 0));
 }
+function decayTrace(t: Map<string, number>) {
+  for (const [k, v] of t) {
+    if (Math.abs(v) < 0.055) t.delete(k);
+    else t.set(k, 0.69 * v);
+  }
+}
 // Two timescales. A transient trace changes even when there is only one
 // feasible action. Such events have no target and earn no loss or gradient.
 class Learner {
+  letters = new LetterPolicy();
   net = new Policy();
   control = new Policy();
   trace = new Map<string, number>();
@@ -96,6 +105,7 @@ class Learner {
     if (o.trial) {
       const p = this.net.update(q, pick, this.trace);
       const control = this.control.update(q, pick);
+      if (q.kind === "story") this.letters.observe(q, pick, p[0], control[0]);
       // Rebuild the gate on the retained prefix too. A correction must
       // remove indirect effects even from the mixing coefficient.
       const g = this.streams[q.kind];
@@ -109,10 +119,7 @@ class Learner {
     this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
     this.seen.add(situation(q));
     if (!o.seq) return; // legacy rows have no reliable interleaving
-    for (const [k, v] of this.trace) {
-      if (Math.abs(v) < 0.055) this.trace.delete(k);
-      else this.trace.set(k, 0.69 * v);
-    }
+    decayTrace(this.trace);
     if (q.kind === "story") {
       this.trace.set("answer", pick === 0 ? 1 : -1);
       this.trace.set("answer/" + q.cost, pick === 0 ? 1 : -1);
@@ -122,8 +129,42 @@ class Learner {
       if (o.domain === "pace") this.trace.set("pace", o.verb === "run" ? 1 : -1);
     }
   }
+  private ahead?: number[][];
+  // Marginalise the 1+2+4+8+16+32 hypothetical histories with fixed
+  // weights. Each branch has its own trace. No actual test replies enter.
+  private nextSix() {
+    if (this.ahead) return this.ahead;
+    let states = [{ mass: 1, trace: this.trace }];
+    this.ahead = probes.map(([cost, topic], i) => {
+      const q = notePrompt(storyLength + i, cost, topic);
+      const next: typeof states = [];
+      let yes = 0;
+      for (const branch of states) {
+        const p = this.net.predict(q, branch.trace);
+        yes += branch.mass * p[0];
+        if (i === probes.length - 1) continue;
+        for (const pick of [0, 1]) {
+          const trace = new Map(branch.trace);
+          decayTrace(trace);
+          trace.set("answer", pick === 0 ? 1 : -1);
+          trace.set("answer/" + cost, pick === 0 ? 1 : -1);
+          next.push({ trace, mass: branch.mass * p[pick] });
+        }
+      }
+      states = next;
+      return [yes, 1 - yes];
+    });
+    return this.ahead;
+  }
   forecast(q: Prompt, prior: number[]): Trial {
-    const neural = this.net.predict(q, this.trace);
+    const index = Number(q.key) - storyLength;
+    const sealed =
+      q.kind === "story" &&
+      index >= 0 &&
+      index < 6 &&
+      probes[index]?.[0] === q.cost &&
+      probes[index]?.[1] === q.topic;
+    const neural = sealed ? this.nextSix()[index] : this.net.predict(q, this.trace);
     const ablated = this.control.predict(q);
     const baseline = this.frequency(q);
     const { n, edge, trace } = this.streams[q.kind];
@@ -132,7 +173,11 @@ class Learner {
     const share = Math.min(0.8, Math.max(0, (n - 1) / 6));
     const gate = trust(edge),
       r = trust(trace);
-    const mix = [1 - share, share * (1 - gate), share * gate * r, share * gate * (1 - r)];
+    let mix = [1 - share, share * (1 - gate), share * gate * r, share * gate * (1 - r)];
+    if (q.kind === "story") {
+      const h = Math.max(1, Math.min(6, Number(q.key) - storyLength + 1));
+      ({ prior, mix } = this.letters.blend(q, prior[0], neural[0], ablated[0], h));
+    }
     const p = combine(mix, [prior, baseline, neural, ablated]);
     return {
       choices: [...q.choices],

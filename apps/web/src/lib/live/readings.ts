@@ -3,7 +3,7 @@ import type { StudySession } from "../first/blindStudy";
 import { learningRows } from "../knowable/learning";
 import type { Visit } from "../knowable/visit";
 import { probes } from "../knowable/challenge";
-import { blank, round, type Reading, type Series } from "./protocol";
+import { blank, round, studyVersion, type Entry, type Reading, type Series } from "./protocol";
 
 const nll = (p: number) => round(-Math.log(p));
 export function ferryReading(
@@ -54,19 +54,34 @@ function sequences(v: Visit) {
 export function villageReading(v: Visit, seconds: number): Reading {
   return { ...blank("village"), ...sequences(v), seconds };
 }
-export function studyReading(s: StudySession, seconds: number): Reading {
+export function studyReading(
+  s: StudySession,
+  seconds: number,
+  entry: Pick<Entry, "entry" | "match" | "batch"> = { entry: "before", match: false },
+): Reading {
   const c = s.visit.challenge;
   const log = sequences(s.visit).log;
   const r: Reading = {
     ...blank("study"),
+    study: { ...entry, version: studyVersion },
     count: s.count,
     seconds,
     log,
     phase: s.count === 24 ? "finished" : "playing",
   };
-  if (c?.late && s.noTrace && c.answers.length) {
+  if (c?.late && s.noTrace && s.middle && s.tail && s.noNetworks && c.answers.length) {
     const brier = (p: number[]) => c.answers.map((y, i) => round((p[i] - (1 - y)) ** 2));
+    if (entry.match && s.count === 24) {
+      const group = (values: number[]) =>
+        ["quick", "delay", "comfort"].map((k) =>
+          round(probes.reduce((sum, [cost], i) => sum + (cost === k ? values[i] / 2 : 0), 0)),
+        );
+      r.study!.fit = { forecast: group(c.late.echo), rate: group(c.answers.map((y) => 1 - y)) };
+    }
     r.probe = {
+      middle: brier(s.middle),
+      tail: brier(s.tail),
+      noNetworks: brier(s.noNetworks),
       echo: brier(c.late.echo),
       base: brier(c.late.frequency),
       early: brier(c.early.echo),

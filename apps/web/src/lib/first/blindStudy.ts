@@ -8,7 +8,16 @@ import { decideVisit, forecastNote, type Choice, type Cost, type Visit } from ".
 // Pairs stay together. Only the reply labels' positions change across people.
 const training = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 21];
 const contextRate: Record<Cost, number> = { quick: 0.65, delay: 0.4, comfort: 0.45 };
-type Row = { id: string; first: Choice[]; visit: Visit; count: number; noTrace?: number[] };
+type Row = {
+  id: string;
+  first: Choice[];
+  visit: Visit;
+  count: number;
+  noTrace?: number[];
+  middle?: number[];
+  tail?: number[];
+  noNetworks?: number[];
+};
 export type StudySession = Row & { current: ReturnType<typeof prepare> };
 
 function note(index: number, accepted: boolean) {
@@ -56,17 +65,42 @@ export function answerStudy(s: StudySession, index: number, pick: Choice): Study
   }
   // The game freezes both Echo checkpoints and the frequency control itself.
   // Snapshot its no-trace control on the same prefix, before showing probe 1.
-  const noTrace =
-    count === training.length
-      ? probes.map(([cost, topic], i) => forecastNote(visit, cost, topic, storyLength + i).trial!.ablated[0])
-      : s.noTrace;
-  const row = { id: s.id, first: s.first, visit, count, noTrace };
+  const predict = (v: Visit) =>
+    probes.map(([cost, topic], i) => forecastNote(v, cost, topic, storyLength + i).trial!);
+  const middle = count === 12 ? predict(visit).map((t) => t.p[0]) : s.middle;
+  const atEnd = count === training.length ? predict(visit) : undefined;
+  const noTrace = atEnd?.map((t) => t.ablated[0]) ?? s.noTrace;
+  // Drop both neural contributions. The other experts retain their fitted
+  // relative weights. This isolates a prediction-time contribution.
+  const noNetworks =
+    atEnd?.map((t) => (t.prior[0] * t.mix[0] + t.baseline[0] * t.mix[1]) / (t.mix[0] + t.mix[1])) ?? s.noNetworks;
+  // Fit from an empty state with the same final six contexts. Strip
+  // previous scores so the earlier history cannot enter through metadata.
+  let tail = s.tail;
+  if (atEnd) {
+    let recent: Visit = { initial: [], log: [] };
+    for (const d of visit.log.slice(-6)) {
+      const f = forecastNote(recent, d.cost, d.topic, d.forecast.slot);
+      recent = decideVisit(recent, d.speaker, recent.log.length, f, d.choice, d.topic);
+    }
+    tail = recent.challenge!.early.echo;
+  }
+  const row = { id: s.id, first: s.first, visit, count, noTrace, middle, tail, noNetworks };
   return { ...row, current: prepare(row) };
 }
 
 export function studyScores(s: StudySession) {
   const c = s.visit.challenge;
-  if (!c?.late || !s.noTrace || s.count !== completed || c.answers.length !== probes.length) return null;
+  if (
+    !c?.late ||
+    !s.noTrace ||
+    !s.middle ||
+    !s.tail ||
+    !s.noNetworks ||
+    s.count !== completed ||
+    c.answers.length !== probes.length
+  )
+    return null;
   function brier(p: number[]) {
     return p.reduce((sum, x, i) => sum + (x - (1 - c!.answers[i])) ** 2, 0) / probes.length;
   }
@@ -74,6 +108,9 @@ export function studyScores(s: StudySession) {
     echo: brier(c.late.echo),
     frequency: brier(c.late.frequency),
     early: brier(c.early.echo),
+    middle: brier(s.middle),
+    tail: brier(s.tail),
+    noNetworks: brier(s.noNetworks),
     context: brier(probes.map(([cost]) => contextRate[cost])),
     neutral: 0.25,
     network: brier(c.late.neural),

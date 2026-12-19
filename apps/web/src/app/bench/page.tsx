@@ -222,8 +222,8 @@ export default function Bench() {
       </section>
       <Section id="village-study" title="Does Echo learn from you?">
         <p>
-          Make 24 decisions in the village. We save a prediction after six answers and another after
-          eighteen, then score both on the same six new situations. You see the difference at the end.
+          Make 24 decisions in the village. Echo makes predictions after 6, 12 and 18 replies.
+          We score all three on the same six new situations. You see the difference at the end.
         </p>
         <p>
           You can play privately or share your results live. You can stop at any time.

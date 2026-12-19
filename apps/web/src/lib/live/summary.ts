@@ -1,4 +1,4 @@
-import { average, terms, type RecordRow, type Series } from "./protocol";
+import { average, modernTerms, type RecordRow, type Series } from "./protocol";
 
 export const metricNames = {
   echo: "Echo",
@@ -7,6 +7,9 @@ export const metricNames = {
   without: "No trace",
   early: "Echo at 6",
   context: "Cost rule",
+  middle: "Echo at 12",
+  tail: "Last 6 only",
+  noNetworks: "Without networks",
 };
 export const signed = (n: number) => (Number.isFinite(n) ? (n > 0 ? "+" : "") + n.toFixed(4) : "—");
 export const number = (n: number) => (Number.isFinite(n) ? n.toFixed(4) : "—");
@@ -17,7 +20,7 @@ export function curve(rows: RecordRow[], probe: boolean, cumulative: boolean) {
     .map((r) => (probe ? r.data.probe : r.data.log))
     .filter((s): s is Series => !!s?.echo?.length);
   const length = sequences.reduce((n, s) => Math.max(n, s.echo!.length), 0);
-  const keys = terms.filter((t) => sequences.length && sequences.every((s) => s[t]));
+  const keys = modernTerms.filter((t) => sequences.length && sequences.every((s) => s[t]));
   const points = Array.from({ length }, (_, i) => {
     const set = sequences.filter((s) => s.echo!.length > i);
     const vals = keys.map((k) =>

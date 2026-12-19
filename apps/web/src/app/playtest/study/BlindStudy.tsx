@@ -1,5 +1,6 @@
 "use client";
 import { useLive, OptIn, Sync } from "@/components/live/Sharing";
+import { batchPattern } from "@/lib/live/protocol";
 import { studyReading } from "@/lib/live/readings";
 
 import { useEffect, useRef, useState } from "react";
@@ -15,14 +16,50 @@ function Results({ run }: { run: StudySession }) {
   const results = studyScores(run)!;
   const c = run.visit.challenge!;
   const { echo, early, frequency, context, neutral, network, noTrace } = results.losses;
+  const changes = c.answers.map((pick, i) => (pick === 0 ? 1 : -1) * (c.late!.echo[i] - c.early.echo[i]));
+  const biggest = changes.reduce((idx, v, i) => (Math.abs(v) > Math.abs(changes[idx]) ? i : idx), 0);
+  const gap = early - echo;
   const chance = (p: number, pick: Choice) => ((pick === 0 ? p : 1 - p) * 100).toFixed(1) + "%";
   return (
     <>
-      <h1 tabIndex={-1}>After six or eighteen?</h1>
-      <p>
-        Both versions of Echo predicted your last six replies before you read those letters. The lower the score,
-        the closer the predictions came to your choices.
+      <h1 tabIndex={-1}>
+        {Math.abs(gap) < 0.0005
+          ? "A close call."
+          : gap > 0
+            ? "Twelve more replies helped."
+            : "Six replies did better."}
+      </h1>
+      <p className={s.lead}>
+        Echo got closer on {changes.filter((v) => v > 1e-9).length} of the last six letters.
       </p>
+      <p>
+        After 6, 12 and 18 replies, Echo predicted the same six new choices. It never learned from the answers to
+        those six. Lower scores mean smaller errors.
+      </p>
+      <div className={s.checkpoint} data-checkpoints>
+        {[
+          [6, early],
+          [12, results.losses.middle],
+          [18, echo],
+        ].map(([n, v]) => (
+          <div key={n}>
+            <span>After {n}</span>
+            <b>{v.toFixed(4)}</b>
+            <i style={{ width: (100 * v) / Math.max(0.001, early, echo, results.losses.middle) + "%" }} />
+          </div>
+        ))}
+      </div>
+      {Math.abs(changes[biggest]) > 0.0005 && (
+        <div className={s.change}>
+          <p className={s.small}>The biggest shift · Letter {19 + biggest}</p>
+          <p className={s.lead}>“{probes[biggest][2][0]}”</p>
+          <p>You chose “{probes[biggest][2][c.answers[biggest] + 1]}”</p>
+          <p>
+            Echo put the chance of that reply at {chance(c.early.echo[biggest], c.answers[biggest])} after six
+            letters and {chance(c.late!.echo[biggest], c.answers[biggest])} after eighteen.
+          </p>
+        </div>
+      )}
       <table data-study-result>
         <thead>
           <tr>
@@ -33,7 +70,10 @@ function Results({ run }: { run: StudySession }) {
         <tbody>
           {[
             ["Echo after 6", early],
+            ["Echo after 12", results.losses.middle],
             ["Echo after 18", echo],
+            ["Final six training replies only", results.losses.tail],
+            ["Echo without neural predictions", results.losses.noNetworks],
             ["Your overall reply frequency", frequency],
             ["Fixed rule by cost", context],
             ["Even odds", neutral],
@@ -72,6 +112,15 @@ function Results({ run }: { run: StudySession }) {
 export default function BlindStudy() {
   const live = useLive("study");
   const [step, setStep] = useState<Step>("welcome");
+  const [ready, hydrated] = useState(false);
+  const [match, agreeMatch] = useState(false);
+  const batch = useRef<string | undefined>(undefined);
+  const entry = useRef<{ entry: "before"; match: boolean; batch?: string }>({ entry: "before", match: false });
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("group");
+    if (id && batchPattern.test(id)) batch.current = id;
+    hydrated(true);
+  }, []);
   const [adult, age] = useState(false);
   const [first, eligibility] = useState(false);
   const [consent, agree] = useState(false);
@@ -90,6 +139,9 @@ export default function BlindStudy() {
     main.current?.scrollTo(0, 0);
     main.current?.querySelector("h1")?.focus({ preventScroll: true });
   }, [step, count]);
+  useEffect(() => {
+    if (!live.opted) agreeMatch(false);
+  }, [live.opted]);
   function move(to: Step) {
     invocation.current++;
     allowExport(false);
@@ -107,8 +159,10 @@ export default function BlindStudy() {
   function start() {
     if (canStart && !run) {
       started.current = performance.now();
-      if (live.opted) live.start();
-      change(startStudy());
+      const fresh = startStudy();
+      entry.current = { entry: "before", match: match && live.opted, batch: batch.current };
+      if (live.opted) live.start(studyReading(fresh, 0, entry.current));
+      change(fresh);
       move("play");
     }
   }
@@ -116,7 +170,7 @@ export default function BlindStudy() {
     if (step !== "play" || !run) return;
     const next = answerStudy(run, count, pick);
     change(next);
-    if (live.active) live.publish(studyReading(next, live.seconds()));
+    if (live.active) live.publish(studyReading(next, live.seconds(), entry.current));
     if (next.count === completed) move(live.active ? "result" : "offer");
   }
   function download() {
@@ -172,7 +226,7 @@ export default function BlindStudy() {
               Stop
             </button>
           ) : (
-            <span>Study 01</span>
+            <span>Study 02</span>
           )}
         </header>
         <article className={step === "play" ? s.play : s.content}>
@@ -185,50 +239,74 @@ export default function BlindStudy() {
                 earlier choices help predict later ones. You’ll see the scores at the end.
               </p>
               <p>
-                This study starts with a blank history. Play privately or share results as you go. Your replies
-                stay on this device. No file is required.
+                Echo starts with a blank history. Play privately or share your results as you go. A group link
+                identifies the invitation you used. No file is required.
               </p>
               <p className={s.small}>
                 Use Stop to withdraw and delete a shared run. Closing this tab leaves any shared results in place.
               </p>
-              <div className={s.checks}>
-                <label>
-                  <input
-                    id="study-adult"
-                    type="checkbox"
-                    checked={adult}
-                    onChange={(e) => age(e.target.checked)}
-                  />
-                  I’m at least 18.
-                </label>
-                <label>
-                  <input
-                    id="study-first"
-                    type="checkbox"
-                    checked={first}
-                    onChange={(e) => eligibility(e.target.checked)}
-                  />
-                  I haven’t tried ECHO’s village notes or blind test before.
-                </label>
-                <label>
-                  <input
-                    id="study-consent"
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => agree(e.target.checked)}
-                  />
-                  I choose to take part in this study.
-                </label>
-              </div>
-              <OptIn live={live} />
-              <div className={s.actions}>
-                <button data-study-start className={s.primary} disabled={!canStart} onClick={start}>
-                  Open the first letter
-                </button>
-                <button className={s.plain} onClick={clear}>
-                  Decline
-                </button>
-              </div>
+              <fieldset
+                disabled={!ready}
+                aria-label="Study participation"
+                style={{ minWidth: 0, margin: 0, padding: 0, border: 0 }}
+              >
+                <div className={s.checks}>
+                  <label>
+                    <input
+                      id="study-adult"
+                      type="checkbox"
+                      checked={adult}
+                      onChange={(e) => age(e.target.checked)}
+                    />
+                    I’m at least 18.
+                  </label>
+                  <label>
+                    <input
+                      id="study-first"
+                      type="checkbox"
+                      checked={first}
+                      onChange={(e) => eligibility(e.target.checked)}
+                    />
+                    I haven’t tried ECHO’s village notes or blind test before.
+                  </label>
+                  <label>
+                    <input
+                      id="study-consent"
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => agree(e.target.checked)}
+                    />
+                    I choose to take part in this study.
+                  </label>
+                </div>
+                <OptIn live={live} />
+                {live.opted && (
+                  <div className={s.checks}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        data-study-match
+                        checked={match}
+                        onChange={(e) => agreeMatch(e.target.checked)}
+                      />
+                      Also compare my forecasts with other players’.
+                    </label>
+                    <p className={s.small}>
+                      Optional. After you finish, share three pairs of numbers with ECHO research for 30 days. Each
+                      pair gives your acceptance rate and Echo’s average prediction for one type of request. A rate
+                      of 0% or 100% reveals both replies in that pair. Other players never see your results.
+                    </p>
+                  </div>
+                )}
+                <div className={s.actions}>
+                  <button data-study-start className={s.primary} disabled={!canStart} onClick={start}>
+                    Open the first letter
+                  </button>
+                  <button className={s.plain} onClick={clear}>
+                    Decline
+                  </button>
+                </div>
+              </fieldset>
             </>
           )}
           {step === "play" && q && run && (
@@ -268,7 +346,7 @@ export default function BlindStudy() {
                 <button
                   onClick={() => {
                     if (live.active && run) {
-                      live.publish({ ...studyReading(run, live.seconds()), phase: "stopped" });
+                      live.publish({ ...studyReading(run, live.seconds(), entry.current), phase: "stopped" });
                       clear();
                     } else move("offer");
                   }}
@@ -282,7 +360,15 @@ export default function BlindStudy() {
           )}
           {step === "offer" && (
             <>
-              <h1 tabIndex={-1}>Your report</h1>
+              <h1 tabIndex={-1}>{complete ? "Your results are ready." : "Your report"}</h1>
+              {complete && (
+                <>
+                  <p>Nothing has been shared. You can see your results without sending anything.</p>
+                  <button data-study-private className={s.primary} onClick={() => move("result")}>
+                    See my results privately
+                  </button>
+                </>
+              )}
               {complete && run && (
                 <>
                   <OptIn live={live} />
@@ -291,7 +377,13 @@ export default function BlindStudy() {
                     data-study-direct
                     disabled={!live.opted}
                     onClick={() => {
-                      live.start(studyReading(run, Math.round((performance.now() - started.current) / 1000)));
+                      live.start(
+                        studyReading(
+                          run,
+                          Math.min(604800, Math.round((performance.now() - started.current) / 1000)),
+                          { entry: "end", match: false, batch: batch.current },
+                        ),
+                      );
                       move("result");
                     }}
                   >
@@ -381,6 +473,16 @@ export default function BlindStudy() {
           )}
           {step === "result" && run && (
             <>
+              {live.status === "sending" && (
+                <p role="status" className={s.small}>
+                  Saving your final scores. Keep this tab open until it says “Shared with ECHO”.
+                </p>
+              )}
+              {live.status === "failed" && (
+                <p role="status" className={s.small}>
+                  Your last scores have not synced. Keep this tab open to retry.
+                </p>
+              )}
               <Results run={run} />
               <div className={s.actions}>
                 <button className={s.primary} data-study-clear onClick={clear}>
@@ -393,8 +495,9 @@ export default function BlindStudy() {
             <>
               <h1 tabIndex={-1}>Session cleared</h1>
               <p>
-                No study record remains on this page. Any downloaded files, shared copies or clipboard history are
-                yours to manage.
+                This tab has cleared your replies. You can delete shared results from{" "}
+                <a href="/playtest/privacy">your shared runs</a> in this browser. Copies you saved separately stay
+                with you.
               </p>
               <a href="/first">Play The Last Ferry</a>
             </>

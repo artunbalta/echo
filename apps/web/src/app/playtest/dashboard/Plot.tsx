@@ -3,12 +3,12 @@ import { type RecordRow } from "@/lib/live/protocol";
 import { curve, metricNames, number } from "@/lib/live/summary";
 import s from "./Dashboard.module.css";
 
-const dashes = ["", "7 4", "1 4", "10 3 2 3", "3 4", "12 6"];
-const tones = ["#000", "#737373", "#111", "#666", "#333", "#888"];
+const dashes = ["", "7 4", "1 4", "10 3 2 3", "3 4", "12 6", "2 5", "9 6", "2 4 6 4"];
+const tones = ["#000", "#737373", "#111", "#666", "#333", "#888", "#555", "#888", "#444"];
 export default function Plot({ rows, probe }: { rows: RecordRow[]; probe: boolean }) {
   const [mode, change] = useState<"mean" | "raw">("raw");
   const [focus, point] = useState<number | null>(null);
-  const [excluded, hide] = useState<number[]>([3, 5]);
+  const [excluded, hide] = useState<number[]>([3, 5, 6, 7, 8]);
   const { keys, points } = curve(rows, probe, mode === "mean");
   const visible = keys.map((_, k) => k).filter((k) => !excluded.includes(k));
   const n = points.length;

@@ -66,20 +66,21 @@ function Protocol() {
       <p>
         Record the build, dates, recruitment channel and fixed number of eligible first attempts before inspecting
         any files. Keep an independent count of starts, including withdrawals. Never replace missing reports with
-        later participants. Use separate batches for each build or group. This is an exploratory pilot.
+        later participants. Use separate batches for each build or group. File summaries are exploratory and
+        rounded. Version 1 files must stay separate.
       </p>
       <h3>Primary comparison</h3>
       <p>
         Does the forecast after 18 replies have lower mean Brier loss on six unseen notes than that player’s
-        smoothed frequency? Both predictions are made before the six test replies. Subtract Echo’s loss from
-        frequency loss. Average within each player first. Give each scored report equal weight.
+        forecast after six replies? Both predictions are made before the six test replies. Subtract loss at 18 from
+        loss at six. Average within each player first. Give each scored report equal weight.
       </p>
       <h3>Controls</h3>
       <p>
-        Secondary comparisons use the same six replies. Echo 6 freezes after six training answers. Even odds always
-        assigns 0.50. The fixed cost rule assigns a chance of agreeing of 0.65 for a quick favour, 0.40 for time
-        and 0.45 for sharing. These are design assumptions. The final contrast compares two networks after 18
-        replies, one trained without the recent activity trace.
+        Secondary comparisons use the same six replies. Frequency uses 18 replies, with one pseudocount per
+        outcome. Even odds always assigns 0.50. The fixed cost rule assigns a chance of agreeing of 0.65 for a
+        quick favour, 0.40 for time and 0.45 for sharing. These are design assumptions. The final contrast compares
+        two networks after 18 replies, one trained without the recent activity trace.
       </p>
       <p>
         Training uses three blocks of six followed by one test block. Each includes two notes per cost. Button
@@ -98,7 +99,7 @@ function Protocol() {
 }
 
 function Effects({ data }: { data: ReturnType<typeof review> }) {
-  const primary = data.comparisons.frequency;
+  const primary = data.comparisons.early;
   if (!primary)
     return (
       <p className={r.empty}>
@@ -111,7 +112,7 @@ function Effects({ data }: { data: ReturnType<typeof review> }) {
     <>
       <div className={r.highlight}>
         <div>
-          <span>Mean gain against frequency</span>
+          <span>Mean gain from 6 to 18</span>
           <strong data-review-primary>{signed(primary.mean)}</strong>
         </div>
         <p>
@@ -225,7 +226,7 @@ export default function StudyReview() {
         <header>
           <b>ECHO</b>
           <span>Village letters</span>
-          <span>Study 01</span>
+          <span>Study 02</span>
         </header>
         <div className={r.content}>
           <h1>Study review</h1>

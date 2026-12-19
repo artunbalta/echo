@@ -21,8 +21,11 @@ export default function Page() {
             choices are included. For a return ticket, consent covers both days on this browser.
           </p>
           <p>
-            Reports exclude names, messages and raw choices. Scores may reveal choices, especially in short
-            stories. Hosting may generate connection logs. A separate rate limiter uses a hashed network address.
+            Reports exclude names, messages and individual reply labels. For Village letters, a separate opt-in
+            shares three acceptance rates and three mean forecasts by request type. A rate of zero or one reveals
+            both replies of that type. A study link can identify the recruitment group. Scores may reveal choices,
+            especially in short stories. Hosting may generate connection logs. A separate rate limiter uses a
+            hashed network address.
           </p>
           <p>
             Closing a tab stops live updates. Reports expire after 30 days and are removed by a daily cleanup.

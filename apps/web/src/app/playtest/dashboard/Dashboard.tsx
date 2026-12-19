@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { names, average, type RecordRow, type Kind } from "@/lib/live/protocol";
+import { Evidence, Cohorts, groupOf } from "./Evidence";
+import { names, average, type WindowPlan, type RecordRow, type Kind } from "@/lib/live/protocol";
 import { score, median, metricNames, number, signed } from "@/lib/live/summary";
 import { obstacles } from "@/lib/first/field";
 import Plot from "./Plot";
@@ -185,11 +186,15 @@ export default function Dashboard() {
   const [search, find] = useState("");
   const [confirm, ask] = useState(false);
   const [requested, refresh] = useState(0);
+  const [plans, storePlans] = useState<WindowPlan[]>([]);
+  const [scope, chooseScope] = useState("open");
   const [age, period] = useState(30);
   const cache = useRef(new Map<string, { version: string; row: RecordRow }>());
   const main = useRef<HTMLDivElement>(null);
   const lock = () => {
     cache.current.clear();
+    storePlans([]);
+    chooseScope("open");
     setRows([]);
     select("");
     choose(null);
@@ -223,21 +228,30 @@ export default function Dashboard() {
           if (!res.ok) throw Error("offline");
           return res.json();
         };
-        const { files, now }: { files: { id: string; version: string }[]; now: number } = await get();
+        const {
+          files,
+          now,
+          plans: windows = [],
+        }: { plans?: WindowPlan[]; files: { id: string; version: string }[]; now: number } = await get();
         if (!alive) return;
         const ids = new Map(files.map((f) => [f.id, f.version]));
         for (const k of cache.current.keys()) if (!ids.has(k)) cache.current.delete(k);
         const delta = files.filter((f) => cache.current.get(f.id)?.version !== f.version);
-        for (let i = 0; i < delta.length; i += 24) {
-          const { rows: batch }: { rows: RecordRow[] } = await get({
-            ids: delta.slice(i, i + 24).map((f) => f.id),
-          });
+        // Fetch at most two small batches in parallel on a cold dashboard.
+        // Keep new rows out of view until this refresh is consistent.
+        for (let i = 0; i < delta.length; i += 48) {
+          const requests = [i, i + 24]
+            .filter((j) => j < delta.length)
+            .map((j) => get({ ids: delta.slice(j, j + 24).map((f) => f.id) }));
+          const batches: { rows: RecordRow[] }[] = await Promise.all(requests);
           if (!alive) return;
-          for (const item of delta.slice(i, i + 24)) cache.current.delete(item.id);
-          for (const row of batch) cache.current.set(row.id, { version: ids.get(row.id)!, row });
+          for (const item of delta.slice(i, i + 48)) cache.current.delete(item.id);
+          for (const batch of batches)
+            for (const row of batch.rows) cache.current.set(row.id, { version: ids.get(row.id)!, row });
         }
         if (!alive) return;
         time(now);
+        storePlans(windows);
         setRows([...cache.current.values()].map((x) => x.row).sort((a, b) => b.updated.localeCompare(a.updated)));
         screen("ready");
         warn("");
@@ -266,7 +280,14 @@ export default function Dashboard() {
   }, [mode, requested]);
   const visible = rows.filter((r) => Date.parse(r.start) > changed - age * 86400000);
   const kind = filter ?? visible[0]?.data.kind ?? "study";
-  const group = visible.filter((r) => r.data.kind === kind);
+  const plan = plans.find((p) => p.id === scope);
+  const studyRows = (plan ? rows : visible).filter((r) => r.data.kind === "study");
+  const group =
+    kind === "study"
+      ? studyRows.filter((r) => groupOf(r, plans) === scope)
+      : visible.filter((r) => r.data.kind === kind);
+  const src = kind === "study" && plan ? link.study + "?group=" + plan.id : link[kind];
+  const showLink = kind !== "study" || scope === "open" || (!!plan && changed < plan.closes);
   const individual = group.find((r) => r.id === selected);
   const sample = individual ? [individual] : group;
   const pinned = kind === "study" && probe;
@@ -367,6 +388,7 @@ export default function Dashboard() {
               ))}
               <select
                 aria-label="Started within"
+                disabled={kind === "study" && !!plan}
                 value={age}
                 onChange={(e) => {
                   period(Number(e.target.value));
@@ -378,6 +400,26 @@ export default function Dashboard() {
                 <option value={1}>24 hours</option>
               </select>
             </nav>
+            {kind === "study" && (
+              <Cohorts
+                rows={studyRows}
+                now={changed}
+                scope={scope}
+                plans={plans}
+                change={(v) => {
+                  period(30);
+                  pick("study");
+                  chooseScope(v);
+                }}
+                created={(p) => {
+                  storePlans((old) => [p, ...old.filter((v) => p.id !== v.id)]);
+                  pick("study");
+                  chooseScope(p.id);
+                  period(30);
+                  refresh((n) => n + 1);
+                }}
+              />
+            )}
             <div className={s.grid}>
               <section className={s.focus} ref={main}>
                 <div className={s.flex}>
@@ -385,25 +427,27 @@ export default function Dashboard() {
                   {individual ? (
                     <button onClick={() => pick(kind)}>All runs</button>
                   ) : (
-                    <div className={s.invite}>
-                      <button
-                        data-copy-test
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(new URL(link[kind], location.origin).href);
-                            copy(kind);
-                            setTimeout(() => copy(""), 2400);
-                          } catch {
-                            copy("failed");
-                          }
-                        }}
-                      >
-                        {copied === kind ? "Copied" : copied === "failed" ? "Copy link manually" : "Copy link"}
-                      </button>
-                      <a href={link[kind]} target="_blank" rel="noreferrer">
-                        Open ↗
-                      </a>
-                    </div>
+                    showLink && (
+                      <div className={s.invite}>
+                        <button
+                          data-copy-test
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(new URL(src, location.origin).href);
+                              copy(kind);
+                              setTimeout(() => copy(""), 2400);
+                            } catch {
+                              copy("failed");
+                            }
+                          }}
+                        >
+                          {copied === kind ? "Copied" : copied === "failed" ? "Copy link manually" : "Copy link"}
+                        </button>
+                        <a href={src} target="_blank" rel="noreferrer">
+                          Open ↗
+                        </a>
+                      </div>
+                    )
                   )}
                 </div>
                 <div className={s.figures}>
@@ -424,6 +468,11 @@ export default function Dashboard() {
                     </div>
                   ))}
                 </div>
+                {kind === "study" && !individual && group.length > 0 && !pinned && (scope === "open" || plan) && (
+                  <button data-inspect-evidence onClick={() => testing(true)}>
+                    Compare 6, 12 and 18 replies →
+                  </button>
+                )}
                 {!group.length ? (
                   <div className={s.blank}>
                     <h3>No shared runs yet.</h3>
@@ -431,9 +480,16 @@ export default function Dashboard() {
                       When someone agrees to share, their results appear here. Private play stays off this
                       dashboard.
                     </p>
-                    <a href={link[kind]} target="_blank" rel="noreferrer">
-                      {link[kind]}
-                    </a>
+                    {showLink && (
+                      <a
+                        style={{ overflowWrap: "anywhere", display: "block" }}
+                        href={src}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {src}
+                      </a>
+                    )}
                   </div>
                 ) : (
                   <>
@@ -446,6 +502,9 @@ export default function Dashboard() {
                           Unseen · 19–24
                         </button>
                       </div>
+                    )}
+                    {pinned && !individual && (scope === "open" || plan) && (
+                      <Evidence rows={group} plan={plan} now={changed} />
                     )}
                     <Plot rows={sample} key={kind + selected + String(pinned)} probe={pinned} />
                     <Details rows={sample} kind={kind} probe={pinned} />
