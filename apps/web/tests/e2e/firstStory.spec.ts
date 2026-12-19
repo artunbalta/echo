@@ -28,8 +28,10 @@ test("Turkish mobile visitor can start without the globe, compare their own inte
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr");
   await expect(page.locator("[data-first-play]")).toBeVisible();
+  await expect(page.locator('footer a[href="/playtest"]')).toHaveCount(0);
   await page.locator("[data-first-play]").click();
   await expect(page.locator("[data-story-scene] h1")).toHaveText("Yokuş aşağı");
+  await expect(page.locator("[data-self], [data-try-echo], [data-invite]")).toHaveCount(0);
   // The standalone crossing has no world handoff. Its API and storage
   // isolation are tested separately from the landing journey below.
   await page.goto("/first");
@@ -99,8 +101,11 @@ test("Play goes straight to the village on choice four and brings the sealed let
   await page.route("**/api/**", r => r.fulfill({ json: {} }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page.locator('footer a[href="/playtest"]')).toHaveCount(0);
   await page.locator("[data-first-play]").click();
   await expect(page).toHaveURL(/\/first#play$/);
+  await expect(page.locator("[data-story-scene]")).toBeVisible();
+  await expect(page.locator("[data-self], [data-try-echo], [data-invite]")).toHaveCount(0);
   for (const [i, option] of [0, 1, 1, 0].entries()) {
     await page.locator(`[data-story-scene="${i}"] [data-choice="${option}"]`).click();
   }
@@ -137,4 +142,21 @@ test("Play goes straight to the village on choice four and brings the sealed let
   expect(await page.evaluate(() => localStorage.getItem("echo.first.ferry.1"))).toBeNull();
   await page.reload();
   await expect(page.locator('[data-story-scene="0"]')).toBeVisible();
+});
+
+test("Play keeps an existing invitation separate from a fresh private round", async ({page}) => {
+  await page.route("**/api/**", route => route.fulfill({ json: {} }));
+  await page.goto("/first");
+  await finish(page);
+  await page.locator("[data-return]").click();
+  await page.locator("[data-save]").click();
+  const saved = () => page.evaluate(() => localStorage.getItem("echo.first.ferry.1"));
+  const before = await saved();
+  expect(before).toBeTruthy();
+  await page.goto("/");
+  await page.locator("[data-first-play]").click();
+  await expect(page.locator('[data-story-scene="0"]')).toBeVisible();
+  await page.locator('[data-choice="1"]').click();
+  await expect(page.locator('[data-story-scene="1"]')).toBeVisible();
+  expect(await saved()).toEqual(before);
 });

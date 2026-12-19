@@ -138,15 +138,12 @@ export default function Landing() {
             </div>
             <ReturnEntry lang={lang} />
             <div className={s.hint}>
-              {tr ? "Yaklaşık 90 saniye. Üyelik gerekmez." : "Four choices, then the village. No account needed."}
+              {tr ? "Dört karar, sonra köy. Üyelik gerekmez." : "Four choices, then the village. No account needed."}
             </div>
           </div>
           <Faces />
         </main>
         <footer className={s.footer}>
-          <Link href="/playtest" prefetch={false}>
-            {tr ? "Oyun testi" : "Join the playtest"} <span aria-hidden="true">↗</span>
-          </Link>
           <nav>
             <a href="#film">{tr ? "Filmi izle" : "Watch the film"}</a>
             <Link href={MEET_PATH} prefetch={false} onClick={chooseLanguage}>
@@ -175,8 +172,8 @@ export default function Landing() {
           </p>
           <p>
             {tr
-              ? "İstersen başlamadan önce kendi tahminlerini de yaz. Bir arkadaşın aynı anlarda ne yapacağını tahmin edebilir."
-              : "Play alone or ask a friend to guess what you’ll do. You can make your own predictions before you start."}
+              ? "Dördüncü karardan sonra köye gireceksin. Orada tahminleri bir arkadaşınınkilerle karşılaştırabilirsin."
+              : "After your fourth choice, you’ll enter the village. You can compare guesses with a friend there."}
           </p>
           <p>
             {tr
@@ -205,7 +202,7 @@ export default function Landing() {
         </div>
       </section>
       <GlobeSection />
-      <PrintFooter lang={lang} />
+      <PrintFooter landing lang={lang} />
     </div>
   );
 }

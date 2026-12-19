@@ -120,6 +120,7 @@ export default function First({ field }: { field?: Field } = {}) {
   const [missing, notify] = useState(false);
   const { round: arrival, friend: arrivalFriend, transfer } = useCrossing();
   const [guest, setGuest] = useState<{ id: string; picks: Picks }>();
+  const [direct, setDirect] = useState(false);
   const [entering, setEntering] = useState(false);
   const preference = useLang();
   const lang = field ? "en" : preference,
@@ -153,13 +154,24 @@ export default function First({ field }: { field?: Field } = {}) {
     // Arrival via a response must not create an unrelated session or reveal a prior score.
     async function hydrate() {
       const n = ++invalidated.current;
-      const loaded = await loadFirst();
+      // Play is a private crossing. A saved friend round belongs to its
+      // own link, even when the same browser has both open.
+      const play = location.hash === "#play";
+      setDirect(play);
+      setEntering(false);
+      if (play) {
+        fresh();
+        transfer(null);
+        return;
+      }
+      const stored = await loadFirst();
+      const loaded = arrival && stored.v?.id !== arrival.id ? { v: undefined, error: undefined } : stored;
       if (!alive || n !== invalidated.current) return;
       let active = loaded.v ?? newVoyage();
       let writeFailed = false;
       const ticketLink = location.hash === "#ticket";
       const challenge = location.hash === "#challenge";
-      if (arrival && (location.hash === "#letters" || location.hash === "#play" || challenge || ticketLink)) {
+      if (arrival && (location.hash === "#letters" || challenge || ticketLink)) {
         // A verified save takes priority if another tab updated this round.
         const candidate = loaded.v ?? arrival;
         if (!loaded.error && candidate.id === arrival.id && !expired(candidate) && (await intact(candidate))) {
@@ -175,13 +187,6 @@ export default function First({ field }: { field?: Field } = {}) {
         if (!alive || n !== invalidated.current) return;
         transfer(null);
         history.replaceState(history.state, "", location.pathname + location.search);
-      }
-      // Someone returning with a finished save can walk in immediately.
-      if (!arrival && location.hash === "#play" && loaded.v?.opened) {
-        setEntering(true);
-        transfer(loaded.v);
-        step("walk_in");
-        router.replace(OPEN_VILLAGE_PATH);
       }
       sessionID.current = loaded.v?.id ?? "";
       setV(active);
@@ -210,6 +215,7 @@ export default function First({ field }: { field?: Field } = {}) {
       }
     }
     const sync = (e: StorageEvent) => {
+      if (location.hash === "#play") return;
       if (e.key === STORY_KEY || e.key === null) void hydrate();
       else if (e.key === "echo.first.friend." + sessionID.current) setAnswered(hasFriend(sessionID.current));
     };
@@ -310,11 +316,11 @@ export default function First({ field }: { field?: Field } = {}) {
         if (!field && i === 0) step("ferry_chose");
         if (!field && i === 3) {
           step("ferry_finished");
-          if (location.hash === "#play" && (await intact(next)) && n === invalidated.current) {
+          if (direct && (await intact(next)) && n === invalidated.current) {
             setEntering(true);
             transfer(next, local);
             step("walk_in");
-            router.push(OPEN_VILLAGE_PATH);
+            router.replace(OPEN_VILLAGE_PATH);
           }
         }
       } else if (i === 4) {
@@ -407,7 +413,7 @@ export default function First({ field }: { field?: Field } = {}) {
     setSaved(false);
     setAnswered(false);
     tick(Date.now());
-    history.replaceState(history.state, "", location.pathname + location.search);
+    if (!direct) history.replaceState(history.state, "", location.pathname + location.search);
   }
 
   return (
@@ -502,7 +508,7 @@ export default function First({ field }: { field?: Field } = {}) {
                     </button>
                   )}
                 </div>
-                {i === 0 && v && (
+                {!direct && i === 0 && v && (
                   <button
                     className={s.link}
                     data-self
@@ -724,12 +730,7 @@ export default function First({ field }: { field?: Field } = {}) {
                   : "Private to this tab"}
           </button>
         )}
-        {!field && !opened && i === 0 && !v?.self && (
-          <a data-try-echo href={MEET_PATH}>
-            {tr ? "3B görüşme" : "Try in 3D"}
-          </a>
-        )}
-        {v && !opened && !field?.pair && (
+        {!direct && v && !opened && !field?.pair && (
           <button disabled={busy || !!local} onClick={invite} data-invite>
             <Mark name="group" />
             {local ? (tr ? "Tahminler hazır" : "Friend’s guesses ready") : inviteText}
@@ -740,7 +741,7 @@ export default function First({ field }: { field?: Field } = {}) {
             {opened ? "Finish playtest" : "End playtest"} <Mark />
           </button>
         )}
-        {!field && (saved || i > 0 || v?.self) && (
+        {!field && !direct && (saved || i > 0 || v?.self) && (
           <button disabled={busy} data-reset onClick={() => setPanel("clear")}>
             {saved ? (tr ? "Sil" : "Erase") : tr ? "Baştan" : "Restart"}
           </button>

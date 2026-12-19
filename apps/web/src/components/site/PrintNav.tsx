@@ -13,13 +13,13 @@ export function PrintHeader({ lang }: Options = {}) {
   return <header className={s.header}>
     <Link className={s.logo} href={tr ? "/tr" : "/"}>ECHO</Link>
     <nav aria-label={tr ? "Ana menü" : "Main navigation"}>
-      <Link href="/first" onClick={()=>setLang(tr ? "tr" : "en")}>{tr?"Oyna":"Play"}</Link>
+      <Link href="/first#play" onClick={()=>setLang(tr ? "tr" : "en")}>{tr?"Oyna":"Play"}</Link>
       <Link href="/bench" prefetch={false}>{tr?"Araştırma":"Research"}</Link>
       <Link href="/village" prefetch={false}>{tr?"Köy":"The village"}</Link>
     </nav>
   </header>;
 }
-export function PrintFooter({lang, note}: Options & {note?: ReactNode} = {}) {
+export function PrintFooter({lang, note, landing}: Options & {note?: ReactNode; landing?: boolean} = {}) {
   const current = useLang();
   const tr = (lang ?? current) === "tr";
   return <footer className={s.footer}>
@@ -27,7 +27,8 @@ export function PrintFooter({lang, note}: Options & {note?: ReactNode} = {}) {
       <Link href={tr?"/tr":"/"}>ECHO</Link>
       <Link prefetch={false} href={MEET_PATH}>{tr?"Yankınla tanış":"Meet your Echo"}</Link>
       <Link href="/story" prefetch={false}>{tr?"Hikâye":"The story"}</Link>
-      <Link href="/playtest" prefetch={false}>{tr?"Oyun testi":"Playtest"}</Link>
+      {landing ? <a href="#waitlist">{tr?"Bekleme listesi":"Waitlist"}</a> :
+        <Link href="/playtest" prefetch={false}>{tr?"Oyun testi":"Playtest"}</Link>}
       <Link href="/audit" prefetch={false}>{tr?"Model denetimi":"Model audit"}</Link>
       <Link href="/account" prefetch={false}>{tr?"Verilerin":"Your data"}</Link>
     </nav>
