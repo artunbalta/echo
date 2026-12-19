@@ -87,7 +87,12 @@ test("previous studies stay readable without contaminating the new cohort", () =
   assert.equal(consentFor(third), "letters-3-research");
   assert.equal(segment({ data: third, id: "v3", v: 1, start: "", updated: "", firstCount: 0 }), "archive3");
   assert.equal(validAdvance(third, current), false);
-  assert.equal(consentFor(current), "letters-4-research");
+  const fourth = { ...current, study: { ...current.study!, version: "letters-4" as const } };
+  assert.ok(parseReading(fourth));
+  assert.equal(consentFor(fourth), "letters-4-research");
+  assert.equal(segment({ data: fourth, id: "v4", v: 1, start: "", updated: "", firstCount: 0 }), "archive4");
+  assert.equal(validAdvance(fourth, current), false);
+  assert.equal(consentFor(current), "letters-5-research");
   assert.equal(validAdvance(old, current), false);
   assert.equal(segment({ data: old, id: "old", v: 1, start: "", updated: "", firstCount: 0 }), "archive2");
 });

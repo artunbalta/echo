@@ -7,6 +7,8 @@ import { parseReading, average } from "../src/lib/live/protocol";
 import { studyReading } from "../src/lib/live/readings";
 import { performance } from "node:perf_hooks";
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 export const policies = [
   "always yes",
   "always no",
@@ -57,6 +59,7 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
     s = startStudy(),
     log = 0;
   const sequential: number[] = [];
+  let mask = 0;
   let mood = flip;
   const regime = stream(seed ^ 0x5f178d);
   // Simulate the same balanced button mechanism as the app with a replayable order.
@@ -106,6 +109,7 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
       "two thirds": 2 / 3,
     }[policy];
     const choice = draw() < probability ? 0 : 1;
+    mask |= choice << i;
     previous = 1 - choice;
     if (f) {
       const p = f.trial!.p[choice];
@@ -121,6 +125,7 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
   assert.ok(Math.abs(average(row.probe!.echo!) - losses.echo) < 1e-6);
   return {
     row,
+    mask,
     result: {
       ...losses,
       first6: average(sequential.slice(0, 6)),
@@ -131,13 +136,15 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
     },
   };
 }
-export function simulate(n: number, seed: number) {
+export function simulate(n: number, seed: number, directory?: string) {
+  const inputs: { policy: string; echo: number[] }[] = [];
   const groups = [];
   const started = performance.now();
   for (const [index, policy] of policies.entries()) {
     const rows = Array.from({ length: n }, (_, i) =>
       virtual(policy, (seed + Math.imul(index + 1, 0x3a8f11) + i) >>> 0, i === 0),
     );
+    if (directory) inputs.push({ policy, echo: rows.map((r) => r.mask) });
     const values = rows.map((x) => x.result);
     const cols = Object.keys(values[0]) as (keyof (typeof values)[number])[];
     const avg = Object.fromEntries(cols.map((k) => [k, average(values.map((x) => x[k]))]));
@@ -158,11 +165,25 @@ export function simulate(n: number, seed: number) {
     assert.ok(Math.abs(evidence.effects.learning.gain! - avg.delta) < 0.000002);
     groups.push({ policy, n, ...avg, sd, sdBase, evidence });
   }
+  if (directory) {
+    // Optional synthetic training export. One bit per semantic decision.
+    const schedule = [];
+    let session = startStudy();
+    for (let i = 0; i < 18; i++) {
+      schedule.push({ cost: session.current!.forecast!.cost, topic: session.current!.topic });
+      session = answerStudy(session, i, 0);
+    }
+    for (const [cost, topic] of probes) schedule.push({ cost, topic });
+    writeFileSync(join(directory, "schedule.json"), JSON.stringify(schedule));
+    writeFileSync(join(directory, "scripted.json"), JSON.stringify(inputs));
+  }
   return { synthetic: true, n, seed, groups, seconds: (performance.now() - started) / 1000 };
 }
 if (process.argv[1]?.endsWith("virtualPlayers.mts")) {
   const n = Number(process.argv[2] ?? 256),
     seed = Number(process.argv[3] ?? 390171);
   assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(seed));
-  console.log(JSON.stringify(simulate(n, seed)));
+  console.log(
+    JSON.stringify(simulate(n, seed, process.argv[4] === "--export" ? process.argv[5] : undefined)),
+  );
 }

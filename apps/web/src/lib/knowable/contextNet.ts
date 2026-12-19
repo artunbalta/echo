@@ -1,9 +1,7 @@
-import opening from "./openingWeights.json";
-import gate from "./gateWeights.json";
-import weights from "./contextWeights.json";
+import { weights, calibration } from "./evidenceWeights.json";
 import type { Prompt } from "./network";
 
-// The same feature order as scripts/trainContexts.py. The head sees only
+// The same feature order as scripts/trainEvidence.py. The head sees only
 // answered notes and the query, never a player identifier, slot or outcome.
 const index = (q: Prompt) => (q.cost === "quick" ? 0 : q.cost === "delay" ? 1 : 2);
 type Event = { cost: number; topic?: string; x: number };
@@ -13,156 +11,192 @@ export class ContextNet {
     this.past.push({ cost: index(q), topic: q.topic, x: 1 - 2 * pick });
     if (this.past.length > 24) this.past.shift();
   }
+  // Order shared with encode() in trainEvidence.py. Identity is used only
+  // to test equality of two subjects. The cost of a request is observable.
   features(q: Prompt, h: number) {
     const s = this.past,
       n = s.length,
-      k = index(q);
-    const c = [0, 0, 0],
-      count = [0, 0, 0];
-    let tot = 0,
-      z = 0,
-      nt = 0,
-      side = 0,
+      k = index(q),
+      last = s[n - 1].x;
+    const cell = () => ({ count: 0, total: 0 });
+    const costs = Array.from({ length: 3 }, cell),
+      topics = new Map<string | undefined, ReturnType<typeof cell>>(),
+      blocks = Array.from({ length: 12 }, cell);
+    let total = 0,
+      pairs = 0,
       even = 0,
-      odd = 0,
+      changes = 0,
       lag = 0,
       tail = 0,
-      same = 0;
-    const cut = Math.floor(n / 2);
-    let first = 0,
+      early = 0,
       recent = 0,
-      last3 = 0;
-    let trend = 0;
-    const topics = new Map<string | undefined, number>();
-    const occurrences = new Map<string | undefined, number>();
-    const blocks = new Array<number>(12).fill(0);
+      trend = 0,
+      alignment = 0;
+    const cut = Math.max(1, Math.floor(n / 2));
     for (let i = 0; i < n; i++) {
       const { cost, topic, x } = s[i];
-      trend += x * (i + 1);
-      occurrences.set(topic, (occurrences.get(topic) ?? 0) + 1);
-      topics.set(topic, (topics.get(topic) ?? 0) + x);
-      blocks[3 * Math.floor(i / 6) + cost] += x;
-      c[cost] += x;
-      count[cost]++;
-      tot += x;
-      if (i < cut) first += x;
+      if (!topics.has(topic)) topics.set(topic, cell());
+      for (const g of [costs[cost], topics.get(topic)!, blocks[3 * Math.floor(i / 6) + cost]]) {
+        g.count++;
+        g.total += x;
+      }
+      total += x;
+      if (i < cut) early += x;
       if (i >= n - 6) recent += x;
-      if (i >= n - 3) last3 += x;
-      if (topic === q.topic) {
-        nt++;
-        z += x;
-      }
-      if (i > 0) {
+      if (i >= 2) lag += s[i - 2].x * x;
+      trend += x * (2 * i + 1 - n);
+      alignment += x * [1, -0.75, -0.25][cost];
+      if (i) {
         const prod = x * s[i - 1].x;
-        side += prod;
+        pairs += prod;
         if (i % 2) even += prod;
-        else odd += prod;
         if (i >= n - 5) tail += prod;
-        if (topic === s[i - 1].topic) same += prod;
+        if (prod < 0) changes++;
       }
-      if (i >= 2) lag += x * s[i - 2].x;
     }
-    const r = c.map((v, i) => v / (1 + count[i]));
-    let residual = 0;
-    for (const a of s) if (a.topic === q.topic) residual += a.x - r[a.cost];
-    const mean = tot / n,
-      last = s[n - 1].x,
-      parity = h % 2 ? 1 : -1;
-    // Distinguish a repeated subject from a general preference. Pair
-    // correlations exclude self-pairs and work with uneven exposure.
-    const contrasts = (sums: number[], sizes: number[]) =>
-      sums.reduce((a, v, i) => a + v * v - sizes[i], 0) / (1 + sizes.reduce((a, v) => a + v * (v - 1), 0));
-    const signed = (keep: (a: Event, i: number) => boolean) => {
-      let v = 0,
-        m = 0;
-      for (let i = 0; i < n; i++)
-        if (keep(s[i], i)) {
-          v += s[i].x;
-          m++;
-        }
-      return v / (1 + m);
+    const stats = (groups: typeof costs) => {
+      let weight = 0,
+        dot = 0,
+        sum = 0;
+      for (const { count, total } of groups) {
+        weight += count * (count - 1);
+        dot += total * total - count;
+        sum += Math.abs(total);
+      }
+      return { dot, weight, corr: dot / (1 + weight), abs: sum / n };
     };
-    let centered = 0,
-      alignment = 0,
-      different = 0,
-      sumOdd = 0,
-      longestStart = 0,
-      longestEnd = 0;
+    const a = stats(costs),
+      b = stats([...topics.values()]),
+      z = stats(blocks);
+    const rate = ({ total, count }: ReturnType<typeof cell>) => total / (1 + count);
+    const rates = costs.map(rate),
+      pc = costs[k].count,
+      fc = rates[k];
+    const current = topics.get(q.topic) ?? cell(),
+      pt = current.count,
+      ft = rate(current),
+      other = (total - current.total) / (1 + n - pt);
+    const mu = total / n,
+      r = recent / Math.min(6, n);
+    let center = 0,
+      local = 0,
+      both = 0,
+      without = 0,
+      moment = 0,
+      localCount = 0,
+      bothCount = 0,
+      lastTopic = 0,
+      lastCount = 0,
+      late = 0,
+      lateCount = 0,
+      offset = 0,
+      sum6 = 0,
+      alternates = 0;
     for (let i = 0; i < n; i++) {
-      const { x, cost, topic } = s[i];
-      if (cost === k) centered += x - topics.get(topic)! / (1 + occurrences.get(topic)!);
-      alignment += x * (cost === 0 ? 1 : cost === 1 ? -0.75 : -0.25);
-      if (i % 2) sumOdd += x;
-      if (i && s[i - 1].x !== x) different++;
+      const { cost, topic, x } = s[i],
+        rc = rates[cost],
+        rt = rate(topics.get(topic)!);
+      if (cost === k) {
+        center += x - rt;
+        if (i >= n - 6) {
+          local += x;
+          localCount++;
+        }
+        if (topic === q.topic) {
+          both += x;
+          bothCount++;
+        }
+      }
+      if (topic === q.topic) {
+        offset += x - rc;
+        if (i >= n - 6) {
+          lastTopic += x;
+          lastCount++;
+        }
+        if (i >= 6) {
+          late += x;
+          lateCount++;
+        }
+      } else without += x - rc;
+      moment += x * rc * rt;
+      if (i < 6) sum6 += x;
+      if (i % 2 === 0) alternates += x;
     }
-    while (longestStart < n - 1 && s[longestStart + 1].x === s[0].x) longestStart++;
-    while (longestEnd < n - 1 && s[n - 2 - longestEnd].x === last) longestEnd++;
-    const endMean = (m: number) => s.slice(-m).reduce((sum, v) => sum + v.x, 0) / Math.min(m, n);
+    let unanimous = 0,
+      conflicts = 0,
+      repeated = 0;
+    for (const g of topics.values())
+      if (g.count > 1) {
+        if (Math.abs(g.total) === g.count) unanimous++;
+        conflicts += Math.abs(g.total) - g.count;
+        repeated += Math.abs(g.total);
+      }
+    const first = topics.get(s[0].topic)!;
+    const end = (m: number) => s.slice(-m).reduce((v, e) => v + e.x, 0) / Math.min(m, n);
     return [
       n / 18,
       (h - 1) / 17,
-      parity,
-      mean,
-      Math.abs(mean),
-      Number(Math.abs(tot) === n),
+      1 / h,
+      (n + h) % 2,
+      Number(h === 1),
+      mu,
+      Math.abs(mu),
+      Number(Math.abs(total) === n),
       last,
-      last3 / 3,
-      recent / Math.min(n, 6),
-      first / cut,
-      (tot - first) / (n - cut),
-      side / (n - 1),
-      even / cut,
-      odd / Math.floor((n - 1) / 2),
-      lag / (n - 2),
-      tail / Math.min(5, n - 1),
-      r[k],
-      r[k] - mean,
-      count[k] / 6,
-      Math.max(...r) - Math.min(...r),
+      s[0].x,
+      end(2),
+      end(3),
+      r,
+      early / cut,
+      trend / (n * n),
+      Math.abs(r - mu),
+      h % 2 ? last : -last,
+      pairs / Math.max(1, n - 1),
+      even / Math.max(1, Math.floor(n / 2)),
+      (pairs - even) / Math.max(1, Math.floor((n - 1) / 2)),
+      tail / Math.max(1, Math.min(5, n - 1)),
+      lag / Math.max(1, n - 2),
+      Number(n > 1 && pairs === 1 - n),
+      Math.min(4, changes) / 4,
+      a.corr,
+      b.corr,
+      z.corr,
+      Math.max(...rates) - Math.min(...rates),
+      a.abs,
+      b.abs,
       Number(k === 0),
       Number(k === 1),
-      ...r,
-      Math.min(nt, 4) / 4,
-      z / (nt + 1),
-      (z - nt * mean) / (nt + 1),
-      residual / (nt + 1),
-      same / 5,
-      last * parity,
-      Number(side === 1 - n),
-      blocks.reduce((s, x) => s + Math.abs(x), 0) / n,
-      [...topics.values()].reduce((s, x) => s + Math.abs(x), 0) / n,
-      c.reduce((s, x) => s + Math.abs(x), 0) / n,
-      Math.abs(mean - recent / Math.min(6, n)),
-      trend / (n * n),
-      Math.abs(first / cut - (tot - first) / (n - cut)),
-      signed((_, i) => i < 6),
-      signed((_, i) => i >= 6),
-      signed((a) => a.topic === s[0].topic),
-      occurrences.get(s[0].topic)! / n,
-      signed((a, i) => a.cost === k && i >= n - 6),
-      signed((a, i) => a.cost === k && i < n - 6),
-      signed((a, i) => a.topic === q.topic && i >= n - 6),
-      signed((a) => a.topic === q.topic && a.cost === k),
-      centered / (1 + count[k]),
-      contrasts(c, count),
-      contrasts([...topics.values()], [...occurrences.values()]),
       alignment / n,
-      different === 0 ? 1 : -1,
-      different === n - 1 ? -1 : 1,
-      Math.min(different, 4) / 4,
-      s[0].x,
-      sumOdd / cut,
-      endMean(2),
-      s.slice(0, Math.max(1, n - 3)).reduce((sum, a) => sum + a.x, 0) / Math.max(1, n - 3),
-      endMean(9),
-      endMean(12),
-      Math.abs(last3 / 3 - mean),
-      longestStart / (n - 1),
-      longestEnd / (n - 1),
-      1 / h,
-      Number(h === 1),
-      Number(h > 6),
-      (n + h) % 2,
+      ...rates,
+      pc / 6,
+      fc,
+      fc - mu,
+      center / (1 + pc),
+      local / (1 + localCount),
+      Math.min(6, pt) / 6,
+      ft,
+      ft - mu,
+      offset / (1 + pt),
+      other,
+      ft - other,
+      both / (1 + bothCount),
+      lastTopic / (1 + lastCount),
+      (costs[k].total - both) / (1 + pc - bothCount),
+      rate(first),
+      first.count / n,
+      (total - sum6) / (1 + Math.max(n - 6, 0)),
+      sum6 / (1 + Math.min(n, 6)),
+      alternates / (1 + Math.ceil(n / 2)),
+      blocks[3 * Math.floor((n - 1) / 6) + k].total / 2,
+      z.weight / 18,
+      Number(z.dot === -z.weight && z.weight > 0),
+      unanimous / 5,
+      Number(pt > 0 && Math.abs(ft) > 0.49),
+      without / (1 + n - pt),
+      conflicts / n,
+      repeated / n,
+      moment / n,
+      late / (1 + lateCount),
     ];
   }
   // Marginal likelihood of an ordered binary sequence under a uniform
@@ -195,96 +229,74 @@ export class ContextNet {
     const drift = recent - (Math.min(6, n) * yes) / n;
     return { p, weight: 0.36 / (1 + (drift / 1.95) ** 4) };
   }
-  // With just a handful of replies there is too little history for
-  // correlation and lag features. Use only the observed slots and query.
+  // Short, medium and long contexts share all five neural estimators.
+  // Keep the public entry point for short histories.
   opening(q: Prompt) {
-    const n = this.past.length;
-    if (n === 0 || n > 5) return;
-    const f = Array<number>(34).fill(0);
-    const k = index(q);
-    for (let i = 0; i < n; i++) {
-      const { x, cost, topic } = this.past[i];
-      f[i] = x;
-      f[5 + i] = Number(cost === k);
-      f[10 + i] = Number(topic === q.topic);
-      f[15 + i] = x * f[5 + i];
-      f[20 + i] = x * f[10 + i];
-      f[25 + i] = Number(cost === 0) - Number(cost === 1);
-      f[32] += x / n;
-      f[33] = x;
-    }
-    f[30] = Number(k === 0);
-    f[31] = Number(k === 1);
-    return 1 / (1 + Math.exp(-forward(f, opening)[0]));
+    if (!this.past.length || this.past.length > 5) return;
+    return this.estimate(q, 1);
   }
   predict(q: Prompt, h: number) {
     if (this.past.length < 3) return;
-    const inputs = this.features(q, h);
-    let smooth = 0,
-      episodic = 0,
-      evidence = 0;
-    for (const params of weights) {
-      const [a, b, c] = forward(inputs, params).map((v) =>
-        Math.max(0.001, Math.min(0.999, 1 / (1 + Math.exp(-v)))),
-      );
-      smooth += a / weights.length;
-      episodic += b / weights.length;
-      evidence += c / weights.length;
-    }
-    // A single player can move between regimes. Score the available
-    // forecasts from the observed context again at every decision.
-    const latent = [...inputs, evidence, smooth - 0.5, episodic - 0.5, Math.abs(smooth - episodic)];
-    const logits = forward(latent, gate);
-    const n = this.past.length,
-      count = inputs[18] * 6;
-    const options = [
-      smooth,
-      episodic,
-      0.5 + (0.5 * inputs[3] * n) / (n + 1),
-      0.5 + (0.5 * inputs[16] * (count + 1)) / (count + 1.65),
-      0.5 + 0.4 * inputs[26],
-      0.5,
-      0.5 + 0.38 * inputs[8],
-      0.5 + 0.455 * inputs[30],
-      0.5 + 0.5 * inputs[6] * Math.pow(0.7, h),
-    ];
-    // Account for uncertain regime membership. Near-term transfer is most
-    // useful for histories aligned with the usual ordering of task costs.
-    // When the forecast skips a block of replies, favour episodic changes.
-    const support = Math.min(1, (n - 3) / 12);
-    if (h > 6) logits[0] -= 0.35;
-    else logits[0] += support * (0.45 + 3 * (evidence - 0.5) + 2 * Math.max(-0.4, Math.min(0.4, inputs[49])));
-    const max = Math.max(...logits);
-    let total = 0,
-      value = 0;
-    for (let j = 0; j < logits.length; j++) {
-      const w = Math.exp(logits[j] - max);
-      value += options[j] * w;
-      total += w;
-    }
-    let result = value / total;
-    if (h > 6) return result;
-    // Gentle regularisation after repeated observations. Downweight weak
-    // contrasts without destroying an alternating or drifting pattern.
-    const shrink = (target: number, amount: number) => {
-      result += support * amount * (target - result);
-    };
-    const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
-    const [polar, serial, spread, consistency, drift] = [
-      inputs[4],
-      inputs[11],
-      inputs[19],
-      inputs[34],
-      inputs[35],
-    ];
-    const stable = sigmoid(8 * (polar - 0.4)) * sigmoid(9 * (0.49 - spread)) * Math.exp(-((3 * drift) ** 2));
-    shrink(options[2], 0.25 * stable * (1 - sigmoid(12 * (serial - 0.69))));
-    shrink(options[2], 0.86 * polar ** 14);
-    const weak = Math.exp(-7 * consistency ** 2 - (1.45 * drift) ** 4);
-    shrink(0.5, 0.45 * weak * (1 - serial ** 4));
-    shrink(options[3], 0.39 * sigmoid(10 * (spread - 1.15)) * (1 - serial ** 4));
-    return result;
+    return this.estimate(q, h);
   }
+  private estimate(q: Prompt, h: number) {
+    const n = this.past.length;
+    const f = this.features(q, h);
+    const a = pool(f, 0, 3),
+      b = pool(f, 3, 5);
+    // Each family estimates the same random-effects process vs different
+    // alternatives. The ratios put evidence from both populations on a
+    // common scale without including their shared head twice.
+    function combine(weights: number[]) {
+      let sum = 0.3 * a[0] + 0.7 * b[0],
+        mass = 1;
+      for (let i = 0; i < 8; i++) {
+        const z = i < 4 ? a : b;
+        const j = 1 + (i % 4);
+        const r = (weights[i] * z[j + 5]) / Math.max(1e-5, z[5]);
+        sum += r * z[j];
+        mass += r;
+      }
+      return sum / mass - 0.5;
+    }
+    const short = combine(
+      h === 1
+        ? [0.15, 0.08, 0.12, 0.37, 0.01, 0.01, 0.01, 0.02]
+        : [0.085, 0.075, 0.11, 0.17, 0.01, 0.02, 0.02, 0.02],
+    );
+    // The calibration head needs several observations per cost level.
+    // Ramp it in gradually. Never branch on prompt ID or a player label.
+    const support = Math.min(1, Math.max(0, (n - 12) / 6));
+    if (!support) return bound(0.5 + short);
+    const prior = [0.06, 0.05, 0.05, 0.05, 0.1, 0.14, 0.1, 0.35];
+    const main = combine(prior),
+      cautious = combine(prior.map((v, i) => v * [0.35, 0.35, 0.25, 0.55, 0.5, 0.7, 1.3, 1.3][i]));
+    const depth = 0.1 * (f[30] - 0.75 * f[31] - 0.25 * (1 - f[30] - f[31]));
+    const candidates = [main, 0.5 * f[5], 0.5 * f[37], 0.5 * f[42], depth, b[0] - 0.5, a[2] - 0.5, cautious];
+    const modifiers = [1, f[5] ** 2, f[32], f[27] - 0.7, f[25], f[26], a[5] - 0.5, b[5] - 0.5, f[17]];
+    let calibrated = main,
+      j = 0;
+    for (const factor of modifiers) for (const x of candidates) calibrated += factor * x * calibration[j++];
+    // For a player with little net direction, reduce the risk of treating
+    // noise as a stable preference. Leave strongly one-sided histories alone.
+    calibrated *= 1 - 0.04 * Math.max(0, 1 - 2 * Math.abs(f[5]));
+    return bound(0.5 + short + support * (calibrated - short));
+  }
+}
+const bound = (p: number) => Math.min(0.999, Math.max(0.001, p));
+function pool(f: number[], start: number, end: number) {
+  const avg = Array<number>(10).fill(0);
+  for (let i = start; i < end; i++) {
+    const raw = forward(f, weights[i]);
+    const peak = Math.max(...raw.slice(5));
+    let denom = 0;
+    for (let k = 5; k < 10; k++) denom += raw[k] = Math.exp(raw[k] - peak);
+    for (let k = 0; k < 5; k++) {
+      avg[k] += 1 / (1 + Math.exp(-raw[k])) / (end - start);
+      avg[k + 5] += raw[k + 5] / denom / (end - start);
+    }
+  }
+  return avg;
 }
 function forward(inputs: number[], weights: number[][][]) {
   let x = inputs;

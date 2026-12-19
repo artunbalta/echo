@@ -59,11 +59,65 @@ test("retained context is bounded, well defined at extremes and independent of p
     else
       for (let h = 1; h <= 18; h++) {
         const f = full.features(p, h);
-        assert.equal(f.length, 66);
+        assert.equal(f.length, 65);
         assert.ok(f.every(Number.isFinite));
         const value = full.predict(p, h)!;
         assert.ok(value > 0 && value < 1);
       }
   }
   for (let h = 1; h <= 18; h++) assert.equal(keep.predict({ ...p, key: "another" }, h), full.predict(p, h));
+});
+
+test("neural forecasts are invariant to renaming subjects and changing display order", () => {
+  const left = new ContextNet(),
+    right = new ContextNet();
+  const prompt = (i: number, alias: boolean): Prompt => ({
+    kind: "story",
+    cost: (["quick", "delay", "comfort"] as const)[i % 3],
+    topic: (alias ? "alias-" : "name-") + (i % 4),
+    key: String(alias ? i + 300 : i),
+    choices: alias ? ["decline", "accept"] : ["accept", "decline"],
+  });
+  for (let i = 0; i < 24; i++) {
+    const pick = i % 5 < 2 ? 0 : 1;
+    left.observe(prompt(i, false), pick);
+    right.observe(prompt(i, true), pick);
+    const a = prompt(i + 2, false),
+      b = prompt(i + 2, true);
+    assert.deepEqual(left.features(a, 1), right.features(b, 1));
+    const p = left.opening(a) ?? left.predict(a, 1)!;
+    assert.ok(Number.isFinite(p) && p > 0 && p < 1);
+    assert.equal(p, right.opening(b) ?? right.predict(b, 1));
+  }
+});
+
+test("the sealed prediction cannot depend on any of the six answers that follow it", () => {
+  let s = startStudy();
+  for (let i = 0; i < 18; i++) s = answerStudy(s, i, i % 5 === 0 ? 0 : 1);
+  const original = structuredClone([s.visit.challenge!.early.echo, s.middle, s.visit.challenge!.late!.echo]);
+  for (let mask = 0; mask < 64; mask++) {
+    let run = s;
+    for (let i = 0; i < 6; i++) run = answerStudy(run, 18 + i, ((mask >> i) & 1) as 0 | 1);
+    assert.deepEqual(
+      [run.visit.challenge!.early.echo, run.middle, run.visit.challenge!.late!.echo],
+      original,
+    );
+  }
+});
+
+test("every first-six path has a finite forecast and an unchanged neutral starting point", () => {
+  let count = 0;
+  const walk = (s: ReturnType<typeof startStudy>) => {
+    if (s.count === 6) {
+      count++;
+      return;
+    }
+    const p = s.current!.forecast!.trial!.p[0];
+    if (!s.count) assert.equal(p, 0.5);
+    assert.ok(p > 0 && p < 1);
+    walk(answerStudy(s, s.count, 0));
+    walk(answerStudy(s, s.count, 1));
+  };
+  walk(startStudy());
+  assert.equal(count, 64);
 });

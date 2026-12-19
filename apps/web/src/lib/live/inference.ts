@@ -63,9 +63,10 @@ export function reference(rows: Fit[]) {
   );
   return { pooled: average(pooled), own: average(own), gain: average(pooled) - average(own) };
 }
-export type Segment = "open" | "late" | "archive" | "archive2" | "archive3" | "window" | "other";
+export type Segment = "open" | "late" | "archive" | "archive2" | "archive3" | "archive4" | "window" | "other";
 export function segment(r: RecordRow, plan?: WindowPlan | null): Segment {
   const study = r.data.study;
+  if (study?.version === "letters-4") return "archive4";
   if (study?.version === "letters-3") return "archive3";
   if (study?.version === "letters-2") return "archive2";
   if (!study || study.version !== studyVersion) return "archive";

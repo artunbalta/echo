@@ -27,7 +27,7 @@ test("consented, fresh forecasts and separately permitted type summaries stay se
   await expect(page.locator("[data-checkpoints] > div")).toHaveCount(3);
   await expect(page.locator("[data-live-status=synced]")).toBeVisible();
   expect(reports[0].data.count).toBe(0);
-  expect(reports[0].consent).toBe("letters-4-research");
+  expect(reports[0].consent).toBe("letters-5-research");
   expect(reports.slice(0, -1).every((x) => !x.data.study.fit)).toBe(true);
   const last = reports.at(-1).data;
   expect(last.study.batch).toBe("1234567890abcdef");
@@ -56,5 +56,5 @@ test("opting in on completion never enters the early-sharing sample", async ({ p
   await page.locator("[data-study-direct]").tap();
   await expect(page.locator("[data-live-status=synced]")).toBeVisible();
   expect(reports).toHaveLength(1);
-  expect(reports[0].data.study).toEqual({ version: "letters-4", entry: "end", match: false });
+  expect(reports[0].data.study).toEqual({ version: "letters-5", entry: "end", match: false });
 });

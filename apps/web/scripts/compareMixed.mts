@@ -2,6 +2,7 @@
 // The simulator was originally written after Study 02. It is a regression suite for later releases.
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
+import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const read = (root: string, file: string) =>
   import(pathToFileURL(resolve(root, "src/lib", file + ".ts")).href);
@@ -15,6 +16,8 @@ assert.deepEqual(probes, (await read(process.argv[2], "knowable/challenge")).pro
 const n = Number(process.argv[4] ?? 8192),
   seed = Number(process.argv[3] ?? 1872706367);
 assert.ok(Number.isSafeInteger(n) && n > 1 && Number.isSafeInteger(seed));
+const archive = process.argv[5] === "--export" ? process.argv[6] : undefined;
+const inputs: number[] = [];
 let state = seed;
 function draw() {
   state = (Math.imul(1664525, state) + 1013904223) >>> 0;
@@ -34,6 +37,7 @@ for (let i = 0; i < n; i++) {
     anchor = 0,
     replacement = 0,
     oracle = 0;
+  let mask = 0;
   const nowLoss: number[] = [],
     previousLoss: number[] = [];
   const shadow = new ContextNet();
@@ -82,10 +86,12 @@ for (let i = 0; i < n; i++) {
       bin.p += p;
       bin.y += y;
     }
+    mask |= (1 - y) << k;
     prev = 2 * y - 1;
     a = older.answerStudy(a, k, 1 - y);
     b = newer.answerStudy(b, k, 1 - y);
   }
+  if (archive) inputs.push(mask);
   const { echo: before, early: beforeEarly, middle: beforeMiddle } = older.studyScores(a).losses;
   const avg = (a: number[], n: number) => a.slice(0, n).reduce((a, b) => a + b, 0) / n;
   const { early, middle, echo, frequency, noNetworks, network } = newer.studyScores(b).losses;
@@ -117,6 +123,8 @@ for (let i = 0; i < n; i++) {
     net: noNetworks - echo,
   });
 }
+if (archive)
+  writeFileSync(resolve(archive, "mixed.json"), JSON.stringify({ policy: "continuous", echo: inputs }));
 const stats: Record<string, unknown> = {};
 for (const name of Object.keys(out[0]) as (keyof (typeof out)[number])[]) {
   const mu = out.reduce((s, x) => s + x[name], 0) / n;
