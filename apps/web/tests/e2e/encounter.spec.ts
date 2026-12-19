@@ -145,6 +145,8 @@ test("a guest can rehearse, resume the visit and return after time runs out", as
   await page.evaluate(() => {document.body.dataset.elapsed="90000"});
   await expect(page.locator("[data-preview-gate]")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator('[data-preview-gate] input[type="email"]')).toBeInViewport();
+  await expect(page.locator('[data-preview-gate] input:visible')).toHaveCount(1);
   await page.locator("[data-preview-gate] [data-try-echo]").click();
   await expect(meeting).toBeVisible({timeout:90000});
   expect(await page.evaluate(() => localStorage.getItem("echo.calls"))).toBeNull();

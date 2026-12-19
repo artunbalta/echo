@@ -382,7 +382,7 @@
 }
 .join input::placeholder {color:#555}
 .join input:focus-visible, .join button:focus-visible {outline:2px solid black;outline-offset:2px;z-index:1}
-.page .join button {
+.join form button {
   background: black;
   color: white;
   padding: 0 18px;
@@ -411,7 +411,7 @@
 }
 @media (max-width:400px) {
   .header nav{gap:11px}
-  .page .join button {padding:0 13px;font-size:14px}
+  .join form button {padding:0 13px;font-size:14px}
 }
 @media (max-width:360px) {
   .logo {font-size:20px}
