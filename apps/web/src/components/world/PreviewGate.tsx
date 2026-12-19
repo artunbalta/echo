@@ -21,7 +21,7 @@ export default function PreviewGate({ onMeet }: { onMeet: () => void }) {
         <p className="mt-5 max-w-[46ch] text-lg leading-snug tracking-tight">{tr ? "Bir seçim yap. Yankın bir sonrakini tahmin etsin. Görüşmede süre sınırı yok." : "Make one choice and see if your Echo can predict the next. Take as long as you like."}</p>
         <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
           <button data-try-echo type="button" className="bg-black px-6 py-3.5 text-base font-medium text-white hover:bg-neutral-800" onClick={onMeet}>{tr ? "Yankımı dene" : "Try my Echo"}</button>
-          {round ? <LetterLink className="py-3 underline underline-offset-4" /> : <a href="/first" className="py-3 underline underline-offset-4">{tr ? "Hikâyeyi oyna" : "Play the story"}</a>}
+          {round ? <LetterLink className="py-3 underline underline-offset-4" /> : <a href="/first#play" className="py-3 underline underline-offset-4">{tr ? "Hikâyeyi oyna" : "Play the story"}</a>}
         </div>
         <section className="mt-[7dvh] border-t border-black pt-6">
           <h2 className="text-[25px] font-medium leading-tight tracking-[-.04em]">{tr ? "Köyde daha uzun kalmak ister misin?" : "Want a longer visit?"}</h2>

@@ -314,6 +314,7 @@ export default function First({ field }: { field?: Field } = {}) {
         update(next);
         field?.onChoice?.(next);
         if (!field && i === 0) step("ferry_chose");
+        if (direct && i === 2) router.prefetch(OPEN_VILLAGE_PATH);
         if (!field && i === 3) {
           step("ferry_finished");
           if (direct && (await intact(next)) && n === invalidated.current) {
@@ -526,7 +527,7 @@ export default function First({ field }: { field?: Field } = {}) {
                 )}
               </div>
             </section>
-          ) : entering ? (
+          ) : entering || (direct && busy) ? (
             <section className={s.unseal} role="status">
               <div className={s.drawing}>
                 <FerryInk scene={4} />

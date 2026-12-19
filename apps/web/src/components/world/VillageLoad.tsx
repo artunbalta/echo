@@ -37,7 +37,7 @@ export default function VillageLoad({ error }: { error?: string }) {
           {error ?? (tr ? "Köy yükleniyor…" : "Loading the village…")}
         </p>
         {error && (
-          <a href="/first" className="mt-6 inline-block bg-black px-6 py-3 text-white">
+          <a href="/first#play" className="mt-6 inline-block bg-black px-6 py-3 text-white">
             {tr ? "Hikâyeyi oyna" : "Play the story"}
           </a>
         )}
