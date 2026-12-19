@@ -259,9 +259,11 @@ export class ContextNet {
       }
       return sum / mass - 0.5;
     }
+    // For next-choice forecasts, give sustained changes more weight than
+    // mechanical repetition. The separate long-range setting stays fixed.
     const short = combine(
       h === 1
-        ? [0.15, 0.08, 0.12, 0.37, 0.01, 0.01, 0.01, 0.02]
+        ? [0.21, 0.25, 0.55, 0.24, 0.04, 0.015, 0.02, 0.06]
         : [0.085, 0.075, 0.11, 0.17, 0.01, 0.02, 0.02, 0.02],
     );
     // The calibration head needs several observations per cost level.

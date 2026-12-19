@@ -42,6 +42,7 @@ export function Cohorts({
     ["open", "Public · shared from the start"],
     ...plans.map((p) => [p.id, "Group · " + date(p.opens)]),
     ["late", "Shared later"],
+    ["archive5", "Study 05 · archive"],
     ["archive4", "Study 04 · archive"],
     ["archive3", "Study 03 · archive"],
     ["archive2", "Study 02 · archive"],
@@ -72,7 +73,7 @@ export function Cohorts({
     <>
       <div className={s.groups}>
         <label>
-          Study 05{" "}
+          Study 06{" "}
           <select
             aria-label="Study group"
             data-study-group
@@ -160,7 +161,7 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
   const allowed = learning.n >= 30 && closed;
   const download = () => {
     const payload = {
-      study: "letters-5",
+      study: "letters-6",
       asOf: new Date(now).toISOString(),
       opens: plan ? new Date(plan.opens).toISOString() : null,
       closes: plan ? new Date(plan.closes).toISOString() : null,
@@ -177,7 +178,7 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
     );
     const el = document.createElement("a");
     el.href = url;
-    el.download = "echo-letters-5-" + new Date(now).toISOString().slice(0, 10) + ".json";
+    el.download = "echo-letters-6-" + new Date(now).toISOString().slice(0, 10) + ".json";
     el.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

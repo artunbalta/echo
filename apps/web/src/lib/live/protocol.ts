@@ -20,11 +20,11 @@ export const pairIssues = [
 export const terms = ["echo", "base", "neural", "without", "early", "context"] as const;
 export const modernTerms = [...terms, "middle", "tail", "noNetworks"] as const;
 export type Series = Partial<Record<(typeof modernTerms)[number], number[]>>;
-export const studyVersion = "letters-5" as const;
-export const studyConsent = "letters-5-research" as const;
+export const studyVersion = "letters-6" as const;
+export const studyConsent = "letters-6-research" as const;
 export type Fit = { forecast: number[]; rate: number[] };
 export type Entry = {
-  version: typeof studyVersion | "letters-2" | "letters-3" | "letters-4";
+  version: typeof studyVersion | "letters-2" | "letters-3" | "letters-4" | "letters-5";
   entry: "before" | "end";
   match: boolean;
   batch?: string;
@@ -39,7 +39,8 @@ export function validEntry(x: unknown, n: number) {
     (x.version !== studyVersion &&
       x.version !== "letters-2" &&
       x.version !== "letters-3" &&
-      x.version !== "letters-4") ||
+      x.version !== "letters-4" &&
+      x.version !== "letters-5") ||
     !["before", "end"].includes(String(x.entry)) ||
     typeof x.entry !== "string" ||
     typeof x.match !== "boolean"
@@ -91,9 +92,11 @@ export const consentFor = (r: Reading) =>
       ? "letters-3-research"
       : r.study?.version === "letters-4"
         ? "letters-4-research"
-        : r.study
-          ? studyConsent
-          : consentVersion;
+        : r.study?.version === "letters-5"
+          ? "letters-5-research"
+          : r.study
+            ? studyConsent
+            : consentVersion;
 export const blank = (kind: Kind): Reading => ({ kind, count: 0, seconds: 0, log: {}, phase: "playing" });
 export const average = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
 export const round = (x: number) => Number(x.toFixed(6));
