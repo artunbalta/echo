@@ -96,7 +96,10 @@ class Learner {
   seen = new Set<string>();
   last?: Prompt;
   steps = 0;
-  streams = { story: { n: 0, edge: 0, trace: 0 }, object: { n: 0, edge: 0, trace: 0 } };
+  streams = {
+    story: { n: 0, edge: 0, trace: 0 },
+    object: { n: 0, edge: 0, trace: 0 },
+  };
   frequency(q: Prompt) {
     return normalize(q.choices.map((id) => 1 + (this.counts.get(bucket(q) + "/" + id) ?? 0)));
   }
@@ -161,7 +164,7 @@ class Learner {
     });
     return this.ahead;
   }
-  forecast(q: Prompt, prior: number[]): Trial {
+  forecast(q: Prompt, prior: number[], initial: Visit["initial"]): Trial {
     const index = Number(q.key) - storyLength;
     const sealed =
       q.kind === "story" &&
@@ -186,8 +189,18 @@ class Learner {
       // after six has twelve unseen decisions before test item one.
       // Ordinary village forecasts still predict the immediate next choice.
       const horizon = sealed ? h + Math.max(0, 18 - n) : 1;
-      const context =
-        (sealed ? undefined : this.contextual.opening(q)) ?? this.contextual.predict(q, horizon);
+      let context = (sealed ? undefined : this.contextual.opening(q)) ?? this.contextual.predict(q, horizon);
+      // A visitor may opt into transfer before the first village note.
+      // Never import the crossing into a frozen evaluation or update a
+      // learned counter from it. Fade out as local evidence accumulates.
+      if (!sealed && initial.length === 4 && n < 12) {
+        const warm = this.contextual.fromCrossing(q, initial);
+        if (warm !== undefined) {
+          const cold = context ?? prior[0];
+          const share = warm.weight * 0.85 * Math.min(1, (12 - n) / 5);
+          context = cold + share * (warm.p - cold);
+        }
+      }
       if (context !== undefined) {
         // Keep the online head for individual deviations, including pace and actions.
         const online = this.streams.object.n > 0 ? 0.18 : 0.015;
@@ -226,13 +239,16 @@ function model(s: Visit) {
   return learner;
 }
 export function predictTrial(s: Visit, q: Prompt, prior: number[]) {
-  return model(s).forecast(q, prior);
+  return model(s).forecast(q, prior, s.initial);
 }
 function describe(q: Prompt, tr: boolean) {
   if (q.kind === "story") {
     const slot = Number(q.key);
     const scene = story(slot, tr, true, scenes(tr, true));
-    return { label: (tr ? "Köy notu " : "Village note ") + (slot + 1), choices: [...scene.options] };
+    return {
+      label: (tr ? "Köy notu " : "Village note ") + (slot + 1),
+      choices: [...scene.options],
+    };
   }
   return {
     label:
@@ -300,7 +316,10 @@ export function networkView(s: Visit, tr = false) {
     ...probe,
     ...describe(q, tr),
     steps: m.steps,
-    features: probe.features.map(([name, value]) => ({ name: featureName(name, q, tr), value })),
+    features: probe.features.map(([name, value]) => ({
+      name: featureName(name, q, tr),
+      value,
+    })),
   };
 }
 

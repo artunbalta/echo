@@ -1,6 +1,6 @@
 # Village Letters · Study 02
 
-New sessions use [Study 06](STUDY-06.md). This file describes the previous version. The solo protocol is unchanged in length. The online analysis uses letters-2 and the optional offline format uses echo.village.blind.2. Keep earlier reports separate. No real-player benefit is established by this release.
+New sessions use [Study 07](STUDY-07.md). This file describes the previous version. The solo protocol is unchanged in length. The online analysis uses letters-2 and the optional offline format uses echo.village.blind.2. Keep earlier reports separate. No real-player benefit is established by this release.
 
 ## Run a group
 

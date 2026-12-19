@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ContextNet } from "../src/lib/knowable/contextNet";
 import { answerStudy, startStudy } from "../src/lib/first/blindStudy";
-import { forecastNote } from "../src/lib/knowable/visit";
+import { forecastNote, voyageExamples, decideVisit, type Visit } from "../src/lib/knowable/visit";
 import { probes } from "../src/lib/knowable/challenge";
 import { storyLength } from "../src/lib/knowable/notes";
 import { notePrompt } from "../src/lib/knowable/learning";
@@ -120,4 +120,57 @@ test("every first-six path has a finite forecast and an unchanged neutral starti
   };
   walk(startStudy());
   assert.equal(count, 64);
+});
+
+test("optional ferry transfer stays local and leaves the blind study neutral", () => {
+  const forecast = (visit: Visit) => forecastNote(visit, "quick", undefined, 0);
+  const cold: Visit = { initial: [], log: [] };
+  const yes = { ...cold, initial: voyageExamples([0, 0, 0, 0]) };
+  const no = { ...cold, initial: voyageExamples([1, 1, 1, 1]) };
+  const a = forecast(yes);
+  const b = forecast(no);
+  assert.ok(a.p > 0.5 && b.p < 0.5);
+  assert.equal(forecast(cold).p, 0.5);
+  assert.deepEqual(a.trial!.baseline, [0.5, 0.5]);
+  assert.equal(yes.log.length, 0);
+  assert.equal(startStudy().current!.forecast!.p, 0.5);
+  const delegated = decideVisit(yes, "guest", 0, a, "echo");
+  assert.equal(forecast(delegated).p, a.p);
+  assert.equal(forecast({ ...delegated, initial: [] }).p, 0.5);
+});
+
+test("the crossing head retires after twelve observed decisions and cannot affect sealed neural scores", () => {
+  const s = startStudy();
+  let run = s;
+  for (let j = 0; j < 12; j++) {
+    run = answerStudy(run, j, j % 3 === 1 ? 1 : 0);
+    if (j !== 5 && j !== 11) continue;
+    const visit = run.visit;
+    const warm = { ...visit, initial: voyageExamples([0, 0, 1, 0]) };
+    const compare = (
+      cost: Visit["log"][number]["cost"],
+      topic: Visit["log"][number]["topic"],
+      slot: number,
+    ) =>
+      assert.deepEqual(
+        forecastNote(warm, cost, topic, slot).trial!.neural,
+        forecastNote(visit, cost, topic, slot).trial!.neural,
+      );
+    probes.forEach(([cost, topic], k) => compare(cost, topic, storyLength + k));
+    if (j === 11) compare("delay", "animals", 12);
+  }
+});
+
+test("inconsistent local choices progressively discount ferry transfer", () => {
+  const model = new ContextNet();
+  const q = notePrompt(0, "quick");
+  const earlier = voyageExamples([0, 0, 0, 0]);
+  assert.equal(model.fromCrossing(q, []), undefined);
+  assert.equal(model.fromCrossing(q, earlier)!.weight, 1);
+  for (let i = 1; i <= 12; i++) {
+    model.observe(q, 1);
+    if (i === 2) assert.equal(model.fromCrossing(q, earlier)!.weight, 0.5);
+    if (i === 6) assert.equal(model.fromCrossing(q, earlier)!.weight, 0.1);
+  }
+  assert.equal(model.fromCrossing(q, earlier), undefined);
 });

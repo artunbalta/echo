@@ -1,4 +1,6 @@
 import { weights, calibration } from "./evidenceWeights.json";
+import { residual, transfer } from "./prefixWeights.json";
+import type { Example } from "./visit";
 import type { Prompt } from "./network";
 
 // The same feature order as scripts/trainEvidence.py. The head sees only
@@ -239,6 +241,67 @@ export class ContextNet {
     if (this.past.length < 3) return;
     return this.estimate(q, h);
   }
+  // Only available when the visitor enabled the four ferry choices.
+  // These inputs are neither village observations nor readiness events.
+  fromCrossing(q: Prompt, examples: readonly Example[]) {
+    const n = this.past.length;
+    if (n >= 12 || examples.length !== 4) return;
+    const k = index(q);
+    const ferry = examples.map((e) => 1 - 2 * e.choice);
+    const costs = [ferry[0], (ferry[1] + ferry[3]) / 2, ferry[2]];
+    const mean = ferry.reduce((x, y) => x + y, 0) / 4;
+    let agreement = 0;
+    let total = 0,
+      local = 0,
+      count = 0,
+      related = 0,
+      matches = 0;
+    let recent = 0,
+      last = 0,
+      pairs = 0,
+      alignment = 0,
+      trend = 0;
+    for (let i = 0; i < n; i++) {
+      const { cost, topic, x } = this.past[i];
+      agreement += x * (0.6 * mean + 0.4 * costs[cost]);
+      total += x;
+      if (cost === k) {
+        local += x;
+        count++;
+      }
+      if (topic === q.topic) {
+        related += x;
+        matches++;
+      }
+      if (i >= n - 3) recent += x;
+      pairs += last * x;
+      last = x;
+      alignment += x * [0.52, -0.39, -0.13][cost];
+      trend += x * (2 * i + 1 - n);
+    }
+    const f = [
+      n / 12,
+      Number(k === 0),
+      Number(k === 1),
+      total / (n + 1),
+      local / (count + 1),
+      count / 6,
+      related / (matches + 1),
+      matches / 6,
+      recent / (1 + Math.min(3, n)),
+      last,
+      pairs / (n + 1),
+      alignment / (n + 1),
+      trend / (1 + n) ** 2,
+      mean,
+      costs[k],
+      ...costs,
+    ];
+    // Only retained player choices enter this consistency check.
+    // Two contrary replies to a unanimous crossing cut its weight in half.
+    const weight = 1 / (1 + (Math.min(0, agreement) / 2) ** 2);
+    return { p: 1 / (1 + Math.exp(-forward(f, transfer)[0])), weight };
+  }
   private estimate(q: Prompt, h: number) {
     const n = this.past.length;
     const f = this.features(q, h);
@@ -266,6 +329,12 @@ export class ContextNet {
         ? [0.21, 0.25, 0.55, 0.24, 0.04, 0.015, 0.02, 0.06]
         : [0.085, 0.075, 0.11, 0.17, 0.01, 0.02, 0.02, 0.02],
     );
+    // A bounded residual trained jointly on next-choice error and
+    // profile-specific risk limits. No adjustment to frozen checkpoints.
+    if (h === 1 && n < 12) {
+      const delta = forward([...f, short], residual)[0] / 10;
+      return bound(0.5 + short + Math.max(-0.08, Math.min(0.08, delta)));
+    }
     // The calibration head needs several observations per cost level.
     // Ramp it in gradually. Never branch on prompt ID or a player label.
     const support = Math.min(1, Math.max(0, (n - 12) / 6));

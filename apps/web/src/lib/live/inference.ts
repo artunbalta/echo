@@ -71,10 +71,12 @@ export type Segment =
   | "archive3"
   | "archive4"
   | "archive5"
+  | "archive6"
   | "window"
   | "other";
 export function segment(r: RecordRow, plan?: WindowPlan | null): Segment {
   const study = r.data.study;
+  if (study?.version === "letters-6") return "archive6";
   if (study?.version === "letters-5") return "archive5";
   if (study?.version === "letters-4") return "archive4";
   if (study?.version === "letters-3") return "archive3";
