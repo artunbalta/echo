@@ -5,35 +5,40 @@ import { answerStudy, startStudy } from "../src/lib/first/blindStudy";
 import { forecastNote } from "../src/lib/knowable/visit";
 import { probes } from "../src/lib/knowable/challenge";
 import { storyLength } from "../src/lib/knowable/notes";
-import type { Prompt } from "../src/lib/knowable/network";
+import { notePrompt } from "../src/lib/knowable/learning";
+import { Policy, type Prompt } from "../src/lib/knowable/network";
 
 test("sealed questions use the actual distance from each checkpoint without changing ordinary horizons", () => {
-  const log: number[] = [];
-  const original = ContextNet.prototype.predict;
-  ContextNet.prototype.predict = function (q, h) {
-    log.push(h);
-    return original.call(this, q, h);
-  };
-  try {
-    let s = startStudy();
-    for (let step = 1; step <= 18; step++) {
-      log.length = 0;
-      s = answerStudy(s, step - 1, step % 3 === 0 ? 0 : 1);
-      if (step % 6 !== 0) continue;
-      const expected = Array.from({ length: 6 }, (_, k) => 19 - step + k);
-      assert.deepEqual(log.slice(0, 6), expected);
-      log.length = 0;
-      const predicted = probes.map(([c, t], j) => forecastNote(s.visit, c, t, storyLength + j).p);
-      assert.deepEqual(log, expected);
-      const saved =
-        step === 6 ? s.visit.challenge!.early.echo : step === 12 ? s.middle : s.visit.challenge!.late!.echo;
-      assert.deepEqual(predicted, saved);
-      log.length = 0;
-      forecastNote(s.visit, "quick", undefined, 0);
-      assert.deepEqual(log, [1]);
+  // Independently replay the no-trace branch. This exercises the actual
+  // combined probability without patching prototypes across module loaders.
+  const net = new ContextNet(),
+    online = new Policy();
+  function check(q: Prompt, observed: number, expected: number) {
+    const value = 0.015 * online.predict(q)[0] + 0.985 * expected;
+    assert.ok(Math.abs(observed - value) < 1e-12, observed + " vs " + value);
+  }
+  let s = startStudy();
+  for (let step = 1; step <= 18; step++) {
+    const f = s.current!.forecast!;
+    const q = notePrompt(f.slot!, f.cost, s.current!.topic);
+    if (step > 1) {
+      const expected = step <= 6 ? net.opening(q)! : net.predict(q, 1)!;
+      check(q, f.trial!.ablated[0], expected);
     }
-  } finally {
-    ContextNet.prototype.predict = original;
+    const choice = step % 3 === 0 ? 0 : 1;
+    net.observe(q, choice);
+    online.update(q, choice);
+    s = answerStudy(s, step - 1, choice);
+    if (step % 6 !== 0) continue;
+    const predicted = probes.map(([c, t], j) => {
+      const query = notePrompt(storyLength + j, c, t);
+      const forecast = forecastNote(s.visit, c, t, storyLength + j);
+      check(query, forecast.trial!.ablated[0], net.predict(query, 19 - step + j)!);
+      return forecast.p;
+    });
+    const saved =
+      step === 6 ? s.visit.challenge!.early.echo : step === 12 ? s.middle : s.visit.challenge!.late!.echo;
+    assert.deepEqual(predicted, saved);
   }
 });
 
