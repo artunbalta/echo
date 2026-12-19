@@ -182,7 +182,12 @@ class Learner {
     if (q.kind === "story") {
       const h = Math.max(1, Math.min(6, Number(q.key) - storyLength + 1));
       ({ prior, mix } = this.letters.blend(q, prior[0], neural[0], ablated[0], h));
-      const context = this.contextual.predict(q, h);
+      // The ordered six test questions follow 18 decisions. A snapshot
+      // after six has twelve unseen decisions before test item one.
+      // Ordinary village forecasts still predict the immediate next choice.
+      const horizon = sealed ? h + Math.max(0, 18 - n) : 1;
+      const context =
+        (sealed ? undefined : this.contextual.opening(q)) ?? this.contextual.predict(q, horizon);
       if (context !== undefined) {
         // Keep the online head for individual deviations, including pace and actions.
         const online = this.streams.object.n > 0 ? 0.18 : 0.015;

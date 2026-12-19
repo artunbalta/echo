@@ -9,15 +9,22 @@ export const names: Record<Kind, string> = {
   village: "Free play",
 };
 export const phases = ["playing", "finished", "stopped"] as const;
-export const pairIssues = ["Guessing", "Passing the phone", "Playing", "Comparing", "None", "Skipped"] as const;
+export const pairIssues = [
+  "Guessing",
+  "Passing the phone",
+  "Playing",
+  "Comparing",
+  "None",
+  "Skipped",
+] as const;
 export const terms = ["echo", "base", "neural", "without", "early", "context"] as const;
 export const modernTerms = [...terms, "middle", "tail", "noNetworks"] as const;
 export type Series = Partial<Record<(typeof modernTerms)[number], number[]>>;
-export const studyVersion = "letters-3" as const;
-export const studyConsent = "letters-3-research" as const;
+export const studyVersion = "letters-4" as const;
+export const studyConsent = "letters-4-research" as const;
 export type Fit = { forecast: number[]; rate: number[] };
 export type Entry = {
-  version: typeof studyVersion | "letters-2";
+  version: typeof studyVersion | "letters-2" | "letters-3";
   entry: "before" | "end";
   match: boolean;
   batch?: string;
@@ -29,7 +36,7 @@ export function validEntry(x: unknown, n: number) {
   if (
     !object(x) ||
     !only(x, ["version", "entry", "match", "batch", "fit"]) ||
-    (x.version !== studyVersion && x.version !== "letters-2") ||
+    (x.version !== studyVersion && x.version !== "letters-2" && x.version !== "letters-3") ||
     !["before", "end"].includes(String(x.entry)) ||
     typeof x.entry !== "string" ||
     typeof x.match !== "boolean"
@@ -75,13 +82,20 @@ export const retention = 30 * 86400000;
 export const consentVersion = "live-1";
 // Existing sessions keep their original consent and stay in the archive.
 export const consentFor = (r: Reading) =>
-  r.study?.version === "letters-2" ? "letters-2-research" : r.study ? studyConsent : consentVersion;
+  r.study?.version === "letters-2"
+    ? "letters-2-research"
+    : r.study?.version === "letters-3"
+      ? "letters-3-research"
+      : r.study
+        ? studyConsent
+        : consentVersion;
 export const blank = (kind: Kind): Reading => ({ kind, count: 0, seconds: 0, log: {}, phase: "playing" });
 export const average = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
 export const round = (x: number) => Number(x.toFixed(6));
 const int = (v: unknown, min: number, max: number) =>
   typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max;
-const object = (o: unknown): o is Record<string, unknown> => !!o && typeof o === "object" && !Array.isArray(o);
+const object = (o: unknown): o is Record<string, unknown> =>
+  !!o && typeof o === "object" && !Array.isArray(o);
 const only = (o: Record<string, unknown>, a: string[]) => Object.keys(o).every((k) => a.includes(k));
 const stages: Record<Kind, string[]> = {
   ferry: [
@@ -132,7 +146,9 @@ export function parseReading(o: unknown): Reading | null {
   const study = r.kind === "study",
     neural = study || r.kind === "village";
   const n = study ? Math.min(18, r.count) : neural ? r.count : Math.max(0, r.count - 1);
-  if (!validSeries(r.log, n ? (neural ? ["echo", "base", "neural", "without"] : ["echo", "base"]) : [], n, 32))
+  if (
+    !validSeries(r.log, n ? (neural ? ["echo", "base", "neural", "without"] : ["echo", "base"]) : [], n, 32)
+  )
     return null;
   if (
     r.study !== undefined &&

@@ -2,6 +2,8 @@
 
 Open /playtest/dashboard on a private screen and sign in with the owner key. Choose a study, then use Copy link to get the participant URL. Never send the owner file, key or a screenshot of a participant record to a participant. The owner session lasts eight hours. Sign out when finished.
 
+The Waitlist section shows the confirmed address count toward a goal of 1,000. Open View signups to read the latest 25 entries, then Older for the next page. It refreshes every 30 seconds while visible. The contacts are invitation requests only. They stay separate from research data, exports and the 30-day study retention policy. The goal does not cap registration.
+
 ## Return ticket and live protocols
 
 | Tab | Participant path | Measured result |
@@ -18,7 +20,7 @@ Use the in-game delete button or /playtest/privacy in the same browser to withdr
 
 ## Reading the curves
 
-Per-choice log loss is the negative natural logarithm of the probability assigned to the observed choice before the update. The first ferry choice is context. The fourth scored ticket prediction is fixed before leaving on day one. For the letters, decisions 19 through 24 use squared probability error (Brier loss), scored separately. Forecasts at 6, 12 and 18 are frozen across all six probes. The main comparison in Study 03 is Echo at 6 minus Echo at 18. See [Study 03](../first/STUDY-03.md) for the 12-reply checkpoint, controls, fixed groups and inference. A positive value favours Echo. Even odds have Brier loss 0.25. Network is the neural component. No trace removes only the online activity trace. Both forecasts retain the same note history.
+Per-choice log loss is the negative natural logarithm of the probability assigned to the observed choice before the update. The first ferry choice is context. The fourth scored ticket prediction is fixed before leaving on day one. For the letters, decisions 19 through 24 use squared probability error (Brier loss), scored separately. Forecasts at 6, 12 and 18 are frozen across all six probes. The main comparison in Study 04 is Echo at 6 minus Echo at 18. See [Study 04](../first/STUDY-04.md) for the 12-reply checkpoint, controls, fixed groups and inference. A positive value favours Echo. Even odds have Brier loss 0.25. Network is the neural component. No trace removes only the online activity trace. Both forecasts retain the same note history.
 
 Reports round individual losses to six decimal places. Each eligible run has equal weight. The running mean at k uses the first k values of runs that reached k. The displayed sample size can change. Partial probes appear on the chart but only sets of six contribute to the final comparison. No smoothing forces loss to fall. The plotted series describe the participating runs. A run is self-reported and can be repeated or edited. These are exploratory results subject to selection and attrition. A recent update within 90 seconds gives no assurance someone is still playing. For retention, compare mature tickets with comparable follow-up and record the number of invitations separately.
 

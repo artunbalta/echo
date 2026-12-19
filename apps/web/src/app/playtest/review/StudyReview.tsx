@@ -225,7 +225,7 @@ export default function StudyReview() {
         <header>
           <b>ECHO</b>
           <span>Village letters</span>
-          <span>Study 03</span>
+          <span>Study 04</span>
         </header>
         <div className={r.content}>
           <h1>Study review</h1>

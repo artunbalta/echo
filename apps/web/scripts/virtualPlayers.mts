@@ -56,6 +56,7 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
   let previous = draw(),
     s = startStudy(),
     log = 0;
+  const sequential: number[] = [];
   let mood = flip;
   const regime = stream(seed ^ 0x5f178d);
   // Simulate the same balanced button mechanism as the app with a replayable order.
@@ -109,6 +110,7 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
     if (f) {
       const p = f.trial!.p[choice];
       assert.ok(p > 0 && p < 1);
+      sequential.push((1 - p) ** 2);
       log -= Math.log(p);
     }
     s = answerStudy(s, i, choice);
@@ -117,7 +119,17 @@ export function virtual(policy: Policy, seed: number, checkAll = false) {
   assert.ok(parseReading(row));
   const { losses, gains } = studyScores(s)!;
   assert.ok(Math.abs(average(row.probe!.echo!) - losses.echo) < 1e-6);
-  return { row, result: { ...losses, delta: gains.early, beat: gains.frequency, prequential: log / 18 } };
+  return {
+    row,
+    result: {
+      ...losses,
+      first6: average(sequential.slice(0, 6)),
+      first12: average(sequential.slice(0, 12)),
+      delta: gains.early,
+      beat: gains.frequency,
+      prequential: log / 18,
+    },
+  };
 }
 export function simulate(n: number, seed: number) {
   const groups = [];

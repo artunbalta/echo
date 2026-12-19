@@ -42,6 +42,7 @@ export function Cohorts({
     ["open", "Public · shared from the start"],
     ...plans.map((p) => [p.id, "Group · " + date(p.opens)]),
     ["late", "Shared later"],
+    ["archive3", "Study 03 · archive"],
     ["archive2", "Study 02 · archive"],
     ["archive", "Study 01 · archive"],
     ["other", "Outside a group window"],
@@ -70,7 +71,7 @@ export function Cohorts({
     <>
       <div className={s.groups}>
         <label>
-          Study 03{" "}
+          Study 04{" "}
           <select
             aria-label="Study group"
             data-study-group
@@ -92,7 +93,9 @@ export function Cohorts({
             New 14-day group
           </button>
         )}
-        {running && running !== current && <button onClick={() => change(running.id)}>Open active group</button>}
+        {running && running !== current && (
+          <button onClick={() => change(running.id)}>Open active group</button>
+        )}
       </div>
       {current && (
         <p className={s.note} data-window>
@@ -107,8 +110,8 @@ export function Cohorts({
       )}
       {scope === "late" && (
         <p className={s.note}>
-          These runs began sharing after play started, or the first upload arrived late. They are excluded from the
-          main analysis.
+          These runs began sharing after play started, or the first upload arrived late. They are excluded
+          from the main analysis.
         </p>
       )}
       {scope === "other" && (
@@ -120,13 +123,13 @@ export function Cohorts({
         <div className={s.newGroup}>
           <h3>Start a separate study group?</h3>
           <p>
-            This starts a 14-day window now. The end date is fixed. Share its new link yourself. No invitations are
-            sent. Public sessions stay separate. The primary question is whether 18 replies improve on 6. All four
-            comparisons use adjusted intervals.
+            This starts a 14-day window now. The end date is fixed. Share its new link yourself. No
+            invitations are sent. Public sessions stay separate. The primary question is whether 18 replies
+            improve on 6. All four comparisons use adjusted intervals.
           </p>
           <p>
-            Save the aggregate after the window closes and before the first records expire on day 30. Keep this
-            model version fixed.
+            Save the aggregate after the window closes and before the first records expire on day 30. Keep
+            this model version fixed.
           </p>
           <button onClick={() => set(false)} disabled={pending}>
             Cancel
@@ -156,7 +159,7 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
   const allowed = learning.n >= 30 && closed;
   const download = () => {
     const payload = {
-      study: "letters-3",
+      study: "letters-4",
       asOf: new Date(now).toISOString(),
       opens: plan ? new Date(plan.opens).toISOString() : null,
       closes: plan ? new Date(plan.closes).toISOString() : null,
@@ -168,10 +171,12 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
       primary: "learning",
       ...report,
     };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+    );
     const el = document.createElement("a");
     el.href = url;
-    el.download = "echo-letters-3-" + new Date(now).toISOString().slice(0, 10) + ".json";
+    el.download = "echo-letters-4-" + new Date(now).toISOString().slice(0, 10) + ".json";
     el.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -194,14 +199,16 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
               <div key={i}>
                 <span>After {(i + 1) * 6}</span>
                 <b>{number(x!)}</b>
-                <i style={{ width: (100 * x!) / Math.max(0.000001, ...checkpoints.map((p) => p ?? 0)) + "%" }} />
+                <i
+                  style={{ width: (100 * x!) / Math.max(0.000001, ...checkpoints.map((p) => p ?? 0)) + "%" }}
+                />
               </div>
             ))}
           </div>
           <p>
-            Mean Brier loss on the same six replies. Shorter bars mean less error. {learning.positive} improved,{" "}
-            {learning.negative} worsened and {finished - learning.positive - learning.negative} tied within
-            rounding.
+            Mean Brier loss on the same six replies. Shorter bars mean less error. {learning.positive}{" "}
+            improved, {learning.negative} worsened and {finished - learning.positive - learning.negative} tied
+            within rounding.
           </p>
           {family.map((k) => {
             const f = effects[k];
@@ -223,22 +230,23 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
             );
           })}
           <p>
-            Positive values favour Echo after 18 replies. Each interval is 98.75% for four planned comparisons. A
-            live estimate can change. Selective sharing, repeated runs and missing replies can bias these results.
+            Positive values favour Echo after 18 replies. Each interval is 98.75% for four planned
+            comparisons. A live estimate can change. Selective sharing, repeated runs and missing replies can
+            bias these results.
           </p>
           <details>
             <summary>Controls, uncertainty and sample size</summary>
             <p>
               The first two rows compare each player’s average error on the six test replies. The next two use
               three rates per player, one for each request type, and swap predictions across all consenting
-              players. Centring removes each player’s overall tendency to agree. The unit of uncertainty is a run,
-              even for swaps.
+              players. Centring removes each player’s overall tendency to agree. The unit of uncertainty is a
+              run, even for swaps.
             </p>
             <p>
-              Paired t intervals for the first two rows. Approximate leave-one-player-out jackknife intervals for
-              swaps. Bonferroni adjustment across four comparisons. A minimum of 30 complete runs is a display
-              safeguard. Precision depends on the actual spread. Treat live and unregistered results as
-              descriptive.
+              Paired t intervals for the first two rows. Approximate leave-one-player-out jackknife intervals
+              for swaps. Bonferroni adjustment across four comparisons. A minimum of 30 complete runs is a
+              display safeguard. Precision depends on the actual spread. Treat live and unregistered results
+              as descriptive.
             </p>
             {report.diagnostics.map((x) => (
               <div key={x.key} className={s.row}>
@@ -254,13 +262,14 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
             )}
             <p>
               For the pooled comparison each player is left out of the reference. The other controls are
-              descriptive. “Without networks” removes both network forecasts and rescales the remaining weights.
+              descriptive. “Without networks” removes both network forecasts and rescales the remaining
+              weights.
             </p>
             <p>
               Omitting each letter in turn gives a learning gain from {fmt(report.leaveOneLetterOut![0])} to{" "}
-              {fmt(report.leaveOneLetterOut![1])}. Allowing every visible incomplete start any possible gain gives{" "}
-              {fmt(report.bounds![0])} to {fmt(report.bounds![1])}. These ranges describe sensitivity, not
-              confidence.
+              {fmt(report.leaveOneLetterOut![1])}. Allowing every visible incomplete start any possible gain
+              gives {fmt(report.bounds![0])} to {fmt(report.bounds![1])}. These ranges describe sensitivity,
+              not confidence.
             </p>
             <p>
               Learning SD {number(learning.sd ?? NaN)}.{" "}

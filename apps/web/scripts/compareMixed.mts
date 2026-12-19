@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-const read = (root: string, file: string) => import(pathToFileURL(resolve(root, "src/lib", file + ".ts")).href);
+const read = (root: string, file: string) =>
+  import(pathToFileURL(resolve(root, "src/lib", file + ".ts")).href);
 const older = await read(process.argv[2], "first/blindStudy");
 const newer = await read(".", "first/blindStudy");
 const { forecastNote } = await read(".", "knowable/visit");
@@ -31,7 +32,10 @@ for (let i = 0; i < n; i++) {
     topics = new Map();
   let prev = 0,
     anchor = 0,
-    replacement = 0;
+    replacement = 0,
+    oracle = 0;
+  const nowLoss: number[] = [],
+    previousLoss: number[] = [];
   const shadow = new ContextNet();
   let a = older.startStudy(),
     b = newer.startStudy();
@@ -49,7 +53,17 @@ for (let i = 0; i < n; i++) {
       (1 + 0.65 * sensitivity) * [0.52, -0.39, -0.13][j] +
       habit * prev +
       (drift * (k - 11.5)) / 11.5;
-    const y = draw() < 1 / (1 + Math.exp(-value)) ? 1 : 0;
+    const chance = 1 / (1 + Math.exp(-value));
+    const y = draw() < chance ? 1 : 0;
+    if (k < 18) {
+      // These are genuinely next-decision forecasts before observing y.
+      nowLoss.push((b.current.forecast.trial.p[0] - y) ** 2);
+      previousLoss.push((a.current.forecast.trial.p[0] - y) ** 2);
+    } else {
+      // An unattainable reference. Knows latent parameters AND preceding hidden replies.
+      // Only the simulator has access. Never an input to either forecast.
+      oracle += (chance - y) ** 2 / 6;
+    }
     if (k < 18) shadow.observe({ cost: c, topic: b.current.topic }, 1 - y);
     if (k >= 18) {
       // Keep the conditional-rate estimate and the same fallback. Replace
@@ -72,10 +86,22 @@ for (let i = 0; i < n; i++) {
     a = older.answerStudy(a, k, 1 - y);
     b = newer.answerStudy(b, k, 1 - y);
   }
-  const before = older.studyScores(a).losses.echo;
+  const { echo: before, early: beforeEarly, middle: beforeMiddle } = older.studyScores(a).losses;
+  const avg = (a: number[], n: number) => a.slice(0, n).reduce((a, b) => a + b, 0) / n;
   const { early, middle, echo, frequency, noNetworks, network } = newer.studyScores(b).losses;
   out.push({
     before,
+    beforeEarly,
+    beforeMiddle,
+    first6: avg(nowLoss, 6),
+    first12: avg(nowLoss, 12),
+    previous6: avg(previousLoss, 6),
+    previous12: avg(previousLoss, 12),
+    gainFirst6: avg(previousLoss, 6) - avg(nowLoss, 6),
+    gainFirst12: avg(previousLoss, 12) - avg(nowLoss, 12),
+    gainEarly: beforeEarly - early,
+    gainMiddle: beforeMiddle - middle,
+    oracle,
     anchor,
     replacement,
     vsReplacement: replacement - echo,

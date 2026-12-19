@@ -226,7 +226,7 @@ export default function BlindStudy() {
               Stop
             </button>
           ) : (
-            <span>Study 03</span>
+            <span>Study 04</span>
           )}
         </header>
         <article className={step === "play" ? s.play : s.content}>

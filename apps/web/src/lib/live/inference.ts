@@ -1,7 +1,13 @@
 import { average, studyVersion, type Fit, type Series, type RecordRow, type WindowPlan } from "./protocol";
 import { cutoff, planSize } from "./critical";
 export const family = ["learning", "frequency", "matching", "pattern"] as const;
-export type Interval = { n: number; gain: number | null; se: number | null; lo: number | null; hi: number | null };
+export type Interval = {
+  n: number;
+  gain: number | null;
+  se: number | null;
+  lo: number | null;
+  hi: number | null;
+};
 function estimate(n: number, gain: number, se: number): Interval {
   const valid = n >= 2 && Number.isFinite(gain) && Number.isFinite(se) && se > 1e-12;
   const width = valid ? cutoff(n) * se : 0;
@@ -52,17 +58,25 @@ export function reference(rows: Fit[]) {
   const own = rows.map((r) => average(r.rate.map((y, k) => (r.forecast[k] - y) ** 2)));
   // Independent of the current player's answers. All other players' rates
   // enter a smoothed leave-one-out population forecast for the same cost.
-  const pooled = rows.map((r) => average(r.rate.map((y, k) => ((1 + 2 * (total[k] - y)) / (2 * n) - y) ** 2)));
+  const pooled = rows.map((r) =>
+    average(r.rate.map((y, k) => ((1 + 2 * (total[k] - y)) / (2 * n) - y) ** 2)),
+  );
   return { pooled: average(pooled), own: average(own), gain: average(pooled) - average(own) };
 }
-export type Segment = "open" | "late" | "archive" | "archive2" | "window" | "other";
+export type Segment = "open" | "late" | "archive" | "archive2" | "archive3" | "window" | "other";
 export function segment(r: RecordRow, plan?: WindowPlan | null): Segment {
   const study = r.data.study;
+  if (study?.version === "letters-3") return "archive3";
   if (study?.version === "letters-2") return "archive2";
   if (!study || study.version !== studyVersion) return "archive";
   if (study.entry === "end" || r.firstCount === undefined || r.firstCount > 0) return "late";
   if (!study.batch) return "open";
-  if (!plan || study.batch !== plan.id || Date.parse(r.start) < plan.opens || Date.parse(r.start) >= plan.closes)
+  if (
+    !plan ||
+    study.batch !== plan.id ||
+    Date.parse(r.start) < plan.opens ||
+    Date.parse(r.start) >= plan.closes
+  )
     return "other";
   return "window";
 }

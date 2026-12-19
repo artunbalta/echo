@@ -1,6 +1,6 @@
 # Stage 8.4 · Village letters · Study 01 (archived)
 
-New sessions use [Study 03](STUDY-03.md). The following is the historical plan. Keep past runs and exports separate.
+New sessions use [Study 04](STUDY-04.md). The following is the historical plan. Keep past runs and exports separate.
 
 This is a ready-to-run exploratory protocol. No participants, outcomes or registration are claimed. Pin the version and analysis plan in a dated study record before recruitment.
 

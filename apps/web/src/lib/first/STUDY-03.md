@@ -1,6 +1,6 @@
 # Village Letters · Study 03
 
-Study 03 uses letters-3, letters-3-research and echo.village.blind.3. New groups, archived Study 01 records and archived Study 02 records are kept separate. A group link is a participant link. Do not publish the dashboard key. The fixed 14-day window, second permission for matching, missing-outcome analysis, six held-out items and four predeclared comparisons follow [Study 02](STUDY-02.md). Keep the deployed build fixed for a group. Withdrawals and deletion are unchanged.
+For new runs see [Study 04](STUDY-04.md). Study 03 uses letters-3, letters-3-research and echo.village.blind.3. New groups, archived Study 01 records and archived Study 02 records are kept separate. A group link is a participant link. Do not publish the dashboard key. The fixed 14-day window, second permission for matching, missing-outcome analysis, six held-out items and four predeclared comparisons follow [Study 02](STUDY-02.md). Keep the deployed build fixed for a group. Withdrawals and deletion are unchanged.
 
 ## Forecasts before answers
 
