@@ -94,8 +94,9 @@ export function ArrivalNote({ hidden, preview }: { hidden: boolean; preview: boo
         className="pr-7 text-[22px] leading-tight tracking-tight"
         style={{ fontFamily: '"Times New Roman",serif' }}
       >
-        {tr ? "ECHO 3’te " + reading.hits + " bildi." : "Echo got " + reading.hits + " of 3 right."}
+        {reading.score}
       </h2>
+      <p data-score-basis className="mt-2 text-[14px] leading-snug">{reading.summary}</p>
       <button
         type="button"
         data-arrival-close

@@ -21,8 +21,9 @@ export default function VillageLoad({ error }: { error?: string }) {
               style={{ fontFamily: '"Times New Roman",serif' }}
               className="text-[clamp(34px,9vw,62px)] leading-tight tracking-[-.055em]"
             >
-              {tr ? "ECHO 3’te " + reading.hits + " bildi." : "Echo got " + reading.hits + " of 3 right."}
+              {reading.score}
             </h1>
+            <p data-score-basis className="mt-2 text-[14px] leading-snug">{reading.summary}</p>
             <p className="mx-auto mt-3 max-w-md text-balance text-[18px] leading-snug tracking-tight">
               {reading.note}
             </p>

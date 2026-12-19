@@ -491,8 +491,8 @@ export default function First({ field }: { field?: Field } = {}) {
                     <>
                       <Mark name="mail" />
                       {tr
-                        ? "İlk seçimini göreyim. Sonraki üçünü tahmin edeceğim."
-                        : "Show me one choice. I’ll try to predict the next three."}
+                        ? "İlk seçimin ipucum. Sonraki üçü için tahmin yapacağım."
+                        : "Your first choice is my clue. I’ll predict the next three."}
                     </>
                   ) : (
                     <button onClick={() => setPanel("info")}>
@@ -526,9 +526,8 @@ export default function First({ field }: { field?: Field } = {}) {
                 <FerryInk scene={4} />
               </div>
               <div className={s.time}>{tr ? "Köye varış" : "Arriving in the village"}</div>
-              <h1>
-                {tr ? "ECHO 3’te " + reading?.hits + " bildi." : "Echo got " + reading?.hits + " of 3 right."}
-              </h1>
+              <h1>{reading?.score}</h1>
+              <p className={s.breakdown} data-score-basis>{reading?.summary}</p>
               <p className={s.body}>{reading?.note}</p>
             </section>
           ) : !opened ? (
@@ -559,11 +558,13 @@ export default function First({ field }: { field?: Field } = {}) {
                   <span />
                   {tr ? "Sonuçlar" : "Results"}
                 </div>
-                <h1>
-                  {tr ? "ECHO " : "Echo got "}
-                  <em>{tr ? "3’te " + info.hits : info.hits + " of 3"}</em>
-                  {tr ? " bildi." : " right."}
-                </h1>
+                <h1>{reading?.score}</h1>
+                <p className={s.breakdown} data-score-basis>{reading?.summary}</p>
+                <ol className={s.outcomes} aria-label={tr ? "Dört karar" : "Four choices"} data-score-choices>
+                  {reading?.outcomes.map((label, index) => (
+                    <li key={index}><span>{story[index]!.time}</span>{label}</li>
+                  ))}
+                </ol>
                 {v.self && (
                   <p className={s.after}>
                     {tr ? "Kendi tahminlerin " + info.self + "/3" : "Your own guesses " + info.self + "/3"}

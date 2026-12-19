@@ -25,6 +25,11 @@ test("all 16 crossings have distinct readings in each language and focus on a re
       assert.ok(read.note.trim());
       notes[lang].add(read.note);
       assert.equal(read.hits, score.hits);
+      assert.equal(read.outcomes.length, 4);
+      assert.equal(read.outcomes[0], lang === "en" ? "Clue" : "İpucu");
+      assert.equal(read.outcomes.filter((x) => x === (lang === "en" ? "Right" : "Doğru")).length, score.hits);
+      assert.ok(read.summary.includes(lang === "en" ? "four choices" : "Dört seçim"));
+      assert.ok(read.score.includes(String(score.hits)));
       const { focus } = read;
       const observed = round.forecasts.map((f, i) => (score.actual[i] === 0 ? f.p : 10000 - f.p));
       assert.equal(read.chance, observed[focus]);

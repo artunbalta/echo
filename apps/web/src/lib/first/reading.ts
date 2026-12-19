@@ -78,5 +78,17 @@ export function crossingReading(v: Voyage, lang: Lang) {
   // Lead with the most surprising actual answer. A perfect round instead
   // opens on the most confident successful guess.
   const focus = chances.indexOf(hits === 3 ? Math.max(...chances) : Math.min(...chances));
-  return { note: lines[route][lang === "tr" ? 1 : 0], hits, focus, chance: chances[focus] };
+  // The first reply is evidence, never a prediction made in hindsight.
+  const tr = lang === "tr";
+  const outcomes = [
+    tr ? "İpucu" : "Clue",
+    ...v.forecasts.map((f, i) =>
+      f.call === v.choices[i + 1] ? (tr ? "Doğru" : "Right") : tr ? "Yanlış" : "Miss",
+    ),
+  ];
+  const summary = tr
+    ? "Dört seçim yaptın. Echo ilkinden öğrendi, sonraki üçünü tahmin etti."
+    : "You made four choices. Echo learned from the first and predicted the next three.";
+  const score = tr ? "3 tahminden " + hits + " doğru." : hits + " of 3 predictions correct.";
+  return { note: lines[route][tr ? 1 : 0], hits, focus, chance: chances[focus], summary, score, outcomes };
 }

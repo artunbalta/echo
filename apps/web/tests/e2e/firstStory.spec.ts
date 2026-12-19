@@ -114,6 +114,9 @@ test("Play goes straight to the village on choice four and brings the sealed let
   if (await page.locator("[data-hud-controls-ok]").isVisible()) await page.locator("[data-hud-controls-ok]").click();
   await letters.click();
   await expect(page.locator("[data-reveal]")).toContainText("1 of 3");
+  await expect(page.locator("[data-score-basis]")).toContainText("four choices");
+  await expect(page.locator("[data-score-choices] li")).toHaveCount(4);
+  await expect(page.locator("[data-score-choices] li").first()).toContainText("Clue");
   await page.locator('[data-receipt="2"]').click();
   await page.locator("[data-why]").click();
   await expect(page.locator("[data-effect]")).toHaveCount(3);
@@ -128,6 +131,9 @@ test("Play goes straight to the village on choice four and brings the sealed let
   await expect(page.locator("blockquote")).toContainText("would change my call");
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-reveal]")).toContainText("1 of 3");
+  await expect(page.locator("[data-score-basis]")).toContainText("four choices");
+  await expect(page.locator("[data-score-choices] li")).toHaveCount(4);
+  await expect(page.locator("[data-score-choices] li").first()).toContainText("Clue");
   expect(await page.evaluate(() => localStorage.getItem("echo.first.ferry.1"))).toBeNull();
   await page.reload();
   await expect(page.locator('[data-story-scene="0"]')).toBeVisible();

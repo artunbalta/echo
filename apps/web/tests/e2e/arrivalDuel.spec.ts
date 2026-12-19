@@ -54,6 +54,7 @@ test("the arrival opens a private challenge with the same crossing on mobile", a
   const controls = page.locator("[data-hud-controls-ok]");
   if (await controls.isVisible()) await controls.click();
   await expect(page.locator("[data-arrival]")).toContainText("1 of 3", { timeout: 14000 });
+  await expect(page.locator("[data-arrival] [data-score-basis]")).toContainText("four choices");
   const timer = page.locator("[data-preview-left]");
   if (await timer.isVisible()) {
     const clock = (await timer.boundingBox())!;

@@ -1146,3 +1146,31 @@ button.primary,
     opacity: 1;
   }
 }
+
+.breakdown {
+  max-width: 39ch;
+  margin: 14px auto;
+  font: 15px/1.42 Arial, sans-serif;
+  text-wrap: balance;
+}
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 18px auto;
+  max-width: 430px;
+  text-align: left;
+  font: 15px/1.4 Arial, sans-serif;
+}
+.outcomes li {
+  padding-top: 6px;
+  border-top: 1px solid;
+}
+.outcomes span {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
