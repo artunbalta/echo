@@ -29,6 +29,8 @@ import BlindTest from "./BlindTest";
 import { actionName, domains, validKinds } from "@/lib/knowable/words";
 import { nameText } from "@/lib/i18n";
 import { useVillageMemory } from "./useVillageMemory";
+import { Skills, NoteBar } from "./Readiness";
+import { readiness } from "@/lib/knowable/readiness";
 import { historyOf } from "@/lib/knowable/habits";
 
 export function useVisitEcho(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
@@ -48,7 +50,8 @@ export function useVisitEcho(active: boolean, world: RefObject<PlanetWorld | nul
   }, [round, set]);
   useEffect(() => () => closePanel("visit"), []);
   const openLoss = useRef(false);
-  return { ...memory, live, available, openLoss, result: visitResults(state) };
+  const openSkills = useRef(false);
+  return { ...memory, live, available, openLoss, openSkills, result: visitResults(state) };
 }
 type Session = ReturnType<typeof useVisitEcho>;
 
@@ -283,6 +286,7 @@ export function VisitLetters({ session, world }: { session: Session; world: Plan
             </div>
 
             <Memory session={session} tr={tr} />
+            <Skills session={session} />
             <button
               type="button"
               data-visit-note
@@ -474,6 +478,9 @@ export function Conversation({
     .filter((x) => x.speaker === person.id)
     .at(-1);
   const more = (remote && index % storyLength !== storyLength - 1) || index % 2 === 0;
+  const [automatic, allow] = useState<string | null>(null);
+  const earned = readiness(state, prediction.cost);
+  const trusted = earned.ready && Math.max(prediction.p, 1 - prediction.p) >= earned.needs.sure;
   const updatedChance = forecastNote(state, prediction.cost, scene.topic, prediction.slot).p;
   const button =
     "min-h-11 w-full border border-current/30 px-3 py-2 text-left text-sm hover:underline underline-offset-4";
@@ -493,8 +500,22 @@ export function Conversation({
     const pick = updated.log.at(-1)!.choice;
     speak?.(scene!.options[pick], scene!.replies[pick]);
   }
+  // Authority lasts for this conversation and this cost only. Recheck
+  // each new prompt. A simulation never trains the next forecast.
+  const handled = useRef(-1);
+  useEffect(() => {
+    if (answer || automatic !== prediction.cost || !trusted || handled.current === index) return;
+    handled.current = index;
+    choose("echo");
+  }, [automatic, answer, index, prediction, trusted]);
   return (
     <div data-visit-conversation={index}>
+      <NoteBar state={state} scope={prediction.cost} />
+      {automatic && (
+        <button type="button" className="underline text-sm py-2" onClick={() => allow(null)} data-end-handoff>
+          {tr ? "Devri durdur" : "Stop handing over replies"}
+        </button>
+      )}
       {remote && (
         <p className="text-[13px]">
           {tr ? "Gönderen" : "From"} {person.name}
@@ -529,9 +550,22 @@ export function Conversation({
               </button>
             );
           })}
+          {trusted && !automatic && (
+            <button type="button" className={button} data-auto-note onClick={() => allow(prediction.cost)}>
+              {tr
+                ? "Bu sohbette aynı türden hazır yanıtları Yankıma bırak"
+                : "Let Echo handle eligible notes of this kind in this conversation"}
+            </button>
+          )}
           {prediction.call !== null && (
-            <button className={button} data-visit-delegate onClick={() => choose("echo")}>
-              {tr ? "Yankım yanıtlasın" : "Let my Echo reply"}
+            <button className={button} data-visit-delegate data-trusted={trusted} onClick={() => choose("echo")}>
+              {trusted
+                ? tr
+                  ? "Yankım yanıtlasın"
+                  : "Let my Echo reply"
+                : tr
+                  ? "Yankımın cevabını dene"
+                  : "Rehearse Echo’s answer"}
             </button>
           )}
           <p className="mt-1 text-xs opacity-75">

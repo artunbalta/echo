@@ -13,11 +13,11 @@ export const pairIssues = ["Guessing", "Passing the phone", "Playing", "Comparin
 export const terms = ["echo", "base", "neural", "without", "early", "context"] as const;
 export const modernTerms = [...terms, "middle", "tail", "noNetworks"] as const;
 export type Series = Partial<Record<(typeof modernTerms)[number], number[]>>;
-export const studyVersion = "letters-2" as const;
-export const studyConsent = "letters-2-research" as const;
+export const studyVersion = "letters-3" as const;
+export const studyConsent = "letters-3-research" as const;
 export type Fit = { forecast: number[]; rate: number[] };
 export type Entry = {
-  version: typeof studyVersion;
+  version: typeof studyVersion | "letters-2";
   entry: "before" | "end";
   match: boolean;
   batch?: string;
@@ -29,7 +29,7 @@ export function validEntry(x: unknown, n: number) {
   if (
     !object(x) ||
     !only(x, ["version", "entry", "match", "batch", "fit"]) ||
-    x.version !== studyVersion ||
+    (x.version !== studyVersion && x.version !== "letters-2") ||
     !["before", "end"].includes(String(x.entry)) ||
     typeof x.entry !== "string" ||
     typeof x.match !== "boolean"
@@ -73,6 +73,9 @@ export type RecordRow = {
 };
 export const retention = 30 * 86400000;
 export const consentVersion = "live-1";
+// Existing sessions keep their original consent and stay in the archive.
+export const consentFor = (r: Reading) =>
+  r.study?.version === "letters-2" ? "letters-2-research" : r.study ? studyConsent : consentVersion;
 export const blank = (kind: Kind): Reading => ({ kind, count: 0, seconds: 0, log: {}, phase: "playing" });
 export const average = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
 export const round = (x: number) => Number(x.toFixed(6));

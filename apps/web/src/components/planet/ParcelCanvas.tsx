@@ -78,6 +78,7 @@ import { EnvelopeAsides, EnvelopeChip, EnvelopesPanel, LEAVING_AT, useEnvelopes 
 import ReportPanel from "@/components/world/ReportPanel";
 import Interact from "@/components/world/Interact";
 import Gatherings from "@/components/world/Gatherings";
+import { EchoBar, RoomReadiness } from "@/components/world/Readiness";
 import { useVisitEcho, VisitLetters, VisitButton } from "@/components/world/VisitEcho";
 import VillagerTalk from "@/components/world/VillagerTalk";
 import VillageLoad from "@/components/world/VillageLoad";
@@ -487,6 +488,10 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       {/* The place, the meter, the news, the map, the menu and the way back (C68): one HUD where
           there were five cards. */}
       <WorldHud
+        readiness={shownAt===null||demo||pilot?null:privateVisit?
+          <EchoBar session={visit} talking={talking}/>:
+          standIn.on&&standIn.standing&&worldRoom(here)?
+            <RoomReadiness records={standIn.standing} moment={envelopes.book.chain.at(-1)?.kind} talking={talking} words={words.on}/>:null}
         observe={privateVisit?visit.observe:undefined}
         world={() => world.current}
         name={hereName}

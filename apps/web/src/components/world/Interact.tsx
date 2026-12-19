@@ -53,11 +53,13 @@ import { tradeMeasurement, type TradeReply } from "@/lib/barter";
 import { tradeLineTR } from "@/lib/residentLanguage";
 
 import type { Trial } from "@/lib/knowable/learning";
+import { canChoose, menuScope } from "@/lib/knowable/readiness";
 import {actionForecast,selectAction} from "@/lib/knowable/habits";
 import type { useVisitEcho } from "./VisitEcho";
 
 interface Acting {
   byEcho?:boolean;
+  handoff?: boolean;
   predicted?:string;
   trial?:Trial;
   verb: Verb;
@@ -286,7 +288,7 @@ export default function Interact({
 
   /** Tell the world: the deed and the mark, and who saw it. */
   const record = useCallback(
-    async (verb: Verb, thing: NearThing, item: string | null,predicted?:string,trial?:Trial) => {
+    async (verb: Verb, thing: NearThing, item: string | null,predicted?:string,trial?:Trial,delegated=false) => {
       const { interact, player } = layers();
       const at = interact?.bodyAt();
       if (!at) return;
@@ -327,7 +329,7 @@ export default function Interact({
           player?.setCarrying(false);
           return;
         }
-        if(res.ok&&!data.error)observe?.(verb.id,thing.kind,predicted,trial);
+        if (!delegated && res.ok && !data.error) observe?.(verb.id, thing.kind, predicted, trial);
         // The pack, as the server now has it: the new thing in the hand, or the hand empty after a gift.
         if (data.pack) {
           setPack(data.pack);
@@ -583,6 +585,10 @@ export default function Interact({
       // The player invited a physical demonstration. No deed, experiment,
       // inventory transfer, or new evidence of the player's own preferences.
       if(a.byEcho){
+        // Only a requested handoff may gather an unowned resource. Preserve
+        // server validation, but never credit the player with Echo's choice.
+        if (done && a.handoff && !look && touchesTheWorld(a.verb) && consent !== "unset")
+          void record(a.verb, a.thing, null, undefined, undefined, true);
         if(done)say((lang==="tr"?"Yankın · ":"Your Echo · ")+verbLabel(lang,a.verb.label));
         return;
       }
@@ -668,7 +674,7 @@ export default function Interact({
   // before the input and carry it until the act finishes or is rejected.
   const prediction=useRef<{ref:string;id?:string;trial?:Trial}|null>(null);
   const begin = useCallback(
-    (verb: Verb, thing: NearThing, byEcho=false) => {
+    (verb: Verb, thing: NearThing, byEcho=false, handoff=false) => {
       if (actingRef.current || answered.current.has(thing.ref)) return;
       if (verb.id === "talk") {
         const offered=prediction.current;
@@ -695,7 +701,7 @@ export default function Interact({
       walkedIn.current = true;
       const decisionMs = seenSince.current?.ref === thing.ref ? performance.now() - seenSince.current.at : 0;
       const frozen=!byEcho&&prediction.current?.ref===thing.ref?prediction.current:null;
-      setActing({ verb, thing, byEcho, predicted:frozen?.id,trial:frozen?.trial, startedAt: performance.now(), decisionMs });
+      setActing({ verb, thing, byEcho, handoff, predicted:frozen?.id,trial:frozen?.trial, startedAt: performance.now(), decisionMs });
       say(null);
     },
     [carded, layers, say, observe],
@@ -902,6 +908,16 @@ export default function Interact({
     ? selectAction(memory.state,near.kind,verbs.filter(v=>v.holdS>0&&!v.spends&&!v.takes&&
        ["examine","look","read","touch","look-out","watch","play","stroke","scratch","fish","draw","pick-up","climb","respect","tidy","tend","knock","wade","search"].includes(v.id)))
     : undefined;
+  const focusOn = memory?.focusOn;
+  const scope = near && prediction.current?.trial ? menuScope(near.kind, prediction.current.trial.choices) : undefined;
+  useEffect(() => { focusOn?.(scope); }, [scope, focusOn]);
+  const preferred=verbs.find(v=>v.id===prediction.current?.id);
+  const handoff=memory?.enabled && near && preferred && !aboard && !/^(moment|staged|person|egg|villager):/.test(near.ref)
+    && preferred.holdS>0 && preferred.stakes==="low" && preferred.owner==="none"
+    && !preferred.takes&&!preferred.spends&&!preferred.deed
+    && ["examine","look","read","touch","watch","pick-up","search","play","draw"].includes(preferred.id)
+    && (!touchesTheWorld(preferred)||(!look&&consent!=="unset"&&preferred.id==="pick-up"))
+    && canChoose(memory.state,near.kind,prediction.current?.trial) ? preferred:undefined;
   const short = shortFor && !canBuild(pack, shortFor) ? `${shortFor.label}: ${Object.entries(shortFor.needs).map(([id, n]) => `${n} × ${ITEMS[id]?.name.replace(/^(a|an|some) /, "") ?? id}`).join(", ")}` : null;
   // Your own raft, at the water's edge (C47): R launches it.
   const canLaunch = !aboard && (pack.raft ?? 0) > 0 && near?.kind === "water";
@@ -1080,7 +1096,10 @@ export default function Interact({
                 {!coarse&&<kbd>{KEY_LABEL[i]}</kbd>}
               </button>
             )}
-          {echoVerb && near && <button type="button" data-echo-act={echoVerb.id} onClick={()=>begin(echoVerb,near,true)}>
+          {handoff && near && <button type="button" data-echo-handoff={handoff.id} onClick={()=>begin(handoff,near,true,true)}>
+             {lang==="tr"?"Yankım yapsın · ":"Let Echo do it · "}{verbLabel(lang,handoff.label)}
+          </button>}
+          {!handoff && echoVerb && near && <button type="button" data-echo-act={echoVerb.id} onClick={()=>begin(echoVerb,near,true)}>
              {lang==="tr"?"Yankım göstersin":"Let Echo show me"}
           </button>}
           {short ? (

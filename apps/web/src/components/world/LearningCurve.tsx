@@ -434,8 +434,8 @@ export default function LearningCurve({ state, tr }: { state: Visit; tr: boolean
                 </p>
                 <p>
                   {tr
-                    ? "Yankın kullanılan tahmini, sinir ağı yalnızca ağın tahminini, sıklık ise aynı türdeki önceki seçimlerine göre yapılan tahmini gösterir."
-                    : "Echo is the forecast used in play. Network is the neural model on its own. Frequency uses your past choices of the same type."}
+                    ? "Yankın kullanılan tahmini, notlardaki ağ üç hazır model ve cihazda öğrenen ağın tahminini, sıklık ise aynı türdeki önceki seçimlerine göre yapılan tahmini gösterir."
+                    : "Echo is the forecast used in play. For notes, Network combines three pretrained networks with your online network. The diagram shows the online part. Frequency uses your past choices of the same type."}
                 </p>
                 <p>
                   {tr

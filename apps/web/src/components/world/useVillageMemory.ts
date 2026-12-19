@@ -5,7 +5,8 @@ import type { PlayerLayer } from "@/game/world/playerLayer";
 import { closePanel } from "@/lib/panels";
 import { peekUserId } from "@/lib/identity";
 import { FORGET_EVENT } from "@/lib/knowable/keeper";
-import { keyForMemory, packMemory, readMemory, remember, toHabit } from "@/lib/knowable/habits";
+import type { Scope } from "@/lib/knowable/readiness";
+import { actionForecast, keyForMemory, packMemory, readMemory, remember, toHabit } from "@/lib/knowable/habits";
 import type { Trial } from "@/lib/knowable/learning";
 import type { Visit } from "@/lib/knowable/visit";
 
@@ -21,6 +22,7 @@ export type Observe = (verb: string, kind: string, predicted?: string, trial?: T
 
 export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld | null>, paused: boolean) {
   const [state, render] = useState<Visit>(empty);
+  const [focus, focusOn] = useState<Scope>();
   const [enabled, toggle] = useState(false);
   const [returned, welcome] = useState(false);
   const [failed, fail] = useState(false);
@@ -156,6 +158,11 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
   );
   useEffect(() => {
     if (!enabled || paused || !active) return;
+    // One forecast per movement bout, frozen before counting its steps.
+    // Idling, holding a key and riding a boat cannot multiply correct calls.
+    let onWater = 0;
+    let pace: ReturnType<typeof actionForecast> | undefined,
+      settled = false;
     let moves = 0,
       runs = 0,
       jumped = false;
@@ -166,16 +173,30 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
       const body = p.mover();
       if (body.jumpT >= 0 && !jumped) observe("jump", "path");
       jumped = body.jumpT >= 0;
-      if (!p.wantsToMove()) return;
+      if (p.aboard() && p.wantsToMove()) {
+        if (++onWater >= 10) {
+          observe("row", "path");
+          onWater = 0;
+        }
+      } else onWater = 0;
+      if (!p.wantsToMove() || p.aboard()) {
+        moves = runs = 0;
+        pace = undefined;
+        settled = false;
+        return;
+      }
       if (body.state !== "walk" && body.state !== "run") return;
+      if (!moves && !settled) pace = actionForecast(current.current, "path", [{ id: "run" }, { id: "stroll" }]);
       moves++;
       if (body.state === "run") runs++;
       if (moves >= 10) {
-        observe(p.aboard() ? "row" : runs > 5 ? "run" : "stroll", "path");
+        if (!settled) observe(runs > 5 ? "run" : "stroll", "path", pace?.winner?.id, pace?.trial);
+        settled = true;
+        pace = undefined;
         moves = runs = 0;
       }
     }, 300);
     return () => clearInterval(timer);
   }, [active, enabled, paused, observe, world]);
-  return { state, set, enabled, returned, failed, enable, forget, observe, companion, show };
+  return { state, set, focus, focusOn, enabled, returned, failed, enable, forget, observe, companion, show };
 }

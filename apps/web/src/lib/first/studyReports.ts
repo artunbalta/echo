@@ -1,6 +1,6 @@
 /** The optional offline export format. Changes to prompts, checkpoint
  * policy, controls or scoring require a new protocol. Never mix revisions. */
-export const protocol = "echo.village.blind.2" as const;
+export const protocol = "echo.village.blind.3" as const;
 export const comparisons = ["frequency", "early", "context", "neutral", "trace"] as const;
 export type Contrast = (typeof comparisons)[number];
 export type Gains = Record<Contrast, number>;

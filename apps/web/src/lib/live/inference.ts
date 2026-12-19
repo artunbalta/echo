@@ -55,9 +55,10 @@ export function reference(rows: Fit[]) {
   const pooled = rows.map((r) => average(r.rate.map((y, k) => ((1 + 2 * (total[k] - y)) / (2 * n) - y) ** 2)));
   return { pooled: average(pooled), own: average(own), gain: average(pooled) - average(own) };
 }
-export type Segment = "open" | "late" | "archive" | "window" | "other";
+export type Segment = "open" | "late" | "archive" | "archive2" | "window" | "other";
 export function segment(r: RecordRow, plan?: WindowPlan | null): Segment {
   const study = r.data.study;
+  if (study?.version === "letters-2") return "archive2";
   if (!study || study.version !== studyVersion) return "archive";
   if (study.entry === "end" || r.firstCount === undefined || r.firstCount > 0) return "late";
   if (!study.batch) return "open";

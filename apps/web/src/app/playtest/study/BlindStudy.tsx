@@ -77,8 +77,8 @@ function Results({ run }: { run: StudySession }) {
             ["Your overall reply frequency", frequency],
             ["Fixed rule by cost", context],
             ["Even odds", neutral],
-            ["Network with recent history", network],
-            ["Network without recent history", noTrace],
+            ["With online activity trace", network],
+            ["Without online activity trace", noTrace],
           ].map(([name, value]) => (
             <tr key={name}>
               <th scope="row">{name}</th>
@@ -226,7 +226,7 @@ export default function BlindStudy() {
               Stop
             </button>
           ) : (
-            <span>Study 02</span>
+            <span>Study 03</span>
           )}
         </header>
         <article className={step === "play" ? s.play : s.content}>
@@ -436,7 +436,7 @@ export default function BlindStudy() {
               {include && (
                 <p className={s.small}>
                   Positive differences favour Echo after 18 replies. For trace, a positive value favours the
-                  network that saw recent history. Each value is rounded to 0.02.
+                  model using the online activity trace. Each value is rounded to 0.02.
                 </p>
               )}
               <label>

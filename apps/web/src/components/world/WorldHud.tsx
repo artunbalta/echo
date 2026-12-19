@@ -77,6 +77,7 @@ export interface WorldHudProps {
   /** The recognition meter, drawn under the name. */
   observe?:import("./useVillageMemory").Observe;
   meter: ReactNode;
+  readiness?: ReactNode;
   /** Under the meter: the envelopes waiting to be opened (C89), or nothing. */
   under?: ReactNode;
   /** The way back to the planet was pressed: the page may stop it (C89: envelopes never opened). */
@@ -94,7 +95,7 @@ export interface WorldHudProps {
   rooms?: boolean;
 }
 
-export default function WorldHud({ world, observe,name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
+export default function WorldHud({ world, observe,name, owned, shore, cell, coarse, consent, meter, readiness, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
   const lang = useLang();
   const waiting = useWaiting();
   const panelOpen = usePanel() !== null;
@@ -196,6 +197,7 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
             </>
           ) : null}
         </div>
+        {!study && !panelOpen && !menuOpen && !inspecting && !mapOpen && readiness}
         {/* Guest previews never show the research consent panel. The
             private crossing is available as soon as the preview is ready. */}
         {!study && mayMeet && (

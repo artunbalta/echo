@@ -80,7 +80,7 @@ function Protocol() {
         Secondary comparisons use the same six replies. Frequency uses 18 replies, with one pseudocount per
         outcome. Even odds always assigns 0.50. The fixed cost rule assigns a chance of agreeing of 0.65 for a
         quick favour, 0.40 for time and 0.45 for sharing. These are design assumptions. The final contrast compares
-        two networks after 18 replies, one trained without the recent activity trace.
+        two predictions after 18 replies. Both see the same note history. One omits the online activity trace.
       </p>
       <p>
         Training uses three blocks of six followed by one test block. Each includes two notes per cost. Button
@@ -116,8 +116,7 @@ function Effects({ data }: { data: ReturnType<typeof review> }) {
           <strong data-review-primary>{signed(primary.mean)}</strong>
         </div>
         <p>
-          Positive values favour Echo after 18 replies. For the last comparison they favour the network with recent
-          history. Each participant contributes one difference per comparison, rounded to 0.02.
+          Positive values favour Echo after 18 replies. For the last comparison they favour the prediction with the online activity trace. Each participant contributes one difference per comparison, rounded to 0.02.
         </p>
       </div>
       <div className={r.chart} aria-label="Paired differences in Brier loss">
@@ -226,7 +225,7 @@ export default function StudyReview() {
         <header>
           <b>ECHO</b>
           <span>Village letters</span>
-          <span>Study 02</span>
+          <span>Study 03</span>
         </header>
         <div className={r.content}>
           <h1>Study review</h1>

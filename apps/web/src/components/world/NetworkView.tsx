@@ -233,7 +233,7 @@ export default function NetworkView({ state, tr }: { state: Visit; tr: boolean }
   return (
     <details data-network-view="" className={s.view}>
       <summary>
-        <span>{tr ? "Sinir ağı" : "Neural network"}</span>
+        <span>{tr ? "Cihazdaki öğrenen ağ" : "Online neural network"}</span>
         {data && (
           <span>
             {data.steps} {tr ? "güncelleme" : data.steps === 1 ? "update" : "updates"}

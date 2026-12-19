@@ -42,6 +42,7 @@ export function Cohorts({
     ["open", "Public · shared from the start"],
     ...plans.map((p) => [p.id, "Group · " + date(p.opens)]),
     ["late", "Shared later"],
+    ["archive2", "Study 02 · archive"],
     ["archive", "Study 01 · archive"],
     ["other", "Outside a group window"],
   ];
@@ -69,7 +70,7 @@ export function Cohorts({
     <>
       <div className={s.groups}>
         <label>
-          Study 02{" "}
+          Study 03{" "}
           <select
             aria-label="Study group"
             data-study-group
@@ -155,7 +156,7 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
   const allowed = learning.n >= 30 && closed;
   const download = () => {
     const payload = {
-      study: "letters-2",
+      study: "letters-3",
       asOf: new Date(now).toISOString(),
       opens: plan ? new Date(plan.opens).toISOString() : null,
       closes: plan ? new Date(plan.closes).toISOString() : null,
@@ -170,7 +171,7 @@ export function Evidence({ rows, plan, now }: { rows: RecordRow[]; plan?: Window
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
     const el = document.createElement("a");
     el.href = url;
-    el.download = "echo-letters-2-" + new Date(now).toISOString().slice(0, 10) + ".json";
+    el.download = "echo-letters-3-" + new Date(now).toISOString().slice(0, 10) + ".json";
     el.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

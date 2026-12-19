@@ -11,10 +11,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { adminClient } from "../supabaseAdmin";
 import {
   studyVersion,
-  studyConsent,
+  consentFor,
   validAdvance,
   type WindowPlan,
-  consentVersion,
   parseReading,
   retention,
   type Reading,
@@ -162,7 +161,7 @@ export async function write(id: string, v: number, data: Reading) {
     start: prior?.start ?? now,
     updated: now,
     data,
-    consent: data.study ? studyConsent : consentVersion,
+    consent: consentFor(data),
   };
   const store = storage();
   const { error } = prior

@@ -1,6 +1,6 @@
 # Village Letters · Study 02
 
-This version supersedes the earlier scoring plan for new runs. The solo protocol is unchanged in length. The online analysis uses letters-2 and the optional offline format uses echo.village.blind.2. Keep earlier reports separate. No real-player benefit is established by this release.
+New sessions use [Study 03](STUDY-03.md). This file describes the previous version. The solo protocol is unchanged in length. The online analysis uses letters-2 and the optional offline format uses echo.village.blind.2. Keep earlier reports separate. No real-player benefit is established by this release.
 
 ## Run a group
 

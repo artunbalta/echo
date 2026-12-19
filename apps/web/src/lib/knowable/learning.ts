@@ -1,4 +1,5 @@
 import { probes } from "./challenge";
+import { ContextNet } from "./contextNet";
 import { LetterPolicy } from "./letterPolicy";
 import { nameText } from "../i18n";
 import type { Visit, Cost } from "./visit";
@@ -87,6 +88,7 @@ function decayTrace(t: Map<string, number>) {
 // feasible action. Such events have no target and earn no loss or gradient.
 class Learner {
   letters = new LetterPolicy();
+  contextual = new ContextNet();
   net = new Policy();
   control = new Policy();
   trace = new Map<string, number>();
@@ -105,7 +107,10 @@ class Learner {
     if (o.trial) {
       const p = this.net.update(q, pick, this.trace);
       const control = this.control.update(q, pick);
-      if (q.kind === "story") this.letters.observe(q, pick, p[0], control[0]);
+      if (q.kind === "story") {
+        this.letters.observe(q, pick, p[0], control[0]);
+        this.contextual.observe(q, pick);
+      }
       // Rebuild the gate on the retained prefix too. A correction must
       // remove indirect effects even from the mixing coefficient.
       const g = this.streams[q.kind];
@@ -164,8 +169,8 @@ class Learner {
       index < 6 &&
       probes[index]?.[0] === q.cost &&
       probes[index]?.[1] === q.topic;
-    const neural = sealed ? this.nextSix()[index] : this.net.predict(q, this.trace);
-    const ablated = this.control.predict(q);
+    let neural = sealed ? this.nextSix()[index] : this.net.predict(q, this.trace);
+    let ablated = this.control.predict(q);
     const baseline = this.frequency(q);
     const { n, edge, trace } = this.streams[q.kind];
     // The established village forecast carries cold starts. Adapt only on
@@ -177,6 +182,18 @@ class Learner {
     if (q.kind === "story") {
       const h = Math.max(1, Math.min(6, Number(q.key) - storyLength + 1));
       ({ prior, mix } = this.letters.blend(q, prior[0], neural[0], ablated[0], h));
+      const context = this.contextual.predict(q, h);
+      if (context !== undefined) {
+        // Keep the online head for individual deviations, including pace and actions.
+        const online = this.streams.object.n > 0 ? 0.18 : 0.015;
+        const adapt = (a: number[]) =>
+          a.map((v, i) => online * v + (1 - online) * (i === 0 ? context : 1 - context));
+        neural = adapt(neural);
+        ablated = adapt(ablated);
+        const fallback = 0.03;
+        const structural = fallback / (mix[0] + mix[1]);
+        mix = [structural * mix[0], structural * mix[1], (1 - fallback) * r, (1 - fallback) * (1 - r)];
+      }
     }
     const p = combine(mix, [prior, baseline, neural, ablated]);
     return {

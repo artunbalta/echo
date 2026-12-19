@@ -567,6 +567,12 @@ main[data-village] :is(.hud-pop,.panel) :is(button,a,.field,kbd) {border-radius:
 main[data-village] [data-preview-left]{width:max-content;max-width:84vw;top:max(96px,10vh)}
 main[data-village] [data-preview-left] p {background:rgba(0,0,0,.76);padding:5px 12px;border:0; color:white;text-shadow:none}
 main[data-village] [data-preview-left] p + p {background:none;text-shadow:0 1px 5px #000,0 1px 2px black}
+/* On small screens the preview clock shares the title slot above the controls. */
+@media(max-width: 580px){
+  main[data-village]:has([data-preview-left]) [data-place-name] {visibility:hidden}
+  main[data-village] [data-preview-left]{left:16px; right:auto;top:12px;max-width:calc(100vw - 200px)}
+  main[data-village] [data-preview-left] p{padding:5px 9px}
+}
 :is([data-preview-gate],[data-paper]) :is([data-waitlist-form],[data-waitlist-done]) :is(label,p),
 main[data-village] [data-preview-gate] [data-waitlist-done] p {font-family:inherit;color:black}
 :is([data-preview-gate],[data-paper]) :is([data-waitlist-form],#character) .field {
