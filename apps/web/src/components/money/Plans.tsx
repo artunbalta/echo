@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { SIZES } from '@forenod/api/prices.ts';
+import { PRICES, SIZES } from '@forenod/api/prices.ts';
 import { ask } from '@/lib/api';
 import { usd, type TeamSize } from '@/lib/money';
 import { oops } from '@/lib/oops';
@@ -76,9 +76,9 @@ export default function Plans({
         <section className={s.plan}>
           <h2>{t('Free', 'Ücretsiz')}</h2>
           <p className={s.price}>
-            <b>$0</b>
+            <b>{usd(0, lang)}</b>
           </p>
-          <p className={s.sub}>{t('No card.', 'Kart istemez.')}</p>
+          <p className={s.sub}>{t('One person. No card.', 'Tek kişi. Kart istemez.')}</p>
           <Gets
             of={[
               t('The village, and your echo in it', 'Köy ve içindeki yankın'),
@@ -105,7 +105,16 @@ export default function Plans({
         <section className={s.plan}>
           <h2>Pro</h2>
           <p className={s.price}>
-            <b>{founding && !year ? '$9' : year ? '$12' : '$15'}</b>
+            <b>
+              {usd(
+                founding && !year
+                  ? PRICES.founding.amount
+                  : year
+                    ? PRICES.pro_year.amount / 12
+                    : PRICES.pro_month.amount,
+                lang,
+              )}
+            </b>
             <span>{m}</span>
           </p>
           <p className={s.sub}>
@@ -115,8 +124,11 @@ export default function Plans({
                   `Kurucu fiyatı. Listede ${founding.place}. sıradasın.`,
                 )
               : year
-                ? t('$144 once a year.', 'Yılda bir kez 144 $.')
-                : t('Plus tax where you live.', 'Yaşadığın yerin vergisi eklenir.')}
+                ? t(
+                    `${usd(PRICES.pro_year.amount, lang)} once a year.`,
+                    `Yılda bir kez ${usd(PRICES.pro_year.amount, lang)}.`,
+                  )
+                : t('One person. Plus tax where you live.', 'Tek kişi. Yaşadığın yerin vergisi eklenir.')}
           </p>
           <Gets
             of={[
@@ -158,20 +170,24 @@ export default function Plans({
         </section>
         <section className={s.plan}>
           <h2>{t('Team', 'Takım')}</h2>
-          <p className={s.price}>
-            <b>${SIZES[0]!.amount / 100}</b>
-            <span>{m}</span>
-          </p>
-          <p className={s.sub}>
-            {t(
-              `For the whole team, up to ${SIZES[0]!.size} people. ${SIZES.slice(1)
-                .map((z) => `Up to ${z.size}: ${usd(z.amount, lang)}.`)
-                .join(' ')}`,
-              `Bütün takım için, ${SIZES[0]!.size} kişiye kadar. ${SIZES.slice(1)
-                .map((z) => `${z.size} kişiye kadar ${usd(z.amount, lang)}.`)
-                .join(' ')}`,
-            )}
-          </p>
+          {/* the same three rows as the landing's team band */}
+          <table className={s.sizes}>
+            <tbody>
+              {SIZES.map((z, i) => (
+                <tr key={z.price}>
+                  <th scope="row">
+                    {i
+                      ? t(`Up to ${z.size}`, `${z.size} kişiye kadar`)
+                      : t(`Up to ${z.size} people`, `${z.size} kişiye kadar`)}
+                  </th>
+                  <td>
+                    <b>{usd(z.amount, lang)}</b>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={s.sub}>{t('A month, for the whole team.', 'Ayda, bütün takım için.')}</p>
           <Gets
             of={[
               t('Everything in Pro, for each person', 'Herkese Pro’daki her şey'),

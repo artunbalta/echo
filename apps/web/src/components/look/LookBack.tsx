@@ -6,7 +6,6 @@ import { nameOf, openLook, type Look } from '@forenod/taxonomy';
 import { sayIn, type Lang } from '@/lib/say';
 import { tell } from '@/lib/tell';
 import { Copy } from '@/components/Copy';
-import type { Where } from '@/components/Connect';
 import p from '@/components/Paper.module.css';
 import Field from './Field';
 import { poster } from './paint';
@@ -24,9 +23,9 @@ const Arrow = ({ down }: { down?: boolean }) => (
 );
 
 /** The same for a team, added up by hand: no page of ours is in between. */
-function Team({ lang, where }: { lang: Lang; where: Where }) {
+function Team({ lang }: { lang: Lang }) {
   const t = sayIn(lang);
-  const run = where.local ? 'forenod' : 'npx forenod';
+  const run = 'npx forenod';
   return (
     <section className={p.part}>
       <h2>{t('For a whole team', 'Bütün bir ekip için')}</h2>
@@ -55,7 +54,7 @@ function Team({ lang, where }: { lang: Lang; where: Where }) {
 }
 
 /** What the agent did without asking. The count comes in behind the # of the address and goes nowhere from here. */
-export default function LookBack({ lang, where }: { lang: Lang; where: Where }) {
+export default function LookBack({ lang }: { lang: Lang }) {
   const t = sayIn(lang);
   const [look, setLook] = useState<Look | null | undefined>(undefined);
   const [done, setDone] = useState(false);
@@ -81,8 +80,7 @@ export default function LookBack({ lang, where }: { lang: Lang; where: Where }) 
             )}
           </p>
           <div className={s.lines}>
-            {where.local && <Copy lang={lang} text={where.install} />}
-            <Copy lang={lang} text={where.local ? 'forenod lookback' : 'npx forenod lookback'} />
+            <Copy lang={lang} text="npx forenod lookback" />
           </div>
         </div>
         <Field look={EXAMPLE} label={words(EXAMPLE, lang).label} />
@@ -92,7 +90,7 @@ export default function LookBack({ lang, where }: { lang: Lang; where: Where }) 
             'Bir örnek. Her kare ajanın yaptığı bir iş, sırasıyla. Beyazlar, sorduğu anlar.',
           )}
         </p>
-        <Team lang={lang} where={where} />
+        <Team lang={lang} />
       </div>
     );
 
@@ -176,7 +174,7 @@ export default function LookBack({ lang, where }: { lang: Lang; where: Where }) 
           )}
         </div>
       </div>
-      <Team lang={lang} where={where} />
+      <Team lang={lang} />
     </div>
   );
 }

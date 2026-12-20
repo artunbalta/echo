@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { PRICES, SIZES } from '@forenod/api/prices.ts';
+import { usd } from '@/lib/money';
 import { sayIn, type Lang } from '@/lib/say';
 import { Right } from './Past';
 import b from './Sections.module.css';
 import s from './Teams.module.css';
 
-/** What a team pays for, in four steps and four prices. */
+/** What a team pays for: four steps, and the same three sizes as the pricing page. */
 export default function Teams({ lang, command }: { lang: Lang; command: string }) {
   const t = sayIn(lang),
     month = t('a month', 'ayda');
@@ -14,11 +16,14 @@ export default function Teams({ lang, command }: { lang: Lang; command: string }
     t('Sure, it says so. Unsure, it asks.', 'Eminse söyler. Değilse sorar.'),
     t('On Friday, one page.', 'Cuma günü, tek sayfa.'),
   ];
-  const prices = [
-    [t('Up to 10 people', '10 kişiye kadar'), '$490'],
-    [t('Up to 25', '25 kişiye kadar'), '$990'],
-    [t('Up to 75', '75 kişiye kadar'), '$2,500'],
-  ];
+  // the same sizes and numbers as the pricing page, from the one list the bills come from
+  const pro = usd(PRICES.pro_month.amount, lang);
+  const prices = SIZES.map((z, i) => [
+    i
+      ? t(`Up to ${z.size}`, `${z.size} kişiye kadar`)
+      : t(`Up to ${z.size} people`, `${z.size} kişiye kadar`),
+    usd(z.amount, lang),
+  ]);
   return (
     <section className={b.band} id="teams" aria-labelledby="teams-title">
       <div className={b.top}>
@@ -42,7 +47,12 @@ export default function Teams({ lang, command }: { lang: Lang; command: string }
       </ol>
       <div className={s.offer}>
         <div>
-          <h3>{t('Thirty days, $500.', 'Otuz gün, 500 dolar.')}</h3>
+          <h3>
+            {t(
+              `Thirty days, ${usd(PRICES.team_trial.amount, lang)}.`,
+              `Otuz gün, ${usd(PRICES.team_trial.amount, lang)}.`,
+            )}
+          </h3>
           <p>{t('Off your first month if you stay.', 'Kalırsan ilk aydan düşülür.')}</p>
           <p>
             {t(
@@ -54,6 +64,7 @@ export default function Teams({ lang, command }: { lang: Lang; command: string }
         </div>
         <div>
           <table>
+            <caption>{t('Team', 'Takım')}</caption>
             <tbody>
               {prices.map(([who, much]) => (
                 <tr key={who}>
@@ -66,7 +77,11 @@ export default function Teams({ lang, command }: { lang: Lang; command: string }
             </tbody>
           </table>
           <Link className={b.under} href="/pricing" prefetch={false}>
-            {t('See the prices', 'Fiyatları gör')} <Right />
+            {t(
+              `For one person: free, or Pro at ${pro} a month`,
+              `Tek kişi için: ücretsiz, ya da Pro ayda ${pro}`,
+            )}{' '}
+            <Right />
           </Link>
         </div>
       </div>

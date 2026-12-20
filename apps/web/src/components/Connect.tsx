@@ -9,7 +9,6 @@ export interface Where {
   /** how the program is installed */ install: string;
   /** what `forenod init` needs to know */ server: string;
   mcp: string;
-  /** this page is open on the reader's own computer */ local: boolean;
 }
 export const TOOLS = ['claude', 'codex', 'cursor', 'chat'] as const;
 export type Tool = (typeof TOOLS)[number];
@@ -61,58 +60,52 @@ export default function Connect({
         ))}
       </div>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${on}`} className={s.panel}>
-        {on !== 'chat' && (
-          <>
-            <Copy lang={lang} text={where.install} />
-            <Copy lang={lang} text={init} />
-          </>
-        )}
-        {on === 'claude' && (
-          <p>
-            {t(
-              'It shows every change first, and approves nothing until you say so.',
-              'Her değişikliği önce gösterir; sen demeden hiçbir şeye evet demez.',
+        {TOOLS.map((k) => (
+          // Every pane stays in the same place, so choosing another agent moves nothing below it.
+          <div key={k} className={s.pane} data-on={on === k || undefined} inert={on !== k}>
+            {k !== 'chat' && (
+              <>
+                <Copy lang={lang} text={where.install} />
+                <Copy lang={lang} text={init} />
+              </>
             )}
-          </p>
-        )}
-        {on === 'codex' && (
-          <p>
-            {t(
-              'Then open Codex once. It asks “Hooks need review”. Choose “Trust all and continue”.',
-              'Sonra Codex’i bir kez aç. “Hooks need review” diye sorar. “Trust all and continue” seç.',
+            {k === 'claude' && (
+              <p>
+                {t(
+                  'It shows every change first, and approves nothing until you say so.',
+                  'Her değişikliği önce gösterir; sen demeden hiçbir şeye evet demez.',
+                )}
+              </p>
             )}
-          </p>
-        )}
-        {on === 'cursor' && (
-          <p>
-            {t(
-              'Beta. In Cursor, Forenod watches and seals. It never answers for you there.',
-              'Deneme sürümü. Cursor’da Forenod izler ve mühürler. Orada senin yerine asla cevap vermez.',
+            {k === 'codex' && (
+              <p>
+                {t(
+                  'Then open Codex once. It asks “Hooks need review”. Choose “Trust all and continue”.',
+                  'Sonra Codex’i bir kez aç. “Hooks need review” diye sorar. “Trust all and continue” seç.',
+                )}
+              </p>
             )}
-          </p>
-        )}
-        {on === 'chat' && (
-          <>
-            <Copy lang={lang} quiet text={where.mcp} />
-            <p>
-              {where.local
-                ? t(
-                    'Claude on the web can only reach an address on the internet, so this one works for agents on this computer. The readme shows how to open it for a while.',
-                    'Web’deki Claude yalnız internetteki bir adrese ulaşabilir; bu adres bu bilgisayardaki ajanlar için çalışır. Bir süreliğine nasıl açılacağı README’de.',
-                  )
-                : t(
-                    'In Claude, open Settings, then Connectors, then Add custom connector. Paste this address and sign in.',
-                    'Claude’da Ayarlar, Bağlayıcılar, Özel bağlayıcı ekle’yi aç. Bu adresi yapıştır ve giriş yap.',
+            {k === 'cursor' && (
+              <p>
+                {t(
+                  'Beta. In Cursor, Forenod watches and seals. It never answers for you there.',
+                  'Deneme sürümü. Cursor’da Forenod izler ve mühürler. Orada senin yerine asla cevap vermez.',
+                )}
+              </p>
+            )}
+            {k === 'chat' && (
+              <>
+                <Copy lang={lang} quiet text={where.mcp} />
+                <p>
+                  {t(
+                    'In Claude: Settings, Connectors, Add custom connector. Paste this address and sign in. Then it can ask which way you would go. It never approves anything.',
+                    'Claude’da: Ayarlar, Bağlayıcılar, Özel bağlayıcı ekle. Bu adresi yapıştır ve giriş yap. Sonra sen olsan ne yapardın diye sorabilir. Hiçbir şeye onay vermez.',
                   )}
-            </p>
-            <p>
-              {t(
-                'Then it can ask which way you would go. It never approves anything.',
-                'Sonra sen olsan ne yapardın diye sorabilir. Hiçbir şeye onay vermez.',
-              )}
-            </p>
-          </>
-        )}
+                </p>
+              </>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

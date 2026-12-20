@@ -59,6 +59,32 @@
   line-height: 1.2;
   color: #333;
 }
+/* a team's three sizes, where the other plans have one big number */
+.sizes {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: clamp(12px, 1.4vw, 22px);
+}
+.sizes tr + tr {
+  border-top: 1px solid #0003;
+}
+.sizes :is(th, td) {
+  padding: 4px 0 6px;
+  font-weight: 400;
+  text-align: left;
+  font-size: 16px;
+  vertical-align: baseline;
+}
+.sizes td {
+  text-align: right;
+}
+.sizes td b {
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
 .sub {
   font-size: 15px;
   color: #444;

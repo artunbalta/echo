@@ -4,7 +4,8 @@
   line-height: 1.42;
   text-wrap: pretty;
 }
+/* under the lead, in the left column: it stays put whichever agent is chosen */
 .honest {
-  margin-top: clamp(34px, 4vw, 64px);
-  max-width: 27em;
+  margin-top: clamp(30px, 3.4vw, 54px);
+  max-width: 17em;
 }

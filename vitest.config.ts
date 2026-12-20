@@ -1,7 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Forenod's own tests. The village's run with Node's test runner: `npm run test:village`.
 export default defineConfig({
+  // the site's own `@/` paths, for the few tests that draw one of its parts
+  resolve: { alias: { '@': fileURLToPath(new URL('./apps/web/src', import.meta.url)) } },
   test: {
     include: [
       'packages/{cli,db,game,model,record,taxonomy}/test/**/*.test.ts',

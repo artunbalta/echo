@@ -60,6 +60,14 @@
   width: 100%;
   border-collapse: collapse;
 }
+.offer caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #000;
+  font-size: 15px;
+  color: #444;
+}
 .offer tr {
   border-bottom: 1px solid #000;
 }

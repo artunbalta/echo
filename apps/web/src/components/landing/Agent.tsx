@@ -18,6 +18,12 @@ export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
               'Her yol ayrımında ajanın önce yankına sorar. Yankın emin değilse sana.',
             )}
           </p>
+          <p className={`${b.verdict} ${s.honest}`}>
+            {t(
+              'Does how you play say how you work? We are testing it. Until it does, it is used for nothing.',
+              'Nasıl oynadığın, nasıl çalıştığını söylüyor mu? Deniyoruz. Söyleyene kadar hiçbir işte kullanılmaz.',
+            )}
+          </p>
         </div>
         <div className={s.wire}>
           <Connect lang={lang} where={where} />
@@ -27,15 +33,9 @@ export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
               'Ajanın sormadan neler yaptı? Tek komut sayar.',
             )}
           </p>
-          <Copy lang={lang} quiet text={where.local ? 'forenod lookback' : 'npx forenod lookback'} />
+          <Copy lang={lang} quiet text="npx forenod lookback" />
         </div>
       </div>
-      <p className={`${b.verdict} ${s.honest}`}>
-        {t(
-          'Does how you play say how you work? We are testing it. Until it does, it is used for nothing.',
-          'Nasıl oynadığın, nasıl çalıştığını söylüyor mu? Deniyoruz. Söyleyene kadar hiçbir işte kullanılmaz.',
-        )}
-      </p>
     </section>
   );
 }

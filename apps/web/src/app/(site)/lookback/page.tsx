@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { here } from '@/server/lang';
-import { where } from '@/server/where';
 import { Paper } from '@/components/Site';
 import LookBack from '@/components/look/LookBack';
 
@@ -15,10 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Page() {
-  const [{ lang }, w] = [await here(), await where()];
+  const { lang } = await here();
   return (
     <Paper on="/lookback">
-      <LookBack lang={lang} where={w} />
+      <LookBack lang={lang} />
     </Paper>
   );
 }

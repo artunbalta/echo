@@ -86,10 +86,7 @@ export default async function Home() {
       <Past lang={lang} />
       <Earn lang={lang} />
       <Sealed lang={lang} />
-      <Teams
-        lang={lang}
-        command={w.local ? 'forenod learn github --test' : 'npx forenod learn github --test'}
-      />
+      <Teams lang={lang} command="npx forenod learn github --test" />
       <Shown lang={lang} />
       <Founding lang={lang} gate={(await site()).inviteOnly} />
       <Seen name="landing_view" />

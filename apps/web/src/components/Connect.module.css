@@ -28,6 +28,15 @@
 }
 .panel {
   border-top: 1px solid #000;
+  display: grid;
+}
+/* all four panes share one cell: the tallest sets the height, the others wait unseen */
+.pane {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.pane[data-on] {
+  visibility: visible;
 }
 .panel p {
   margin-top: 18px;
