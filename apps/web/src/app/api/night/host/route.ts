@@ -30,8 +30,9 @@ const ok = (body: unknown) => NextResponse.json(body, { headers: { "cache-contro
 const MIN = 60_000;
 const time = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-/** The link a guest is given. */
-const linkFor = (req: Request, key: string) => new URL(`/night/${key}`, req.url).toString();
+/** The link a guest is given: in Turkish when the host reads the site in Turkish (`?lang=`, src/proxy.ts). */
+const linkFor = (req: Request, key: string) =>
+  new URL(`/night/${key}${/(?:^|;\s*)(?:echo\.lang|lang)=tr(?:;|$)/.test(req.headers.get("cookie") ?? "") ? "?lang=tr" : ""}`, req.url).toString();
 
 export async function POST(req: Request) {
   const caller = subjectOf(req);

@@ -332,10 +332,10 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   const adopt = useRef<((next: PlanetWorld) => void) | null>(null);
 
   // What the echo sealed about the stranger before each moment (C89): never in a pilot visit.
-  const envelopes = useEnvelopes(() => world.current, measured.consent, cards && !pilot && !night, here, !demo);
+  const envelopes = useEnvelopes(() => world.current, consent, cards && !pilot, here, !demo);
   // Your echo standing in for you when you leave a room (C103): the yes, and where it has earned the right to.
-  const standIn = useStandIn(envelopes, measured.consent, here);
-  const words = useWords(measured.consent);
+  const standIn = useStandIn(envelopes, consent, here);
+  const words = useWords(consent);
   // When the count's sentence came onto the consent card (C91): a yes covers it only if it had been
   // there long enough to be read. The answer to "is the count on" can land a moment before the click.
   const sentenceAt = useRef<number | null>(null);
@@ -585,7 +585,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         mayMeet={mayMeet}
         preview={canRehearse}
         rooms={!pilot && !demo && !preview && !night && roomable(here)}
-        under={!cards || pilot || preview || night ? null : <>{mayMeet&&!panelOpen&&<VisitButton session={visit}/>}<EnvelopeChip env={envelopes} /></>}
+        under={!cards || pilot || preview ? null : <>{mayMeet&&!panelOpen&&<VisitButton session={visit}/>}<EnvelopeChip env={envelopes} /></>}
         onBack={(e) => {
           // Out of a night is its own page, where its question is (C131).
           if (night) {

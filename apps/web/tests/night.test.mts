@@ -422,8 +422,13 @@ test("the host's page: moderators only; twelve links shown once; a lost one repl
   assert.deepEqual(guests.map((g) => g.keyHash), made.keys.map((k) => keyHash(k.key)));
   assert.ok(!dump().includes(made.keys[0]!.key));
 
+  // A host who reads the site in Turkish hands out links that open in Turkish.
+  const tr = (await (await post(HOST, "/api/night/host", { do: "key", night: made.night.id, n: 5 }, { ...auth(HOST_ID), cookie: "x=1; lang=tr" })).json()) as { key: string; url: string };
+  assert.equal(tr.url, `https://echo.test/night/${tr.key}?lang=tr`);
+
   // A lost link: a new one, and the old one opens nothing.
-  const again = (await (await host({ do: "key", night: made.night.id, n: 4 })).json()) as { key: string };
+  const again = (await (await host({ do: "key", night: made.night.id, n: 4 })).json()) as { key: string; url: string };
+  assert.equal(again.url, `https://echo.test/night/${again.key}`);
   now = DOOR;
   assert.equal((await enter(made.keys[3]!.key)).status, 404);
   assert.equal((await enter(again.key)).status, 200);
