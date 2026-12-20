@@ -18,6 +18,7 @@ import { NUM, PLACE, BODY, newEnc, type Enc } from "./encode.js";
 import { A, CHI, SECTORS } from "./heads.js";
 import { bitsAct, bitsBody, bitsEye, bitsGoal, bitsPeople, whichAct, whichBody, whichEye, whichGoal, describe, guess, newDream, newGuess, teachAct, teachGoal, teachPeople, teachSoon, type Dream, type Guess, type Truth } from "./guess.js";
 import { fnv, rng } from "./kinds.js";
+import { teachChoice } from "./game.js";
 import { GOALS, HELD, Labels, WAITING, type Waiting } from "./labels.js";
 import { Net, Z, newSight, type Sight, type Weights } from "./net.js";
 import { AT, OUT, PART, Point, type Part, type SavedPoint } from "./point.js";
@@ -216,7 +217,7 @@ export class Live {
   private weight(t: number): number {
     return t - this.taken < TAKEN_BACK_S && t >= this.taken ? 2 : 1;
   }
-  private push(m: Moment, part: Part, w: number): void {
+  private push(m: Pick<Moment, "enc" | "sight">, part: Part, w: number): void {
     if (!this.learns) return;
     const { from, to } = PART[part], e = this.e;
     let s = 0;
@@ -297,6 +298,36 @@ export class Live {
       for (let c = AT.place; c < AT.e; c++) e[c] *= -2;
       this.point.push(sight.zn, e, "goal");
     }
+  }
+
+  /**
+   * A game's question (game.ts, C134): how fast this person would begin each act on offer at a moment, by their leaning
+   * there, in the order of `sight.pairAct`, and all of them together. Teaches nothing and is scored nowhere: a game seals
+   * what it makes of this before they choose, and opens it after.
+   */
+  weigh(sight: Sight, chi: Float32Array): { acts: number[]; rate: number[]; total: number } {
+    this.point.ask(sight.zn);
+    const g = guess(sight, chi, this.point.lean(), this.scratch), acts: number[] = [], rate: number[] = [];
+    for (let k = 0; k < sight.pairs; k++) acts.push(sight.pairAct[k]), rate.push(g.rate[k]);
+    return { acts, rate, total: g.total };
+  }
+
+  /**
+   * What they chose in a game, learned as the village learns an act (`act` above), under the chances the game sealed
+   * (game.ts `chances`): `act` the act begun, or 0 for nothing begun within `within` seconds where that was an answer.
+   * Only the acts' part of the point moves, and nothing is scored: the game keeps its own count. False where nothing was
+   * taught: an act that was not on offer, nothing where it was not an answer, or a point that does not learn.
+   */
+  chose(enc: Enc, sight: Sight, chi: Float32Array, act: number, within = 0): boolean {
+    if (!this.learns || !sight.pairs) return false;
+    let y = 0;
+    for (let k = 0; k < sight.pairs && act; k++) if (sight.pairAct[k] === act) y = k + 1;
+    if (act ? !y : !(within > 0)) return false;
+    this.point.ask(sight.zn);
+    const g = guess(sight, chi, this.point.lean(AT.rate, AT.place), this.scratch);
+    teachChoice(g, sight, y, within, this.e, this.dream);
+    this.push({ enc, sight }, "act", 1);
+    return true;
   }
 
   /**

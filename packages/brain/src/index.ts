@@ -16,6 +16,7 @@ export * from "./act.js";
 export * from "./skill.js";
 export * from "./compile.js";
 export * from "./moment.js";
+export * from "./game.js";
 export * from "./villager.js";
 export * from "./picture.js";
 export * from "./toy.js";
