@@ -22,6 +22,7 @@ import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { subjectOf, subjectRejection } from "@/lib/subject";
 import { villageStore } from "@/lib/villageStore";
 import { refuseBarred } from "@/lib/moderation";
+import {countVisit,welcome,continueWith,helpedThisWeek} from "@/lib/villagerRecall";
 import { recognition, whereNow } from "@/lib/villager";
 import { TALK_REACH_M, loadVillage, signConversation } from "@/lib/villageTalk";
 
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
   // A stranger barred by a moderator changes nothing in the shared world (C67).
   const barredNow = await refuseBarred(villageStore(), caller.subject);
   if (barredNow) return barredNow;
-  let body: { cell?: unknown; person?: unknown; at?: unknown; room?: unknown };
+  let body: { cell?: unknown; person?: unknown; at?: unknown; room?: unknown; lang?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
   if (!room.ok) return bad("bad_room");
   if (typeof person !== "string" || !PERSON.test(person)) return bad("bad_person");
   const pos = at as { x?: unknown; y?: unknown } | undefined;
-  if (!pos || typeof pos.x !== "number" || typeof pos.y !== "number" || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return bad("bad_position");
+  if (!pos || typeof pos.x !== "number" || typeof pos.y !== "number" || !Number.isFinite(pos.x) || !Number.isFinite(pos.y))
+    return bad("bad_position");
 
   const rate = await rateLimit(req, { bucket: "villager", windowMs: 10 * 60 * 1000, max: 40, onUnavailable: "allow" });
   if (!rate.ok) {
@@ -103,26 +105,20 @@ export async function POST(req: Request) {
   const conv = signConversation(caller.subject, worldKey(cell, room.room), person, now);
   if (!conv) return bad("identity_unconfigured", 503);
 
-  // The meeting, counted. A store that cannot be read or written costs the villager their memory of
-  // you, not the conversation.
-  let known: Awaited<ReturnType<NonNullable<typeof store>["memoryOf"]>> = null;
-  if (store) {
-    known = await store.memoryOf(caller.subject, cell, person);
-    if (known !== null) {
-      const before = known === "none" ? null : known;
-      await store.remember(caller.subject, cell, person, {
-        note: before?.note ?? "",
-        meetings: (before?.meetings ?? 0) + 1,
-        firstDay: before?.firstDay ?? day,
-        lastDay: day,
-      });
-    }
-  }
-  const memory = known && known !== "none" ? { ...known, meetings: known.meetings + 1 } : null;
+  // Count once before answering, keeping the day of the prior visit for the greeting.
+  const visit = await countVisit(store, caller.subject, cell, person, day);
+  const memory = visit ? { ...visit.current, lastDay: visit.previousDay } : null;
   return NextResponse.json({
     conv,
     meetings: memory?.meetings ?? 1,
     recognised: recognition(memory, me.given, day),
-    remembers: store !== null && known !== null,
+    welcome:
+      memory && helpedThisWeek(deeds, person, day)
+        ? body.lang === "tr"
+          ? "Yine sen! Geçen gün yardım ettiğin için sağ ol."
+          : "You again! Thanks for helping me out earlier."
+        : welcome(memory, body.lang === "tr", day),
+    prompt: continueWith(memory, body.lang === "tr"),
+    remembers: visit !== null,
   });
 }

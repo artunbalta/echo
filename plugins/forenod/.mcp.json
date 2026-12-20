@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "forenod": {
+      "type": "http",
+      "url": "${FORENOD_MCP_URL:-https://mcp.forenod.com/mcp}"
+    }
+  }
+}

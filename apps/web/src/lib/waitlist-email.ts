@@ -25,6 +25,8 @@ import "server-only";
  * thing is exciting. It states what happened and stops. Em-dashes are banned in user-facing copy.
  */
 
+import { shortId } from "./heldParcel";
+
 const RESEND_URL = "https://api.resend.com/emails";
 
 /** The From address. Must be on a domain verified in Resend or every send 403s. */
@@ -72,14 +74,19 @@ interface JoinedArgs {
   lang: "en" | "tr";
   /** A photo was sent with the place: its character comes in a second email. */
   portraitPending?: boolean;
+  /** The parcel this email keeps for them (C115). It is then what the message is about, with its link. */
+  parcel?: string | null;
 }
+
+/** Where a kept parcel is seen. The tag is how a visit from this message is counted (`lib/ref.ts`). */
+const parcelUrl = (cell: string) => `https://echovirtualworld.com/parcel/${cell}?ref=mail`;
 
 /**
  * The confirmation's words. Turkish is written first and the English is its own sentence, as on the
  * landing. It says what happened, what ECHO is in one sentence (the landing's own), what comes next,
  * and what to do if the address was entered by someone else: nothing.
  */
-const JOINED: Record<"en" | "tr", { subject: (seat: number | null) => string; on: string; seat: (seat: number) => string; what: string; next: string; portrait: string; notYou: string }> = {
+const JOINED: Record<"en" | "tr", { subject: (seat: number | null) => string; on: string; seat: (seat: number) => string; what: string; next: string; portrait: string; notYou: string; parcel: (id: string) => string; see: string }> = {
   en: {
     subject: (seat) => (seat ? `You are on the ECHO waitlist (place ${seat})` : "You are on the ECHO waitlist"),
     on: "You are on the ECHO waitlist.",
@@ -88,6 +95,8 @@ const JOINED: Record<"en" | "tr", { subject: (seat: number | null) => string; on
     next: "The village is opening in turns. When it is your turn, we will write to this address with your way in.",
     portrait: "Your character is being drawn from your photo. It will arrive in a second email.",
     notYou: "If you did not sign up, you can ignore this email.",
+    parcel: (id) => `Parcel ${id} is kept for you.`,
+    see: "See it here:",
   },
   tr: {
     subject: (seat) => (seat ? `ECHO bekleme listesindesin (sıra numaran ${seat})` : "ECHO bekleme listesindesin"),
@@ -97,18 +106,21 @@ const JOINED: Record<"en" | "tr", { subject: (seat: number | null) => string; on
     next: "Köy sırayla açılıyor. Sıran geldiğinde bu adrese, içeri gireceğin bağlantıyla birlikte yazacağız.",
     portrait: "Karakterin fotoğrafından çiziliyor. Hazır olduğunda ikinci bir e-postayla gelecek.",
     notYou: "Bu kaydı sen yapmadıysan bu e-postayı yok sayabilirsin.",
+    parcel: (id) => `${id} numaralı parsel senin için ayrıldı.`,
+    see: "Buradan görebilirsin:",
   },
 };
 
 /** The confirmation's paragraphs, in order: the text part is these, and the HTML is these with a frame. */
-function joinedLines({ name, seat, lang, portraitPending }: JoinedArgs): string[] {
+function joinedLines({ name, seat, lang, portraitPending, parcel }: JoinedArgs): string[] {
   const c = JOINED[lang];
-  return [`${name},`, seat ? `${c.on} ${c.seat(seat)}` : c.on, c.what, c.next, ...(portraitPending ? [c.portrait] : []), c.notYou];
+  return [...(name ? [`${name},`] : []), ...(parcel ? [c.parcel(shortId(parcel)), `${c.see} ${parcelUrl(parcel)}`] : []), seat ? `${c.on} ${c.seat(seat)}` : c.on, c.what, c.next, ...(portraitPending ? [c.portrait] : []), c.notYou];
 }
 
 /** Send the confirmation of a place taken. True when the provider took it. */
 export async function sendJoinedEmail(args: JoinedArgs): Promise<boolean> {
   const lines = joinedLines(args);
+  const link = args.parcel ? parcelUrl(args.parcel) : "";
   // The site's one face is a web font and an email cannot count on it; this is the reader's own sans.
   const face = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   const p = (s: string, colour = "#e8dcc0") => `<p style="margin:0 0 18px;font-family:${face};font-size:16px;line-height:1.6;color:${colour};">${esc(s)}</p>`;
@@ -119,7 +131,7 @@ export async function sendJoinedEmail(args: JoinedArgs): Promise<boolean> {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
 <tr><td>
   <p style="margin:0 0 28px;font-family:${face};font-size:20px;font-weight:700;color:#f4e9d0;letter-spacing:.5px;">echo</p>
-  ${lines.slice(0, -1).map((l) => p(l)).join("\n  ")}
+  ${lines.slice(0, -1).map((l) => p(l)).join("\n  ").replace(link, link && `<a href="${link}" style="color:#f4e9d0;">${link}</a>`)}
   ${p(lines[lines.length - 1]!, "#8b8194")}
   <p style="margin:32px 0 0;font-family:${face};font-size:12px;color:#6b6478;">echovirtualworld.com</p>
 </td></tr></table>
@@ -127,7 +139,7 @@ export async function sendJoinedEmail(args: JoinedArgs): Promise<boolean> {
 </body></html>`;
   return deliver({
     to: [args.to],
-    subject: JOINED[args.lang].subject(args.seat),
+    subject: args.parcel ? JOINED[args.lang].parcel(shortId(args.parcel)).slice(0, -1) : JOINED[args.lang].subject(args.seat),
     text: [...lines, "echo", "echovirtualworld.com"].join("\n\n"),
     html,
   });

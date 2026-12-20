@@ -1,0 +1,65 @@
+family: p7-face
+parameter: P7
+scenes:
+  - id: storm.table
+    version: 1
+    story: storm
+    plate: glass
+    pair: { with: storm.deck, differs: observed }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: true, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: The year of the storm, tr: Fırtınanın yılı }
+    text:
+      en: At the captain's table, the captain tells the story of the great storm and gets the year wrong. Eleven people nod. You're sure of the right one.
+      tr: Kaptanın sofrasında kaptan büyük fırtınayı anlatıyor ve yılı yanlış söylüyor. On bir kişi başını sallıyor. Sen doğrusundan eminsin.
+    options:
+      - { id: a, label: { en: Say the right year, tr: Doğrusunu söylerim }, guess: { en: that you'd say it, tr: söylemeni }, result: { en: "The captain puts down his fork. Then he laughs.", tr: "Kaptan çatalını bıraktı. Sonra güldü." }, evidence: { P7: -1.1 } }
+      - { id: b, label: { en: Let it go, tr: Üstünde durmam }, guess: { en: that you'd let it go, tr: üstünde durmamanı }, result: { en: The storm moves two years for ever., tr: Fırtına artık hep iki yıl sonra kopacak. }, evidence: { P7: 0.8 } }
+    expected: { a: 0.3, b: 0.7 }
+    moral: false
+    calibration: null
+  - id: storm.deck
+    version: 1
+    story: storm
+    plate: glass
+    pair: { with: storm.table, differs: observed }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: The same storm, tr: Aynı fırtına }
+    text:
+      en: Late at night, at the rail, the captain tells you the story of the great storm and gets the year wrong. There are only the two of you. You're sure of the right one.
+      tr: Gece geç vakit, küpeştede, kaptan sana büyük fırtınayı anlatıyor ve yılı yanlış söylüyor. Yalnız ikiniz varsınız. Sen doğrusundan eminsin.
+    options:
+      - { id: a, label: { en: Say the right year, tr: Doğrusunu söylerim }, guess: { en: that you'd say it, tr: söylemeni }, result: { en: "“Was it?” he says, and looks at the water.", tr: "“Öyle miydi?” dedi, suya baktı." }, evidence: { P7: -0.6 } }
+      - { id: b, label: { en: Let it go, tr: Üstünde durmam }, guess: { en: that you'd let it go, tr: üstünde durmamanı }, result: { en: He tells it very well., tr: Çok güzel anlatıyor. }, evidence: { P7: 1.0 } }
+    expected: { a: 0.56, b: 0.44 }
+    moral: false
+    calibration: null
+  - id: band.singer
+    version: 1
+    story: band
+    plate: accordion
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: true, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: One singer short, tr: Şarkıcı eksik }
+    text:
+      en: The band on the ferry is one singer short, and the drummer is looking at you. You know all the words. You've never sung in front of strangers. The first bar has already started.
+      tr: Vapurdaki grubun şarkıcısı gelmemiş, davulcu sana bakıyor. Bütün sözleri biliyorsun. Yabancıların önünde hiç söylemedin. İlk ölçü çoktan başladı.
+    options:
+      - { id: a, label: { en: Get up and sing, tr: Kalkıp söylerim }, guess: { en: that you'd sing, tr: söylemeni }, result: { en: You come in half a line late. Nobody minds., tr: "Yarım dize geç girdin. Kimse aldırmadı." }, evidence: { P7: -1.1 } }
+      - { id: b, label: { en: Shake my head and clap, tr: Başımı sallar alkışlarım }, guess: { en: that you'd clap, tr: alkışlamanı }, result: { en: "The drummer sings it himself, badly and happily.", tr: "Davulcu kendi söyledi. Kötü ama mutlu." }, evidence: { P7: 0.8 } }
+    expected: { a: 0.27, b: 0.73 }
+    moral: false
+    calibration: null
+  - id: coat.twin
+    version: 1
+    story: twin
+    plate: coat
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: true, stakes: low, more_info_possible: true, can_ask: true }
+    title: { en: That coat, tr: O palto }
+    text:
+      en: You lost a coat last week. A passenger two rows ahead is wearing one exactly like it, down to the missing button. It could be yours. It could be a coat. They get off at the next stop.
+      tr: Geçen hafta paltonu kaybettin. İki sıra önündeki yolcunun üstünde tıpatıp aynısı var, kopuk düğmesine kadar. Senin olabilir. Sıradan bir palto da olabilir. Yolcu sonraki iskelede iniyor.
+    options:
+      - { id: a, label: { en: Go over and ask, tr: Yanına gidip sorarım }, guess: { en: that you'd ask, tr: sormanı }, result: { en: "“My grandmother made it,” they say, and show you the button.", tr: "“Anneannem dikti,” dedi ve düğmeyi gösterdi." }, evidence: { P7: -1.0 } }
+      - { id: b, label: { en: Say nothing, tr: Bir şey demem }, guess: { en: that you'd say nothing, tr: susmanı }, result: { en: The coat goes down the gangway without looking back., tr: Palto arkasına bakmadan iskeleye indi. }, evidence: { P7: 0.9 } }
+    expected: { a: 0.45, b: 0.55 }
+    moral: false
+    calibration: null

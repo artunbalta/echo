@@ -199,6 +199,8 @@ export interface PersonaRouteResponse {
 // ── the chain ───────────────────────────────────────────────────────────────────
 
 export interface MeasureChainOptions {
+  /** A guest preview never inherits or changes another visit's consent. */
+  preview?: boolean;
   /** Default resolveUserId(). */
   userId?: string;
   sessionId?: string;
@@ -249,7 +251,7 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
 
   // The signature that says which subject these writes belong to (SOC-2.E) now comes from
   // `lib/identity.ts`, because this closure was the only place in the tree that knew how to send it
-  // — so `/play` and `/flow4` wrote under no signature at all and were refused the moment their
+  // — so `/raft` and `/flow4` wrote under no signature at all and were refused the moment their
   // routes were gated (L5). Two behaviours came with the move: a `?u=` override deliberately sends
   // NO token, and the body still carries `userId` / `actor_id` exactly as `chain.test.mts` pins it.
   const clock = opts.now ?? Date.now;
@@ -264,7 +266,7 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
   const log: MeasureLogEntry[] = [];
   const listeners = new Set<() => void>();
 
-  const consentOn = () => landingConsent() === "accepted";
+  const consentOn = () => !opts.preview && landingConsent() === "accepted";
   const nextId = () => `${sessionId}#${++seq}`;
   const notify = () => {
     for (const fn of listeners) fn();
@@ -417,21 +419,24 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
   return {
     get userId() { return userId; },
     sessionId,
-    consent: landingConsent,
+    consent: opts.preview ? () => "unset" : landingConsent,
 
     accept() {
+      if (opts.preview) return;
       acceptConsent();
       arm();
       notify();
     },
 
     decline() {
+      if (opts.preview) return;
       declineConsent();
       disarm();
       notify();
     },
 
     revoke() {
+      if (opts.preview) return;
       declineConsent();
       disarm();
       log.length = 0;

@@ -2,7 +2,7 @@
 
 > **Village rooms (DECISIONS C101).** The 3D village has its own kind of room: a copy of the reference
 > village (Drurnscree) that a group enters by a five-character code. Locally: `npm run dev` (realtime
-> :2567 + web :3000), open <http://localhost:3000/parcel/84dcee5ffffffff>, Menu → **Play with friends** →
+> :2567 + web :4747), open <http://localhost:4747/parcel/84dcee5ffffffff>, Menu → **Play with friends** →
 > **Start a new room**, and open the link it gives in a second browser (or a private window). Friends are
 > drawn as villagers; Enter to speak. Room: `apps/realtime/src/VillageRoom.ts`; page:
 > `apps/web/src/lib/villageRoom.ts`, `game/world/othersLayer.ts`, `components/world/RoomPanel.tsx`; rules:
@@ -60,10 +60,10 @@ internet" is **where the realtime server runs and which URL the web client dials
 ## Local (two tabs) — works out of the box
 
 ```bash
-npm run dev   # realtime :2567 + web :3000
+npm run dev   # realtime :2567 + web :4747
 ```
 
-Open <http://localhost:3000> in two tabs (or two browsers). Each is a separate player —
+Open <http://localhost:4747> in two tabs (or two browsers). Each is a separate player —
 they spawn near each other, see each other's glow + roster entry, and can walk up and talk.
 No deploy, no env changes. The default `NEXT_PUBLIC_REALTIME_URL=ws://localhost:2567`
 already points both tabs at the same local server.

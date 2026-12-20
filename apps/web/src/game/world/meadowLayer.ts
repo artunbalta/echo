@@ -1,3 +1,4 @@
+import {understory} from "./understory";
 /** Streaming ground cover. Positions belong to the parcel seed; only visibility follows the eye.
  * One patch is prepared per frame. Wind and the player's wake are evaluated on the GPU.
  */
@@ -5,8 +6,9 @@ import * as THREE from 'three';
 import { biomeAtLocal } from '@echo/planet';
 import { hashStr } from '../three/palette';
 import type { LayerContext, WorldLayer } from './PlanetWorld';
+import type { TerrainLayer } from "./terrainChunks";
 import type { PlayerLayer } from './playerLayer';
-export const SIZE = 8, RADIUS = 3, BLADES = 1300;
+export const SIZE = 8, RADIUS = 3, BLADES = 440;
 
 /**
  * Where the fragment shader starts and finishes dissolving a blade, metres from the player.
@@ -49,6 +51,7 @@ export interface MeadowLayer extends WorldLayer {
 }
 
 export function meadowLayer(): MeadowLayer {
+  let border:ReturnType<typeof understory>|undefined;
   const patches = new Map<string, THREE.InstancedMesh>();
   const time = { value: 0 }, player = { value: new THREE.Vector3(0, -1000, 0) };
   let geometry: THREE.BufferGeometry;
@@ -65,20 +68,24 @@ export function meadowLayer(): MeadowLayer {
     mesh.position.set(gx * SIZE, 0, gz * SIZE);
     // One biome sample per small patch: still no grass on beach, snow, desert or water.
     const kind = biomeAtLocal(context.frame.patch, context.field, context.calibration, (gx + .5) * SIZE, -(gz + .5) * SIZE);
-    if (GREEN.has(kind)) {
-      const dry = kind === 'savanna' || kind === 'tundra';
+    const land = context.layer<TerrainLayer>('terrain')?.landscape;
+    const coastal = kind === 'beach';
+    if (GREEN.has(kind) || coastal || kind === "desert") {
+      const dry = kind === 'savanna' || kind === 'tundra' || kind === 'desert';
       for (let i = 0; i < BLADES; i++) {
         const x = random() * SIZE, z = random() * SIZE;
-        const tx = (gx * SIZE + x) / context.frame.tileM, ty = (gz * SIZE + z) / context.frame.tileM;
-        const y = context.frame.heightAtTile(tx, ty);
-        if (y <= .03 || !context.frame.walkableTile(tx, ty)) continue;
-        // No grass through the floor of a house of your own (C59), nor round its walls.
-        if (cleared?.clears(gx * SIZE + x, -(gz * SIZE + z))) continue;
-        matrix.position.set(x, y - .025, z);
+        const wx=gx*SIZE+x, wz=gz*SIZE+z;
+        const y = land?.ground.surface(wx,wz) ?? context.frame.heightAtTile(wx/context.frame.tileM,wz/context.frame.tileM);
+        if (y <= .13 || cleared?.clears(wx,-wz)) continue;
+        const bare=land?.print.clearance(wx,wz) ?? 0;
+        const dune=.51+.22*Math.sin(wx*1.3+Math.sin(wz*1.6))+.19*Math.sin(wz*1.4+wx*.9)+.16*Math.sin(wx*3.3+wz*2.);
+        if (bare>.45 || dune<(coastal?.36:kind==='desert'?.86:.16)+random()*.14) continue;
+        const tall = (.52+.63*random())*(coastal?1.3:1.)*dune;
+        matrix.position.set(x, y - .022, z);
         matrix.rotation.set(0, random() * Math.PI * 2, 0);
-        matrix.scale.set(1. + random() * .7, .65 + random() * .8, 1);
+        matrix.scale.setScalar(tall);
         matrix.updateMatrix(); mesh.setMatrixAt(mesh.count, matrix.matrix);
-        colour.setHSL(dry ? .19 + random() * .035 : .235 + random() * .04, .36 + random() * .2, .10 + random() * .09);
+        colour.setHSL((dry?.125:coastal?.165:.221)+random()*.052,.42+random()*.21,.073+random()*.119);
         mesh.setColorAt(mesh.count++, colour);
       }
     }
@@ -98,14 +105,15 @@ export function meadowLayer(): MeadowLayer {
     name: 'meadow',
     async build(ctx) {
       context = ctx;
+      border=understory(ctx);
       geometry = new THREE.BufferGeometry();
-      // Two curved tapering blades, three triangles each, rooted at y=0.
+      // Six curved tapering blades, three triangles each, rooted at y=0.
       const positions: number[] = [];
-      for (const turn of [0, 1.8]) {
-        const points = [[-.015,0,0],[.015,0,0],[-.012,.23,.04],[.012,.23,.04],[0,.48,.17]];
-        for (const i of [0,1,2,1,3,2,2,3,4]) {
-          const [x,y,z] = points[i]!;
-          positions.push(x! * Math.cos(turn) - z! * Math.sin(turn), y!, x! * Math.sin(turn) + z! * Math.cos(turn));
+      for (let i=0;i<6;i++) {
+        const turn=i*2.4, length=.33+.155*Math.cos(i*5), spread=.13+.03*i;
+        for (const [dx,t] of [[-1,0],[1,0],[-.7,.5],[1,0],[.7,.5],[-.7,.5],[.7,.5],[0,1],[-.7,.5]]) {
+          const x=dx*.014, z=spread*(.22+t*t);
+          positions.push(x*Math.cos(turn)-z*Math.sin(turn),length*t,x*Math.sin(turn)+z*Math.cos(turn));
         }
       }
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); geometry.computeVertexNormals();
@@ -118,7 +126,11 @@ export function meadowLayer(): MeadowLayer {
           float noise = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
           if (noise < ${MEADOW_FADE_GLSL}) discard;
         `);
-        shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(.45, 1.15, sqrt(max(0.,vBladeHeight)));');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(.45, 1.02, sqrt(max(0.,vBladeHeight)));');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          outgoingLight+=diffuseColor.rgb*(.065+.18*vBladeHeight);
+          #include <opaque_fragment>
+        `);
         shader.vertexShader = 'varying float vMeadowDistance; varying float vBladeHeight; uniform float uMeadowTime; uniform vec3 uMeadowPlayer;\n' + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
           #include <begin_vertex>
@@ -136,13 +148,15 @@ export function meadowLayer(): MeadowLayer {
       };
       material.customProgramCacheKey = () => `echo-meadow-v2:${MEADOW_FADE_NEAR_M}:${MEADOW_FADE_FAR_M}`;
       const at = ctx.region.spawnTile;
-      buildPatch(Math.floor(at[0] * ctx.frame.tileM / SIZE), Math.floor(at[1] * ctx.frame.tileM / SIZE));
+      for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++)
+        buildPatch(Math.floor(at[0]*ctx.frame.tileM/SIZE)+i,Math.floor(at[1]*ctx.frame.tileM/SIZE)+j);
     },
     update(dt, ctx) {
       time.value += dt;
       const at = ctx.layer<PlayerLayer>('player')?.position();
       if (!at) return;
       ctx.frame.toScene(at.x, at.y, 0, player.value);
+      border?.update(dt,player.value);
       const gx = Math.floor(player.value.x / SIZE), gz = Math.floor(player.value.z / SIZE);
       for (const [key, mesh] of patches) {
         if (Math.abs(mesh.position.x / SIZE - gx) > RADIUS || Math.abs(mesh.position.z / SIZE - gz) > RADIUS) {
@@ -165,11 +179,13 @@ export function meadowLayer(): MeadowLayer {
         if (!patches.has(`${gx+x}:${gz+z}`)) { buildPatch(gx+x, gz+z); return; }
       }
     },
+    beforeRender(ctx) { if (ctx.mobileView) border?.clip(); },
     regrow() {
       for (const mesh of patches.values()) { mesh.removeFromParent(); mesh.dispose(); }
       patches.clear();
     },
     dispose() {
+      border?.dispose();
       for (const mesh of patches.values()) { mesh.removeFromParent(); mesh.dispose(); }
       patches.clear(); geometry?.dispose(); material?.dispose();
     },

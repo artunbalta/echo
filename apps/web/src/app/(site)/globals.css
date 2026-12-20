@@ -1,0 +1,306 @@
+/* One ink on white paper. No colour, no shadow, no rounded corner. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: light;
+  background: #fff;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: #000;
+  font:
+    400 16px/1.4 'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.018em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+pre,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  border-radius: 0;
+  margin: 0;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: inherit;
+}
+img,
+svg,
+canvas {
+  display: block;
+}
+svg {
+  flex: none;
+}
+code,
+kbd,
+pre {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  letter-spacing: 0;
+}
+:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+::selection {
+  background: #000;
+  color: #fff;
+}
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: min(89.6vw, 1440px);
+  margin-inline: auto;
+}
+.hush {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.note {
+  font-size: 14px;
+  line-height: 1.42;
+  color: #555;
+  text-wrap: pretty;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The black block is the one thing to press; everything else is a line under a word. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 56px;
+  padding: 12px 24px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #000;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-decoration: none;
+  text-align: left;
+}
+.btn.plain {
+  background: #fff;
+  color: #000;
+  font-weight: 400;
+}
+.btn.small {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+  gap: 10px;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn svg {
+  width: 22px;
+  height: 22px;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.mail {
+  display: flex;
+  align-items: stretch;
+  min-height: 52px;
+  max-width: 460px;
+}
+.mail input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  background: #fff;
+  border: 1px solid #000;
+  border-right: 0;
+  padding: 0 14px;
+}
+.mail button {
+  background: #000;
+  color: #fff;
+  padding: 0 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mail :focus-visible,
+.field :focus-visible {
+  outline-offset: 2px;
+  z-index: 1;
+}
+/* a tick and a switch, drawn with the same line as everything else */
+.tick,
+.switch {
+  appearance: none;
+  flex: none;
+  cursor: pointer;
+  border: 1px solid #000;
+  background: #fff;
+  margin: 0;
+}
+.tick {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+.tick:checked::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: #000;
+}
+.switch {
+  width: 52px;
+  height: 28px;
+  position: relative;
+}
+.switch::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  background: #000;
+}
+.switch:checked {
+  background: #000;
+}
+.switch:checked::before {
+  background: #fff;
+  transform: translateX(24px);
+}
+.switch:disabled,
+.tick:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #666;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .btn:enabled:hover,
+  a.btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .btn.plain:enabled:hover,
+  a.btn.plain:hover {
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+  }
+  .btn:hover svg[data-arrow] {
+    transform: translateX(5px);
+  }
+  .link:hover {
+    text-decoration: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .btn svg {
+    transition:
+      transform 0.16s ease-out,
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .rise {
+    animation: rise 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 700px) {
+  .wrap {
+    width: 88vw;
+  }
+  .btn {
+    min-height: 53px;
+    font-size: 17px;
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .wrap {
+    width: calc(100vw - 32px);
+  }
+}

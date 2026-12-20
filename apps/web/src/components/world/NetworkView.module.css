@@ -1,0 +1,271 @@
+.view {
+  display: block;
+  background: #fff;
+  color: #000;
+  max-width: 100%;
+  min-width: 0;
+  font:
+    400 13px/1.38 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: left;
+  margin: 10px 0;
+  letter-spacing: -0.012em;
+}
+.view * {
+  box-sizing: border-box;
+}
+.view p {
+  margin: 0;
+}
+.view summary,
+.view button,
+.view select {
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.view summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.view summary::-webkit-details-marker {
+  display: none;
+}
+.view summary::after {
+  content: "+";
+  font-size: 20px;
+  font-weight: 400;
+  margin-left: 12px;
+  line-height: 1;
+}
+.view[open] > summary::after,
+.math[open] > summary::after {
+  content: "−";
+}
+.view > summary {
+  border-block: 1px solid;
+  font-size: 14px;
+  font-weight: 500;
+}
+.view > summary span:first-child {
+  margin-right: auto;
+}
+.view > summary span + span {
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 8px;
+}
+.view :is(button, summary, select):focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+  z-index: 2;
+}
+.body {
+  padding-top: 12px;
+}
+.view .empty {
+  padding: 12px 0;
+}
+.view .title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.026em;
+  margin-bottom: 5px;
+}
+.options {
+  margin: 11px 0 14px;
+  border: 1px solid;
+}
+.options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 5px 10px;
+  color: #000;
+  background: #fff;
+  border: 0;
+}
+.options button + button {
+  border-top: 1px solid #000;
+}
+.options [aria-pressed="true"] {
+  background: #000;
+  color: #fff;
+}
+.options button span:last-child {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.dropdown {
+  display: block;
+  margin: 12px 0;
+}
+.dropdown select {
+  color: #000;
+  background: #fff;
+  border: 1px solid;
+  border-radius: 0;
+  padding: 8px;
+  margin-top: 5px;
+  display: block;
+  min-height: 44px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.axes,
+.plot {
+  position: relative;
+  width: 100%;
+  font-size: 12px;
+}
+.axes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.axes span:nth-child(2) {
+  position: absolute;
+  left: 61%;
+  transform: translateX(-50%);
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.input,
+.unit,
+.output {
+  position: absolute;
+  transform: translateY(-50%);
+}
+.input {
+  left: 0;
+  width: 36%;
+  padding-right: 9px;
+  line-height: 1.18;
+}
+.input span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.input::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #000;
+}
+.plot .unit {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  left: 61%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  color: #000;
+  background: transparent;
+  border: 0;
+}
+.unit span {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+}
+.unit[aria-pressed="true"] span {
+  background: #000;
+  color: #fff;
+}
+.unit:hover span {
+  border-width: 2px;
+}
+.output {
+  right: 0;
+  top: 50%;
+  line-height: 1.25;
+  font-weight: 500;
+  padding: 4px 0 4px 4px;
+  background: #fff;
+}
+.note,
+.math {
+  font-size: 12px;
+}
+.math summary {
+  font-size: 13px;
+  width: 100%;
+}
+.math summary:after {
+  margin-left: auto;
+}
+.math table {
+  table-layout: auto;
+  width: 100%;
+  margin: 12px 0 9px;
+  border-collapse: collapse;
+}
+.math caption {
+  text-align: left;
+  margin-bottom: 4px;
+}
+.math td,
+.math th {
+  text-align: right;
+  padding: 5px 0 5px 5px;
+  font-weight: 400;
+  border-top: 1px solid;
+}
+.math th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.math td,
+.formula b {
+  white-space: nowrap;
+}
+.math thead th {
+  font-weight: 500;
+}
+.formula {
+  border-top: 1px solid;
+  padding-top: 7px;
+  margin: 6px 0 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 3px;
+  font-size: 12px;
+}
+.formula :nth-child(3n + 3) {
+  text-align: right;
+}
+.formula b {
+  font-weight: 500;
+  font-size: 14px;
+}
+.math p + p {
+  margin-top: 5px;
+}

@@ -1,8 +1,19 @@
-/** The pages worth finding (C89, C90, C97): the landing in each language, the story, the evidence, the audit. The village is a short look now, which is not a page to be found by. */
-import type { MetadataRoute } from "next";
+import type { MetadataRoute } from 'next';
+import { site } from '@/server/api';
 
-const SITE = "https://echovirtualworld.com";
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/tr", "/story", "/bench", "/audit"].map((path) => ({ url: `${SITE}${path}`, changeFrequency: "weekly" as const, priority: path === "/" ? 1 : 0.7 }));
+export const dynamic = 'force-dynamic';
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const env = await site();
+  return [
+    '',
+    '/play',
+    '/pricing',
+    '/connect',
+    '/verify',
+    '/lookback',
+    '/transparency',
+    '/privacy',
+    '/terms',
+    '/status',
+  ].map((p) => ({ url: `${env.app}${p}` }));
 }

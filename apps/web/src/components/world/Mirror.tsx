@@ -164,7 +164,7 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
       setErasing(t(lang, "priv.said.left", { counted }));
       return;
     }
-    window.location.assign("/");
+    window.location.assign("/echo");
   }, [onRevoke, lang]);
 
   if (!open) return null;
@@ -384,7 +384,7 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
                 <p className="text-danger" data-mirror-erase-failed>
                   {erasing}
                 </p>
-                <button type="button" data-mirror-erase-after={after} onClick={() => (after === "leave" ? window.location.assign("/") : setErasing("asking"))} className="btn btn-sm btn-ghost mt-2.5">
+                <button type="button" data-mirror-erase-after={after} onClick={() => (after === "leave" ? window.location.assign("/echo") : setErasing("asking"))} className="btn btn-sm btn-ghost mt-2.5">
                   {t(lang, after === "leave" ? "priv.erase.leave" : "priv.erase.again")}
                 </button>
               </div>

@@ -28,6 +28,7 @@
  * schedule everyone sees) is untouched. Its people are passers-by drawn by this layer, not villagers
  * taken out of their day.
  */
+import { HangingLoad } from "./bodyMotion";
 import * as THREE from "three";
 import {
   BENCH,
@@ -62,7 +63,11 @@ import {
   type WorldClock,
 } from "@echo/planet";
 
+import { clearLeg, crossingRoute, outsidePicture } from "./arrival";
 import { Crowd, hashUnit, lookFor, type Look, type Task } from "./crowd";
+import type { AnimalsLayer } from "./animalsLayer";
+import { stumpGeometry, treeRings } from "./oldWood";
+import { MomentClock } from "./momentClock";
 import { momentProps, type MomentProps } from "./momentProps";
 import type { DirectorLayer } from "./directorLayer";
 import type { InteriorLayer } from "./interiorLayer";
@@ -106,9 +111,11 @@ export interface MomentsLayer extends WorldLayer {
    * Called once as a moment begins, before the stranger can have seen it (C89): where the echo's call for
    * it is sealed. It says which moment, never anything on the screen.
    */
-  onBegan(fn: ((m: { ref: string; kind: MomentKind; lane: MomentLane; arm: string | null }) => void) | null): void;
+  onBegan(fn: ((m: { ref: string; kind: MomentKind; lane: MomentLane; arm: string | null; pressure?: boolean }) => void) | null): void;
   /** As `onSeen`, for a second listener (C89): the open world's envelopes, beside the pilot's record. */
   onOver(fn: ((row: SeenMoment) => void) | null): void;
+  /** A private portrait temporarily takes the screen from the village. */
+  pauseForPortrait(on: boolean): void;
   /** Report every moment still going on, as it stands (the page is closing). */
   settle(): void;
   /** The moment ahead now, in the people stream (for tests and a played visit's log), or null. */
@@ -218,6 +225,8 @@ interface Figure {
   wave?: number;
   lookUp?: number;
   lantern?: boolean;
+  load?: "jugs" | "sacks" | "staff" | "bucket";
+  bucket?: number;
   /** What they are working at, while they work (C98, `crowd.ts`). */
   task?: Task;
   /** Sitting on something: its top, metres above the ground (`Pose.seatM`). */
@@ -363,6 +372,20 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
   let streak: THREE.Mesh | null = null;
   let door: THREE.Group | null = null;
   const handAt = new THREE.Vector3();
+  const palmA = new THREE.Vector3(), palmB = new THREE.Vector3(), grip = new THREE.Matrix4();
+  const loads = new WeakMap<THREE.Object3D, HangingLoad>();
+  const hang = (o: THREE.Object3D, palm: THREE.Vector3, drop: number, yaw: number) => {
+    o.visible = true;
+    if (o === props?.staff) {
+      o.position.copy(palm);
+      o.position.y -= drop * S();
+      o.rotation.set(0, yaw, 0);
+      return;
+    }
+    let load = loads.get(o);
+    if (!load) loads.set(o, load = new HangingLoad());
+    load.place(o, palm, drop * S(), yaw, clock.seconds());
+  };
   const eggMeshes = new Map<string, THREE.Object3D>();
 
   const lanes: Record<"people" | "passer", { live: Live | null; nextAt: number; count: number }> = {
@@ -382,11 +405,12 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
   let passedFn: ((kind: MomentKind, ref: string, distM: number, arm: MomentArm | null) => void) | null = null;
   let brokenFn: ((kind: MomentKind, ref: string, arm: MomentArm | null) => void) | null = null;
   let seenFn: ((row: SeenMoment) => void) | null = null;
-  let beganFn: ((m: { ref: string; kind: MomentKind; lane: MomentLane; arm: string | null }) => void) | null = null;
+  let beganFn: ((m: { ref: string; kind: MomentKind; lane: MomentLane; arm: string | null; pressure?: boolean }) => void) | null = null;
   let overFn: ((row: SeenMoment) => void) | null = null;
   let me: P = { x: 0, y: 0 };
   /** Where this layer's people were drawn sitting last frame. */
   const sat: P[] = [];
+  const clock = new MomentClock();
   let nowS = 0;
   let dark = false;
   /**
@@ -434,9 +458,9 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     }
   };
   /** Something in the stranger's hands for an errand (the loaf, a jug), or not. */
-  const carry = (on: boolean) => {
-    const player = ctxRef?.layer<WorldLayer & { setCarrying?(on: boolean): void }>("player");
-    if (typeof player?.setCarrying === "function") player.setCarrying(on);
+  const carry = (on: boolean, item: "jug" | "loaf" = "loaf") => {
+    const player = ctxRef?.layer<WorldLayer & { setCarrying?(on: boolean, item?: "jug" | "loaf"): void }>("player");
+    if (typeof player?.setCarrying === "function") player.setCarrying(on, item);
   };
   const sayLine = (text: string) => {
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("echo:moment-line", { detail: { text } }));
@@ -653,6 +677,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     const [ax, ay] = frame!.toLocalM((ctx.camera.position.x + fwd.x * 10) / frame!.tileM, (ctx.camera.position.z + fwd.z * 10) / frame!.tileM);
     const [cx, cy] = frame!.toLocalM(ctx.camera.position.x / frame!.tileM, ctx.camera.position.z / frame!.tileM);
     const heading = Math.atan2(ay - cy, ax - cx);
+    // A passer used to materialise 15–19 metres straight ahead.
+    // Plan the approach in camera space, from outside the picture.
+    const half = Math.atan(Math.tan(ctx.camera.fov * Math.PI / 360) * ctx.camera.aspect);
+    const outside = (p: P, margin = 1.4) => outsidePicture({ x: cx,y: cy }, heading, half, p, margin);
+    const clear = (x:number, y:number) => openGround(g,x,y);
     const id = `${seed}|${lane}|${next.n}`;
     const avoid: P[] = [...waysides.map((w) => w.spot), ...(lanes.people.live ? [lanes.people.live.spot] : []), ...(staged ? [{ x: staged.x, y: staged.y }] : [])];
     let spot: P | null = null;
@@ -661,10 +690,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     let seatAlong = 0;
     let path: Live["path"] = null;
     if (lane === "passer") {
-      path = passerPath(me, heading, id, g, PASS[next.kind]?.sideM ?? MOMENT.passer.sideM);
+      path = passerPath(me, heading, id, g, Math.max(.78, PASS[next.kind]?.sideM ?? MOMENT.passer.sideM));
+      if (path) path = crossingRoute(path, outside, clear, me);
       if (path) {
         spot = path.meet;
-        facing = toward(path.from, path.to);
+        facing = toward(path.from, path.meet);
       }
     } else if (def.where === "sky" || def.where === "sea") {
       const s = def.where === "sea" ? seaSpot(me, heading, id, g) : { x: me.x, y: me.y, facing: heading };
@@ -735,7 +765,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     if (!spot) {
       // No bench with room on it: the rotation moves on, it does not wait for one.
       if (def.where === "bench" && lane !== "wayside") lanes[lane].count = next.n;
-      later(lane === "wayside" ? 4 : 6);
+      later(lane === "passer" ? 2 : lane === "wayside" ? 4 : 6);
       return;
     }
     // A loaf asked to be carried has its door already: if there is none, the rotation moves on.
@@ -763,7 +793,18 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     lastMet.set(next.kind, now);
     // Someone at their own door steps out of it, and goes back in when it is over.
     const doorway = def.where === "door" && next.kind !== "banging-door" ? along(spot, toward(spot, me) + Math.PI, 0.9) : null;
-    const entry = path ? path.from : doorway ?? entryPoint(spot, me, id, g);
+    let entry = path ? path.from : doorway ?? entryPoint(spot, me, id, g);
+    if (lane === "people" && !doorway && def.where !== "sky" && def.where !== "sea") {
+      const width = next.kind === "village-dance" ? 3.6 : 2;
+      // Prefer dry ground with a continuous approach. At an enclosed
+      // destination the crowd shader handles the short remaining reveal.
+      for (let k = 0; k < 24; k++) {
+        const candidate = k ? along(spot, heading + Math.PI/2 + k*Math.PI/12, MOMENT.entryM) : entry;
+        if (!outside(candidate, width) || !clearLeg(candidate, spot, clear)) continue;
+        entry = candidate;
+        break;
+      }
+    }
     const exit = path ? path.to : doorway ?? along(spot, toward(entry, spot), MOMENT.entryM);
     const l: Live = {
       id, kind: next.kind, lane, arm, spot, facing, entry, exit, t0: now, arrive: 0, near: false, outcome: null, aim: null, looks: [], longAt: null, landedAt: null,
@@ -787,7 +828,8 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     // Its people walk in; a passer is already on their way; things by the way, the sky and the sea are just there.
     const walkIn = lane === "people" && def.where !== "sky" && def.where !== "sea" && next.kind !== "banging-door";
     if (walkIn) {
-      const far = Math.max(0, ...spots(l).map((s) => dist(entry, s)));
+      const marks = spots(l);
+      const far = Math.max(0, ...marks.map((s,i) => dist(along(entry, l.facing+Math.PI/2, (i-(marks.length-1)/2)*.8),s)));
       l.arrive = far / (def.children ? RUN_MPS : WALK_MPS);
     } else l.arrive = lane === "people" ? 0.5 : 0;
     if (lane === "wayside") {
@@ -798,11 +840,10 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       const [g0, g1] = MOMENT.lanes.wayside.gapS;
       waysideNextAt = now + g0 + hashUnit(`${seed}|gap|wayside|${waysideCount}`) * (g1 - g0);
     } else lanes[lane].live = l;
-    beganFn?.({ ref: `moment:${l.id}`, kind: l.kind, lane, arm: l.arm?.id ?? null });
+    beganFn?.({ ref: `moment:${l.id}`, kind: l.kind, lane, arm: l.arm?.id ?? null,pressure:l.pressure>0||!!l.arm?.context?.time_pressure });
   };
 
-  /** A moment of the page's clock (seconds), as a wall-clock time. */
-  const wall = (s: number) => new Date(Date.now() - (performance.now() / 1000 - s) * 1000).toISOString();
+  const wall = (s: number) => clock.wall(s);
   const ACTED_NOT = new Set(["passed", "expired", "left", "told"]);
 
   /** Report a moment once, when it is over (or the page closes on it): only one the stranger saw, or acted on. */
@@ -859,6 +900,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     L.live = null;
     const [g0, g1] = MOMENT.lanes[lane].gapS;
     L.nextAt = now + g0 + hashUnit(`${seed}|gap|${lane}|${L.count}`) * (g1 - g0);
+    // An offscreen departure has already spent part of its gap out
+    // of earshot. Avoid an empty street when every other scene is far away.
+    if (lane === "passer" && dist(l.at,me)>15 && !lives().some(x=>!x.outcome && dist(x.spot,me)<15)) {
+      L.nextAt = now + g0 * .5;
+    }
   };
 
   // ── C86's choreography, as it was ─────────────────────────────────────────────────────────
@@ -1047,20 +1093,19 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         for (let i = 0; i < 3; i++) {
           const f = arriveOrLeave(i, where[i]!);
           if (f && t < l.arrive) {
-            out.push(f);
+            f.load = "bucket"; f.bucket = i; out.push(f);
             continue;
           }
           // The line moves along: the first draws water and goes, then the next steps up.
           const turnsGone = Math.max(0, Math.floor((t - l.arrive) / step));
           if (i < turnsGone) {
             const w = walking(along(c, l.facing, 1.7), along(c, l.facing + 1.4, 12), l.arrive + (i + 1) * step, WALK_MPS, t);
-            if (w.moving) out.push({ x: w.p.x, y: w.p.y, heading: w.heading, activity: "walk", speed: 1 });
+            if (w.moving) out.push({ x: w.p.x, y: w.p.y, heading: w.heading, activity: "walk", speed: 1, load: "bucket", bucket: i });
             continue;
           }
           const place_ = i - turnsGone;
           const at = along(c, l.facing, 1.7 + 1.25 * place_);
-          out.push({ x: at.x, y: at.y, heading: toward(at, c), activity: place_ === 0 ? "work" : "stand", task: "draw", speed: 0, talk: done?.verb === "cut" && i === 2 && sinceDone < 3 ? 0.9 : 0 });
-          if (buckets[i]) place(buckets[i]!, along(at, toward(at, c) + 0.9, 0.35), 0.5);
+          out.push({ x: at.x, y: at.y, heading: toward(at, c), activity: place_ === 0 ? "work" : "stand", task: "draw", load: "bucket", bucket: i, speed: 0, talk: done?.verb === "cut" && i === 2 && sinceDone < 3 ? 0.9 : 0 });
         }
         if (t > l.arrive + 3 * step + 6) close("people", l.t0 + t, l);
         break;
@@ -1416,7 +1461,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       case "heavy-jugs":
       case "dark-lantern": {
         const stopped = l.stoppedAt !== null;
-        const heading = stopped ? toward(l.at, me) : l.path ? toward(l.at, l.path.to) : l.facing;
+        const heading = stopped ? toward(l.at, me) : l.path ? toward(l.at, destination(l)) : l.facing;
         const ps = PASS[l.kind]!;
         const fig: Figure = { x: l.at.x, y: l.at.y, heading, activity: stopped ? "stand" : "walk", speed: stopped ? 0 : ps.mps / WALK_MPS, talk: stopped ? 0.4 : 0 };
         if (done && sinceDone < 1.8) {
@@ -1432,18 +1477,12 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         if (l.kind === "greeting" && stopped && !done) fig.wave = l.arm?.id === "low" ? 0 : 0.4;
         if (dark && l.kind !== "dark-lantern") fig.lantern = true;
         out.push(fig);
-        // What they carry.
-        const hand = along(l.at, heading + Math.PI / 2, 0.42);
-        const other = along(l.at, heading - Math.PI / 2, 0.42);
-        if (l.kind === "rude-bump") {
-          place(P.sacks[0]!, hand, 0.55 * s, yawOf(heading));
-          place(P.sacks[1]!, other, 0.55 * s, yawOf(heading));
-        } else if (l.kind === "narrow-way" && l.arm?.id === "elder") place(P.staff, hand, 0.8 * s, yawOf(heading));
-        else if (l.kind === "narrow-way" || l.kind === "heavy-jugs") {
-          place(P.jugs[0]!, hand, 0.25 * s, yawOf(heading));
-          place(P.jugs[1]!, other, 0.25 * s, yawOf(heading));
-        } else if (l.kind === "ask-way") place(P.pack, along(l.at, heading + Math.PI, 0.25), 1.15 * s, yawOf(heading));
-        else if (l.kind === "greeting" && l.arm?.id === "high") place(P.staff, hand, 0.8 * s, yawOf(heading));
+        // The rendered palms, after their walking pose, anchor these loads.
+        if (l.kind === "rude-bump") fig.load = "sacks";
+        else if (l.kind === "narrow-way" && l.arm?.id === "elder") fig.load = "staff";
+        else if (l.kind === "narrow-way" || l.kind === "heavy-jugs") fig.load = "jugs";
+        else if (l.kind === "ask-way") place(P.pack, along(l.at, heading + Math.PI, 0.25), 1.15 * s, yawOf(heading));
+        else if (l.kind === "greeting" && l.arm?.id === "high") fig.load = "staff";
         else if (l.kind === "greeting" && l.arm?.id === "low") place(P.yoke, l.at, 0, yawOf(heading));
         break;
       }
@@ -1526,13 +1565,17 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
   };
 
   /** Move a passer along: on their way, stopped to meet the stranger, then on past (C87). */
+  const destination = (l: Live) => l.path!.from === l.path!.to && !l.met ? l.path!.meet : l.path!.to;
   const stepPasser = (l: Live, dt: number, now: number) => {
     const ps = PASS[l.kind];
     if (!ps || !l.path) return;
     if (l.stoppedAt === null) {
-      const d = dist(l.at, l.path.to);
+      if (!l.met && l.path.from === l.path.to && dist(l.at,l.path.meet) < .02) {
+        l.path = { ...l.path, from:l.path.meet };
+      }
+      const d = dist(l.at, destination(l));
       const step = Math.min(d, ps.mps * dt);
-      if (d > 1e-6) l.at = along(l.at, toward(l.at, l.path.to), step);
+      if (d > 1e-6) l.at = along(l.at, toward(l.at, destination(l)), step);
       // Meeting the stranger: they stop, once, a stride or two away.
       if (!l.met && !l.outcome && dist(l.at, me) < ps.stopM) {
         l.met = true;
@@ -1638,7 +1681,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       spoke: false,
       reported: false,
     };
-    if (l.kind === "bread-errand" || l.kind === "heavy-jugs") carry(true);
+    if (l.kind === "bread-errand" || l.kind === "heavy-jugs") carry(true, l.kind === "heavy-jugs" ? "jug" : "loaf");
   };
 
   /** What a live moment offers to be acted on, with the arm it carries. */
@@ -1669,7 +1712,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       } catch {
         // a page without storage plays the same, and finds them afresh
       }
-      crowd = new Crowd(18, ctx.frame.tileM);
+      crowd = new Crowd(18, ctx.frame.tileM, ctx.layer?.<import("./playerLayer").PlayerLayer>("player")?.people?.());
       group.add(crowd.group);
 
       const s = ctx.frame.tileM / 1.6;
@@ -1683,7 +1726,8 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       // The village's hidden things.
       eggs = eggsOf(`${village.settlement.seed}|${ctx.region.cell}`, ground());
       const stumpMat = mat(0x5a4532);
-      const hollowMat = mat(0x1c140e);
+      const bark = mat(0x503d2c, { flatShading: false, vertexColors: true });
+      treeRings(bark);
       const glass = mat(0x4f8a6a, { emissive: 0x1a3a2a, transparent: true, opacity: 0.9 });
       const poolMat = mat(0x22384a, { emissive: 0x0c1824 });
       const rockMat = mat(0x7d7a72);
@@ -1691,14 +1735,9 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       for (const e of eggs) {
         let o: THREE.Object3D;
         if (e.kind === "hollow-stump") {
-          const g = new THREE.Group();
-          const stump = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.42 * s, 0.55 * s, 0.9 * s, 9)), stumpMat);
-          stump.position.y = 0.45 * s;
-          const hole = new THREE.Mesh(geo(new THREE.CircleGeometry(0.26 * s, 9)), hollowMat);
-          hole.rotation.x = -Math.PI / 2;
-          hole.position.y = 0.905 * s;
-          g.add(stump, hole);
-          o = g;
+          const stump = new THREE.Mesh(geo(stumpGeometry(s)), bark);
+          stump.receiveShadow = stump.castShadow = true;
+          o = stump;
         } else if (e.kind === "message-bottle") {
           const g = new THREE.Group();
           const body = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.07 * s, 0.07 * s, 0.26 * s, 8)), glass);
@@ -1741,7 +1780,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
 
     update(dt, ctx) {
       if (!frame || !crowd || !props) return;
-      const now = performance.now() / 1000;
+      const now = clock.seconds();
       nowS = now;
       if (started < 0) {
         started = now;
@@ -1749,7 +1788,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         lanes.passer.nextAt = now + MOMENT.lanes.passer.firstS;
         waysideNextAt = now + MOMENT.lanes.wayside.firstS;
       }
-      const player = ctx.layer<WorldLayer & { position(): P; aboard?(): boolean }>("player");
+      const player = ctx.layer<WorldLayer & { position(): P; deckAt?(x:number,y:number):number; aboard?(): boolean }>("player");
       if (!player) return;
       const at = player.position();
       const [mx, my] = frame.toLocalM(at.x, at.y);
@@ -1867,11 +1906,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         if (!l.outcome && l.lane === "people" && t > def.lifeS) l.outcome = { verb: "expired", at: now };
         for (const [i, f] of play(l, t).entries()) {
           const [tx, ty] = frame.fromLocalM(f.x, f.y);
-          const lantern = !!f.lantern;
+          const lantern = !!f.lantern && !f.load;
           crowd.pose(
             {
               x: tx * frame.tileM,
-              y: Math.max(0, frame.heightAtTile(tx, ty)),
+              y: Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity),
               z: ty * frame.tileM,
               yaw: f.heading + Math.PI / 2,
               activity: f.activity,
@@ -1883,10 +1922,22 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
               lantern,
               lookUp: f.lookUp,
               task: f.task,
+              load: f.load === "staff" ? "staff" : f.load === "bucket" ? (f.activity === "work" ? undefined : "right") : f.load ? "both" : undefined,
               seatM: f.seatM,
             },
             l.looks[i] ?? l.looks[0]!,
           );
+          if (f.load) {
+            crowd.hands(grip, palmA, palmB);
+            const yaw = yawOf(f.heading);
+            if (f.load === "bucket") hang(buckets[f.bucket!]!, palmA, .23, yaw);
+            else if (f.load === "staff") hang(props.staff, palmB, .33, yaw);
+            else {
+              const drop = f.load === "jugs" ? .263 : .26;
+              hang(props[f.load][0]!, palmA, drop, yaw);
+              hang(props[f.load][1]!, palmB, drop, yaw);
+            }
+          }
           if (f.activity === "sit") sat.push({ x: f.x, y: f.y });
           const flame = lamps === 0 ? lamp : lamps === 1 ? lamp2 : null;
           if (lantern && flame && crowd.lanternAt(handAt)) {
@@ -1897,7 +1948,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         }
         // Over once its people have walked off: a few seconds after the end, or its life and a walk.
         if (l.lane === "people" && lanes.people.live === l && l.outcome && now - l.outcome.at > 3.5 + MOMENT.entryM / WALK_MPS) close("people", now, l);
-        if (l.lane === "passer" && lanes.passer.live === l && l.path && l.stoppedAt === null && dist(l.at, l.path.to) < 0.3) close("passer", now, l);
+        if (l.lane === "passer" && lanes.passer.live === l && l.path && l.stoppedAt === null && dist(l.at, destination(l)) < 0.3 && destination(l) === l.path.to) close("passer", now, l);
         if (l.lane === "passer" && lanes.passer.live === l && now - l.t0 > 60) close("passer", now, l);
       }
       if (errand) {
@@ -1905,8 +1956,11 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         const f = stepErrand(errand, dt, now);
         if (f) {
           const [tx, ty] = frame.fromLocalM(f.x, f.y);
-          crowd.pose({ x: tx * frame.tileM, y: Math.max(0, frame.heightAtTile(tx, ty)), z: ty * frame.tileM, yaw: f.heading + Math.PI / 2, activity: f.activity, speed: f.speed, time: now, phase0: 1.3, talk: f.talk, wave: f.wave, lantern: !!f.lantern, task: f.task }, errand.look);
-          if (errand.kind === "escort" && errand.from === "heavy-jugs" && props) place(props.jugs[1]!, along(errand.at, errand.heading - Math.PI / 2, 0.42), 0.25 * S(), yawOf(errand.heading));
+          crowd.pose({ x: tx * frame.tileM, y: Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity), z: ty * frame.tileM, yaw: f.heading + Math.PI / 2, activity: f.activity, speed: f.speed, time: now, phase0: 1.3, talk: f.talk, wave: f.wave, load: errand.from === "heavy-jugs" ? "right" : undefined, lantern: !!f.lantern, task: f.task }, errand.look);
+          if (errand.kind === "escort" && errand.from === "heavy-jugs" && props) {
+            crowd.hands(grip, palmA, palmB);
+            hang(props.jugs[1]!, palmA, .263, yawOf(errand.heading));
+          }
           const flame = lamps === 0 ? lamp : lamps === 1 ? lamp2 : null;
           if (f.lantern && flame && crowd.lanternAt(handAt)) {
             flame.position.copy(handAt);
@@ -1918,6 +1972,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
           errand = null;
         }
       }
+      if (hen?.visible && ctx.layer<AnimalsLayer>("animals")?.looseHen?.(hen, now)) hen.visible = false;
       crowd.end();
     },
 
@@ -1953,7 +2008,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     },
 
     acted(ref, verbId) {
-      const now = performance.now() / 1000;
+      const now = clock.seconds();
       if (ref.startsWith("moment:")) {
         if (errand && ref === `moment:${errand.id}` && !errand.done) {
           errand.done = { at: now, how: "kept" };
@@ -2044,8 +2099,12 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       overFn = fn;
     },
 
+    pauseForPortrait(on) {
+      clock.pause(on);
+    },
+
     settle() {
-      const now = performance.now() / 1000;
+      const now = clock.seconds();
       for (const l of lives()) report(l, now, true);
       if (errand) reportErrand(errand, now);
     },
@@ -2053,12 +2112,12 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     current() {
       const live = lanes.people.live;
       if (!live) return null;
-      const t = performance.now() / 1000 - live.t0;
+      const t = clock.seconds() - live.t0;
       return { kind: live.kind, x: live.spot.x, y: live.spot.y, state: t < live.arrive ? "arriving" : live.outcome ? "ending" : "live" };
     },
 
     all() {
-      const now = performance.now() / 1000;
+      const now = clock.seconds();
       const out: ReturnType<MomentsLayer["all"]> = lives().map((l) => {
         const t = now - l.t0;
         const p = l.lane === "passer" ? l.at : l.spot;

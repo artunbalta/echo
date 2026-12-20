@@ -1,0 +1,287 @@
+/* Pages of words, rows and forms. The type sizes are the site's own. */
+.main {
+  width: min(89.6vw, 1440px);
+  margin-inline: auto;
+  padding-top: clamp(36px, 4.6vw, 76px);
+}
+.main h1,
+.h1 {
+  font-size: clamp(50px, 7.05vw, 116px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.067em;
+  margin-left: -0.05em;
+  max-width: 12em;
+  text-wrap: balance;
+}
+.main h2,
+.h2 {
+  font-size: clamp(32px, 3.6vw, 58px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.052em;
+  margin-left: -0.04em;
+  text-wrap: balance;
+}
+.main h3,
+.h3 {
+  font-size: clamp(20px, 1.73vw, 27px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.032em;
+}
+.lead {
+  font-size: clamp(19px, 1.65vw, 27px);
+  line-height: 1.34;
+  letter-spacing: -0.028em;
+  max-width: 29em;
+  text-wrap: pretty;
+}
+.main h1 + .lead,
+h1 + .lead {
+  margin-top: clamp(20px, 2vw, 32px);
+}
+.part {
+  margin-top: clamp(50px, 6vw, 96px);
+}
+.part > * + * {
+  margin-top: 18px;
+}
+.gap {
+  margin-top: clamp(30px, 3vw, 48px);
+}
+
+/* one narrow thing to do: sign in, a code, a yes or no */
+.door {
+  display: grid;
+  grid-template-columns: 54% 1fr;
+  column-gap: 8%;
+  align-items: start;
+  padding-top: clamp(30px, 6vh, 90px);
+}
+.door > div:last-child {
+  padding-top: clamp(4px, 0.9vw, 14px);
+}
+/* beside a long list the question stays in sight */
+@media (min-width: 821px) and (min-height: 620px) {
+  .stays {
+    position: sticky;
+    top: 40px;
+  }
+}
+.door form + .rows,
+.door .mail + .rows {
+  margin-top: 30px;
+}
+
+.rows {
+  border-top: 1px solid #000;
+  width: 100%;
+}
+.rows > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 22px;
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 0;
+  border-bottom: 1px solid #000;
+  font-size: clamp(17px, 1.3vw, 20px);
+  letter-spacing: -0.022em;
+  line-height: 1.3;
+}
+.rows > :is(a, button) {
+  text-decoration: none;
+  text-align: left;
+}
+.rows > * > :first-child {
+  min-width: 0;
+}
+.rows > a > span:last-child:not(:first-child) {
+  flex: none;
+  white-space: nowrap;
+}
+.rows small {
+  display: block;
+  font-size: 14px;
+  color: #555;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+}
+.rows svg {
+  width: 22px;
+  height: 18px;
+}
+.field {
+  display: block;
+}
+.field > span {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.field :is(input, select, textarea) {
+  width: 100%;
+  border: 1px solid #000;
+  background: #fff;
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+.field textarea {
+  padding: 12px 14px;
+  min-height: 120px;
+  line-height: 1.4;
+}
+.code input {
+  font:
+    400 clamp(30px, 4vw, 54px)/1 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  min-height: 84px;
+  text-align: center;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 28px;
+}
+.note {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #444;
+  max-width: 38em;
+  text-wrap: pretty;
+}
+.note a {
+  display: inline;
+  padding-block: 12px;
+}
+.bad {
+  margin-top: 16px;
+  padding: 12px 0 0;
+  border-top: 1px solid #000;
+  font-size: 16px;
+  line-height: 1.4;
+  max-width: 34em;
+}
+.says {
+  font:
+    italic 400 clamp(26px, 2.6vw, 40px)/1.12 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.words {
+  max-width: 47em;
+}
+.words :is(p, li) {
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+.words p + p,
+.words p + ul,
+.words ul + p {
+  margin-top: 14px;
+}
+.words h2 {
+  margin-top: clamp(44px, 4.6vw, 72px);
+  margin-bottom: 18px;
+  font-size: clamp(28px, 2.7vw, 42px);
+}
+.words h3 {
+  margin-top: 30px;
+  margin-bottom: 8px;
+}
+.words ul {
+  list-style: none;
+  border-top: 1px solid #0003;
+}
+.words ul li {
+  padding: 11px 0;
+  border-bottom: 1px solid #0003;
+}
+.words a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.words table,
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.words :is(th, td),
+.table :is(th, td) {
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+  padding: 12px 18px 12px 0;
+  border-bottom: 1px solid #0003;
+}
+.words thead th,
+.table thead th {
+  border-bottom-color: #000;
+  font-size: 14px;
+  color: #444;
+}
+
+@media (hover: hover) {
+  .rows > :is(a, button):hover {
+    background: #000;
+    color: #fff;
+    padding-inline: 14px;
+  }
+  .rows > :is(a, button):hover small {
+    color: #ddd;
+  }
+  .words a:hover {
+    text-decoration: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rows > :is(a, button) {
+    transition: padding 0.16s ease-out;
+  }
+}
+@media (max-width: 820px) {
+  .door {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .main {
+    width: 88vw;
+    padding-top: 26px;
+  }
+  .main h1,
+  .h1 {
+    font-size: clamp(43px, 12.4vw, 80px);
+  }
+  .door {
+    padding-top: 14px;
+  }
+  .rows > * {
+    min-height: 56px;
+  }
+}
+@media (max-width: 360px) {
+  .main {
+    width: calc(100vw - 32px);
+  }
+}

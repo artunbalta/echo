@@ -1,0 +1,25 @@
+.paper,.header,.footer{
+  background:white;color:black;color-scheme:light;font:400 16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.018em;-webkit-font-smoothing:antialiased;
+}
+.paper {display:flex;flex-direction:column;min-height:100dvh}
+.paper>main {flex:1}
+.header,.footer {width:min(89.6vw,1440px);margin-inline:auto}
+.header,.header nav,.footer nav {display:flex;justify-content:space-between;align-items:center}
+.header {height:clamp(86px,12vh,135px)}
+.header nav {gap:clamp(24px,3.4vw,58px)}
+.header a,.footer a {color:inherit;display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.header a:focus-visible,.footer a:focus-visible {outline:2px solid;outline-offset:3px}
+.header a:not(.logo):hover,.footer a:hover {text-decoration:underline;text-underline-offset:4px}
+.header .logo {font-size:clamp(26px,2.55vw,44px);font-weight:750;line-height:1;letter-spacing:-.077em}
+.footer{border-top:1px solid;padding:20px 0 32px;font-size:15px}
+.footer nav {justify-content:flex-start;gap:clamp(21px,3vw,46px);flex-wrap:wrap}
+.footer nav a:first-child {margin-right:auto;letter-spacing:-.055em;font-weight:700;font-size:20px}
+@media(max-width:700px){
+ .header,.footer {width:88vw;font-size:14px}
+ .header{height:74px}
+ .header .logo{font-size:24px}
+ .header nav{gap:clamp(13px,4vw,25px)}
+ .footer nav {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+}
+@media(max-width:400px){.header nav {font-size:13px;gap:12px}}

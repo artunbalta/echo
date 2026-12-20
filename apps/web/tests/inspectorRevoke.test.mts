@@ -14,7 +14,7 @@
  *
  * Run:  cd apps/web && node --import tsx --test tests/inspectorRevoke.test.mts
  *       (from apps/web, because the component imports through the `@/` alias and tsx reads the
- *        paths out of apps/web/tsconfig.json — which is how `npm test -w @echo/web` runs it.)
+ *        paths out of apps/web/tsconfig.json — which is how `npm test -w @forenod/web` runs it.)
  */
 import test from "node:test";
 import assert from "node:assert/strict";

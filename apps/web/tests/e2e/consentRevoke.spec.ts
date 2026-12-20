@@ -53,7 +53,7 @@ test("the inspector really stops the measurement, on the page that promises it w
 
   // THE WIRE. This is the assertion the node test cannot make: the click reached `chain.revoke()`,
   // which wrote the shared key that /play's gate reads too. The key holds a RECORD and not a word —
-  // `writeConsent` merges `{ telemetry }` into whatever is already there, so `/play` and this page
+  // `writeConsent` merges `{ telemetry }` into whatever is already there, so `/raft` and this page
   // read the same field and neither clobbers the other's.
   await expect
     .poll(

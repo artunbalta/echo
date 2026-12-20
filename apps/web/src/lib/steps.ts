@@ -12,15 +12,26 @@
  * the numbers are page loads that got that far. A reload counts again; that is the price of keeping
  * nothing.
  *
+ * AND BY WHICH LINK (C115). A link can carry a tag (`?ref=x`, `lib/ref.ts`), and a step reached by someone
+ * who followed it adds one to that tag's number as well. A tag names a link, not a person.
+ *
  * It fails silently by design: a count that could break the page it counts is worse than no count.
  */
 
+import { visitRef } from "./ref";
+
 export const STEPS = [
+  // The four a launch is read by (C115): the game was begun with Play, its fourth choice made
+  // (`ferry_finished`), the village drawn, an email left (`joined`).
+  "play", "village_ready",
+  "village_failed", // a look that could not open: no WebGL 2, a failed build, a page that died loading
+  "ferry_arrived", "ferry_chose", "ferry_finished", "ferry_revealed",
+  "ferry_duel", "ferry_compared", "ferry_met", "ferry_returned","duel_arrived","duel_finished",
   "landing", // the landing was opened
-  "joined", // a place on the waitlist was taken (C97)
+  "joined", // an email was left for the waitlist (C97), from any form on the site
   "walk_in", // the way into the village was pressed: since C97, a short look
   "gated", // a look reached its end and was shown the waitlist (C97)
-  "arrived", // the open world was built and shown
+  "arrived", // the open world was mounted; `village_ready` is when there is something to see
   "watched", // said yes to the echo watching
   "declined", // said no
   "met", // a first moment was seen and settled
@@ -42,12 +53,16 @@ export const isStep = (x: unknown): x is Step => typeof x === "string" && (STEPS
 
 const counted = new Set<Step>();
 
-/** Count this page as having reached a step. Once a page; never throws; nothing is kept. */
+/** The launch's four, in the order a visitor meets them. What the owner's funnel shows. */
+export const FUNNEL = ["play", "ferry_finished", "village_ready", "joined"] as const satisfies readonly Step[];
+
+/** Count this page as having reached a step. Once a page; never throws; nothing is kept of who. */
 export function step(name: Step): void {
   if (typeof window === "undefined" || counted.has(name)) return;
   counted.add(name);
   try {
-    void fetch("/api/steps", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step: name }), keepalive: true }).catch(() => undefined);
+    const ref = visitRef();
+    void fetch("/api/steps", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ref ? { step: name, ref } : { step: name }), keepalive: true }).catch(() => undefined);
   } catch {
     // not counted
   }

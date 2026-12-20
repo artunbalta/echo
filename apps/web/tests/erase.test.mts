@@ -18,6 +18,9 @@ import { ADDING_KEY, eraseEnvelopes, eraseFromCount, VISITOR_KEY } from "../src/
 import { FORGET_EVENT, keeper } from "../src/lib/knowable/keeper";
 import { IDENTITY_TOKEN_KEY, refusedUnsigned } from "../src/lib/identity";
 
+import { ERASED } from "../src/lib/first/store";
+import { STORY_KEY } from "../src/lib/first/voyage";
+
 const SRC = resolve(import.meta.dirname, "../src");
 type Asked = { url: string; method: string; body: unknown };
 
@@ -28,7 +31,7 @@ function browser(count: "ok" | "down" | "refuses", kept: Record<string, string> 
   const listeners = new Map<string, Set<() => void>>();
   const asked: Asked[] = [];
   const g = globalThis as Record<string, unknown>;
-  g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+  g.localStorage = { get length() { return store.size; }, key: (i: number) => [...store.keys()][i] ?? null, getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
   g.window = {
     location: { search: "" },
     addEventListener: (name: string, fn: () => void) => void (listeners.get(name) ?? listeners.set(name, new Set()).get(name)!).add(fn),
@@ -46,14 +49,15 @@ function browser(count: "ok" | "down" | "refuses", kept: Record<string, string> 
   return { store, heard, asked };
 }
 
-const RECORD = { [BOOK_KEY]: '{"v":1,"chain":[],"words":null,"twin":null}', [ADDING_KEY]: "1", [VISITOR_KEY]: "abcdefghij0123456789" };
+const invitation = "echo.first.friend." + "e".repeat(32);
+const RECORD = { [STORY_KEY]: "local story", [invitation]: "private key", [BOOK_KEY]: '{"v":1,"chain":[],"words":null,"twin":null}', [ADDING_KEY]: "1", [VISITOR_KEY]: "abcdefghij0123456789" };
 
 test("everything goes: the count's rows by their id, then the id, the yes, the record, and the page is told", async () => {
   const b = browser("ok", { ...RECORD, "echo.userId": "u-1" });
   assert.equal(await eraseEnvelopes(), "removed");
   assert.deepEqual(b.asked, [{ url: "/api/calls", method: "DELETE", body: { visitor: "abcdefghij0123456789" } }]);
   assert.deepEqual([...b.store.keys()], ["echo.userId"], "it cleared a key that is not the envelopes', or left one that is");
-  assert.deepEqual(b.heard, [FORGET_EVENT]);
+  assert.deepEqual(b.heard, [ERASED, FORGET_EVENT]);
 });
 
 test("a count that cannot be reached keeps the id its rows are under, and says they are left", async () => {
@@ -65,7 +69,9 @@ test("a count that cannot be reached keeps the id its rows are under, and says t
     // Nothing more is added, and the record here is gone whatever the count said.
     assert.equal(b.store.has(ADDING_KEY), false, how);
     assert.equal(b.store.has(BOOK_KEY), false, how);
-    assert.deepEqual(b.heard, [FORGET_EVENT], how);
+    assert.equal(b.store.has(STORY_KEY), false, how);
+    assert.equal(b.store.has(invitation), false, how);
+    assert.deepEqual(b.heard, [ERASED, FORGET_EVENT], how);
     // Asked again once it answers, the rows go and so does the id.
     browser("ok", Object.fromEntries(b.store));
     assert.equal(await eraseFromCount(), "removed", how);
@@ -83,7 +89,7 @@ test("a demo's end erases the guest's envelopes and leaves the owner's count alo
   const b = browser("ok", RECORD);
   assert.equal(await eraseEnvelopes({ count: false }), "none");
   assert.deepEqual(b.asked, [], "a guest on someone else's machine removed the owner's rows from the count");
-  assert.deepEqual([...b.store.keys()].sort(), [ADDING_KEY, VISITOR_KEY].sort());
+  assert.deepEqual([...b.store.keys()].sort(), [ADDING_KEY, VISITOR_KEY, STORY_KEY, invitation].sort());
   assert.deepEqual(b.heard, [FORGET_EVENT]);
 });
 
@@ -102,7 +108,7 @@ test("a page that is open hears the erasure and keeps nothing more (the helper a
 });
 
 test("every page that erases a person goes through the helper, and keeps no list of the envelopes' keys", () => {
-  for (const file of ["components/world/Mirror.tsx", "app/account/page.tsx", "components/demo/DemoOverlay.tsx"]) {
+  for (const file of ["components/world/Mirror.tsx", "app/(village)/account/page.tsx", "components/demo/DemoOverlay.tsx"]) {
     const src = readFileSync(resolve(SRC, file), "utf8");
     assert.match(src, /eraseEnvelopes\(/, `${file} erases a person and not their envelopes`);
     assert.doesNotMatch(src, /["']echo\.calls/, `${file} names the envelopes' keys itself: a list kept in two places is wrong in one of them`);

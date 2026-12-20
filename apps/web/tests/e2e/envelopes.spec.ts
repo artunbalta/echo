@@ -109,7 +109,7 @@ test("a friend's link carries the moments where no request does, and the friend'
   await panel.locator("[data-friend-link]").click();
   await expect(panel.locator("[data-envelopes-note]")).toContainText("Link copied");
   const link = await page.evaluate(() => navigator.clipboard.readText());
-  expect(link).toMatch(/\/guess#[A-Za-z0-9_-]{40,}$/);
+  expect(link).toMatch(/\/guess\?ref=friend#[A-Za-z0-9_-]{40,}$/);
   const payload = link.split("#")[1]!;
 
   const friend = await context.newPage();
@@ -299,7 +299,7 @@ test("erasing everything in the mirror, where the server knows nobody, clears th
   await page.locator("[data-mirror-erase]").click();
   await page.locator("[data-mirror-erase-yes]").click();
   // It used to stop at the refusal, keep every key and say "try again".
-  await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });
+  await page.waitForURL((u) => u.pathname === "/echo", { timeout: 30_000 });
   expect(await keptKeys(page)).toEqual([]);
 });
 
@@ -346,5 +346,22 @@ test("where the count cannot be reached, the mirror says that one thing is left,
   await page.locator("[data-echo-tab='privacy']").click();
   await page.locator("[data-mirror-erase]").click();
   await page.locator("[data-mirror-erase-yes]").click();
-  await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });
+  await page.waitForURL((u) => u.pathname === "/echo", { timeout: 30_000 });
+});
+
+test("a local correction leaves the sealed score intact and survives reopening", async ({ page }) => {
+  await page.route("**/api/**", r => r.fulfill({ json: {} }));
+  await arrive(page, { book: bookOf("whole"), consent: true });
+  await page.locator("[data-envelopes-chip]").click();
+  const count = page.locator("[data-envelopes-count]");
+  const original = await count.innerText();
+  const row = page.locator("[data-envelope]").first();
+  await row.locator("details summary").click();
+  await row.locator("[data-learn-from='on']").click();
+  await expect(row.locator("[data-learn-from]")).toHaveAttribute("data-learn-from", "off");
+  await expect(count).toHaveText(original);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator("[data-phase='ready']").waitFor({timeout:60000});
+  await page.keyboard.press("o");
+  await expect(page.locator("[data-learn-from='off']")).toHaveCount(1);
 });

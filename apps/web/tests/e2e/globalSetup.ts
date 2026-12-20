@@ -13,7 +13,7 @@
  * IT IS A PLAIN FETCH, NOT A BROWSER: this warms the SERVER. The scene the browser then builds is
  * 1.4–3.8 s measured and cannot be warmed from here — and nothing needs it to be.
  *
- * The list is every route the specs navigate to. `/` (smoke, globePick), `/demo` (stations, and it
+ * The list is every route the specs navigate to. `/echo` (smoke, globePick), `/demo` (stations, and it
  * compiles separately from the parcel it redirects to), `/dev/goldens` (goldens), the two parcel
  * URLs, which share one `/parcel/[cell]` route entry so the other cells cost nothing, and `/guess`
  * (envelopes).
@@ -24,7 +24,7 @@
 import type { FullConfig } from "@playwright/test";
 
 const ROUTES = [
-  "/",
+  "/echo",
   "/demo",
   "/dev/goldens",
   "/parcel/8482589ffffffff",

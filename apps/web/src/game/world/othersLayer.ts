@@ -179,7 +179,7 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
 
     async build(ctx, signal) {
       if (signal.aborted) return;
-      crowd = new Crowd(ROOM.capacity, ctx.frame.tileM);
+      crowd = new Crowd(ROOM.capacity, ctx.frame.tileM, ctx.layer?.<import("./playerLayer").PlayerLayer>("player")?.people?.());
       crowd.group.name = "others";
       ctx.scene.add(crowd.group);
       const host = ctx.renderer.domElement.parentElement;
@@ -336,7 +336,8 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
         while (placed.some((p) => Math.abs(p.x - x) < 200 && Math.abs(p.y - y) < 30)) y -= 32;
         placed.push({ x, y });
         b.el.style.display = "block";
-        b.el.style.left = `${x}px`;
+        const margin=Math.min(114,(b.el.offsetWidth||0)*.5+6);
+        b.el.style.left = `${THREE.MathUtils.clamp(x,margin,canvas.clientWidth-margin)}px`;
         b.el.style.top = `${y}px`;
       }
       if (!label || !labelled) return;
@@ -346,7 +347,8 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
         return;
       }
       label.style.display = "block";
-      label.style.left = `${((head.x + 1) / 2) * canvas.clientWidth}px`;
+      const pad=Math.min(130,(label.offsetWidth||0)*.5+6);
+      label.style.left = `${THREE.MathUtils.clamp(((head.x + 1) / 2) * canvas.clientWidth,pad,canvas.clientWidth-pad)}px`;
       label.style.top = `${((1 - head.y) / 2) * canvas.clientHeight}px`;
     },
 

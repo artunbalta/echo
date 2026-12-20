@@ -1,0 +1,86 @@
+.opt,
+.note,
+.receipts {
+  font:
+    400 14px/1.4 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: #080808;
+}
+.opt {
+  border-top: 1px solid #ccc;
+  margin: 14px auto 12px;
+  padding: 10px 0 0;
+}
+.opt.opt label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 7px 0;
+}
+.opt input[type="checkbox"] {
+  appearance: none;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 1px solid black;
+  flex: none;
+  margin: 0;
+  background: white;
+  border-radius: 0;
+}
+.opt input[type="checkbox"]:checked {
+  background: #000;
+  box-shadow: inset 0 0 0 3px white;
+}
+.opt.opt.opt > p {
+  font: inherit;
+  font-size: 13px;
+  color: #494949;
+  margin: 3px 0 7px;
+  text-wrap: pretty;
+}
+.opt a,
+.note button,
+.receipts button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.note {
+  display: flex;
+  gap: 6px 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-top: 1px solid #ccc;
+  margin: 10px 0;
+}
+.note.note.note button,
+.receipts button {
+  cursor: pointer;
+  padding: 4px 0;
+  font: inherit;
+  color: black;
+  background: none;
+  border: none;
+  min-height: 36px;
+}
+.receipts {
+  border-top: 1px solid;
+  margin-top: 32px;
+  padding-top: 24px;
+}
+.receipts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid #ccc;
+  padding: 12px 0;
+}

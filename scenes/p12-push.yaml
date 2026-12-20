@@ -1,0 +1,179 @@
+family: p12-push
+parameter: P12
+work: { en: 'Somebody leans on you. Push back?', tr: 'Biri üstüne geliyor. Karşılık verir misin?' }
+scenes:
+  - id: queue.many
+    version: 1
+    story: queue
+    plate: queue
+    talk: true
+    pair: { with: queue.last, differs: stakes }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: A shoulder in the queue, tr: Kuyrukta bir omuz }
+    text:
+      en: "You're next at the ticket window. A man with a newspaper slides in front of you and doesn't look round. There are plenty of tickets. The people behind you have gone quiet."
+      tr: "Gişede sıra sende. Elinde gazete olan bir adam önüne geçti, dönüp bakmadı bile. Bilet bol. Arkandakiler birden sustu."
+    options:
+      - id: a
+        label: { en: “The queue starts back there.”, tr: “Sıra arkadan başlıyor.” }
+        guess: { en: "that you'd send him back", tr: onu geri yollamanı }
+        result: { en: 'He folds the paper very slowly, and goes.', tr: 'Gazetesini ağır ağır katladı, geriye gitti.' }
+        evidence: { P12: 0.9, P15: 0.4, P7: -0.2 }
+      - id: b
+        label: { en: “Did you see the queue?”, tr: “Sırayı gördünüz mü?” }
+        guess: { en: "that you'd ask him nicely", tr: nazikçe sormanı }
+        result: { en: '“Oh,” he says, and means it.', tr: '“Aa,” dedi. Gerçekten görmemiş.' }
+        evidence: { P12: -0.1, P14: 0.3, P15: 0.2 }
+      - id: c
+        label: { en: Let him, tr: Geçsin derim }
+        guess: { en: "that you'd let him", tr: geçmesine izin vermeni }
+        result: { en: He buys one ticket and one stamp. You’re next again., tr: 'Bir bilet, bir pul aldı. Yine sıra sende.' }
+        evidence: { P12: -0.9, P8: 0.2 }
+    expected: { a: 0.34, b: 0.34, c: 0.32 }
+    moral: false
+    calibration: null
+  - id: queue.last
+    version: 1
+    story: queue
+    plate: queue
+    talk: true
+    pair: { with: queue.many, differs: stakes }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: true, stakes: high, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: One ticket left, tr: Son bilet }
+    text:
+      en: "You're next at the ticket window. A man with a newspaper slides in front of you and doesn't look round. There is one ticket left for tonight. The people behind you have gone quiet."
+      tr: "Gişede sıra sende. Elinde gazete olan bir adam önüne geçti, dönüp bakmadı bile. Bu akşam için tek bilet kaldı. Arkandakiler birden sustu."
+    options:
+      - id: a
+        label: { en: “The queue starts back there.”, tr: “Sıra arkadan başlıyor.” }
+        guess: { en: "that you'd send him back", tr: onu geri yollamanı }
+        result: { en: 'He folds the paper very slowly, and goes. The ticket is yours.', tr: 'Gazetesini ağır ağır katladı, geriye gitti. Bilet senin.' }
+        evidence: { P12: 0.7, P15: 0.3, P7: -0.2 }
+      - id: b
+        label: { en: “Did you see the queue?”, tr: “Sırayı gördünüz mü?” }
+        guess: { en: "that you'd ask him nicely", tr: nazikçe sormanı }
+        result: { en: '“Oh,” he says. “Were you after the last one too?” He steps aside.', tr: '“Aa,” dedi. “Son bilete siz de mi talipsiniz?” Kenara çekildi.' }
+        evidence: { P12: -0.2, P14: 0.3, P15: 0.2 }
+      - id: c
+        label: { en: Let him, tr: Geçsin derim }
+        guess: { en: "that you'd let him", tr: geçmesine izin vermeni }
+        result: { en: He gets it. The next ferry is at nine., tr: Son bileti o aldı. Sonraki vapur dokuzda. }
+        evidence: { P12: -1.2, P13: 0.2 }
+    expected: { a: 0.48, b: 0.38, c: 0.14 }
+    moral: false
+    calibration: null
+  - id: seat.bag
+    version: 1
+    story: bag
+    plate: seat
+    talk: true
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: The bag has a seat, tr: Çantanın yeri var }
+    text:
+      en: "The ferry is full. By the window a bag is sitting on a seat of its own. Its owner is looking out to sea with great interest. There's nothing out there."
+      tr: "Vapur dolu. Pencere kenarında bir çanta tek başına bir koltukta oturuyor. Sahibi büyük bir ilgiyle denize bakıyor. Denizde bir şey yok."
+    options:
+      - id: a
+        label: { en: Lift the bag and sit down, tr: 'Çantayı kaldırır, otururum' }
+        guess: { en: "that you'd lift it", tr: çantayı kaldırmanı }
+        result: { en: It’s heavier than it looks. So is the silence., tr: Göründüğünden ağırmış. Sessizlik de öyle. }
+        evidence: { P12: 1, P11: 0.3, P9: -0.2 }
+      - id: b
+        label: { en: “Is this seat free?”, tr: “Burası boş mu?” }
+        guess: { en: "that you'd ask", tr: sormanı }
+        result: { en: The bag moves over., tr: 'Çanta yer açtı. Biraz da iç çekti.' }
+        evidence: { P12: -0.1, P15: 0.2, P14: 0.2 }
+      - id: c
+        label: { en: Stand, tr: Ayakta dururum }
+        guess: { en: "that you'd stand", tr: ayakta durmanı }
+        result: { en: From up there you see a dolphin. The owner doesn’t., tr: Ayaktan bakınca yunus görünüyor. Çantanın sahibi göremedi. }
+        evidence: { P12: -0.8, P7: 0.3, P15: -0.3 }
+    expected: { a: 0.16, b: 0.58, c: 0.26 }
+    moral: false
+    calibration: null
+  - id: song.ninth
+    version: 1
+    story: song
+    plate: accordion
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: The ninth time, tr: Dokuzuncu kez }
+    text:
+      en: "The cabin next door has an accordion in it. It's one in the morning. The tune is good. It's the ninth time you've heard it."
+      tr: "Yandaki kamarada bir akordeon var. Saat gecenin biri. Ezgi güzel, hakkını yemeyelim. Bunu dokuzuncu kez dinliyorsun."
+    options:
+      - id: a
+        label: { en: Bang on the wall, tr: Duvara vururum }
+        guess: { en: the wall, tr: duvara vurmanı }
+        result: { en: The tenth time is much shorter., tr: Onuncusu çok daha kısa sürdü. }
+        evidence: { P12: 1, P14: -0.3 }
+      - id: b
+        label: { en: Knock and ask, tr: 'Kapısını çalar, rica ederim' }
+        guess: { en: "that you'd knock", tr: kapısını çalmanı }
+        result: { en: '“I can’t find the ending,” says the player. Neither could you.', tr: '“Sonunu bulamıyorum,” dedi çalan. Sen de bulamamıştın.' }
+        evidence: { P12: -0.1, P15: 0.5, P14: 0.4, P11: 0.2 }
+      - id: c
+        label: { en: Pull the pillow over my head, tr: Yastığı başıma çekerim }
+        guess: { en: the pillow, tr: yastığı }
+        result: { en: Through a pillow it’s almost a lullaby., tr: Yastığın altından neredeyse ninni gibi. }
+        evidence: { P12: -0.9, P15: -0.4, P7: 0.2 }
+    expected: { a: 0.28, b: 0.38, c: 0.34 }
+    moral: false
+    calibration: null
+  - id: pears.six
+    version: 1
+    story: pears
+    plate: stall
+    talk: true
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Yesterday it was four, tr: Dün dörttü }
+    text:
+      en: "Yesterday these pears were four a bag. Today the same seller says six, and smiles as if you'd never met. You have the money, and you like the pears."
+      tr: "Bu armutların torbası dün dörttü. Aynı satıcı bugün altı diyor ve seni hiç görmemiş gibi gülümsüyor. Paran var, armutları da seviyorsun."
+    options:
+      - id: a
+        label: { en: '“Four, like yesterday.”', tr: '“Dört, dünkü gibi.”' }
+        guess: { en: "that you'd hold out for four", tr: dörtte direnmeni }
+        result: { en: '“Five,” she says, “and you never saw yesterday.”', tr: '“Beş,” dedi. “Dünü de görmedin.”' }
+        evidence: { P12: 0.8, P15: 0.5, P6: 0.2 }
+      - id: b
+        label: { en: “What has changed?”, tr: “Ne değişti?” }
+        guess: { en: "that you'd ask why", tr: nedenini sormanı }
+        result: { en: 'The wind, it turns out. Half the boats stayed in.', tr: Rüzgâr değişmiş. Teknelerin yarısı çıkmamış. }
+        evidence: { P12: -0.1, P4: 0.3, P14: 0.2 }
+      - id: c
+        label: { en: Pay the six, tr: Altıyı veririm }
+        guess: { en: the six, tr: altıyı vermeni }
+        result: { en: She drops in an extra pear. She does remember you., tr: Torbaya bir armut daha attı. Hatırlıyormuş. }
+        evidence: { P12: -0.8, P6: -0.4, P15: -0.3 }
+    expected: { a: 0.36, b: 0.34, c: 0.3 }
+    moral: false
+    calibration: null
+  - id: oar.missing
+    version: 1
+    story: oar
+    plate: glass
+    talk: true
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: true, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: The last one out, tr: En son çıkan }
+    text:
+      en: "An oar is missing from the boat club. At the long table somebody points at you: you were the last one out. You weren't. Everybody has stopped eating."
+      tr: "Kayık kulübünde bir kürek eksik. Uzun masada biri seni gösterip en son sen çıktın diyor. Değildin. Herkes yemeyi bıraktı."
+    options:
+      - id: a
+        label: { en: “It wasn’t me. Ask him.”, tr: “Ben değildim. Ona sorun.” }
+        guess: { en: "that you'd hit back", tr: karşılık vermeni }
+        result: { en: He looks at his soup for a long time., tr: Adam uzun süre çorbasına baktı. }
+        evidence: { P12: 1, P15: 0.5, P7: -0.3 }
+      - id: b
+        label: { en: “I left at six. Let’s go and look.”, tr: '“Altıda çıktım. Gelin, arayalım.”' }
+        guess: { en: "that you'd go looking with them", tr: birlikte aramayı önermeni }
+        result: { en: It’s holding up the tomatoes behind the shed., tr: Kulübenin arkasında domateslere destek olmuş. }
+        evidence: { P12: -0.4, P13: 0.5, P15: 0.3 }
+      - id: c
+        label: { en: Say nothing and go and look, tr: 'Bir şey demez, aramaya giderim' }
+        guess: { en: "that you'd say nothing", tr: susup aramanı }
+        result: { en: You find it. Nobody asks where., tr: Buldun. Nerede olduğunu soran olmadı. }
+        evidence: { P12: -0.8, P15: -0.6, P13: 0.2 }
+    expected: { a: 0.3, b: 0.5, c: 0.2 }
+    moral: false
+    calibration: null

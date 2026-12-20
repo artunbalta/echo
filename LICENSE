@@ -1,0 +1,11 @@
+Copyright (c) 2026 Forenod. All rights reserved.
+
+This repository is not open source yet. Nobody may copy, change or publish it
+without written permission.
+
+Two parts are free to use already, under the MIT licence in LICENSE-cli:
+
+  packages/cli   the forenod program, as it is built and published
+  plugins        the Claude Code plugin
+
+Everything that other people wrote keeps its own licence.

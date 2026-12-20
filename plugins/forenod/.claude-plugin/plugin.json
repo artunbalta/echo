@@ -1,0 +1,16 @@
+{
+  "name": "forenod",
+  "version": "0.1.0",
+  "description": "It nods before you do. Forenod seals a guess before every permission you answer, shows you how often it was right, and earns your agent permission one action at a time. Needs the forenod program and Claude Code 2.1.352 or newer.",
+  "author": {
+    "name": "Forenod",
+    "url": "https://forenod.com"
+  },
+  "homepage": "https://forenod.com/connect",
+  "license": "MIT",
+  "keywords": ["permissions", "approvals", "hooks", "mcp"],
+  "privacyPolicyUrl": "https://forenod.com/privacy",
+  "network": {
+    "hosts": ["api.forenod.com", "mcp.forenod.com"]
+  }
+}

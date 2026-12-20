@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/cli/src/**/*.ts",
+    "packages/cli/test/**/*.ts",
+    "packages/db/src/**/*.ts",
+    "packages/db/test/**/*.ts",
+    "packages/game/src/**/*.ts",
+    "packages/game/test/**/*.ts",
+    "packages/model/src/**/*.ts",
+    "packages/model/test/**/*.ts",
+    "packages/record/src/**/*.ts",
+    "packages/record/test/**/*.ts",
+    "packages/taxonomy/src/**/*.ts",
+    "packages/taxonomy/test/**/*.ts",
+    "apps/api/src/**/*.ts",
+    "apps/api/test/**/*.ts",
+    "apps/mcp/src/**/*.ts",
+    "apps/mcp/test/**/*.ts",
+    "infra/*.ts",
+    "infra/test/*.ts"
+  ],
+  "exclude": ["**/node_modules", "**/dist"]
+}

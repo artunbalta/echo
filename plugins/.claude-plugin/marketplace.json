@@ -1,0 +1,15 @@
+{
+  "name": "forenod",
+  "owner": { "name": "Forenod", "url": "https://forenod.com" },
+  "metadata": { "description": "Forenod for Claude Code. It nods before you do." },
+  "plugins": [
+    {
+      "name": "forenod",
+      "source": "./forenod",
+      "description": "Seals a guess before every permission you answer, and earns your agent permission one action at a time.",
+      "category": "productivity",
+      "keywords": ["permissions", "approvals", "hooks", "mcp"],
+      "homepage": "https://forenod.com/connect"
+    }
+  ]
+}

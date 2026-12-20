@@ -1,0 +1,129 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
+import { here } from '@/server/lang';
+import { load } from '@/server/api';
+import { Language } from './Language';
+import s from './Site.module.css';
+
+export const Arrow = () => (
+  <svg data-arrow="" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M2 12h19M13 4l8 8-8 8" stroke="currentColor" strokeWidth="1.7" />
+  </svg>
+);
+
+export interface Me {
+  user: { id: string; email: string | null; name: string | null } | null;
+  fresh?: boolean;
+  /** a computer is connected */ linked?: boolean;
+  plan?: any;
+  settings?: any;
+}
+/** Who is here? A guest who has only played does not count as signed in. */
+export async function me(): Promise<Me> {
+  const r = await load<any>('/me');
+  return r.ok && r.data?.user?.email ? r.data : { user: null };
+}
+
+export async function Header({
+  on,
+  app,
+  wide,
+}: {
+  on?: string;
+  app?: boolean;
+  /** the page already has its own margins */ wide?: boolean;
+}) {
+  const [{ t }, who, played] = [await here(), await me(), (await cookies()).has('forenod')];
+  const to = (href: string, text: string) => (
+    <Link href={href} prefetch={false} aria-current={on === href ? 'page' : undefined}>
+      {text}
+    </Link>
+  );
+  return (
+    <header className={s.header} data-wide={wide || undefined}>
+      <Link className={s.logo} href={app ? '/app' : '/'}>
+        Forenod
+      </Link>
+      <nav aria-label={t('Main', 'Ana menü')}>
+        {app ? (
+          <>
+            {to('/app', t('Today', 'Bugün'))}
+            {to('/play?daily=1', t('Play', 'Oyna'))}
+            {to('/me', t('You', 'Sen'))}
+            {to('/app/record', t('Record', 'Kayıt'))}
+            {to('/app/settings', t('Settings', 'Ayarlar'))}
+          </>
+        ) : (
+          <>
+            {to('/play', t('Play', 'Oyna'))}
+            {/* somebody who has played has a page about them, also before they sign in */}
+            {!who.user && played && to('/me', t('You', 'Sen'))}
+            {to('/pricing', t('Pricing', 'Fiyat'))}
+            {who.user ? to('/app', t('Dashboard', 'Panel')) : to('/signin', t('Sign in', 'Giriş'))}
+          </>
+        )}
+      </nav>
+    </header>
+  );
+}
+
+export async function Footer({ note }: { note?: ReactNode } = {}) {
+  const { lang, t } = await here();
+  return (
+    <footer className={s.footer}>
+      <nav aria-label={t('More', 'Diğer sayfalar')}>
+        <Link href="/" prefetch={false}>
+          Forenod
+        </Link>
+        <Link href="/connect" prefetch={false}>
+          {t('Connect', 'Bağla')}
+        </Link>
+        <Link href="/verify" prefetch={false}>
+          {t('Check a record', 'Kayıt denetle')}
+        </Link>
+        <Link href="/transparency" prefetch={false}>
+          {t('Transparency log', 'Açık kayıt')}
+        </Link>
+        <Link href="/privacy" prefetch={false}>
+          {t('Privacy', 'Gizlilik')}
+        </Link>
+        <Link href="/terms" prefetch={false}>
+          {t('Terms', 'Koşullar')}
+        </Link>
+        <Link href="/status" prefetch={false}>
+          {t('Status', 'Durum')}
+        </Link>
+        <Language lang={lang} />
+      </nav>
+      {note}
+    </footer>
+  );
+}
+
+/** A page of words, or of rows. */
+export async function Paper({
+  children,
+  on,
+  app,
+  sample,
+}: {
+  children: ReactNode;
+  on?: string;
+  app?: boolean;
+  sample?: boolean;
+}) {
+  const { t } = await here();
+  return (
+    <div className={s.paper}>
+      {(sample ?? process.env.FORENOD_SAMPLE === '1') && app && (
+        <aside className={s.sample}>
+          {t('Sample. Everything here is invented.', 'Örnek. Buradaki her şey uydurma.')}
+        </aside>
+      )}
+      <Header on={on} app={app} />
+      <main>{children}</main>
+      <Footer />
+    </div>
+  );
+}

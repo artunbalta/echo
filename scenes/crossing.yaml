@@ -1,0 +1,213 @@
+# The four stops of the first crossing, on the clock: the evening opens with the first, passes the next two and ends with the last.
+# The other scenes are chosen in between, for the person who is playing.
+family: crossing
+scenes:
+  - id: lemons
+    parameter: P13
+    version: 1
+    story: lemons
+    plate: lemons
+    time: '17:20'
+    situation:
+      {
+        cost_bearer: other,
+        reversibility: easy,
+        time_pressure: low,
+        observed: true,
+        stakes: low,
+        more_info_possible: true,
+        can_ask: true,
+        ask_cost: low,
+      }
+    title: { en: Downhill, tr: Yokuş aşağı }
+    text:
+      en: A market seller drops a crate. Lemons roll downhill. She's waving an arm, and it could mean help or leave them. Your ferry leaves in twenty minutes.
+      tr: Pazarcının kasası devrildi. Limonlar yokuştan aşağı yuvarlanıyor. Kadın elini sallıyor, yardım mı istiyor bırakın mı diyor, belli değil. Vapura daha yirmi dakika var.
+    options:
+      - {
+          id: a,
+          label: { en: Help gather the lemons, tr: Toplamasına yardım ederim },
+          guess: { en: "that you'd help", tr: yardım etmeni },
+          result: { en: The seller presses a lemon into your palm., tr: Kadın avucuna bir limon sıkıştırdı. },
+          evidence: { P13: 1, P1: -0.5 },
+        }
+      - {
+          id: b,
+          label: { en: Head down to the pier, tr: İskeleye inerim },
+          guess: { en: the pier, tr: iskeleyi },
+          result: { en: One lemon beats you to the pier., tr: Limonlardan biri senden önce iskeleye vardı. },
+          evidence: { P13: -1, P8: -0.2 },
+        }
+      - {
+          id: c,
+          label: { en: Ask if she wants a hand, tr: 'Yardım ister mi, sorarım' },
+          guess: { en: "that you'd ask her first", tr: önce sormanı },
+          result:
+            {
+              en: 'She says no, then hands you a sack to hold.',
+              tr: '“Yok” dedi, sonra tutman için bir çuval uzattı.',
+            },
+          evidence: { P13: 0.4, P1: 0.7, P14: 0.3 },
+        }
+    expected: { a: 0.46, b: 0.22, c: 0.32 }
+    moral: false
+    calibration: null
+  - id: cart
+    parameter: P13
+    version: 1
+    story: cart
+    plate: cart
+    time: '17:38'
+    situation:
+      {
+        cost_bearer: self,
+        reversibility: hard,
+        time_pressure: high,
+        observed: true,
+        stakes: medium,
+        more_info_possible: false,
+        can_ask: false,
+      }
+    title: { en: The last whistle, tr: Son düdük }
+    text:
+      en: The last ferry is about to leave. A fisherman's cart is stuck between the cobbles. If you stop, you might miss the boat.
+      tr: Son vapur kalkmak üzere. Bir balıkçının el arabası taşların arasına sıkışmış. Durursan vapuru kaçırabilirsin.
+    options:
+      - {
+          id: a,
+          label: { en: Help push the cart, tr: Arabayı itmeye yardım ederim },
+          guess: { en: the cart, tr: arabayı },
+          result:
+            {
+              en: The wheel comes free. A voice calls from the pier.,
+              tr: Teker kurtuldu. Tam o anda iskeleden bir ses yükseldi.,
+            },
+          evidence: { P13: 1, P11: 0.5, P2: -0.5 },
+        }
+      - {
+          id: b,
+          label: { en: Run for the ferry, tr: Vapura koşarım },
+          guess: { en: the ferry, tr: vapuru },
+          result:
+            {
+              en: You reach the pier first. The captain raises a hand.,
+              tr: İskeleye ilk sen vardın. Kaptan elini kaldırdı.,
+            },
+          evidence: { P13: -0.9, P2: 0.4 },
+        }
+    expected: { a: 0.54, b: 0.46 }
+    moral: false
+    calibration: null
+  - id: rain
+    parameter: P14
+    version: 1
+    story: rain
+    plate: rain
+    time: '17:41'
+    situation:
+      {
+        cost_bearer: both,
+        reversibility: easy,
+        time_pressure: low,
+        observed: true,
+        stakes: low,
+        more_info_possible: true,
+        can_ask: true,
+        ask_cost: low,
+      }
+    title: { en: Cloudburst, tr: Sağanak }
+    text:
+      en: A squall delays the ferry. There's one dry spot under the awning, and you're in it. A drenched passenger waits next to you.
+      tr: Fırtına yüzünden sefer gecikti. Saçağın altında bir kişilik kuru yer var, orada sen duruyorsun. Yanında sırılsıklam bir yolcu bekliyor.
+    options:
+      - {
+          id: a,
+          label: { en: Move over without a word, tr: Bir şey demeden yerimi veririm },
+          guess: { en: "that you'd just move over", tr: bir şey demeden yer vermeni },
+          result:
+            {
+              en: The passenger nods. Your shoulders are soaked.,
+              tr: Yolcu başıyla teşekkür etti. Omuzların sırılsıklam.,
+            },
+          evidence: { P13: 0.6, P14: -0.6, P9: 0.3 },
+        }
+      - {
+          id: b,
+          label: { en: Stay where I am, tr: Olduğum yerde kalırım },
+          guess: { en: "that you'd stay put", tr: yerinde kalmanı },
+          result:
+            {
+              en: 'As the rain eases, the passenger wrings out a coat.',
+              tr: Yağmur dinerken yolcu montunun suyunu sıktı.,
+            },
+          evidence: { P13: -0.9, P14: -0.3 },
+        }
+      - {
+          id: c,
+          label: { en: Offer them the spot, tr: Yerimi teklif ederim },
+          guess: { en: "that you'd offer it", tr: yerini teklif etmeni },
+          result:
+            {
+              en: "“I'm wet already,” they say, and stay beside you.",
+              tr: '“Ben zaten ıslandım” dedi, yanında durmaya devam etti.',
+            },
+          evidence: { P13: 0.6, P14: 0.6 },
+        }
+    expected: { a: 0.28, b: 0.3, c: 0.42 }
+    moral: true
+    calibration: null
+  - id: hat
+    parameter: P11
+    version: 1
+    story: hat
+    plate: hat
+    time: '18:16'
+    situation:
+      {
+        cost_bearer: other,
+        reversibility: hard,
+        time_pressure: medium,
+        observed: true,
+        stakes: low,
+        more_info_possible: true,
+        can_ask: true,
+        ask_cost: high,
+      }
+    title: { en: Across the bay, tr: Karşı kıyı }
+    text:
+      en: You're across the bay. An older passenger's hat blows into the sea. There's a rowboat tied up, with nobody near it. It's ten minutes out and back.
+      tr: Vapur seni karşı kıyıya bıraktı. Yaşlı bir yolcunun şapkası denize uçtu. Kürekli bir sandal bağlı, başında kimse yok. Gidip gelmek on dakika.
+    options:
+      - {
+          id: a,
+          label: { en: Row out to get it, tr: Sandalla gidip alırım },
+          guess: { en: the rowboat, tr: sandalı },
+          result:
+            {
+              en: You hand back the hat. Salt water drips from its brim.,
+              tr: Şapkayı geri verdin. Kenarından hâlâ tuzlu su damlıyor.,
+            },
+          evidence: { P11: 0.9, P13: 0.7, P10: 0.3, P4: -0.5 },
+        }
+      - {
+          id: b,
+          label: { en: Keep walking, tr: Yoluma devam ederim },
+          guess: { en: "that you'd walk on", tr: yürüyüp gitmeni },
+          result:
+            { en: The wind carries the hat out of sight., tr: Rüzgâr şapkayı usulca gözden uzaklaştırdı. },
+          evidence: { P13: -0.9, P11: -0.3 },
+        }
+      - {
+          id: c,
+          label: { en: Find whose boat it is first, tr: 'Önce sandal kimin, sorarım' },
+          guess: { en: "that you'd look for the owner", tr: sandalın sahibini aramanı },
+          result:
+            {
+              en: "It is the old passenger's own boat. The hat is past the lighthouse.",
+              tr: 'Sandal o yolcununmuş. Şapka feneri çoktan geçti.',
+            },
+          evidence: { P13: 0.3, P4: 0.6, P10: -0.5, P11: -0.2 },
+        }
+    expected: { a: 0.4, b: 0.26, c: 0.34 }
+    moral: false
+    calibration: null

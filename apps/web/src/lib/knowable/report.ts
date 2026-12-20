@@ -62,17 +62,17 @@ export function reportHtml(res: AuditResult, opts: ReportOptions = {}): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>
-:root { --paper: #fbf7ee; --ink: #1c1326; --muted: #5f5568; --rule: #ddd3c0; --alone: #c8603b; --look: #7a4fb3; }
+:root { --paper:#fff; --ink:#000; --muted:#000; --rule:#ccc; --alone:#000; --look:#000; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 36px 20px 64px; }
-h1 { font: 600 30px/1.2 ui-serif, Georgia, Cambria, "Times New Roman", serif; margin: 0 0 6px; }
-h2 { font: 600 19px/1.3 ui-serif, Georgia, Cambria, "Times New Roman", serif; margin: 36px 0 8px; }
-p { margin: 0 0 10px; max-width: 76ch; }
-.meta, small, .note { color: var(--muted); }
-.meta { font-size: 13px; margin-bottom: 18px; }
-.flag { border: 1px solid var(--alone); border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; max-width: none; }
-.wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: #fffdf8; margin-top: 14px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing:-.018em; }
+main { width:min(89.6vw,1280px); margin:auto; padding:clamp(32px,5vw,75px) 0; }
+h1,h2 { font-weight:500; letter-spacing:-.052em; line-height:1.04; }
+h1 { font-size:clamp(40px,5vw,74px); margin:0 0 18px; }
+h2 { font-size:clamp(28px,3vw,42px); margin:52px 0 24px; }
+p { margin:0 0 14px; max-width:74ch; }
+.meta { font-size:14px; margin-bottom:26px; }
+.flag { border-top:1px solid; padding:20px 0 0; margin-bottom:22px; }
+.wrap { overflow-x:auto; border-block:1px solid; margin-top:20px; }
 .wrap.narrow { max-width: 620px; }
 .narrow tr:last-child td { font-weight: 650; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
@@ -90,16 +90,25 @@ td.plot div { position: relative; height: 16px; }
 td.plot b { position: absolute; top: -9px; bottom: -9px; width: 1px; background: var(--ink); }
 td.plot i { position: absolute; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 td.plot i.alone { top: 3px; height: 10px; background: var(--alone); }
-td.plot i.under { border-radius: 3px 0 0 3px; }
-td.plot i.over { border-radius: 0 3px 3px 0; }
-td.plot i.look { top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--look); box-shadow: 0 0 0 2px #fffdf8; }
+td.plot i.look { top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--look); box-shadow: 0 0 0 2px #fff; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
-.key span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--c); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.key span::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 6px; background: var(--c); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .key span.dot::before { width: 10px; border-radius: 50%; }
 .key span.line::before { width: 1px; height: 12px; border-radius: 0; vertical-align: -2px; }
 .key span.plain::before { display: none; }
 .note { font-size: 13px; margin-top: 14px; }
-@media print { body { background: #fff; } main { padding: 0; } .wrap { background: #fff; break-inside: avoid; } }
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body { font-size:10pt; }
+  main { width:100%; padding:0; }
+  h1 { font-size:25pt; } h2 { font-size:18pt; }
+  table { font-size:9pt; }
+  th,td { padding-inline:4px; }
+  td.name { min-width:90px; overflow-wrap:anywhere; }
+  td.plot { min-width:110px; }
+  .wrap { overflow:visible; }
+  tr { break-inside:avoid; }
+}
 </style>
 <main>
 <h1>${esc(title)}</h1>

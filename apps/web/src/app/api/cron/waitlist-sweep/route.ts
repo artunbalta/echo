@@ -1,3 +1,4 @@
+import { sweepLive } from "@/lib/live/server";
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { hasFal, submitPortrait, fetchResult, extract } from "@/lib/fal-portrait";
@@ -61,6 +62,8 @@ async function webhookUrl(): Promise<string> {
 
 export async function GET(req: Request) {
   if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
+  await sweepLive();
 
   // 0. RETENTION (C35, SOC-2.G). It rides this cron rather than having one of its own, and that is
   //    a constraint rather than tidiness: Vercel's Hobby plan permits at most one cron run per day

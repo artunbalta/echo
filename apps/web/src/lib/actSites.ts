@@ -65,6 +65,8 @@ const ITEM_OF_GESTURE: Partial<Record<Gesture, HandItem>> = {
 };
 const ITEM_OF_CARRIED: Record<string, HandItem> = { bread: "loaf", loaf: "loaf", berries: "berry", herbs: "weed", ore: "lump", shell: "lump", driftwood: "log", fish: "food", grain: "grain", seed: "seed" };
 
+export const carriedItem = (id: string) => ITEM_OF_CARRIED[id] ?? "lump";
+
 export interface ActThing {
   ref: string;
   kind: ThingKind | "self";

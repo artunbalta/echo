@@ -1,0 +1,178 @@
+.ink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+.keel,
+.smoke,
+.gulls,
+.bob,
+.sway,
+.drip,
+.steam,
+.rain,
+.blink,
+.tick,
+.drift,
+.flap {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sway {
+  transform-origin: 50% 0;
+}
+.asks {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .asks {
+    animation: asks 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .keel {
+    animation: keel 5.7s ease-in-out infinite;
+  }
+  .smoke {
+    animation: draft 3.3s ease-in-out infinite;
+  }
+  .gulls {
+    animation: glide 9s ease-in-out infinite;
+  }
+  .bob {
+    animation: bob 5.6s ease-in-out infinite;
+  }
+  .sway {
+    animation: sway 6.4s ease-in-out infinite;
+  }
+  .drift {
+    animation: drift 9s ease-in-out infinite;
+  }
+  .steam {
+    animation: steam 4.2s ease-in-out infinite;
+  }
+  .rain {
+    animation: fall 1.45s linear infinite;
+  }
+  .rain + .rain {
+    animation-duration: 1.06s;
+    animation-delay: -0.64s;
+  }
+  .drip {
+    animation: drip 3.6s ease-in infinite;
+  }
+  .blink {
+    animation: blink 5s steps(1) infinite;
+  }
+  .tick {
+    animation: tick 8s linear infinite;
+    transform-origin: 50% 100%;
+  }
+  .flap {
+    animation: flap 3.1s ease-in-out infinite;
+    transform-origin: 0 50%;
+  }
+}
+@keyframes keel {
+  50% {
+    transform: translate(1px, 1.85px);
+  }
+}
+@keyframes draft {
+  50% {
+    transform: scale(1.18, 1.12) skewX(-8deg);
+  }
+}
+@keyframes glide {
+  50% {
+    transform: translate(9px, -4px) rotate(-5deg);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(1.6px) rotate(-0.8deg);
+  }
+}
+@keyframes sway {
+  25% {
+    transform: rotate(1.6deg);
+  }
+  75% {
+    transform: rotate(-1.6deg);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(-4px, 1px) rotate(-2deg);
+  }
+  40% {
+    transform: translate(5px, -1px) rotate(2deg);
+  }
+  75% {
+    transform: translate(8px, 1px) rotate(-1deg);
+  }
+}
+@keyframes steam {
+  50% {
+    transform: translate(2px, -4px) scaleX(0.84);
+  }
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  17%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-11px, 26px);
+    opacity: 0;
+  }
+}
+@keyframes drip {
+  0%,
+  55% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  0%,
+  92% {
+    opacity: 1;
+  }
+  93%,
+  96% {
+    opacity: 0;
+  }
+}
+@keyframes tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flap {
+  50% {
+    transform: skewY(5deg);
+  }
+}
+@keyframes asks {
+  from {
+    transform: scale(0.3);
+  }
+}

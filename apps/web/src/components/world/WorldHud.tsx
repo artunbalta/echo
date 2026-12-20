@@ -28,6 +28,7 @@
  * NO BUTTON TAKES FOCUS. Space is jump and WASD walks, so a focused button would eat both; each one
  * cancels its mousedown, as the inspector and the meter do.
  */
+import { LetterLink } from "@/components/first/Crossing";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -36,6 +37,7 @@ import { useSound } from "@/components/world/SoundToggle";
 import type { ConsentState } from "@/game/world/measure";
 import type { PlanetWorld } from "@/game/world/PlanetWorld";
 import { LANG_NAME, LANGS, setLang, t, useLang } from "@/lib/i18n";
+import LanternHud from "./LanternHud";
 import { openPanel, usePanel, useWaiting } from "@/lib/panels";
 import { useVillageNews } from "@/lib/villageNews";
 
@@ -73,7 +75,9 @@ export interface WorldHudProps {
   coarse: boolean;
   consent: ConsentState;
   /** The recognition meter, drawn under the name. */
+  observe?:import("./useVillageMemory").Observe;
   meter: ReactNode;
+  readiness?: ReactNode;
   /** Under the meter: the envelopes waiting to be opened (C89), or nothing. */
   under?: ReactNode;
   /** The way back to the planet was pressed: the page may stop it (C89: envelopes never opened). */
@@ -85,11 +89,13 @@ export interface WorldHudProps {
    * inspector), and no meetings. What you see of yourself afterwards cannot shape what you did before.
    */
   study?: boolean;
+  mayMeet?: boolean;
+  preview?: boolean;
   /** The village can be entered as a room with friends (C101): the menu offers the door. */
   rooms?: boolean;
 }
 
-export default function WorldHud({ world, name, owned, shore, cell, coarse, consent, meter, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false }: WorldHudProps) {
+export default function WorldHud({ world, observe,name, owned, shore, cell, coarse, consent, meter, readiness, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
   const lang = useLang();
   const waiting = useWaiting();
   const panelOpen = usePanel() !== null;
@@ -112,6 +118,7 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
     setMapOpen(kept(MAP_KEY) === "open");
   }, []);
   const toggleMap = () => {
+    if(!mapOpen)observe?.("map","village");
     keep(MAP_KEY, mapOpen ? "closed" : "open");
     setMapOpen(!mapOpen);
   };
@@ -156,22 +163,41 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
     setMenuOpen(false);
     window.dispatchEvent(new Event(event));
   };
+  const meet = () => {
+    setMenuOpen(false);
+    openPanel("encounter");
+  };
+  const meetTitle = lang === "tr" ? "Yankınla tanış" : "Meet your Echo";
+  const rings = "M9 8a3.75 3.75 0 1 1-7.5 0A3.75 3.75 0 1 1 9 8zM14.5 8a3.75 3.75 0 1 1-7.5 0A3.75 3.75 0 1 1 14.5 8z";
 
   return (
     <>
+      <div className="world-lens" aria-hidden="true" />
+      <div className="village-overview">
+      {!study && <LanternHud world={world} hidden={consent==="unset"||panelOpen||controls||menuOpen||inspecting} coarse={coarse}/>}
       {/* ── top left: where you are, and your echo ──────────────────────────────── */}
-      <div className="pointer-events-none absolute left-4 top-3 z-20 flex max-w-[min(380px,58vw)] flex-col gap-1.5">
+      <div data-hud-identity className={`pointer-events-none absolute left-4 top-3 z-20 flex flex-col gap-1.5 ${preview ? "max-w-[calc(100vw-2rem)]" : "max-w-[min(380px,58vw)]"}`}>
         <h1
           data-place-name
-          className={`hud-shadow font-serif text-[22px] leading-tight text-parchment transition-opacity duration-[1500ms] max-sm:text-lg ${named ? "opacity-100" : "opacity-60"}`}
+          className={`hud-shadow max-w-[54vw] truncate font-serif text-[22px] leading-tight text-parchment transition-opacity duration-[1500ms] max-sm:text-lg ${named ? "opacity-100" : "opacity-60"}`}
         >
           {title}
         </h1>
         {/* One row, and each thing in it says what it is: the echo's mark, and what it has waiting. */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div data-hud-actions className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[390px]:gap-1 max-[390px]:[&>*]:px-1 max-[390px]:[&>*]:text-[12px]" : ""}`}>
           {meter}
           {under}
+          {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (
+            <>
+            <LetterLink className="hud-in pointer-events-auto inline-flex min-h-[40px] items-center bg-black px-2 text-[13px] font-medium text-white hover:bg-neutral-800" />
+            <button data-meet-echo type="button" onClick={meet} onMouseDown={noFocus}
+              className="hud-in pointer-events-auto inline-flex min-h-[40px] items-center bg-white px-4 text-sm max-sm:px-2 max-sm:text-[13px] font-medium tracking-tight text-black hover:bg-neutral-200">
+              {meetTitle}
+            </button>
+            </>
+          ) : null}
         </div>
+        {!study && !panelOpen && !menuOpen && !inspecting && !mapOpen && readiness}
         {news.length > 0 ? (
           <ul data-village-news className="mt-0.5 space-y-1">
             {news.map((n, i) => (
@@ -182,6 +208,8 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
             ))}
           </ul>
         ) : null}
+      </div>
+
       </div>
 
       {/* ── top right: the map, the menu, the way out ───────────────────────────── */}
@@ -199,7 +227,7 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
           </svg>
           <span className="max-sm:hidden">{t(lang, "hud.menu")}</span>
         </button>
-        <Link href="/" data-hud-back aria-label={t(lang, "hud.backLong")} title={t(lang, "hud.backLong")} onMouseDown={noFocus} onClick={onBack} className="hud-btn gap-1.5 px-3 text-[12px]" style={{ display: "inline-flex" }}>
+        <Link href="/echo" data-hud-back aria-label={t(lang, "hud.backLong")} title={t(lang, "hud.backLong")} onMouseDown={noFocus} onClick={onBack} className="hud-btn gap-1.5 px-3 text-[12px]" style={{ display: "inline-flex" }}>
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 1.5H2.5v10H5M8.5 4l2.5 2.5L8.5 9M11 6.5H5" />
           </svg>
@@ -211,6 +239,10 @@ export default function WorldHud({ world, name, owned, shore, cell, coarse, cons
             {study ? null : (
               <>
                 <p className={group}>{t(lang, "menu.group.echo")}</p>
+                {mayMeet && <button type="button" role="menuitem" data-hud-encounter onMouseDown={noFocus} onClick={meet} className={item}>
+                  <Glyph d={rings} />
+                  <span className="flex-1 text-white">{meetTitle}</span>
+                </button>}
                 <button type="button" role="menuitem" data-hud-envelopes onMouseDown={noFocus} onClick={ask("echo:envelopes")} className={item}>
                   <Glyph d="M1.5 3.5h13v9h-13zM1.8 3.9 8 8.6l6.2-4.7" />
                   <span className="flex-1">{t(lang, "menu.envelopes")}</span>

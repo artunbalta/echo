@@ -18,7 +18,7 @@
  *    `net.connect()` resolved, around the pre-connect spawn default. Any archipelago slot further
  *    out than that window stood on bare sea.
  *
- * Run:  npm run test -w @echo/web
+ * Run:  npm run test -w @forenod/web
  */
 import test from "node:test";
 import assert from "node:assert/strict";

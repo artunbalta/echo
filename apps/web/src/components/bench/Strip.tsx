@@ -25,7 +25,7 @@ const STEP = [0, -9, 9];
 export function Strip({ lanes }: { lanes: StripLane[] }) {
   const scale = scaleFor(lanes.flatMap((l) => l.shares));
   return (
-    <figure className="kn-surface m-0 rounded-xl border border-parchment/10 bg-ink-deep/55 px-4 pb-1 pt-4 sm:px-5">
+    <figure className="m-0 border-y border-black pb-1 pt-4">
       <div className="space-y-3">
         {lanes.map((lane) => {
           const sorted = [...lane.shares].sort((a, b) => a - b);
@@ -36,18 +36,31 @@ export function Strip({ lanes }: { lanes: StripLane[] }) {
           });
           return (
             <div key={lane.label}>
-              <p className="text-[12.5px] leading-snug text-parchment/70">{lane.label}</p>
-              <div className="relative mt-1 h-9" role="img" aria-label={`${lane.label}: ${sorted.map((s) => pct(s)).join(", ")}`}>
+              <p className="text-[14px] leading-snug">{lane.label}</p>
+              <div
+                className="relative mt-1 h-9"
+                role="img"
+                aria-label={`${lane.label}: ${sorted.map((s) => pct(s)).join(", ")}`}
+              >
                 <div className="absolute inset-y-0 left-[6px] right-[6px]">
                   {scale.ticks.map((t) => (
-                    <span key={t} className="kn-mark absolute inset-y-[-6px] w-px" style={{ left: `${scale.at(t)}%`, background: t === 0 ? "var(--kn-zero)" : "var(--kn-grid)" }} />
+                    <span
+                      key={t}
+                      className="kn-mark absolute inset-y-[-6px] w-px"
+                      style={{ left: `${scale.at(t)}%`, background: t === 0 ? "var(--kn-zero)" : "var(--kn-grid)" }}
+                    />
                   ))}
                   {placed.map(({ s, dy }, i) => (
                     <span
                       key={i}
                       title={pct(s)}
                       className="kn-mark absolute top-1/2 h-[10px] w-[10px] rounded-full"
-                      style={{ left: `${scale.at(s)}%`, transform: `translate(-50%, calc(-50% + ${dy}px))`, background: `var(--kn-${lane.colour})`, boxShadow: "0 0 0 2px var(--kn-ring)" }}
+                      style={{
+                        left: `${scale.at(s)}%`,
+                        transform: `translate(-50%, calc(-50% + ${dy}px))`,
+                        background: `var(--kn-${lane.colour})`,
+                        boxShadow: "0 0 0 2px var(--kn-ring)",
+                      }}
                     />
                   ))}
                 </div>

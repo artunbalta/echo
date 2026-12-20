@@ -2,12 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm install",
-  "buildCommand": "npm run build:shared && npm run build -w @echo/web && mkdir -p public && cp -R apps/web/public/. public/",
+  "buildCommand": "npm run build:shared && npm run build -w @forenod/web && mkdir -p public && cp -R apps/web/public/. public/",
   "outputDirectory": "apps/web/.next",
   "crons": [
     {
       "path": "/api/cron/waitlist-sweep",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/v1/cron/tick",
+      "schedule": "0 7 * * *"
     }
   ]
 }

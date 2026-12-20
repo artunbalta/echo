@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const pass = passFor(code);
-  if (!pass) return NextResponse.redirect(new URL("/#waitlist", req.url), 303);
+  if (!pass) return NextResponse.redirect(new URL("/echo#waitlist", req.url), 303);
   // A room is named as the door writes it, and only for a village that has rooms; any other is the village.
   const room = ROOM_VILLAGES.includes(OPEN_VILLAGE) ? normalizeRoomCode(new URL(req.url).searchParams.get("room")) : null;
   const res = NextResponse.redirect(new URL(room ? `${OPEN_VILLAGE_PATH}?room=${room}` : OPEN_VILLAGE_PATH, req.url), 303);

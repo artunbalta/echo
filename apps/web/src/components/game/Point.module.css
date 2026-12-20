@@ -1,0 +1,192 @@
+/* The point and its way: one sheet, hairlines, and a handle that runs along the lower edge. */
+.point {
+  position: relative;
+}
+.point svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #000;
+  border-bottom: 0;
+  overflow: hidden;
+}
+.axis {
+  stroke: #000;
+  stroke-opacity: 0.22;
+  fill: none;
+}
+.ends text {
+  font:
+    400 13px 'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.01em;
+  fill: #555;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+}
+.rest,
+.gone {
+  fill: none;
+  stroke: #000;
+  stroke-linejoin: round;
+}
+.rest {
+  stroke-opacity: 0.25;
+}
+.gone {
+  stroke-width: 1.7;
+}
+.stop {
+  fill: #000;
+}
+.ahead {
+  fill: #bbb;
+}
+.cross {
+  stroke: #000;
+  stroke-width: 1.6;
+}
+.last {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 1.3;
+}
+.name,
+.you text {
+  font:
+    italic 400 19px 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.02em;
+  fill: #000;
+}
+.you text {
+  font-size: 24px;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+}
+.point input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 44px;
+  margin: -22px 0 -10px;
+  background: linear-gradient(#000, #000) center / 100% 1px no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.point input:active {
+  cursor: grabbing;
+}
+.point input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  background: #000;
+  border: 0;
+  border-radius: 0;
+}
+.point input::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  background: #000;
+  border: 0;
+  border-radius: 0;
+}
+.point input:focus-visible {
+  outline: none;
+}
+.point input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+.point input:focus-visible::-moz-range-thumb {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+.point figcaption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.point figcaption p {
+  min-height: 3.2em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.point figcaption p span,
+.point figcaption i {
+  display: block;
+}
+.point figcaption i {
+  margin-top: 1px;
+  font:
+    italic 400 19px/1.25 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.015em;
+}
+.point figcaption button {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  margin: -12px 0 0;
+  padding: 12px 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+}
+.point figcaption button span {
+  border-bottom: 1px solid #000;
+}
+.point figcaption small {
+  display: inline-block;
+  min-width: 2.6em;
+  font-size: 13px;
+  color: #555;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 860px) {
+  .ends text {
+    font-size: 15px;
+  }
+  .name {
+    font-size: 21px;
+  }
+  .point figcaption p {
+    min-height: 4.6em;
+  }
+  .you text {
+    font-size: 27px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .you {
+    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .gone {
+    transition: stroke-dasharray 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* under a hand there is nothing to wait for */
+  .you[data-quick],
+  .gone[data-quick] {
+    transition-duration: 0.07s;
+  }
+}

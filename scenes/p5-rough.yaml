@@ -1,0 +1,65 @@
+family: p5-rough
+parameter: P5
+scenes:
+  - id: sign.seen
+    version: 1
+    story: sign
+    plate: sign
+    pair: { with: sign.unseen, differs: observed }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: true, stakes: medium, more_info_possible: false, can_ask: true }
+    title: { en: The new sign, tr: Yeni tabela }
+    text:
+      en: You promised the ferry a new sign by tonight. It will hang over the main gate, where everyone walks under it. The letters are right, but the edges are rough. With one more day they'd be beautiful.
+      tr: Vapura bu akşama yeni bir tabela sözü verdin. Ana kapının üstüne asılacak, herkes altından geçecek. Harfler doğru ama kenarları pürüzlü. Bir gün daha olsa çok güzel olacak.
+    options:
+      - { id: a, label: { en: Hang it tonight, tr: Bu akşam asarım }, guess: { en: tonight, tr: bu akşamı }, result: { en: "From below, nobody sees the edges. You do.", tr: "Aşağıdan kenarlar görünmüyor. Sen görüyorsun." }, evidence: { P5: -1.0, P7: -0.2 } }
+      - { id: b, label: { en: Ask for one more day, tr: Bir gün daha isterim }, guess: { en: one more day, tr: bir günü daha }, result: { en: The gate goes one night without a name., tr: Kapı bir gece isimsiz kaldı. }, evidence: { P5: 0.9, P8: 0.2 } }
+    expected: { a: 0.48, b: 0.52 }
+    moral: false
+    calibration: null
+  - id: sign.unseen
+    version: 1
+    story: sign
+    plate: sign
+    pair: { with: sign.seen, differs: observed }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: medium, more_info_possible: false, can_ask: true }
+    title: { en: The sign nobody sees, tr: Kimsenin görmediği tabela }
+    text:
+      en: You promised the ferry a new sign by tonight. It will hang in the engine room, where only the engineer goes. The letters are right, but the edges are rough. With one more day they'd be beautiful.
+      tr: Vapura bu akşama yeni bir tabela sözü verdin. Makine dairesine asılacak, oraya yalnız makinist girer. Harfler doğru ama kenarları pürüzlü. Bir gün daha olsa çok güzel olacak.
+    options:
+      - { id: a, label: { en: Hang it tonight, tr: Bu akşam asarım }, guess: { en: tonight, tr: bu akşamı }, result: { en: The engineer wipes his hands before he touches it., tr: Makinist dokunmadan önce ellerini sildi. }, evidence: { P5: -0.7 } }
+      - { id: b, label: { en: Ask for one more day, tr: Bir gün daha isterim }, guess: { en: one more day, tr: bir günü daha }, result: { en: "The engineer says: take two, it's only me.", tr: "Makinist “İki gün al,” dedi, “zaten bir ben varım.”" }, evidence: { P5: 1.2 } }
+    expected: { a: 0.7, b: 0.3 }
+    moral: false
+    calibration: null
+  - id: verse.new
+    version: 1
+    story: verse
+    plate: accordion
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: true, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: A verse that's nearly right, tr: Neredeyse olmuş bir dize }
+    text:
+      en: The harbour choir sings tonight, and they've asked for your new verse. It's nearly right. One line still limps. You could let them sing it as it is, or give them the old verse and keep working.
+      tr: Liman korosu bu akşam söylüyor, senden yeni kıtanı istediler. Neredeyse oldu. Bir dizesi hâlâ topallıyor. Olduğu gibi söylesinler diyebilirsin ya da eski kıtayı verip yazmaya devam edersin.
+    options:
+      - { id: a, label: { en: Let them sing the new one, tr: Yenisini söylesinler }, guess: { en: the new verse, tr: yeni kıtayı }, result: { en: The limping line gets the loudest clap., tr: En çok alkışı topallayan dize aldı. }, evidence: { P5: -1.0, P7: -0.3 } }
+      - { id: b, label: { en: Give them the old one, tr: Eskisini veririm }, guess: { en: the old verse, tr: eski kıtayı }, result: { en: You hum the new one under the old., tr: "Eskisi söylenirken yenisini mırıldandın." }, evidence: { P5: 0.9, P7: 0.2 } }
+    expected: { a: 0.5, b: 0.5 }
+    moral: false
+    calibration: null
+  - id: chart.visitors
+    version: 1
+    story: chart
+    plate: map
+    situation: { cost_bearer: both, reversibility: easy, time_pressure: high, observed: true, stakes: low, more_info_possible: true, can_ask: false }
+    title: { en: The visitors' map, tr: Ziyaretçi haritası }
+    text:
+      en: You've drawn a map of the island for visitors. All the paths are there. Two of the names may be misspelled, and the person who'd know is asleep. The first boat lands in an hour with forty people and no map.
+      tr: Ziyaretçiler için adanın haritasını çizdin. Bütün yollar var. İki ismin yazımı yanlış olabilir, bilen kişi de uyuyor. İlk tekne bir saate, kırk kişiyle ve haritasız geliyor.
+    options:
+      - { id: a, label: { en: Hand it out, tr: Dağıtırım }, guess: { en: that you'd hand it out, tr: dağıtmanı }, result: { en: "Someone asks the way to Goat Bay. It is Boat Bay.", tr: "Biri Keçi Koyu’nu sordu. Adı Keçe Koyu’ymuş." }, evidence: { P5: -0.9, P9: 0.1 } }
+      - { id: b, label: { en: Keep it back until it's right, tr: Doğru olana kadar bekletirim }, guess: { en: that you'd keep it back, tr: bekletmeni }, result: { en: Forty people follow the first person who looks sure., tr: "Kırk kişi, kendinden emin görünen ilk kişinin peşine takıldı." }, evidence: { P5: 1.0, P4: 0.3 } }
+    expected: { a: 0.66, b: 0.34 }
+    moral: false
+    calibration: null

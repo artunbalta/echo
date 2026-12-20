@@ -1,0 +1,96 @@
+.connect {
+  border-top: 1px solid #000;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(20px, 2.4vw, 40px);
+}
+.tabs button {
+  min-height: 56px;
+  font-size: clamp(17px, 1.3vw, 20px);
+  letter-spacing: -0.02em;
+  color: #555;
+  position: relative;
+}
+.tabs button[aria-selected='true'] {
+  color: #000;
+  font-weight: 500;
+}
+.tabs button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 11px;
+  height: 1px;
+  background: #000;
+}
+.panel {
+  border-top: 1px solid #000;
+}
+.panel p {
+  margin-top: 18px;
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.line {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 1px solid #000;
+}
+.line code {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 16px 18px 0;
+  font-size: clamp(14px, 1.06vw, 17px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.line .word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.line i {
+  color: #777;
+  font-style: normal;
+  user-select: none;
+}
+.line button {
+  flex: none;
+  min-width: 72px;
+  min-height: 52px;
+  text-align: right;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .tabs button:hover {
+    color: #000;
+  }
+  .line button:hover {
+    text-decoration: none;
+  }
+}
+@media (max-width: 700px) {
+  .tabs {
+    gap: 0 18px;
+  }
+  .tabs button {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .line button {
+    min-width: 78px;
+    font-size: 14px;
+  }
+  .line code {
+    padding-block: 15px;
+    font-size: 13px;
+  }
+}

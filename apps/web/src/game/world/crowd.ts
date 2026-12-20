@@ -1,5 +1,10 @@
+import { phraseBeat, speechBeat } from "./bodyMotion";
+import type { People } from "./people";
 /**
  * A village's people, drawn as a crowd (DECISIONS C41, SOC-4.A's problem from the other end).
+ *
+ * Close residents use a bounded pool of animated skins (C111). The following
+ * describes the far band and the instant fallback while a skin is loading.
  *
  * WHY NOT `buildCharacter` N TIMES. The player's rig is 23 meshes and 15,856 triangles, every one of
  * them casting, so one body is 46 draw calls of whole frame (C31) and an ordinary parcel spends 103
@@ -97,11 +102,11 @@ function partGeometry(name: PartName): THREE.BufferGeometry {
       const ears = [-1, 1].map((s) => paint(ellipsoid(0.067, 0.095, 0.062, s * 0.166, 0.12, 0, 6), WHITE));
       const eyes = [-1, 1].map((s) => paint(ellipsoid(0.03, 0.04, 0.03, s * 0.061, 0.157, 0.152, 5), () => 0.12));
       const nose = paint(ellipsoid(0.049, 0.05, 0.07, 0, 0.112, 0.163, 6), WHITE);
-      return merged([head, neck, ...ears, ...eyes, nose]);
+      return merged([head, neck, ...ears, ...eyes, nose]).scale(.47,.54,.57);
     }
     case "hair":
       // A cap over the crown and the back of the head.
-      return paint(ellipsoid(0.36, 0.22, 0.345, 0, 0.27, -0.015, 9), WHITE);
+      return paint(ellipsoid(0.177, 0.112, 0.193, 0, 0.145, -0.011, 9), WHITE);
     case "pelvis":
       // A short flared frustum where the trousers meet the shirt — and, drawn long, a skirt.
       return paint(new THREE.CylinderGeometry(0.135, 0.16, 0.17, 9, 1).scale(1, 1, 0.72).translate(0, -0.025, 0), WHITE);
@@ -121,6 +126,9 @@ function partGeometry(name: PartName): THREE.BufferGeometry {
 // ── who looks like what ─────────────────────────────────────────────────────────
 
 export interface Look {
+  age?:number;
+  occupation?:string;
+  variant?:number;
   skin: THREE.Color;
   cloth: THREE.Color;
   trousers: THREE.Color;
@@ -256,6 +264,8 @@ export const TASK_OF_TRADE: Readonly<Record<string, Task>> = {
 
 /** The pose a body is in. Everything here is the crowd's own short list, never the player's input. */
 export interface Pose {
+  /** Optional reveal for the local walking companion. */
+  echo?:number;
   /** three's world position of the feet. */
   x: number;
   y: number;
@@ -270,14 +280,19 @@ export interface Pose {
   time: number;
   /** Per-person offset so a crowd does not move in step. */
   phase0: number;
+  portrait?:boolean;
   /** Talking now (C84), 0 … 1: the hands move with the words and the head nods. */
   talk?: number;
+  /** Time since this spoken line began, independent of the walking clock. */
+  phrase?: number;
   /** A turn of the head toward something, radians, beyond the body's facing (C84): the stranger, say. */
   lookYaw?: number;
   /** A wave (C84), 0 … 1: the right arm up and the hand going. */
   wave?: number;
   /** A lantern in the other hand (C84): that arm held out a little and steadier, and the hand's place kept for the light. */
   lantern?: boolean;
+  /** Occupied hands in the sign convention of the procedural rig. */
+  load?: "both" | "left" | "right" | "staff";
   /** The head tipped back to look up, radians (C87: people stopped in the way, looking up at a roof). */
   lookUp?: number;
   /** What they are working at, while `activity` is "work" or "stoop" (C98). */
@@ -302,11 +317,16 @@ const THIGH = 0.072;
 const PARTS: PartName[] = ["torso", "head", "hair", "pelvis", "thigh", "shin", "foot", "upperArm", "forearm"];
 
 export class Crowd {
+  private static readonly DOWN = new THREE.Vector3(0,-1,0);
   readonly meshes = new Map<PartName, THREE.InstancedMesh>();
   readonly group = new THREE.Group();
   private readonly material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   private readonly capacity: number;
   private count = 0;
+  private frames = 0;
+  private readonly continuity = new WeakMap<Look,{ frame:number; born:number; detailed:number }>();
+  private low = 0;
+  private coverage = 1;
   private readonly cursor = new Map<PartName, number>();
   // Scratch, reused every frame: the hook this runs from may not allocate.
   private readonly m = new THREE.Matrix4();
@@ -344,10 +364,27 @@ export class Crowd {
   private static readonly SKIRT = new THREE.Matrix4().compose(new THREE.Vector3(0, -0.067, 0), new THREE.Quaternion(), new THREE.Vector3(1.18, 2.12, 1.35));
   private static readonly HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
-  constructor(capacity: number, private readonly unitM: number) {
+  private joints=Array.from({length:8},()=>new THREE.Matrix4());
+  private close:ReturnType<People["take"]>=null;
+
+  constructor(capacity: number, private readonly unitM: number, private readonly people?: People | null) {
     this.capacity = Math.max(1, capacity);
+    // The two rigs share a complementary screen-door mask during
+    // promotion. Both stay opaque with normal depth writes.
+    this.material.onBeforeCompile = shader => {
+      shader.vertexShader = "attribute vec2 reveal; varying vec2 vReveal;\n" +
+        shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vReveal = reveal;");
+      shader.fragmentShader = "varying vec2 vReveal;\n" +
+        shader.fragmentShader.replace("#include <color_fragment>", `
+          #include <color_fragment>
+          if(vReveal.x > 0. || vReveal.y < 1.) {
+            float n = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+            if(n < vReveal.x || n >= vReveal.y) discard;
+          }`);
+    };
     for (const name of PARTS) {
       const mesh = new THREE.InstancedMesh(partGeometry(name), this.material, this.capacity * PER_BODY[name]);
+      mesh.geometry.setAttribute("reveal",new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*2),2).setUsage(THREE.DynamicDrawUsage));
       mesh.name = `villagers:${name}`;
       mesh.castShadow = CASTS.has(name);
       mesh.receiveShadow = true;
@@ -362,13 +399,16 @@ export class Crowd {
 
   /** Start a frame: every instance hidden until `pose` places it. */
   begin(): void {
+    this.frames++;
     this.count = 0;
     for (const name of PARTS) this.cursor.set(name, 0);
   }
 
   private put(name: PartName, matrix: THREE.Matrix4, colour: THREE.Color): void {
+    if(this.close && this.low >= this.coverage)return;
     const mesh = this.meshes.get(name)!;
     const i = this.cursor.get(name)!;
+    mesh.geometry.getAttribute("reveal").setXY(i,this.low,this.coverage);
     mesh.setMatrixAt(i, matrix);
     mesh.setColorAt(i, colour);
     this.cursor.set(name, i + 1);
@@ -386,6 +426,21 @@ export class Crowd {
     this.holding = false;
     if (this.count >= this.capacity) return;
     this.count++;
+    this.close=this.people?.take(p,look)??null;
+    let memory = this.continuity.get(look);
+    if (!memory || memory.frame < this.frames - 1) {
+      memory = { frame:this.frames, born:this.frames > 1 ? p.time : -Infinity, detailed:this.close ? -Infinity : Infinity };
+      this.continuity.set(look, memory);
+    }
+    memory.frame = this.frames;
+    this.coverage = p.portrait ? 1 : THREE.MathUtils.smoothstep(p.time-memory.born,0,.5);
+    if(p.echo!==undefined)this.coverage=p.echo;
+    this.low = 0;
+    if (this.close) {
+      if (memory.detailed === Infinity) memory.detailed = p.time;
+      this.low = p.portrait ? 1 : this.coverage * THREE.MathUtils.smoothstep(p.time-memory.detailed,0,.32);
+      this.close.reveal.value = this.low;
+    } else memory.detailed = Infinity;
     const speed = p.activity === "walk" || p.activity === "play" ? p.speed : 0;
     const amount = Math.min(1, speed);
     const run = THREE.MathUtils.clamp((speed - 1) / 0.6, 0, 1);
@@ -411,6 +466,8 @@ export class Crowd {
     const idle = !sleeping && speed === 0 && (p.activity === "stand" || p.activity === "sit" || p.activity === "work") ? 1 : 0;
     const talk = Math.min(1, Math.max(0, p.talk ?? 0));
     const wave = Math.min(1, Math.max(0, p.wave ?? 0));
+    const accent = p.phrase === undefined ? 0 : talk *
+      (phraseBeat(p.phrase, p.phase0, 1) - phraseBeat(p.phrase, p.phase0, -1));
     const bobY = sleeping
       ? Math.sin(p.time * 0.9 + p.phase0) * 0.004 // breathing
       : (speed > 0 ? Math.cos(phase * 2) * 0.009 * amount : Math.sin(p.time * 1.7 + p.phase0) * 0.002) - 0.035 * amount - 0.055 * run - (sitting ? (p.seatM !== undefined ? HIP - THIGH - p.seatM / s : floor ? FLOOR_DROP : SIT_DROP) : 0);
@@ -422,10 +479,10 @@ export class Crowd {
 
     let torsoX = run * 0.12 + look.stoop;
     let headX = -run * 0.06;
-    if (p.activity === "work") torsoX += job ? job.torso : 0.08;
+    if (p.activity === "work" && job) torsoX += job.torso;
     if (p.activity === "stoop") torsoX += 0.5 + (job ? job.torso : work * 0.06);
     if (p.activity === "row") torsoX += 0.25 + Math.sin(p.time * 3) * 0.25;
-    if (p.activity === "stoop" || p.activity === "work") headX = job ? job.head : 0.2;
+    if (p.activity === "stoop" || job) headX = job ? job.head : 0.2;
     if (p.activity === "mourn") {
       headX = 0.42;
       torsoX += 0.05;
@@ -434,11 +491,20 @@ export class Crowd {
       headX -= p.lookUp;
       torsoX -= p.lookUp * 0.15;
     }
-    this.at(this.body, 0, 0.43, 0, torsoX, -Math.sin(phase) * 0.065 * amount + (job ? job.twist : 0), 0, this.spine);
+    const loadSide = p.load === "left" ? -1 : p.load === "right" ? 1 : 0;
+    torsoX += .041 * Math.abs(accent) + (p.load === "both" ? .033 : 0);
+    this.at(this.body, 0, 0.43, 0, torsoX,
+      -Math.sin(phase) * .065 * amount + (job ? job.twist : -.095 * accent),
+      loadSide * .053 - accent * .028, this.spine);
     this.put("torso", this.spine, look.cloth);
-    headX += talk * Math.sin(p.time * 5.2 + p.phase0) * 0.07;
+    headX += p.phrase === undefined ? talk * Math.sin(p.time * 5.2 + p.phase0) * .07 :
+      .072 * Math.abs(accent) - .045 * talk * Math.sin(p.phrase * 5.7);
     const wander = p.lookYaw === undefined ? idle * Math.sin(p.time * 0.33 + p.phase0 * 1.7) * 0.32 : 0;
-    const headYaw = THREE.MathUtils.clamp((p.lookYaw ?? 0) + wander, -1.1, 1.1);
+    const gaze = p.lookYaw ?? 0;
+    // Keep looking ahead when someone passes behind, instead of flipping
+    // the neck through 120 degrees as atan2 wraps around.
+    const headYaw = THREE.MathUtils.clamp(gaze + wander, -1.04, 1.04)
+      * (1 - THREE.MathUtils.smoothstep(Math.abs(gaze), 1.45, 2.62));
     this.at(this.spine, 0, 0.36, 0, headX, Math.sin(phase) * 0.025 * amount + headYaw, 0, this.neck);
     this.put("head", this.neck, look.skin);
     this.put("hair", this.neck, look.hair);
@@ -483,6 +549,7 @@ export class Crowd {
       this.at(this.hips, side * 0.087, 0, 0, hip, 0, 0, this.j1);
       this.put("thigh", this.j1, look.skirt ? look.cloth : look.trousers);
       this.at(this.j1, 0, -0.205, 0, knee, 0, 0, this.j2);
+      if(this.close){this.joints[side+1].copy(this.j1);this.joints[side+2].copy(this.j2);}
       this.put("shin", this.j2, look.trousers);
       this.at(this.j2, 0, -0.205, 0, ankle, 0, 0, this.j3);
       this.put("foot", this.j3, look.trousers);
@@ -492,12 +559,14 @@ export class Crowd {
     for (const side of [-1, 1]) {
       let arm = (side < 0 ? 1 : -1) * Math.sin(phase) * 0.4 * amount;
       let elbow = -0.18 - run * 0.8 - Math.max(0, side < 0 ? Math.cos(phase) : -Math.cos(phase)) * 0.2 * amount;
-      let spread = 0.065;
+      // Let the upper arm hang slightly behind the ribcage. The wrists
+      // should reach the side seams, not hover in front of the waist.
+      const hang = idle * Math.sin(p.time * 1.33 + p.phase0 + side * 0.73);
+      arm += idle * (0.065 + side * 0.029) + hang * 0.026;
+      elbow += idle * (0.055 - side * 0.024) - hang * 0.03;
+      let spread = 0.052 + 0.012 * hang;
       if (job) {
         [arm, elbow, spread] = side < 0 ? job.L : job.R;
-      } else if (p.activity === "work") {
-        arm = -0.55 + work * 0.35 * side;
-        elbow = -0.7 - work * 0.3;
       } else if (p.activity === "stoop") {
         arm = -0.95 + work * 0.25;
         elbow = -0.4;
@@ -505,8 +574,8 @@ export class Crowd {
         arm = -1.1 + Math.sin(p.time * 3) * 0.45;
         elbow = -0.5 - Math.cos(p.time * 3) * 0.3;
       } else if (p.activity === "fish") {
-        arm = -0.9;
-        elbow = -0.6;
+        arm = -0.15 + Math.sin(p.time * 0.89 + p.phase0) * 0.07;
+        elbow = -0.24;
       } else if (floor) {
         // Arms round the knees.
         arm = -0.95;
@@ -522,16 +591,35 @@ export class Crowd {
         arm = -0.05;
         elbow = -0.25;
       }
-      // Talking hands (C84): one hand and then the other, at the speed of speech.
-      if (talk > 0 && !sitting && p.activity !== "work" && p.activity !== "stoop") {
-        const beat = Math.sin(p.time * (side > 0 ? 3.7 : 2.9) + p.phase0 + (side > 0 ? 0 : 1.9));
-        arm = arm * (1 - talk) + talk * (-0.45 - 0.35 * Math.max(0, beat));
-        elbow = elbow * (1 - talk) + talk * (-1.15 - 0.35 * beat);
+      // Free hand only. The forearm follows the shoulder, with a short
+      // outward arc when making a point and a softer open gesture on replies.
+      let sweep = 0;
+      if (talk > 0 && !job && !sleeping && p.activity !== "stoop" && !p.load && !(p.lantern && side < 0)) {
+        const t = p.phrase;
+        const lead = talk * (t === undefined ? speechBeat(p.time, p.phase0, side) : phraseBeat(t, p.phase0, side));
+        const beat = t === undefined ? lead : talk * phraseBeat(t - .077, p.phase0, side);
+        const open = .5 + .5 * Math.sin((t ?? p.time) * 3.15 + p.phase0);
+        arm = THREE.MathUtils.lerp(arm, -.32 - .18 * open, lead);
+        elbow = THREE.MathUtils.lerp(elbow, -.99 - .41 * (1-open), beat);
+        spread += (.09 + .21 * open) * lead;
+        sweep = side * beat * (.41 * open - .27);
       }
       // A wave (C84): the right arm raised, the forearm going side to side.
       if (wave > 0 && side > 0) {
-        arm = arm * (1 - wave) + wave * -2.55;
-        elbow = elbow * (1 - wave) + wave * (-0.55 + Math.sin(p.time * 13) * 0.4);
+        arm = arm * (1 - wave) + wave * -1.48;
+        elbow = elbow * (1 - wave) + wave * (-1.38 + Math.sin(p.time * 10) * 0.14);
+        spread += wave * 0.51;
+      }
+      if (p.load === "both" || p.load === (side > 0 ? "right" : "left")) {
+        // A load hangs under the shoulder. Constrain arm swing and keep
+        // the vessel clear of the thigh as the supporting leg changes.
+        arm = 0.043 + side * 0.081 * Math.sin(phase - 0.42) * amount;
+        elbow = -0.16 - 0.03 * Math.sin(phase * 2) * amount;
+        spread = 0.27;
+      } else if (p.load === "staff" && side < 0) {
+        arm = -0.19 - 0.15 * amount * Math.sin(phase);
+        elbow = -1.19;
+        spread = 0.16;
       }
       // A lantern (C84): carried out from the body, swinging less than an empty hand would.
       const lantern = p.lantern === true && side < 0 && !sitting;
@@ -539,9 +627,10 @@ export class Crowd {
         arm = arm * 0.35 - 0.15;
         elbow = -0.3;
       }
-      this.at(this.spine, side * 0.15, 0.275, 0, arm, 0, side * (lantern ? 0.2 : spread), this.j1);
+      this.at(this.spine, side * 0.15, 0.275, 0, arm, sweep, side * (lantern ? 0.2 : spread), this.j1);
       this.put("upperArm", this.j1, look.cloth);
-      this.at(this.j1, 0, -0.17, 0, elbow, 0, 0, this.j2);
+      this.at(this.j1, 0, -0.17, 0, elbow, 0, side > 0 ? wave * Math.sin(p.time * 10) * 0.28 : 0, this.j2);
+      if(this.close){this.joints[side+5].copy(this.j1);this.joints[side+6].copy(this.j2);}
       this.put("forearm", this.j2, look.skin);
       (side > 0 ? this.palmR : this.palmL).set(0, -HAND, 0).applyMatrix4(this.j2);
       if (side > 0) this.gripM.copy(this.j2);
@@ -551,6 +640,18 @@ export class Crowd {
         this.holding = true;
       }
     }
+    if(this.close){
+      this.close.actor(p,look,this.hips,this.spine,this.neck,this.joints,this.unitM);
+      this.close.palm("Left",this.palmR);
+      this.close.palm("Right",this.palmL);
+      if (job) {
+        // The prop orientation follows the actual forearm after smoothing.
+        this.close.direction("Left", this.v);
+        this.q.setFromUnitVectors(Crowd.DOWN, this.v);
+        this.gripM.makeRotationFromQuaternion(this.q).setPosition(this.palmR);
+      }
+      if(p.lantern&&!sitting)this.handAt.copy(this.palmL).y-=.15;
+    }
   }
 
   /** End a frame: hide what was not placed, and tell the GPU what moved. */
@@ -559,6 +660,8 @@ export class Crowd {
       const mesh = this.meshes.get(name)!;
       const used = this.cursor.get(name)!;
       for (let i = used; i < this.capacity * PER_BODY[name]; i++) mesh.setMatrixAt(i, Crowd.HIDDEN);
+      mesh.visible=used>0;
+      if (used) mesh.geometry.getAttribute("reveal").needsUpdate = true;
       mesh.count = Math.max(used, 1);
       if (used === 0) mesh.setMatrixAt(0, Crowd.HIDDEN);
       mesh.instanceMatrix.needsUpdate = true;
@@ -638,5 +741,5 @@ export function lookFor(id: string, occupation: string, age: number, sex: "f" | 
   else if (age < 17) scale *= 0.92 + (age - 13) * 0.02;
   if (age < 13) cloth.offsetHSL(0, 0.05, 0.08);
   const stoop = age >= 68 ? 0.12 + (age - 68) * 0.006 : 0;
-  return { skin, cloth, trousers, hair, scale, stoop, longHair: female && age >= 3, skirt: female && age >= 3 };
+  return { age, occupation, variant:hashUnit(id+"/face"), skin, cloth, trousers, hair, scale, stoop, longHair: female && age >= 3, skirt: female && age >= 3 };
 }

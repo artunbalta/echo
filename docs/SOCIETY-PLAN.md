@@ -15,6 +15,18 @@
 
 ### Where this stands — 2026-09-14
 
+> **2026-12-18 — C112.** Returning players can resume a topic with a particular resident.
+> Conversation memory is private to the player, resident and village in that room. The local
+> predictions now compare complete pre-choice distributions with the same baseline on the
+> same decisions. See `DECISIONS.md` for cold starts, repeat encounters and measurement limits.
+> Ground contact, buildings, foliage, nearby animals and the interaction prompts were revised.
+
+> **2026-12-18 — C111.** Parcel rendering now streams close characters and habitat detail.
+> The open village has a playable lantern story. Local predictions adapt to context and recent
+> choices. Players can exclude a choice from future learning while retaining the sealed score.
+> See `DECISIONS.md` for the measurement boundary and current rendering costs. No society
+> milestone or population accuracy target is closed by this change.
+>
 > **2026-11-12 — `C89`–`C94`, the envelopes, and a way in.** (This banner was not kept between `C45`
 > and `C88`: the record for those is `DECISIONS.md`.) Before each moment of a village the stranger's
 > echo seals what it thinks they will do; they open the envelopes, and a friend can guess the same

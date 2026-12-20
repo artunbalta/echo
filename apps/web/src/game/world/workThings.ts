@@ -20,6 +20,7 @@ import * as THREE from "three";
 import type { Task } from "./crowd";
 
 export interface WorkThings {
+  available(task: Task): boolean;
   /** Start a frame: nobody has anything yet. */
   begin(): void;
   /**
@@ -183,11 +184,10 @@ export function workThings(scene: THREE.Scene): WorkThings {
         // The load, and the rope from it to the hands.
         box(piece, 0.6, 0.34, 0.5, M.sack, 0, 0.17, 2.3);
         box(piece, 0.45, 0.26, 0.4, M.sack, 0.04, 0.47, 2.28).rotation.y = 0.3;
-        const from = new THREE.Vector3(0, 1.08, 0.42);
-        const to = new THREE.Vector3(0, 0.4, 2.05);
-        const rope = cyl(piece, 0.012, 0.012, from.distanceTo(to), M.straw, (from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2, 5);
-        rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-        held = rope;
+        // Two live spans, each with its own grip, meet at the load.
+        held = new THREE.Group();
+        for (let i = 0; i < 2; i++) cyl(held, .012, .012, 1, M.straw, 0, 0, 0, 6);
+        piece.add(held);
         break;
       }
       case "sweep": {
@@ -272,6 +272,7 @@ export function workThings(scene: THREE.Scene): WorkThings {
   };
 
   return {
+    available: task => !NOTHING.has(task) && (used.get(task) ?? 0) < EACH,
     begin() {
       used.clear();
     },
@@ -281,6 +282,18 @@ export function workThings(scene: THREE.Scene): WorkThings {
     put(task, feet, yaw, scale, time, grip, right, left) {
       const kit = take(task, feet, yaw, scale, true);
       if (!kit) return;
+      if (task === "haul" && kit.held && kit.piece) {
+        kit.piece.updateWorldMatrix(true, false);
+        for (let i = 0; i < 2; i++) {
+          const span = kit.held.children[i];
+          at.copy(i === 0 ? right : left);
+          kit.piece.worldToLocal(at);
+          to.set(0, .4, 2.05).sub(at);
+          span.position.copy(at).addScaledVector(to, .5);
+          span.scale.y = to.length();
+          span.quaternion.setFromUnitVectors(UP, to.normalize());
+        }
+      }
       if (kit.turning) kit.turning.rotation.y = time * 6;
       if (!kit.tool) return;
       at.copy(right);

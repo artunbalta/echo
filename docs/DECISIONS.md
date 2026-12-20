@@ -7464,3 +7464,190 @@ driftwood; B's body walked over; A's card for B was Talk, Give, Offer in trade, 
 took it, and had it in their pack; A asked for something and B gave it back; A, facing away, turned exactly to
 B on saying a line; a villager's answer in the room came after 3.9 and 4.6 s, and the panel opened on "within
 earshot".
+
+## C111 — close characters, the lantern walk and correcting what an echo learns
+
+**Scope.** 2026-12-18, the shared parcel renderer. The player asked to move away from the
+faceted art direction and to improve conversation, movement and first impressions. The world
+seed, settlement generation, calendar, body measurements used for interaction and room authority
+stay where they were. The old art direction and draw counts in C31, C41 and C55 describe the
+fallback and distance bands now. The pilot has no lantern walk or adaptive envelope panel.
+
+**Near and far.** The player uses an animated GLB with an independent pose layer for gestures.
+Residents share a pool of skinned actors across village, encounter and visitor draws. Selection
+uses the previous frame's nearest ranges and reserves overflow for close or held characters.
+Far bodies still use the instanced crowd. The same approach covers dogs, goats and chickens.
+Textures have shared leases, foliage is instanced around the viewer, and the drawing buffer
+can shrink after sustained slow frames. The approximately 13 MB of local assets are listed
+with their sources in `apps/web/public/world/credits.txt`. This is the size on disk. Downloads
+depend on the biome and which people and animals come into view.
+
+The terrain relief texture uses the actual triangle split of the height mesh. Depth and shore
+foam use this same surface. A second village texture records paths, ambient occlusion,
+ground-level light and where vegetation should stop. The pier and its gangway support feet
+over water. Walking responds to load and weather. The jump is still a ballistic visual offset
+on the horizontal mover. Neither this nor the boat's pitch changes the server's collision model.
+
+**A letter from tomorrow.** In an ordinary village, after the consent question and controls,
+press F or tap the bell. Follow the lights to the well, call, then answer three glowing beats.
+Misses can be retried. Carry the light to the entrance or to the pier (a bench inland). Each
+ending lasts for this visit. Asking for directions searches a bounded local grid and refuses
+diagonal shortcuts across solid corners. The story has no reward, telemetry event or training
+label of its own. Existing encounters on the way still follow their usual rules.
+
+**What the browser learns.** C89's sealed local forecast now mixes its original full-history
+model, the unpersonalised prior, a recent history and a decaying estimate for the same
+situation and variant. Relative weights use earlier log scores. Store the component forecasts
+before an outcome, outside the existing hash format. The final favourite and confidence remain
+under the seal. No answer, unseen event or free text enters its own forecast. The first guess
+starts from the village prior when available, otherwise the original neutral prior.
+
+A brief pass (at most 2.5 s seen, never closer than 6 m) defaults to excluded from local
+training. This is a heuristic for ambiguous exposure. It is reversible under any opened
+envelope, as is exclusion of a deliberate action. Scores still count all opened outcomes.
+The setting applies to future guesses in this browser. It does not revise the record, undo
+a shared count or train the server on corrections. The reliability view compares the mean
+sealed probability with observed hits, reports the binary Brier score of the favourite
+and shows matched counts when a village baseline exists. There is no measured population
+accuracy claim. An analysis of the prior C89 model in isolation still describes that model.
+
+**Checks.** `lanternAndPredictions.test.mts` covers both destinations, routing, collisions,
+pre-outcome sealing, changing choices, different variants, exclusions and scoring. Browser
+coverage lives in `lantern.spec.ts` and `envelopes.spec.ts`. On Drurnscree
+(`84dcee5ffffffff`), a Chromium replay traversed the 54 m approach and the roughly 42 m
+walk from well to pier with the movement key and camera turns. A second traversal ran the
+same route. The costs of the full frame still exceed the historical triangle target in
+dense areas. No C16 budget or test tolerance was changed.
+
+**Rendering sample.** On an Apple M4 Pro with Chromium using ANGLE Metal, after settling,
+5.2 s forward and 1.35 s running gave 393 animation frames at 1280 × 800, DPR 1, in both
+Drurnscree and the rainforest at `8482589ffffffff`. The p95 interval was 16.7 and 16.8 ms
+respectively. The same host emulating touch at 390 × 844, render DPR 1.5, gave 16.7 ms.
+These are short, vsynced local dev samples with API replies stubbed. They exclude startup,
+provide no mobile hardware guarantee and do not measure sustained worst-case throughput.
+The production build's existing 30 s guest preview remains in place. The local production
+smoke used the project's ECHO_OPEN=1 test mode to play beyond that preview.
+
+## C112 — Ground contact, conversations and measuring personalisation
+
+**Movement and the near field.** Distance travelled drives the walk and run phases, with
+1.42 m and 2.88 m per cycle. A planted foot keeps a world position during support. A two-bone
+solve follows the surface under that foot. The torso leads changes of heading. The house
+details preserve the door, threshold and collision footprint. Branches and textured foliage
+crossfade around 52 m for the four taller tree types. Textured hens and goats share animated
+instances out to 95 m, including the loose hen. The distant representations and asset failure
+paths are still available. This keeps play possible during network or decoder failure.
+
+In a second short Drurnscree run on the C111 host with identical resolution and stubbed APIs,
+396 frames after warmup gave a p95 interval of 16.8 ms. The end frame used 131 draws and
+918,977 triangles including shadows. The high density and startup caveats above still apply.
+
+**Conversations.** Point at a nearby object to see its actions. A villager's nameplate and
+the talk action both start the proximity-checked conversation. The room rules of C107 and
+C110 still apply. The browser stacks speech above the nameplate using measured text sizes.
+The Turkish and English chatter use the same half-hour slots, news and witness checks.
+
+The existing villager_memories key separates the signed player, room, cell and resident.
+An optional versioned prefix in the 600-character note holds up to three recent topic names
+from a closed vocabulary. Old prose still reads back. The local responder stores these labels
+and visit metadata. The model can also leave a short note. Keeping the player's own words
+remains a separate C108 choice. Asking how to help and actually helping are distinguished
+using the player's recorded deeds for the week. First meetings insert a row. Later updates
+compare its timestamp and meeting count, protecting newer meetings and erasure against
+delayed replies. The in-process store is temporary. Restart persistence needs the database.
+
+**Evaluating the local forecast.** A fifth model conditions on the time pressure known at
+the start of the encounter. Each new seal covers that context and both full distributions,
+personalised and baseline, before a choice is known. Old envelopes retain their spelling.
+The baseline sees the same village prior without personal history. For valid opened pairs,
+compare the summed multiclass Brier losses as 1 minus personal loss divided by baseline
+loss. Separate first encounters with a new kind after earlier history from repeat encounters.
+Cold starts with no history are counted separately. Hide the comparison below eight pairs
+per group or at zero baseline loss. The threshold is a display choice. A change in the score
+is descriptive and carries no claim about accuracy on other people. Training exclusions leave
+the original audit intact.
+
+Tests in recognition.test.mts cover legacy notes, isolation, erasure races, the deed check,
+context, score pairing, seals, geometry and gait. The persistence check also used a temporary
+local PostgreSQL instance with the village schema, a restart, a second room and an erasure.
+
+## C113 — The Last Ferry, a friend and a meeting
+
+**Opening.** The first action on both home pages leads to `/first`. See
+[the stage plan](company/PRESEED-STAGES.md) for the release checklist. The globe, short visit,
+waitlist and the existing long-form pilot keep their own controls. The two-language film is
+opt-in. Its inputs are staged examples. No product claims are derived from those scenes.
+
+The four decisions in this story are a local illustration. At most three are scored. A small
+recency-weighted rule signs nothing and is independent of the village fit. Each forecast is
+hashed with its inputs before the next decision is available. A fresh browser has no saved
+voyage until someone chooses to keep it. Local validity is seven days from creation. The return
+scene is eligible after 20 hours. Full erasure also clears the story and invitation keys. Ending
+a guest demo preserves the owner's browser state. Anonymous C92 step counts carry no decisions.
+
+**Friend.** One saved round has one active invitation key. A public-key fragment carries no
+answers. A guest returns three encrypted predictions to the originating browser in a second
+fragment. A scorecard contains only scores. Anyone holding the invitation can make a response.
+A curtain gives privacy between turns on a shared phone. Neither route authenticates the
+player. Changes to the meaning or order of the scenes require a new protocol version.
+
+**Encounter.** Available after a consent choice on a full, solitary visit. The opening reflection
+and the village meeting have separate evidence. The village borrows the existing renderer and
+pauses the local moment clock while open. Rehearsal writes no new choice. An objection can
+exclude evidence from future learning while preserving the original prediction.
+
+**Evidence.** The audit compares correct matching to the exact expected score if each item
+were assigned to another eligible person. The [new prospective design](../research/next_choice/README.md)
+is offline, separate from existing pilot registration and player flows. It has simulated checks
+only. Neither the local game nor an earlier same-item answer establishes transfer to new tasks.
+
+## C114 — An English opening, a local model and voluntary usability tests
+
+The canonical homepage is English. The Turkish version has the explicit address /tr.
+The village and its waitlist, roster, short visit and globe now live under /village.
+The first four choices use text in both languages. No picture or 3D world is needed.
+The visual system uses a white page, black type and Helvetica or Arial.
+
+New games use [model 2](../apps/web/src/lib/first/MODEL.md). Each forecast includes
+a scenario-only baseline. Legacy saves retain the original model. A player can inspect
+a one-choice counterfactual without changing the sealed history.
+
+[The remote playtest](company/playtest.md) starts fresh. It has its own timer and
+is independent of the ordinary step counts and the existing research pilot. The player
+can preview a report, opt into a coarse score and decide whether to return a file.
+[The review tool](company/FIELD-REVIEW.md) reads reports locally. Remote durations
+and recognition questions are kept separate from the moderated test.
+
+## C115 — A parcel held for each person, an email where they are curious, and a picture for every parcel
+
+**The result stays.** Play used to leave for the village the moment the fourth choice was made, and the
+score floated over the 3D view and faded. The email box came thirty seconds later. Play now ends on a
+plain page: the score, what it read, a parcel, and the email box, all above the fold at 320 × 568. No 3D is
+loaded until "Enter the village" is pressed. The fading card in the village is gone. The guesses are
+still one press away there and here.
+
+**The parcel is real.** `/parcel/84dcee5ffffffff` is the village everyone walks into, so it cannot be
+held for each reader. Each browser is drawn a founding parcel of its own (`lib/parcelHold.ts`), written
+down for 48 hours in `parcel_holds` (migration 0044, one row per cell). An email keeps it: the row then
+points at the waitlist entry and goes with it. One address keeps at most three. `/claim` never gives out
+a promised parcel. Where the row cannot be written, the page promises nothing and shows the plain
+waitlist. A hold is two days whoever asks; the page shows the hours left to somebody who returns, and
+asks for the same parcel if it lapsed and is still free.
+
+"The first parcels are the largest" is the registry's own rule: when a fifth of a round is left, every
+unsold parcel splits into seven. A hold is for a parcel of the first round. If a second round ever opens,
+`holdable` has to learn its size, and kept parcels have to be taken out before the split.
+
+**A village that will not open.** A look asks for WebGL 2 before loading anything. Without it, or if the build
+fails, the graphics context is lost for four seconds, or the last load took the page down, the visitor gets
+the email box and a line about Safari or Chrome. A load over six seconds puts the box up while the village
+goes on loading. It leaves by itself unless it has been touched, and the thirty seconds wait for it.
+
+**Counted.** Four steps make the launch's funnel: `play`, `ferry_finished`, `village_ready`, `joined`.
+A link can carry `?ref=x`; the tag is kept for the tab and counted beside the step (`step_sources`). It names a
+link, never a person. `/playtest/dashboard` shows the table. `village_failed` counts looks that could not open.
+Links this site hands out are tagged `friend`, `parcel` and `mail`.
+
+**Every parcel has its own picture.** `/parcel/<cell>/card.png` draws the landing's planet from the same atlas and
+the same light, with one spot, the short name and the coordinates. No score and nothing about whoever sent it.
+The lettering is Arimo (SIL Open Font License), two weights cut to the letters it needs.

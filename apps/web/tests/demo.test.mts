@@ -128,7 +128,7 @@ test("C72: off unless switched on, and on only with a host", async () => {
   assert.equal(demoConfig(), null, "on with nobody to meet");
   process.env.ECHO_DEMO_HOST = HOST;
   assert.deepEqual(demoConfig(), { host: HOST, hostName: "Artun", cell: DEMO.defaultCell });
-  const page = readFileSync(new URL("../src/app/you/page.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/app/(village)/you/page.tsx", import.meta.url), "utf8");
   assert.match(page, /if \(!cfg\) notFound\(\)/, "the page exists whether or not the demo is on");
 });
 

@@ -1,3 +1,4 @@
+import { lanternLayer } from "./lanternLayer";
 /**
  * The layer list a parcel is built from, in one place (task A2).
  *
@@ -99,6 +100,7 @@ export interface ParcelSliceOptions {
 }
 
 export interface ParcelWorldOptions {
+  lanterns?:boolean;
   /** The page's measurement chain. The walk layer feeds it; the slice, where there is one, emits. */
   chain: MeasureChain;
   /** Landing previews render the same world with movement disabled. */
@@ -173,7 +175,7 @@ export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clo
   ];
 }
 
-export function parcelLayers({ chain, slice, inputEnabled = true, touch, clock = WORLD_CLOCK }: ParcelWorldOptions): WorldLayer[] {
+export function parcelLayers({ chain, lanterns, slice, inputEnabled = true, touch, clock = WORLD_CLOCK }: ParcelWorldOptions): WorldLayer[] {
   const layers = parcelEnvironmentLayers({ slice, inputEnabled, touch, clock });
   const player = layers.find(layer => layer.name === "player") as ReturnType<typeof playerLayer>;
   const playerTile = () => { const at = player.position(); return { x: at.x, y: at.y }; };
@@ -197,6 +199,7 @@ export function parcelLayers({ chain, slice, inputEnabled = true, touch, clock =
   // The sound of the place (C56): last, so it hears the frame every layer above has settled; only
   // where someone is playing — a landing preview is silent.
   layers.push(soundLayer({ clock }));
+  if (lanterns && !slice) layers.push(lanternLayer());
   if (slice) layers.push(sliceLayer({ chain, playerTile, onReaction: slice.onReaction, onBeat: slice.onBeat }));
   return layers;
 }

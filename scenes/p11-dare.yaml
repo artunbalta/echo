@@ -1,0 +1,156 @@
+family: p11-dare
+parameter: P11
+work: { en: 'Nobody has tried this way yet. Go first?', tr: 'Bu yolu henüz kimse denemedi. İlk sen mi denersin?' }
+scenes:
+  - id: gap.step
+    version: 1
+    story: gap
+    plate: gap
+    pair: { with: gap.stride, differs: stakes }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: low, observed: true, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: A step of water, tr: Bir adım su }
+    text:
+      en: "The ramp has jammed. Between the pier and the deck there's a step of dark water, as wide as a doormat. People are crossing one by one. You're carrying your good bag. The ramp will be mended in half an hour."
+      tr: "Rampa sıkıştı. İskeleyle güverte arasında bir adımlık kara su var, paspas kadar. İnsanlar tek tek geçiyor. Elinde iyi çantan var. Rampa yarım saate düzelirmiş."
+    options:
+      - id: a
+        label: { en: Step across, tr: Atlar geçerim }
+        guess: { en: "that you'd step across", tr: atlayıp geçmeni }
+        result: { en: The bag lands first. You follow., tr: 'Önce çanta kondu, sonra sen.' }
+        evidence: { P11: 0.5, P8: -0.2 }
+      - id: b
+        label: { en: Wait for the ramp, tr: Rampayı beklerim }
+        guess: { en: the ramp, tr: rampayı }
+        result: { en: 'The ramp comes down with a sigh, and you walk on like a guest.', tr: 'Rampa iç çekerek indi. Misafir gibi yürüyüp geçtin.' }
+        evidence: { P11: -1, P8: 0.3 }
+    expected: { a: 0.74, b: 0.26 }
+    moral: false
+    calibration: null
+  - id: gap.stride
+    version: 1
+    story: gap
+    plate: gap
+    pair: { with: gap.step, differs: stakes }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: low, observed: true, stakes: high, more_info_possible: false, can_ask: false }
+    title: { en: A long stride, tr: Uzun bir adım }
+    text:
+      en: "The ramp has jammed. Between the pier and the deck there's a stride of dark water, nearly as wide as you are tall. Two people have jumped it. You're carrying your good bag. The ramp will be mended in half an hour."
+      tr: "Rampa sıkıştı. İskeleyle güverte arasında neredeyse boyun kadar kara su var. İki kişi atladı. Elinde iyi çantan var. Rampa yarım saate düzelirmiş."
+    options:
+      - id: a
+        label: { en: Jump, tr: Atlarım }
+        guess: { en: "that you'd jump", tr: atlamanı }
+        result: { en: 'Both feet, and a little applause.', tr: 'İki ayak birden. Biraz da alkış.' }
+        evidence: { P11: 1.1, P2: -0.3, P8: -0.2 }
+      - id: b
+        label: { en: Wait for the ramp, tr: Rampayı beklerim }
+        guess: { en: the ramp, tr: rampayı }
+        result: { en: 'The ramp comes down with a sigh, and you walk on like a guest.', tr: 'Rampa iç çekerek indi. Misafir gibi yürüyüp geçtin.' }
+        evidence: { P11: -0.6, P8: 0.3 }
+    expected: { a: 0.3, b: 0.7 }
+    moral: false
+    calibration: null
+  - id: wheel.quiet
+    version: 1
+    story: wheel
+    plate: wheel
+    pair: { with: wheel.crowd, differs: observed }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: The wheel, tr: Dümen }
+    text:
+      en: "The sea is as flat as a plate. The captain steps back from the wheel and says it's yours for ten minutes, if you like. You've never steered anything bigger than a bicycle. Nobody else is on the bridge."
+      tr: "Deniz çarşaf gibi. Kaptan dümenden bir adım çekilip istersen on dakika senin diyor. Bugüne kadar bisikletten büyük bir şey sürmedin. Köprüde başka kimse yok."
+    options:
+      - id: a
+        label: { en: Take the wheel, tr: Dümene geçerim }
+        guess: { en: the wheel, tr: dümene geçmeni }
+        result: { en: The ferry writes a slow S on the water., tr: Vapur suya yavaş bir S çizdi. }
+        evidence: { P11: 0.7 }
+      - id: b
+        label: { en: Thank him and watch, tr: 'Teşekkür eder, izlerim' }
+        guess: { en: "that you'd rather watch", tr: izlemeyi seçmeni }
+        result: { en: He hums as he steers. You learn the tune., tr: Mırıldanarak sürdü. Sen ezgiyi öğrendin. }
+        evidence: { P11: -0.9 }
+    expected: { a: 0.7, b: 0.3 }
+    moral: false
+    calibration: null
+  - id: wheel.crowd
+    version: 1
+    story: wheel
+    plate: wheel
+    pair: { with: wheel.quiet, differs: observed }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: true, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: The whole upper deck, tr: Bütün üst güverte }
+    text:
+      en: "The sea is as flat as a plate. The captain steps back from the wheel and says it's yours for ten minutes, if you like. You've never steered anything bigger than a bicycle. The whole upper deck has turned to look."
+      tr: "Deniz çarşaf gibi. Kaptan dümenden bir adım çekilip istersen on dakika senin diyor. Bugüne kadar bisikletten büyük bir şey sürmedin. Bütün üst güverte dönüp bakıyor."
+    options:
+      - id: a
+        label: { en: Take the wheel, tr: Dümene geçerim }
+        guess: { en: the wheel, tr: dümene geçmeni }
+        result: { en: The ferry writes a slow S on the water. Somebody claps., tr: 'Vapur suya yavaş bir S çizdi, biri alkışladı.' }
+        evidence: { P11: 1, P7: -0.5 }
+      - id: b
+        label: { en: Thank him and watch, tr: 'Teşekkür eder, izlerim' }
+        guess: { en: "that you'd rather watch", tr: izlemeyi seçmeni }
+        result: { en: He hums as he steers. You learn the tune., tr: Mırıldanarak sürdü. Sen ezgiyi öğrendin. }
+        evidence: { P11: -0.6, P7: 0.4 }
+    expected: { a: 0.46, b: 0.54 }
+    moral: false
+    calibration: null
+  - id: cave.light
+    version: 1
+    story: cave
+    plate: cave
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: medium, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: A light in the cave, tr: Mağarada bir ışık }
+    text:
+      en: "At low tide you can walk into the sea cave. Far inside, a small light is moving. The tide turns in forty minutes. You only came out to look at the sea for ten."
+      tr: "Deniz çekilince mağaraya yürüyerek girilebiliyor. Epey içeride küçük bir ışık kıpırdıyor. Deniz kırk dakika sonra dönüyor. Sen on dakikalığına denize bakmaya çıkmıştın."
+    options:
+      - id: a
+        label: { en: Walk in, tr: İçeri girerim }
+        guess: { en: the cave, tr: mağaraya girmeni }
+        result: { en: Somebody is drawing fish on the wall. There is chalk for you too., tr: Biri duvara balık çiziyormuş. Sana da tebeşir varmış. }
+        evidence: { P11: 1, P2: -0.2 }
+      - id: b
+        label: { en: Watch from the beach, tr: Kumsaldan izlerim }
+        guess: { en: "that you'd stay on the beach", tr: kumsalda kalmanı }
+        result: { en: The light goes out. Then it comes back and waves., tr: 'Işık söndü, sonra geri gelip el salladı.' }
+        evidence: { P11: -0.8 }
+      - id: c
+        label: { en: Call out first, tr: Önce seslenirim }
+        guess: { en: "that you'd call out", tr: seslenmeni }
+        result: { en: '“Mind the third step,” says the cave.', tr: '“Üçüncü basamağa dikkat,” dedi mağara.' }
+        evidence: { P11: 0.1, P4: 0.5, P1: 0.4 }
+    expected: { a: 0.38, b: 0.3, c: 0.32 }
+    moral: false
+    calibration: null
+  - id: island.job
+    version: 1
+    story: job
+    plate: envelope
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: false, stakes: high, more_info_possible: true, can_ask: true, ask_cost: high }
+    title: { en: The boat on Sunday, tr: Pazar günkü tekne }
+    text:
+      en: "A letter offers you a job on an island you've never seen. The work is the kind you like. The boat goes on Sunday, and they want a yes or a no by tonight. Where you are now is fine too."
+      tr: "Bir mektup sana hiç görmediğin bir adada iş öneriyor. İş sevdiğin türden. Tekne pazar günü kalkıyor, evet mi hayır mı, bu akşama kadar bilmek istiyorlar. Şu an olduğun yer de iyi."
+    options:
+      - id: a
+        label: { en: Write back yes, tr: Evet yazarım }
+        guess: { en: a yes, tr: evet demeni }
+        result: { en: The stamp has a lighthouse on it. So will your window., tr: 'Pulun üstünde bir fener var. Yeni penceren de onu görecek.' }
+        evidence: { P11: 1.2, P2: -0.4 }
+      - id: b
+        label: { en: Write back no, tr: Hayır yazarım }
+        guess: { en: a no, tr: hayır demeni }
+        result: { en: 'You put the letter in the book you’re reading. It keeps your page.', tr: 'Mektubu okuduğun kitabın arasına koydun. Sayfanı tutuyor.' }
+        evidence: { P11: -0.9, P2: 0.3 }
+      - id: c
+        label: { en: Ask for a week, tr: Bir hafta isterim }
+        guess: { en: "that you'd ask for time", tr: zaman istemeni }
+        result: { en: '“Thursday,” they write. “The boat won’t wait longer.”', tr: '“Perşembe,” diye yazdılar. “Tekne daha fazla beklemez.”' }
+        evidence: { P8: 0.5, P4: 0.5, P11: -0.1, P12: 0.2 }
+    expected: { a: 0.28, b: 0.42, c: 0.3 }
+    moral: false
+    calibration: null

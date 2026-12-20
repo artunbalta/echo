@@ -9,14 +9,13 @@
  *
  * WHICH LANGUAGE. English (C99): it is the site's language. Turkish is the person's own choice, made
  * with the switch and kept in this browser. Before they have made one, a page is read in the language
- * it was built in, which is English everywhere but at `/tr`, the address for a link meant to be read
+ * it was built in, which is English everywhere but at `/echo/tr`, the address for a link meant to be read
  * in Turkish. The browser's own language decides nothing: it used to (C69, C97), and a phone set to
  * Turkish opened a Turkish site nobody had asked for.
  *
  * WHAT THE SERVER RENDERS. English, unless the page was built in another language and says so with
- * `ServedLang` (C97): the landing is built in both, and a reader who chose Turkish is handed the
- * Turkish one (`middleware.ts`, `lib/langOf.ts`), so its words do not all change a moment after they
- * appear. A page with no `ServedLang` renders English on the server and switches on the client.
+ * `ServedLang` (C97): the landing reads its explicit route language directly. / is always English and /tr
+ * is always Turkish. A page with no `ServedLang` renders English on the server and switches on the client.
  */
 import { useEffect, useSyncExternalStore } from "react";
 
@@ -56,6 +55,8 @@ export function setLang(lang: Lang): void {
   // And where the server can see it, so the next page it builds for this reader is in this language.
   try {
     document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+    // and the rest of the site reads the same choice
+    document.cookie = `lang=${lang}; path=/; max-age=31536000; samesite=lax`;
   } catch {
     // no cookies: the next page is built in English, and turns on arriving
   }

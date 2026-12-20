@@ -165,7 +165,7 @@ test("the friend's page imports neither the planet nor the table of strings, its
   assert.deepEqual(importsOf(resolve(SRC, "lib/knowable/guessPage.ts")).map((i) => i.from).sort(), ["./data/moments.json", "@/lib/lang"]);
 
   // And everything they bring with them, from the page down.
-  const { files, packages } = bundleOf(resolve(SRC, "app/guess/page.tsx"));
+  const { files, packages } = bundleOf(resolve(SRC, "app/(village)/guess/page.tsx"));
   assert.ok(files.includes("lib/knowable/guessPage.ts") && files.includes("lib/knowable/data/moments.json") && files.includes("lib/lang.ts"), files.join(", "));
   assert.deepEqual(files.filter((f) => /^lib\/(i18n|knowable\/(calls|say|armWords|guessLink))\.ts$/.test(f)), []);
   assert.deepEqual(packages.filter((p) => p.startsWith("@echo/")), []);

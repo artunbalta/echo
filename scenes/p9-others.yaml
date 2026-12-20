@@ -1,0 +1,65 @@
+family: p9-others
+parameter: P9
+scenes:
+  - id: cake.mine
+    version: 1
+    story: cake
+    plate: cake
+    pair: { with: cake.theirs, differs: cost_bearer }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: high, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: The wet planks, tr: Islak kalaslar }
+    text:
+      en: You're carrying a cake you made for your own supper, and you're late for the boat. The short way is over the wet planks. The long way is dry and takes three minutes you may not have.
+      tr: Kendi akşam yemeğin için yaptığın pastayı taşıyorsun ve tekneye geç kaldın. Kısa yol ıslak kalasların üstünden geçiyor. Uzun yol kuru ama sende olmayabilecek üç dakika istiyor.
+    options:
+      - { id: a, label: { en: Over the planks, tr: Kalaslardan geçerim }, guess: { en: the planks, tr: kalasları }, result: { en: "One foot slides. The cake stays level, like a ship.", tr: "Bir ayağın kaydı. Pasta gemi gibi düz kaldı." }, evidence: { P9: -0.3, P2: -0.3 } }
+      - { id: b, label: { en: The long way round, tr: Uzun yoldan giderim }, guess: { en: the long way, tr: uzun yolu }, result: { en: You run the last bit anyway., tr: Son kısmı yine de koştun. }, evidence: { P9: 0.2, P2: 0.3 } }
+    expected: { a: 0.62, b: 0.38 }
+    moral: false
+    calibration: null
+  - id: cake.theirs
+    version: 1
+    story: cake
+    plate: cake
+    pair: { with: cake.mine, differs: cost_bearer }
+    situation: { cost_bearer: other, reversibility: irreversible, time_pressure: high, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: Somebody else's cake, tr: Başkasının pastası }
+    text:
+      en: You're carrying the cake your neighbour made for her daughter's birthday, and you're late for the boat. The short way is over the wet planks. The long way is dry and takes three minutes you may not have.
+      tr: Komşunun kızının doğum günü için yaptığı pastayı taşıyorsun ve tekneye geç kaldın. Kısa yol ıslak kalasların üstünden geçiyor. Uzun yol kuru ama sende olmayabilecek üç dakika istiyor.
+    options:
+      - { id: a, label: { en: Over the planks, tr: Kalaslardan geçerim }, guess: { en: the planks, tr: kalasları }, result: { en: "You hold your breath for eleven planks.", tr: "On bir kalas boyunca nefesini tuttun." }, evidence: { P9: -1.1, P2: -0.2 } }
+      - { id: b, label: { en: The long way round, tr: Uzun yoldan giderim }, guess: { en: the long way, tr: uzun yolu }, result: { en: The captain sees the box and waits., tr: Kaptan kutuyu görüp bekledi. }, evidence: { P9: 0.8, P2: 0.2 } }
+    expected: { a: 0.32, b: 0.68 }
+    moral: false
+    calibration: null
+  - id: dinghy.loose
+    version: 1
+    story: dinghy
+    plate: dinghy
+    situation: { cost_bearer: other, reversibility: hard, time_pressure: high, observed: false, stakes: medium, more_info_possible: false, can_ask: true }
+    title: { en: A loose dinghy, tr: Başıboş bir bot }
+    text:
+      en: Somebody's dinghy has come loose and is drifting towards the wall. You could tow it in with your own boat. You've done that once, badly. If it goes wrong again, it's their dinghy that gets the dent.
+      tr: Birinin botu çözülmüş, duvara doğru sürükleniyor. Kendi teknenle çekip getirebilirsin. Bunu bir kez yaptın, kötü oldu. Yine ters giderse göçük onların botunda kalır.
+    options:
+      - { id: a, label: { en: Tow it in, tr: Çekip getiririm }, guess: { en: that you'd tow it, tr: çekmeni }, result: { en: "It comes along like a dog that knows better.", tr: "Daha iyisini bilen bir köpek gibi peşinden geldi." }, evidence: { P9: -0.9, P1: -0.2 } }
+      - { id: b, label: { en: Stay close and shout for help, tr: Yanında durup yardım çağırırım }, guess: { en: that you'd shout, tr: yardım çağırmanı }, result: { en: "The harbour master comes out, still holding her cup.", tr: "Liman görevlisi elinde bardağıyla çıkageldi." }, evidence: { P9: 0.9, P1: 0.3 } }
+    expected: { a: 0.54, b: 0.46 }
+    moral: true
+    calibration: null
+  - id: glasses.lent
+    version: 1
+    story: glasses
+    plate: binoculars
+    situation: { cost_bearer: other, reversibility: irreversible, time_pressure: low, observed: true, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: Borrowed binoculars, tr: Ödünç dürbün }
+    text:
+      en: A friend has lent you her good binoculars. A child at the rail asks to look through them. He's polite. He has also just eaten a peach, and there's a lot of water under the rail.
+      tr: Bir arkadaşın sana iyi dürbününü ödünç verdi. Küpeştedeki bir çocuk bakmak istiyor. Kibar bir çocuk. Az önce de şeftali yemiş, küpeştenin altı da derin su.
+    options:
+      - { id: a, label: { en: Let him look, tr: Baksın }, guess: { en: that you'd let him, tr: izin vermeni }, result: { en: "He finds a lighthouse and tells everyone.", tr: "Bir fener buldu, herkese anlattı." }, evidence: { P9: -0.9 } }
+      - { id: b, label: { en: "Say they're not mine to lend", tr: "“Benim değil” derim" }, guess: { en: that you'd say no, tr: hayır demeni }, result: { en: "He points with his finger instead.", tr: "Çocuk onun yerine parmağıyla gösterdi." }, evidence: { P9: 0.9, P10: -0.2 } }
+    expected: { a: 0.6, b: 0.4 }
+    moral: true
+    calibration: null

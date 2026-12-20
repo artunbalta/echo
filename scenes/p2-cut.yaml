@@ -1,0 +1,67 @@
+family: p2-cut
+parameter: P2
+scenes:
+  - id: sail.hard
+    version: 1
+    story: sail
+    plate: sail
+    pair: { with: sail.easy, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: low, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: A hand too long, tr: Bir karış fazla }
+    text:
+      en: Your sail is a hand too long and keeps catching. The sailmaker's table is free, and she can cut it now. Cloth that's cut stays cut, and the wind out there may not be like the wind in here.
+      tr: Yelkenin bir karış uzun, hep takılıyor. Yelkencinin masası boş, hemen kesebilir. Kesilen kumaş geri gelmez, dışarıdaki rüzgâr da buradaki gibi olmayabilir.
+    options:
+      - { id: a, label: { en: Cut it, tr: Kessin }, guess: { en: the scissors, tr: kesilmesini }, result: { en: One long sound. The strip falls to the floor., tr: "Uzun tek bir ses. Parça yere düştü." }, evidence: { P2: -1.1, P5: 0.1 } }
+      - { id: b, label: { en: Leave it long for now, tr: Şimdilik uzun kalsın }, guess: { en: the long sail, tr: uzun kalmasını }, result: { en: It catches once more on the way out., tr: Çıkarken bir kez daha takıldı. }, evidence: { P2: 1.0 } }
+    expected: { a: 0.42, b: 0.58 }
+    moral: false
+    calibration: null
+  - id: sail.easy
+    version: 1
+    story: sail
+    plate: sail
+    pair: { with: sail.hard, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: low, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: Four pins, tr: Dört iğne }
+    text:
+      en: Your sail is a hand too long and keeps catching. The sailmaker's table is free, and she can fold it and pin it now. The pins come out in a minute, and the wind out there may not be like the wind in here.
+      tr: Yelkenin bir karış uzun, hep takılıyor. Yelkencinin masası boş, hemen katlayıp iğneleyebilir. İğneler bir dakikada çıkar, dışarıdaki rüzgâr da buradaki gibi olmayabilir.
+    options:
+      - { id: a, label: { en: Fold it and pin it, tr: Katlayıp iğnelesin }, guess: { en: the pins, tr: iğneleri }, result: { en: "Four pins, and one she keeps in her mouth.", tr: "Dört iğne, biri de ağzında." }, evidence: { P2: -0.4 } }
+      - { id: b, label: { en: Leave it long for now, tr: Şimdilik uzun kalsın }, guess: { en: the long sail, tr: uzun kalmasını }, result: { en: She shrugs and drinks her tea., tr: Omuz silkip çayını içti. }, evidence: { P2: 0.4, P8: 0.3 } }
+    expected: { a: 0.8, b: 0.2 }
+    moral: false
+    calibration: null
+  - id: letter.hard
+    version: 1
+    story: letter
+    plate: envelope
+    pair: { with: letter.easy, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: high, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: An honest letter, tr: Açık sözlü bir mektup }
+    text:
+      en: You've written the ferry company an honest letter about last week's crossing. It is a good letter. It is also quite a letter. The mail boat leaves in five minutes, and what goes into the bag is gone.
+      tr: Vapur şirketine geçen haftaki sefer hakkında açık sözlü bir mektup yazdın. İyi bir mektup. Biraz da ağır bir mektup. Posta teknesi beş dakikaya kalkıyor ve torbaya giren geri çıkmıyor.
+    options:
+      - { id: a, label: { en: Send it now, tr: Şimdi yollarım }, guess: { en: that you'd send it, tr: yollamanı }, result: { en: The bag closes. You think of a better word., tr: "Torba kapandı. Aklına daha iyi bir kelime geldi." }, evidence: { P2: -1.0, P7: -0.3 } }
+      - { id: b, label: { en: Keep it until tomorrow's boat, tr: Yarınki tekneye bırakırım }, guess: { en: tomorrow's boat, tr: yarınki tekneyi }, result: { en: "It spends the night in your pocket, getting creased.", tr: "Geceyi cebinde, kırışarak geçirdi." }, evidence: { P2: 0.8, P8: 0.4, P7: 0.2 } }
+    expected: { a: 0.42, b: 0.58 }
+    moral: false
+    calibration: null
+  - id: letter.easy
+    version: 1
+    story: letter
+    plate: envelope
+    pair: { with: letter.hard, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: high, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: Until the bag is tied, tr: Torba bağlanana kadar }
+    text:
+      en: You've written the ferry company an honest letter about last week's crossing. It is a good letter. It is also quite a letter. The mail boat leaves in five minutes. If you change your mind, the postman keeps the bag open in his office until tonight.
+      tr: Vapur şirketine geçen haftaki sefer hakkında açık sözlü bir mektup yazdın. İyi bir mektup. Biraz da ağır bir mektup. Posta teknesi beş dakikaya kalkıyor. Vazgeçersen postacı torbayı akşama kadar odasında açık tutuyor.
+    options:
+      - { id: a, label: { en: Send it now, tr: Şimdi yollarım }, guess: { en: that you'd send it, tr: yollamanı }, result: { en: The postman winks. He has seen letters like this., tr: "Postacı göz kırptı. Böyle mektupları bilir." }, evidence: { P2: -0.3, P7: -0.3 } }
+      - { id: b, label: { en: Keep it until tomorrow's boat, tr: Yarınki tekneye bırakırım }, guess: { en: tomorrow's boat, tr: yarınki tekneyi }, result: { en: You read it again and take out one very., tr: Bir daha okuyup bir “çok” sildin. }, evidence: { P2: 0.4, P8: 0.4, P7: 0.2 } }
+    expected: { a: 0.7, b: 0.3 }
+    moral: false
+    calibration: null

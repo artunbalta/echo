@@ -87,7 +87,7 @@ function overrideId(): string {
  * THE HEADERS EVERY AUTHENTICATED FETCH FROM THE BROWSER SENDS — one place, for two reasons.
  *
  * This was a closure inside `createMeasureChain`, reachable by the three routes the parcel chain
- * calls and by nothing else. Meanwhile `/play` and `/flow4` wrote island state, asked for a persona
+ * calls and by nothing else. Meanwhile `/raft` and `/flow4` wrote island state, asked for a persona
  * and claimed an island slot with `content-type` and nothing else, so every one of those writes was
  * refused the moment its route was gated — silently, because each call site swallows its own
  * failure. A header policy that lives in one component's closure is a policy three other components
@@ -154,7 +154,7 @@ export function storeIdentity(userId: string, token: string): void {
  * path. `/claim` is the third, where `resolveUserId` already minted unsigned: that page asks no
  * consent question a stamped key would answer early and already promises the identifier is
  * permanent, which is the case `lib/identity.ts` and SOC-2.B both make for it.
- * The second is `/play`'s connect effect, which is downstream of a RENDER GATE: `play/page.tsx`
+ * The second is `/raft`'s connect effect, which is downstream of a RENDER GATE: `play/page.tsx`
  * returns a placeholder and redirects to `/onboard` unless `echo.character` exists, and `/onboard`
  * writes `echo.consent` before it writes `echo.character` — so `WorldClient` cannot mount until the
  * question has been answered. The sentence this used to carry ("never from a render") named the
@@ -188,7 +188,7 @@ export async function ensureIdentity(fetchImpl: typeof fetch = fetch): Promise<s
   if (typeof window === "undefined") return "";
   const override = overrideId();
   if (override) return override;
-  // ONE MINT AT A TIME, PER MODULE. `arm()` and the `/play` join both reach this, React's
+  // ONE MINT AT A TIME, PER MODULE. `arm()` and the `/raft` join both reach this, React's
   // StrictMode double-invokes the effect that calls it in dev, and nothing here was memoized: two
   // concurrent callers both failed the early return below, both POSTed, and the route minted two
   // different subjects. Whichever response landed last won localStorage while the other caller kept

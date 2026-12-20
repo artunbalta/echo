@@ -1,0 +1,173 @@
+.top {
+  padding-top: clamp(18px, 2.6vw, 44px);
+}
+.top h1 {
+  font-size: clamp(46px, 7.05vw, 116px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.067em;
+  margin-left: -0.05em;
+  text-wrap: balance;
+}
+.span {
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+.lead {
+  font-size: clamp(18px, 1.5vw, 24px);
+  line-height: 1.38;
+  letter-spacing: -0.025em;
+  max-width: 32em;
+  margin-top: 22px;
+  text-wrap: pretty;
+}
+.where {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #444;
+  max-width: 42em;
+  margin-top: 14px;
+  text-wrap: pretty;
+}
+.table small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: #555;
+  letter-spacing: -0.01em;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(16px, 1.3vw, 19px);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.table :is(th, td) {
+  text-align: right;
+  font-weight: 400;
+  padding: 17px 0 17px 18px;
+  border-bottom: 1px solid #000;
+  line-height: 1.25;
+}
+.table :is(th, td):first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.table thead th {
+  font-size: 14px;
+  color: #444;
+  padding-block: 9px;
+  vertical-align: bottom;
+  border-top: 1px solid #000;
+}
+.table tbody th {
+  font-weight: 500;
+}
+.misses {
+  border-top: 1px solid #000;
+}
+.misses li {
+  border-bottom: 1px solid #000;
+  padding: 17px 0;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.misses em {
+  font:
+    italic 400 1.14em/1.1 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.03em;
+}
+.misses a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.facts {
+  border-top: 1px solid #000;
+}
+.facts:empty {
+  display: none;
+}
+.facts dd > span {
+  display: block;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 6px 5%;
+  padding: 20px 0;
+  border-bottom: 1px solid #000;
+}
+.facts dt {
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+}
+.facts dd {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.42;
+  max-width: 38em;
+  text-wrap: pretty;
+}
+.facts a {
+  text-underline-offset: 4px;
+}
+.every {
+  margin-top: clamp(26px, 3vw, 44px);
+  border-top: 1px solid #000;
+}
+.every[open] {
+  border-bottom: 1px solid #000;
+  padding-bottom: 22px;
+}
+.every .table thead th {
+  border-top: 0;
+}
+.turn {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 34px;
+}
+@media (max-width: 700px) {
+  .table :is(th, td) {
+    padding: 14px 0 14px 10px;
+  }
+  .table thead th {
+    font-size: 12.5px;
+  }
+  .facts div {
+    grid-template-columns: 1fr;
+  }
+  .wide,
+  .wide tbody {
+    display: block;
+  }
+  .wide thead {
+    display: none;
+  }
+  .wide tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+    padding: 16px 0 18px;
+    border-bottom: 1px solid #000;
+  }
+  .wide tr :is(th, td) {
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .wide tr th {
+    align-self: center;
+    font-size: 17px;
+  }
+  .wide td::before {
+    content: attr(data-name);
+    display: block;
+    font-size: 13.5px;
+    color: #555;
+  }
+}

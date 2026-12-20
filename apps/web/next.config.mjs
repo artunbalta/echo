@@ -1,40 +1,109 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: true,
-  /**
-   * A second dev server on the same checkout (a check run beside the one you are using) must not
-   * share the build folder: each rewrites it, and the other then fails with ENOENT on files that were
-   * just there. `NEXT_DIST_DIR=.next-check next dev -p 3100` keeps the second one to itself; unset,
-   * it is `.next` as always.
-   */
-  distDir: process.env.NEXT_DIST_DIR || ".next",
-  transpilePackages: ["@echo/shared"],
-  eslint: { ignoreDuringBuilds: true },
+import { join } from 'node:path';
+import { VILLAGE } from './village.mjs';
 
+const root = join(import.meta.dirname, '../..');
+const dev = process.env.NODE_ENV === 'development';
+/** Nothing of Forenod's may be framed, and nothing of it is loaded from anywhere else. */
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'" + (dev ? " 'unsafe-eval'" : ''),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "media-src 'self'",
+  "font-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join('; ');
+const year = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+
+/** @type {import('next').NextConfig} */
+export default {
   /**
-   * Anything served out of public/ gets Next's default `cache-control: public, max-age=0,
-   * must-revalidate`, which makes every visitor revalidate every asset on every visit. For the
-   * landing's heavy media that is a wasted round trip before a byte of the file can be reused —
-   * and on the trailer it is a round trip in front of a video the person has just pressed play on.
-   *
-   * These files are content-addressed by hand instead of by hash: the trailer, its poster and the
-   * hero art only ever change by being re-cut, and a re-cut ships under a new build anyway. So they
-   * are safe to pin as immutable for a year. If one is ever replaced in place, rename it (or add a
-   * ?v= suffix at the call site) rather than relaxing this header.
+   * Strict mode runs every effect twice on a development server, now on the first page too. The village was written
+   * before that, and things it says once (a save that ran out, a page that died) would never be seen. So it is
+   * switched on for Forenod's half alone, in src/app/(site)/layout.tsx.
    */
-  async headers() {
+  reactStrictMode: false,
+  poweredByHeader: false,
+  /**
+   * A second server on the same folder must not share the build: each rewrites it, and the other then fails on files
+   * that were just there. `NEXT_DIST_DIR=.next-check` keeps the second one to itself.
+   */
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  transpilePackages: [
+    '@echo/shared',
+    '@forenod/api',
+    '@forenod/db',
+    '@forenod/game',
+    '@forenod/mcp',
+    '@forenod/model',
+    '@forenod/record',
+    '@forenod/taxonomy',
+  ],
+  serverExternalPackages: ['@electric-sql/pglite', 'pg', 'stripe', 'resend'],
+  outputFileTracingRoot: root,
+  turbopack: { root },
+  devIndicators: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false, globalNotFound: true },
+  async redirects() {
     return [
+      // the four-choice ferry is the first evening of the long one now; a friend's old link still opens the old one (src/app/(site)/play)
+      { source: '/first', destination: '/play', permanent: false },
+      { source: '/tr', destination: '/?lang=tr', permanent: false },
+      // ECHO's front page comes in two addresses, and each sets the language: whoever reads Turkish is taken to theirs
       {
-        source:
-          "/:path(echo-trailer\\.av1\\.mp4|echo-trailer\\.mp4|echo-trailer-poster\\.jpg|landing-back\\.png|title\\.png|logo\\.png|echo-logo\\.png)",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-      {
-        source: "/assets/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        source: '/echo',
+        has: [{ type: 'cookie', key: 'echo.lang', value: 'tr' }],
+        destination: '/echo/tr',
+        permanent: false,
       },
     ];
   },
+  async headers() {
+    return [
+      // The village's rooms, voices and pictures come from elsewhere, so it has a looser rule, below.
+      {
+        source: `/:path((?!(?:${VILLAGE})(?:/|$)|duel$).*)`,
+        headers: [
+          { key: 'content-security-policy', value: csp },
+          { key: 'permissions-policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'x-content-type-options', value: 'nosniff' },
+          { key: 'referrer-policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
+        source: '/duel',
+        headers: [
+          {
+            key: 'content-security-policy',
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+          },
+        ],
+      },
+      {
+        source: `/:path(${VILLAGE})/:rest*`,
+        headers: [
+          {
+            key: 'content-security-policy',
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+          },
+        ],
+      },
+      // The village's heavy pictures are named by what is in them, so a browser may keep them for a year.
+      {
+        source:
+          '/:path(echo-trailer\\.av1\\.mp4|echo-trailer\\.mp4|echo-trailer-poster\\.jpg|landing-back\\.png|title\\.png|logo\\.png)',
+        headers: year,
+      },
+      { source: '/assets/:path*', headers: year },
+    ];
+  },
 };
-
-export default nextConfig;

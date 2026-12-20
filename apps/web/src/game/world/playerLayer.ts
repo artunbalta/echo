@@ -21,8 +21,13 @@
 
 import * as THREE from "three";
 import type { ColliderIndex } from "@echo/planet";
-import { cylinderBoomLimit } from "./cameraObstacles";
+import { phraseBeat } from "./bodyMotion";
+import { doorContact } from "./actionContact";
+import type { HouseFootprint, SettlementLayer } from "./settlementLayer";
+import { wallBoomLimit,cylinderBoomLimit } from "./cameraObstacles";
 
+import { strideHz } from "./footing";
+import { People } from "./people";
 import { buildCharacter, gaitFootTarget, poseCharacter, reachCharacter, SIT_SEAT, type CharacterParts } from "../three/character";
 import { gestureCharacter, handAim, handPoint, type GestureState } from "../three/gestures";
 import { handThings, type Flight, type HandItem, type HandThings } from "./handThings";
@@ -96,6 +101,7 @@ export interface PlayerLayer extends WorldLayer {
    * to whoever talks to them. Nothing while walking, in an act or in a boat; the next step turns it again.
    */
   face(at: { x: number; y: number }): void;
+  speakFor?(duration: number): void;
   /** The seat the body is on, or null: whoever sits beside it keeps clear of it. */
   seat(): Seat | null;
   wantsToMove(): boolean;
@@ -110,7 +116,7 @@ export interface PlayerLayer extends WorldLayer {
   /** How many things the body let go are still in the air (a ball thrown back, a stone skipping). */
   inFlight(): number;
   /** Show something carried in the hands (C45). */
-  setCarrying(on: boolean): void;
+  setCarrying(on: boolean, item?: HandItem): void;
   /** Whether something is in the hands: what you hold decides what you are reaching for (C59). */
   holding(): boolean;
   /**
@@ -123,6 +129,8 @@ export interface PlayerLayer extends WorldLayer {
   aboard(): boolean;
   /** Aboard the stranger's own raft (C57), not a village boat: the one that can cross to other parcels. */
   onRaft(): boolean;
+  people(): People | null;
+  deckAt?(x: number, y: number): number;
   /** Under sail: on the raft with Shift held (C57). */
   sailing(): boolean;
   /** Everything the next parcel's world needs to carry on as this body (C57), in this world's tiles. */
@@ -169,6 +177,7 @@ export interface Act {
 
 /** An act in the middle of being done. */
 export interface ActNow {
+  obstructed?: boolean;
   ref: string;
   verb: string;
   gesture: Gesture;
@@ -242,6 +251,13 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
   let input: WorldInput | null = null;
   let animTime = 0;
   let movement = parcelMovement(1.6);
+  let deckAt:(x:number,y:number)=>number=()=>-Infinity;
+  let deckLift=0;
+  const lens=new THREE.Vector3(),focus=new THREE.Vector3();
+  let framing=0;
+  const doorLens = new THREE.Vector3(), doorFocus = new THREE.Vector3();
+  let doorBlend = 0;
+  let stepLift = 0;
   /** The prop gate, or null in a world with no scatter layer. Resolved once, at build. */
   let blocked: ((x: number, y: number) => boolean) | null = null;
   let cameraObstacles: BoomObstacleLimit | undefined;
@@ -261,14 +277,25 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
   let advance = 0;
   let wants = false;
   let carrying = false;
+  let speechStart = 0, speechLength = 0, carryLift = 0;
+  const otherPalm = new THREE.Vector3(), loadAxis = new THREE.Vector3();
+  let cargo: HandItem = "log";
+  let doorFor: ((ref: string) => ReturnType<typeof doorContact> | null) | undefined;
+  let doorway: { x: number; y: number; floor: number } | null = null;
+  let obstructed = false;
+  const palmTarget = new THREE.Vector3();
+  const doorPlane = new THREE.Vector3(), outward = new THREE.Vector3();
+  const carryAt = new THREE.Vector3();
   let boating = false;
   let rafting = false;
   let underSail = false;
   let boat: THREE.Mesh | null = null;
   /** The shirt's materials, found once the body is built, and the look to dress it in. */
+  let people: People | null = null;
   let shirt: THREE.MeshLambertMaterial[] = [];
   let worn: Look = {};
   const dress = () => {
+    if(people) people.player.shirt.setHex(worn.shirt && DYES[worn.shirt] ? DYES[worn.shirt]!.hex : 0xffffff);
     for (const m of shirt) m.color.setHex(worn.shirt && DYES[worn.shirt] ? DYES[worn.shirt]!.hex : SHIRT);
   };
   let raft: THREE.Mesh | null = null;
@@ -287,7 +314,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
         ctx.calibration.seaLevel,
         ctx.region.spawn.x,
         ctx.region.spawn.y,
-        { ...initialFollowCamera(options.camera), pitch: 0.14, distance: 5.8, boom: 5.8 },
+        { ...initialFollowCamera(options.camera), pitch: 0.105, distance: 4.35, boom: 4.35 },
         { fovDegrees: ctx.camera.fov, horizonMarginDeg: SPAWN_HORIZON_MARGIN_DEG },
       );
       // On a settled parcel you arrive at the village's edge, and you face the village (C41). The
@@ -300,9 +327,22 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       }
       state = initialMover(ctx.region.spawnTile[0], ctx.region.spawnTile[1], view.heading);
       cam = view.camera;
-      camOpts = { chestM: 1.6, ...options.camera, tileM: ctx.frame.tileM, nearM: ctx.camera.near };
+      camOpts = { chestM: 1.44, ...options.camera, tileM: ctx.frame.tileM, nearM: ctx.camera.near };
       animTime = 0;
       movement = parcelMovement(ctx.frame.tileM);
+      deckAt=()=>-Infinity;
+      const dock=ctx.region.village?.plan.dock;
+      if(dock){
+        const unit=ctx.frame.tileM,c=Math.cos(dock.heading),s=Math.sin(dock.heading);
+        const bank=ctx.frame.heightAtTile(dock.root.x/unit,-dock.root.y/unit);
+        const deck=Math.max(.75,bank+.25)+.07;
+        deckAt=(x,y)=>{
+          const dx=x*unit-dock.root.x,dy=-y*unit-dock.root.y;
+          const t=dx*c+dy*s;
+          if(t< -2.4||t>dock.lengthM-.1||Math.abs(dy*c-dx*s)>.96)return -Infinity;
+          return THREE.MathUtils.lerp(bank+.035,deck,Math.min(1,1+t/2.4));
+        };
+      }
 
       // The scatter layer builds before this one, so its colliders are ready. A world without it
       // keeps the old gate exactly: walkable ground, and nothing else.
@@ -313,7 +353,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       );
       // People stop a body too (C46). The villagers layer is built after this one, so it is asked for
       // by name at each step rather than found now.
-      const people = () => ctx.layer<ObstacleSource>("villagers");
+      const villageBodies = () => ctx.layer<ObstacleSource>("villagers");
       // And the people who came into a village room (C107), as the villagers do: built after this layer too.
       const others = () => ctx.layer<ObstacleSource>("others");
       // And a market stall, on market day (C58): built after this layer too.
@@ -324,7 +364,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       const cleared = (x: number, y: number) => home()?.clears(x * ctx.frame.tileM, -y * ctx.frame.tileM) ?? false;
       blocked = (x, y) =>
         gates.some((g) => !(g === obstacles && cleared(x, y)) && g.blockedTile(x, y, bodyRadiusM)) ||
-        (people()?.blockedTile(x, y, bodyRadiusM) ?? false) ||
+        (villageBodies()?.blockedTile(x, y, bodyRadiusM) ?? false) ||
         (others()?.blockedTile(x, y, bodyRadiusM) ?? false) ||
         (stall()?.blockedTile(x, y, bodyRadiusM) ?? false) ||
         (home()?.blockedTile(x, y, bodyRadiusM) ?? false);
@@ -332,16 +372,30 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       const colliderIndex = obstacles?.colliders?.();
       colliders = colliderIndex ?? null;
       contactWeight = 0;
-      cameraObstacles = colliderIndex ? (anchor, direction, wanted) => {
+      const buildings=ctx.layer<SettlementLayer>("settlement")?.forms?.()?.footprints??[];
+      doorFor = ref => {
+        const f = buildings.find(f => f.house && "house:" + f.house.plot === ref);
+        return f?.house ? doorContact(f as HouseFootprint) : null;
+      };
+      cameraObstacles = (anchor, direction, wanted) => {
+        wanted=wallBoomLimit(anchor,direction,wanted,buildings);
+        if(!colliderIndex)return wanted;
         const endX = anchor[0] + direction[0] * wanted, endZ = anchor[2] + direction[2] * wanted;
         const nearby = colliderIndex.querySegment([anchor[0], -anchor[2]], [endX, -endZ], .18).filter((c) => !(ctx.layer<ObstacleSource & { clears(x: number, y: number): boolean }>("home")?.clears(c.x, c.y) ?? false));
         return cylinderBoomLimit(anchor, direction, wanted, nearby.map(c => ({
           x: c.x, z: -c.y, y: ctx.frame.heightAtTile(c.x / ctx.frame.tileM, -c.y / ctx.frame.tileM),
           radius: c.radiusM, height: c.heightM,
         })));
-      } : undefined;
+      };
 
       const built = buildCharacter(id, true);
+      people = await People.load(ctx,signal);
+      if (people) {
+        built.body.visible = false;
+        // The plank has its own transform, render it even with the old rig hidden.
+        built.root.add(built.carry);
+        built.carry.position.set(0,.71,.265);
+      }
       built.root.name = "player";
       built.root.scale.setScalar(ctx.frame.tileM);
       ctx.frame.toScene(state.x, state.y, 0, tmp);
@@ -349,8 +403,10 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       poseCharacter(built, { facing: state.facing, moving: false, animTime, bob: 0, lean: 0, carrying: false, activity: null });
       built.root.rotation.y = yawFromHeading(state.heading);
 
-      // Nothing above awaited, but the contract is the contract: no scene mutation after abort.
+      // Asset loading may have crossed a world hand-off.
       if (signal.aborted) {
+        people?.dispose();
+        people = null;
         disposeParts(built);
         return;
       }
@@ -398,25 +454,57 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       // A village boat is rowed and never runs; the raft is paddled, and Shift puts up its sail (C57).
       let move = acting ? { ...NEUTRAL, activity: acting.pose } : boating ? { ...asked, jump: false, run: rafting && asked.run } : asked;
       // An act begins by stepping up to the thing (C98): a hand that takes a jar has to be where the
-      // jar is. The act's clock waits for the feet. A body that cannot get there (something in the
-      // way, or a second and a half gone) does it from where it stands.
+      // jar is. The act clock waits for approach. A blocked door must never
+      // register a successful knock from somewhere beside the building.
+      let approachSpeed = 1;
       if (acting?.act && acting.target && !acting.arrived) {
-        const dx = acting.target.x - state.x;
-        const dy = acting.target.y - state.y;
-        const d = Math.hypot(dx, dy);
-        // To a seat: up to it, and the last half step is sitting down on it.
-        const want = acting.seat ? 0.45 / ctx.frame.tileM : acting.act.standM === null ? Infinity : acting.act.standM / ctx.frame.tileM;
-        acting.waited += dt;
-        const stuck = acting.waited > 0.35 && Math.hypot(state.vx, state.vy) < 0.05;
-        if (d > want + 0.05 && acting.waited < 1.5 && !stuck && !boating) move = { dx: dx / d, dy: dy / d, run: false, jump: false, activity: null };
-        else {
-          acting.arrived = true;
-          acting.t = 0;
-          if (acting.seat) {
-            // On it, facing the way a sitter there faces.
-            state = { ...state, x: acting.seat.x, y: acting.seat.y, vx: 0, vy: 0, heading: acting.seat.heading };
-            acting.heading = acting.seat.heading;
-          } else if (d > 1e-4) acting.heading = Math.atan2(dy, dx);
+        if (!acting.waited && acting.act.ref.startsWith("house:") && ["knock","shoulder","set-down","push-open","pull"].includes(acting.act.gesture)) {
+          const door = doorFor?.(acting.act.ref);
+          if (door) {
+            const [x, y] = ctx.frame.fromLocalM(door.standX, door.standY);
+            doorway = { x, y, floor: door.floor };
+            const [tx, ty] = ctx.frame.fromLocalM(door.x, door.y);
+            acting.target = { x: tx, y: ty };
+          }
+        }
+        if (doorway) {
+          const dx = doorway.x - state.x, dy = doorway.y - state.y;
+          const d = Math.hypot(dx, dy) * ctx.frame.tileM;
+          acting.waited += dt;
+          const facing = Math.atan2(acting.target.y - state.y, acting.target.x - state.x);
+          const gap = Math.atan2(Math.sin(facing - state.heading), Math.cos(facing - state.heading));
+          if (d > 0.045 && acting.waited < 3.3 && !boating) {
+            approachSpeed = THREE.MathUtils.clamp(d * 3.1, 0.16, 1);
+            move = { ...NEUTRAL, dx, dy };
+            acting.heading = null;
+          } else if (d > 0.095 || boating) {
+            obstructed = true;
+          } else {
+            acting.heading = state.heading + THREE.MathUtils.clamp(gap, -8 * dt, 8 * dt);
+            if (Math.abs(gap) < 0.06 && Math.hypot(state.vx, state.vy) < 0.08) {
+              acting.arrived = true;
+              acting.heading = facing;
+              acting.t = 0;
+            }
+          }
+        } else {
+          const dx = acting.target.x - state.x;
+          const dy = acting.target.y - state.y;
+          const d = Math.hypot(dx, dy);
+          // To a seat: up to it, and the last half step is sitting down on it.
+          const want = acting.seat ? 0.45 / ctx.frame.tileM : acting.act.standM === null ? Infinity : acting.act.standM / ctx.frame.tileM;
+          acting.waited += dt;
+          const stuck = acting.waited > 0.35 && Math.hypot(state.vx, state.vy) < 0.05;
+          if (d > want + 0.05 && acting.waited < 1.5 && !stuck && !boating) move = { dx: dx / d, dy: dy / d, run: false, jump: false, activity: null };
+          else {
+            acting.arrived = true;
+            acting.t = 0;
+            if (acting.seat) {
+              // On it, facing the way a sitter there faces.
+              state = { ...state, x: acting.seat.x, y: acting.seat.y, vx: 0, vy: 0, heading: acting.seat.heading };
+              acting.heading = acting.seat.heading;
+            } else if (d > 1e-4) acting.heading = Math.atan2(dy, dx);
+          }
         }
       } else if (acting?.act && acting.arrived) {
         acting.t += dt;
@@ -434,17 +522,40 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
         const water = (x: number, y: number) => ctx.frame.heightAtTile(x, y) < -0.02 && Math.hypot(x, y) < extent;
         state = stepMover(state, move, dt, water, undefined, boatMovement);
       } else {
-        state = stepMover(state, move, dt, ctx.frame.walkableTile, blocked ?? undefined, movement);
+        const kind=ctx.layer<WeatherLayer>("weather")?.weather()?.kind;
+        const traction=kind==="snow"?.68:kind==="storm"?.74:kind==="rain"?.87:1;
+        const load=carrying?.74:1;
+        const profile={walk:movement.walk*load*approachSpeed,run:movement.run*load,
+          accel:movement.accel*traction*load,decel:movement.decel*traction};
+        const floor=(x:number,y:number)=>ctx.frame.walkableTile(x,y)||Number.isFinite(deckAt(x,y));
+        state = stepMover(state, move, dt, floor, blocked ?? undefined, profile);
       }
-      if (acting && acting.heading !== null) state = { ...state, heading: acting.heading };
+      if (acting && acting.heading !== null) {
+        const h = acting.heading;
+        const diff = Math.atan2(Math.sin(h - state.heading), Math.cos(h - state.heading));
+        const heading = acting.seat || doorway ? h : state.heading + THREE.MathUtils.clamp(diff, -dt * 11, dt * 11);
+        state = { ...state, heading, facing: facingFromHeading(heading) };
+      }
 
       const moving = state.state === "walk" || state.state === "run";
       const velocity = Math.hypot(state.vx, state.vy);
       const speed = velocity / movement.walk;
+      people?.begin();
       const runBlend = THREE.MathUtils.clamp((velocity - movement.walk) / (movement.run - movement.walk), 0, 1);
       // Cadence and stride are paired: the stance foot retreats at the body's forward speed.
-      if (moving) animTime += dt * (1 + runBlend * .7);
-      ctx.frame.toScene(state.x, state.y, jumpHeightM(state), tmp);
+      if (moving) animTime += dt * (people ? strideHz(velocity*ctx.frame.tileM,runBlend)*Math.PI*2/9 : 1+runBlend*.7);
+      deckLift=boating?0:Math.max(0,deckAt(state.x,state.y)-Math.max(0,ctx.frame.heightAtTile(state.x,state.y)));
+      // Stand on the doorstep even during the follow-through. On sloped
+      // terrain it can be considerably higher than the path below it.
+      let stepTarget = 0;
+      if (doorway) {
+        const gap = Math.hypot(state.x-doorway.x, state.y-doorway.y) * ctx.frame.tileM;
+        const floor = Math.max(0,ctx.frame.heightAtTile(state.x,state.y)) + deckLift;
+        stepTarget = Math.min(.63, Math.max(0, doorway.floor + .24 - floor)) * (1 - THREE.MathUtils.smoothstep(gap,.04,.54));
+        if (!acting && gap > .6) doorway = null;
+      }
+      stepLift += (stepTarget-stepLift) * (1-Math.exp(-dt*16));
+      ctx.frame.toScene(state.x, state.y, jumpHeightM(state)+deckLift+stepLift, tmp);
       // On a seat the hips are on ITS top, wherever the ground under it is: the root is set so that
       // the seat the pose sits on (`SIT_SEAT`) is the seat that is there.
       if (acting?.seat && acting.arrived && acting.seat.topM !== null) tmp.y = acting.seat.topM - SIT_SEAT * ctx.frame.tileM;
@@ -453,9 +564,12 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       if (boating && hull) {
         // The hull rides the sea sheet; the rower sits on its thwart, or on the raft's logs.
         const t = performance.now() / 1000;
-        hull.position.set(tmp.x, (rafting ? 0.02 : 0.08) + Math.sin(t * 1.3) * 0.03, tmp.z);
-        hull.rotation.set(rafting ? Math.sin(t * 0.9) * 0.025 : 0, -state.heading, rafting ? Math.sin(t * 1.1 + 1) * 0.02 : 0);
-        parts.root.position.y = (rafting ? 0.3 : 0.32) + Math.sin(t * 1.3) * 0.03;
+        const swell= .025+.094*(ctx.layer<WeatherLayer>("weather")?.weather()?.wind??.3);
+        const phase=t*1.58+tmp.x*.29+tmp.z*.17;
+        const rise=swell*(Math.sin(phase)+.42*Math.cos(phase*1.63));
+        hull.position.set(tmp.x,(rafting?.02:.08)+rise,tmp.z);
+        hull.rotation.set(swell*.54*Math.cos(phase),-state.heading,swell*.39*Math.sin(phase*1.63),"YXZ");
+        parts.root.position.y = (rafting ? 0.3 : 0.32) + rise;
         if (sail) sail.visible = underSail;
       }
       const yaw = yawFromHeading(state.heading);
@@ -481,11 +595,34 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       if (acting?.act && acting.arrived && acting.target) {
         const a = acting.act;
         const ahead = Math.hypot(acting.target.x - state.x, acting.target.y - state.y);
+        if (doorway && a.gesture === "knock") {
+          // Keep the knuckles at chest height as the last step settles.
+          a.upM = THREE.MathUtils.clamp(doorway.floor + 1.55 - parts.root.position.y, 1.26, 1.4);
+        }
         now = gestureCharacter(parts, a.gesture, { t: acting.t, holdS: a.holdS, ahead, side: 0, up: a.upM / ctx.frame.tileM, variant: a.verb, weight: Math.min(1, acting.t / 0.16), seated: acting.seat?.topM != null });
         advance = now.advance;
-        handPoint(parts, now.twoHanded, hand);
+        if(people) {
+          people.player.player(parts,0,true,false,false);
+          // Re-solve against the streamed arm lengths. Copying angles from
+          // the lightweight rig alone puts the palm short of the target.
+          const weight = THREE.MathUtils.smoothstep(acting.t, 0, 0.17);
+          if (now.R) people.player.reach("Left", parts.root.localToWorld(palmTarget.fromArray(now.R)), weight);
+          if (now.L) people.player.reach("Right", parts.root.localToWorld(palmTarget.fromArray(now.L)), weight);
+          if (doorway && a.gesture === "knock" && now.R) {
+            const k = acting.t / a.holdS;
+            const engage = THREE.MathUtils.smoothstep(k, .105, .225) *
+              (1 - THREE.MathUtils.smoothstep(k, .817, .94));
+            const tile = ctx.frame.tileM;
+            doorPlane.set(acting.target.x * tile, 0, acting.target.y * tile);
+            outward.set(doorway.x - acting.target.x, 0, doorway.y - acting.target.y).normalize();
+            const gap = Math.max(0, ahead - now.R[2] - .02) * tile;
+            people.player.knockContact(doorPlane, outward, gap + .0015, engage);
+          }
+          people.player.palm("Left",hand);
+          if(now.twoHanded) hand.lerp(people.player.palm("Right",sendTo),.5);
+        } else handPoint(parts, now.twoHanded, hand);
         if (things) {
-          if (now.grip && a.item) things.hold(a.item, hand, parts.root.rotation.y, handAim(parts, sendTo));
+          if (now.grip && a.item) things.hold(a.item, hand, parts.root.rotation.y, people ? people.player.direction("Left", sendTo) : handAim(parts, sendTo));
           // A rope from the hands to what is hauled; at the well, to the bucket coming up.
           if (a.gesture === "haul") things.rope(hand, ctx.frame.toScene(acting.target.x, acting.target.y, 0.35 * (ctx.frame.tileM / 1.6), sendTo));
           if (a.gesture === "draw-water") {
@@ -528,7 +665,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
         if (easing.weight <= 0) easing = null;
         else gestureCharacter(parts, easing.act.gesture, { t: easing.t, holdS: easing.act.holdS, ahead: easing.ahead, side: 0, up: easing.act.upM / ctx.frame.tileM, variant: easing.act.verb, weight: easing.weight, seated: easing.act.seat?.topM != null });
       }
-      things?.update(dt);
+
 
       // A hand braces against a reachable solid when movement meets it. The target is on the
       // collider surface; the arm solver preserves both segment lengths through the contact.
@@ -553,13 +690,67 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       contactWeight += ((contact ? 1 : 0)-contactWeight)*(1-Math.exp(-12*dt));
       if (contactWeight > .01 && !gestured && !easing) reachCharacter(parts,contactSide,contactTarget,contactWeight);
 
+      if(!now) people?.player.player(parts, speed, !!acting?.arrived || !!easing || boating, state.jumpT>=0,contactWeight>.01,{ctx,cycle:(animTime*9/(2*Math.PI)+.30)%1,dt,run:runBlend});
+      if (people && contactWeight > .01 && !gestured && !easing && !carrying)
+        people.player.reach(contactSide > 0 ? "Left" : "Right", contactTarget, contactWeight);
+      // The load stays in the body's turning frame. The object and both
+      // hands share one rigid pair of contact points, even while braking.
+      if (carrying && !gestured && things) {
+        const scale = ctx.frame.tileM / 1.6;
+        const log = cargo === "log", jug = cargo === "jug", stone = cargo === "stone";
+        const span = log ? .191 : jug ? .124 : stone ? .136 : cargo === "loaf" ? .117 : .068;
+        const lift = THREE.MathUtils.smoothstep(carryLift, 0, .3);
+        carryLift += dt;
+        const gait = animTime * 9, motion = Math.min(1, speed);
+        const height = (log ? 1.024 : jug ? 1.094 : 1.06) - .095 * (1-lift)
+          + .009 * Math.sin(gait * 2 - .65) * motion + .003 * Math.sin(performance.now() * .0019);
+        const forward = (jug ? .367 : .33) + .033 * (1 - lift);
+        const gripYaw = people?.player.root.rotation.y ?? yaw;
+        loadAxis.set(Math.cos(gripYaw), log ? .028 * Math.sin(gait - .3) * motion : 0, -Math.sin(gripYaw)).normalize();
+        carryAt.copy(parts.root.position);
+        carryAt.x += Math.sin(gripYaw) * forward * scale;
+        carryAt.z += Math.cos(gripYaw) * forward * scale;
+        carryAt.y += height * scale;
+        for (const side of [1, -1] as const) {
+          palmTarget.copy(carryAt).addScaledVector(loadAxis, side * span * scale);
+          if (people) people.player.reach(side > 0 ? "Left" : "Right", palmTarget, 1);
+          else reachCharacter(parts, side, palmTarget, 1);
+        }
+        if (people) {
+          people.player.palm("Left", carryAt);
+          people.player.palm("Right", otherPalm);
+          loadAxis.subVectors(carryAt, otherPalm).normalize();
+          carryAt.lerp(otherPalm, .5);
+        } else handPoint(parts, true, carryAt);
+        carryAt.y += (jug ? .035 : log ? .061 : stone ? .059 : .036) * scale;
+        things.hold(cargo, carryAt, gripYaw, log ? loadAxis : undefined);
+        parts.carry.visible = false;
+      }
+      const speaking = performance.now() / 1000 - speechStart;
+      const canTalk = !carrying && !gestured && !easing && !moving && !boating && !contact && speaking < speechLength;
+      const beat = canTalk ? phraseBeat(speaking, 0, 1) *
+        (1 - THREE.MathUtils.smoothstep(speaking, speechLength - .27, speechLength)) : 0;
+      if (beat > 0) {
+        // Give the visible player the first turn in the exchange.
+        parts.root.localToWorld(palmTarget.set(.165 + .048 * Math.sin(4 * speaking),
+          .672 + .085 * beat, .254 + .036 * beat));
+        if (people) people.player.reach("Left", palmTarget, beat);
+        else reachCharacter(parts, 1, palmTarget, beat);
+      }
+      const grip = now?.grip ? .81 : carrying ? .67 : contact ? 0 : .28;
+      const fist = acting?.act?.gesture === "knock" && acting.arrived;
+      const fistWeight = fist ? THREE.MathUtils.smoothstep(acting!.t, .02, .20) *
+        (1 - THREE.MathUtils.smoothstep(acting!.t / acting!.act!.holdS, .83, 1)) : 0;
+      people?.player.grip(THREE.MathUtils.lerp(grip * (1-beat), .99, fistWeight), now?.twoHanded || carrying ? grip : .26, dt);
+      things?.update(dt);
+      people?.contacts();
       // The camera. The ground it must stay above is the ground the feet stand on: the sea sheet
       // counts, exactly as toScene clamps the feet to it.
-      const ground = (x: number, y: number) => Math.max(0, ctx.frame.heightAtTile(x, y));
+      const ground = (x: number, y: number) => Math.max(0,ctx.frame.heightAtTile(x,y),boating?0:deckAt(x,y));
       const orbit = frame ?? { orbitDx: 0, orbitDy: 0, zoom: 0 };
       const result = stepFollowCamera(
         cam,
-        { x: state.x, y: state.y, liftM: jumpHeightM(state) },
+        { x: state.x, y: state.y, liftM: .36 * jumpHeightM(state) },
         { orbitDx: orbit.orbitDx, orbitDy: orbit.orbitDy, zoom: orbit.zoom },
         dt,
         ground,
@@ -567,12 +758,85 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
         cameraObstacles,
       );
       cam = result.state;
+      if(people)people.player.root.visible=cam.boom>.88;
       ctx.camera.position.set(result.position[0], result.position[1], result.position[2]);
-      ctx.camera.lookAt(look.set(result.lookAt[0], result.lookAt[1], result.lookAt[2]));
+      look.set(result.lookAt[0], result.lookAt[1], result.lookAt[2]);
+      // Pan the framing around the collision-tested lens. Tuck in for narrow
+      // rooms and portrait displays. Stride motion is below a centimetre.
+      const shoulder=Math.min(.61,ctx.camera.aspect*.52)*THREE.MathUtils.smoothstep(cam.boom,1,3.9);
+      const length=Math.hypot(look.x-ctx.camera.position.x,look.z-ctx.camera.position.z)||1;
+      const rightX=(ctx.camera.position.z-look.z)/length, rightZ=(look.x-ctx.camera.position.x)/length;
+      look.x+=rightX*shoulder;
+      look.z+=rightZ*shoulder;
+      if(moving&&!boating)ctx.camera.position.y+=.009*Math.sin(animTime*18)*Math.min(1,speed);
+      // The door is often between the original orbit and the actor.
+      // Ease onto the striking side while the feet finish lining up.
+      const knock = doorway && acting?.act?.gesture === "knock" && acting.target && !obstructed;
+      let frameDoor = false;
+      if (knock && doorway && acting?.target) {
+        const dx = (doorway.x - acting.target.x) * ctx.frame.tileM;
+        const dz = (doorway.y - acting.target.y) * ctx.frame.tileM;
+        const gap = Math.hypot(state.x-doorway.x, state.y-doorway.y) * ctx.frame.tileM;
+        if (gap < .7) {
+          const nx = dx / .51, nz = dz / .51;
+          const x = doorway.x * ctx.frame.tileM, z = doorway.y * ctx.frame.tileM;
+          const y = tmp.y + 1.26;
+          doorFocus.set(x - nx * .2, y, z - nz * .2);
+          const lx = nx * .265 - nz * .964, lz = nz * .265 + nx * .964;
+          const room = cameraObstacles?.([x,y,z],[lx,.12,lz],2.15) ?? 2.15;
+          frameDoor = room > .94;
+          if (frameDoor) doorLens.set(x + lx*room, y + .12*room, z + lz*room);
+        }
+      }
+      doorBlend += ((frameDoor ? 1 : 0) - doorBlend) * (1 - Math.exp(-dt * 8));
+      if (doorBlend > .002) {
+        ctx.camera.position.lerp(doorLens, doorBlend);
+        look.lerp(doorFocus, doorBlend);
+        if (people && doorBlend > .56) people.player.root.visible = true;
+      }
+      // Ease onto the speaker's eye line. The shot sits between the two
+      // people, so it does not send a camera boom through a wall behind them.
+      const portrait=ctx.layer<import("./villagersLayer").VillagersLayer>("villagers")?.portrait?.();
+      const dx=tmp.x-(portrait?.x??0), dz=tmp.z-(portrait?.z??0);
+      const range=Math.hypot(dx,dz);
+      const close=portrait&&range>.01&&range<4.6&&!moving;
+      if(close&&portrait){
+        const zoom = Math.min(1.87, Math.max(1.33,range*.94));
+        const top = portrait.y + .05;
+        // Try both shoulders and centre. A wall or a tree can occupy the
+        // default shot, especially when someone is next to their doorway.
+        let best = -1;
+        for (const turn of [.16, -.24, .55, -.62, .96, -.96]) {
+          const x = (dx * Math.cos(turn) - dz * Math.sin(turn)) / range;
+          const z = (dz * Math.cos(turn) + dx * Math.sin(turn)) / range;
+          const distance = cameraObstacles?.([portrait.x, top, portrait.z], [x,0,z], zoom) ?? zoom;
+          if (distance > best) {
+            best = distance;
+            lens.set(portrait.x+x*Math.max(.44,distance-.06),top,portrait.z+z*Math.max(.44,distance-.06));
+          }
+          if (best >= zoom - .01) break;
+        }
+        focus.set(portrait.x,portrait.y-.34,portrait.z);
+        // Reserve the right side for the dialogue on larger displays.
+        if (ctx.renderer.domElement.clientWidth >= 850 && ctx.camera.aspect > 1.15) {
+          const across = 0.39 * Math.tan(ctx.camera.fov * Math.PI / 360) * ctx.camera.aspect;
+          focus.x += (lens.z - portrait.z) * across;
+          focus.z -= (lens.x - portrait.x) * across;
+        }
+      }
+      framing+=((close?1:0)-framing)*(1-Math.exp(-dt*7.6));
+      if(framing>.002){
+        ctx.camera.position.lerp(lens,framing);
+        look.lerp(focus,framing);
+        if(people&&framing>.34)people.player.root.visible=false;
+      }
+      ctx.camera.lookAt(look);
     },
 
     perform(pose, face, act) {
       easing = null;
+      doorway = null;
+      obstructed = false;
       // Sitting down on something is going to it: the body walks to the seat, and is then on it.
       const seat = act?.seat ?? null;
       const target = seat ? { x: seat.x, y: seat.y } : face;
@@ -584,6 +848,10 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       if (acting?.seat && acting.arrived) state = { ...state, x: acting.seat.up.x, y: acting.seat.up.y, vx: 0, vy: 0 };
       acting = null;
       now = null;
+    },
+    speakFor(duration) {
+      speechStart = performance.now() / 1000;
+      speechLength = duration;
     },
     face(at) {
       if (acting || boating || state.state === "walk" || state.state === "run") return;
@@ -598,12 +866,14 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
     act() {
       const a = acting?.act;
       if (!acting || !a) return null;
-      return { ref: a.ref, verb: a.verb, gesture: a.gesture, t: acting.t, k: a.holdS > 0 ? Math.min(1, acting.t / a.holdS) : 0, arrived: acting.arrived, grip: now?.grip ?? false, released: now?.released ?? 0, progress: now?.progress ?? 0, hand };
+      return { obstructed, ref: a.ref, verb: a.verb, gesture: a.gesture, t: acting.t, k: a.holdS > 0 ? Math.min(1, acting.t / a.holdS) : 0, arrived: acting.arrived, grip: now?.grip ?? false, released: now?.released ?? 0, progress: now?.progress ?? 0, hand };
     },
     actSeconds: () => (acting ? (acting.act ? (acting.arrived ? acting.t : 0) : null) : null),
     inFlight: () => things?.flying() ?? 0,
-    setCarrying(on) {
+    setCarrying(on, item = "log") {
+      if (on !== carrying || item !== cargo) carryLift = 0;
       carrying = on;
+      cargo = item;
     },
     holding: () => carrying,
     board(at, heading, kind = "boat") {
@@ -624,6 +894,8 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       if (sail) sail.visible = false;
     },
     aboard: () => boating,
+    people: () => people,
+    deckAt: (x,y) => deckAt(x,y),
     onRaft: () => boating && rafting,
     sailing: () => underSail,
     handOff: () => ({ mover: { ...state }, camera: { ...cam, anchor: cam.anchor ? [...cam.anchor] as typeof cam.anchor : null }, boating, raft: rafting, keys: input?.heldKeys() ?? [] }),
@@ -663,13 +935,15 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       cameraObstacles = undefined;
       colliders = null;
       if (parts) {
+        people?.dispose();
+        people=null;
         disposeParts(parts);
         parts = null;
       }
     },
 
     position() {
-      return { x: state.x, y: state.y, liftM: jumpHeightM(state) };
+      return { x: state.x, y: state.y, liftM: jumpHeightM(state)+deckLift };
     },
     /**
      * Put the body somewhere, in tiles. For tests and for a future tap-to-walk; it does not skip

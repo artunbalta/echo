@@ -1,0 +1,23 @@
+{
+  "name": "@forenod/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@forenod/api": "*",
+    "@forenod/db": "*",
+    "@forenod/game": "*",
+    "@forenod/model": "*",
+    "@forenod/record": "*",
+    "@forenod/taxonomy": "*",
+    "@modelcontextprotocol/server": "2.6.0",
+    "hono": "^5.0.3",
+    "zod": "^4.4.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}

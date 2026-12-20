@@ -1,244 +1,56 @@
-# The gate. `.github` did not exist before this file: every check in this repo was a command
-# someone remembered to run, and SOCIETY-PLAN SOC-2.H is the item that says so.
-#
-# Every number in a comment below was MEASURED on 2026-09-07, not estimated. Where a number could
-# not be measured it says so rather than guessing.
-name: CI
+name: ci
 
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  gates:
-    name: gates (node ${{ matrix.node }})
+  test:
     runs-on: ubuntu-latest
-    # node 20 is the floor `engines` declares and it has NEVER been run: the only interpreters on
-    # the author's machine are 24.x and 25.x. So 24 blocks and 20 reports, until 20 has a green run
-    # of its own to stand on.
-    continue-on-error: ${{ matrix.node != '24' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ['24', '20']
-    env:
-      # MEASURED: packages/planet/tests/scene.test.ts asserts a 400 ms wall-clock build budget.
-      # Alone the build is 201-217 ms (5/5 green); under the full 18-file parallel planet run it was
-      # 288, 293, 368, 575, 627 and 814 ms — three failures in seven runs on a 12-core M4 Pro. A
-      # four-core runner has never been measured. The correctness gate runs with budgets off; the
-      # `flaky` job below runs them armed and prints the number, so one finally exists.
-      ECHO_PERF_BUDGETS: '0'
-      PLANET_TEST_DATABASE_URL: postgres://echo@127.0.0.1:55432/echo_planet
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-
-      - name: install
-        run: npm ci
-
-      # First, because it is the cheapest gate in the repo and needs no build. It is the one that
-      # would have caught ⚑18 being cited from a file that did not contain it.
-      - name: register
-        run: npm run check:register
-
-      # LOAD-BEARING ORDERING, not tidiness. `npm run typecheck` does NOT build the shared packages
-      # — only `npm test` and `npm run build` do. MEASURED on a tree with packages/{shared,planet}/dist
-      # moved aside: typecheck exits 2 with 222 errors, 63 of them "Cannot find module '@echo/shared'".
-      # On a fresh clone, typecheck before build:shared is red on day one.
-      - name: build:shared
-        run: npm run build:shared
-
-      # Reaches all four workspaces. It also type-checks every spec under apps/web/tests/e2e, because
-      # apps/web/tsconfig.json includes "**/*.ts" — so the browser suite is compiled here even though
-      # nothing in this job runs it.
-      - name: typecheck
-        run: npm run typecheck
-
-      # NOT a `services:` block, and that is a measurement rather than a style choice.
-      # registry.test.ts opens `new pg.Pool({ max: 200 })` and fires 200 concurrent claims. MEASURED
-      # against postgres 16.15: at the default max_connections=100 the suite dies with SQLSTATE 53300
-      # "sorry, too many clients already" at Promise.all index 100; at max_connections=300 all four
-      # pass, "200 concurrent claims in 243 ms". A GitHub `services:` container cannot be given
-      # `-c max_connections=300`, so the container is started by hand.
-      - name: postgres
-        run: |
-          docker run -d --name echo-pg \
-            -e POSTGRES_USER=echo -e POSTGRES_DB=echo_planet \
-            -e POSTGRES_HOST_AUTH_METHOD=trust \
-            -p 55432:5432 pgvector/pgvector:pg16 -c max_connections=300
-          for i in $(seq 1 30); do
-            docker exec echo-pg pg_isready -U echo -q && break
-            sleep 2
-          done
-          # THE WHOLE FOLDER, THROUGH THE RUNNER — not one hand-picked file (SOC-2.C). This is the
-          # only place the migration set is exercised end to end, and it is also what puts the
-          # registry tests on a properly migrated database rather than on one table applied by hand.
-          #
-          # THE IMAGE IS pgvector/pgvector, NOT postgres:16, and that is not a preference.
-          # `0001_init.sql:5` is `create extension if not exists vector;` — and `if not exists`
-          # guards against the extension being ALREADY CREATED, never against its being unavailable.
-          # The official postgres image does not ship pgvector, so this job would have died at line
-          # 5 of the first migration, before a single table. It was `postgres:16` for one commit;
-          # see db/migrations/README.md for why that mistake was made and what it says about the
-          # measurement it came from.
-          #
-          # The two roles are created because 0007 and 0008 hard-depend on Supabase's
-          # anon/authenticated at `revoke all on function … from public, anon, authenticated`, and
-          # MEASURED, 0007_waitlist.sql fails with `role "anon" does not exist` without them.
-          # Creating them is the smaller lie than skipping two migrations and calling the set
-          # applied.
-          docker exec -i echo-pg psql -q -U echo -d echo_planet \
-            -c "create role anon; create role authenticated;"
-          npm run db:migrate:apply
-        env:
-          DATABASE_URL: postgres://echo@127.0.0.1:55432/echo_planet
-
-      # EVERY TABLE HAS RLS, AND NO TABLE HAS A POLICY — asserted against the schema the runner just
-      # built, which is the only database where the question means anything.
-      #
-      # This exists because the invariant has now been broken twice by the same mechanism: a
-      # migration enables RLS for the tables it can see, later migrations add tables, and nobody
-      # re-counts. 0015 covered what 0001 created and `⚑25` closed on "sixteen tables"; MEASURED on
-      # this tree before 0017, the real coverage was 20 of 30, with full conversation transcripts
-      # (`connection_analyses.transcript_json`) among the ten. A third round of that is a gate's job,
-      # not a reviewer's.
-      #
-      # It is deliberately NOT a node test. `PLANET_TEST_DATABASE_URL` points at a database
-      # `packages/planet/tests/registry.test.ts:9-14` tells people to build from ONE migration, so a
-      # suite gated on it goes red on a developer's machine for the wrong reason — reporting "tables
-      # with RLS disabled" when the truth is "this database was not built by db:migrate:apply". A red
-      # that means something else is the failure mode `⚑11` is about.
-      #
-      # ZERO POLICIES IS THE INVARIANT, not an oversight: 0007:20 and 0015:23 both say a policy can
-      # only widen access, and every writer in this repo uses the service role, which bypasses RLS
-      # entirely. If a policy is ever genuinely wanted, this step is where that argument gets made.
-      - name: gate — row level security covers every table
-        run: |
-          set -euo pipefail
-          open=$(docker exec -i echo-pg psql -qtA -U echo -d echo_planet \
-            -c "select string_agg(tablename, ', ' order by tablename) from pg_tables where schemaname='public' and not rowsecurity;")
-          policies=$(docker exec -i echo-pg psql -qtA -U echo -d echo_planet \
-            -c "select count(*) from pg_policies where schemaname='public';")
-          covered=$(docker exec -i echo-pg psql -qtA -U echo -d echo_planet \
-            -c "select count(*) filter (where rowsecurity) || ' of ' || count(*) from pg_tables where schemaname='public';")
-          total=$(docker exec -i echo-pg psql -qtA -U echo -d echo_planet \
-            -c "select count(*) from pg_tables where schemaname='public';")
-          echo "RLS coverage: $covered ; policies: $policies"
-          # A GREEN THAT MEANS NOTHING IS WORSE THAN A RED. Both assertions below are satisfied by an
-          # EMPTY schema — no table lacks RLS when there is no table — so a migration step that
-          # silently did nothing, or a psql pointed at the wrong database, would print
-          # "RLS coverage: 0 of 0" and pass. The migrations create 30 tables; anything far below that
-          # means this gate is not looking at the schema it thinks it is.
-          if [ "$total" -lt 25 ]; then
-            echo "::error::only $total tables in public — this is not a migrated database, so the"
-            echo "coverage assertion below would pass vacuously. Check the migrate step."
-            exit 1
-          fi
-          if [ -n "$open" ]; then
-            echo "::error::these public tables have RLS disabled: $open"
-            echo "PostgREST exposes them to anyone holding the anon key, which ships in the browser"
-            echo "bundle. Add them to a new migration the way 0017 does, or write down why not."
-            exit 1
-          fi
-          if [ "$policies" != "0" ]; then
-            echo "::error::$policies row level security policies exist; this repo's posture is zero."
-            echo "A policy can only WIDEN access (0007:20, 0015:23). Every writer uses the service"
-            echo "role, which bypasses RLS. If one is genuinely wanted, change this gate deliberately."
-            exit 1
-          fi
-
-      # THE SCHEMA TAKES WHAT THE CODE WRITES (DECISIONS C70). The web tests run on the in-process
-      # store, which enforces no check and builds no index, so two defects in 0020 and 0023 passed every
-      # one of them and showed only on the first real Postgres: a moderator could not heal a mark made
-      # that day (C67's undo writes until_day = day), and the newest-first index `metBy` reads was never
-      # built, because its name was taken. Both are asked of the schema the runner just built; the
-      # insert is rolled back.
-      - name: gate — the schema takes what the code writes
-        run: |
-          set -euo pipefail
-          if ! docker exec -i echo-pg psql -v ON_ERROR_STOP=1 -qtA -U echo -d echo_planet \
-            -c "begin; insert into world_effects (cell, thing, kind, day, until_day) values ('ci-gate', 'field:0', 'trampled', 7, 7); rollback;"; then
-            echo "::error::world_effects refuses a mark healed on the day it was made, which C67's undo writes. See 0032."
-            exit 1
-          fi
-          recent=$(docker exec -i echo-pg psql -qtA -U echo -d echo_planet \
-            -c "select count(*) from pg_indexes where schemaname='public' and tablename='villager_memories' and indexdef like '%(subject, updated_at DESC)%';")
-          if [ "$recent" -lt 1 ]; then
-            echo "::error::villager_memories has no (subject, updated_at desc) index, so metBy sorts instead of reading in order. See 0032."
-            exit 1
-          fi
-
-      # planet + shared + web. NOT realtime: apps/realtime/package.json has no `test` key, so
-      # `--workspaces --if-present` skips it silently. Its suites are run explicitly below.
-      # With PLANET_TEST_DATABASE_URL set, the planet suite runs its four skipped registry tests —
-      # the SKIP LOCKED and single-fire-subdivision properties a shared mutable world depends on.
-      - name: test
-        run: npm test
-
-      # THE HOLE THIS CLOSES: apps/realtime is wired out of every aggregate gate. `test:copresence`
-      # is a real two-client WorldRoom integration test, MEASURED green, and it blocks.
-      - name: test (realtime, copresence)
-        run: npm run test:copresence -w @echo/realtime
-
-      # `test:race` is deliberately NOT here. It asserts wall-clock concurrency and MEASURED four
-      # failures in fourteen runs on an unloaded 12-core M4 Pro (49 to 987 ms). It runs in `flaky`,
-      # where a red is information rather than a merge block.
-
-      - name: postgres logs (on failure)
-        if: failure()
-        run: docker logs echo-pg || true
-
-  # The ML engine — SOCIETY-PLAN §2 calls it "the crown jewel". 135 tests, MEASURED 135 passed in
-  # 2.3 s, and until this file existed NOTHING ran them: services/ml has no package.json, is not in
-  # the root `workspaces` array, and no npm script anywhere in the repo mentions pytest.
-  ml:
-    name: ml (pytest)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          # services/ml/Dockerfile is `FROM python:3.11-slim`, so this is what production runs.
-          # The local 135/135 was measured on the service's own venv, not on 3.11.
-          python-version: '3.11'
-          cache: pip
-          cache-dependency-path: services/ml/requirements.txt
-      - run: pip install -r services/ml/requirements.txt
-      - run: python -m pytest -q
-        working-directory: services/ml
-
-  # Non-blocking. Everything here is a real signal that is too noisy to gate on, kept visible
-  # because this repo's standing rule is that a red is recorded rather than hidden.
-  flaky:
-    name: flaky + perf (reports, never blocks)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 24, cache: npm }
       - run: npm ci
+      # the village's two packages are read as they were compiled
       - run: npm run build:shared
+      - run: npm run typecheck
+      - run: npm run test:forenod
 
-      # The per-actor observation chain (known-gaps ⚑16). See the note in `gates`.
-      - name: test:race
-        run: npm run test:race -w @echo/realtime
+  # the same API tests against a real Postgres, where more than one connection is open at a time
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: forenod }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx vitest run apps/api packages/db
+        env: { TEST_POSTGRES: 'postgres://postgres:forenod@localhost:5432/postgres' }
 
-      # The planet suite WITH the 400 ms budget armed, so a CI-hardware number for scene.test.ts
-      # finally exists. NOBODY MAY CHANGE 400 UNTIL ONE DOES — retuning a budget to make it pass is
-      # how a measurement becomes decoration.
-      - name: planet perf budgets
-        env:
-          ECHO_PERF_BUDGETS: '1'
-        run: npm test -w @echo/planet
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env: { NEXT_TELEMETRY_DISABLED: '1' }

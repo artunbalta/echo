@@ -37,6 +37,7 @@ import {
   type TerrainField,
 } from "@echo/planet";
 import * as THREE from "three";
+import { paperTerrain, surfacePicker } from "./paperTerrain";
 
 export interface PickedParcel {
   cell: string;
@@ -85,6 +86,8 @@ export interface PlanetGlobeProbe {
 }
 
 export interface PlanetGlobeOptions {
+  paper?: boolean;
+  atlas?: Uint8Array<ArrayBuffer>;
   seed: string;
   seaLevel: number;
   peakElevation: number;
@@ -183,6 +186,7 @@ export class PlanetGlobe {
   private villages: THREE.Points | null = null;
   private mine: THREE.Group | null = null;
   private frame = 0;
+  private dirty = true;
   private spin = 0;
   private flight = -1;
   private target: THREE.Quaternion | null = null;
@@ -192,10 +196,12 @@ export class PlanetGlobe {
   private idleDistance = 4.35;
   private idleOffsetX = 0;
   private observer: ResizeObserver | null = null;
+  private viewport: IntersectionObserver | null = null;
   private disposed = false;
   private lastFrameAt = 0;
   private hover: THREE.Group | null = null;
   private hovered: string | null = null;
+  private pickSurface?: ReturnType<typeof surfacePicker>;
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   /** Scratch for parcelAt, which runs on every pointer move and allocates nothing. */
@@ -211,15 +217,14 @@ export class PlanetGlobe {
     private readonly host: HTMLElement,
     private readonly options: PlanetGlobeOptions,
   ) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: !!options.paper });
+    this.renderer.setPixelRatio(Math.min(options.paper ? 1.5 : 2, window.devicePixelRatio || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.display = "block";
 
-    // The page's own ink (C68), so the hero and every section under it are one ground: it was a
-    // dark green here, and the landing turned from green to violet as it scrolled.
-    this.scene.background = new THREE.Color("#1c1326");
+    if (options.paper) this.renderer.setClearColor(0, 0);
+    else this.scene.background = new THREE.Color("#1c1326");
     this.scene.add(this.planet);
     this.camera.position.set(0, 0.22, this.idleDistance);
 
@@ -281,9 +286,29 @@ export class PlanetGlobe {
       this.observer.observe(host);
     }
     this.loop();
+    if (options.paper && typeof IntersectionObserver !== "undefined") {
+      this.viewport = new IntersectionObserver(([entry]) => {
+        if (this.disposed) return;
+        if (!entry.isIntersecting) {
+          cancelAnimationFrame(this.frame);
+          this.frame = 0;
+        } else if (!this.frame) {
+          this.lastFrameAt = 0;
+          this.loop();
+        }
+      });
+      this.viewport.observe(host);
+    }
   }
 
   private buildTerrain(): void {
+    if (this.options.paper && this.options.atlas) {
+      const mesh = paperTerrain(this.options.atlas);
+      if (this.options.picking) this.pickSurface = surfacePicker(mesh.geometry);
+      mesh.name = "globe:terrain";
+      this.planet.add(mesh);
+      return;
+    }
     const globe = buildGlobeGeometry(this.field, this.calibration, createRegistryIndex([]), {
       subdivisions: this.options.subdivisions ?? 8,
     });
@@ -299,6 +324,7 @@ export class PlanetGlobe {
     // Named so a guard can find the ground the GPU drew without guessing which child is which.
     mesh.name = "globe:terrain";
     this.planet.add(mesh);
+    if (this.options.paper) return;
     // A translucent atmospheric limb gives the same airy daylight as the ground-level sky.
     // Terrain and parcel picking still use the original, shared spherical field.
     const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.065, 64, 32), new THREE.ShaderMaterial({
@@ -315,6 +341,7 @@ export class PlanetGlobe {
 
   /** Draw the parcels that have owners. Capped, because a million hexagons is not a picture. */
   setClaimed(cells: string[], limit = 1200): void {
+    this.dirty = true;
     if (this.owned) {
       this.planet.remove(this.owned);
       this.owned.geometry.dispose();
@@ -352,6 +379,7 @@ export class PlanetGlobe {
    * stands on the ground it names and not on the highest peak's sphere.
    */
   setVillages(cells: readonly string[], capacity: readonly number[]): void {
+    this.dirty = true;
     if (this.villages) {
       this.planet.remove(this.villages);
       this.villages.geometry.dispose();
@@ -468,6 +496,7 @@ export class PlanetGlobe {
       new THREE.Vector3(0, 0, 1),
     );
     this.arrivedDistance = options.distance ?? ARRIVED_DISTANCE;
+    this.dirty = true;
     this.flight = this.options.reducedMotion ? 1 : 0;
     this.announced = false;
   }
@@ -481,6 +510,13 @@ export class PlanetGlobe {
     // kind of thing that looks fine in development and is broken for half the people who use it.
     // Clamped, so a backgrounded tab does not resume by teleporting to the ground.
     const now = performance.now();
+    // Cap idle drawing on high-refresh displays. Pointer travel and camera flights
+    // remain independent of this budget and always use elapsed time.
+    if (this.options.paper && !this.dirty && this.lastFrameAt) {
+      if (this.options.reducedMotion) return;
+      if (!this.target && now - this.lastFrameAt < 1000 / 60 - 1) return;
+    }
+    this.dirty = false;
     const delta = this.lastFrameAt === 0 ? 1 / 60 : Math.min(0.1, (now - this.lastFrameAt) / 1000);
     this.lastFrameAt = now;
 
@@ -562,7 +598,7 @@ export class PlanetGlobe {
     const from = this.pickFrom.copy(this.raycaster.ray.origin).applyMatrix4(inverse);
     const along = this.pickTo.copy(this.raycaster.ray.origin).add(this.raycaster.ray.direction).applyMatrix4(inverse).sub(from);
 
-    const hit = raycastGlobe(
+    const hit = this.pickSurface ? this.pickSurface(from, along) : raycastGlobe(
       this.field,
       this.calibration,
       [from.x, from.y, from.z],
@@ -624,6 +660,7 @@ export class PlanetGlobe {
    * and the outline is drawn on top of that.
    */
   private setHoverOutline(cell: string | null, parcel: PickedParcel | null): void {
+    this.dirty = true;
     if (this.hover) {
       this.planet.remove(this.hover);
       this.hover.traverse((object) => {
@@ -720,6 +757,7 @@ export class PlanetGlobe {
 
   /** Let go and go back to turning. */
   release(): void {
+    this.dirty = true;
     this.target = null;
     this.arrivedDistance = ARRIVED_DISTANCE;
     this.flight = -1;
@@ -736,6 +774,7 @@ export class PlanetGlobe {
    * at, it looks perfect. And the distance was a constant, which frames exactly one aspect ratio.
    */
   private resize = (): void => {
+    this.dirty = true;
     const width = this.host.clientWidth || 1;
     const height = this.host.clientHeight || 1;
     this.renderer.setSize(width, height);
@@ -767,6 +806,7 @@ export class PlanetGlobe {
     cancelAnimationFrame(this.frame);
     window.removeEventListener("resize", this.resize);
     this.observer?.disconnect();
+    this.viewport?.disconnect();
     this.host.removeEventListener("pointermove", this.onPointerMove);
     this.host.removeEventListener("pointerleave", this.onPointerLeave);
     this.host.removeEventListener("click", this.onClick);

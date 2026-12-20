@@ -32,7 +32,7 @@ npm run dev:ml        # FastAPI on :8000
 npm run dev:realtime  # Colyseus on :2567
 
 # terminal 3
-npm run dev:web       # Next.js on :3000
+npm run dev:web       # Next.js on :4747
 ```
 
 Wait for `[echo-realtime] listening on 0.0.0.0:2567`, `Application startup complete`, and Next's
@@ -43,7 +43,7 @@ different port works for steps 1 and 4 but complicates step 2.
 
 ## 1. Land is visible under the player
 
-Open <http://localhost:3000/play>. Step through to the world.
+Open <http://localhost:4747/raft>. Step through to the world.
 
 - [ ] There is **land under the avatar**, not open water. This is the whole point of the check: the
       shipped bug drew nothing but sea with the trees, bushes and rocks apparently floating on it.
@@ -60,8 +60,8 @@ Open <http://localhost:3000/play>. Step through to the world.
 
 Two browser tabs (or one normal, one private window, so `localStorage` identities differ):
 
-- <http://localhost:3000/play?u=alice>
-- <http://localhost:3000/play?u=bob>
+- <http://localhost:4747/raft?u=alice>
+- <http://localhost:4747/raft?u=bob>
 
 `?u=` overrides the user id verbatim (`lib/identity.ts`), so these are two distinct users.
 
@@ -87,13 +87,13 @@ in-memory registry, so do this in one server lifetime), burn the first three slo
 
 ```bash
 for u in seed1 seed2 seed3; do
-  curl -s -X POST http://localhost:3000/api/island/assign \
+  curl -s -X POST http://localhost:4747/api/island/assign \
     -H 'content-type: application/json' -d "{\"userId\":\"$u\"}"; echo
 done
 ```
 
 Each line prints the slot it claimed, and you should see `"slotIndex":0`, `1`, `4`. Now open
-<http://localhost:3000/play?u=faraway>. That user is the fourth, so it claims **slot 9**, 108 tiles
+<http://localhost:4747/raft?u=faraway>. That user is the fourth, so it claims **slot 9**, 108 tiles
 from the centre.
 
 - [ ] The tab prints/claims a **slotIndex other than 0** (check the network tab's response to
@@ -104,7 +104,7 @@ from the centre.
 
 ## 4. The Flow-1 raft build, through to launch
 
-From the world, run Flow 1 to completion (or go direct to <http://localhost:3000/flow1>):
+From the world, run Flow 1 to completion (or go direct to <http://localhost:4747/flow1>):
 
 - [ ] Gather driftwood, assemble, and hold the lashings until the hull floats.
 - [ ] **Launch the raft.** The hull enters the water and sailing is granted.
@@ -142,7 +142,7 @@ the travel stand if a second player has put one in reach.
 
 New with the solo fallback. The shared room is only genuinely needed for other people, so with it
 unreachable the world should still be a world rather than a modal. **Stop the realtime terminal**
-(Ctrl-C in terminal 2) and reload <http://localhost:3000/play>.
+(Ctrl-C in terminal 2) and reload <http://localhost:4747/raft>.
 
 - [ ] There is **no blocking modal**. The old centre-screen "The world is resting" card is gone.
 - [ ] A small notice reading **"a solo session"** sits under the HUD at the top left, clear of the
@@ -214,10 +214,10 @@ day at the campfire and come back to see the other one.
 **The isolated slice, which is the fastest way to check all of this.** `/flow5` puts one probe on an
 island with nothing else on it, and takes the condition from the URL. Single tab, no day loop.
 
-- <http://localhost:3000/flow5?u=you&probe=gull&privacy=private>
-- <http://localhost:3000/flow5?u=you&probe=gull&privacy=public>
-- <http://localhost:3000/flow5?u=you&probe=cache&privacy=private>
-- <http://localhost:3000/flow5?u=you&probe=cache&privacy=public>
+- <http://localhost:4747/flow5?u=you&probe=gull&privacy=private>
+- <http://localhost:4747/flow5?u=you&probe=gull&privacy=public>
+- <http://localhost:4747/flow5?u=you&probe=cache&privacy=private>
+- <http://localhost:4747/flow5?u=you&probe=cache&privacy=public>
 
 - [ ] **The gull, private.** Hold [space] beside it. The line comes free **in visible stages**, the
       hold **slips twice** and must be re-taken, and vitality drains as you work. Nothing counts
@@ -250,11 +250,11 @@ four buttons. Every one of them here is inferred from what your body did.
 **The isolated slice.** `/flow4` puts one beat on an island with the partner, their post, the shared
 cache and your own store, and takes the beat from the URL. Single tab, no day loop.
 
-- <http://localhost:3000/flow4?u=you&beat=promise>
-- <http://localhost:3000/flow4?u=you&beat=return>
-- <http://localhost:3000/flow4?u=you&beat=exchange>
-- <http://localhost:3000/flow4?u=you&beat=conflict>
-- <http://localhost:3000/flow4?u=you&beat=generosity>
+- <http://localhost:4747/flow4?u=you&beat=promise>
+- <http://localhost:4747/flow4?u=you&beat=return>
+- <http://localhost:4747/flow4?u=you&beat=exchange>
+- <http://localhost:4747/flow4?u=you&beat=conflict>
+- <http://localhost:4747/flow4?u=you&beat=generosity>
 
 - [ ] **The partner is a person, not a stall.** A standing figure in a sea-grey tunic, breathing
       slightly, at their own post. Their post is a stake with a hollow worn smooth by palms — the

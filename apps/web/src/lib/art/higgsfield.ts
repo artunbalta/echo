@@ -9,7 +9,7 @@
  *   }, { withPolling: true });
  *   const url = jobSet.jobs[0].results?.raw.url;
  *
- * The SDK is an OPT-IN dependency: install it (`npm i @higgsfield/client -w @echo/web`)
+ * The SDK is an OPT-IN dependency: install it (`npm i @higgsfield/client -w @forenod/web`)
  * to activate. We import it dynamically so its absence never breaks the build — if it's
  * not installed, this provider throws and the caller falls back to the next provider.
  */
@@ -30,7 +30,7 @@ export const higgsfieldProvider: ArtProvider = {
       mod = await import(/* webpackIgnore: true */ pkg);
       helpers = await import(/* webpackIgnore: true */ `${pkg}/helpers`);
     } catch {
-      throw new Error("@higgsfield/client not installed (npm i @higgsfield/client -w @echo/web)");
+      throw new Error("@higgsfield/client not installed (npm i @higgsfield/client -w @forenod/web)");
     }
     const { HiggsfieldClient } = mod;
 

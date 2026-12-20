@@ -1059,7 +1059,7 @@ export default function WorldClient() {
     /**
      * THE SIGNATURE THE SHARED WORLD ASKS FOR, STARTED HERE AND AWAITED BELOW.
      *
-     * `/play` sent `token: identityToken()` and never minted one: `ensureIdentity` was reachable
+     * `/raft` sent `token: identityToken()` and never minted one: `ensureIdentity` was reachable
      * from the parcel measure chain and from nowhere else, and the canonical route here — landing →
      * /onboard → /play — goes through `resolveUserId`, which stamps an id with no signature. So in
      * production every join was refused with `identity_no-identity`, the catch below set offline,

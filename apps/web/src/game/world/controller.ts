@@ -92,9 +92,9 @@ export const MOVER = {
   /** A heading change above this while still is a turn in place. */
   TURN_THRESHOLD: 0.6,
   /** Seconds a jump lasts. The jump is cosmetic: (x, y) keeps integrating. */
-  JUMP_S: 0.45,
+  JUMP_S: Math.sqrt(8 * .43 / 9.81),
   /** Peak of the cosmetic jump, metres, for the rig and the camera. */
-  JUMP_HEIGHT_M: 0.6,
+  JUMP_HEIGHT_M: .43,
 } as const;
 
 /** Speeds are tile units here; the parcel host converts its metre-scale locomotion once. */

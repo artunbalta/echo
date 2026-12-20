@@ -81,26 +81,24 @@ function hits(o: Obstacle, p: Point, q: Point, grow: number): boolean {
     const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / len2));
     return Math.hypot(p.x + dx * t - o.x, p.y + dy * t - o.y) < o.r + grow;
   }
-  // Into the rectangle's own frame, then a slab clip against its grown half extents.
-  const local = (a: Point) => {
-    const rx = a.x - o.x;
-    const ry = a.y - o.y;
-    return { u: rx * o.ux + ry * o.uy, w: -rx * o.uy + ry * o.ux };
-  };
-  const a = local(p);
-  const b = local(q);
-  let t0 = 0;
-  let t1 = 1;
-  const clip = (start: number, delta: number, half: number): boolean => {
-    if (Math.abs(delta) < 1e-12) return Math.abs(start) < half;
-    let ta = (-half - start) / delta;
-    let tb = (half - start) / delta;
-    if (ta > tb) [ta, tb] = [tb, ta];
-    t0 = Math.max(t0, ta);
-    t1 = Math.min(t1, tb);
-    return t0 < t1;
-  };
-  return clip(a.u, b.u - a.u, o.halfAlong + grow) && clip(a.w, b.w - a.w, o.halfAcross + grow);
+  // Slab intervals in the house frame. Keep open tangencies and parallel
+  // cases identical to the path contract without making closures per edge.
+  const px = p.x - o.x, py = p.y - o.y, qx = q.x - o.x, qy = q.y - o.y;
+  const u = px * o.ux + py * o.uy, du = qx * o.ux + qy * o.uy - u;
+  const w = -px * o.uy + py * o.ux, dw = -qx * o.uy + qy * o.ux - w;
+  const hx = o.halfAlong + grow, hy = o.halfAcross + grow;
+  let lo = 0, hi = 1;
+  if (Math.abs(du) < 1e-12) {
+    if (Math.abs(u) >= hx) return false;
+  } else {
+    const t0 = (-hx - u) / du, t1 = (hx - u) / du;
+    lo = Math.max(0, Math.min(t0, t1));
+    hi = Math.min(1, Math.max(t0, t1));
+    if (lo >= hi) return false;
+  }
+  if (Math.abs(dw) < 1e-12) return Math.abs(w) < hy;
+  const t0 = (-hy - w) / dw, t1 = (hy - w) / dw;
+  return Math.max(lo, Math.min(t0, t1)) < Math.min(hi, Math.max(t0, t1));
 }
 
 /** Is a point inside the obstacle (grown by the body)? */
@@ -117,7 +115,12 @@ function inside(o: Obstacle, p: Point, grow: number): boolean {
  * where they start — and so is a gated wall whose inside one end is in, which the router handles.
  */
 export function clearWalk(g: NavGraph, p: Point, q: Point): boolean {
+  const minX = Math.min(p.x, q.x), minY = Math.min(p.y, q.y);
+  const maxX = Math.max(p.x, q.x), maxY = Math.max(p.y, q.y);
   for (const o of g.obstacles) {
+    // Conservative world bounds of a rotated, padded footprint.
+    const r = o.kind === "circle" ? o.r + NAV.bodyM : o.halfAlong + o.halfAcross + 2 * NAV.bodyM;
+    if (o.x + r < minX || o.x - r > maxX || o.y + r < minY || o.y - r > maxY) continue;
     if (inside(o, p, NAV.bodyM) || inside(o, q, NAV.bodyM)) continue;
     if (hits(o, p, q, NAV.bodyM)) return false;
   }
@@ -178,6 +181,7 @@ export function navGraph(plan: VillagePlan): NavGraph {
     }
   }
   joinIslands(g);
+  links.set(g, new Map());
   memo.set(plan, g);
   return g;
 }
@@ -231,6 +235,30 @@ const walledIn = (g: NavGraph, p: Point): Circle | null => {
   return null;
 };
 
+// Doors, the market and shared workplaces recur across many villagers' legs.
+// Cache endpoint visibility only on immutable, plan-owned graphs. Arbitrary
+// destinations have bounded space and a rebuilt village gets a fresh graph.
+const links = new WeakMap<NavGraph, Map<string, number[]>>();
+function visibleNodes(g: NavGraph, p: Point): number[] {
+  const cache = links.get(g);
+  const key = p.x + "," + p.y;
+  const cached = cache?.get(key);
+  if (cached) return cached;
+  const out: number[] = [];
+  for (let i = 0; i < g.nodes.length; i++) {
+    const q = g.nodes[i];
+    if (dist(q, p) <= NAV.linkM && clearWalk(g, p, q)) out.push(i);
+  }
+  if (!out.length) {
+    for (let i = 0; i < g.nodes.length; i++) if (clearWalk(g, p, g.nodes[i])) out.push(i);
+  }
+  if (cache) {
+    if (cache.size >= 1024) cache.clear();
+    cache.set(key, out);
+  }
+  return out;
+}
+
 /**
  * The way from `a` to `b`, as the points in between (neither end included): empty when the straight
  * walk is clear. Always returns something walkable as far as the graph knows; when the graph has no
@@ -254,15 +282,8 @@ export function route(g: NavGraph, a: Point, b: Point): Point[] {
   // Near nodes first; and when an end is far from every obstacle (a field out past the houses, the
   // mine, the road out) and so has none near it, any node it can see. The first version joined only
   // near ones, found no way to such an end, and walked the person straight through the village.
-  const seen = (p: Point, limit: number) => {
-    const out: number[] = [];
-    for (let i = 0; i < n; i++) if (dist(g.nodes[i], p) <= limit && clearWalk(g, p, g.nodes[i])) out.push(i);
-    return out;
-  };
-  let fromA = seen(a, NAV.linkM);
-  if (fromA.length === 0) fromA = seen(a, Infinity);
-  let near = seen(b, NAV.linkM);
-  if (near.length === 0) near = seen(b, Infinity);
+  const fromA = visibleNodes(g, a);
+  const near = visibleNodes(g, b);
   const toB = new Set(near);
   const neighbours = (i: number): number[] => {
     if (i === A) return fromA;

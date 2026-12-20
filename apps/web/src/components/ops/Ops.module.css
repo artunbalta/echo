@@ -1,0 +1,218 @@
+/* For the people who run this: rows and words, in the site's own hand. */
+.top h1 {
+  font-size: clamp(46px, 7.05vw, 116px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.067em;
+  margin-left: -0.05em;
+  text-wrap: balance;
+}
+.top {
+  padding-top: clamp(18px, 2.6vw, 44px);
+}
+.lead {
+  font-size: clamp(18px, 1.55vw, 25px);
+  line-height: 1.36;
+  letter-spacing: -0.027em;
+  margin-top: clamp(18px, 1.8vw, 28px);
+  max-width: 27em;
+  text-wrap: pretty;
+}
+.wide {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(16px, 1.3vw, 19px);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.table :is(th, td) {
+  text-align: right;
+  font-weight: 400;
+  padding: 15px 0 15px 18px;
+  border-bottom: 1px solid #000;
+  line-height: 1.25;
+}
+.table :is(th, td):first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.table thead th {
+  font-size: 14px;
+  color: #444;
+  padding-block: 9px;
+  vertical-align: bottom;
+  border-top: 1px solid #000;
+}
+.table tbody th {
+  font-weight: 500;
+}
+.table small {
+  display: block;
+  font-size: 14px;
+  color: #444;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+}
+.table em {
+  font:
+    italic 400 1.16em/1 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.table code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) 1fr 4.5em;
+  gap: 4px 5%;
+  align-items: center;
+  min-height: 54px;
+  border-bottom: 1px solid #000;
+  font-size: clamp(16px, 1.3vw, 19px);
+  letter-spacing: -0.02em;
+}
+.steps {
+  border-top: 1px solid #000;
+}
+.steps i {
+  display: block;
+  height: 12px;
+  background: #000;
+}
+.steps b {
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.after {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #333;
+  max-width: 42em;
+  text-wrap: pretty;
+}
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 26px;
+  min-height: 60px;
+}
+.doors p {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  max-width: 30em;
+  text-wrap: pretty;
+}
+.doors code {
+  white-space: nowrap;
+}
+.doors .code {
+  font:
+    400 clamp(26px, 2.5vw, 38px)/1.1 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+}
+.file {
+  border: 1px solid #000;
+  padding: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+.paths {
+  border-top: 1px solid #000;
+}
+.paths div {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 2px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #000;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.paths dt {
+  font-weight: 500;
+}
+.paths dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .table :is(th, td) {
+    padding: 13px 0 13px 10px;
+  }
+  .table thead th {
+    font-size: 12.5px;
+  }
+  .steps li {
+    grid-template-columns: 1fr 4.5em;
+    padding: 10px 0;
+  }
+  .steps i {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .paths div {
+    grid-template-columns: 1fr;
+  }
+}
+.fileHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+}
+.fileHead button {
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+  min-width: 72px;
+  text-align: right;
+}
+.more {
+  border-bottom: 1px solid #000;
+  border-top: 1px solid #000;
+  margin-top: 22px;
+}
+.more summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 60px;
+  font-size: clamp(17px, 1.3vw, 20px);
+  letter-spacing: -0.022em;
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary::after {
+  content: '+';
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+}
+.more[open] summary::after {
+  content: '–';
+}
+.more > div {
+  padding-bottom: 24px;
+}

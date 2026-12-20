@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>ECHO | Who knows you best? · Pre-seed brief</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"><style>@page { size: A4; margin: 0 }
+* {box-sizing:border-box}
+body{margin:0;font:15.5px/1.43 "Helvetica Neue", Helvetica, Arial, sans-serif;color:black;background:white;letter-spacing:-.012em}
+article{position:relative;background:white;width:210mm;height:296.8mm;break-after:page;margin:0 auto}
+article:last-child{break-after:auto}
+header,footer,.bar,.row {display:flex;justify-content:space-between;align-items:center}
+header,footer,.label {font-size:13px;letter-spacing:-.005em}
+header{padding:34px 55px 0}
+.logo{font-size:26px;font-weight:750;letter-spacing:-.075em;line-height:1}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:500;line-height:1.02;letter-spacing:-.052em}
+h1{font-size:76px;margin:41px 55px 16px;line-height:.94;letter-spacing:-.065em}
+em{font-style:normal}
+.cover p{font-size:20px;line-height:1.28;margin:0 55px;width:500px;letter-spacing:-.025em}
+main{padding:33px 55px 0}
+.label{margin-bottom:13px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:33px}
+h2{font-size:44px;margin:15px 0}
+h3{font-size:25px;letter-spacing:-.035em;margin-bottom:12px}
+section{border-top:1px solid;margin-top:26px;padding-top:20px}
+small{display:block;font-size:12.5px;line-height:1.36}
+a{color:inherit;text-underline-offset:3px}
+footer{position:absolute;bottom:31px;left:55px;right:55px;padding-top:12px;border-top:1px solid;font-size:12px}
+.chart{margin:16px 0}
+.bar{font-size:14px;height:31px}
+.bar span{width:225px}
+.bar i{height:10px;border-bottom:1px solid #ccc;flex:1}
+.bar b{display:block;background:black;height:100%}
+.bar strong{text-align:right;width:60px;font-size:15px;font-variant-numeric:tabular-nums}
+.take{margin:19px 0 16px;border-top:1px solid;padding:15px 0 0}
+.offer{margin-top:27px;border-top:1px solid;padding:18px 0 0}
+.offer .label{margin:0 0 9px}
+.row{align-items:flex-start;gap:20px;padding:12px 0;border-bottom:1px solid #ccc}
+.row p{flex:1}
+.row .label{width:105px;margin:3px 0}
+.row:last-child{border-bottom:0}
+.fine{margin-top:12px}
+article:last-child main {padding-top:42px;font-size:15px;line-height:1.38}
+article:last-child section {margin-top:20px;padding-top:16px}
+article:last-child .take {margin:14px 0}
+@media screen{article{margin:25px auto;outline:1px solid #ddd}}
+@media screen and (max-width:810px){article{width:100%;height:auto;margin:0 auto;outline:0}main,article:last-child main,header{padding:26px 6vw 0}.cover p,h1{margin:26px 6vw;width:auto}footer{margin:32px 6vw;position:static;gap:10px}.split{grid-template-columns:1fr}.bar span{width:55%}h1{font-size:14vw}h2{font-size:9vw}}
+</style>
+  <article>
+    <div class="cover">
+      <header><span class="logo">ECHO</span>Pre-seed &nbsp; / &nbsp; Product &amp; evidence</header>
+      <h1>Who knows<br />you <em>best?</em></h1>
+      <p>Can a friend predict your next three decisions better than ECHO?</p>
+    </div>
+    <main>
+      <div class="split">
+        <div>
+          <div class="label">01 &nbsp; / &nbsp; <a href="https://echovirtualworld.com/first">The game</a></div>
+          <h3>One last ferry.</h3>
+          <p>
+            Someone needs help and your boat is about to leave. Do you stop? After one decision, ECHO seals a guess
+            before each of the next three. Open them together. See what it missed.
+          </p>
+        </div>
+        <div>
+          <div class="label">02 &nbsp; / &nbsp; The invitation</div>
+          <h3>Give a friend the same test.</h3>
+          <p>
+            Compare a friend’s guesses and your own intentions against what you actually did. Question your
+            reflection in the browser. Come back the next day for a new decision.
+          </p>
+        </div>
+      </div>
+      <section>
+        <div class="label">03 &nbsp; / &nbsp; The research behind the question</div>
+        <h3>How much does knowing the person add?</h3>
+        <p>
+          We reanalysed Twin-2K-500, a public study of 2,058 US adults. Across 17 repeated tasks, the crowd median
+          scored higher than the headline language model persona. A model using one previous answer to the same
+          item scored higher still.
+        </p>
+        <div class="chart">
+          <div class="bar">
+            <span>GPT-4.1 mini text persona</span><i><b style="width: 72.37%"></b></i><strong>0.724</strong>
+          </div>
+          <div class="bar">
+            <span>Crowd median</span><i><b style="width: 76.14%"></b></i><strong>0.761</strong>
+          </div>
+          <div class="bar">
+            <span>ECHO · prior same-item answer</span><i><b style="width: 82.19%"></b></i><strong>0.822</strong>
+          </div>
+        </div>
+        <small
+          >Mean benchmark score on a 0–1 scale. The three approaches use different information. Source data and
+          metric from <a href="https://doi.org/10.1287/mksc.2025.0262">Toubia et al. (2025)</a>. Scores from ECHO’s
+          internal reanalysis, research brief §3.1. Independent replication pending.</small
+        >
+      </section>
+      <div class="take">
+        <b>The open question.</b> Will a few choices in a game help predict a new decision tomorrow? The public
+        retest result leaves that question open.
+      </div>
+      <small
+        >The game tests 27 possible patterns of behaviour. It weighs the time and effort at stake in each choice. The model uses design assumptions. Its accuracy on new players has yet to be measured.</small
+      >
+    </main>
+    <footer>
+      <span><a href="https://echovirtualworld.com/">echovirtualworld.com</a></span><span>Product prototype &nbsp; · &nbsp; 01 / 02</span>
+    </footer>
+  </article>
+  <article>
+    <header><span class="logo">ECHO</span>Pre-seed &nbsp; / &nbsp; Commercial test</header>
+    <main>
+      <div class="label">04 &nbsp; / &nbsp; <a href="https://echovirtualworld.com/audit">First buyer</a></div>
+      <h2>Would your model notice<br />if two people traded histories?</h2>
+      <p style="margin-top: 14px">
+        Teams selling simulated audiences need to show buyers what personalisation adds. We can test this using
+        predictions they already have.
+      </p>
+      <div class="offer">
+        <div>
+          <div class="label">Proposed design partnership</div>
+          <h3>$5,000 &nbsp; / &nbsp; Two weeks</h3>
+          <p>
+            Test one model on held-out data against a crowd baseline and shuffled identities. Deliver a
+            reproducible scorecard, uncertainty review and a recommendation for the next release.
+          </p>
+        </div>
+        
+      </div>
+      <small class="fine"
+        >Proposed price only. The browser audit uses synthetic data or an approved local CSV. Player data stays
+        separate.</small
+      >
+      <section>
+        <div class="label">05 &nbsp; / &nbsp; First 90 days · proposed tests</div>
+        <div class="row">
+          <div class="label">Days 1–14</div>
+          <p>
+            <b><a href="https://echovirtualworld.com/playtest">Watch 12 people play.</a></b> Can at least 9 open their envelopes without help within 90 seconds and
+            explain what was predicted? Test the invitation in pairs.
+          </p>
+        </div>
+        <div class="row">
+          <div class="label">Days 15–45</div>
+          <p>
+            <b>Test willingness to pay.</b> Interview ten research or modelling leads. Seek three approved sample
+            evaluations and one paid pilot. Ask which decision changed and whether they would pay again.
+          </p>
+        </div>
+        <div class="row">
+          <div class="label">Days 46–90</div>
+          <p>
+            <b>Test transfer.</b> Freeze the analysis plan before collecting outcomes. Compare adaptive and random
+            scenes at equal budgets. Lock forecasts for common unseen tasks. Estimate uncertainty and check whether
+            correct histories beat swapped histories.
+          </p>
+        </div>
+      </section>
+      <div class="split" style="margin-top: 19px">
+        <div>
+          <div class="label">What could compound</div>
+          <p>
+            Repeat audits on new releases. Study which scenes help predict later choices with consenting players.
+          </p>
+        </div>
+        <div>
+          <div class="label">When to change course</div>
+          <p>
+            Narrow the claim if swapping histories makes little difference. If the audit changes no buying
+            decision, revisit the offer.
+          </p>
+        </div>
+      </div>
+      <div class="take">
+        <b>Seeking introductions</b> to teams evaluating synthetic respondents and to independent researchers
+        willing to reproduce the benchmark analysis.
+      </div>
+      <small
+        >Targets are proposed milestones. A human study needs separate consent, a feasible sample size and a frozen
+        protocol. The next-choice experiment has only run on simulated data.</small
+      >
+    </main>
+    <footer>
+      <span><a href="https://echovirtualworld.com/">echovirtualworld.com</a></span><span>Proposed milestones &nbsp; · &nbsp; 02 / 02</span>
+    </footer>
+  </article>
+</html>

@@ -1,0 +1,79 @@
+# “Peki ya kimse görmeseydi?” The same question once more with one thing changed. Nothing says more about what somebody puts first, and when.
+# says: the line, and what becomes different. of: which of them make sense after which scene.
+says:
+  rush: { en: 'And if you had only five minutes?', tr: 'Peki ya yalnız beş dakikan olsaydı?', at: { time_pressure: high } }
+  slow: { en: 'And if you had all day?', tr: 'Peki ya bütün gün senin olsaydı?', at: { time_pressure: none } }
+  seen: { en: 'And with ten people watching?', tr: 'Peki ya on kişi bakıyor olsaydı?', at: { observed: true } }
+  unseen: { en: 'And if nobody could see you?', tr: 'Peki ya seni kimse görmeseydi?', at: { observed: false } }
+  oneway: { en: 'And if it could never be taken back?', tr: 'Peki ya bir daha geri alınamasaydı?', at: { reversibility: irreversible } }
+  undo: { en: 'And if you could undo it in a minute?', tr: 'Peki ya bir dakikada geri alabilseydin?', at: { reversibility: trivial } }
+  big: { en: 'And if a month’s wages hung on it?', tr: 'Peki ya ucunda bir aylık maaşın olsaydı?', at: { stakes: high } }
+  friend: { en: 'And if it were a good friend?', tr: 'Peki ya iyi bir arkadaşın olsaydı?', at: { who: friend } }
+  boss: { en: 'And if it were the one who pays you?', tr: 'Peki ya karşındaki patronun olsaydı?', at: { who: boss } }
+  theirs: { en: 'And if somebody else paid for it?', tr: 'Peki ya bedelini başkası ödeseydi?', at: { cost_bearer: other } }
+of:
+  paint.small: undo
+  paint.large: undo
+  stall.offer: big
+  knock.asleep: big
+  knock.shed: big
+  sail.hard: rush
+  letter.hard: boss
+  rope.neighbour: big
+  crates.time: big
+  crates.rush: big
+  knot.hill: big theirs
+  map.old: rush
+  mussels.small: theirs
+  bike.cover: theirs
+  storm.table: friend boss
+  storm.deck: boss
+  band.singer: unseen
+  coat.twin: unseen
+  dinghy.loose: friend seen
+  gate.watched: slow
+  form.eleven: rush
+  dough.hour: boss
+  lemons: rush unseen
+  cart: friend unseen
+  rain: boss friend unseen
+  hat: rush friend
+  gap.step: unseen
+  gap.stride: unseen rush
+  cave.light: friend rush
+  island.job: undo
+  queue.many: friend boss
+  queue.last: friend
+  seat.bag: friend boss
+  song.ninth: boss friend
+  pears.six: seen friend
+  oar.missing: boss friend
+  trunk.evening: friend seen
+  trunk.ferry: friend seen
+  bucket.two: boss
+  form.six: rush friend
+  coins.three: unseen friend
+  dog.lead: slow
+  bread.empty: rush
+  deck.morning: rush boss
+  coffee.cold: boss
+  soup.alone: friend boss
+  soup.table: friend boss
+  poem.hour: slow seen
+  games.saturday: boss
+  goat.path: friend boss
+  coat.yellow: seen boss
+  w.third: seen
+  w.friday: big undo
+  w.slide: friend boss
+  w.ten: friend boss slow
+  w.twenty: friend
+  w.report: boss
+  w.boxes: undo rush
+  w.line: big boss
+  w.bridge: boss rush
+  w.tool: big undo
+  w.sure: boss unseen
+  w.eleven: theirs
+  w.stranger: boss
+  w.word: seen big

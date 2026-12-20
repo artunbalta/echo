@@ -50,6 +50,7 @@
  * about the missing pi is untouched by it. See ALBEDO_FIX for the measurement.
  */
 
+import { surfaceMap } from "./surfaces";
 import * as THREE from "three";
 
 import { WORLD_DAY_S, timeOfDay as hourAt, type WorldClock } from "@echo/planet";
@@ -113,7 +114,7 @@ const blend = (a: number, b: number, k: number) => new THREE.Color(a).lerp(new T
 /** The top of the dome. */
 const ZENITH_NIGHT = blend(PALETTE.shadow, PALETTE.skyDusk, 0.55); // ink with the dusk violet in it
 const ZENITH_TWILIGHT = new THREE.Color(PALETTE.skyDusk); // the bible's own dusk zenith, untouched
-const ZENITH_DAY = new THREE.Color(0x4e91cb);
+const ZENITH_DAY = new THREE.Color(0x2377b6);
 
 /**
  * Where the fog starts and where it has taken everything, metres of VIEW DEPTH.
@@ -129,7 +130,7 @@ export const FOG_FAR_M = 420;
 /** The bottom of the dome, and therefore the fog. */
 const HORIZON_NIGHT = blend(PALETTE.skyDusk, PALETTE.duskFill, 0.42); // lighter than the night zenith
 const HORIZON_TWILIGHT = new THREE.Color(PALETTE.skyHorizon); // the bible's own dusk horizon
-const HORIZON_DAY = new THREE.Color(0xc5dce5);
+const HORIZON_DAY = new THREE.Color(0xbcdfe7);
 
 /** The one light. The sun while it is up, the moon while it is not; never two suns. */
 const KEY_NIGHT = blend(PALETTE.duskFill, PALETTE.seaFoam, 0.3); // moonlight: pale, cold, weak
@@ -139,7 +140,7 @@ const KEY_DAY = blend(PALETTE.dusk, PALETTE.seaFoam, 0.55); // the warmth cooled
 /** The hemisphere opposite it. */
 const FILL_NIGHT = blend(PALETTE.skyDusk, PALETTE.duskFill, 0.5);
 const FILL_TWILIGHT = new THREE.Color(PALETTE.duskFill); // the bible's cool sky fill
-const FILL_DAY = blend(PALETTE.duskFill, PALETTE.seaFoam, 0.4);
+const FILL_DAY = blend(PALETTE.duskFill, PALETTE.seaFoam, 0.55);
 
 /**
  * The warm band low in the sun's quarter. Hotter than the horizon stop it sits on, which is what
@@ -153,7 +154,7 @@ const GLOW = blend(PALETTE.skyHorizon, PALETTE.dusk, 0.55);
  * overhang, the shaded face of a hut) fell off a cliff. A breath of the hour's own sky in it keeps
  * those facets as ink, which is the bible's word, rather than as holes.
  */
-const GROUND_BOUNCE_MIX = 0.3;
+const GROUND_BOUNCE_MIX = 0.52;
 
 // ── how strong, hour by hour ────────────────────────────────────────────────────
 
@@ -331,7 +332,7 @@ export function skyState(t: number, out: SkyState = createSkyState()): SkyState 
   // intensity below stays finite as the divisor goes to zero.
   const received =
     s >= 0
-      ? KEY_ANCHOR * smoothstep(0, 0.12, sunUp) * (0.75 + 0.55 * sunUp)
+      ? KEY_ANCHOR * smoothstep(0, 0.12, sunUp) * (0.70 + 0.44 * sunUp)
       : MOON_ANCHOR * smoothstep(0, 0.15, moonUp) * (0.6 + 0.4 * moonUp);
   out.keyIntensity = elevation > 1e-4 ? received / elevation : 0;
 
@@ -389,7 +390,8 @@ uniform vec3 uHorizon;
 uniform vec3 uGlow;
 uniform vec3 uSun;
 uniform float uGlowAmount;
-uniform float uCloudTime;
+uniform float uCloudTime,uOvercast,uDayReady,uDuskReady;
+uniform sampler2D uDaySky,uDuskSky;
 float cloudHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cloudNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -405,27 +407,62 @@ varying vec3 vDir;
 void main() {
   vec3 dir = normalize(vDir);
   float up = clamp(dir.y, 0.0, 1.0);
-  vec3 col = mix(uHorizon, uZenith, pow(up, 0.42));
-
-  // Bearing only, so the warm quarter is a quarter of the sky and not a disc pinned to the sun.
-  vec2 bearing = normalize(vec2(dir.x, dir.z) + vec2(1e-6));
-  vec2 sunBearing = normalize(vec2(uSun.x, uSun.z) + vec2(1e-6));
-  float toward = max(dot(bearing, sunBearing), 0.0);
-  float band = smoothstep(0.0, 0.05, dir.y) * (1.0 - smoothstep(0.05, 0.42, dir.y));
-  col = mix(col, uGlow, uGlowAmount * band * pow(toward, 2.5));
-
-  if (dir.y > .015) {
-    vec2 uv = dir.xz / (dir.y + .12) * 1.8 + vec2(uCloudTime * .006, 0.);
-    float density = clouds(uv);
-    float cloud = smoothstep(.43, .65, density) * smoothstep(.015, .12, dir.y);
-    float edge = clouds(uv + vec2(.12, .09)) - density;
-    vec3 cloudColour = mix(uHorizon * .68, vec3(1., .98, .91), clamp(.62 + edge * 3., 0., 1.));
-    float daylight = smoothstep(-.08, .25, uSun.y);
-    col = mix(col, cloudColour, cloud * daylight * .94);
+  float day=smoothstep(-.19,.28,uSun.y);
+  float night=1.-smoothstep(-.25,.005,uSun.y);
+  float sunset=uGlowAmount;
+  float solar=length(dir-uSun);
+  float lunar=length(dir+uSun);
+  vec3 col=mix(uHorizon,uZenith,pow(up,.55));
+  vec3 honey=vec3(1.,.48,.16);
+  float altitude=smoothstep(0.,.14,up);
+  float ready=min(uDayReady,uDuskReady);
+  if(ready>.5){
+    float phi=atan(dir.z,dir.x)/6.283185;
+    vec2 skyUV=vec2(phi+.5+uCloudTime*.00039,.501+asin(up)*.314);
+    vec3 azure=texture2D(uDaySky,skyUV).rgb*vec3(.8,1.,1.19);
+    vec3 evening=texture2D(uDuskSky,skyUV-vec2(atan(uSun.z,uSun.x)/6.283185,0.)).rgb;
+    vec3 sky=mix(evening*vec3(1.43,.96,.91),azure,smoothstep(.08,.58,uSun.y));
+    sky=mix(sky,vec3(.59,.66,.78)*dot(sky,vec3(.5,.9,.37)),.79*uOvercast);
+    col=mix(col,sky,(1.-night)*.96*smoothstep(.0,.072,up));
+  }
+  col+=vec3(.12,.07,.14)*altitude*sunset;
+  col+=honey*exp(-solar*2.25)*sunset*1.8;
+  col+=mix(honey,vec3(1.,.94,.76),day)*(.19*exp(-solar*3.)+1.4*exp(-solar*18.));
+  col+=vec3(3.8,2.45,1.25)*(1.-smoothstep(.026,.028,solar));
+  if (night>.001) {
+    vec2 p=dir.xz/(1.+up);
+    float dust=clouds(p*8.+12.);
+    col+=vec3(.016,.057,.105)*night*altitude*(.36+dust);
+    col+=vec3(.06,.16,.14)*night*altitude*pow(max(.0,1.-abs(dir.x+.36*dir.z+.06)*1.6),6.)*dust;
+    for(int i=0;i<2;i++){
+      vec2 lattice=p*(i==0?105.:217.);
+      vec2 id=floor(lattice);
+      float h=cloudHash(id+float(i));
+      vec2 f=fract(lattice)-.2-.6*vec2(cloudHash(id+7.),cloudHash(id+19.));
+      float radius=(i==0?.113:.134);
+      float point=1.-smoothstep(.0,radius,length(f));
+      col+=vec3(1.,.91,.76)*night*altitude*point*smoothstep(.90,1.,h)*(.88+.25*sin(uCloudTime*1.4+92.*h));
+    }
+    col+=vec3(.23,.43,.63)*exp(-lunar*11.)*night;
+    col+=vec3(1.7,2.1,2.2)*(1.-smoothstep(.034,.036,lunar));
+  }
+  if (dir.y > .012 && (ready<.5 || night>.001)) {
+    vec2 uv=dir.xz/(dir.y+.108)*1.68+vec2(uCloudTime*.009,0.);
+    float density=clouds(uv);
+    float edge=clouds(uv+uSun.xz*.11+vec2(.01,.034))-density;
+    float cloud=smoothstep(.49,.65,density)*smoothstep(.012,.135,dir.y);
+    vec3 low=mix(vec3(.023,.034,.065),vec3(.29,.445,.62),day);
+    low=mix(low,vec3(.37,.145,.16),sunset*.77);
+    vec3 crest=mix(vec3(.075,.123,.218),vec3(1.52,1.53,1.45),day);
+    crest=mix(crest,vec3(1.53,.64,.26),sunset*.76);
+    vec3 cumulus=mix(low,crest,clamp(.85+edge*4.35-(density-.53)*1.78,0.,1.));
+    cumulus+=vec3(1.,.68,.34)*exp(-solar*3.2)*(1.-smoothstep(.48,.71,density));
+    col=mix(col,cumulus,cloud*.92*max(night,1.-ready));
   }
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor=mix(linearToOutputTexel(vec4(uHorizon,1.)),gl_FragColor,smoothstep(0.,.051,up));
 }
 `;
 
@@ -518,7 +555,10 @@ export function skyLayer(options: SkyLayerOptions = {}): SkyLayer {
   const weather = { cloud: 0, fog: 0, flash: 0 };
   const overcast = new THREE.Color();
 
+  const daySky=surfaceMap("kloofendal_48d_partly_cloudy_puresky"),duskSky=surfaceMap("qwantani_dusk_2_puresky");
   const uniforms = {
+    uDaySky: daySky.map,uDuskSky:duskSky.map,uDayReady:daySky.ready,uDuskReady:duskSky.ready,
+    uOvercast:{value:0},
     uZenith: { value: new THREE.Color() },
     uHorizon: { value: new THREE.Color() },
     uGlow: { value: new THREE.Color() },
@@ -534,6 +574,7 @@ export function skyLayer(options: SkyLayerOptions = {}): SkyLayer {
    */
   const apply = () => {
     skyState(time, current);
+    uniforms.uOvercast.value=weather.cloud;
     // Weather leans on the hour (C48): an overcast sky is the hour's colours drawn toward their own
     // grey, and the sun behind it is dimmer; lightning is a moment of white.
     if (weather.cloud > 0 || weather.flash > 0) {
@@ -633,7 +674,7 @@ export function skyLayer(options: SkyLayerOptions = {}): SkyLayer {
     });
     dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), material);
     dome.name = "sky";
-    // Drawn first, so every opaque thing in the world paints over it, and never culled, because it
+    // Draw before the opaque geometry. Never culled because it
     // is re-centred on the camera every frame and a stale bounding sphere would blink it away.
     dome.renderOrder = -1000;
     dome.frustumCulled = false;
@@ -678,6 +719,7 @@ export function skyLayer(options: SkyLayerOptions = {}): SkyLayer {
       dome.removeFromParent();
       dome.geometry.dispose();
     }
+    daySky.dispose();duskSky.dispose();
     material?.dispose();
     dome = null;
     material = null;

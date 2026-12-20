@@ -2,6 +2,7 @@
  * Restore the main buffer before its next cull; partition only after that cull has completed.
  * Shadow and far-band buffers are never modified. No high-detail forest in the shadow pass.
  */
+import { BRANCHED, grove, leafyMaterial } from "./grove";
 import * as THREE from 'three';
 import type { WorldLayer } from './PlanetWorld';
 import type { ScatterLayer } from './scatterLayer';
@@ -11,6 +12,7 @@ export const DETAIL_DISTANCE_M = 34;
 interface Edge { r: number; t: number }
 interface Pair {
   source: THREE.InstancedMesh; detail: THREE.InstancedMesh; mid?: THREE.InstancedMesh;
+  close?: THREE.InstancedMesh; edge?: Edge;
   saved: Float32Array; count: number; outer: Edge; inner?: Edge; restoreMaterial: () => void;
 }
 /** Partition matrices without moving, scaling or reseeding a single asset. */
@@ -189,7 +191,7 @@ export function detailLayer(): WorldLayer {
           m.onBeforeCompile = (shader, renderer) => {
             surfaceCompile.call(m, shader, renderer);
             shader.uniforms.uFoliageTime = time;
-            shader.vertexShader = 'uniform float uFoliageTime;\n' + shader.vertexShader;
+            shader.vertexShader = '#define ECHO_WIND\n uniform float uFoliageTime;\n' + shader.vertexShader;
             shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
               #include <begin_vertex>
               float weight = pow(clamp(position.y / ${height.toFixed(3)}, 0., 1.), 2.);
@@ -235,14 +237,28 @@ export function detailLayer(): WorldLayer {
         }
 
         const restoreMaterial = installBandFade(source.material as THREE.Material, 'ordinary', outer, null);
-        installBandFade(material, 'detail', null, inner ?? outer);
+        let close:THREE.InstancedMesh|undefined;
+        const edge=BRANCHED.has(id)?{r:52,t:7}:undefined;
+        if(edge){
+          const finish=leafyMaterial(time);
+          installBandFade(finish,'branches',null,edge);
+          close = new THREE.InstancedMesh(grove(id),finish,source.instanceMatrix.count);
+          close.name=source.name+':branches';
+          close.count=0;
+          close.receiveShadow=true;
+          close.boundingSphere=source.boundingSphere!.clone();
+          close.boundingSphere.radius+=10;
+          close.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+          ctx.scene.add(close);
+        }
+        installBandFade(material, 'detail', edge??null, inner ?? outer);
         const detail = new THREE.InstancedMesh(geometry, material, source.instanceMatrix.count);
         detail.name = `${source.name}:detail`; detail.count = 0;
         detail.receiveShadow = true; detail.castShadow = false;
         detail.boundingSphere = source.boundingSphere!.clone(); detail.boundingSphere.radius += 10;
         detail.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         ctx.scene.add(detail);
-        pairs.push({ source, detail, mid, saved: new Float32Array(source.instanceMatrix.array.length), count: -1, outer, inner, restoreMaterial });
+        pairs.push({ source, detail, mid, close, edge, saved: new Float32Array(source.instanceMatrix.array.length), count: -1, outer, inner, restoreMaterial });
       }
     },
     update(dt) {
@@ -273,19 +289,28 @@ export function detailLayer(): WorldLayer {
           );
           pair.source.count = far; pair.detail.count = near; pair.mid.count = mid;
           uploadPrefix(pair.source.instanceMatrix, far);
-          uploadPrefix(pair.detail.instanceMatrix, near);
+
           uploadPrefix(pair.mid.instanceMatrix, mid);
         } else {
           const { near, far } = partitionDetail(pair.saved, pair.count, low, pair.detail.instanceMatrix.array as Float32Array, ctx.camera.position, pair.outer.r, pair.outer.t);
           pair.source.count = far; pair.detail.count = near;
-          uploadPrefix(pair.source.instanceMatrix, far); uploadPrefix(pair.detail.instanceMatrix, near);
+          uploadPrefix(pair.source.instanceMatrix, far);
         }
+        const {close,edge,detail}=pair;
+        if(close&&edge) {
+          // In-place compaction is safe: the remaining prefix never overtakes the read cursor.
+          const buf=detail.instanceMatrix.array as Float32Array;
+          const {near,far}=partitionDetail(buf,detail.count,buf,close.instanceMatrix.array as Float32Array,ctx.camera.position,edge.r,edge.t);
+          detail.count=far;close.count=near;
+          uploadPrefix(close.instanceMatrix,near);
+        }
+        uploadPrefix(detail.instanceMatrix,detail.count);
       }
     },
     dispose() {
-      for (const { detail, mid, restoreMaterial } of pairs) {
+      for (const { detail, mid, close, restoreMaterial } of pairs) {
         restoreMaterial();
-        for (const mesh of [detail, mid]) {
+        for (const mesh of [detail, mid, close]) {
           if (!mesh) continue;
           mesh.removeFromParent(); mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose(); mesh.dispose();
         }

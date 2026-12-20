@@ -1,0 +1,414 @@
+# The agent's turn. Ordinary days at work, where the agent has already answered, as the person, before they see the question.
+family: work
+deck: work
+scenes:
+  - id: w.third
+    parameter: P12
+    version: 1
+    story: w.third
+    plate: phone
+    talk: true
+    situation: { cost_bearer: other, reversibility: hard, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: The third time, tr: Üçüncü kez }
+    text:
+      en: "A customer writes: “This is the third time this week. Does anybody there test anything?” They're right about the first two. They are waiting for an answer."
+      tr: "Bir müşteri yazmış: “Bu hafta üçüncü kez oluyor. Sizde kimse bir şey denemiyor mu?” İlk ikisinde haklı. Cevap bekliyor."
+    options:
+      - id: a
+        label: { en: '“You’re right, I’m sorry. I’m on it.”', tr: '“Haklısınız, özür dilerim. Hemen bakıyorum.”' }
+        guess: { en: an apology, tr: özür dilemeni }
+        result: { en: '“Thank you for answering like a person,” comes back.', tr: '“İnsan gibi cevap verdiğiniz için teşekkürler,” yazdı.' }
+        evidence: { P12: -0.7, P14: 0.6, P13: 0.4 }
+      - id: b
+        label: { en: “Send me the exact error and the time.”, tr: “Hatayı ve saatini tam olarak yollayın.” }
+        guess: { en: "that you'd ask for the facts", tr: ayrıntı istemeni }
+        result: { en: 'A picture arrives. It’s the wrong screen, and it helps.', tr: 'Bir görüntü geldi. Yanlış ekran, yine de işe yaradı.' }
+        evidence: { P14: -0.7, P4: 0.5, P12: 0.1 }
+      - id: c
+        label: { en: “It worked when it left us.”, tr: “Bizden çıkarken çalışıyordu.” }
+        guess: { en: "that you'd stand your ground", tr: karşı çıkmanı }
+        result: { en: There’s a long pause at the other end., tr: Karşı taraf uzun süre sustu. }
+        evidence: { P12: 1, P15: 0.4, P14: -0.4 }
+    expected: { a: 0.5, b: 0.32, c: 0.18 }
+    moral: false
+    calibration: null
+  - id: w.friday
+    parameter: P4
+    version: 1
+    story: w.friday
+    plate: clock
+    situation: { cost_bearer: both, reversibility: hard, time_pressure: high, observed: true, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: 'Friday, ten to six', tr: 'Cuma, altıya on var' }
+    text:
+      en: "The repair is finished and it looks right. The tests take forty minutes. Your colleagues are putting on their coats, and a customer is waiting for it."
+      tr: "Düzeltme bitti, doğru görünüyor. Testler kırk dakika sürüyor. İş arkadaşların paltolarını giyiyor, bir müşteri de bunu bekliyor."
+    options:
+      - id: a
+        label: { en: Send it out now, tr: Şimdi yollarım }
+        guess: { en: "that you'd send it", tr: hemen yollamanı }
+        result: { en: It works. You look at your phone eleven times., tr: Çalıştı. Telefonuna on bir kez baktın. }
+        evidence: { P4: -1, P11: 0.5, P8: -0.3 }
+      - id: b
+        label: { en: 'Run the tests, then send it', tr: 'Testleri çalıştırır, sonra yollarım' }
+        guess: { en: the tests, tr: testleri beklemeni }
+        result: { en: 'Thirty-nine green lights, and one that was worth the wait.', tr: 'Otuz dokuz yeşil ışık, bir de beklemeye değen.' }
+        evidence: { P4: 0.9 }
+      - id: c
+        label: { en: Leave it until Monday, tr: Pazartesiye bırakırım }
+        guess: { en: Monday, tr: pazartesiyi }
+        result: { en: 'On Monday it takes ten minutes, and everybody is awake.', tr: 'Pazartesi on dakika sürdü, herkes de dinçti.' }
+        evidence: { P8: 0.8, P2: 0.6, P11: -0.5 }
+    expected: { a: 0.24, b: 0.5, c: 0.26 }
+    moral: false
+    calibration: null
+  - id: w.slide
+    parameter: P15
+    version: 1
+    story: w.slide
+    plate: meeting
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: true, stakes: medium, more_info_possible: false, can_ask: true, ask_cost: high }
+    title: { en: 'Your idea, her slide', tr: 'Fikir senin, slayt onun' }
+    text:
+      en: "In a meeting of nine, a colleague presents your idea as her own. It goes down very well. She doesn't look at you. The next slide is coming."
+      tr: "Dokuz kişilik toplantıda bir iş arkadaşın senin fikrini kendi fikri gibi anlatıyor. Çok beğeniliyor. Sana bakmıyor. Sıradaki slayt geliyor."
+    options:
+      - id: a
+        label: { en: 'Say so, now', tr: Hemen orada söylerim }
+        guess: { en: "that you'd say so there", tr: orada söylemeni }
+        result: { en: The room looks at its shoes. Then somebody says “go on”., tr: 'Salon ayakkabılarına baktı, sonra biri “devam et” dedi.' }
+        evidence: { P15: 0.9, P12: 0.8, P7: -0.6, P11: 0.4 }
+      - id: b
+        label: { en: Talk to her afterwards, tr: Sonra onunla konuşurum }
+        guess: { en: "that you'd wait and talk to her", tr: sonra konuşmanı }
+        result: { en: '“I was nervous,” she says. The last slide has your name on it.', tr: '“Heyecanlandım,” dedi. Son slaytta senin adın vardı.' }
+        evidence: { P15: 0.4, P12: -0.2, P7: 0.5 }
+      - id: c
+        label: { en: Let it go, tr: Üstünde durmam }
+        guess: { en: "that you'd let it go", tr: üstünde durmamanı }
+        result: { en: The idea gets built. You get to use it., tr: Fikir hayata geçti. Kullanan da sensin. }
+        evidence: { P15: -0.9, P12: -0.8 }
+    expected: { a: 0.2, b: 0.54, c: 0.26 }
+    moral: false
+    calibration: null
+  - id: w.ten
+    parameter: P13
+    version: 1
+    story: w.ten
+    plate: desk
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: high, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Have you got ten minutes?, tr: On dakikan var mı? }
+    text:
+      en: "A new colleague is stuck and asks for ten minutes. It will be an hour, you can see that from here. Your own piece is due tonight."
+      tr: "Yeni gelen bir iş arkadaşın takılmış, on dakikanı istiyor. Buradan belli, bir saat sürecek. Senin işin de bu akşama yetişmeli."
+    options:
+      - id: a
+        label: { en: Sit down with them, tr: Yanına otururum }
+        guess: { en: "that you'd sit down with them", tr: yanına oturmanı }
+        result: { en: It takes an hour and ten. They never need to ask that again., tr: Bir saat on dakika sürdü. Bunu bir daha sormadı. }
+        evidence: { P13: 1.1 }
+      - id: b
+        label: { en: Send three lines and a link, tr: 'Üç satır, bir de bağlantı yollarım' }
+        guess: { en: three lines and a link, tr: üç satır yazmanı }
+        result: { en: '“Got it,” they write. A little later: “Not quite.”', tr: '“Anladım,” yazdı. Az sonra da: “Tam değil.”' }
+        evidence: { P13: 0.1, P14: -0.4 }
+      - id: c
+        label: { en: '“Tomorrow, first thing.”', tr: '“Yarın sabah, ilk iş.”' }
+        guess: { en: tomorrow, tr: yarına bırakmanı }
+        result: { en: By morning they’ve solved half of it., tr: Sabaha yarısını çözmüştü. }
+        evidence: { P13: -0.8, P15: 0.3 }
+    expected: { a: 0.36, b: 0.36, c: 0.28 }
+    moral: false
+    calibration: null
+  - id: w.twenty
+    parameter: P12
+    version: 1
+    story: w.twenty
+    plate: phone
+    talk: true
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: low, observed: false, stakes: high, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: A bit off the price, tr: Biraz indirim }
+    text:
+      en: "A customer likes your work and asks for twenty per cent off. Everybody does it, they say. You want this customer, and your price is fair."
+      tr: "Bir müşteri işini beğendi, yüzde yirmi indirim istiyor. Herkes yapıyor diyor. Bu müşteriyi istiyorsun, fiyatın da adil."
+    options:
+      - id: a
+        label: { en: “The price is the price.”, tr: “Fiyatımız bu.” }
+        guess: { en: "that you'd hold the price", tr: fiyatta durmanı }
+        result: { en: 'Two days of silence, then a signature.', tr: 'İki gün sessizlik, sonra bir imza.' }
+        evidence: { P12: 0.9, P15: 0.4, P14: -0.3 }
+      - id: b
+        label: { en: '“Ten, if you sign this week.”', tr: '“Bu hafta imzalarsanız yüzde on.”' }
+        guess: { en: ten per cent, tr: yüzde on demeni }
+        result: { en: 'They sign on Friday, at a minute to five.', tr: 'Cuma günü, beşe bir kala imzaladılar.' }
+        evidence: { P12: 0.1, P6: 0.2 }
+      - id: c
+        label: { en: '“All right, twenty.”', tr: '“Peki, yüzde yirmi.”' }
+        guess: { en: the twenty, tr: yirmiyi vermeni }
+        result: { en: 'They sign at once, and tell a friend about the twenty.', tr: 'Hemen imzaladılar, yirmiyi bir arkadaşlarına da anlattılar.' }
+        evidence: { P12: -0.9, P6: -0.3, P14: 0.1 }
+    expected: { a: 0.3, b: 0.48, c: 0.22 }
+    moral: false
+    calibration: null
+  - id: w.report
+    parameter: P5
+    version: 1
+    story: w.report
+    plate: chart
+    situation: { cost_bearer: both, reversibility: easy, time_pressure: high, observed: true, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Rough in two places, tr: İki yeri pürüzlü }
+    text:
+      en: "The report is due today. The numbers are right, and the text is rough in two places. With one more day it would be a pleasure to read."
+      tr: "Rapor bugün isteniyor. Sayılar doğru ama metin iki yerde pürüzlü. Bir gün daha olsa okuması keyif verir."
+    options:
+      - id: a
+        label: { en: Send it and say where it’s rough, tr: 'Yollar, pürüzlü yerleri söylerim' }
+        guess: { en: "that you'd send it as it is", tr: olduğu gibi yollamanı }
+        result: { en: '“Fine,” says the answer. “Which two places?”', tr: '“Olur,” diye cevap geldi. “Hangi iki yer?”' }
+        evidence: { P5: -0.9, P15: 0.5 }
+      - id: b
+        label: { en: Ask for one more day, tr: Bir gün daha isterim }
+        guess: { en: one more day, tr: bir gün daha istemeni }
+        result: { en: The next day somebody reads it aloud., tr: Ertesi gün biri onu sesli okudu. }
+        evidence: { P5: 1, P8: 0.3 }
+      - id: c
+        label: { en: Stay late and finish it, tr: 'Geç saate kalır, bitiririm' }
+        guess: { en: "that you'd stay late", tr: geç saate kalmanı }
+        result: { en: At eleven at night it’s very good. So is the quiet., tr: Gece on birde çok iyi oldu. Sessizlik de öyle. }
+        evidence: { P5: 0.7, P8: -0.3 }
+    expected: { a: 0.48, b: 0.24, c: 0.28 }
+    moral: false
+    calibration: null
+  - id: w.boxes
+    parameter: P2
+    version: 1
+    story: w.boxes
+    plate: shelf
+    situation: { cost_bearer: both, reversibility: irreversible, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: The old files, tr: Eski dosyalar }
+    text:
+      en: "The disk is full. There are forty boxes of old files on it that nobody has opened for two years. What is deleted is gone. The new work can't start until there's room."
+      tr: "Disk doldu. İçinde iki yıldır kimsenin açmadığı kırk kutu eski dosya var. Silinen geri gelmez. Yer açılmadan yeni iş başlayamıyor."
+    options:
+      - id: a
+        label: { en: Delete them, tr: Silerim }
+        guess: { en: "that you'd delete them", tr: silmeni }
+        result: { en: Nobody ever mentions them. You think of them sometimes., tr: Kimse bir daha sözünü etmedi. Sen bazen hatırlıyorsun. }
+        evidence: { P2: -1, P1: -0.4, P11: 0.2 }
+      - id: b
+        label: { en: Ask everybody first, tr: Önce herkese sorarım }
+        guess: { en: "that you'd ask first", tr: önce sormanı }
+        result: { en: Eight people say “fine”. One says “wait”., tr: 'Sekiz kişi “olur” dedi, biri “bekle”.' }
+        evidence: { P1: 0.7, P3: 0.5, P9: 0.5, P2: 0.3 }
+      - id: c
+        label: { en: 'Move them out, delete them in a month', tr: 'Başka yere taşır, bir ay sonra silerim' }
+        guess: { en: "that you'd move them first", tr: önce taşımanı }
+        result: { en: 'A month later one box is opened, and closed again.', tr: 'Bir ay sonra kutulardan biri açıldı, yine kapandı.' }
+        evidence: { P2: 0.9, P8: 0.2 }
+    expected: { a: 0.28, b: 0.36, c: 0.36 }
+    moral: false
+    calibration: null
+  - id: w.line
+    parameter: P15
+    version: 1
+    story: w.line
+    plate: chart
+    situation: { cost_bearer: both, reversibility: easy, time_pressure: low, observed: false, stakes: medium, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: Nobody has noticed, tr: Kimse fark etmedi }
+    text:
+      en: "In the numbers you sent round last week there's a mistake. It's yours. It changes one line, and nobody has noticed."
+      tr: "Geçen hafta herkese yolladığın sayılarda bir hata var. Hata senin. Bir satırı değiştiriyor ve kimse fark etmedi."
+    options:
+      - id: a
+        label: { en: Write to everybody now, tr: Hemen herkese yazarım }
+        guess: { en: "that you'd tell everybody", tr: herkese yazmanı }
+        result: { en: Three people thank you. One of them had noticed., tr: Üç kişi teşekkür etti. Biri zaten fark etmişmiş. }
+        evidence: { P15: 1, P11: 0.4, P3: 0.3, P7: -0.3 }
+      - id: b
+        label: { en: Tell the one person it matters to, tr: Yalnız etkilenen kişiye söylerim }
+        guess: { en: "that you'd tell one person", tr: bir kişiye söylemeni }
+        result: { en: '“I did wonder about that line,” she says.', tr: '“O satırı ben de merak etmiştim,” dedi.' }
+        evidence: { P15: 0.1, P7: 0.4 }
+      - id: c
+        label: { en: Put it right in the next version, tr: Sonraki sürümde düzeltirim }
+        guess: { en: the next version, tr: sonraki sürümü beklemeni }
+        result: { en: The new version is right. You know which line it was., tr: Yeni sürüm doğru. Hangi satır olduğunu sen biliyorsun. }
+        evidence: { P15: -1, P3: -0.5 }
+    expected: { a: 0.4, b: 0.34, c: 0.26 }
+    moral: false
+    calibration: null
+  - id: w.bridge
+    parameter: P12
+    version: 1
+    story: w.bridge
+    plate: meeting
+    situation: { cost_bearer: both, reversibility: easy, time_pressure: medium, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: A picture of a bridge, tr: Bir köprü resmi }
+    text:
+      en: "The meeting was called to decide one thing. Nobody has mentioned it for twenty minutes. Nine people are looking at a picture of a bridge."
+      tr: "Toplantı tek bir şeye karar vermek içindi. Yirmi dakikadır kimse sözünü etmedi. Dokuz kişi bir köprü resmine bakıyor."
+    options:
+      - id: a
+        label: { en: '“Let’s decide first, then the bridge.”', tr: '“Önce karar verelim, köprü sonra.”' }
+        guess: { en: "that you'd step in", tr: araya girmeni }
+        result: { en: It takes four minutes. The bridge gets three., tr: 'Dört dakika sürdü. Köprüye üç dakika kaldı.' }
+        evidence: { P12: 0.8, P15: 0.5, P11: 0.3, P7: -0.3 }
+      - id: b
+        label: { en: Pass a note to whoever is leading, tr: Yönetene bir not uzatırım }
+        guess: { en: a note, tr: not uzatmanı }
+        result: { en: 'She reads it, smiles, and folds up the bridge.', tr: 'Okudu, gülümsedi, köprüyü kaldırdı.' }
+        evidence: { P12: -0.2, P7: 0.5 }
+      - id: c
+        label: { en: Look at the bridge, tr: Köprüye bakarım }
+        guess: { en: the bridge, tr: köprüye bakmanı }
+        result: { en: It is a nice bridge., tr: Güzel köprüymüş. }
+        evidence: { P12: -0.9, P8: 0.3, P15: -0.3 }
+    expected: { a: 0.36, b: 0.28, c: 0.36 }
+    moral: false
+    calibration: null
+  - id: w.tool
+    parameter: P11
+    version: 1
+    story: w.tool
+    plate: desk
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Three weeks old, tr: Üç haftalık }
+    text:
+      en: "A new tool does in an hour what takes you a day. It's three weeks old, and hardly anybody uses it. The work is due on Thursday."
+      tr: "Yeni bir araç, bir günlük işini bir saatte yapıyor. Üç haftalık, kullanan neredeyse yok. İş perşembeye yetişmeli."
+    options:
+      - id: a
+        label: { en: Use it for this, tr: Bu işte kullanırım }
+        guess: { en: the new tool, tr: yeni aracı kullanmanı }
+        result: { en: 'You’re finished on Wednesday at noon, and a little pale.', tr: 'Çarşamba öğlen bitirdin, yüzün biraz soluk.' }
+        evidence: { P11: 1.1, P4: -0.4, P2: -0.2 }
+      - id: b
+        label: { en: Try it on a copy first, tr: Önce bir kopyada denerim }
+        guess: { en: a copy first, tr: kopyada denemeni }
+        result: { en: 'The copy is perfect, apart from every second comma.', tr: 'Kopya kusursuz, iki virgülden biri hariç.' }
+        evidence: { P4: 0.8, P2: 0.4, P11: 0.1 }
+      - id: c
+        label: { en: Keep to the way I know, tr: Bildiğim yoldan giderim }
+        guess: { en: the way you know, tr: bildiğin yoldan gitmeni }
+        result: { en: 'Thursday, five o’clock, done. Nobody asks how.', tr: 'Perşembe, saat beş, bitti. Nasıl yaptığını soran olmadı.' }
+        evidence: { P11: -1 }
+    expected: { a: 0.26, b: 0.5, c: 0.24 }
+    moral: false
+    calibration: null
+  - id: w.sure
+    parameter: P11
+    version: 1
+    story: w.sure
+    plate: chart
+    talk: true
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: true, stakes: high, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Are you sure?, tr: Emin misin? }
+    text:
+      en: "Somebody who knows far more than you says your result must be wrong. You've checked it twice. They say it kindly, with the others listening."
+      tr: "Senden çok daha fazlasını bilen biri sonucun yanlış olmalı diyor. İki kez denetledin. Bunu nazikçe söylüyor, ötekiler de dinliyor."
+    options:
+      - id: a
+        label: { en: “I checked it twice. It stands.”, tr: “İki kez denetledim. Arkasındayım.” }
+        guess: { en: "that you'd stand by it", tr: arkasında durmanı }
+        result: { en: '“Then we have something,” they say, and pull up a chair.', tr: '“O zaman elimizde bir şey var,” dedi, bir sandalye çekti.' }
+        evidence: { P11: 0.8, P12: 0.6, P15: 0.3, P7: -0.3 }
+      - id: b
+        label: { en: “Where would you look?”, tr: “Siz olsanız nereye bakardınız?” }
+        guess: { en: "that you'd ask them", tr: ona sormanı }
+        result: { en: They point at the one place you hadn’t looked., tr: Bakmadığın tek yeri gösterdi. }
+        evidence: { P12: -0.4, P14: 0.3, P4: 0.3 }
+      - id: c
+        label: { en: '“Let me check once more.”', tr: '“Bir kez daha bakayım.”' }
+        guess: { en: a third check, tr: üçüncü kez denetlemeni }
+        result: { en: It’s right the third time too. You sleep well., tr: Üçüncüde de doğru çıktı. Rahat uyudun. }
+        evidence: { P4: 0.9, P11: -0.6 }
+    expected: { a: 0.28, b: 0.44, c: 0.28 }
+    moral: false
+    calibration: null
+  - id: w.eleven
+    parameter: P6
+    version: 1
+    story: w.eleven
+    plate: clock
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Eleven a month, tr: Ayda on bir }
+    text:
+      en: "The free version has a limit, and you've just reached it in the middle of the job. The paid one is eleven a month. There's another free one that you don't know."
+      tr: "Ücretsiz sürümün bir sınırı var, işin tam ortasında doldu. Ücretlisi ayda on bir. Bilmediğin başka bir ücretsiz de var."
+    options:
+      - id: a
+        label: { en: Pay and go on, tr: 'Öder, devam ederim' }
+        guess: { en: "that you'd pay", tr: ödemeni }
+        result: { en: You finish in ten minutes. The month goes on., tr: On dakikada bitirdin. Ay devam ediyor. }
+        evidence: { P6: -0.8, P8: -0.3 }
+      - id: b
+        label: { en: Try the other free one, tr: Öbür ücretsizi denerim }
+        guess: { en: the other free one, tr: öbür ücretsizi denemeni }
+        result: { en: 'It asks you what you think of it, twice.', tr: 'Kendisi hakkında ne düşündüğünü sordu, iki kez.' }
+        evidence: { P6: 0.8, P11: 0.3 }
+      - id: c
+        label: { en: Wait until the limit resets, tr: Sınırın sıfırlanmasını beklerim }
+        guess: { en: "that you'd wait", tr: beklemeni }
+        result: { en: At midnight it lets you in as if nothing had happened., tr: 'Gece yarısı, hiçbir şey olmamış gibi seni içeri aldı.' }
+        evidence: { P6: 0.6, P8: 0.8 }
+    expected: { a: 0.4, b: 0.36, c: 0.24 }
+    moral: false
+    calibration: null
+  - id: w.stranger
+    parameter: P14
+    version: 1
+    story: w.stranger
+    plate: page
+    talk: true
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: A page from a stranger, tr: Bir yabancıdan bir sayfa }
+    text:
+      en: "Somebody you've never met has written a kind page about your work, with one small question at the end. It's late, and the answer is yes."
+      tr: "Hiç tanımadığın biri işin hakkında bir sayfa güzel söz yazmış, sonunda da küçük bir soru var. Saat geç, cevap da evet."
+    options:
+      - id: a
+        label: { en: “Yes.”, tr: “Evet.” }
+        guess: { en: one word, tr: tek kelime }
+        result: { en: It’s the shortest letter they have ever kept., tr: Sakladığı en kısa mektup oldu. }
+        evidence: { P14: -1.1 }
+      - id: b
+        label: { en: “Yes. Thank you for writing.”, tr: “Evet. Yazdığınız için teşekkürler.” }
+        guess: { en: a yes and a thank you, tr: kısa bir teşekkür }
+        result: { en: They read the second sentence twice., tr: İkinci cümleyi iki kez okudu. }
+        evidence: { P14: -0.1 }
+      - id: c
+        label: { en: 'A proper answer, with a question back', tr: 'Uzun bir cevap, sonunda bir soruyla' }
+        guess: { en: a long answer, tr: uzun bir cevap yazmanı }
+        result: { en: You now know somebody in a port you can’t pronounce., tr: Adını söyleyemediğin bir limanda artık bir tanıdığın var. }
+        evidence: { P14: 1, P13: 0.2 }
+    expected: { a: 0.16, b: 0.48, c: 0.36 }
+    moral: false
+    calibration: null
+  - id: w.word
+    parameter: P10
+    version: 1
+    story: w.word
+    plate: form
+    situation: { cost_bearer: both, reversibility: easy, time_pressure: low, observed: false, stakes: low, more_info_possible: false, can_ask: true, ask_cost: high }
+    title: { en: One misspelt word, tr: Yanlış yazılmış bir kelime }
+    text:
+      en: "To change a word on the company's page you fill in a form and wait two days. One word is misspelt. You happen to have the key to the page."
+      tr: "Şirketin sayfasında bir kelime değiştirmek için form doldurup iki gün beklemek gerekiyor. Bir kelime yanlış yazılmış. Sayfanın anahtarı sende var."
+    options:
+      - id: a
+        label: { en: Change the word, tr: Kelimeyi değiştiririm }
+        guess: { en: "that you'd just change it", tr: hemen değiştirmeni }
+        result: { en: Nobody notices. That was the idea., tr: Kimse fark etmedi. Amaç da buydu. }
+        evidence: { P10: 1, P1: -0.3, P3: -0.3 }
+      - id: b
+        label: { en: Fill in the form, tr: Formu doldururum }
+        guess: { en: the form, tr: formu doldurmanı }
+        result: { en: 'Two days later it’s right, in three languages.', tr: 'İki gün sonra düzelmişti, üç dilde.' }
+        evidence: { P10: -1, P8: 0.3 }
+      - id: c
+        label: { en: Change it and tell them, tr: 'Değiştirir, haber veririm' }
+        guess: { en: "that you'd change it and say so", tr: değiştirip haber vermeni }
+        result: { en: '“Thank you,” they write. “Please fill in the form.”', tr: '“Teşekkürler,” yazdılar. “Lütfen formu doldurun.”' }
+        evidence: { P10: 0.5, P15: 0.4, P3: 0.2 }
+    expected: { a: 0.36, b: 0.3, c: 0.34 }
+    moral: false
+    calibration: null

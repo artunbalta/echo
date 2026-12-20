@@ -15,11 +15,13 @@
  * that has to keep the village's ground clear, and it reads the same plan from the region.
  */
 
+import { staticVisibility } from "./visibility";
 import * as THREE from "three";
 import { timeOfDay, type WorldClock } from "@echo/planet";
 
 import type { LayerContext, WorldFrame, WorldLayer } from "./PlanetWorld";
 import type { SkyLayer } from "./skyLayer";
+import { finishHouses } from "./joinery";
 import { buildVillage, placement, type VillageForms } from "./villageGeometry";
 
 /** A house's footprint, as the forms carry it. */
@@ -115,6 +117,7 @@ export function windowLight(t: number): number {
 
 export function settlementLayer(options: { clock: WorldClock }): SettlementLayer {
   let forms: VillageForms | null = null;
+  let cull: ReturnType<typeof staticVisibility> | undefined;
   let frame: WorldFrame | null = null;
   const owned: { dispose(): void }[] = [];
   let glow: THREE.Mesh | null = null;
@@ -149,10 +152,12 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
 
       const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
       material.onBeforeCompile = cutaway(uniforms);
+      finishHouses(ctx, forms, material);
       const built = new THREE.Mesh(forms.built, material);
       built.name = "settlement:built";
       built.castShadow = true;
       built.receiveShadow = true;
+      if (ctx.mobileView) cull = staticVisibility(built, 6);
       const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
       depth.onBeforeCompile = cutaway(uniforms);
       built.customDepthMaterial = depth;
@@ -168,6 +173,10 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
       ctx.scene.add(built, glow);
     },
 
+    beforeRender(ctx) {
+      if (ctx.mobileView) cull?.(ctx.mobileView);
+    },
+
     update(_dt, ctx) {
       if (!glow || !glowMaterial) return;
       // The sky's hour, not the clock's: the sky is the one authority on what hour it is, and a sky
@@ -176,7 +185,7 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
       const sky = ctx.layer<SkyLayer>("sky");
       const light = windowLight(sky ? sky.timeOfDay() : timeOfDay(options.clock, Date.now()));
       glow.visible = light > 0.02;
-      glowMaterial.color.setScalar(0.35 + 0.65 * light);
+      glowMaterial.color.setScalar(0.28 + 2.4 * light);
     },
 
     blockedTile(x, y, radiusM) {
@@ -229,6 +238,7 @@ export function settlementLayer(options: { clock: WorldClock }): SettlementLayer
       for (const o of owned) o.dispose();
       owned.length = 0;
       forms = null;
+      cull = undefined;
       glow = null;
       glowMaterial = null;
     },

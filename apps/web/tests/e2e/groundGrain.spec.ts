@@ -92,26 +92,9 @@ test.describe("A28 ground grain", () => {
 
     const result = await page.evaluate(
       async ({ nearMpp, farMpp, side }) => {
-        // three and groundGrain, out of the app's own bundle: the shipped modules, not copies.
-        let probe = 0;
-        const moduleWhere = (test: (e: Record<string, unknown>) => boolean): Record<string, unknown> | null => {
-          let req: { c: Record<string, { exports?: Record<string, unknown> }> } | null = null;
-          (self as unknown as { webpackChunk_N_E: unknown[] }).webpackChunk_N_E.push([
-            [`__a28_${probe++}`],
-            {},
-            (r: unknown) => (req = r as never),
-          ] as never);
-          if (!req) return null;
-          for (const id in (req as { c: Record<string, { exports?: Record<string, unknown> }> }).c) {
-            const e = (req as { c: Record<string, { exports?: Record<string, unknown> }> }).c[id]?.exports;
-            if (e && test(e)) return e;
-          }
-          return null;
-        };
-        const THREE = moduleWhere((e) => Boolean(e.Raycaster && e.Vector3 && e.REVISION)) as never as typeof import("three");
-        const grain = moduleWhere(
-          (e) => typeof e.GRAIN_SWING === "number" && typeof e.grainAt === "function" && typeof e.patchGroundGrain === "function",
-        ) as never as typeof import("../../src/game/world/groundGrain");
+        // three and groundGrain, out of the app's own bundle: the shipped modules, not copies (ParcelCanvas leaves them here).
+        type Parts = { THREE: typeof import("three"); grain: typeof import("../../src/game/world/groundGrain") };
+        const { THREE, grain } = (window as unknown as { __parts?: Parts }).__parts ?? ({} as Partial<Parts>);
         if (!THREE || !grain) return { error: "could not reach three or groundGrain in the bundle" };
 
         const findRenderer = (): import("three").WebGLRenderer | null => {

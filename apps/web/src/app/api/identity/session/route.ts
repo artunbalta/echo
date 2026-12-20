@@ -27,7 +27,7 @@
  * is *after the answer*; "called from `arm()`, never from a render" was this sentence's earlier
  * wording and named the mechanism that happened to be true rather than the rule (⚑28). There are
  * three callers now, and each satisfies the rule differently: `arm()` is the parcel chain's accept
- * path; `/play`'s connect effect is behind a render gate that will not mount `WorldClient` until
+ * path; `/raft`'s connect effect is behind a render gate that will not mount `WorldClient` until
  * `echo.character` exists, and `/onboard` writes `echo.consent` before it writes that; and `/claim`
  * asks no consent question a stamped key would answer early and already promises the identifier is
  * permanent. **If you add a fourth, say which of those three it is.**

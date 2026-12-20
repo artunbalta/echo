@@ -100,6 +100,7 @@ export function interactLayer(options: { clock: WorldClock }): InteractLayer {
   let thingsDay = -1;
   let thingsFor: unknown = null;
   const grid = new Map<string, { classId: string; x: number; y: number }[]>();
+  const direction=new THREE.Vector3();
   let near: NearThing | null = null;
   let body: { x: number; y: number } | null = null;
   let since = 0;
@@ -204,6 +205,7 @@ export function interactLayer(options: { clock: WorldClock }): InteractLayer {
       body = { x: mx, y: my };
       refreshThings(ctx, worldDayIndex(options.clock, Date.now()));
 
+      const view = ctx.camera?.getWorldDirection(direction) ?? direction.set(0, 0, 0);
       let best: NearThing | null = null;
       let bestRank = Infinity;
       const consider = (t: Thing, only?: readonly Verb[]) => {
@@ -214,7 +216,12 @@ export function interactLayer(options: { clock: WorldClock }): InteractLayer {
         if (d > reach) return;
         // What was set out, what is happening, and what is hidden (C63, C86) come before the tuft of
         // grass at your feet: within reach, they are what is near, a stride closer than they are.
-        const rank = SET_OUT.test(t.ref) ? d - 1.5 : d;
+        // Let a person or an animal in view win against incidental grass.
+        // A deliberate staged choice still comes first at equal reach.
+        const dx = t.x - mx, dy = t.y - my;
+        const front = Math.max(-1, Math.min(1, (dx * view.x - dy * view.z) / Math.max(0.1, Math.hypot(dx, dy))));
+        const focus = t.kind === "villager" ? 0.96 : t.ref.startsWith("animal:") ? 0.56 : 0;
+        const rank = SET_OUT.test(t.ref) ? d - 1.5 : d - focus + 0.39 * (1 - front) - (near?.ref === t.ref ? 0.17 : 0);
         if (!best || rank < bestRank) {
           best = { ...t, verbs, distanceM: d };
           bestRank = rank;
@@ -262,13 +269,15 @@ export function interactLayer(options: { clock: WorldClock }): InteractLayer {
       const v = ctx.layer<VillagersLayer>("villagers")?.nearest();
       if (v && v.distanceM < 3) {
         const p = ctx.region.village?.settlement.people.find((q) => q.id === v.id);
-        if (p) consider({ ref: `villager:${p.id}`, kind: "villager", x: mx + v.distanceM, y: my, sizeM: 0, owners: [p.id], name: p.given });
+        const pos=ctx.layer<VillagersLayer>("villagers")?.whereIs?.(v.id);
+        if (p) consider({ ref: `villager:${p.id}`, kind: "villager", x:pos?.x??mx+v.distanceM,y:pos?.y??my, sizeM: 0, owners: [p.id], name: p.given });
       }
       // Someone who came into a village room, at arm's length (C107): the card a villager's is, with what passes
       // between people as with a villager (C110). Nearer than the villager, it is theirs.
       const o = ctx.layer<OthersLayer>("others")?.nearest();
       if (o?.room && o.distanceM < 3 && (!v || o.distanceM < v.distanceM)) {
-        consider({ ref: `person:${o.id}`, kind: "villager", x: mx + o.distanceM, y: my, sizeM: 0, owners: [], name: o.name.split(" ")[0]! }, PERSON_VERBS);
+        const pos=ctx.layer<OthersLayer>("others")?.whereIs?.(o.id);
+        consider({ ref: `person:${o.id}`, kind: "villager",x:pos?.x??mx+o.distanceM,y:pos?.y??my, sizeM: 0, owners: [], name: o.name.split(" ")[0]! }, PERSON_VERBS);
       }
       near = best;
     },

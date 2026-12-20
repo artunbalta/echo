@@ -166,3 +166,26 @@ test("the short form's checks are the route's: a name, an address that looks lik
   assert.equal(calls.length, 0);
   assert.equal(mails.length, 0);
 });
+
+test("email-only signup normalizes, confirms once and never exposes an existing place", async () => {
+  const entry = { entry:"landing", email:" Guest@example.com ",characterSource:"selfie", characterRef:"ignore",characterSpriteUrl:"https://example.com/test" };
+  for (let i=0; i<2; i++) {
+    const res=await post(entry);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(),{ok:true});
+  }
+  assert.equal(mails.length,1);
+  assert.equal(joined()?.p_email,"guest@example.com");
+  assert.equal(joined()?.p_ref,null);
+  assert.equal(joined()?.p_sprite_url,null);
+  assert.equal(calls.filter(c=>c.path.endsWith("waitlist_join")).length,1);
+});
+
+test("landing form preserves existing data and rejects invalid addresses",async()=>{
+  list["owner@example.com"]={character_source:"selfie",character_ref:null};
+  assert.equal((await post({entry:"landing",email:"owner@example.com"})).status,200);
+  assert.equal((await post({entry:"landing",email:"bad"})).status,400);
+  assert.equal((await post({entry:"landing",email:"bad@example.com",website:"spam"})).status,200);
+  assert.equal(joined(),null);
+  assert.equal(mails.length,0);
+});

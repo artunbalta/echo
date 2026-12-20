@@ -109,3 +109,21 @@ test("lighting the globe reveals no owner ids, which is what it did before and m
   // had changed underneath the assertion.
   assert.deepEqual(Object.keys(recent[0]!).sort(), ["h3Index"]);
 });
+
+test("a parcel promised to a visitor is never given to somebody else, and the rest are drawn as before", async () => {
+  // What the first claim of this registry gives when nothing is promised.
+  const plain = (await registry().claim("id-aaaa-1111")).parcel!.h3Index;
+
+  const store = registry();
+  const asked: string[] = [];
+  const promised = async (cell: string) => {
+    asked.push(cell);
+    return cell === plain;
+  };
+  // Two at once by the same person, while the promise is being looked up: still one parcel.
+  const [a, b] = await Promise.all([store.claim("id-aaaa-1111", { promised }), store.claim("id-aaaa-1111", { promised })]);
+  assert.equal(asked[0], plain, "the draw itself moved");
+  assert.notEqual(a.parcel!.h3Index, plain);
+  assert.equal(a.parcel!.h3Index, b.parcel!.h3Index, "one person was given two parcels");
+  assert.equal((await store.status()).parcelsSold, 1);
+});

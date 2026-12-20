@@ -27,6 +27,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useReducedMotion } from "@/components/planet/motion";
 import { useLang, type Lang } from "@/lib/lang";
+import { matchesAtlas, readAtlas } from "./readAtlas";
 import type { PickedParcel } from "@/game/planet/PlanetGlobe";
 
 // Sampling terrain for the inset pulls in the whole planet package, which the hero already loads,
@@ -43,6 +44,7 @@ interface Status {
 }
 
 interface World {
+  atlas?: Uint8Array<ArrayBuffer>;
   seed: string;
   radiusKm: number;
   seaLevel: number;
@@ -53,7 +55,7 @@ interface World {
   commonsResolution: number;
 }
 
-export default function HeroPlanet() {
+export default function HeroPlanet({ onUnavailable }: { onUnavailable?: (value: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const globe = useRef<import("@/game/planet/PlanetGlobe").PlanetGlobe | null>(null);
   const reducedMotion = useReducedMotion();
@@ -65,9 +67,6 @@ export default function HeroPlanet() {
   const [selected, setSelected] = useState<PickedParcel | null>(null);
   const inset = useRef<HTMLDivElement>(null);
   const [arrow, setArrow] = useState<{ fromX: number; fromY: number; toX: number; toY: number } | null>(null);
-  // The planet has drawn a frame (C97). Until then its box is empty and clear; then it comes in over
-  // most of a second (`.arrive`). It used to appear all at once, a second or two after the words, on
-  // top of them on a phone.
   const [here, setHere] = useState(false);
 
   // Two fetches, deliberately. The planet needs terrain, a sea level and the twelve commons, which
@@ -79,15 +78,33 @@ export default function HeroPlanet() {
     let cancelled = false;
     // The planet's own code is asked for now, beside its numbers, not after them: it is the larger of
     // the two, and one waiting for the other was a second of an empty hero.
-    void import("@/game/planet/PlanetGlobe");
-    fetch("/api/planet/world")
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled) setWorld(data);
+    void import("@/game/planet/PlanetGlobe").catch(() => { if (!cancelled) onUnavailable?.(true); });
+    const controller = new AbortController();
+    const { signal } = controller;
+    const terrain = readAtlas(signal);
+    fetch("/api/planet/world", { signal })
+      .then((r) => r.ok ? r.json() : null)
+      .then(async (data: World | null) => {
+        if (cancelled) return;
+        if (!data) { onUnavailable?.(true); return; }
+        const atlas = matchesAtlas(data) ? await terrain : undefined;
+        if (!cancelled) setWorld({ ...data, atlas });
       })
-      .catch(() => undefined);
+      .catch(() => { if (!cancelled) onUnavailable?.(true); });
 
-    fetch("/api/planet/status")
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [onUnavailable]);
+
+  // Give the manifest priority over a potentially expensive cold registry seed.
+  useEffect(() => {
+    if (!here) return;
+    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch("/api/planet/status", { signal })
       .then((r) => r.json())
       .then((data) => {
         if (cancelled) return;
@@ -98,8 +115,9 @@ export default function HeroPlanet() {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, []);
+  }, [here]);
 
   const select = useCallback((parcel: PickedParcel) => {
     setSelected(parcel);
@@ -134,6 +152,9 @@ export default function HeroPlanet() {
       // it would open under the thumb on the way to a scroll and be left standing there.
       const hovers = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       instance = new PlanetGlobe(host.current, {
+        paper: true,
+        atlas: world.atlas,
+        subdivisions: world.atlas ? 8 : 6,
         seed: world.seed,
         seaLevel: world.seaLevel,
         peakElevation: world.peakElevation,
@@ -153,16 +174,23 @@ export default function HeroPlanet() {
       host.current.style.cursor = "pointer";
       instance.setClaimed(Object.keys(world.commons), 1400);
       globe.current = instance;
-      // Two frames on, it has drawn itself.
-      requestAnimationFrame(() => requestAnimationFrame(() => live && setHere(true)));
+      // The constructor renders its first frame synchronously.
+      onUnavailable?.(false);
+      setHere(true);
       // The planet's villages as lights (DECISIONS C41). A static index derived from the seed, so a
       // seed with no index simply has no lights; it is never a reason for the planet not to draw.
-      fetch(`/planet/villages-${world.seed}.json`)
+      fetch(`/planet/villages-${world.seed}.json`, { priority: "low" })
         .then((r) => (r.ok ? r.json() : null))
         .then((index: { cells: string[]; capacity: number[] } | null) => {
           if (live && index && instance) instance.setVillages(index.cells, index.capacity);
         })
         .catch(() => undefined);
+    }).catch(() => {
+      // Keep the transparent first frame and direct village links on non-WebGL browsers.
+      if (live) {
+        setHere(false);
+        onUnavailable?.(true);
+      }
     });
 
     return () => {
@@ -170,7 +198,7 @@ export default function HeroPlanet() {
       instance?.dispose();
       globe.current = null;
     };
-  }, [world, pickResolution, reducedMotion, select]);
+  }, [world, pickResolution, reducedMotion, select, onUnavailable]);
 
   // Owned parcels arrive later than the planet and must not rebuild it when they do.
   useEffect(() => {
@@ -213,7 +241,7 @@ export default function HeroPlanet() {
 
   return (
     <>
-      <div ref={host} data-planet data-here={here} className="arrive absolute inset-0 h-full w-full" aria-hidden />
+      <div ref={host} data-planet data-here={here} className="absolute inset-0 h-full w-full" aria-hidden />
 
       {/* What the pointer is over, drawn close up, with a line back to where it is. A parcel is
           three percent of the frame at hero distance, so naming it is not enough: the eye needs
@@ -318,11 +346,12 @@ const PICK: Record<Lang, { label: string; live: string; close: string; place: st
 function DemoPrompt({ parcel, world, onDismiss }: {
   parcel: PickedParcel; world: World; onDismiss: () => void;
 }) {
-  const copy = PICK[useLang()];
+  const lang = useLang();
+  const copy = PICK[lang];
   const canEnter = parcel.assignable || !!parcel.commonsName;
   const village = useVillage(parcel.cell);
   return (
-    <section aria-label={copy.label} data-picked={parcel.cell} className="hero-card rounded-2xl border border-parchment/15 bg-ink text-parchment shadow-2xl">
+    <section aria-label={copy.label} data-picked={parcel.cell} data-commons={parcel.commonsName ?? undefined} className="hero-card rounded-2xl border border-parchment/15 bg-ink text-parchment shadow-2xl">
       {canEnter ? (
         <div className="hero-card-view overflow-hidden rounded-t-2xl bg-ink-deep" data-preview-cell={parcel.cell}>
           <ParcelPreview key={parcel.cell} cell={parcel.cell} seed={world.seed} seaLevel={world.seaLevel} peakElevation={world.peakElevation} radiusKm={world.radiusKm} commons={Object.keys(world.commons)} />
@@ -336,7 +365,7 @@ function DemoPrompt({ parcel, world, onDismiss }: {
         </svg>
       </button>
       <div className="relative px-6 pb-6 pt-4">
-        <p className="text-[12px] tabular-nums text-parchment/50">{parcel.lat.toFixed(3)}° · {parcel.lng.toFixed(3)}°</p>
+        <p className="text-[12px] tabular-nums text-parchment/50">{parcel.lat.toFixed(3)}° · {parcel.lng.toFixed(3)}° · {Math.round(100 * parcel.landFraction)}% {lang === "tr" ? "kara" : "land"}</p>
         <h2 className="mt-1.5 font-serif text-[1.7rem] leading-tight">{parcel.commonsName ?? village?.name ?? (canEnter ? copy.place : copy.ocean)}</h2>
         {village ? (
           <p data-village={village.name} className="mt-1 text-sm text-ember">

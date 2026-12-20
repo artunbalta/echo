@@ -1,0 +1,26 @@
+{
+  "name": "@forenod/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@forenod/db": "0.1.0",
+    "@forenod/game": "0.1.0",
+    "@forenod/model": "0.1.0",
+    "@forenod/record": "0.1.0",
+    "@forenod/taxonomy": "0.1.0",
+    "@hono/node-server": "^2.1.13",
+    "@simplewebauthn/server": "^13.0.0",
+    "hono": "^5.0.3",
+    "resend": "^6.50.0",
+    "stripe": "^23.4.0",
+    "zod": "^4.6.7"
+  }
+}

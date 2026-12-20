@@ -1,59 +1,76 @@
 "use client";
 
-/**
- * Where a short look ends (DECISIONS C97, `lib/preview.ts`): the waitlist, standing where the
- * village was.
- *
- * The village is gone from the page by the time this is drawn (`components/planet/ParcelVisit.tsx`
- * unmounts it), so nothing behind this card is running, listening for a key or making a sound; what
- * is seen behind it is the last frame of the look, held still. The card says what happened in one
- * sentence, asks for the same two things the landing asks for (`components/site/WaitlistForm.tsx`),
- * and has one way back.
- */
-import Link from "next/link";
+import { LetterLink, useCrossing } from "@/components/first/Crossing";
 import { useEffect } from "react";
-
-import WaitlistForm from "@/components/site/WaitlistForm";
-import { useLang, type Lang } from "@/lib/lang";
+import KeepParcel from "@/components/site/KeepParcel";
+import { PrintHeader } from "@/components/site/PrintNav";
+import { useLang } from "@/lib/lang";
 import { step } from "@/lib/steps";
+import { PREVIEW_SECONDS } from "@/lib/preview";
 
-const COPY: Record<Lang, { title: string; body: string; home: string }> = {
-  en: {
-    title: "The rest opens in turns.",
-    body: "For now the village opens to the people on the waitlist, a few at a time. Leave your name and we will write to you when it is your turn.",
-    home: "Back to the front page",
-  },
-  tr: {
-    title: "Devamı sırayla açılıyor.",
-    body: "Köy şimdilik bekleme listesindekilere azar azar açılıyor. Adını bırak, sıran geldiğinde sana yazalım.",
-    home: "Ana sayfaya dön",
-  },
+type Props = {
+  /** Why the village is not what they are looking at: the look is over, it will not open here, or it is slow. */
+  why: "ended" | "unavailable" | "loading";
+  cell: string;
+  /** Back into the village: to meet their echo after a look, to try again, or once it has loaded. */
+  onEnter: () => void;
+  /** The village has loaded behind a box somebody was already typing in. */
+  ready?: boolean;
 };
 
-export default function PreviewGate({ still }: { still: string | null }) {
-  const copy = COPY[useLang()];
-  // How far people come (C92): a look that reached its end.
-  useEffect(() => step("gated"), []);
+export default function PreviewGate({ why, cell, onEnter, ready }: Props) {
+  const { round } = useCrossing();
+  const tr = useLang() === "tr";
+  useEffect(() => {
+    if (why === "ended") step("gated");
+  }, [why]);
+  const link = "py-3 underline underline-offset-4";
+  const title = {
+    ended: tr ? "Köye dönmek ister misin?" : "Want to come back?",
+    unavailable: tr ? "Köy bu tarayıcıda açılmadı." : "The village didn’t open in this browser.",
+    loading: ready ? (tr ? "Köy hazır." : "The village is ready.") : tr ? "Köy yükleniyor…" : "The village is loading…",
+  }[why];
   return (
-    <div data-preview-gate className="absolute inset-0 overflow-y-auto bg-ink">
-      {still ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a frame of this page's own canvas, held in memory
-        <img src={still} alt="" aria-hidden className="pointer-events-none fixed inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[6px]" />
-      ) : null}
-      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-ink/60 via-ink/75 to-ink" />
-      <div className="relative mx-auto flex min-h-full w-full max-w-[520px] flex-col justify-center px-5 py-10">
-        <Link href="/" className="mb-10 flex w-fit items-center gap-2.5" aria-label="echo">
-          <img src="/logo.png" alt="" width={28} height={28} draggable={false} className="h-7 w-7 select-none rounded" />
-          <span className="font-pixel text-lg font-bold lowercase tracking-wide text-parchment">echo</span>
-        </Link>
-        <h1 className="text-balance text-[clamp(1.75rem,6vw,2.4rem)] font-semibold leading-[1.1] tracking-[-.025em] text-parchment">{copy.title}</h1>
-        <p className="mt-4 text-[16.5px] leading-relaxed text-parchment/75">{copy.body}</p>
-        <WaitlistForm where="gate" className="mt-8" />
-        <p className="mt-8">
-          <Link href="/" className="text-link text-[15px]">
-            {copy.home}
-          </Link>
-        </p>
+    <div data-preview-gate={why} className="absolute inset-0 overflow-y-auto bg-white text-black">
+      <PrintHeader/>
+      <div className="mx-auto my-[4dvh] w-[88vw] max-w-[680px] pb-10">
+        {why === "ended" && (
+          <p className="mb-4 text-base tracking-tight">{tr ? PREVIEW_SECONDS + " saniyelik köy turu bitti." : "Your " + PREVIEW_SECONDS + "-second village visit has ended."}</p>
+        )}
+        <h1 role={why === "loading" ? "status" : undefined} className="text-balance text-[clamp(38px,5.4vw,70px)] font-medium leading-[.99] tracking-[-.064em]">
+          {title}
+        </h1>
+        {why === "unavailable" && (
+          <p className="mt-4 max-w-[40ch] text-lg leading-snug tracking-tight">
+            {tr ? "Gezmek için bu sayfayı Safari veya Chrome’da aç." : "To walk around, open this page in Safari or Chrome."}
+          </p>
+        )}
+        <div className="mt-7">
+          <KeepParcel tr={tr} here={cell} walk={why === "ended"} />
+        </div>
+        {(why !== "loading" || ready) && (
+        <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-black/20 pt-4">
+          {why === "ended" && (
+            <button data-try-echo type="button" className={link} onClick={onEnter}>
+              {tr ? "Yankımı dene" : "Try my Echo"}
+            </button>
+          )}
+          {why === "unavailable" && (
+            <button data-try-village type="button" className={link} onClick={onEnter}>
+              {tr ? "Yeniden dene" : "Try again"}
+            </button>
+          )}
+          {why === "loading" ? (
+            <button data-enter-now type="button" className="bg-black px-5 py-3 text-white" onClick={onEnter}>
+              {tr ? "Köye gir" : "Enter the village"}
+            </button>
+          ) : round ? (
+            <LetterLink className={link} />
+          ) : (
+            <a href="/echo/first#play" className={link}>{tr ? "Hikâyeyi oyna" : "Play the story"}</a>
+          )}
+        </div>
+        )}
       </div>
     </div>
   );

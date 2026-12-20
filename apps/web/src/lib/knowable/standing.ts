@@ -128,7 +128,10 @@ export function lowerBound(right: number, n: number): number {
 
 /** What a bucket asks for after `vetoes` "that was not me"s. */
 export function needsOf(bucket: Bucket, vetoes = 0): { looks: number; sure: number } {
-  const t = THRESHOLD[STAKES[bucket]];
+  return needsAt(STAKES[bucket], vetoes);
+}
+function needsAt(stakes: Stakes, vetoes: number) {
+  const t = THRESHOLD[stakes];
   return { looks: Math.ceil(t.looks * (1 + 0.5 * vetoes)), sure: Math.min(0.97, t.sure + 0.05 * vetoes) };
 }
 
@@ -142,7 +145,12 @@ export function standingIn(bucket: Bucket, record: readonly SettledCall[], vetoe
 
 /** Where the echo stands from settled calls of any kind: how sure each was, and whether it came true. */
 function standingFrom(bucket: Bucket, record: readonly TalkCall[], vetoes: number): Standing {
-  const needs = needsOf(bucket, vetoes);
+  return { bucket, ...assessRecord(STAKES[bucket], record, vetoes) };
+}
+
+/** The same evidence gate for device-only play and server-confirmed room records. */
+export function assessRecord(stakes: Stakes, record: readonly TalkCall[], vetoes = 0): Omit<Standing, "bucket"> {
+  const needs = needsAt(stakes, vetoes);
   const looks = record.length;
   const hits = record.map((r) => (r.hit ? 1 : 0));
   const right = hits.reduce<number>((s, h) => s + h, 0);
@@ -172,7 +180,7 @@ function standingFrom(bucket: Bucket, record: readonly TalkCall[], vetoes: numbe
       }
     }
   }
-  return { bucket, stakes: STAKES[bucket], level, looks, right, sure, needs, toGo, recent, gap, overconfident };
+  return { stakes, level, looks, right, sure, needs, toGo, recent, gap, overconfident };
 }
 
 /** Where the echo stands in every kind of situation, from every settled call and guess. `vetoes` by bucket. */

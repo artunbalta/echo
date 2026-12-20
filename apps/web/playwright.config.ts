@@ -3,8 +3,8 @@
  * the ten-second playability check, the scripted named sequence, the mobile emulation, the
  * cross-engine goldens.
  *
- * `npm run test:e2e` starts the web app itself unless one is already listening on :3000 (the
- * usual case during `npm run demo`). Browsers are installed once with `npx playwright install`;
+ * `npm run test:e2e` starts the web app itself, on a port, a build folder and a data folder of its own,
+ * unless one is already listening on :3000 or E2E_BASE_URL names one. Browsers are installed once with `npx playwright install`;
  * chromium alone runs by default, and E2E_ALL_ENGINES=1 adds WebKit, Firefox and the phone
  * emulation, which the cross-engine goldens need.
  */
@@ -124,12 +124,16 @@ export default defineConfig({
       ],
     },
   },
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 180_000,
-  },
+  // Given an address, it drives that server and starts none.
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: "npx next dev -H localhost -p 3000",
+        url: "http://localhost:3000/echo",
+        env: { NEXT_DIST_DIR: ".next-e2e", FORENOD_DATA: ".next-e2e/data" },
+        reuseExistingServer: true,
+        timeout: 180_000,
+      },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     ...(all

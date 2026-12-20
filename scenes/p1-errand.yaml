@@ -1,0 +1,65 @@
+family: p1-errand
+parameter: P1
+scenes:
+  - id: paint.small
+    version: 1
+    story: paint
+    plate: brush
+    pair: { with: paint.large, differs: stakes }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: Two blues, tr: İki mavi }
+    text:
+      en: You asked the boatyard to paint the little bench in your boat blue, like last time. They have two blues. The painter is almost sure it was the darker one. You're at lunch across the harbour, and the brush is already wet.
+      tr: Sandalının küçük oturağını geçen seferki maviye boyasınlar istedin. Ellerinde iki mavi var. Boyacı, koyu olan olduğundan neredeyse emin. Sen limanın karşısında yemektesin, fırça da çoktan ıslanmış.
+    options:
+      - { id: a, label: { en: Go with the darker blue, tr: Koyu maviyle boyasın }, guess: { en: the darker blue, tr: koyu maviyi }, result: { en: "By three it is dry, and very blue.", tr: "Üçte kurudu. Masmavi." }, evidence: { P1: -0.9, P4: -0.2 } }
+      - { id: b, label: { en: Walk over and ask me, tr: Yanıma gelip sorsun }, guess: { en: that you'd want to be asked, tr: sorulmasını }, result: { en: You point at one with your fork., tr: Çatalınla birini gösterdin. }, evidence: { P1: 0.9 } }
+    expected: { a: 0.66, b: 0.34 }
+    moral: false
+    calibration: null
+  - id: paint.large
+    version: 1
+    story: paint
+    plate: brush
+    pair: { with: paint.small, differs: stakes }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: false, stakes: high, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: The whole boat, tr: Bütün tekne }
+    text:
+      en: You asked the boatyard to paint your whole boat blue, like last time. The paint alone costs a week's wages. They have two blues. The painter is almost sure it was the darker one. You're at lunch across the harbour, and the brush is already wet.
+      tr: Bütün tekneni geçen seferki maviye boyasınlar istedin. Yalnız boyası bir haftalık kazancın. Ellerinde iki mavi var. Boyacı, koyu olan olduğundan neredeyse emin. Sen limanın karşısında yemektesin, fırça da çoktan ıslanmış.
+    options:
+      - { id: a, label: { en: Go with the darker blue, tr: Koyu maviyle boyasın }, guess: { en: the darker blue, tr: koyu maviyi }, result: { en: The gulls leave. The boat turns blue., tr: Martılar uçtu. Tekne maviye döndü. }, evidence: { P1: -1.1, P4: -0.3 } }
+      - { id: b, label: { en: Walk over and ask me, tr: Yanıma gelip sorsun }, guess: { en: that you'd want to be asked, tr: sorulmasını }, result: { en: The painter comes back with a spot of blue on one shoe., tr: Boyacı döndüğünde ayakkabısında mavi bir leke vardı. }, evidence: { P1: 0.7 } }
+    expected: { a: 0.36, b: 0.64 }
+    moral: false
+    calibration: null
+  - id: post.urgent
+    version: 1
+    story: post
+    plate: letters
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: high }
+    title: { en: Open at once, tr: Hemen açınız }
+    text:
+      en: Your neighbour takes in your post while you're away. One envelope says OPEN AT ONCE. She could open it and deal with whatever it is, or write to you first. The mail boat takes two days each way.
+      tr: Sen yokken postanı komşun alıyor. Zarflardan birinin üstünde HEMEN AÇINIZ yazıyor. Açıp gereğini yapabilir ya da önce sana yazabilir. Posta teknesi iki günde gidiyor, iki günde dönüyor.
+    options:
+      - { id: a, label: { en: Open it and deal with it, tr: Açıp halletsin }, guess: { en: that she should open it, tr: açmasını }, result: { en: "She uses the bread knife, very neatly.", tr: "Ekmek bıçağıyla, tertemiz açtı." }, evidence: { P1: -0.9, P2: -0.2 } }
+      - { id: b, label: { en: Write to me first, tr: Önce bana yazsın }, guess: { en: that she should write first, tr: önce yazmasını }, result: { en: The envelope waits on her kitchen shelf., tr: Zarf onun mutfak rafında bekliyor. }, evidence: { P1: 0.9, P2: 0.2 } }
+    expected: { a: 0.6, b: 0.4 }
+    moral: false
+    calibration: null
+  - id: stall.offer
+    version: 1
+    story: stall
+    plate: stall
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: The last lamp, tr: Son lamba }
+    text:
+      en: A friend is minding your market stall for an hour. Someone offers two thirds of the price for the last lamp. Your friend thinks you'd say yes. You're ten minutes away, and the customer keeps looking at the clock.
+      tr: Pazardaki tezgâhına bir saatliğine arkadaşın bakıyor. Biri son lamba için fiyatın üçte ikisini teklif etti. Arkadaşın evet diyeceğini düşünüyor. Sen on dakika uzaktasın, müşterinin gözü saatte.
+    options:
+      - { id: a, label: { en: Sell it, tr: Satsın }, guess: { en: that it should be sold, tr: satılmasını }, result: { en: The lamp leaves under somebody's arm., tr: Lamba birinin kolunun altında gitti. }, evidence: { P1: -0.9, P6: -0.2 } }
+      - { id: b, label: { en: Come and find me, tr: Gelip beni bulsun }, guess: { en: that you'd want to be found, tr: seni bulmasını }, result: { en: Your friend runs. The customer waits three minutes of the ten., tr: "Arkadaşın koştu. Müşteri on dakikanın üçünü bekledi." }, evidence: { P1: 0.9, P6: 0.2 } }
+    expected: { a: 0.58, b: 0.42 }
+    moral: false
+    calibration: null

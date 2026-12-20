@@ -1,0 +1,121 @@
+.hud,
+.note,
+.skills {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-align: left;
+}
+.hud {
+  pointer-events: auto;
+  color: #fff;
+  background: rgba(8, 8, 8, 0.91);
+  padding: 9px 12px;
+  width: min(302px, 100%);
+}
+.hud:focus-visible,
+.skills button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.line,
+.numbers,
+.skills button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.name {
+  font-weight: 500;
+  min-width: 0;
+}
+.numbers {
+  flex: none;
+  align-items: center;
+}
+.numbers span,
+.hint {
+  font-size: 11px;
+  opacity: 0.78;
+}
+.hint {
+  display: block;
+  margin-top: 7px;
+}
+.track {
+  position: relative;
+  height: 4px;
+  margin: 8px 0 3px;
+  isolation: isolate;
+}
+.track::before {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.23;
+  content: "";
+  z-index: -1;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transition: width 0.42s cubic-bezier(0.25, 0.75, 0.25, 1);
+}
+.track b {
+  position: absolute;
+  width: 2px;
+  top: -3px;
+  bottom: -3px;
+  background: currentColor;
+}
+.track[data-earned="true"] b {
+  mix-blend-mode: difference;
+  background: #fff;
+}
+.note {
+  margin: 9px 0 13px;
+  padding: 4px 0;
+}
+.skills {
+  margin: 12px 0;
+  border-block: 1px solid #0004;
+}
+.skills button {
+  width: 100%;
+  padding: 12px 0;
+  font-weight: 500;
+}
+.skills p {
+  margin: 0 0 14px;
+  line-height: 1.45;
+}
+.skills .note {
+  border-top: 1px solid #0002;
+  padding-top: 10px;
+}
+@media (max-width: 500px) {
+  .hud {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .hud .line {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+}
+@media (max-height: 510px) {
+  .hud .hint {
+    display: none;
+  }
+  .hud {
+    padding-block: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track i {
+    transition: none;
+  }
+}

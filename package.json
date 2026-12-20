@@ -1,21 +1,45 @@
 {
-  "name": "echo",
+  "name": "forenod-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "ECHO \u2014 a persistent virtual world where your agent learns who you are.",
+  "description": "Forenod: learns what you let your agents do, seals a guess before every answer, and nods before you do. The village of ECHO is kept beside it.",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "build:shared": "npm run build -w @echo/shared && npm run build -w @echo/planet",
-    "dev:web": "node scripts/check-env.mjs && npm run dev -w @echo/web",
+    "start": "node infra/start.mjs",
+    "dev": "npm run build:shared && concurrently -n web,realtime -c cyan,magenta \"npm:dev:web\" \"npm:dev:realtime\"",
+    "dev:web": "node scripts/check-env.mjs && npm run dev -w @forenod/web",
+    "dev:planet": "npm run build:shared && concurrently -n planet,web -c green,cyan \"npm run dev -w @echo/planet\" \"npm:dev:web\"",
     "dev:realtime": "npm run dev -w @echo/realtime",
     "dev:ml": "node scripts/check-env.mjs && bash services/ml/run.sh",
-    "dev": "npm run build:shared && concurrently -n web,realtime -c cyan,magenta \"npm:dev:web\" \"npm:dev:realtime\"",
-    "build": "npm run build:shared && npm run build -w @echo/realtime && npm run build -w @echo/web",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run build:shared && npm run test --workspaces --if-present",
+    "build": "npm run build:shared && npm run build -w @forenod/web",
+    "build:cli": "node packages/cli/build.mjs",
+    "build:shared": "npm run build -w @echo/shared && npm run build -w @echo/planet",
+    "build:realtime": "npm run build:shared && npm run build -w @echo/realtime",
+    "test": "npm run test:forenod && npm run test:village",
+    "test:forenod": "vitest run",
+    "test:village": "npm run build:shared && npm test -w @echo/shared && npm test -w @echo/planet && npm test -w @forenod/web",
+    "test:shared": "npm test -w @echo/shared",
+    "test:planet": "npm test -w @echo/planet",
+    "test:web": "npm run build:shared && npm test -w @forenod/web",
+    "test:e2e": "npm run test:e2e -w @forenod/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "demo": "node infra/demo.ts",
+    "tunnel": "node infra/tunnel.mjs",
+    "scenes": "node scenes/build.mjs",
+    "migrations": "node packages/db/migrations/build.mjs",
+    "key": "node infra/key.mjs",
+    "stripe:setup": "node infra/stripe.mjs",
+    "film": "node infra/film.mjs",
+    "pilot": "node infra/pilot.ts",
+    "invite": "node infra/invite.ts",
+    "poll": "node infra/poll.ts",
     "seed": "node db/seed/seed.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:apply": "node scripts/migrate.mjs --apply",
@@ -28,20 +52,18 @@
     "gen:vacancy": "node pipeline/derive-vacancy.mjs",
     "gen:palette": "node pipeline/derive-palette.mjs",
     "verify:pipeline": "node pipeline/verify-pipeline-parity.mjs",
-    "demo": "node scripts/check-env.mjs && npm run build:shared && concurrently -n planet,web -c green,cyan \"npm run dev -w @echo/planet\" \"npm run dev -w @echo/web\"",
-    "test:e2e": "npm run test:e2e -w @echo/web",
-    "test:planet": "npm test -w @echo/planet",
-    "test:web": "npm run build:shared && npm test -w @echo/web",
-    "test:shared": "npm test -w @echo/shared",
     "check:env": "node scripts/check-env.mjs",
     "check:register": "node scripts/check-register.mjs"
   },
   "devDependencies": {
+    "@types/node": "24",
     "concurrently": "^9.1.0",
     "pg": "^8.23.0",
-    "typescript": "^5.6.3"
-  },
-  "engines": {
-    "node": ">=22"
+    "playwright-core": "1.65.0",
+    "prettier": "^3.10.3",
+    "typescript": "5.9.3",
+    "unbash": "6.0.6",
+    "vitest": "5.1.2",
+    "yaml": "^2.9.1"
   }
 }

@@ -200,4 +200,12 @@ test("C49: what two villagers say is the same for every passer-by, and the stran
   const notYet = deed({ ...forced, witnesses: [], owners: [] });
   for (let h = 0; h < 48; h++) if ((chatter(s, a, b, 6, h / 48, { weather: null, deeds: [notYet], plan }) ?? "").includes("stranger")) unknowing++;
   assert.equal(unknowing, 0, "villagers spoke of a deed that had reached nobody");
+  for (let h = 0; h < 48; h++) {
+    const ctx = { weather: null, deeds: [forced], plan };
+    const en = chatter(s, a, b, 6, h / 48, ctx);
+    const tr = chatter(s, a, b, 6, h / 48, { ...ctx, lang: "tr" });
+    assert.equal(en === null, tr === null);
+    assert.equal(en?.includes("stranger"), tr?.toLowerCase().includes("yabancı"));
+    if (en) assert.notEqual(en, tr);
+  }
 });

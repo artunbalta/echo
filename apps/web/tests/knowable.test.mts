@@ -350,7 +350,7 @@ test("headline.json is what the script derives from facts.json today", async () 
 });
 
 test("the pages type no number of the record's, and keep to their words", () => {
-  const pages = ["../src/app/bench/page.tsx", "../src/app/audit/page.tsx", ...readdirSync(resolve(HERE, "../src/components/bench")).map((f) => `../src/components/bench/${f}`)];
+  const pages = ["../src/app/(village)/bench/page.tsx", "../src/app/(village)/audit/page.tsx", ...readdirSync(resolve(HERE, "../src/components/bench")).map((f) => `../src/components/bench/${f}`)];
   const record = JSON.parse(read("../src/lib/knowable/data/twin2k-audit.json").toString("utf8")) as AuditResult;
   // what the record says, as a hand would have typed it: 2,058 people, 0.869, −77%, 0.726…
   const typed = new Set<string>([record.people.toLocaleString("en-US"), String(record.people), record.ceiling.overall.ceiling.toFixed(3)]);
@@ -366,7 +366,7 @@ test("the pages type no number of the record's, and keep to their words", () => 
       assert.ok(!word.test(source), `${page} says ${word}`);
     }
   }
-  const bench = read("../src/app/bench/page.tsx").toString("utf8");
+  const bench = read("../src/app/(village)/bench/page.tsx").toString("utf8");
   for (const must of ["We found none.", "we have a stake in this result", "manuscript under review", "Analysis plans were committed before each analysis", "arXiv:2609.13995", "says nothing against population-level accuracy"]) {
     assert.ok(bench.includes(must), `the results page no longer says: ${must}`);
   }

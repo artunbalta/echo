@@ -37,8 +37,8 @@ export default function ConsentCard({ consent, onAccept, onDecline, crowd = fals
   const lang = useLang();
   if (consent !== "unset") return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-5">
-      <div className="hud-pop hud-in pointer-events-auto w-[min(420px,100%)] px-5 py-4">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-5 lg:justify-end lg:p-8">
+      <div className="hud-pop hud-in pointer-events-auto w-[min(380px,100%)] px-5 py-4">
         <p className="font-serif text-[17px] leading-snug text-parchment">{t(lang, "consent.title")}</p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-parchment/60">{t(lang, "consent.body")}</p>
         {crowd ? (

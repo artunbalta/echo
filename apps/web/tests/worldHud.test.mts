@@ -48,7 +48,7 @@ test("arriving shows the name, the meter's mark and three buttons, and no panel"
   const html = draw();
   assert.match(html, /data-place-name[^>]*>Senstrand</);
   assert.match(html, /data-recognition/);
-  for (const hook of ["data-hud-map", "data-hud-menu", 'href="/"']) assert.ok(html.includes(hook), `missing ${hook}`);
+  for (const hook of ["data-hud-map", "data-hud-menu", 'href="/echo"']) assert.ok(html.includes(hook), `missing ${hook}`);
   assert.doesNotMatch(html, /data-hud-menu-open/, "the menu was open on arrival");
   assert.doesNotMatch(html, /data-hud-controls-hint/, "the controls were spelled out before anyone could have read them");
   assert.doesNotMatch(html, /data-village-news/, "news with nothing to say drew a box");
@@ -90,7 +90,7 @@ test("the three buttons say what they are, and the menu is in two named groups (
 });
 
 test("the HUD's entrance animates `translate`, so it cannot undo a centring transform", () => {
-  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/app/(village)/globals.css", import.meta.url), "utf8");
   const frames = css.slice(css.indexOf("@keyframes hud-in"), css.indexOf("}", css.indexOf("to {", css.indexOf("@keyframes hud-in"))) + 1);
   assert.match(frames, /translate:/);
   assert.doesNotMatch(frames, /transform:/, "hud-in animates transform, which replaces -translate-x-1/2 on every centred element for its length");

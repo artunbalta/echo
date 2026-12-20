@@ -1,0 +1,125 @@
+.door {
+  --w: var(--door, clamp(150px, 17vw, 244px));
+  flex: none;
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 226 / 396;
+  margin: 17px 17px 0;
+  perspective: 1100px;
+  perspective-origin: 120% 45%;
+}
+.door::before {
+  content: '';
+  position: absolute;
+  inset: -17px -17px 0;
+  background: #000;
+}
+/* the floor goes on past the door on both sides */
+.door::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--w) * -0.26 - 17px);
+  right: calc(var(--w) * -0.72 - 17px);
+  bottom: -4px;
+  height: 4px;
+  background: #000;
+}
+.hole {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  overflow: visible;
+}
+.who {
+  position: absolute;
+  left: -6%;
+  bottom: 0;
+  width: 146%;
+  height: auto;
+  overflow: visible;
+}
+.leaf {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transform-origin: 0 50%;
+}
+.leaf i {
+  position: absolute;
+  left: 50%;
+  top: 13%;
+  width: 15%;
+  aspect-ratio: 1;
+  margin-left: -7.5%;
+  border-radius: 50%;
+  background: #fff;
+}
+.leaf b {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 36%;
+  height: 25%;
+  border: 3px solid #fff;
+}
+.leaf b + b {
+  top: 66%;
+  height: 28%;
+}
+.leaf u {
+  position: absolute;
+  left: 86%;
+  top: 61.6%;
+  width: 8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+}
+.door:not([data-open]) .who {
+  visibility: hidden;
+}
+.door[data-open] .leaf {
+  transform: rotateY(-81deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leaf {
+    transition: transform 0.62s cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+  .door[data-open] .who {
+    animation: come 0.5s 0.22s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  .door[data-knock] .leaf {
+    animation: knock 0.55s 0.5s both;
+  }
+}
+@keyframes come {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes knock {
+  0%,
+  34%,
+  68%,
+  100% {
+    transform: none;
+  }
+  10%,
+  44%,
+  78% {
+    transform: translateX(4px) rotate(0.25deg);
+  }
+  20%,
+  54%,
+  88% {
+    transform: translateX(-2px);
+  }
+}
+@media (max-width: 820px) {
+  .door {
+    --w: var(--door, 138px);
+  }
+}

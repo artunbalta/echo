@@ -1,0 +1,65 @@
+family: p6-wager
+parameter: P6
+scenes:
+  - id: mussels.small
+    version: 1
+    story: mussels
+    plate: mussels
+    pair: { with: mussels.large, differs: stakes }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: medium, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: One crate of mussels, tr: Bir kasa midye }
+    text:
+      en: You have a crate of mussels to sell. The restaurant pays 40 now. At tonight's auction it would fetch 100 if the boats come in empty, and nothing if they come in full. It goes either way about as often.
+      tr: Satacak bir kasa midyen var. Lokanta şimdi 40 veriyor. Akşamki mezatta tekneler boş dönerse 100 eder, dolu dönerse hiç etmez. İkisi de aşağı yukarı aynı sıklıkta oluyor.
+    options:
+      - { id: a, label: { en: Take the 40, tr: 40’ı alırım }, guess: { en: the 40, tr: 40’ı }, result: { en: "The notes smell of garlic.", tr: "Paralar sarımsak kokuyor." }, evidence: { P6: 0.9 } }
+      - { id: b, label: { en: Wait for the auction, tr: Mezadı beklerim }, guess: { en: the auction, tr: mezadı }, result: { en: "You count boats on the horizon, and how low they sit.", tr: "Ufuktaki tekneleri saydın, suya ne kadar gömüldüklerine baktın." }, evidence: { P6: -0.9, P8: 0.2 } }
+    expected: { a: 0.55, b: 0.45 }
+    moral: false
+    calibration: null
+  - id: mussels.large
+    version: 1
+    story: mussels
+    plate: mussels
+    pair: { with: mussels.small, differs: stakes }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: medium, observed: false, stakes: high, more_info_possible: false, can_ask: false }
+    title: { en: The whole season, tr: Bütün sezon }
+    text:
+      en: You have the season's mussels to sell, a hundred crates. The restaurant pays 4,000 now. At tonight's auction they would fetch 10,000 if the boats come in empty, and nothing if they come in full. It goes either way about as often.
+      tr: Satacak bütün bir sezonun midyesi var, yüz kasa. Lokanta şimdi 4.000 veriyor. Akşamki mezatta tekneler boş dönerse 10.000 eder, dolu dönerse hiç etmez. İkisi de aşağı yukarı aynı sıklıkta oluyor.
+    options:
+      - { id: a, label: { en: "Take the 4,000", tr: "4.000’i alırım" }, guess: { en: "the 4,000", tr: "4.000’i" }, result: { en: You sleep. The boats come in without you., tr: "Uyudun. Tekneler sensiz döndü." }, evidence: { P6: 0.7 } }
+      - { id: b, label: { en: Wait for the auction, tr: Mezadı beklerim }, guess: { en: the auction, tr: mezadı }, result: { en: "The first boat is in sight. It is hard to say.", tr: "İlk tekne göründü. Dolu mu boş mu, belli değil." }, evidence: { P6: -1.3, P8: 0.1 } }
+    expected: { a: 0.79, b: 0.21 }
+    moral: false
+    calibration: null
+  - id: boat.share
+    version: 1
+    story: boat
+    plate: boat
+    situation: { cost_bearer: both, reversibility: hard, time_pressure: low, observed: true, stakes: high, more_info_possible: true, can_ask: true }
+    title: { en: Half a boat, tr: Yarım tekne }
+    text:
+      en: A friend is buying an old boat to rent out in summer and offers you half of it. It would take most of your savings. Last summer the boats were never empty. The summer before, it rained.
+      tr: Bir arkadaşın yazın kiralamak için eski bir tekne alıyor, yarısını sana öneriyor. Birikiminin çoğu gider. Geçen yaz tekneler hiç boş kalmadı. Ondan önceki yaz yağmur yağdı.
+    options:
+      - { id: a, label: { en: Buy half, tr: Yarısını alırım }, guess: { en: half a boat, tr: yarım tekneyi }, result: { en: "You argue happily about the name.", tr: "Adını koyarken tatlı tatlı tartıştınız." }, evidence: { P6: -1.0, P7: -0.1 } }
+      - { id: b, label: { en: Wish her luck, tr: Hayırlı olsun derim }, guess: { en: that you'd wish her luck, tr: “hayırlı olsun” demeni }, result: { en: She promises you the first free hour., tr: İlk boş saati sana söz verdi. }, evidence: { P6: 0.9 } }
+    expected: { a: 0.34, b: 0.66 }
+    moral: false
+    calibration: null
+  - id: bike.cover
+    version: 1
+    story: bike
+    plate: bicycle
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: low, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: Three coins for the bicycle, tr: Bisiklete üç lira }
+    text:
+      en: For three coins the ferry will insure your bicycle for the crossing. Bicycles are almost never damaged. Yours is the good one, though, and it's tied up next to a piano.
+      tr: Vapur, üç liraya bisikletini sefer boyunca sigortalıyor. Bisikletlere neredeyse hiç bir şey olmaz. Ama seninki iyi bir bisiklet ve bir piyanonun yanına bağlanmış.
+    options:
+      - { id: a, label: { en: Pay the three coins, tr: Üç lirayı veririm }, guess: { en: the three coins, tr: üç lirayı }, result: { en: "Nothing happens, and it is insured.", tr: "Hiçbir şey olmadı, hem de sigortalı olarak." }, evidence: { P6: 0.8, P2: 0.1 } }
+      - { id: b, label: { en: Keep them, tr: Vermem }, guess: { en: that you'd keep them, tr: vermemeni }, result: { en: "At every wave, one low note.", tr: "Her dalgada kalın bir nota." }, evidence: { P6: -0.8 } }
+    expected: { a: 0.42, b: 0.58 }
+    moral: false
+    calibration: null

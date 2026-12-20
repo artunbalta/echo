@@ -1,0 +1,65 @@
+family: p4-verify
+parameter: P4
+scenes:
+  - id: crates.time
+    version: 1
+    story: crates
+    plate: crates
+    pair: { with: crates.rush, differs: time_pressure }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: low, observed: false, stakes: medium, more_info_possible: true, can_ask: false }
+    title: { en: "Twelve, probably", tr: "On iki, herhâlde" }
+    text:
+      en: You're sending crates on the noon boat. The list says twelve. You think you counted twelve. Counting again means taking the top row off. The boat leaves in half an hour.
+      tr: Öğle teknesiyle sandık yolluyorsun. Listede on iki yazıyor. On iki saydığını sanıyorsun. Yeniden saymak için üst sırayı indirmen gerek. Teknenin kalkmasına yarım saat var.
+    options:
+      - { id: a, label: { en: Count them again, tr: Yeniden sayarım }, guess: { en: that you'd count again, tr: yeniden saymanı }, result: { en: "Twelve. Your back says thirteen.", tr: "On iki. Sırtına göre on üç." }, evidence: { P4: 0.9, P5: 0.2 } }
+      - { id: b, label: { en: Let them go, tr: Gitsinler }, guess: { en: that you'd let them go, tr: gitmelerini }, result: { en: You watch the stack get smaller on the water., tr: Suyun üstünde küçülen yığını izledin. }, evidence: { P4: -1.0 } }
+    expected: { a: 0.56, b: 0.44 }
+    moral: false
+    calibration: null
+  - id: crates.rush
+    version: 1
+    story: crates
+    plate: crates
+    pair: { with: crates.time, differs: time_pressure }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: high, observed: false, stakes: medium, more_info_possible: true, can_ask: false }
+    title: { en: The whistle has gone, tr: Düdük çaldı }
+    text:
+      en: You're sending crates on the noon boat. The list says twelve. You think you counted twelve. Counting again means taking the top row off. The whistle has gone, and the next boat is tomorrow.
+      tr: Öğle teknesiyle sandık yolluyorsun. Listede on iki yazıyor. On iki saydığını sanıyorsun. Yeniden saymak için üst sırayı indirmen gerek. Düdük çaldı, sonraki tekne yarın.
+    options:
+      - { id: a, label: { en: Count them again, tr: Yeniden sayarım }, guess: { en: that you'd count again, tr: yeniden saymanı }, result: { en: The captain counts along out loud., tr: Kaptan da yüksek sesle seninle saydı. }, evidence: { P4: 1.2, P5: 0.2 } }
+      - { id: b, label: { en: Let them go, tr: Gitsinler }, guess: { en: that you'd let them go, tr: gitmelerini }, result: { en: The rope is already off., tr: Halat çoktan çözülmüştü. }, evidence: { P4: -0.6 } }
+    expected: { a: 0.28, b: 0.72 }
+    moral: false
+    calibration: null
+  - id: knot.hill
+    version: 1
+    story: knot
+    plate: knot
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: none, observed: false, stakes: medium, more_info_possible: true, can_ask: false }
+    title: { en: Halfway up the hill, tr: Yokuşun yarısında }
+    text:
+      en: You tied up your boat for the night and started home. Halfway up the hill you can't quite picture the knot. The sea is calm. It's ten minutes back down, and your supper is at the top.
+      tr: Tekneni gece için bağlayıp eve yürüdün. Yokuşun yarısında, attığın düğüm gözünün önüne gelmiyor. Deniz sakin. Geri inmek on dakika, akşam yemeğin ise tepede.
+    options:
+      - { id: a, label: { en: Go back and look, tr: Geri dönüp bakarım }, guess: { en: that you'd go back, tr: geri dönmeni }, result: { en: It was a good knot. Now you've seen it twice., tr: "Sağlam düğümmüş. Artık iki kez gördün." }, evidence: { P4: 0.9 } }
+      - { id: b, label: { en: Go home, tr: Eve giderim }, guess: { en: supper, tr: yemeği }, result: { en: You listen to the wind a little more than usual., tr: Rüzgârı her zamankinden biraz fazla dinledin. }, evidence: { P4: -0.9 } }
+    expected: { a: 0.46, b: 0.54 }
+    moral: false
+    calibration: null
+  - id: map.old
+    version: 1
+    story: map
+    plate: map
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: false, stakes: low, more_info_possible: true, can_ask: true }
+    title: { en: A four-year-old map, tr: Dört yıllık harita }
+    text:
+      en: The map shows a path along the cliff to the far beach. The map is four years old. The woman in the kiosk would know whether it's still open, but there's a queue, and the light is good right now.
+      tr: Haritada uçurumun kenarından uzak kumsala giden bir yol var. Harita dört yıllık. Yolun açık olup olmadığını büfedeki kadın bilir ama önünde kuyruk var ve ışık tam şu an güzel.
+    options:
+      - { id: a, label: { en: Queue and ask, tr: Kuyruğa girip sorarım }, guess: { en: the queue, tr: kuyruğu }, result: { en: "“Open,” she says, “if you like goats.”", tr: "“Açık,” dedi, “keçi seversen.”" }, evidence: { P4: 0.9, P8: 0.2 } }
+      - { id: b, label: { en: "Set off, and turn back if it's shut", tr: "Yola çıkarım, kapalıysa dönerim" }, guess: { en: that you'd set off, tr: yola çıkmanı }, result: { en: The first goat watches you pass., tr: İlk keçi geçişini izledi. }, evidence: { P4: -0.9 } }
+    expected: { a: 0.38, b: 0.62 }
+    moral: false
+    calibration: null

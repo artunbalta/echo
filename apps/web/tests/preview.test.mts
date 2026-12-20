@@ -37,7 +37,7 @@ test("a look is thirty seconds, and the page says the number it is", () => {
   assert.equal(PREVIEW_SECONDS, 30);
   assert.equal(PREVIEW_MS, 30_000);
   // Said from the one number, never typed: the landing's link and the footer's.
-  assert.match(read("app/_landing/Landing.tsx"), /copy\.peek\(PREVIEW_SECONDS\)/);
+  assert.match(read("app/(village)/_landing/Village.tsx"), /copy\.peek\(PREVIEW_SECONDS\)/);
   assert.match(read("components/site/SiteFooter.tsx"), /copy\.peek\(PREVIEW_SECONDS\)/);
 });
 
@@ -82,7 +82,7 @@ test("the link a friend is sent: a turn that names a room walks into that room's
     assert.equal((await go("first-friends")).to, "/parcel/84dcee5ffffffff", "no room named: the village");
     assert.equal((await go("first-friends?room=nope!")).to, "/parcel/84dcee5ffffffff", "a room that is no code: the village");
     const stranger = await go("someone-else?room=SHAPE");
-    assert.equal(stranger.to, "/", "a room named without a turn leads to the waitlist");
+    assert.equal(stranger.to, "/echo", "a room named without a turn leads to the waitlist");
     assert.equal(stranger.cookie, "", "and gives nothing");
   } finally {
     if (saved === undefined) delete process.env.ECHO_PASS;
@@ -97,45 +97,56 @@ test("a page is served in English, and in Turkish only to a reader who chose Tur
   assert.equal(langOf("tr"), "tr");
   // Anything else in the cookie is not a choice.
   assert.equal(langOf("xx"), "en");
-  // And the middleware asks the cookie alone: what a browser is set to is not what its reader asked for.
-  const middleware = read("middleware.ts").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(middleware, /langOf\(req\.cookies\.get\(LANG_COOKIE\)\?\.value\) !== "tr"/);
-  assert.doesNotMatch(middleware, /accept-language/i);
+  // A stale preference cannot override an explicit landing URL.
+  const home = read("app/(village)/_landing/Landing.tsx");
+  assert.match(home, /const lang = useServedLang\(\)/);
+  assert.doesNotMatch(home, /useLang\(|navigator\.language|accept-language/i);
 });
 
 test("the route asks once and hands it down; a look is never asked the question, and ends with the village gone", () => {
-  const page = read("app/parcel/[cell]/page.tsx");
+  const page = read("app/(village)/parcel/[cell]/page.tsx");
   assert.match(page, /isPreview\(\(await cookies\(\)\)\.get\(PASS_COOKIE\)\?\.value\)/);
   assert.match(page, /<ParcelVisit\s+look=\{look\}/);
   // The address that forces a look is a development server's alone.
   assert.match(page, /process\.env\.NODE_ENV !== "production" && query\.look === "1"/);
 
   const visit = read("components/planet/ParcelVisit.tsx");
-  assert.match(visit, /if \(ended\) return <PreviewGate still=\{ended\.still\} \/>;/);
+  assert.match(visit, /onEnd: \(\) => setState\("ended"\)/);
+  // Over, or never open (C115): the box is returned in the village's place, before there is a canvas at all.
+  const look = visit.slice(visit.indexOf("function Look"));
+  for (const why of ["ended", "unavailable"]) {
+    const at = look.indexOf(`if (state === "${why}")`);
+    assert.ok(at > 0 && at < look.indexOf("<ParcelCanvas\n"), why);
+    assert.match(look.slice(at), new RegExp(`^if \\(state === "${why}"\\)\\s+return \\(?\\s*<PreviewGate\\s+why="${why}"`));
+  }
 
   const canvas = read("components/planet/ParcelCanvas.tsx");
   assert.match(canvas, /consent=\{preview \? "declined" : consent\}/);
-  assert.match(canvas, /PREVIEW_MS - \(performance\.now\(\) - shownAt\)/);
+  assert.match(canvas, /PREVIEW_MS - \(performance\.now\(\) - shownAt - paused.current\)/);
   // The pilot's visit and the demo's mount the canvas themselves and pass no look.
   for (const own of ["components/pilot/PilotFlow.tsx", "components/demo/YouDemo.tsx"]) assert.doesNotMatch(read(own), /preview=/);
 });
 
-test("the landing's first action is the waitlist, in one face and with no rules between its sections", () => {
-  const landing = read("app/_landing/Landing.tsx");
-  assert.match(landing, /<WaitlistForm\s+where="landing"/);
-  assert.ok(landing.indexOf("<WaitlistForm") < landing.indexOf("OPEN_VILLAGE_PATH} data-walk-in"), "the form stands before the look");
+test("the landing leads with the ungated short story and keeps the full village preview separate", () => {
+  const landing = read("app/(village)/_landing/Landing.tsx");
+  const village = read("app/(village)/_landing/Village.tsx");
+  assert.match(village, /<WaitlistForm\s+where="landing"/);
+  assert.ok(village.indexOf("data-village-echo") < village.indexOf("data-walk-in") && village.indexOf("data-walk-in") < village.indexOf("<WaitlistForm"), "try the Echo and walk before registration");
+  assert.match(village, /href=\{MEET_PATH\}/);
   // What the page is made of, apart from what its comments say went.
   const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.doesNotMatch(code(landing), /Splash|Lenis|italic|eyebrow/);
-  for (const part of ["app/_landing/Section.tsx", "app/_landing/TryOne.tsx", "app/_landing/Evidence.tsx", "app/_landing/Film.tsx", "app/_landing/Closing.tsx", "components/site/SiteFooter.tsx"]) {
+  for (const part of ["app/(village)/_landing/Section.tsx", "app/(village)/_landing/TryOne.tsx", "app/(village)/_landing/Evidence.tsx", "app/(village)/_landing/Film.tsx", "app/(village)/_landing/Closing.tsx", "components/site/SiteFooter.tsx"]) {
     assert.doesNotMatch(code(read(part)), /border-[tblr]\b|border-y\b|className="eyebrow|italic/, part);
   }
-  // The world is the first thing in the hero (C99): the planet's box stands before the words, there is
-  // one of it (not one box for a wide screen and another for a narrow one), and the stylesheet puts it
-  // over the words or beside them.
-  assert.ok(landing.indexOf('className="hero-planet"') > 0 && landing.indexOf('className="hero-planet"') < landing.indexOf("<h1"), "the planet stands before the headline");
-  assert.equal(code(landing).match(/<HeroPlanet\b/g)?.length, 1);
-  const css = read("app/globals.css");
+  assert.match(landing, /href="\/echo\/first#play"\s+data-first-play/);
+  assert.doesNotMatch(landing, /href="\/playtest"/);
+  assert.ok(landing.indexOf("<Join tr=") >= 0 && landing.indexOf("<Join tr=") < landing.indexOf("data-first-play"));
+  assert.match(landing, /href="\/village"/);
+  assert.doesNotMatch(landing, /WaitlistForm|HeroPlanet|<video|<img/);
+  assert.match(village, /visible\s*&&\s*<HeroPlanet/);
+  assert.equal(code(village).match(/<HeroPlanet\b/g)?.length, 1);
+  const css = read("app/(village)/globals.css");
   assert.match(css, /@media \(min-width: 1024px\), \(min-width: 640px\) and \(min-aspect-ratio: 5\/4\) \{[\s\S]*?\.hero-planet \{ position: absolute;/);
   // And a place on it can be picked on every screen: no screen is left out, and a finger gets no hover card.
   const planet = code(read("components/planet/HeroPlanet.tsx"));
@@ -143,7 +154,6 @@ test("the landing's first action is the waitlist, in one face and with no rules 
   assert.match(planet, /onHover: hovers \? setHover : undefined/);
   assert.match(planet, /className="hero-card /);
   // Both builds of the landing are the same page; the Turkish one says which language it was built in.
-  assert.match(read("app/page.tsx"), /<Landing \/>/);
-  assert.match(read("app/tr/page.tsx"), /<ServedLang lang="tr">[\s\S]*<Landing \/>/);
-  assert.match(read("middleware.ts"), /matcher: \["\/"\]/);
+  assert.match(read("app/(village)/echo/page.tsx"), /<Landing \/>/);
+  assert.match(read("app/(village)/echo/tr/page.tsx"), /<ServedLang lang="tr">[\s\S]*<Landing \/>/);
 });

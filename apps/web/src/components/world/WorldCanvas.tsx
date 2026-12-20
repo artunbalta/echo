@@ -1,5 +1,7 @@
 "use client";
 
+import VillageLoad from "./VillageLoad";
+
 /**
  * The bare mount for the planet world (contract, plan §4). Owned by C0 as a scaffold; A3 fills
  * the host, A6 wires it into the hero. Nothing about the landing lives here: it takes the world
@@ -55,6 +57,22 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
       world?.dispose();
       world = null;
     };
+    // A phone short of memory takes the picture away, and usually gives it back when it has some (C115).
+    // Told only if it stays gone while somebody is looking. The event does not bubble, so it is caught on
+    // the way down.
+    const el = host.current;
+    let gone: ReturnType<typeof setTimeout> | undefined;
+    const lost = () => {
+      clearTimeout(gone);
+      gone = setTimeout(() => {
+        if (!live || !world) return;
+        if (document.hidden) lost();
+        else fail(new Error("the graphics context was lost"));
+      }, 4000);
+    };
+    const back = () => clearTimeout(gone);
+    el.addEventListener("webglcontextlost", lost, true);
+    el.addEventListener("webglcontextrestored", back, true);
     void import("@/game/world/PlanetWorld").then(({ PlanetWorld }) => {
       if (!live || !host.current) return;
       try {
@@ -113,9 +131,15 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
       } catch (e) {
         fail(e);
       }
+    }).catch((e) => {
+      // The code itself did not arrive.
+      if (live) fail(e);
     });
     return () => {
       live = false;
+      clearTimeout(gone);
+      el.removeEventListener("webglcontextlost", lost, true);
+      el.removeEventListener("webglcontextrestored", back, true);
       clearInterval(diagnostics);
       world?.dispose();
       onWorld?.(null, () => undefined);
@@ -129,13 +153,7 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
   return (
     <div className={className ?? "relative h-full w-full"}>
       <div ref={host} className="absolute inset-0" data-phase={phase} />
-      {phase !== "ready" ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
-          <p className="hud-pop px-4 py-2 text-xs text-parchment/80">
-            {phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : t(lang, "build.ground")}
-          </p>
-        </div>
-      ) : null}
+      {phase !== "ready" && <VillageLoad error={phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : undefined} />}
       {/* The readout, which exists for exactly one reason: a phone has no devtools, and DECISIONS
           C23 ends on the fact that this frame has never been measured on one. Rendered only when a
           reading exists, which is only when the URL asked for it (C68): development still measures

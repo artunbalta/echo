@@ -32,7 +32,7 @@ export default function SiteFooter({ note = null }: { note?: ReactNode }) {
             screen it was at the foot of. */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="col-span-2 sm:col-span-1">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/echo" className="flex items-center gap-2.5">
               <img src="/logo.png" alt="" width={28} height={28} draggable={false} className="h-7 w-7 select-none rounded" />
               <span className="font-pixel text-lg font-bold lowercase tracking-wide text-parchment">echo</span>
             </Link>
@@ -42,14 +42,14 @@ export default function SiteFooter({ note = null }: { note?: ReactNode }) {
             <p className={head}>{copy.echo}</p>
             <ul className="space-y-2.5">
               <li><Link href={to(JOIN_HREF)} className={item}>{copy.join}</Link></li>
-              <li><Link href={to("/#character")} className={item}>{copy.character}</Link></li>
+              <li><Link href={to("/echo#character")} className={item}>{copy.character}</Link></li>
               <li><Link href={OPEN_VILLAGE_PATH} className={item}>{copy.peek(PREVIEW_SECONDS)}</Link></li>
             </ul>
           </nav>
           <nav aria-label={copy.learn}>
             <p className={head}>{copy.learn}</p>
             <ul className="space-y-2.5">
-              <li><Link href={to("/#how")} className={item}>{copy.how}</Link></li>
+              <li><Link href={to("/echo#how")} className={item}>{copy.how}</Link></li>
               <li><Link href="/bench" className={item}>{copy.evidence}</Link></li>
               <li><Link href="/audit" className={item}>{copy.audit}</Link></li>
               <li><Link href="/story" className={item}>{copy.story}</Link></li>

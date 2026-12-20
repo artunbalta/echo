@@ -1,0 +1,65 @@
+family: p10-rule
+parameter: P10
+scenes:
+  - id: gate.empty
+    version: 1
+    story: gate
+    plate: gate
+    pair: { with: gate.watched, differs: observed }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: high, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Closed until six, tr: Altıya kadar kapalı }
+    text:
+      en: The gate to the pier says CLOSED UNTIL SIX. It's ten to six. The gate isn't locked, there's nobody about, and your boat leaves at five past from the far end.
+      tr: İskele kapısında ALTIYA KADAR KAPALI yazıyor. Saat altıya on var. Kapı kilitli değil, ortalıkta kimse yok ve teknen altıyı beş geçe en uçtan kalkıyor.
+    options:
+      - { id: a, label: { en: Go through, tr: Geçerim }, guess: { en: that you'd go through, tr: geçmeni }, result: { en: "The hinge tells everybody. Nobody is there.", tr: "Menteşe herkese haber verdi. Kimse yoktu." }, evidence: { P10: 1.0 } }
+      - { id: b, label: { en: Wait for six, tr: Altıyı beklerim }, guess: { en: that you'd wait, tr: beklemeni }, result: { en: "At six you walk very fast.", tr: "Saat altıda çok hızlı yürüdün." }, evidence: { P10: -1.0, P8: 0.2 } }
+    expected: { a: 0.72, b: 0.28 }
+    moral: false
+    calibration: null
+  - id: gate.watched
+    version: 1
+    story: gate
+    plate: gate
+    pair: { with: gate.empty, differs: observed }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: high, observed: true, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Her newspaper, tr: Gazetesi }
+    text:
+      en: The gate to the pier says CLOSED UNTIL SIX. It's ten to six. The gate isn't locked, the harbour master is on the bench beside it with her newspaper, and your boat leaves at five past from the far end.
+      tr: İskele kapısında ALTIYA KADAR KAPALI yazıyor. Saat altıya on var. Kapı kilitli değil, liman görevlisi yanındaki bankta gazete okuyor ve teknen altıyı beş geçe en uçtan kalkıyor.
+    options:
+      - { id: a, label: { en: Go through, tr: Geçerim }, guess: { en: that you'd go through, tr: geçmeni }, result: { en: She turns a page., tr: Bir sayfa çevirdi. }, evidence: { P10: 1.1, P7: -0.3 } }
+      - { id: b, label: { en: Wait for six, tr: Altıyı beklerim }, guess: { en: that you'd wait, tr: beklemeni }, result: { en: "“You could have gone,” she says at six.", tr: "Altıda “Geçebilirdin,” dedi." }, evidence: { P10: -0.8, P7: 0.3 } }
+    expected: { a: 0.42, b: 0.58 }
+    moral: false
+    calibration: null
+  - id: form.eleven
+    version: 1
+    story: form
+    plate: form
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: true, stakes: low, more_info_possible: false, can_ask: true }
+    title: { en: Eleven questions, tr: On bir soru }
+    text:
+      en: To leave your bag at the pier you fill in a form with eleven questions. The clerk says most people write their name and hand it back. Question nine asks for the weight of the bag.
+      tr: Çantanı iskelede bırakmak için on bir soruluk bir form dolduruyorsun. Görevli, çoğu kişinin adını yazıp geri verdiğini söylüyor. Dokuzuncu soru çantanın ağırlığını soruyor.
+    options:
+      - { id: a, label: { en: Write my name and hand it back, tr: Adımı yazıp veririm }, guess: { en: just your name, tr: yalnız adını yazmanı }, result: { en: "The clerk adds: bag, brown.", tr: "Görevli ekledi: çanta, kahverengi." }, evidence: { P10: 1.0 } }
+      - { id: b, label: { en: Fill it in, tr: Hepsini doldururum }, guess: { en: all eleven, tr: on birini de doldurmanı }, result: { en: "Nine kilos, you write, after lifting it twice.", tr: "İki kez kaldırıp “dokuz kilo” yazdın." }, evidence: { P10: -1.0, P4: 0.2 } }
+    expected: { a: 0.7, b: 0.3 }
+    moral: false
+    calibration: null
+  - id: dough.hour
+    version: 1
+    story: dough
+    plate: dough
+    situation: { cost_bearer: both, reversibility: irreversible, time_pressure: medium, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: Two hours, tr: İki saat }
+    text:
+      en: You're baking for the crew from the ship's cookbook. It says to rest the dough for two hours. After one hour it looks ready to you, and the crew keeps finding reasons to walk past.
+      tr: Mürettebata geminin yemek kitabından ekmek yapıyorsun. Hamur iki saat dinlensin diyor. Bir saat sonra sana hazır görünüyor ve mürettebat sürekli bir bahaneyle önünden geçiyor.
+    options:
+      - { id: a, label: { en: Bake it now, tr: Şimdi pişiririm }, guess: { en: that you'd bake it now, tr: şimdi pişirmeni }, result: { en: A little flat. All gone by seven., tr: "Biraz yassı. Yediye kalmadan bitti." }, evidence: { P10: 0.9, P8: -0.3, P5: -0.2 } }
+      - { id: b, label: { en: Give it the two hours, tr: İki saati beklerim }, guess: { en: the two hours, tr: iki saati }, result: { en: "The second hour is mostly smell.", tr: "İkinci saat daha çok kokuydu." }, evidence: { P10: -0.9, P8: 0.3, P5: 0.2 } }
+    expected: { a: 0.46, b: 0.54 }
+    moral: false
+    calibration: null

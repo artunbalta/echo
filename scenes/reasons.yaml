@@ -1,0 +1,100 @@
+# What speaks for each answer, in words from the book of reasons (packages/game/src/reasons.ts). A minus means it goes against it.
+# These sit next to the scales written on the scenes themselves. The plain name of a scale works too, when the scene has not rated it.
+paint.small: { a: trust speed rest, b: proof detail }
+paint.large: { a: trust speed, b: proof detail own_name }
+post.urgent: { a: trust speed safety, b: privacy }
+stall.offer: { a: trust speed customer, b: thrift proof }
+knock.awake: { a: trust quiet, b: proof owner }
+knock.asleep: { a: trust rest, b: owner rest- }
+knock.third: { a: quiet rest, b: privacy owner }
+knock.shed: { a: safety speed trust, b: owner quiet- }
+sail.hard: { a: speed finish brave, b: free proof }
+sail.easy: { a: speed finish, b: free usual }
+letter.hard: { a: honest today plain_spoken brave, b: free face plain_spoken- }
+letter.easy: { a: honest today plain_spoken, b: free face plain_spoken- }
+ticket.hard: { a: speed rest friend-, b: friend usual, c: friend free }
+ticket.easy: { a: speed rest friend-, b: friend usual, c: friend free }
+cabin.hard: { a: comfort new luck brave, b: usual, c: proof curious }
+cabin.easy: { a: comfort new, b: usual, c: proof curious }
+rope.neighbour: { a: trust note, b: owner note, c: trust speed safety }
+rope.cut: { a: trust note memory-, b: memory owner, c: safety speed memory- }
+loaf.swap: { a: trust note, b: usual detail, c: simple food }
+bench.shade: { a: trust note, b: own_plan note, c: friend fair trust }
+crates.time: { a: proof order, b: trust hunch }
+crates.rush: { a: proof on_time-, b: on_time hunch }
+knot.hill: { a: proof safety, b: rest hunch food }
+map.old: { a: ask_who_knows proof brave-, b: curious hunch sea brave }
+sign.seen: { a: promise on_time, b: beauty detail own_name }
+sign.unseen: { a: promise on_time simple, b: beauty detail }
+verse.new: { a: new reach brave, b: detail usual }
+chart.visitors: { a: share on_time stranger helps, b: detail proof own_name }
+mussels.small: { a: today usual, b: luck }
+mussels.large: { a: today usual, b: luck win brave }
+boat.share: { a: friend luck new brave, b: thrift usual brave- }
+bike.cover: { a: treat rest, b: thrift luck }
+storm.table: { a: honest proof plain_spoken, b: face together plain_spoken- }
+storm.deck: { a: honest proof plain_spoken, b: face quiet plain_spoken- }
+band.singer: { a: play together new lead brave, b: quiet usual brave- }
+coat.twin: { a: curious honest brave, b: no_fuss face brave- }
+crab.soon: { a: today food, b: food long_run together }
+crab.late: { a: today food, b: food long_run }
+seat.window: { a: rest today, b: comfort sea long_run }
+radio.part: { a: today thrift play, b: long_run detail }
+cake.mine: { a: on_time luck, b: food order }
+cake.theirs: { a: on_time luck, b: promise child helps }
+dinghy.loose: { a: stranger speed lead brave helps, b: ask_who_knows safety brave- }
+glasses.lent: { a: child share trust warm helps, b: promise friend owner }
+gate.empty: { a: on_time hunch brave, b: agreed order }
+gate.watched: { a: on_time brave, b: agreed face brave- }
+form.eleven: { a: simple speed, b: order agreed }
+dough.hour: { a: team today hunch, b: agreed detail long_run }
+lemons: { a: stranger, b: own_plan on_time, c: stranger their_choice }
+cart: { a: stranger on_time-, b: on_time own_plan }
+rain: { a: stranger no_fuss, b: comfort, c: stranger share }
+hat: { a: stranger lead speed, b: own_plan, c: owner agreed }
+
+gap.step: { a: on_time luck, b: safety comfort }
+gap.stride: { a: on_time luck play, b: safety comfort }
+wheel.quiet: { a: new play, b: learn usual }
+wheel.crowd: { a: new play lead, b: learn usual }
+cave.light: { a: curious new, b: own_plan sea, c: stranger safety }
+island.job: { a: new win sea, b: usual comfort, c: free proof }
+queue.many: { a: fair agreed, b: trust face, c: no_fuss quiet }
+queue.last: { a: fair win, b: trust face, c: no_fuss stranger }
+seat.bag: { a: fair comfort, b: their_choice comfort, c: no_fuss alone }
+song.ninth: { a: rest, b: rest honest, c: no_fuss stranger }
+pears.six: { a: fair thrift, b: curious trust, c: food treat no_fuss }
+oar.missing: { a: own_name fair, b: proof together, c: by_oneself no_fuss }
+trunk.evening: { a: stranger, b: rest alone }
+trunk.ferry: { a: stranger on_time-, b: on_time own_plan }
+bucket.two: { a: friend rest-, b: friend rest, c: rest }
+form.six: { a: stranger finish, b: stranger own_plan, c: own_plan agreed }
+coins.three: { a: stranger share treat, b: fair stranger lead, c: no_fuss own_plan }
+dog.lead: { a: animal on_time-, b: animal order on_time, c: on_time own_plan }
+bread.empty: { a: simple, b: thanks together }
+bread.queue: { a: simple face, b: thanks together }
+deck.morning: { a: simple quiet, b: stranger curious, c: quiet alone }
+cat.week: { a: thanks simple, b: thanks share friend, c: joke honest animal }
+coffee.cold: { a: amends simple, b: amends friend treat, c: joke own_name }
+choir.new: { a: stranger together lead, b: stranger their_choice, c: alone their_choice }
+soup.alone: { a: honest, b: face joke, c: honest thanks }
+soup.table: { a: honest, b: face joke, c: honest thanks }
+poem.hour: { a: honest beauty, b: friend face, c: friend detail }
+games.saturday: { a: honest alone, b: no_fuss free, c: friend honest }
+goat.path: { a: honest on_time proof, b: face proof, c: play together }
+coat.yellow: { a: honest friend thrift, b: joke face, c: friend face }
+
+w.third: { a: customer amends, b: customer proof, c: own_name fair }
+w.friday: { a: customer speed today, b: proof customer, c: rest team safety }
+w.slide: { a: credit fair honest, b: credit face, c: no_fuss team }
+w.ten: { a: team learn, b: team own_plan speed, c: own_plan promise on_time }
+w.twenty: { a: own_name thrift fair, b: customer win, c: customer speed }
+w.report: { a: on_time honest, b: beauty detail, c: detail on_time rest- }
+w.boxes: { a: speed simple, b: owner team their_choice, c: free order }
+w.line: { a: honest team, b: honest face, c: own_name no_fuss }
+w.bridge: { a: lead speed own_plan, b: face order, c: no_fuss beauty }
+w.tool: { a: new speed, b: proof new, c: usual promise }
+w.sure: { a: proof own_name, b: ask_who_knows learn, c: proof detail }
+w.eleven: { a: speed treat, b: thrift new, c: thrift rest }
+w.stranger: { a: simple rest, b: thanks stranger, c: stranger thanks curious }
+w.word: { a: speed simple by_oneself, b: agreed order, c: note speed honest }

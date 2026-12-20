@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ECHO · Field review</title>
+    <style>
+      :root {
+        --ink: #000;
+        --paper: #fff;
+        --scale: clamp(16px, 3vw, 43px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.42 Helvetica,
+          Arial,
+          sans-serif;
+        letter-spacing: -0.018em;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        min-height: 46px;
+        padding: 11px 19px;
+        font-weight: 640;
+        border: 1px solid currentColor;
+        background: transparent;
+        letter-spacing: -0.025em;
+      }
+      button:disabled {
+        border-style: dashed;
+        cursor: default;
+      }
+      button:not(:disabled):hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button.solid {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+      button.inverse {
+        background: var(--paper);
+        color: var(--ink);
+        border-color: var(--paper);
+      }
+      .dark :focus-visible {
+        outline-color: white;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 4px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      dl,
+      dd {
+        margin: 0;
+      }
+      p {
+        max-width: 62ch;
+      }
+      small,
+      .note,
+      li {
+        font-size: 14px;
+        line-height: 1.47;
+        color: var(--ink);
+      }
+      .label,
+      th,
+      dt,
+      .brand,
+      output {
+        font:
+          600 12px/1.4 Helvetica,
+          Arial,
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.055em;
+      }
+      .wrap {
+        max-width: 1330px;
+        margin: auto;
+        padding: 0 clamp(20px, 5vw, 80px);
+      }
+      .dark {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .dark .note {
+        color: var(--paper);
+      }
+      .row,
+      .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .tools {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid #fff;
+      }
+      .brand {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .brand b {
+        font:
+          800 23px/1 Helvetica,
+          Arial,
+          sans-serif;
+        letter-spacing: -0.04em;
+      }
+      .local {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .hero,
+      .grid,
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(30px, 6vw, 95px);
+      }
+      .hero {
+        padding: clamp(30px, 4.1vw, 64px) 0 var(--scale);
+        align-items: end;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 520;
+        letter-spacing: -0.054em;
+      }
+      h1 {
+        font-size: clamp(54px, 6.2vw, 94px);
+        line-height: 0.96;
+      }
+      .hero p {
+        margin-top: 16px;
+        max-width: 38ch;
+        color: #fff;
+      }
+      .big {
+        font-weight: 480;
+        font-size: clamp(46px, 5vw, 72px);
+        line-height: 1.1;
+        letter-spacing: -0.065em;
+        font-variant-numeric: tabular-nums;
+      }
+      .big i {
+        font-size: 0.5em;
+        font-style: normal;
+        color: var(--ink);
+        letter-spacing: -0.04em;
+      }
+      .dark .big i {
+        color: var(--paper);
+      }
+      .ingest {
+        border-top: 1px solid #fff;
+        padding: 23px 0;
+      }
+      .ingest.drag {
+        outline: 2px dashed var(--paper);
+        outline-offset: 7px;
+      }
+      .importNote {
+        max-width: 41ch;
+      }
+      textarea {
+        background: #000;
+        border: 1px solid #fff;
+        display: block;
+        width: 100%;
+        padding: 12px;
+        margin: 12px 0;
+        resize: vertical;
+        font:
+          16px/1.5 Helvetica,
+          Arial,
+          sans-serif;
+      }
+      #paste {
+        padding-bottom: 24px;
+      }
+      #log {
+        color: var(--paper);
+        font-size: 15px;
+        padding-bottom: 20px;
+      }
+      #log:empty {
+        display: none;
+      }
+      section {
+        padding: var(--scale) 0;
+        border-bottom: 1px solid var(--ink);
+      }
+      h2 {
+        font-size: clamp(35px, 3.4vw, 51px);
+        line-height: 1.04;
+      }
+      h3 {
+        font-size: clamp(24px, 2.2vw, 33px);
+        line-height: 1.12;
+      }
+      .section-label {
+        color: var(--ink);
+        margin-bottom: 12px;
+      }
+      .section-head {
+        margin-bottom: 22px;
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .summary > div {
+        padding-top: 14px;
+        border-top: 2px solid var(--ink);
+      }
+      dt {
+        margin-bottom: 9px;
+      }
+      dd {
+        margin: 0;
+      }
+      #gate {
+        margin: 20px 0 10px;
+        font-size: 20px;
+        font-weight: 540;
+        letter-spacing: -0.035em;
+      }
+      label.check {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      input[type="checkbox"] {
+        appearance: none;
+        width: 19px;
+        height: 19px;
+        margin: 1px 0 0;
+        border: 1px solid;
+        flex: none;
+        cursor: pointer;
+      }
+      input[type="checkbox"]:checked {
+        background: var(--ink);
+        box-shadow: inset 0 0 0 3px var(--paper);
+      }
+      input[type="checkbox"]:disabled {
+        cursor: default;
+        border-style: dashed;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: var(--ink);
+        text-align: right;
+        vertical-align: bottom;
+        padding: 9px 0;
+        border-bottom: 1.5px solid var(--ink);
+      }
+      td {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--ink);
+        text-align: right;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        font-weight: 560;
+      }
+      td:first-child small {
+        display: block;
+        font-weight: 420;
+      }
+      td:first-child {
+        padding-right: 8px;
+      }
+      td:nth-child(2),
+      td:nth-child(3) {
+        white-space: nowrap;
+        padding-left: 12px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-left: 20px;
+      }
+      td:last-child {
+        width: 33%;
+        font-size: 14px;
+      }
+      .track {
+        height: 12px;
+        position: relative;
+        margin: 5px 5px 0;
+        border-left: 1px solid;
+        border-right: 1px solid;
+      }
+      .track i {
+        position: absolute;
+        background: var(--ink);
+        top: 5px;
+        height: 2px;
+      }
+      .track b {
+        position: absolute;
+        top: 1px;
+        width: 10px;
+        height: 10px;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        margin-left: -5px;
+      }
+      .caption {
+        margin-top: 16px;
+      }
+      .bars {
+        margin-top: 19px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: minmax(94px, 1fr) minmax(50px, 1.7fr) 51px;
+        align-items: center;
+        gap: 10px;
+        margin: 7px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar b {
+        text-align: right;
+        font-weight: 520;
+      }
+      .bar span:nth-child(2) {
+        height: 8px;
+      }
+      .bar i {
+        display: block;
+        background: var(--ink);
+        height: 100%;
+      }
+      .split {
+        align-items: start;
+        margin-top: 22px;
+      }
+      footer {
+        padding: 22px 0 50px;
+      }
+      #notice {
+        border: 1px solid;
+        padding: 14px 17px;
+        margin-top: 18px;
+      }
+      #notice:empty {
+        display: none;
+      }
+      ol,
+      ul {
+        padding-left: 20px;
+      }
+      ul li {
+        margin: 0.4em 0;
+      }
+      @media (max-width: 760px) {
+        .hero,
+        .grid,
+        .split {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .hero p {
+          font-size: 15px;
+        }
+        .summary {
+          gap: 9px;
+        }
+        .summary .big {
+          font-size: clamp(28px, 7.8vw, 48px);
+        }
+        dt,
+        th {
+          font-size: 11px;
+          letter-spacing: 0;
+        }
+        td,
+        td:last-child {
+          font-size: 14px;
+        }
+        td:nth-child(2),
+        td:nth-child(3),
+        td:last-child,
+        th:last-child {
+          padding-left: 5px;
+        }
+        td:last-child {
+          width: 26%;
+        }
+        td:first-child small {
+          font-size: 12px;
+        }
+        .importNote {
+          max-width: none;
+        }
+        .brand {
+          gap: 7px;
+        }
+
+        .brand b {
+          font-size: 20px;
+        }
+        .label,
+        .brand {
+          font-size: 11px;
+        }
+        .summary .note {
+          font-size: 12px;
+        }
+        .button-row {
+          align-items: flex-start;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 14mm;
+        }
+        body,
+        .dark {
+          background: white;
+          color: #000;
+          font-size: 10pt;
+        }
+        .screen,
+        .track {
+          display: none !important;
+        }
+        .wrap {
+          padding: 0;
+        }
+        .hero p,
+        .dark .note,
+        .dark .big i {
+          color: #000;
+        }
+        .hero,
+        .grid,
+        .split {
+          grid-template-columns: 1fr 1fr;
+          gap: 22px;
+        }
+        header,
+        .hero,
+        section,
+        footer {
+          padding: 8px 0;
+        }
+        .hero p {
+          margin-top: 6px;
+          font-size: 10pt;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        h2 {
+          font-size: 27px;
+        }
+        h3 {
+          font-size: 21px;
+        }
+        .big {
+          font-size: 36px;
+        }
+        .note,
+        small,
+        li,
+        .label,
+        td,
+        td:last-child {
+          font-size: 9pt !important;
+        }
+        td {
+          padding: 4px 0;
+        }
+        td:first-child small {
+          display: inline;
+          margin-left: 8px;
+        }
+        #notice {
+          padding: 2px;
+          margin-top: 2px;
+        }
+        .caption {
+          margin-top: 8px;
+        }
+        .hero p,
+        .note {
+          max-width: none;
+        }
+        .section-head {
+          margin-bottom: 10px;
+        }
+        #gate {
+          font-size: 14px;
+          margin: 8px 0 4px;
+        }
+        section,
+        tr {
+          break-inside: avoid;
+        }
+        #frictionSection {
+          break-before: page;
+        }
+        .bar span:nth-child(2),
+        .bar i {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        #notice {
+          border: 1px solid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dark">
+      <div class="wrap">
+        <header class="row">
+          <div class="brand"><b>ECHO</b> / Field review</div>
+          <span class="label local">Offline only</span>
+        </header>
+        <div class="hero">
+          <div>
+            <h1>The first<br />90 seconds.</h1>
+            <p>
+              Can a new player open the letters unaided within 90 seconds and identify when ECHO made its guess?
+            </p>
+          </div>
+          <div>
+            <div class="row">
+              <div class="big" style="margin-bottom: 10px" id="total"></div>
+              <div class="label">Pilot goal<br />9 of 12</div>
+            </div>
+
+            <div id="barLabel" class="note"></div>
+          </div>
+        </div>
+        <div class="ingest row screen" id="drop">
+          <div class="tools">
+            <input id="files" type="file" hidden accept=".json,application/json" multiple />
+            <button class="inverse" id="pick">Add reports</button>
+            <button id="toggle" aria-controls="paste" aria-expanded="false">Paste JSON</button>
+            <button id="clear" disabled>Reset</button>
+          </div>
+          <p class="note importNote">
+            Drop /playtest JSON files here. Reports stay in this tab. Reset or reload to clear the review.
+          </p>
+        </div>
+        <div class="screen" id="paste" hidden>
+          <label for="raw">Paste one report, a JSON array or one object per line.</label>
+          <textarea
+            id="raw"
+            rows="5"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="2000000"
+          ></textarea>
+          <div class="tools">
+            <button id="parse" class="inverse">Add pasted reports</button><button id="cancel">Cancel</button>
+          </div>
+        </div>
+        <p class="screen" id="log" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <main class="wrap">
+      <p id="notice" role="alert"></p>
+      <section aria-labelledby="result">
+        <div class="row section-head">
+          <div>
+            <p class="label section-label">01 / First attempts</p>
+            <h2 id="result">Joint check</h2>
+          </div>
+          <div class="tools screen">
+            <button id="save" class="solid" disabled>Save summary</button>
+            <button id="print" disabled>Print / PDF</button>
+          </div>
+        </div>
+        <dl class="summary">
+          <div>
+            <dt>Confirmed</dt>
+            <dd class="big" id="hits"></dd>
+            <dd class="note">All four criteria met</dd>
+          </div>
+          <div>
+            <dt>Unresolved</dt>
+            <dd class="big" id="unknown"></dd>
+            <dd class="note">An answer is missing</dd>
+          </div>
+          <div>
+            <dt>Median time</dt>
+            <dd class="big" id="median"></dd>
+            <dd class="note" id="times"></dd>
+          </div>
+        </dl>
+        <p id="gate" role="status"></p>
+        <p class="note" id="bounds"></p>
+        <label class="check screen" for="cohort"
+          ><input type="checkbox" id="cohort" disabled />
+          <span class="note"
+            >I verified that these are the first 12 eligible attempts from 12 different consenting adults,
+            including all early exits. Each person tried this version for the first time.</span
+          ></label
+        >
+      </section>
+      <section aria-labelledby="rates">
+        <p class="label section-label">02 / Evidence</p>
+        <h2 id="rates" class="section-head">How often did it happen?</h2>
+        <table aria-describedby="intervals">
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              <th scope="col">Count</th>
+              <th scope="col">Rate</th>
+              <th scope="col">95% interval</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="intervals" class="note caption">
+          Wilson score intervals for each observed proportion. Lines show the interval on a 0–100% scale. Skipped
+          questions stay out of the relevant denominator. Rounded percentages may differ by a point. No interval is
+          shown with zero observations.
+        </p>
+      </section>
+      <section id="frictionSection" aria-label="Feedback">
+        <p class="label section-label">03 / Player feedback</p>
+        <div class="grid">
+          <div>
+            <h3>Where players got stuck</h3>
+            <div class="bars" id="friction"></div>
+            <p id="frictionBase" class="note caption"></p>
+          </div>
+          <div>
+            <h3>Clarity ratings</h3>
+            <div class="bars" id="clarity"></div>
+            <p id="clarityBase" class="note caption"></p>
+            <h3 style="margin-top: 30px">Timing answers</h3>
+            <div class="bars" id="timing"></div>
+            <p id="timingBase" class="note caption"></p>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="signal">
+        <p class="label section-label">04 / Optional score · model 2</p>
+        <h2 id="signal">Forecast comparison</h2>
+        <div class="split">
+          <div>
+            <div id="gain" class="big"></div>
+            <p id="scored" class="note"></p>
+          </div>
+          <div>
+            <p id="meaning"></p>
+            <p class="note caption" id="rounded"></p>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="limits">
+        <p class="label section-label">05 / Interpretation</p>
+        <h3 id="limits">What these reports can tell us</h3>
+        <div class="split">
+          <p>
+            Use this small, voluntary sample to pick a usability problem to investigate. Before another round,
+            record one change and recruit a new group.
+          </p>
+          <ul>
+            <li>The IDs identify reports only. Repeat plays by one person can have different IDs.</li>
+            <li>
+              People who declined to share, or who left before exporting, are missing. Check coverage against the
+              recruitment log.
+            </li>
+            <li>
+              Intervals presume independent attempts. They cannot correct for selection, omitted reports or
+              inaccurate self-reports.
+            </li>
+            <li>Opening a feature does not establish understanding, a successful comparison or a later return.</li>
+          </ul>
+        </div>
+      </section>
+      <footer class="row">
+        <span class="label">ECHO / Field review · 01</span
+        ><span class="note">echo.playtest.1 · Aggregate only</span>
+      </footer>
+    </main>
+    <noscript>Enable JavaScript in your browser to review reports locally.</noscript>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const records = new Map(),
+        conflicts = new Set();
+      const reasons = {
+        controls: "Controls",
+        story: "Story",
+        prediction: "Prediction",
+        trust: "Trust",
+        pace: "Pace",
+        performance: "Performance",
+        invite: "Invite",
+        other: "Other",
+        none: "None",
+      };
+      const timings = { before: "Before", after: "After", unsure: "Unsure" };
+      const shape = [
+        "schema",
+        "id",
+        "completed",
+        "seconds",
+        "assisted",
+        "comprehension",
+        "clarity",
+        "friction",
+        "self",
+        "friend",
+        "meet",
+      ];
+      let duplicates = 0,
+        rejected = 0,
+        busy = false,
+        summary = null;
+      const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+      const bool = (x) => typeof x === "boolean";
+      const has = (o, x) => typeof x === "string" && Object.hasOwn(o, x);
+      function valid(r) {
+        if (
+          !object(r) ||
+          Object.keys(r).some((k) => !shape.includes(k) && k !== "score") ||
+          !shape.every((k) => Object.hasOwn(r, k))
+        )
+          return false;
+        if (r.schema !== "echo.playtest.1" || typeof r.id !== "string" || !/^[0-9a-f]{24}$/.test(r.id))
+          return false;
+        if (![r.completed, r.self, r.friend, r.meet].every(bool) || !(bool(r.assisted) || r.assisted === null))
+          return false;
+        if (
+          r.completed
+            ? !(Number.isInteger(r.seconds) && r.seconds >= 1 && r.seconds <= 86400)
+            : r.seconds !== null || r.meet || r.score !== undefined
+        )
+          return false;
+        if (
+          !(r.comprehension === null || has(timings, r.comprehension)) ||
+          ![null, 1, 2, 3, 4, 5].includes(r.clarity)
+        )
+          return false;
+        const f = r.friction;
+        if (
+          !Array.isArray(f) ||
+          f.some((x) => !has(reasons, x)) ||
+          new Set(f).size !== f.length ||
+          (f.includes("none") && f.length !== 1)
+        )
+          return false;
+        const s = r.score;
+        return (
+          s === undefined ||
+          (object(s) &&
+            Object.keys(s).length === 3 &&
+            s.model === 2 &&
+            s.n === 3 &&
+            Number.isFinite(s.gain) &&
+            Math.abs(s.gain) <= 1 &&
+            Math.abs(Math.round(20 * s.gain) - 20 * s.gain) < 1e-8)
+        );
+      }
+      function accept(r) {
+        if (!valid(r)) {
+          rejected++;
+          return;
+        }
+        if (conflicts.has(r.id)) {
+          duplicates++;
+          return;
+        }
+        const row = Object.fromEntries(shape.map((k) => [k, r[k]]));
+        row.friction = [...r.friction].sort();
+        if (r.score) row.gain = r.score.gain;
+        if (records.has(row.id)) {
+          if (JSON.stringify(records.get(row.id)) === JSON.stringify(row)) duplicates++;
+          else {
+            conflicts.add(row.id);
+            records.delete(row.id);
+          }
+        } else records.set(row.id, row);
+      }
+      function parse(text) {
+        const clean = text.trim();
+        if (!clean || clean.length > 2000000) {
+          rejected++;
+          return;
+        }
+        let list;
+        try {
+          const data = JSON.parse(clean);
+          list = Array.isArray(data) ? data : [data];
+        } catch {
+          try {
+            list = clean
+              .split(/\r?\n/)
+              .filter((x) => x.trim())
+              .map((x) => JSON.parse(x));
+          } catch {
+            rejected++;
+            return;
+          }
+        }
+        if (!list.length) {
+          rejected++;
+          return;
+        }
+        for (const item of list) accept(item);
+      }
+      function interval(k, n) {
+        if (!n) return null;
+        const p = k / n,
+          z = 1.959963984540054,
+          a = (z * z) / n,
+          c = (p + a / 2) / (1 + a),
+          m = (z * Math.sqrt((p * (1 - p) + a / 4) / n)) / (1 + a);
+        return [k === 0 ? 0 : c - m, k === n ? 1 : c + m];
+      }
+      const pct = (p) => Math.round(100 * p) + "%";
+      function metric(key, label, base, rows, test) {
+        const n = rows.length,
+          k = rows.filter(test).length;
+        return { key, label, base, k, n, rate: n ? k / n : null, interval95: interval(k, n) };
+      }
+      function outcome(r) {
+        if (!r.completed || r.seconds > 90 || r.assisted || ["after", "unsure"].includes(r.comprehension))
+          return false;
+        return r.assisted === false && r.comprehension === "before" ? true : null;
+      }
+      function analyze(data) {
+        const n = data.length,
+          completed = data.filter((r) => r.completed);
+        const times = completed.map((r) => r.seconds).sort((a, b) => a - b);
+        const median = times.length
+          ? (times[Math.floor((times.length - 1) / 2)] + times[Math.floor(times.length / 2)]) / 2
+          : null;
+        const outcomes = data.map(outcome),
+          hits = outcomes.filter((x) => x === true).length;
+        const missing = outcomes.filter((x) => x === null).length;
+        const verified = n === 12 && !rejected && !conflicts.size && el("cohort").checked;
+        const decision = !verified
+          ? "unverified"
+          : hits >= 9
+            ? "met"
+            : hits + missing < 9
+              ? "missed"
+              : "unresolved";
+        const scored = completed.filter((r) => r.gain !== undefined);
+        const unexpected = scored.filter((r) => ![-0.05, 0, 0.1].includes(r.gain)).length;
+        const score =
+          scored.length && !unexpected
+            ? scored.reduce((s, r) => s + Math.round(r.gain * 20), 0) / (20 * scored.length)
+            : null;
+        const assistance = data.filter((r) => r.assisted !== null),
+          timing = data.filter((r) => r.comprehension !== null);
+        const metrics = [
+          metric(
+            "joint",
+            "Joint check",
+            "Resolvable reports",
+            data.filter((r) => outcome(r) !== null),
+            (r) => outcome(r),
+          ),
+          metric("completed", "Opened the letters", "All reports", data, (r) => r.completed),
+          metric("fast", "Opened within 90 seconds", "All reports", data, (r) => r.completed && r.seconds <= 90),
+          metric("solo", "No assistance reported", "Answered help question", assistance, (r) => !r.assisted),
+          metric(
+            "before",
+            "Selected “before”",
+            "Answered timing question",
+            timing,
+            (r) => r.comprehension === "before",
+          ),
+          metric("meet", "Opened reflection", "Completed plays", completed, (r) => r.meet),
+          metric("self", "Opened self-forecast", "All reports", data, (r) => r.self),
+          metric("friend", "Tapped invite", "All reports", data, (r) => r.friend),
+        ];
+        const count = (values, key) =>
+          Object.fromEntries(
+            values.map((v) => [
+              v,
+              data.filter((r) => (key === "friction" ? r.friction.includes(v) : r[key] === v)).length,
+            ]),
+          );
+        return {
+          schema: "echo.field-review.1",
+          source: "echo.playtest.1",
+          reports: n,
+          duplicates,
+          rejected,
+          conflictingIds: conflicts.size,
+          joint: {
+            hits,
+            unresolved: missing,
+            possible: hits + missing,
+            verified,
+            decision,
+            target: 9,
+            planned: 12,
+          },
+          medianSeconds: median,
+          completed: times.length,
+          metrics,
+          friction: {
+            answered: data.filter((r) => r.friction.length).length,
+            counts: count(Object.keys(reasons), "friction"),
+          },
+          clarity: {
+            answered: data.filter((r) => r.clarity !== null).length,
+            counts: count([1, 2, 3, 4, 5], "clarity"),
+          },
+          comprehension: { answered: timing.length, counts: count(Object.keys(timings), "comprehension") },
+          score: {
+            model: 2,
+            choicesPerPlay: 3,
+            n: scored.length,
+            unexpected,
+            meanRoundedGain: score,
+            perReportStep: 0.05,
+            definition: "Brier loss for context only minus personalized loss",
+          },
+          limits:
+            "Voluntary sample. Wilson 95% intervals assume independent plays. Report IDs cannot verify identity. This review measures usability and cannot establish validity.",
+        };
+      }
+      function node(tag, text) {
+        const result = document.createElement(tag);
+        if (text !== undefined) result.textContent = text;
+        return result;
+      }
+      function table(metrics) {
+        el("rows").replaceChildren();
+        for (const m of metrics) {
+          const row = node("tr"),
+            name = node("td", m.label),
+            range = node("td", m.interval95 ? m.interval95.map(pct).join(" – ") : "—");
+          name.append(node("small", m.base));
+          if (m.interval95) {
+            const bar = node("div"),
+              line = node("i"),
+              dot = node("b");
+            bar.className = "track";
+            bar.setAttribute("aria-hidden", "true");
+            line.style.left = 100 * m.interval95[0] + "%";
+            line.style.width = 100 * (m.interval95[1] - m.interval95[0]) + "%";
+            dot.style.left = 100 * m.rate + "%";
+            bar.append(line, dot);
+            range.append(bar);
+          }
+          row.append(name, node("td", m.k + " / " + m.n), node("td", m.n ? pct(m.rate) : "—"), range);
+          el("rows").append(row);
+        }
+      }
+      function bars(id, group, labels = {}) {
+        el(id).replaceChildren();
+        for (const [key, n] of Object.entries(group.counts)) {
+          const item = node("div"),
+            line = node("span"),
+            ink = node("i");
+          item.className = "bar";
+          line.setAttribute("aria-hidden", "true");
+          ink.style.width = (group.answered ? (100 * n) / group.answered : 0) + "%";
+          line.append(ink);
+          item.append(node("span", labels[key] || key), line, node("b", n));
+          el(id).append(item);
+        }
+        el(id + "Base").textContent =
+          group.answered +
+          " of " +
+          summary.reports +
+          " answered." +
+          (id === "friction" ? " Multiple selections allowed." : "");
+      }
+      function redraw() {
+        const n = records.size;
+        el("cohort").disabled = busy || n !== 12 || !!rejected || !!conflicts.size;
+        if (el("cohort").disabled) el("cohort").checked = false;
+        summary = analyze([...records.values()]);
+        const { joint: j, score: s } = summary;
+        el("total").textContent = n + " report" + (n === 1 ? "" : "s");
+        el("barLabel").textContent = n
+          ? j.hits + " confirmed · " + (n - j.hits - j.unresolved) + " missed · " + j.unresolved + " unresolved"
+          : "Waiting for the first batch.";
+        el("hits").textContent = j.hits;
+        el("unknown").textContent = j.unresolved;
+        el("median").textContent = summary.medianSeconds === null ? "—" : summary.medianSeconds + " s";
+        el("times").textContent = summary.completed + " completed. Times round up to whole seconds.";
+        el("gate").textContent = j.verified
+          ? {
+              met: "Target met in this group.",
+              missed: "Below target in this group.",
+              unresolved: "Missing answers could change this result.",
+            }[j.decision]
+          : n > 12
+            ? "More than 12 reports. Review the original cohort separately."
+            : n < 12
+              ? "The decision requires all 12 first attempts."
+              : rejected || conflicts.size
+                ? "Resolve import issues first."
+                : "Verify the group before reading the result.";
+        el("bounds").textContent = n
+          ? "Across all imported reports, " +
+            (j.unresolved ? "between " + j.hits + " and " + j.possible : j.hits) +
+            " of " +
+            n +
+            " meet the joint check. Early exits and definite misses stay in the denominator."
+          : "A pass requires completion, a time of 90 seconds or less, no help, and the answer “before”.";
+        el("notice").textContent =
+          rejected || conflicts.size
+            ? rejected +
+              " invalid inputs. " +
+              conflicts.size +
+              " conflicting IDs excluded in full. Check the source files, reset and import a clean batch."
+            : duplicates
+              ? duplicates + " repeat copies skipped."
+              : "";
+        table(summary.metrics);
+        bars("friction", summary.friction, reasons);
+        bars("clarity", summary.clarity);
+        bars("timing", summary.comprehension, timings);
+        el("gain").textContent =
+          s.meanRoundedGain !== null ? (s.meanRoundedGain >= 0 ? "+" : "") + s.meanRoundedGain.toFixed(3) : "—";
+        el("scored").textContent =
+          s.n +
+          " of " +
+          summary.completed +
+          " completed plays include a score." +
+          (s.unexpected
+            ? " Mean withheld. " +
+              s.unexpected +
+              " outside the current model’s possible rounded values. Check the version."
+            : "");
+        el("rounded").textContent =
+          "Each shared difference is rounded to 0.05, so its mean can shift by up to 0.025. With only three related choices per play, zero can hide a difference. The score can reveal a pattern of identical choices.";
+        for (const id of ["print", "save"]) el(id).disabled = !n || busy;
+        el("clear").disabled = busy || !(n || duplicates || conflicts.size || rejected);
+        for (const id of ["pick", "toggle", "parse", "cancel"]) el(id).disabled = busy;
+      }
+      async function ingest(files, raw) {
+        if (busy) return;
+        busy = true;
+        el("log").textContent = "Reading reports…";
+        redraw();
+        try {
+          if (files) {
+            for (const file of files) {
+              if (file.size > 2000000) {
+                rejected++;
+                continue;
+              }
+              try {
+                parse(await file.text());
+              } catch {
+                rejected++;
+              }
+            }
+          } else parse(raw);
+        } finally {
+          busy = false;
+          redraw();
+          el("log").textContent =
+            records.size +
+            " in review · " +
+            duplicates +
+            " repeats · " +
+            rejected +
+            " invalid inputs · " +
+            conflicts.size +
+            " conflicting IDs.";
+        }
+      }
+      function paste(show) {
+        el("paste").hidden = !show;
+        el("toggle").setAttribute("aria-expanded", String(show));
+        el("raw").value = "";
+        if (show) el("raw").focus();
+        else el("toggle").focus();
+      }
+      el("pick").onclick = () => el("files").click();
+      el("files").onchange = (e) => {
+        const files = [...e.target.files];
+        e.target.value = "";
+        if (files.length) void ingest(files);
+      };
+      el("toggle").onclick = () => paste(el("paste").hidden);
+      el("cancel").onclick = () => paste(false);
+      el("parse").onclick = () => {
+        const raw = el("raw").value;
+        paste(false);
+        void ingest(null, raw);
+      };
+      window.ondragover = (e) => e.preventDefault();
+      window.ondrop = (e) => e.preventDefault();
+      el("drop").ondragover = (e) => {
+        e.preventDefault();
+        el("drop").classList.add("drag");
+      };
+      el("drop").ondragleave = () => el("drop").classList.remove("drag");
+      el("drop").ondrop = (e) => {
+        e.preventDefault();
+        el("drop").classList.remove("drag");
+        const files = [...e.dataTransfer.files];
+        if (files.length) void ingest(files);
+      };
+      el("cohort").onchange = redraw;
+      el("clear").onclick = () => {
+        records.clear();
+        conflicts.clear();
+        duplicates = 0;
+        rejected = 0;
+        paste(false);
+        redraw();
+        el("log").textContent = "Review cleared.";
+        el("pick").focus();
+      };
+      el("print").onclick = () => window.print();
+      el("save").onclick = () => {
+        const link = node("a");
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(summary, null, 2)], { type: "application/json" }),
+        );
+        link.download = "echo-field-summary.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      };
+      el("meaning").textContent =
+        "Mean Brier loss using the scene alone minus mean loss using previous choices. Positive values favor personalization. The scene-only reference uses a design prior. It has no population calibration.";
+      el("cohort").checked = false;
+      el("raw").value = "";
+      redraw();
+    </script>
+  </body>
+</html>

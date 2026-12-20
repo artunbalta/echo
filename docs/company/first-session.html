@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>First 90 seconds · ECHO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: white;
+      color: black;
+      font:
+        16px/1.45 "Helvetica Neue",
+        Helvetica,
+        Arial,
+        sans-serif;
+      letter-spacing: -0.013em;
+    }
+    main {
+      width: min(90%, 900px);
+      margin: auto;
+      padding: 40px 0 64px;
+    }
+    header,
+    .actions,
+    .timebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    header {
+      font-size: 14px;
+      margin-bottom: 70px;
+    }
+    header b {
+      font-size: 27px;
+      line-height: 1;
+      letter-spacing: -0.071em;
+      font-weight: 750;
+    }
+    h1,
+    h2 {
+      font-weight: 500;
+      font-size: clamp(39px, 6.5vw, 76px);
+      line-height: 1.04;
+      letter-spacing: -0.06em;
+      margin: 0 0 21px;
+    }
+    h2 {
+      font-size: clamp(25px, 3vw, 35px);
+      margin: 36px 0 12px;
+    }
+    p {
+      margin: 12px 0;
+      max-width: 66ch;
+      text-wrap: pretty;
+    }
+    .intro {
+      font-size: 19px;
+      line-height: 1.4;
+      max-width: 56ch;
+      margin-bottom: 32px;
+    }
+    section {
+      border-block: 1px solid;
+      padding: 26px 0;
+    }
+    button,
+    select {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid black;
+      border-radius: 0;
+      background: white;
+      color: black;
+      padding: 11px 18px;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button.primary,
+    button:not(:disabled):hover {
+      background: black;
+      color: white;
+    }
+    button.primary {
+      min-width: 185px;
+      font-size: 18px;
+      padding: 14px 20px;
+    }
+    label {
+      display: block;
+    }
+    input,
+    progress {
+      accent-color: black;
+    }
+    input {
+      margin: 0 9px 0 0;
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+    select {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .timebar {
+      margin-top: 18px;
+    }
+    output {
+      font-size: clamp(54px, 7vw, 80px);
+      letter-spacing: -0.055em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    progress {
+      width: 100%;
+      height: 4px;
+      margin: 18px 0 14px;
+      display: block;
+      appearance: none;
+      border: 0;
+    }
+    progress::-webkit-progress-bar {
+      background: #eee;
+    }
+    progress::-webkit-progress-value {
+      background: black;
+    }
+    small,
+    summary,
+    .actions,
+    table {
+      font-size: 14px;
+    }
+    .actions {
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 23px 0;
+    }
+    .actions button {
+      padding: 10px 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin: 24px 0;
+    }
+    form {
+      margin: 26px 0 0;
+      border-top: 1px solid;
+      padding: 19px 0 0;
+    }
+    .table {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 9px 8px;
+      border-bottom: 1px solid #ccc;
+    }
+    summary {
+      cursor: pointer;
+      margin-top: 22px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 630px) {
+      main {
+        padding-top: 24px;
+      }
+      header {
+        margin-bottom: 40px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .timebar {
+        align-items: flex-start;
+        gap: 15px;
+      }
+      output {
+        width: 100%;
+      }
+      button.primary {
+        min-width: 0;
+      }
+      button,
+      button.primary {
+        font-size: 16px;
+        padding: 12px 14px;
+      }
+      .actions {
+        gap: 8px;
+      }
+      .actions button {
+        font-size: 13px;
+        padding: 10px;
+      }
+      .intro {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <main>
+    <header><b>ECHO</b><span>Moderated playtest</span></header>
+    <h1>First 90 seconds</h1>
+    <p class="intro">
+      Show a first-time player the homepage. Say “Try this and tell me what happens.” Start the timer as you show
+      the page. Let them play without hints.
+    </p>
+    <section>
+      <label
+        ><input id="consent" type="checkbox" />The player is 18 or older and agreed to this observation.</label
+      >
+      <div class="timebar">
+        <output id="clock" aria-live="off">0.0 s</output
+        ><button id="start" class="primary" disabled>Start timer</button
+        ><button id="stop" class="primary" hidden>Letters opened</button
+        ><button id="quit" hidden>Stopped early</button>
+      </div>
+      <progress id="bar" max="90" value="0"></progress>
+      <small id="note" role="status"
+        >Stop when the player opens the letters or leaves, even if it takes longer than 90 seconds.</small
+      >
+      <form hidden id="form">
+        <p>
+          Ask “What was in the letters? When were they written?” If they reached the end, ask them to question a
+          prediction and compare with a friend.
+        </p>
+        <div class="grid">
+          <label
+            >Did you help during the first round?<select id="help" required>
+              <option value="">Choose</option>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select></label
+          >
+          <label
+            >Did they explain the timing correctly?<select id="understood" required>
+              <option value="">Choose</option>
+              <option value="yes">Yes, before the decision</option>
+              <option value="no">No or unsure</option>
+              <option value="unobserved">Not observed</option>
+            </select></label
+          >
+          <label>Found the explanation?<select id="met"></select></label>
+          <label>Compared scores with a friend?<select id="friend"></select></label>
+          <label
+            >What slowed them down most?<select id="block" required>
+              <option value="">Choose</option>
+              <option value="none">Nothing</option>
+              <option value="load">Loading or technical issues</option>
+              <option value="start">Finding the game</option>
+              <option value="choice">Understanding the choices</option>
+              <option value="open">Opening the letters</option>
+              <option value="meaning">Understanding the prediction</option>
+              <option value="meet">Meeting their Echo</option>
+              <option value="invite">Invitation and reply</option>
+              <option value="other">Other</option>
+            </select></label
+          >
+          <label
+            >Device<select id="screen" required>
+              <option value="">Choose</option>
+              <option value="phone">Phone</option>
+              <option value="desktop">Computer</option>
+              <option value="tablet">Tablet</option>
+            </select></label
+          >
+        </div>
+        <button type="submit" class="primary">Add observation</button>
+      </form>
+      <button type="button" id="discard" hidden style="margin-top: 16px">Discard this observation</button>
+    </section>
+    <h2>Results</h2>
+    <div id="count" aria-live="polite"></div>
+    <div class="table" id="table"></div>
+    <div class="actions">
+      <button id="download" disabled>Export CSV</button><button id="undo" disabled>Undo last</button
+      ><button id="clear" disabled>Clear all</button>
+    </div>
+    <p>
+      <small
+        >Records stay in this tab until you close or reload it. Delete a withdrawn observation from any exported
+        copies too.</small
+      >
+    </p>
+    <details>
+      <summary>What counts as a successful session?</summary>
+      <p>
+        The player opens the letters within 90 seconds without help and explains that ECHO made each prediction
+        before the choice. Count early exits. Only include observed attempts in the two follow-up tasks.
+      </p>
+      <p>
+        The proposed goal is 9 of 12 first-time players. Keep these observations separate from remote reports,
+        which start after consent and use a multiple-choice question. This tests usability. Prediction quality
+        requires a separate study.
+      </p>
+    </details>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    let rows = [],
+      begin = null,
+      timer,
+      elapsed,
+      revealed;
+    const keys = ["help", "understood", "met", "friend", "block", "screen"];
+    const columns = ["seconds", "opened", ...keys, "success"];
+    const tr = { yes: "Yes", no: "No", unobserved: "—" };
+    for (const id of ["met", "friend"])
+      for (const opt of ["unobserved", "yes", "no"]) {
+        el(id).add(new Option(opt === "unobserved" ? "Not observed" : tr[opt], opt));
+      }
+    function refresh() {
+      const n = rows.length;
+      for (const key of ["undo", "clear", "download"]) el(key).disabled = !n;
+      const subset = (id) => rows.filter((r) => r[id] !== "unobserved");
+      const score = (id) => subset(id).filter((r) => r[id] === "yes").length + " / " + subset(id).length;
+      const k = rows.filter((r) => r.success === "yes").length;
+      el("count").textContent =
+        k +
+        " / " +
+        n +
+        " successful  ·  " +
+        (n < 12 ? "Target 9 / 12" : k >= 9 ? "Target met" : "Below target") +
+        "  ·  Explanation " +
+        score("met") +
+        "  ·  Friend " +
+        score("friend");
+      el("table").replaceChildren();
+      if (n) {
+        const table = document.createElement("table");
+        const head = table.insertRow();
+        for (const h of ["Run", "Time", "Opened", "Help", "Understood", "Success", ""]) {
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.textContent = h;
+          head.append(th);
+        }
+        rows.forEach((r, i) => {
+          const row = table.insertRow();
+          for (const cell of [i + 1, r.seconds + " s", tr[r.opened], tr[r.help], tr[r.understood], tr[r.success]])
+            row.insertCell().textContent = cell;
+          const button = document.createElement("button");
+          button.textContent = "Delete";
+          button.type = "button";
+          button.ariaLabel = "Delete observation " + (i + 1);
+          button.onclick = () => {
+            if (confirm("Delete this row?")) {
+              rows.splice(i, 1);
+              refresh();
+            }
+          };
+          row.insertCell().append(button);
+        });
+        el("table").append(table);
+      }
+      el("start").disabled = n >= 12 || !el("consent").checked;
+    }
+    function tick() {
+      elapsed = Math.ceil(performance.now() - begin);
+      el("clock").textContent = (elapsed / 1000).toFixed(1) + " s";
+      el("bar").value = elapsed / 1000;
+      if (elapsed > 90000 && el("note").dataset.past !== "yes") {
+        el("note").dataset.past = "yes";
+        el("note").textContent =
+          "90 seconds have passed. Keep timing until the player opens the letters or stops.";
+      }
+    }
+    function reset() {
+      clearInterval(timer);
+      begin = null;
+      el("consent").disabled = false;
+      el("consent").checked = false;
+      el("form").reset();
+      for (const id of ["stop", "quit", "discard", "form"]) el(id).hidden = true;
+      el("start").hidden = false;
+      el("bar").value = 0;
+      el("clock").textContent = "0.0 s";
+      el("note").dataset.past = "no";
+      el("note").textContent =
+        rows.length >= 12
+          ? "All 12 observations are complete. Export your CSV."
+          : "Start each new player in a fresh browser profile.";
+      refresh();
+    }
+    el("consent").onchange = refresh;
+    el("start").onclick = () => {
+      if (!el("consent").checked || begin !== null || rows.length >= 12) return;
+      el("consent").disabled = true;
+      el("start").hidden = true;
+      for (const id of ["stop", "quit", "discard"]) el(id).hidden = false;
+      begin = performance.now();
+      timer = setInterval(tick, 100);
+      tick();
+      el("note").textContent = "Timer running. Observe without prompting.";
+    };
+    function finish(open) {
+      clearInterval(timer);
+      tick();
+      revealed = open;
+      el("stop").hidden = el("quit").hidden = true;
+      el("form").hidden = false;
+      el("note").textContent = open
+        ? "Letters opened. Ask the follow-up questions now."
+        : "The player stopped early. Mark unobserved tasks.";
+      if (!open) el("understood").value = "unobserved";
+    }
+    el("stop").onclick = () => finish(true);
+    el("quit").onclick = () => finish(false);
+    el("discard").onclick = reset;
+    el("form").onsubmit = (e) => {
+      e.preventDefault();
+      if (begin === null || !el("consent").checked || el("form").hidden) return;
+      const r = { seconds: (elapsed / 1000).toFixed(3), opened: revealed ? "yes" : "no" };
+      for (const k of keys) r[k] = el(k).value;
+      r.success = revealed && elapsed <= 90000 && r.help === "no" && r.understood === "yes" ? "yes" : "no";
+      rows.push(r);
+      reset();
+    };
+    el("undo").onclick = () => {
+      if (confirm("Delete the last observation?")) {
+        rows.pop();
+        refresh();
+      }
+    };
+    el("clear").onclick = () => {
+      if (confirm("Delete all completed observations?")) {
+        rows = [];
+        refresh();
+      }
+    };
+    el("download").onclick = () => {
+      const csv =
+        [columns.join(","), ...rows.map((r) => columns.map((k) => r[k]).join(","))].join("\r\n") + "\r\n";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "echo-first-90.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2500);
+    };
+    refresh();
+  </script>
+</html>

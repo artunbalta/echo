@@ -21,7 +21,7 @@
  * This test asserts on the SOURCE rather than on a rendered result, so it needs no WebGL and stays
  * trustworthy in CI. See known-gaps 11 for why that is the pattern to reach for here.
  *
- * Run:  npm run test -w @echo/web
+ * Run:  npm run test -w @forenod/web
  */
 import test from "node:test";
 import assert from "node:assert/strict";

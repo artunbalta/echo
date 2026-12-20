@@ -1,0 +1,69 @@
+family: p3-inform
+parameter: P3
+scenes:
+  - id: rope.neighbour
+    version: 1
+    story: rope
+    plate: rope
+    pair: { with: rope.cut, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: false, stakes: low, more_info_possible: false, can_ask: true }
+    title: { en: The fraying rope, tr: Yıpranan halat }
+    text:
+      en: While you're away, your neighbour on the island keeps an eye on your boat. She notices the mooring rope is fraying and has a spare one in her shed. Swapping it takes her five minutes, and the old rope could last another week or snap tonight.
+      tr: Sen yokken adadaki komşun tekneye göz kulak oluyor. Halatın yıprandığını fark etti, kulübesinde de yedeği var. Değiştirmesi beş dakika. Eski halat bir hafta daha dayanabilir, bu gece de kopabilir.
+    options:
+      - { id: a, label: { en: She should swap it and tell me later, tr: Değiştirsin sonra söylesin }, guess: { en: that she'd tell you later, tr: sonra söylemesini }, result: { en: "A note under your door: new rope, old knot.", tr: "Kapının altında bir not: halat yeni, düğüm eski." }, evidence: { P3: 0.0, P1: -0.5 } }
+      - { id: b, label: { en: She should message me first, tr: Önce bana yazsın }, guess: { en: that she'd ask first, tr: önce yazmasını }, result: { en: You answer with one thumb from a train., tr: Trenden tek parmakla cevap yazdın. }, evidence: { P3: 1.0, P1: 0.6 } }
+      - { id: c, label: { en: She should just swap it, tr: Değiştirsin yeter }, guess: { en: that she'd just do it, tr: sadece değiştirmesini }, result: { en: "In spring you notice the rope is yellow.", tr: "Baharda halatın sarı olduğunu fark ettin." }, evidence: { P3: -1.0, P1: -0.8 } }
+    expected: { a: 0.58, b: 0.2, c: 0.22 }
+    moral: false
+    calibration: null
+  - id: rope.cut
+    version: 1
+    story: rope
+    plate: rope
+    pair: { with: rope.neighbour, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: low, observed: false, stakes: low, more_info_possible: false, can_ask: true }
+    title: { en: The knot that won't come off, tr: Açılmayan düğüm }
+    text:
+      en: While you're away, your neighbour on the island keeps an eye on your boat. She notices the mooring rope is fraying and has a spare one. But the old knot has swollen. She'd have to cut it off with the little brass ring your boat came with.
+      tr: Sen yokken adadaki komşun tekneye göz kulak oluyor. Halatın yıprandığını fark etti, yedeği de var. Ama eski düğüm şişmiş. Onu, teknenle birlikte gelen küçük pirinç halkayla beraber kesmesi gerekiyor.
+    options:
+      - { id: a, label: { en: She should cut it and tell me later, tr: Kessin sonra söylesin }, guess: { en: that she'd tell you later, tr: sonra söylemesini }, result: { en: "She keeps the ring for you, in two halves.", tr: "Halkayı senin için sakladı, iki parça." }, evidence: { P3: 0.0, P1: -0.5, P2: -0.5 } }
+      - { id: b, label: { en: She should message me first, tr: Önce bana yazsın }, guess: { en: that she'd ask first, tr: önce yazmasını }, result: { en: She sends a photograph of a knot., tr: Sana bir düğüm fotoğrafı yolladı. }, evidence: { P3: 0.8, P1: 0.5, P2: 0.6 } }
+      - { id: c, label: { en: She should just cut it, tr: Kessin yeter }, guess: { en: that she'd just do it, tr: sadece kesmesini }, result: { en: The boat stays. Something brass is gone., tr: "Tekne yerinde. Pirinç bir şey eksik." }, evidence: { P3: -1.1, P1: -0.7, P2: -0.6 } }
+    expected: { a: 0.28, b: 0.58, c: 0.14 }
+    moral: false
+    calibration: null
+  - id: loaf.swap
+    version: 1
+    story: loaf
+    plate: loaf
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: low, observed: false, stakes: low, more_info_possible: true, can_ask: true }
+    title: { en: The last plain loaf, tr: Son düz ekmek }
+    text:
+      en: The baker keeps a loaf for you every morning. Today the plain ones are nearly gone. There's only one left for an old customer, and he could put the seeded kind aside for you instead. You'll be there in an hour.
+      tr: Fırıncı her sabah sana bir ekmek ayırıyor. Bugün düz ekmek bitmek üzere. Eski bir müşteri için bir tane kaldı, sana onun yerine susamlısını ayırabilir. Bir saate oradasın.
+    options:
+      - { id: a, label: { en: Swap it and tell me when I come, tr: Değiştirsin gelince söylesin }, guess: { en: that he'd say so at the counter, tr: gelince söylemesini }, result: { en: "“Seeds today,” he says, before good morning.", tr: "Günaydından önce “Bugün susamlı” dedi." }, evidence: { P3: 0.1, P1: -0.4 } }
+      - { id: b, label: { en: Ring me first, tr: Önce beni arasın }, guess: { en: the phone call, tr: aramasını }, result: { en: You discuss bread for four minutes., tr: Dört dakika ekmek konuştunuz. }, evidence: { P3: 1.1, P1: 0.7 } }
+      - { id: c, label: { en: "Just swap it, bread is bread", tr: "Değiştirsin, ekmek ekmektir" }, guess: { en: that bread is bread, tr: “ekmek ekmektir” demeni }, result: { en: You find the first seed at noon., tr: İlk susamı öğlen fark ettin. }, evidence: { P3: -0.9, P1: -0.7 } }
+    expected: { a: 0.5, b: 0.18, c: 0.32 }
+    moral: false
+    calibration: null
+  - id: bench.shade
+    version: 1
+    story: bench
+    plate: bench
+    situation: { cost_bearer: both, reversibility: hard, time_pressure: none, observed: false, stakes: medium, more_info_possible: false, can_ask: true }
+    title: { en: The bench on the hill, tr: Tepedeki bank }
+    text:
+      en: You share a garden on the hill with a friend. While you're at sea, she wants to move the heavy bench out of the sun and under the fig tree. Two people are there to help her today, and nobody after that.
+      tr: Tepede bir arkadaşınla ortak bir bahçen var. Sen denizdeyken ağır bankı güneşten alıp incirin altına taşımak istiyor. Bugün yardım edecek iki kişi var, sonrasında kimse yok.
+    options:
+      - { id: a, label: { en: Move it and tell me after, tr: Taşısın sonra söylesin }, guess: { en: that she'd tell you after, tr: sonra söylemesini }, result: { en: "A postcard arrives: the bench is in the shade.", tr: "Bir kart geldi: Bank artık gölgede." }, evidence: { P3: 0.1, P1: -0.4, P2: -0.2 } }
+      - { id: b, label: { en: Ask me before they lift it, tr: Kaldırmadan önce sorsun }, guess: { en: that she'd ask first, tr: önce sormasını }, result: { en: "Two people sit on the bench and wait for your answer.", tr: "İki kişi banka oturup cevabını bekledi." }, evidence: { P3: 1.0, P1: 0.6, P2: 0.2 } }
+      - { id: c, label: { en: It's her garden too. Just move it, tr: Onun da bahçesi. Taşısın }, guess: { en: that she'd just move it, tr: taşımasını }, result: { en: You come home and sit down on a fig., tr: Eve dönünce bir incirin üstüne oturdun. }, evidence: { P3: -0.9, P1: -0.7, P9: -0.2 } }
+    expected: { a: 0.42, b: 0.28, c: 0.3 }
+    moral: false
+    calibration: null

@@ -9,6 +9,7 @@ import { subjectOf, subjectRejection } from "@/lib/subject";
 import { biomeAt, cellCentre } from "@echo/planet";
 
 import { claimRequestFrom, type ClaimBody } from "@/lib/claimRequest";
+import { promised } from "@/lib/parcelHold";
 import { planet } from "@/lib/planet";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
   const result = await store.claim(caller.subject, {
     displayName: name,
     referrerParcel: claim.referrer,
+    // Parcels held for a visitor, or kept for an address, are not ours to give (C115).
+    promised,
   });
 
   if (result.status === "waitlisted" || !result.parcel) {

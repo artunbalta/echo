@@ -14,9 +14,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cellToChildren, getResolution, gridDisk } from "h3-js";
+import { cellToChildren, getResolution, gridDisk, latLngToCell } from "h3-js";
 
-import { cellAreaKm2 } from "../lib/geo.js";
+import { cellAreaKm2, vec3ToLatLng } from "../lib/geo.js";
 import { landFractionOfCell } from "../lib/land.js";
 import { PLANET_PARAMS } from "../lib/manifest.js";
 import { seedInventory } from "../lib/rounds.js";
@@ -797,3 +797,45 @@ function insideWithSlack(
   }
   return true;
 }
+
+test("region membership reuses the projected polygons without changing parcel ownership", () => {
+  const res = getResolution(DEMO_CELL);
+  const patch = createTangentPatch(DEMO_CELL, RADIUS);
+  const bound = regionBound(DEMO_CELL, 1, RADIUS);
+  const cells = gridDisk(DEMO_CELL, 1);
+  const step = bound.radiusM / 48;
+  for (let i = -48; i <= 48; i++) for (let j = -48; j <= 48; j++) {
+    const x = (i + .267) * step, y = (j + .307) * step;
+    const [lat, lng] = vec3ToLatLng(...patch.toDirection(x, y));
+    const index = cells.indexOf(latLngToCell(lat, lng, res));
+    assert.equal(bound.locate(x, y), index);
+    assert.equal(bound.contains(x, y), index >= 0);
+  }
+});
+
+test("reusing raw altitude and compact noise corners preserves climate, mesh and continuous height", () => {
+  // Compare with a field that computes its own altitude and a height
+  // sampler without any region cache. Also walk beyond the dense grid.
+  const { temperatureAtElevation, ...independent } = field;
+  assert.ok(temperatureAtElevation);
+  let samples = 0;
+  const reused = {
+    ...field,
+    temperatureAtElevation(point: Parameters<typeof field.temperature>[0], raw: number) {
+      samples++;
+      assert.equal(raw, field.elevation(point));
+      return temperatureAtElevation!(point, raw);
+    },
+  };
+  const opts = { resolution: 24, heightScaleM: 2650 };
+  const fast = buildRegionScene(DEMO_CELL, 0, reused, calibration, RADIUS, opts);
+  const slow = buildRegionScene(DEMO_CELL, 0, independent, calibration, RADIUS, opts);
+  assert.ok(samples > 0);
+  assert.deepEqual(fast.chunks, slow.chunks);
+  assert.deepEqual(fast.composition, slow.composition);
+  const sample = createSceneHeight(createTangentPatch(DEMO_CELL, RADIUS), independent, calibration, opts);
+  for (let i = -140; i <= 140; i++) {
+    const x = i * 12.75, y = (i % 17) * 16.5;
+    assert.equal(fast.heightAt(x, y), sample(x, y));
+  }
+});

@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "forenod": {
+      "source": { "source": "github", "repo": "forenod/plugins" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "forenod@forenod": true
+  }
+}

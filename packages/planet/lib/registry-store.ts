@@ -51,6 +51,8 @@ export interface ClaimOptions {
   displayName?: string;
   /** A parcel to try to settle beside (section 7.2). */
   referrerParcel?: string;
+  /** Whether a parcel is promised to somebody else, held or kept (web DECISIONS C115). */
+  promised?: (cell: string) => Promise<boolean>;
 }
 
 export interface ParcelRegistry {
@@ -162,12 +164,12 @@ export class MemoryRegistry implements ParcelRegistry {
   }
 
   async claim(ownerId: string, options: ClaimOptions = {}): Promise<RegistryClaim> {
-    const { displayName, referrerParcel } = options;
+    const { displayName, referrerParcel, promised } = options;
     const existing = this.byOwner.get(ownerId);
     if (existing) return { status: "assigned", parcel: this.parcels.get(existing)! };
     if (this.assignablePool.length === 0) return { status: "waitlisted" };
 
-    let index = -1;
+    let cell: string | undefined;
     let placedAdjacent = false;
 
     if (referrerParcel) {
@@ -177,17 +179,26 @@ export class MemoryRegistry implements ParcelRegistry {
         isAvailable: (candidate) => this.cells.get(candidate)?.assignable === true,
         choose: (candidates) => candidates[Math.floor(this.random() * candidates.length)]!,
       });
-      if (near.cell) {
-        index = this.assignablePool.indexOf(near.cell);
-        placedAdjacent = index >= 0;
+      if (near.cell && this.assignablePool.includes(near.cell)) {
+        cell = near.cell;
+        placedAdjacent = true;
       }
     }
 
     // Random by default, and after a referral that found nothing free nearby.
-    if (index < 0) index = Math.floor(this.random() * this.assignablePool.length);
+    const draw = () => this.assignablePool[Math.floor(this.random() * this.assignablePool.length)]!;
+    cell ??= draw();
+    if (promised) {
+      for (let tries = 0; tries < 20 && (await promised(cell)); tries++) {
+        cell = draw();
+        placedAdjacent = false;
+      }
+      // Asking took time, and another claim may have gone through meanwhile.
+      if (this.byOwner.has(ownerId) || !this.assignablePool.includes(cell)) return this.claim(ownerId, options);
+    }
 
     // Swap remove, so a uniformly random draw costs nothing and never leaves a hole.
-    const cell = this.assignablePool[index]!;
+    const index = this.assignablePool.indexOf(cell);
     this.assignablePool[index] = this.assignablePool[this.assignablePool.length - 1]!;
     this.assignablePool.pop();
 

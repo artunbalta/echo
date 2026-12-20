@@ -1,3 +1,4 @@
+import { packNote,unpackNote,type Topic } from "./villagerRecall";
 /**
  * Where a village's changes and its villagers' memories are kept (DECISIONS C44, migration 0019).
  *
@@ -23,6 +24,9 @@ import type { PilotMoment, PilotPerson, PilotRating } from "@/lib/pilot";
 import { STUDY, circleTablesOn, type PilotCircle } from "@/lib/pilotCircles";
 
 export interface VillagerMemory {
+  topics?: Topic[];
+  /** Version of the private record as read from persistent storage. */
+  updatedAt?: string;
   /** In the villager's words. */
   note: string;
   /** Conversations begun, this one included once it has begun. */
@@ -106,7 +110,7 @@ export interface VillageStore {
   addChange(cell: string, change: Omit<LifeChange, "id">, subject: string): Promise<LifeChange | null>;
   /** What this villager remembers of this stranger: a memory, nothing (never met), or null (unreadable). */
   memoryOf(subject: string, cell: string, person: string): Promise<VillagerMemory | "none" | null>;
-  remember(subject: string, cell: string, person: string, memory: VillagerMemory): Promise<boolean>;
+  remember(subject: string, cell: string, person: string, memory: VillagerMemory, expected?:VillagerMemory|"none"): Promise<boolean>;
   forget(subject: string, cell: string, person: string): Promise<boolean>;
   /** Everyone, in every village, this stranger has talked to (C53): newest first, at most `limit`. Null: unreadable. */
   metBy(subject: string, limit: number): Promise<{ cell: string; person: string; meetings: number; lastDay: number }[] | null>;
@@ -627,22 +631,34 @@ function supabaseStore(): VillageStore | null {
     async memoryOf(subject, cell, person) {
       const { data, error } = await admin
         .from("villager_memories")
-        .select("note, meetings, first_day, last_day")
+        .select("note, meetings, first_day, last_day, updated_at")
         .eq("subject", subject)
         .eq("cell", cell)
         .eq("person", person)
         .maybeSingle();
       if (error) return warn("memoryOf", error.message), null;
       if (!data) return "none";
-      return { note: data.note, meetings: data.meetings, firstDay: data.first_day, lastDay: data.last_day };
+      return { ...unpackNote(data.note), updatedAt:data.updated_at, meetings: data.meetings, firstDay: data.first_day, lastDay: data.last_day };
     },
-    async remember(subject, cell, person, m) {
-      const { error } = await admin.from("villager_memories").upsert(
-        { subject, cell, person, note: m.note, meetings: m.meetings, first_day: m.firstDay, last_day: m.lastDay, updated_at: new Date().toISOString() },
-        { onConflict: "subject,cell,person" },
-      );
-      if (error) return warn("remember", error.message), false;
-      return true;
+    async remember(subject, cell, person, m, expected) {
+      // Only compare a revision, never put the private note in the URL.
+      if (expected && expected !== "none" && !expected.updatedAt) return false;
+      const previous = expected && expected !== "none" ? Date.parse(expected.updatedAt!) : 0;
+      const row = {
+        subject, cell, person, note: packNote(m), meetings: m.meetings, first_day: m.firstDay,
+        last_day: m.lastDay, updated_at: new Date(Math.max(Date.now(), previous + 1)).toISOString(),
+      };
+      const table = admin.from("villager_memories");
+      const query = expected === "none" ? table.insert(row)
+        : expected ? table.update(row).eq("subject", subject).eq("cell", cell).eq("person", person)
+          .eq("meetings", expected.meetings).eq("updated_at", expected.updatedAt!)
+        : table.upsert(row, { onConflict: "subject,cell,person" });
+      const { data, error } = await query.select("meetings");
+      if (error) {
+        if (error.code !== "23505") warn("remember", error.code);
+        return false;
+      }
+      return data?.length === 1;
     },
     async forget(subject, cell, person) {
       const { error } = await admin.from("villager_memories").delete().eq("subject", subject).eq("cell", cell).eq("person", person);
@@ -1358,8 +1374,10 @@ function memoryStore(): VillageStore {
     async memoryOf(subject, cell, person) {
       return memory.memories.get(key(subject, cell, person)) ?? "none";
     },
-    async remember(subject, cell, person, m) {
-      memory.memories.set(key(subject, cell, person), { ...m });
+    async remember(subject, cell, person, m, expected) {
+      const prev = memory.memories.get(key(subject, cell, person));
+      if (expected === "none" ? !!prev : expected && prev !== expected) return false;
+      memory.memories.set(key(subject, cell, person), { ...m, ...unpackNote(packNote(m)) });
       return true;
     },
     async forget(subject, cell, person) {
@@ -1815,7 +1833,7 @@ function scoped(raw: VillageStore, room: string | null): VillageStore {
     changesFor: (cell) => raw.changesFor(k(cell)),
     addChange: (cell, change, subject) => raw.addChange(k(cell), change, subject),
     memoryOf: (subject, cell, person) => raw.memoryOf(subject, k(cell), person),
-    remember: (subject, cell, person, memory) => raw.remember(subject, k(cell), person, memory),
+    remember: (subject, cell, person, memory, expected) => raw.remember(subject, k(cell), person, memory, expected),
     forget: (subject, cell, person) => raw.forget(subject, k(cell), person),
     async metBy(subject, limit) {
       const rows = await raw.metBy(subject, limit * 4 + 40);

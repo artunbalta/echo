@@ -102,7 +102,7 @@ export default function WaitlistForm({ where, after = null, className = "" }: { 
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ already: boolean; emailed: boolean; seat: number | null; name: string; email: string } | null>(null);
 
-  // "Join the waitlist" in the header leads here (`/#waitlist`) and says so (`echo:join`). The page
+  // "Join the waitlist" in the header leads here (`/echo#waitlist`) and says so (`echo:join`). The page
   // scrolls to the form; this puts the caret in its first field, so the button is followed by typing
   // and not by a second press.
   const first = useRef<HTMLInputElement>(null);

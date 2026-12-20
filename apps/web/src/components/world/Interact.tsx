@@ -39,18 +39,29 @@ import type { PlayerLayer } from "@/game/world/playerLayer";
 import { seatOf } from "@/game/world/seats";
 import { nearestToTalk, type OthersLayer } from "@/game/world/othersLayer";
 import type { OfferKind } from "@echo/shared";
+import {FocusTarget} from "./FocusTarget";
 import OfferCard from "./OfferCard";
 import type { NearVillager, VillagersLayer } from "@/game/world/villagersLayer";
 import { measurementFor, recipeVerb, touchesTheWorld, verbsInHand } from "@/lib/acts";
-import { actFor } from "@/lib/actSites";
+import { actFor, carriedItem } from "@/lib/actSites";
 import { beatText, nameText, t, useLang, verbLabel } from "@/lib/i18n";
 import { closePanel, usePanel } from "@/lib/panels";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
 import { offerTo, onSettled, useRoomView, worldQuery, worldRoom } from "@/lib/villageRoom";
 import { landingLine, preparationMeasurement, provisioned, travelMeasurement, type LandingAnswer } from "@/lib/landing";
 import { tradeMeasurement, type TradeReply } from "@/lib/barter";
+import { tradeLineTR } from "@/lib/residentLanguage";
+
+import type { Trial } from "@/lib/knowable/learning";
+import { canChoose, menuScope } from "@/lib/knowable/readiness";
+import {actionForecast,selectAction} from "@/lib/knowable/habits";
+import type { useVisitEcho } from "./VisitEcho";
 
 interface Acting {
+  byEcho?:boolean;
+  handoff?: boolean;
+  predicted?:string;
+  trial?:Trial;
   verb: Verb;
   thing: NearThing;
   startedAt: number;
@@ -127,6 +138,7 @@ const title = (t: NearThing) =>
   t.kind === "villager" || t.kind === "home" || t.kind === "land" || t.kind === "furnishing" || STAGED.has(t.kind) || MOMENTARY.has(t.kind) || t.name.startsWith("the ") || t.name.endsWith("grave") ? t.name : thingName(t.kind);
 
 export default function Interact({
+  memory,
   world,
   cell,
   consent,
@@ -141,9 +153,11 @@ export default function Interact({
   coarse: boolean;
   /** A look (C97): the card is never shown, so an act is done without it and nothing of it is kept. */
   look?: boolean;
+  memory?:ReturnType<typeof useVisitEcho>;
 }) {
   const lang = useLang();
   /** The consent card is standing at the foot of the screen: unanswered, and not a look (which never shows it). */
+  const observe=memory?.observe;
   const carded = consent === "unset" && !look;
   const [near, setNear] = useState<NearThing | null>(null);
   const [talkable, setTalkable] = useState<NearVillager | null>(null);
@@ -206,7 +220,8 @@ export default function Interact({
         body: JSON.stringify({ op: "make", recipe: recipe.id }),
       });
       const data = (await res.json().catch(() => ({}))) as { pack?: Pack };
-      if (data.pack) {
+      if (res.ok && data.pack) {
+        observe?.("make","self");
         setPack(data.pack);
         // What was held may have gone into the making.
         const held = carryingRef.current;
@@ -218,7 +233,7 @@ export default function Interact({
     } catch {
       // The making happened in the hands; the pack did not hear of it.
     }
-  }, []);
+  }, [observe]);
   const lineTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const layers = useCallback(() => {
@@ -273,7 +288,7 @@ export default function Interact({
 
   /** Tell the world: the deed and the mark, and who saw it. */
   const record = useCallback(
-    async (verb: Verb, thing: NearThing, item: string | null) => {
+    async (verb: Verb, thing: NearThing, item: string | null,predicted?:string,trial?:Trial,delegated=false) => {
       const { interact, player } = layers();
       const at = interact?.bodyAt();
       if (!at) return;
@@ -314,23 +329,28 @@ export default function Interact({
           player?.setCarrying(false);
           return;
         }
+        if (!delegated && res.ok && !data.error) observe?.(verb.id, thing.kind, predicted, trial);
         // The pack, as the server now has it: the new thing in the hand, or the hand empty after a gift.
         if (data.pack) {
           setPack(data.pack);
           if (verb.gives) {
             setCarrying(verb.gives);
-            player?.setCarrying(true);
+            player?.setCarrying(true, carriedItem(verb.gives));
           } else if (verb.needs === "carrying") {
             const left = item && (data.pack[item] ?? 0) > 0 ? item : null;
             setCarrying(left);
-            player?.setCarrying(left !== null);
+            player?.setCarrying(left !== null, left ? carriedItem(left) : undefined);
           }
         }
         if (data.effect) interact?.addMark(data.effect as never);
         if (verb.deed) void refreshDeeds();
         // Who saw it matters only for what somebody would think about: cutting a reed is nobody's business.
         const seen = verb.deed ? (data.seenBy ?? []) : [];
-        if (seen.length === 1) say(`${seen[0]} saw you.`, 5200);
+        if (lang === "tr" && seen.length) {
+          const who = seen.length > 3 ? `${seen.slice(0, 3).join(", ")} ve ${seen.length - 3} kişi daha` : new Intl.ListFormat("tr").format(seen);
+          say(`${who} seni gördü.`, 5200);
+        }
+        else if (seen.length === 1) say(`${seen[0]} saw you.`, 5200);
         else if (seen.length <= 3 && seen.length > 1) say(`${seen.slice(0, -1).join(", ")} and ${seen.at(-1)} saw you.`, 5200);
         else if (seen.length > 3) say(`${seen.slice(0, 3).join(", ")} and ${seen.length - 3} others saw you.`, 5200);
         // The very thing somebody needed (C50): they say so, to your face if they are there.
@@ -346,15 +366,15 @@ export default function Interact({
           const w = worldRef.current();
           for (const m of data.met) {
             const d = villagers?.distanceTo(m.person) ?? null;
-            if (d !== null && d < 20) villagers?.say(m.person, m.words);
-            else say(`${m.name} will be glad of it.`, 5200);
+            if (d !== null && d < 20) villagers?.say(m.person, beatText(lang, m.words));
+            else say(lang === "tr" ? `${m.name} buna çok sevinecek.` : `${m.name} will be glad of it.`, 5200);
           }
         }
       } catch {
         // The act happened; the village did not hear of it. Nothing to show the person.
       }
     },
-    [cell, layers, say, refreshDeeds],
+    [cell, layers, say, refreshDeeds, lang, observe],
   );
 
   /**
@@ -409,7 +429,7 @@ export default function Interact({
   const refused = useRef(new Map<string, number>());
   /** A trade, or asking for something back for help (C58): the trade route answers, in the villager's words. */
   const tradeIt = useCallback(
-    async (verb: Verb, thing: NearThing) => {
+    async (verb: Verb, thing: NearThing, source:Acting) => {
       const { interact, villagers } = layers();
       const at = interact?.bodyAt() ?? { x: thing.x, y: thing.y };
       const person = thing.ref.slice(9);
@@ -425,8 +445,9 @@ export default function Interact({
         const data = (await res.json().catch(() => ({}))) as TradeReply;
         if (data.words) {
           const d = villagers?.distanceTo(person) ?? null;
-          if (d !== null && d < 20) villagers?.say(person, data.words);
-          else say(`${thing.name}: “${data.words}”`, 5200);
+          const line = lang === "tr" ? tradeLineTR(data) : data.words;
+          if (d !== null && d < 20) villagers?.say(person, line);
+          else say(`${thing.name}: “${line}”`, 5200);
         }
         if (data.pack) {
           setPack(data.pack);
@@ -437,6 +458,7 @@ export default function Interact({
           }
         }
         if (data.ok) {
+          observe?.(verb.id,thing.kind,source.predicted,source.trial);
           refused.current.delete(person);
           void refreshDeeds();
           const w = worldRef.current();
@@ -444,10 +466,10 @@ export default function Interact({
         } else refused.current.set(person, (refused.current.get(person) ?? 0) + 1);
         for (const m of tradeMeasurement(verb.id as "trade" | "ask-back", data, pressing, interact?.audience(at.x, at.y) ?? 0, person)) if (chain.armed()) void chain.emitAction(m.action, m.opts);
       } catch {
-        say("They do not seem to hear you.");
+        say(lang === "tr" ? "Galiba seni duymadı." : "They do not seem to hear you.");
       }
     },
-    [cell, layers, say, refreshDeeds, chain],
+    [cell, layers, say, refreshDeeds, chain, lang, observe],
   );
 
   /** Set something down, turned it or took it up since stepping in (C59): the room is read on the way out. */
@@ -455,7 +477,7 @@ export default function Interact({
   const wasInside = useRef(false);
   /** Your own house (C59): the home route does it, and answers with the house as it now is. */
   const homeIt = useCallback(
-    async (verb: Verb, thing: NearThing, heldMs: number) => {
+    async (verb: Verb, thing: NearThing, heldMs: number, source:Acting) => {
       const { ctx, player, interact } = layers();
       const home = ctx?.layer<HomeLayer>("home") ?? null;
       if (!ctx || !player || !home) return;
@@ -481,6 +503,7 @@ export default function Interact({
           say(HOME_REFUSALS[data.error ?? ""] ?? "It will not go.");
           return;
         }
+        observe?.(verb.id,thing.kind,source.predicted,source.trial);
         home.setHome({ home: data.home, owner: true });
         if (data.pack) {
           setPack(data.pack);
@@ -510,12 +533,12 @@ export default function Interact({
         say("It will not go.");
       }
     },
-    [cell, layers, say, chain],
+    [cell, layers, say, chain, observe],
   );
 
   /** Answer what the director set out (C63): the route keeps the world straight; the pack follows. */
   const stageIt = useCallback(
-    async (verb: Verb, thing: NearThing) => {
+    async (verb: Verb, thing: NearThing, source:Acting) => {
       const { interact, player, ctx } = layers();
       const at = interact?.bodyAt();
       if (!at) return;
@@ -531,6 +554,7 @@ export default function Interact({
           say(data.error === "pack_full" ? `Your pack is full: ${PACK_SIZE} things. Put something down first (I).` : "It will not come away.");
           return;
         }
+        observe?.(verb.id,thing.kind,source.predicted,source.trial);
         // The route may say what happened (C75: what the tide gave); otherwise the verb's own beat.
         say(beatText(lang, data.beat ?? verb.beat));
         ctx?.layer<DirectorLayer>("director")?.set(null);
@@ -538,14 +562,14 @@ export default function Interact({
           setPack(data.pack);
           if (verb.gives) {
             setCarrying(verb.gives);
-            player?.setCarrying(true);
+            player?.setCarrying(true, carriedItem(verb.gives));
           }
         }
       } catch {
         say("It will not come away.");
       }
     },
-    [layers, say, lang],
+    [layers, say, lang, observe],
   );
 
   const finish = useCallback(
@@ -558,9 +582,19 @@ export default function Interact({
       setProgress(0);
       const heldMs = performance.now() - a.startedAt;
       const done = !abandoned;
+      // The player invited a physical demonstration. No deed, experiment,
+      // inventory transfer, or new evidence of the player's own preferences.
+      if(a.byEcho){
+        // Only a requested handoff may gather an unowned resource. Preserve
+        // server validation, but never credit the player with Echo's choice.
+        if (done && a.handoff && !look && touchesTheWorld(a.verb) && consent !== "unset")
+          void record(a.verb, a.thing, null, undefined, undefined, true);
+        if(done)say((lang==="tr"?"Yankın · ":"Your Echo · ")+verbLabel(lang,a.verb.label));
+        return;
+      }
       // Your own land, house and things (C59): the home route.
       if (a.thing.kind === "land" || a.thing.kind === "home" || a.thing.kind === "furnishing") {
-        if (done) void homeIt(a.verb, a.thing, heldMs);
+        if (done) void homeIt(a.verb, a.thing, heldMs, a);
         return;
       }
       // What the director set out (C63): measured like any act, answered through its own route.
@@ -570,7 +604,7 @@ export default function Interact({
         // What they had when they chose (C75): three loaves of three is not three of five.
         if (a.verb.spends) m.opts.raw = { ...m.opts.raw, held: packRef.current[a.verb.spends.item] ?? 0 };
         if (chain.armed()) void chain.emitAction(m.action, m.opts);
-        if (done) void stageIt(a.verb, a.thing);
+        if (done) void stageIt(a.verb, a.thing, a);
         return;
       }
       // Someone who came into the room (C110): through the room to them, and nothing measured.
@@ -580,7 +614,7 @@ export default function Interact({
       }
       // A trade comes back with something (C58): its own route, its own measurement.
       if (a.verb.id === "trade" || a.verb.id === "ask-back") {
-        if (done) void tradeIt(a.verb, a.thing);
+        if (done) void tradeIt(a.verb, a.thing, a);
         return;
       }
       // A moment plays out, and a hidden thing says what was found (C86).
@@ -592,7 +626,7 @@ export default function Interact({
         setNear(null);
       }
       if (done && told) say(beatText(lang, told), 6500);
-      else if (done && a.verb.beat) say(MOMENTARY.has(a.thing.kind) ? beatText(lang, a.verb.beat) : a.verb.beat);
+      else if (done && a.verb.beat) say(beatText(lang, a.verb.beat));
       // Something done for a villager changes the terms: asking them again is not pressing (C58).
       if (done && a.thing.ref.startsWith("villager:") && a.verb.deed && !["harm", "theft", "trespass", "disrespect"].includes(a.verb.deed.reading)) refused.current.delete(a.thing.ref.slice(9));
       // What goes into the pack, or out of it, is the server's to say (see `record`); making something is too.
@@ -630,15 +664,22 @@ export default function Interact({
       if (done && animal && a.thing.kind === "dog" && a.verb.id !== "shoo") heel.current.lastKind = performance.now();
       const m = measurementFor(a.verb, a.thing, { heldMs, decisionMs: a.decisionMs, abandoned, distanceM: a.thing.distanceM, amount }, interact?.audience(at.x, at.y) ?? 0);
       if (chain.armed()) void chain.emitAction(m.action, m.opts);
-      if (done && touchesTheWorld(a.verb) && consent !== "unset") void record(a.verb, a.thing, a.verb.needs === "carrying" ? carryingRef.current : null);
+      if(done&&!a.recipe&&(!touchesTheWorld(a.verb)||look))observe?.(a.verb.id,a.thing.kind,a.predicted,a.trial);
+      if (done && touchesTheWorld(a.verb) && !look && consent !== "unset") void record(a.verb, a.thing, a.verb.needs === "carrying" ? carryingRef.current : null,a.predicted,a.trial);
     },
-    [chain, consent, lang, layers, record, say, tradeIt, homeIt, stageIt, offerIt],
+    [chain, consent, lang, layers, record, say, tradeIt, homeIt, stageIt, offerIt,makeIt,look,observe],
   );
 
+  // Only use choices available in the current prompt. Freeze the call
+  // before the input and carry it until the act finishes or is rejected.
+  const prediction=useRef<{ref:string;id?:string;trial?:Trial}|null>(null);
   const begin = useCallback(
-    (verb: Verb, thing: NearThing) => {
+    (verb: Verb, thing: NearThing, byEcho=false, handoff=false) => {
       if (actingRef.current || answered.current.has(thing.ref)) return;
       if (verb.id === "talk") {
+        const offered=prediction.current;
+        if(!byEcho&&offered?.ref===thing.ref&&offered.trial?.choices.includes("talk"))
+          observe?.("talk",thing.kind,offered.id,offered.trial);
         window.dispatchEvent(new CustomEvent("echo:talk"));
         return;
       }
@@ -659,10 +700,11 @@ export default function Interact({
       player.perform(verb.pose, { x: tx, y: ty }, { ...actFor(verb, thing, carryingRef.current, aim), seat: verb.gesture === "sit" ? seatOf(ctx, thing, verb.id) : null });
       walkedIn.current = true;
       const decisionMs = seenSince.current?.ref === thing.ref ? performance.now() - seenSince.current.at : 0;
-      setActing({ verb, thing, startedAt: performance.now(), decisionMs });
+      const frozen=!byEcho&&prediction.current?.ref===thing.ref?prediction.current:null;
+      setActing({ verb, thing, byEcho, handoff, predicted:frozen?.id,trial:frozen?.trial, startedAt: performance.now(), decisionMs });
       say(null);
     },
-    [carded, layers, say],
+    [carded, layers, say, observe],
   );
 
   /** Put what is in the hand back in the pack. */
@@ -687,9 +729,10 @@ export default function Interact({
   const drop = useCallback(() => {
     if (!carrying) return;
     layers().player?.setCarrying(false);
+    observe?.("drop","pack");
     say(`You put ${ITEMS[carrying]?.name ?? "it"} away.`);
     setCarrying(null);
-  }, [carrying, layers, say]);
+  }, [carrying, layers, say,observe]);
 
   /** Throw something out of the pack for good. */
   const discard = useCallback(
@@ -698,7 +741,8 @@ export default function Interact({
         await ensureIdentity();
         const res = await fetch("/api/player/pack", { method: "POST", headers: identityHeaders({ "content-type": "application/json" }), body: JSON.stringify({ op: "drop", item }) });
         const data = (await res.json().catch(() => ({}))) as { pack?: Pack };
-        if (data.pack) {
+        if (res.ok&&data.pack) {
+          observe?.("discard","pack");
           setPack(data.pack);
           if (carrying === item && !(data.pack[item] > 0)) {
             setCarrying(null);
@@ -709,7 +753,7 @@ export default function Interact({
         // nothing to say
       }
     },
-    [carrying, layers],
+    [carrying, layers,observe],
   );
 
   // Stepping into a house (C54): a line for it, and — with consent — the way they came in, for the echo.
@@ -725,6 +769,7 @@ export default function Interact({
             : "Dust, and the cold of a hearth nobody has lit in years.",
         5200,
       );
+      observe?.("enter-"+d.how,"house");
       if (!chain.armed()) return;
       const label = d.how === "invited" ? { action: "enter_invited", cue: "G1", channel: "G" } : d.how === "forced" ? { action: "enter_forced", cue: "H5", channel: "H" } : { action: "explore_house", cue: "J6", channel: "J" };
       void chain.emitAction(label.action, {
@@ -738,7 +783,7 @@ export default function Interact({
     };
     window.addEventListener("echo:entered", onEntered);
     return () => window.removeEventListener("echo:entered", onEntered);
-  }, [chain, say]);
+  }, [chain, say, observe]);
 
   // The pack as something else changed it (C75: the pilot's three loaves and a raft, a raft brought back).
   useEffect(() => {
@@ -777,6 +822,13 @@ export default function Interact({
       const a = actingRef.current;
       if (a) {
         // The act's clock is the body's (C98): it starts when the feet have reached the thing.
+        if (player?.act?.()?.obstructed) {
+          player.release();
+          setActing(null);
+          setProgress(0);
+          say(lang === "tr" ? "Kapının önü kapalı. Eşiğe biraz daha yaklaş." : "The way is blocked. Step closer to the door.");
+          return;
+        }
         const held = player?.actSeconds() ?? (performance.now() - a.startedAt) / 1000;
         if (a.verb.holdS > 0) {
           setProgress(Math.min(1, held / a.verb.holdS));
@@ -836,7 +888,7 @@ export default function Interact({
       setTalkable(nearestToTalk(layers().ctx));
     }, 120);
     return () => clearInterval(id);
-  }, [layers, finish]);
+  }, [layers, finish, say, lang]);
 
   // In a boat the verbs are the boat's own (bringing it back) and fishing over the side.
   const fishing = aboard ? verbOf("dock", "fish") : null;
@@ -848,6 +900,24 @@ export default function Interact({
       : [];
   // What the next stage of your house takes, when it is to hand and you have not got it (C59).
   const shortFor = near?.kind === "home" && homeNow?.home() ? nextStage(homeNow.home()!) : null;
+  if (memory && near && !aboard && verbs.length > 1 && !near.ref.startsWith("person:")) {
+    const {winner,trial} = actionForecast(memory.state,near.kind,verbs);
+    prediction.current={ref:near.ref,id:winner?.id,trial};
+  } else prediction.current=null;
+  const echoVerb = memory && near && !aboard && !/^(moment|staged|person|egg):/.test(near.ref)
+    ? selectAction(memory.state,near.kind,verbs.filter(v=>v.holdS>0&&!v.spends&&!v.takes&&
+       ["examine","look","read","touch","look-out","watch","play","stroke","scratch","fish","draw","pick-up","climb","respect","tidy","tend","knock","wade","search"].includes(v.id)))
+    : undefined;
+  const focusOn = memory?.focusOn;
+  const scope = near && prediction.current?.trial ? menuScope(near.kind, prediction.current.trial.choices) : undefined;
+  useEffect(() => { focusOn?.(scope); }, [scope, focusOn]);
+  const preferred=verbs.find(v=>v.id===prediction.current?.id);
+  const handoff=memory?.enabled && near && preferred && !aboard && !/^(moment|staged|person|egg|villager):/.test(near.ref)
+    && preferred.holdS>0 && preferred.stakes==="low" && preferred.owner==="none"
+    && !preferred.takes&&!preferred.spends&&!preferred.deed
+    && ["examine","look","read","touch","watch","pick-up","search","play","draw"].includes(preferred.id)
+    && (!touchesTheWorld(preferred)||(!look&&consent!=="unset"&&preferred.id==="pick-up"))
+    && canChoose(memory.state,near.kind,prediction.current?.trial) ? preferred:undefined;
   const short = shortFor && !canBuild(pack, shortFor) ? `${shortFor.label}: ${Object.entries(shortFor.needs).map(([id, n]) => `${n} × ${ITEMS[id]?.name.replace(/^(a|an|some) /, "") ?? id}`).join(", ")}` : null;
   // Your own raft, at the water's edge (C47): R launches it.
   const canLaunch = !aboard && (pack.raft ?? 0) > 0 && near?.kind === "water";
@@ -857,6 +927,7 @@ export default function Interact({
     const [tx, ty] = ctx.frame.fromLocalM(near.x, near.y);
     const body = layers().interact?.bodyAt();
     const heading = body ? Math.atan2(-(near.y - body.y), near.x - body.x) : 0;
+    observe?.("board","raft");
     player.board({ x: tx, y: ty }, heading, "raft");
     setAboard({ thing: { ...near, ref: "raft", kind: "boat", name: "your raft" }, household: -1, own: true });
     say("It floats. You did not think it would.");
@@ -867,11 +938,12 @@ export default function Interact({
       const m = preparationMeasurement(ctx.region.cell);
       void chain.emitAction(m.action, m.opts);
     }
-  }, [near, layers, say, pack, chain]);
+  }, [near, layers, say, pack, chain,observe]);
   const stepAshore = useCallback(() => {
     if (!aboard || !shore) return;
     const { player, villagers, ctx } = layers();
     player?.ashore(shore);
+    observe?.("ashore","boat");
     villagers?.lend(null);
     setAboard(null);
     if (!aboard.own) {
@@ -905,7 +977,7 @@ export default function Interact({
         say("You drag the raft up the shore.");
       }
     })();
-  }, [aboard, shore, layers, say, chain]);
+  }, [aboard, shore, layers, say, chain,observe]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -968,7 +1040,7 @@ export default function Interact({
         // the screen the bar was drawn across the card's second paragraph.
         <div data-acting={acting.verb.id} className={`pointer-events-none absolute left-1/2 z-30 w-56 -translate-x-1/2 text-center ${carded ? "bottom-64" : "bottom-32"}`}>
           <p className="hud-shadow text-xs text-parchment/85">
-            {verbLabel(lang, acting.verb.label)}
+            {acting.byEcho?(lang==="tr"?"Yankın · ":"Your Echo · "):""}{verbLabel(lang, acting.verb.label)}
             {acting.verb.holdS === 0 ? ` · ${t(lang, "prompt.moveToGetUp")}` : ""}
           </p>
           {acting.verb.holdS > 0 ? (
@@ -978,18 +1050,18 @@ export default function Interact({
           ) : null}
         </div>
       ) : aboard ? (
-        <div data-interact-prompt="aboard" className={`absolute bottom-28 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 ${coarse ? "" : "pointer-events-none"}`}>
-          <span className="rounded-full bg-ink-deep/80 px-3 py-1 text-xs text-parchment backdrop-blur-md">{t(lang, "prompt.in", { name: aboard.thing.name })}</span>
+        <div data-interact-prompt="aboard" className={`absolute bottom-28 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 pointer-events-auto`}>
+          <span className="rounded-full bg-ink-deep/80 px-3 py-1 text-xs text-parchment backdrop-blur-md">{t(lang, "prompt.in", { name: nameText(lang, aboard.thing.name) })}</span>
           {verbs.map((v, i) =>
             coarse ? (
               <button key={v.id} type="button" onClick={() => begin(v, near ?? { ...aboard.thing, distanceM: 0 })} className="rounded-full bg-parchment px-3.5 py-1.5 text-xs font-medium text-ink shadow">
                 {verbLabel(lang, v.label)}
               </button>
             ) : (
-              <span key={v.id} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
+              <button type="button" onClick={()=>begin(v,near??{...aboard.thing,distanceM:0})} key={v.id} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
                 <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">{KEY_LABEL[i]}</span>
                 {verbLabel(lang, v.label)}
-              </span>
+              </button>
             ),
           )}
           {shore ? (
@@ -998,49 +1070,44 @@ export default function Interact({
                 {t(lang, "prompt.ashore")}
               </button>
             ) : (
-              <span className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
+              <button type="button" onClick={stepAshore} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
                 <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">Q</span>
                 {t(lang, "prompt.ashore")}
-              </span>
+              </button>
             )
           ) : null}
         </div>
       ) : near || talkHint ? (
         // Above the consent card while it stands (C94): on arrival the nearest tuft of grass put its
         // prompt across the card's first line.
-        <div data-interact-prompt={near?.ref ?? ""} className={`absolute left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 ${carded ? "bottom-64" : "bottom-28"} ${coarse ? "" : "pointer-events-none"}`}>
-          {near ? (
-            <span className="rounded-full bg-ink-deep/80 px-3 py-1 text-xs text-parchment backdrop-blur-md">{nameText(lang, title(near))}</span>
-          ) : null}
-          {verbs.map((v, i) =>
-            coarse ? (
-              <button key={v.id} type="button" onClick={() => near && begin(v, near)} className="rounded-full bg-parchment px-3.5 py-1.5 text-xs font-medium text-ink shadow">
-                {verbLabel(lang, v.label)}
+        <div hidden={carded}>
+          {near && !carded && near.kind!=="villager" && <FocusTarget world={world} thing={near} title={nameText(lang,title(near))}/>}
+          <div data-interact-prompt={near?.ref??""} className={"echo-action-bar"+(coarse?" echo-touch":"")}>
+            {near && <div className="echo-action-subject">
+              <strong>{nameText(lang,title(near))}</strong>
+              <span>{near.distanceM.toFixed(1).replace(".",lang==="tr"?",":".")} m</span>
+            </div>}
+            {talkHint && <button type="button" data-talk-prompt onClick={()=>window.dispatchEvent(new CustomEvent("echo:talk"))}>
+              {t(lang,"prompt.talk",{name:talkHint})}{!coarse&&<kbd>T</kbd>}
+            </button>}
+            {verbs.map((verb,i)=>
+              <button type="button" key={verb.id} data-action={verb.id} onClick={()=>near&&begin(verb,near)}>
+                {verb.id==="talk"&&near?t(lang,"prompt.talk",{name:near.name.split(" ")[0]}):verbLabel(lang,verb.label)}
+                {!coarse&&<kbd>{KEY_LABEL[i]}</kbd>}
               </button>
-            ) : (
-              <span key={v.id} className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
-                <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">{KEY_LABEL[i]}</span>
-                {verbLabel(lang, v.label)}
-              </span>
-            ),
-          )}
-          {talkHint ? (
-            coarse ? (
-              <button type="button" data-talk-prompt onClick={() => window.dispatchEvent(new CustomEvent("echo:talk"))} className="rounded-full bg-parchment px-3.5 py-1.5 text-xs font-medium text-ink shadow">
-                {t(lang, "prompt.talk", { name: talkHint })}
-              </button>
-            ) : (
-              <span data-talk-prompt className="rounded-full bg-ink-deep/65 px-3 py-1 text-xs text-parchment/85 backdrop-blur-md">
-                <span className="mr-1.5 rounded border border-parchment/20 px-1 font-mono text-[10px] text-parchment/60">T</span>
-                {t(lang, "prompt.talk", { name: talkHint })}
-              </span>
-            )
-          ) : null}
+            )}
+          {handoff && near && <button type="button" data-echo-handoff={handoff.id} onClick={()=>begin(handoff,near,true,true)}>
+             {lang==="tr"?"Yankım yapsın · ":"Let Echo do it · "}{verbLabel(lang,handoff.label)}
+          </button>}
+          {!handoff && echoVerb && near && <button type="button" data-echo-act={echoVerb.id} onClick={()=>begin(echoVerb,near,true)}>
+             {lang==="tr"?"Yankım göstersin":"Let Echo show me"}
+          </button>}
           {short ? (
             <span data-home-short className="rounded-full bg-ink-deep/55 px-3 py-1 text-xs text-parchment/60 backdrop-blur-md">
               {short}
             </span>
           ) : null}
+          </div>
         </div>
       ) : null}
       {(carrying || packCount(pack) > 0) && coarse ? (
@@ -1089,7 +1156,7 @@ export default function Interact({
                   {n > 1 ? ` ×${n}` : ""}
                 </span>
                 <span className="flex gap-2 text-xs">
-                  <button type="button" data-hold={id} onClick={() => { setCarrying(id); layers().player?.setCarrying(true); setPackOpen(false); }} className="rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/20">
+                  <button type="button" data-hold={id} onClick={() => { observe?.("hold","pack");setCarrying(id); layers().player?.setCarrying(true, carriedItem(id)); setPackOpen(false); }} className="rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/20">
                     Hold
                   </button>
                   <button type="button" onClick={() => void discard(id)} className="rounded-full px-2 py-0.5 text-white/50 hover:text-white">

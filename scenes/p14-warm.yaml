@@ -1,0 +1,169 @@
+family: p14-warm
+parameter: P14
+work: { en: 'A message to answer. Two words, or a warm line?', tr: 'Cevap bekleyen bir mesaj. İki kelime mi, sıcak bir satır mı?' }
+scenes:
+  - id: bread.empty
+    version: 1
+    story: bread
+    plate: loaf
+    talk: true
+    pair: { with: bread.queue, differs: observed }
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Your name on the bag, tr: Torbada adın var }
+    text:
+      en: "You're an hour late, and the baker has kept a loaf for you. He has written your name on the bag. There's nobody else in the shop."
+      tr: "Bir saat geciktin, fırıncı sana bir ekmek ayırmış. Torbanın üstüne adını yazmış. Dükkânda başka kimse yok. Uzatıp sana bakıyor."
+    options:
+      - id: a
+        label: { en: “Thanks. See you tomorrow.”, tr: “Sağ ol. Yarın görüşürüz.” }
+        guess: { en: a short thank you, tr: kısa bir teşekkür }
+        result: { en: He nods. The loaf is still warm., tr: Başını salladı. Ekmek hâlâ sıcak. }
+        evidence: { P14: -0.9 }
+      - id: b
+        label: { en: “You saved my evening. How’s the oven?”, tr: “Akşamımı kurtardın. Yeni fırın nasıl?” }
+        guess: { en: "that you'd stay for a word", tr: iki laf etmeni }
+        result: { en: He tells you about the oven. It takes a while., tr: Fırını anlattı. Biraz sürdü. }
+        evidence: { P14: 0.9, P8: 0.1 }
+    expected: { a: 0.48, b: 0.52 }
+    moral: false
+    calibration: null
+  - id: bread.queue
+    version: 1
+    story: bread
+    plate: loaf
+    talk: true
+    pair: { with: bread.empty, differs: observed }
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: none, observed: true, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Six people behind you, tr: Arkanda altı kişi }
+    text:
+      en: "You're an hour late, and the baker has kept a loaf for you. He has written your name on the bag. There are six people behind you, and one of them is sighing."
+      tr: "Bir saat geciktin, fırıncı sana bir ekmek ayırmış. Torbanın üstüne adını yazmış. Arkanda altı kişi var, biri iç çekiyor."
+    options:
+      - id: a
+        label: { en: “Thanks. See you tomorrow.”, tr: “Sağ ol. Yarın görüşürüz.” }
+        guess: { en: a short thank you, tr: kısa bir teşekkür }
+        result: { en: He nods. The loaf is still warm., tr: Başını salladı. Ekmek hâlâ sıcak. }
+        evidence: { P14: -0.5, P7: 0.3 }
+      - id: b
+        label: { en: “You saved my evening. How’s the oven?”, tr: “Akşamımı kurtardın. Yeni fırın nasıl?” }
+        guess: { en: "that you'd stay for a word", tr: iki laf etmeni }
+        result: { en: 'He tells everybody about the oven. The sighing stops.', tr: Fırını herkese anlattı. İç çekme kesildi. }
+        evidence: { P14: 1.2, P7: -0.3 }
+    expected: { a: 0.74, b: 0.26 }
+    moral: false
+    calibration: null
+  - id: deck.morning
+    version: 1
+    story: morning
+    plate: knot
+    talk: true
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Six in the morning, tr: Sabahın altısı }
+    text:
+      en: "Six in the morning, an empty deck. The sailor coiling the rope has been up all night. He looks up and says good morning."
+      tr: "Sabahın altısı, güverte bomboş. Halatı saran gemici bütün gece ayaktaydı. Başını kaldırıp sana günaydın diyor, sonra yine halata dönüyor."
+    options:
+      - id: a
+        label: { en: “Morning.”, tr: “Günaydın.” }
+        guess: { en: one word, tr: tek kelime }
+        result: { en: The rope goes on making its circle., tr: Halat dönmeye devam etti. }
+        evidence: { P14: -0.8 }
+      - id: b
+        label: { en: “Good morning! How was the sunrise?”, tr: “Günaydın! Güneşin doğuşu nasıldı?” }
+        guess: { en: "that you'd ask him something", tr: bir şey sormanı }
+        result: { en: '“Long,” he says. “It took all night.”', tr: '“Uzun,” dedi. “Bütün gece sürdü.”' }
+        evidence: { P14: 0.9 }
+      - id: c
+        label: { en: Nod, tr: Başımla selam veririm }
+        guess: { en: a nod, tr: baş selamı }
+        result: { en: 'He nods too. At six, that is a conversation.', tr: O da başını salladı. Saat altıda bu bir sohbet sayılır. }
+        evidence: { P14: -1.1, P15: -0.1 }
+    expected: { a: 0.44, b: 0.36, c: 0.2 }
+    moral: false
+    calibration: null
+  - id: cat.week
+    version: 1
+    story: cat
+    plate: cat
+    talk: true
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: A rounder cat, tr: Daha yuvarlak bir kedi }
+    text:
+      en: "You're back after a week. Your neighbour has fed the cat every day. She's out, so you leave a note on her step. The cat has put on weight."
+      tr: "Bir hafta sonra döndün. Komşun kediye her gün yemek vermiş. Evde yok, kapısına bir not bırakıyorsun. Kedi kilo almış."
+    options:
+      - id: a
+        label: { en: “Thank you for the cat.”, tr: “Kedi için teşekkürler.” }
+        guess: { en: a plain thank you, tr: düz bir teşekkür }
+        result: { en: The note fits under the door without folding., tr: Not katlanmadan kapının altından geçti. }
+        evidence: { P14: -0.8 }
+      - id: b
+        label: { en: “He looks so happy. Come for supper?”, tr: “Kedi çok mutlu. Akşam yemeğe gelir misin?” }
+        guess: { en: "that you'd ask her to supper", tr: yemeğe çağırmanı }
+        result: { en: She comes. The cat sits on her side of the table., tr: Geldi. Kedi masada onun tarafına oturdu. }
+        evidence: { P14: 1, P13: 0.2 }
+      - id: c
+        label: { en: '“Thank you. He is rather round now.”', tr: '“Teşekkürler. Biraz yuvarlanmış.”' }
+        guess: { en: "that you'd mention the weight", tr: kilosunu söylemeni }
+        result: { en: '“He asked,” says the note that comes back.', tr: '“Kendisi istedi,” yazıyordu dönen notta.' }
+        evidence: { P15: 0.8, P14: 0.1 }
+    expected: { a: 0.34, b: 0.42, c: 0.24 }
+    moral: false
+    calibration: null
+  - id: coffee.cold
+    version: 1
+    story: coffee
+    plate: bench
+    talk: true
+    situation: { cost_bearer: other, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: One of them is cold, tr: Biri soğumuş }
+    text:
+      en: "You're twenty minutes late. Your friend is on the bench on the hill with two coffees, and one of them has gone cold. They move along to make room."
+      tr: "Yirmi dakika geciktin. Arkadaşın tepedeki bankta iki kahveyle oturuyor, biri çoktan soğumuş. Kenara kayıp sana yer açıyor."
+    options:
+      - id: a
+        label: { en: “Sorry I’m late.”, tr: '“Kusura bakma, geciktim.”' }
+        guess: { en: a short sorry, tr: kısa bir özür }
+        result: { en: They hand you the cold one. Fair., tr: Soğuk olanı sana uzattı. Haklı. }
+        evidence: { P14: -0.7 }
+      - id: b
+        label: { en: “You must be frozen! I’ll get hot ones.”, tr: “Donmuşsundur! Sıcağını ben alayım.” }
+        guess: { en: "that you'd make a fuss of them", tr: gönlünü almanı }
+        result: { en: You come back with four. It’s that kind of morning., tr: Dört kahveyle döndün. Öyle bir sabahtı. }
+        evidence: { P14: 1, P13: 0.3 }
+      - id: c
+        label: { en: “The ferry. You won’t believe it.”, tr: “Vapur yüzünden. İnanmayacaksın.” }
+        guess: { en: "that you'd blame the ferry", tr: suçu vapura atmanı }
+        result: { en: It’s a good story. The ferry sounds guilty., tr: İyi hikâyeydi. Vapur suçlu görünüyor. }
+        evidence: { P14: 0.3, P15: -0.3, P7: 0.2 }
+    expected: { a: 0.42, b: 0.36, c: 0.22 }
+    moral: false
+    calibration: null
+  - id: choir.new
+    version: 1
+    story: choir
+    plate: coat
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: The same page three times, tr: Aynı sayfa üç kez }
+    text:
+      en: "Somebody new has come to the choir. They're standing by the coats, reading the same page for the third time. The others are laughing about last week."
+      tr: "Koroya yeni biri geldi. Paltoların yanında duruyor, aynı sayfayı üçüncü kez okuyor. Ötekiler geçen haftaya gülüyor."
+    options:
+      - id: a
+        label: { en: Go over and ask their name, tr: 'Yanına gider, adını sorarım' }
+        guess: { en: "that you'd go over", tr: yanına gitmeni }
+        result: { en: They sing the low part. You were missing a low part., tr: Kalın sesi söylüyormuş. Eksik olan da oydu. }
+        evidence: { P14: 0.9, P13: 0.3, P11: 0.2 }
+      - id: b
+        label: { en: Smile from where I am, tr: Olduğum yerden gülümserim }
+        guess: { en: a smile, tr: gülümsemeni }
+        result: { en: 'They smile back, and turn the page at last.', tr: 'O da gülümsedi, sonunda sayfayı çevirdi.' }
+        evidence: { P14: -0.1 }
+      - id: c
+        label: { en: Leave them in peace, tr: Kendi hâline bırakırım }
+        guess: { en: "that you'd leave them be", tr: kendi hâline bırakmanı }
+        result: { en: By the second song nobody can tell who is new., tr: İkinci şarkıda kimin yeni olduğu anlaşılmıyordu. }
+        evidence: { P14: -0.9, P13: -0.3 }
+    expected: { a: 0.4, b: 0.42, c: 0.18 }
+    moral: false
+    calibration: null

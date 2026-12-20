@@ -266,11 +266,11 @@ const EN = {
   "talk.hold": "Hold to speak",
   "talk.listening": "Listening…",
   "talk.say": "Say",
-  "talk.private": "Not stored, and not read into your echo.",
+  "talk.private": "Your words stay out of your echo. A villager can keep a short note.",
   "talk.kept": "Kept, so your echo learns how you talk.",
   "talk.how": "How this works",
-  "talk.detail": "What you say goes to Claude to be answered and is not stored. {name} keeps a short note of your talk in their own words, so they remember you; “Forget me” erases it. None of it is read into your echo. What {name} decides about their own life, everyone can see.",
-  "talk.detailKept": "What you say goes to Claude to be answered. You said yes to keeping your words, so your lines are kept for your echo to learn how you talk, and before you answer a villager your echo seals a guess of your answer, checked once you have. Turn it off under Play with friends, When you leave, and all of it is erased. {name} keeps a short note of your talk in their own words, so they remember you; “Forget me” erases it. What {name} decides about their own life, everyone can see.",
+  "talk.detail": "When Claude is enabled it receives your message to answer it. The village stores no transcript. {name} can keep a short note, the last three topics and when you met. “Forget me” clears that memory. None of it is read into your echo. What {name} decides about their own life, everyone can see.",
+  "talk.detailKept": "When enabled, Claude receives your message to answer it. You chose to save your words. Your echo learns from them and predicts your answers before you reply. Turn this off under Play with friends, When you leave, to erase those records. {name} can separately remember your meetings, a short note and up to three topics. Forget me erases that memory. Everyone can see decisions the villager makes about their life.",
   "talk.detailCloud": "Replies you hear spoken, and what you say aloud, also go to ElevenLabs, to be spoken and written down; nothing of your voice is kept here or measured.",
   "talk.detailMic": "Hold the microphone, or Ctrl, to speak.",
   "talk.stopCloud": "Stop using ElevenLabs",
@@ -545,7 +545,7 @@ const EN = {
   "env.did": "You",
   "env.on": "walk on",
   "env.told": "stay to hear the end",
-  "env.first": "Its first time at this: a coin's guess.",
+  "env.first": "No earlier choices of yours informed this guess.",
   "env.same1": "It had seen you here once.",
   "env.same": "It had seen you here {n} times.",
   "env.family1": "It had seen you at one moment like this.",
@@ -894,11 +894,11 @@ const TR: Record<Key, string> = {
   "talk.hold": "Konuşmak için basılı tut",
   "talk.listening": "Dinliyor…",
   "talk.say": "Söyle",
-  "talk.private": "Saklanmaz, yankına da okunmaz.",
+  "talk.private": "Sözlerin yankına aktarılmaz. Köylü kısa bir not tutabilir.",
   "talk.kept": "Echo'n nasıl konuştuğunu öğrensin diye saklanır.",
   "talk.how": "Nasıl çalışır",
-  "talk.detail": "Söylediklerin yanıtlanmak üzere Claude'a gider ve saklanmaz. {name} seni hatırlamak için konuşmanızdan kendi sözleriyle kısa bir not tutar; “Beni unut” bunu siler. Hiçbiri yankına okunmaz. {name} kendi hayatı hakkında ne karar verirse herkes görebilir.",
-  "talk.detailKept": "Söylediklerin yanıtlanmak üzere Claude'a gider. Sözlerinin saklanmasına evet dedin; bu yüzden cümlelerin echo'n nasıl konuştuğunu öğrensin diye saklanır ve bir köylüye cevap vermeden önce echo'n cevabını tahmin edip mühürler, sen cevap verince bakılır. Arkadaşlarla oyna, Sen çıkınca altından kapatırsan hepsi silinir. {name} seni hatırlamak için konuşmanızdan kendi sözleriyle kısa bir not tutar; “Beni unut” bunu siler. {name} kendi hayatı hakkında ne karar verirse herkes görebilir.",
+  "talk.detail": "Claude etkinse yanıt vermek için mesajını alır. Konuşmanın dökümü kaydedilmez. {name} kısa bir notu, son üç konuyu ve ne zaman görüştüğünüzü hatırlayabilir. “Beni unut” bu hafızayı siler. Hiçbiri yankına okunmaz. {name} kendi hayatı hakkında ne karar verirse herkes görebilir.",
+  "talk.detailKept": "Claude etkinse yanıt vermek için mesajını alır. Sözlerini saklamaya izin verdin. Yankın bu cümlelerden nasıl konuştuğunu öğrenir ve yanıtını önceden tahmin eder. Arkadaşlarla oyna menüsündeki Sen çıkınca bölümünden bu izni kapatırsan kayıtlar silinir. {name} görüşmelerinizi, kısa bir notu ve son üç konuyu ayrıca hatırlayabilir. Beni unut düğmesi bu hafızayı siler. Köylünün kendi hayatıyla ilgili kararlarını herkes görebilir.",
   "talk.detailCloud": "Sesli duyduğun yanıtlar ve yüksek sesle söylediklerin de seslendirilmek ve yazıya dökülmek üzere ElevenLabs'e gider; sesinden hiçbir şey burada saklanmaz ya da ölçülmez.",
   "talk.detailMic": "Konuşmak için mikrofonu ya da Ctrl'yi basılı tut.",
   "talk.stopCloud": "ElevenLabs kullanmayı bırak",
@@ -1171,7 +1171,7 @@ const TR: Record<Key, string> = {
   "env.did": "Sen",
   "env.on": "yürüyüp geçmek",
   "env.told": "sonunu dinlemek için kalmak",
-  "env.first": "Bununla ilk karşılaşması: yazı tura kadar bir tahmin.",
+  "env.first": "Bu tahminde henüz önceki seçimlerinden yararlanamadı.",
   "env.same1": "Seni burada bir kez görmüştü.",
   "env.same": "Seni burada {n} kez görmüştü.",
   "env.family1": "Seni buna benzer bir anda görmüştü.",
@@ -1319,7 +1319,7 @@ const VERBS_TR: Record<string, string> = {
   Talk: "Konuş",
   "Give what you carry": "Taşıdığını ver",
   "Offer it in trade": "Takas için öner",
-  "Ask for something for your help": "Yardımın için bir şey iste",
+  "Ask for something for your help": "Yardımına karşılık iste",
   "Stroke the dog": "Köpeği okşa",
   "Give it something to eat": "Yiyecek bir şey ver",
   "Play with it": "Onunla oyna",
@@ -1458,6 +1458,24 @@ export function verbLabel(lang: Lang, label: string): string {
  * in return, the tide's catch among them). A line with no translation keeps its English.
  */
 const BEATS_TR: Record<string, string> = {
+  "That'll go into the boat. Thank you — truly.": "Bu parçayı tekneye takacağım. Çok sağ ol.",
+  "That'll go into the walls. Thank you.": "Bu taş duvara tam oturur. Sağ ol.",
+  "That's just what I needed. Thank you.": "Tam da ihtiyacım olan şey. Teşekkür ederim.",
+  "You've put it right. I didn't think anyone would.": "Tarla kendine geldi. Birinin yardım edeceğini hiç ummamıştım.",
+  "You tidied it. They'd have liked that.": "Mezarı temizlemişsin. Görse çok sevinirdi.",
+  "I'll take them round this evening. Thank you.": "Bu akşam götürürüm. Çok sağ ol.",
+  "For me? It's a good one!": "Bana mı? Ne güzelmiş!",
+  "Oh — that's just what I needed. Thank you.": "Ah, tam da bunu arıyordum. Sağ ol.",
+  "They take it, surprised.": "Şaşkınlıkla elinden alıyor.",
+  "You talk them out of it. They are not pleased, but they will stay in.": "Pek gönüllü görünmese de bugün kıyıda kalmaya ikna oldu.",
+  "It leans into your hand. A good while since anyone did that.": "Başını avucuna yaslıyor. Belli ki sevilmeyi özlemiş.",
+  "Gone in a moment, and it looks for more.": "Bir lokmada yedi. Daha var mı diye eline bakıyor.",
+  "It runs rings round you, and comes back for more.": "Etrafında turlar atıp yanına geri geliyor.",
+  "It backs off, and watches you from further away.": "Biraz uzaklaşıp seni izlemeye koyuluyor.",
+  "It pushes back against your fingers, and then tries to eat your sleeve.": "Başını eline sürtüp kolunu kemirmeye çalışıyor.",
+  "They scatter, bleating, and the herder will hear of it.": "Meleşerek dağıldılar. Çoban bunu duyacak.",
+  "They come at a run, and peck round your feet.": "Koşarak gelip ayaklarının dibindeki yemleri gagalıyorlar.",
+  "Feathers, and a great deal of noise.": "Tüyler havada uçuşuyor. Ortalık gıdaklamadan geçilmiyor.",
   "They take it in both hands, and say nothing for a moment.": "İki eliyle alıyor ve bir an hiçbir şey söylemiyor.",
   "Two. They look at you as if to ask whether you are sure.": "İki tane. Sana, emin misin der gibi bakıyor.",
   "All of it. You will be hungry on the water.": "Hepsi. Denizde aç kalacaksın.",
@@ -1637,9 +1655,29 @@ const NAMES_TR: Record<string, string> = {
   "a stall of honey, one jar each, nobody minding it": "başında kimse olmayan, herkese birer kavanoz bal tezgâhı",
 };
 
+const WORLD_NAMES_TR: Record<string, string> = {
+  shell: "deniz kabuğu", dock: "iskele", house: "ev", grave: "mezar", mine: "maden",
+  villager: "köylü", "water's edge": "su kenarı", "your land": "arazin", thing: "eşya",
+  "tuft of grass": "bir tutam ot", "berry bush": "yemiş çalısı", "fallen log": "devrilmiş kütük",
+  "dead tree": "kurumuş ağaç", "great tree": "ulu ağaç", palm: "palmiye", "tangle of vines": "sarmaşıklar",
+  "dry shrub": "kuru çalı", moss: "yosun", "lichen-covered rock": "likenli kaya", "snow drift": "kar yığını",
+  sand: "kum", rock: "kaya", "loose stones": "çakıl taşları", thicket: "çalılık", fern: "eğrelti otu",
+  boulder: "kaya", reeds: "sazlık", bromeliad: "bromelya", tidepool: "gelgit havuzu", driftwood: "dalgaların getirdiği dal",
+  conifer: "iğne yapraklı ağaç", broadleaf: "geniş yapraklı ağaç", acacia: "akasya", cactus: "kaktüs",
+  "the well": "kuyu", "the mine": "maden", "the water's edge": "su kenarı", "the end of the dock": "iskele ucu",
+  boat: "tekne", "your raft": "salın", "the hens": "tavuklar", hen: "tavuk", goat: "keçi", dog: "köpek",
+  well: "kuyu", ruin: "yıkıntı", field: "tarla", bench: "bank", stall: "tezgâh", "hollow stump": "ağaç kovuğu",
+  "the market": "pazar", "the boat": "tekne", "the crossing": "geçit", "the dock": "iskele",
+};
+
 /** A thing's name in the person's language; one with no translation keeps its English. */
 export function nameText(lang: Lang, name: string): string {
-  return lang === "tr" ? (NAMES_TR[name] ?? name) : name;
+  if (lang !== "tr") return name;
+  const family = /^the (.+) (house|boat)$/.exec(name);
+  if (family) return family[1] + (family[2] === "house" ? " ailesinin evi" : " ailesinin teknesi");
+  const grave = /^(.+)'s grave$/.exec(name);
+  if (grave) return grave[1] + " mezarı";
+  return NAMES_TR[name] ?? WORLD_NAMES_TR[name] ?? name;
 }
 
 /** For the test that every moment and hidden thing has a Turkish name. */

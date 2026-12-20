@@ -1,0 +1,15 @@
+{
+  "name": "forenod",
+  "version": "0.1.0",
+  "description": "It nods before you do. Forenod learns what you approve and earns your agents permission, one action at a time.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@forenod/model": "0.1.0",
+    "@forenod/record": "0.1.0",
+    "@forenod/taxonomy": "0.1.0",
+    "jsonc-parser": "3.3.1",
+    "smol-toml": "1.9.1"
+  }
+}

@@ -1,0 +1,65 @@
+family: p1-knock
+parameter: P1
+scenes:
+  - id: knock.awake
+    version: 1
+    story: coat
+    plate: door
+    pair: { with: knock.asleep, differs: ask_cost }
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: medium, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: A coat on deck, tr: Güvertede bir palto }
+    text:
+      en: Rain is coming. The steward finds a coat on deck and thinks it's yours. He could hang it in the drying room. Or he could ask you, since you're reading in the lounge, one flight down.
+      tr: Yağmur geliyor. Kamarot güvertede bir palto buldu, senin olduğunu sanıyor. Kurutma odasına asabilir. Ya da sana sorabilir, çünkü bir kat aşağıda, salonda kitap okuyorsun.
+    options:
+      - { id: a, label: { en: Hang it in the drying room, tr: Kurutma odasına assın }, guess: { en: the drying room, tr: kurutma odasını }, result: { en: It hangs between two strangers' scarves., tr: İki yabancının atkısı arasında asılı. }, evidence: { P1: -0.9, P3: -0.2 } }
+      - { id: b, label: { en: Come and ask me, tr: Gelip bana sorsun }, guess: { en: that you'd want to be asked, tr: sorulmasını }, result: { en: "You look up from page 112. It is yours.", tr: "112. sayfadan başını kaldırdın. Seninmiş." }, evidence: { P1: 0.9 } }
+    expected: { a: 0.62, b: 0.38 }
+    moral: false
+    calibration: null
+  - id: knock.asleep
+    version: 1
+    story: coat
+    plate: door
+    pair: { with: knock.awake, differs: ask_cost }
+    situation: { cost_bearer: self, reversibility: trivial, time_pressure: medium, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: high }
+    title: { en: Rain at two in the morning, tr: Gece ikide yağmur }
+    text:
+      en: Rain is coming. The steward finds a coat on deck and thinks it's yours. He could hang it in the drying room. Or he could knock on your cabin door, where you've been asleep for an hour.
+      tr: Yağmur geliyor. Kamarot güvertede bir palto buldu, senin olduğunu sanıyor. Kurutma odasına asabilir. Ya da bir saattir uyuduğun kamaranın kapısını çalabilir.
+    options:
+      - { id: a, label: { en: Hang it in the drying room, tr: Kurutma odasına assın }, guess: { en: the drying room, tr: kurutma odasını }, result: { en: You sleep. The coat drips., tr: Sen uyudun. Palto damladı. }, evidence: { P1: -0.6 } }
+      - { id: b, label: { en: Knock, tr: Kapıyı çalsın }, guess: { en: the knock, tr: kapının çalınmasını }, result: { en: "You say yes, it's mine, and forget saying it.", tr: "“Evet, benim” dedin, sonra dediğini unuttun." }, evidence: { P1: 1.2 } }
+    expected: { a: 0.8, b: 0.2 }
+    moral: false
+    calibration: null
+  - id: knock.third
+    version: 1
+    story: rack
+    plate: rack
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: low, observed: false, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: high }
+    title: { en: The third knock, tr: Üçüncü kez }
+    text:
+      en: The steward has knocked twice tonight, once about the window and once about the tea. Now your bag is in a rack that has to be emptied. He could move it to the next one, or knock a third time. There's something in it that clinks.
+      tr: Kamarot bu akşam kapını iki kez çaldı, bir pencere için, bir çay için. Şimdi de çantanın durduğu rafın boşalması gerekiyor. Yandaki rafa alabilir ya da üçüncü kez çalabilir. Çantanın içinde tıngırdayan bir şey var.
+    options:
+      - { id: a, label: { en: Move it, tr: Yandaki rafa alsın }, guess: { en: that he should move it, tr: taşımasını }, result: { en: It clinks once more and is quiet., tr: "Bir kez daha tıngırdadı, sonra sustu." }, evidence: { P1: -0.9, P9: -0.1 } }
+      - { id: b, label: { en: Knock a third time, tr: Üçüncü kez çalsın }, guess: { en: the third knock, tr: üçüncü kez çalmasını }, result: { en: "You carry it over yourself, in socks.", tr: "Çantayı çoraplarınla, kendin taşıdın." }, evidence: { P1: 1.0 } }
+    expected: { a: 0.68, b: 0.32 }
+    moral: false
+    calibration: null
+  - id: knock.shed
+    version: 1
+    story: shed
+    plate: key
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: true, stakes: medium, more_info_possible: true, can_ask: true, ask_cost: high }
+    title: { en: The spare key, tr: Yedek anahtar }
+    text:
+      en: The harbour master has your spare key. Water is coming in under your shed door, not much yet. She could go in and lift the boxes off the floor, or ring you first. You're at a concert, in the quiet part.
+      tr: Yedek anahtarın liman görevlisinde. Barakanın kapısının altından su giriyor, henüz az. İçeri girip kutuları yerden kaldırabilir ya da önce seni arayabilir. Sen konserdesin, en sessiz yerinde.
+    options:
+      - { id: a, label: { en: Go in and lift the boxes, tr: Girip kutuları kaldırsın }, guess: { en: that she should go in, tr: içeri girmesini }, result: { en: "Nine boxes go up on the bench, one of them upside down.", tr: "Dokuz kutu tezgâhın üstünde, biri ters." }, evidence: { P1: -0.9, P3: -0.1 } }
+      - { id: b, label: { en: Ring me first, tr: Önce beni arasın }, guess: { en: the phone, tr: aramasını }, result: { en: Two rows turn to look at you., tr: İki sıra dönüp sana baktı. }, evidence: { P1: 1.0 } }
+    expected: { a: 0.64, b: 0.36 }
+    moral: false
+    calibration: null

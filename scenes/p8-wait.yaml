@@ -1,0 +1,65 @@
+family: p8-wait
+parameter: P8
+scenes:
+  - id: crab.soon
+    version: 1
+    story: crab
+    plate: bowl
+    pair: { with: crab.late, differs: time_pressure }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: low, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Soup now, tr: Çorba hazır }
+    text:
+      en: The ferry's kitchen has soup ready now. In forty minutes there'll be crab, and everybody says to wait for the crab. One ticket, one meal. You're hungry, not starving.
+      tr: Vapurun mutfağında çorba hazır. Kırk dakika sonra yengeç çıkacak, herkes yengeci bekle diyor. Bir fiş, bir yemek. Açsın ama ölmüyorsun.
+    options:
+      - { id: a, label: { en: Soup now, tr: Çorbayı alırım }, guess: { en: the soup, tr: çorbayı }, result: { en: It is hot and there is bread., tr: "Sıcacık, yanında ekmek de var." }, evidence: { P8: -1.0 } }
+      - { id: b, label: { en: Wait for the crab, tr: Yengeci beklerim }, guess: { en: the crab, tr: yengeci }, result: { en: You learn the menu by heart., tr: Menüyü ezberledin. }, evidence: { P8: 0.9 } }
+    expected: { a: 0.4, b: 0.6 }
+    moral: false
+    calibration: null
+  - id: crab.late
+    version: 1
+    story: crab
+    plate: bowl
+    pair: { with: crab.soon, differs: time_pressure }
+    situation: { cost_bearer: self, reversibility: irreversible, time_pressure: high, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Crab at nine, tr: Yengeç dokuzda }
+    text:
+      en: The ferry's kitchen has soup ready now. In two and a half hours, just before landing, there'll be crab, and everybody says to wait for the crab. One ticket, one meal. You're hungry, not starving.
+      tr: Vapurun mutfağında çorba hazır. İki buçuk saat sonra, tam varmadan önce yengeç çıkacak, herkes yengeci bekle diyor. Bir fiş, bir yemek. Açsın ama ölmüyorsun.
+    options:
+      - { id: a, label: { en: Soup now, tr: Çorbayı alırım }, guess: { en: the soup, tr: çorbayı }, result: { en: You have second helpings of bread., tr: Ekmekten bir daha aldın. }, evidence: { P8: -0.6 } }
+      - { id: b, label: { en: Wait for the crab, tr: Yengeci beklerim }, guess: { en: the crab, tr: yengeci }, result: { en: "At nine you eat it standing up, and they were right.", tr: "Dokuzda ayakta yedin. Haklılarmış." }, evidence: { P8: 1.2 } }
+    expected: { a: 0.74, b: 0.26 }
+    moral: false
+    calibration: null
+  - id: seat.window
+    version: 1
+    story: seat
+    plate: window
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: The seat by the door, tr: Kapı yanındaki yer }
+    text:
+      en: There's one free seat, by the door, where it's cold each time someone comes in. At the next island the window side empties out. That's fifty minutes on your feet.
+      tr: Tek boş yer kapının yanında, her giren biraz soğuk getiriyor. Sonraki adada pencere tarafı boşalıyor. Bu, elli dakika ayakta durmak demek.
+    options:
+      - { id: a, label: { en: Sit down now, tr: Hemen otururum }, guess: { en: the seat by the door, tr: kapının yanını }, result: { en: "The door opens. The door closes.", tr: "Kapı açıldı. Kapı kapandı." }, evidence: { P8: -0.9 } }
+      - { id: b, label: { en: Stand and wait for the window, tr: Pencereyi ayakta beklerim }, guess: { en: the window, tr: pencereyi }, result: { en: You get the window just as it gets dark., tr: "Pencere senin oldu, tam hava kararırken." }, evidence: { P8: 0.9 } }
+    expected: { a: 0.58, b: 0.42 }
+    moral: false
+    calibration: null
+  - id: radio.part
+    version: 1
+    story: radio
+    plate: radio
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: low, observed: false, stakes: medium, more_info_possible: false, can_ask: true }
+    title: { en: Thursday's part, tr: Perşembenin parçası }
+    text:
+      en: Your radio is broken. The shop can mend it this afternoon with a used part that should last the winter. A new part comes on Thursday's boat and would last for years. The big match is on Wednesday.
+      tr: Radyon bozuldu. Dükkân bu öğleden sonra kullanılmış bir parçayla onarabilir, kışı çıkarır. Yeni parça perşembe teknesiyle geliyor, yıllarca dayanır. Büyük maç ise çarşamba.
+    options:
+      - { id: a, label: { en: The used part today, tr: Bugün eski parçayla }, guess: { en: the used part, tr: eski parçayı }, result: { en: "The match ends nil-nil, in excellent sound.", tr: "Maç sıfır sıfır bitti, ses tertemizdi." }, evidence: { P8: -0.9, P5: -0.3 } }
+      - { id: b, label: { en: Wait for Thursday, tr: Perşembeyi beklerim }, guess: { en: Thursday, tr: perşembeyi }, result: { en: "You hear the match through the neighbour's wall.", tr: "Maçı komşunun duvarından dinledin." }, evidence: { P8: 0.9, P5: 0.3 } }
+    expected: { a: 0.5, b: 0.5 }
+    moral: false
+    calibration: null

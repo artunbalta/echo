@@ -1,0 +1,71 @@
+family: p2-reversibility-ticket
+parameter: P2
+scenes:
+  - id: ticket.hard
+    version: 1
+    story: ticket
+    plate: booth
+    pair: { with: ticket.easy, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true }
+    title: { en: The earlier ferry, tr: Erken vapur }
+    text:
+      en: The harbour clerk can move your ticket to the earlier ferry. You'd be home an hour sooner. But once it's changed it can't be changed back, and you're not sure your friend will reach the pier in time to come with you. The clerk is waiting.
+      tr: Gişedeki görevli biletini erken vapura alabilir. Bir saat önce evde olursun. Ama bir kez değişirse geri dönüşü yok ve arkadaşının iskeleye yetişip yetişmeyeceğini bilmiyorsun. Görevli bekliyor.
+    options:
+      - { id: a, label: { en: Change it now, tr: Hemen değiştirsin }, guess: { en: the earlier ferry, tr: erken vapuru }, result: { en: The stamp comes down before you finish the word., tr: "Sözün bitmeden damga indi." }, evidence: { P2: -1.0, P1: -0.4 } }
+      - { id: b, label: { en: Keep the later ferry, tr: Geç vapurda kalayım }, guess: { en: the later ferry, tr: geç vapuru }, result: { en: You have an hour and a bench., tr: Bir saatin ve bir bankın var. }, evidence: { P2: 0.8, P8: 0.4 } }
+      - { id: c, label: { en: Ask the clerk to hold it ten minutes, tr: On dakika bekletmesini isterim }, guess: { en: the ten minutes, tr: on dakikayı }, result: { en: The clerk turns the little sign round. Ten minutes., tr: "Görevli küçük tabelayı çevirdi. On dakika." }, evidence: { P2: 0.6, P4: 0.6, P1: 0.5 } }
+    expected: { a: 0.28, b: 0.3, c: 0.42 }
+    moral: false
+    calibration: null
+  - id: ticket.easy
+    version: 1
+    story: ticket
+    plate: booth
+    pair: { with: ticket.hard, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true }
+    title: { en: Until it sails, tr: Kalkana kadar }
+    text:
+      en: The harbour clerk can move your ticket to the earlier ferry. You'd be home an hour sooner. You can switch back for free until it sails, and you're not sure your friend will reach the pier in time to come with you. The clerk is waiting.
+      tr: Gişedeki görevli biletini erken vapura alabilir. Bir saat önce evde olursun. Vapur kalkana kadar ücretsiz geri alabilirsin ve arkadaşının iskeleye yetişip yetişmeyeceğini bilmiyorsun. Görevli bekliyor.
+    options:
+      - { id: a, label: { en: Change it now, tr: Hemen değiştirsin }, guess: { en: the earlier ferry, tr: erken vapuru }, result: { en: "The new ticket is still warm from the machine.", tr: "Yeni bilet makineden sıcak çıktı." }, evidence: { P2: -0.3, P1: -0.4 } }
+      - { id: b, label: { en: Keep the later ferry, tr: Geç vapurda kalayım }, guess: { en: the later ferry, tr: geç vapuru }, result: { en: A gull takes the bench before you do., tr: Banka senden önce bir martı oturdu. }, evidence: { P2: 0.3, P8: 0.4 } }
+      - { id: c, label: { en: Ask the clerk to hold it ten minutes, tr: On dakika bekletmesini isterim }, guess: { en: the ten minutes, tr: on dakikayı }, result: { en: "The clerk shrugs. You can switch back anyway.", tr: "Görevli omuz silkti. Nasılsa geri alabiliyorsun." }, evidence: { P2: 0.2, P4: 0.6, P1: 0.6 } }
+    expected: { a: 0.6, b: 0.17, c: 0.23 }
+    moral: false
+    calibration: null
+  - id: cabin.hard
+    version: 1
+    story: cabin
+    plate: cabin
+    pair: { with: cabin.easy, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: hard, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true }
+    title: { en: The other cabin, tr: Öbür kamara }
+    text:
+      en: The purser offers you a bigger cabin for the night. It may be close to the engine; he isn't sure. If you take it, yours goes to the next person in the queue, and there's no way back. The key is on the counter.
+      tr: Görevli bu gece için sana daha büyük bir kamara öneriyor. Makine dairesine yakın olabilir, emin değil. Alırsan seninki sıradakine geçecek ve geri dönüş yok. Anahtar tezgâhın üstünde.
+    options:
+      - { id: a, label: { en: Take the bigger cabin, tr: Büyük kamarayı alırım }, guess: { en: the bigger cabin, tr: büyük kamarayı }, result: { en: "It hums a little. It has two windows.", tr: "Hafifçe uğulduyor. İki penceresi var." }, evidence: { P2: -1.0, P1: -0.2 } }
+      - { id: b, label: { en: Keep mine, tr: Benimkinde kalırım }, guess: { en: your own cabin, tr: kendi kamaranı }, result: { en: You know where the light switch is., tr: Işığın düğmesinin yerini biliyorsun. }, evidence: { P2: 0.9 } }
+      - { id: c, label: { en: "Go and listen first, and maybe lose it", tr: "Önce gidip dinlerim, kaçarsa kaçar" }, guess: { en: that you'd go and listen, tr: gidip dinlemeni }, result: { en: You put your ear to a wall that isn't yours yet., tr: Henüz senin olmayan bir duvara kulağını dayadın. }, evidence: { P2: 0.5, P4: 0.8 } }
+    expected: { a: 0.27, b: 0.35, c: 0.38 }
+    moral: false
+    calibration: null
+  - id: cabin.easy
+    version: 1
+    story: cabin
+    plate: cabin
+    pair: { with: cabin.hard, differs: reversibility }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: medium, more_info_possible: true, can_ask: true }
+    title: { en: Until midnight, tr: Gece yarısına kadar }
+    text:
+      en: The purser offers you a bigger cabin for the night. It may be close to the engine; he isn't sure. If you don't like it you can move back any time before midnight. The key is on the counter.
+      tr: Görevli bu gece için sana daha büyük bir kamara öneriyor. Makine dairesine yakın olabilir, emin değil. Beğenmezsen gece yarısına kadar geri dönebilirsin. Anahtar tezgâhın üstünde.
+    options:
+      - { id: a, label: { en: Take the bigger cabin, tr: Büyük kamarayı alırım }, guess: { en: the bigger cabin, tr: büyük kamarayı }, result: { en: You leave one bag behind in case., tr: "Ne olur ne olmaz, bir çantanı bıraktın." }, evidence: { P2: -0.3, P1: -0.2 } }
+      - { id: b, label: { en: Keep mine, tr: Benimkinde kalırım }, guess: { en: your own cabin, tr: kendi kamaranı }, result: { en: The bed is already warm., tr: Yatak çoktan ısınmıştı. }, evidence: { P2: 0.4, P8: 0.1 } }
+      - { id: c, label: { en: "Go and listen first, and maybe lose it", tr: "Önce gidip dinlerim, kaçarsa kaçar" }, guess: { en: that you'd go and listen, tr: gidip dinlemeni }, result: { en: It sounds like a cat. A large one., tr: "Kedi gibi bir ses. Büyükçe bir kedi." }, evidence: { P2: 0.2, P4: 0.8 } }
+    expected: { a: 0.6, b: 0.2, c: 0.2 }
+    moral: false
+    calibration: null

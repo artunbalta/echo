@@ -1,0 +1,164 @@
+family: p13-help
+parameter: P13
+work: { en: 'A colleague is stuck and your own work is waiting. Stop for them?', tr: 'Bir iş arkadaşın takıldı, senin işin de bekliyor. Durur musun?' }
+scenes:
+  - id: trunk.evening
+    version: 1
+    story: trunk
+    plate: stairs
+    pair: { with: trunk.ferry, differs: time_pressure }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: Ninety steps, tr: Doksan basamak }
+    text:
+      en: "Somebody is hauling a trunk up the ninety steps from the harbour, one step at a time. You're on your way down. You have nothing to do until supper."
+      tr: "Biri limandan yukarı, doksan basamağı koca bir sandıkla çıkıyor, basamak basamak. Sen iniyorsun. Akşam yemeğine kadar işin yok."
+    options:
+      - id: a
+        label: { en: Take the other end, tr: Öbür ucundan tutarım }
+        guess: { en: "that you'd take the other end", tr: sandığın ucundan tutmanı }
+        result: { en: 'Halfway up you both sit down on it, and look at the sea.', tr: Yarı yolda ikiniz de üstüne oturup denize baktınız. }
+        evidence: { P13: 0.6 }
+      - id: b
+        label: { en: Wish them luck, tr: “Kolay gelsin” derim }
+        guess: { en: "that you'd wish them luck", tr: kolay gelsin demeni }
+        result: { en: '“Thirty-one,” they say, and go on counting.', tr: '“Otuz bir,” dedi, saymaya devam etti.' }
+        evidence: { P13: -1.1, P14: 0.1 }
+    expected: { a: 0.7, b: 0.3 }
+    moral: false
+    calibration: null
+  - id: trunk.ferry
+    version: 1
+    story: trunk
+    plate: stairs
+    pair: { with: trunk.evening, differs: time_pressure }
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: high, observed: false, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: Eight minutes, tr: Sekiz dakika }
+    text:
+      en: "Somebody is hauling a trunk up the ninety steps from the harbour, one step at a time. You're on your way down. Your ferry goes in eight minutes, and the next one in two hours."
+      tr: "Biri limandan yukarı, doksan basamağı koca bir sandıkla çıkıyor, basamak basamak. Sen iniyorsun. Vapurun sekiz dakikaya kalkıyor, sonraki iki saat sonra."
+    options:
+      - id: a
+        label: { en: Take the other end, tr: Öbür ucundan tutarım }
+        guess: { en: "that you'd take the other end", tr: sandığın ucundan tutmanı }
+        result: { en: From the top you can see your ferry very well., tr: Yukarıdan vapurun çok güzel görünüyor. }
+        evidence: { P13: 1.2, P8: 0.2 }
+      - id: b
+        label: { en: Wish them luck, tr: “Kolay gelsin” derim }
+        guess: { en: "that you'd wish them luck", tr: kolay gelsin demeni }
+        result: { en: '“Thirty-one,” they say, and go on counting.', tr: '“Otuz bir,” dedi, saymaya devam etti.' }
+        evidence: { P13: -0.5 }
+    expected: { a: 0.3, b: 0.7 }
+    moral: false
+    calibration: null
+  - id: bucket.two
+    version: 1
+    story: bucket
+    plate: dinghy
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: false, stakes: medium, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: A saucepan at two, tr: Gece ikide bir tencere }
+    text:
+      en: "It's two in the morning and raining. Your neighbour is bailing out her boat with a saucepan. She hasn't seen you at the window. You have a bucket, and an early start."
+      tr: "Gece iki, yağmur yağıyor. Komşun teknesindeki suyu bir tencereyle boşaltıyor. Pencerede olduğunu görmedi. Bir kovan var, sabah da erken kalkacaksın."
+    options:
+      - id: a
+        label: { en: Go down with the bucket, tr: 'Kovayı alır, inerim' }
+        guess: { en: the bucket, tr: kovayla inmeni }
+        result: { en: 'By three the boat is dry, and neither of you is.', tr: 'Saat üçte tekne kurumuştu, siz kurumamıştınız.' }
+        evidence: { P13: 1.1 }
+      - id: b
+        label: { en: Call down and offer it, tr: 'Seslenir, kovayı öneririm' }
+        guess: { en: "that you'd offer it from the window", tr: pencereden önermeni }
+        result: { en: She catches it with one hand., tr: Tek eliyle havada yakaladı. }
+        evidence: { P13: 0.2, P14: 0.2 }
+      - id: c
+        label: { en: Go back to bed, tr: Yatağıma dönerim }
+        guess: { en: your bed, tr: yatağına dönmeni }
+        result: { en: In the morning the boat is there. So is the saucepan., tr: Sabah tekne yerinde. Tencere de. }
+        evidence: { P13: -1 }
+    expected: { a: 0.4, b: 0.34, c: 0.26 }
+    moral: true
+    calibration: null
+  - id: form.six
+    version: 1
+    story: six
+    plate: form
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: Question six, tr: Altıncı soru }
+    text:
+      en: "At the harbour office a stranger holds up a form and points at question six. They don't know the language. You do. Your number comes up after two more people."
+      tr: "Liman ofisinde bir yabancı elindeki formu kaldırıp altıncı soruyu gösteriyor. Dili bilmiyor, sen biliyorsun. Sıra sana iki kişi sonra gelecek."
+    options:
+      - id: a
+        label: { en: Go through the whole form with them, tr: Formun hepsini beraber doldururum }
+        guess: { en: the whole form, tr: formun hepsine yardım etmeni }
+        result: { en: The last question asks for a friend on the island. They write your name., tr: 'Son soru, adada bir tanıdık istiyor. Senin adını yazdı.' }
+        evidence: { P13: 1, P8: 0.1 }
+      - id: b
+        label: { en: Help with question six, tr: Altıncı soruya yardım ederim }
+        guess: { en: question six, tr: yalnız altıncıya yardım etmeni }
+        result: { en: It only wanted the date., tr: Yalnız tarihi soruyormuş. }
+        evidence: { P13: 0.1 }
+      - id: c
+        label: { en: Point to the information desk, tr: Danışmayı gösteririm }
+        guess: { en: the information desk, tr: danışmayı göstermeni }
+        result: { en: The desk opens at two. It’s ten past one., tr: Danışma ikide açılıyormuş. Saat biri on geçiyor. }
+        evidence: { P13: -0.9 }
+    expected: { a: 0.36, b: 0.44, c: 0.2 }
+    moral: false
+    calibration: null
+  - id: coins.three
+    version: 1
+    story: coins
+    plate: booth
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: medium, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: Three coins short, tr: Üç lira eksik }
+    text:
+      en: "At the window, the person in front of you is three coins short for the last ferry. They count again. It's still three. The clerk looks at the clock."
+      tr: "Gişede önündeki kişinin son vapur için üç lirası eksik. Bir daha sayıyor. Yine üç lira eksik. Görevli saate bakıyor."
+    options:
+      - id: a
+        label: { en: Put down three coins, tr: Üç lirayı ben koyarım }
+        guess: { en: the three coins, tr: üç lirayı koymanı }
+        result: { en: On board they bring you half an orange., tr: Vapurda sana yarım portakal getirdi. }
+        evidence: { P13: 0.8, P6: -0.3 }
+      - id: b
+        label: { en: Ask the clerk to let them on, tr: Görevliden rica ederim }
+        guess: { en: "that you'd speak to the clerk", tr: görevliyle konuşmanı }
+        result: { en: The clerk finds three coins in a drawer that was empty., tr: Görevli boş çekmecede üç lira buldu. }
+        evidence: { P13: 0.5, P12: 0.3, P11: 0.3, P10: 0.2 }
+      - id: c
+        label: { en: Look at the sea, tr: Denize bakarım }
+        guess: { en: the sea, tr: denize bakmanı }
+        result: { en: They walk home along the shore. It’s a clear night., tr: Kıyıdan yürüyerek eve döndü. Gece açıktı. }
+        evidence: { P13: -1, P15: -0.2 }
+    expected: { a: 0.56, b: 0.2, c: 0.24 }
+    moral: true
+    calibration: null
+  - id: dog.lead
+    version: 1
+    story: dog
+    plate: dog
+    situation: { cost_bearer: self, reversibility: easy, time_pressure: high, observed: false, stakes: low, more_info_possible: true, can_ask: true, ask_cost: low }
+    title: { en: A dog with his own lead, tr: İpi kendinde bir köpek }
+    text:
+      en: "A dog is sitting on the pier with his lead in his mouth, and nobody at the other end of it. Your ferry goes in ten minutes. He has decided that you look like somebody who knows things."
+      tr: "İskelede bir köpek oturuyor, tasma ipi ağzında, öbür ucunda kimse yok. Vapurun on dakikaya kalkıyor. Köpek, senin bir şeyler bildiğine karar vermiş."
+    options:
+      - id: a
+        label: { en: Look for his owner, tr: Sahibini ararım }
+        guess: { en: "that you'd look for the owner", tr: sahibini aramanı }
+        result: { en: The owner was buying him a sausage. Now there are two., tr: 'Sahibi ona sosis alıyormuş. Şimdi iki tane var, biri senin.' }
+        evidence: { P13: 1, P9: 0.2 }
+      - id: b
+        label: { en: Leave him with the clerk, tr: Görevliye bırakırım }
+        guess: { en: the clerk, tr: görevliye bırakmanı }
+        result: { en: The clerk puts a cap on him. He looks like staff., tr: Görevli başına kasketini taktı. Personele benzedi. }
+        evidence: { P13: 0.1, P4: 0.1 }
+      - id: c
+        label: { en: Go on board, tr: Vapura binerim }
+        guess: { en: the ferry, tr: vapuru }
+        result: { en: 'He is on the next one, by the window.', tr: 'Bir sonraki vapurdaymış, pencere kenarında.' }
+        evidence: { P13: -0.9 }
+    expected: { a: 0.36, b: 0.42, c: 0.22 }
+    moral: false
+    calibration: null

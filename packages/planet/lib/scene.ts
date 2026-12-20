@@ -287,8 +287,9 @@ function valueNoise(
   const gy = Math.floor(y / cellM);
   const u = fade(x / cellM - gx);
   const v = fade(y / cellM - gy);
-  const lo = corner(gx, gy) + (corner(gx + 1, gy) - corner(gx, gy)) * u;
-  const hi = corner(gx, gy + 1) + (corner(gx + 1, gy + 1) - corner(gx, gy + 1)) * u;
+  const a = corner(gx, gy), b = corner(gx, gy + 1);
+  const lo = a + (corner(gx + 1, gy) - a) * u;
+  const hi = b + (corner(gx + 1, gy + 1) - b) * u;
   return lo + (hi - lo) * v;
 }
 
@@ -324,6 +325,15 @@ export function createSceneHeight(
   field: TerrainField,
   calibration: Calibration,
   options: SceneHeightOptions,
+): (x: number, y: number) => number {
+  return sceneSampler(patch, field, calibration, options);
+}
+
+// Region construction supplies a dense buffer of macro samples. Isolated
+// props and points outside that lattice keep using the sparse cache.
+function sceneSampler(
+  patch: TangentPatch, field: TerrainField, calibration: Calibration, options: SceneHeightOptions,
+  grid?: { half: number; size: number; ground: Float64Array },
 ): (x: number, y: number) => number {
   const heightScaleM = options.heightScaleM;
   const step = options.resolution;
@@ -364,10 +374,21 @@ export function createSceneHeight(
       const cellM = wavelength;
       const octaveSalt = salt + o;
       const cache = new Map<number, number>();
+      // A drawable octave spans at least two lattice steps. Its compact
+      // array includes the far corner of the last interpolated cell.
+      const edge = grid ? Math.ceil(grid.half * step / cellM) + 1 : 0;
+      const width = 2 * edge + 1;
+      const corners = grid ? new Float64Array(width * width).fill(NaN) : null;
       octaves.push({
         cellM,
         amplitude,
         corner: (i, j) => {
+          if (corners && Math.abs(i) <= edge && Math.abs(j) <= edge) {
+            const idx = (j + edge) * width + i + edge;
+            const value = corners[idx]!;
+            if (!Number.isNaN(value)) return value;
+            return corners[idx] = hashPosition(i * cellM, j * cellM, octaveSalt) * 2 - 1;
+          }
           const k = key(i, j);
           let value = cache.get(k);
           if (value === undefined) {
@@ -383,6 +404,12 @@ export function createSceneHeight(
   }
 
   const groundAt = (i: number, j: number): number => {
+    if (grid && Math.abs(i) <= grid.half && Math.abs(j) <= grid.half) {
+      const idx = (j + grid.half) * grid.size + i + grid.half;
+      const cached = grid.ground[idx]!;
+      if (!Number.isNaN(cached)) return cached;
+      return grid.ground[idx] = macroAt(i * step, j * step);
+    }
     const k = key(i, j);
     let value = ground.get(k);
     if (value === undefined) {
@@ -404,14 +431,14 @@ export function createSceneHeight(
     return lowest;
   };
 
+  const denseOffsets = grid ? new Float64Array(grid.ground.length).fill(NaN) : null;
   const offsetAt = (i: number, j: number): number => {
+    const idx = grid && Math.abs(i) <= grid.half && Math.abs(j) <= grid.half
+      ? (j + grid.half) * grid.size + i + grid.half : -1;
     const k = key(i, j);
-    let value = offset.get(k);
-    if (value === undefined) {
-      const x = i * step;
-      const y = j * step;
-      let sum = 0;
-      for (const octave of octaves) sum += octave.amplitude * valueNoise(x, y, octave.cellM, octave.corner);
+    let value = idx >= 0 ? denseOffsets![idx] : offset.get(k);
+    if (value === undefined || Number.isNaN(value)) {
+
       // The taper reads the LOWEST macro ground within one lattice step, not the ground underfoot.
       //
       // That one word is what makes "no coastline moves" exact rather than nearly true. Every
@@ -424,10 +451,15 @@ export function createSceneHeight(
       //
       // It is also why the taper is a smoothstep of the eroded height rather than a hard test: the
       // ramp is shifted one step seaward, not broken, so nothing steps at the edge of the band.
-      const h = erodedGroundAt(i, j);
-      const t = h <= 0 ? 0 : h >= detail.taperM ? 1 : fade(h / detail.taperM);
-      value = sum * t;
-      offset.set(k, value);
+      const h = groundAt(i, j) <= 0 ? 0 : erodedGroundAt(i, j);
+      value = 0;
+      if (h > 0) {
+        const x = i * step, y = j * step;
+        for (const octave of octaves) value += octave.amplitude * valueNoise(x, y, octave.cellM, octave.corner);
+        if (h < detail.taperM) value *= fade(h / detail.taperM);
+      }
+      if (idx >= 0) denseOffsets![idx] = value;
+      else offset.set(k, value);
     }
     return value;
   };
@@ -999,14 +1031,6 @@ export function buildRegionScene(
     const [lat, lng] = cellToLatLng(c);
     return patch.toLocal(latLngToVec3(lat, lng)) ?? [0, 0];
   });
-  // THE height function, built once and handed out on the scene, so the mesh, the mover, the camera
-  // and every prop are seated by one piece of code. The displacement lives on this same lattice.
-  const heightAt = createSceneHeight(patch, field, calibration, {
-    heightScaleM: opts.heightScaleM,
-    resolution: step,
-    ...("detail" in opts ? { detail: opts.detail } : {}),
-  });
-
   // The lattice: grid line i is at (i - half) * step, so the anchor centre is a vertex and every
   // vertex is an integer multiple of the step. One extra line past the bound each side, so the
   // emitted rim never runs out of corners.
@@ -1021,8 +1045,13 @@ export function buildRegionScene(
   //    step of an inside point. Everything else is never sampled, which is what keeps the corners
   //    of the square from costing 40% of the build.
   const inside = new Uint8Array(n * n);
+  const cellOf = new Int16Array(n * n).fill(-1);
   for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) if (bound.contains(at(i), at(j))) inside[j * n + i] = 1;
+    for (let i = 0; i < n; i++) {
+      const idx = j * n + i;
+      cellOf[idx] = bound.locate(at(i), at(j));
+      if (cellOf[idx]! >= 0) inside[idx] = 1;
+    }
   }
   const needed = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
@@ -1043,7 +1072,7 @@ export function buildRegionScene(
   //    and nothing else, so a vertex shared by two chunks is sampled once and copied twice.
   const heights = new Float64Array(n * n);
   const biomes = new Uint8Array(n * n);
-  const cellOf = new Int16Array(n * n).fill(-1);
+  const macro = new Float64Array(n * n).fill(NaN);
   const biomeIndex = new Map<Biome, number>();
   BIOMES.forEach((b, i) => biomeIndex.set(b, i));
   const cellAtLocal = (x: number, y: number): number => {
@@ -1057,10 +1086,29 @@ export function buildRegionScene(
       if (!needed[idx]) continue;
       const x = at(i);
       const y = at(j);
-      heights[idx] = heightAt(x, y);
-      biomes[idx] = biomeIndex.get(biomeAtLocal(patch, field, calibration, x, y))!;
-      cellOf[idx] = cellAtLocal(x, y);
+      const d = patch.toDirection(x, y);
+      const raw = field.elevation(d);
+      const elevation = normalisedHeight(raw, calibration);
+      macro[idx] = elevation * opts.heightScaleM;
+      const surface = elevation <= 0 ? "ocean" : biome(elevation, field.moisture(d),
+        field.temperatureAtElevation?.(d, raw) ?? field.temperature(d));
+      biomes[idx] = biomeIndex.get(surface)!;
+      // Interior membership was already decided by the projected H3 polygons.
+      // Delegate ties and the one-step rim to the exact spherical cell lookup.
+      const c = cellOf[idx]!;
+      if (c < 0 || cellOf[idx-1] !== c || cellOf[idx+1] !== c || cellOf[idx-n] !== c || cellOf[idx+n] !== c) {
+        cellOf[idx] = cellAtLocal(x, y);
+      }
     }
+  }
+
+  const heightAt = sceneSampler(patch, field, calibration, {
+    heightScaleM: opts.heightScaleM, resolution: step,
+    ...("detail" in opts ? { detail: opts.detail } : {}),
+  }, { half, size: n, ground: macro });
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const idx = j * n + i;
+    if (needed[idx]) heights[idx] = heightAt(at(i), at(j));
   }
 
   // 3. Vertex normals by central difference over the lattice, in three's frame. A local normal is

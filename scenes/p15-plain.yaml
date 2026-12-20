@@ -1,0 +1,180 @@
+family: p15-plain
+parameter: P15
+work: { en: 'The work isn’t good enough, and they ask what you think. How plainly do you say it?', tr: 'İş yeterince iyi değil ve sana soruyorlar. Ne kadar açık söylersin?' }
+scenes:
+  - id: soup.alone
+    version: 1
+    story: soup
+    plate: bowl
+    talk: true
+    pair: { with: soup.table, differs: observed }
+    situation: { cost_bearer: other, reversibility: easy, time_pressure: none, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: How was the soup?, tr: Çorba nasıldı? }
+    text:
+      en: "The cook has made the soup himself tonight. It was far too salty. He comes out wiping his hands and asks you how it was. There's nobody else at your table."
+      tr: "Aşçı bu akşam çorbayı kendi yapmış. Fazlasıyla tuzluydu. Ellerini silerek çıkıyor ve nasıl olduğunu soruyor. Masanda başka kimse yok."
+    options:
+      - id: a
+        label: { en: “Too salty for me.”, tr: “Bana fazla tuzlu geldi.” }
+        guess: { en: "that you'd tell him", tr: tuzlu olduğunu söylemeni }
+        result: { en: 'He tastes it, and drinks a whole glass of water.', tr: 'Tadına baktı, üstüne bir bardak su içti.' }
+        evidence: { P15: 1 }
+      - id: b
+        label: { en: “I loved the bread.”, tr: “Ekmeğe bayıldım.” }
+        guess: { en: the bread, tr: ekmeği övmeni }
+        result: { en: '“The bread,” he says, “is from the shop.”', tr: '“Ekmek,” dedi, “dükkândan.”' }
+        evidence: { P15: -0.9 }
+      - id: c
+        label: { en: '“Lovely. A little less salt, maybe?”', tr: “Ellerine sağlık. Tuzu az olsa tam olur.” }
+        guess: { en: "that you'd put it gently", tr: yumuşatarak söylemeni }
+        result: { en: He writes “less salt” on his sleeve., tr: Kolunun kenarına “az tuz” yazdı. }
+        evidence: { P15: 0.2, P14: 0.6 }
+    expected: { a: 0.28, b: 0.28, c: 0.44 }
+    moral: false
+    calibration: null
+  - id: soup.table
+    version: 1
+    story: soup
+    plate: bowl
+    talk: true
+    pair: { with: soup.alone, differs: observed }
+    situation: { cost_bearer: other, reversibility: easy, time_pressure: none, observed: true, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: Nine spoons stop, tr: Dokuz kaşık durdu }
+    text:
+      en: "The cook has made the soup himself tonight. It was far too salty. He comes out wiping his hands and asks you how it was. Nine spoons stop in the air."
+      tr: "Aşçı bu akşam çorbayı kendi yapmış. Fazlasıyla tuzluydu. Ellerini silerek çıkıyor ve nasıl olduğunu sana soruyor. Dokuz kaşık havada duruyor."
+    options:
+      - id: a
+        label: { en: “Too salty for me.”, tr: “Bana fazla tuzlu geldi.” }
+        guess: { en: "that you'd tell him", tr: tuzlu olduğunu söylemeni }
+        result: { en: Nine people breathe out., tr: Dokuz kişi derin bir nefes aldı. }
+        evidence: { P15: 1.2, P7: -0.4, P11: 0.2 }
+      - id: b
+        label: { en: “I loved the bread.”, tr: “Ekmeğe bayıldım.” }
+        guess: { en: the bread, tr: ekmeği övmeni }
+        result: { en: '“The bread,” he says, “is from the shop.”', tr: '“Ekmek,” dedi, “dükkândan.”' }
+        evidence: { P15: -0.7, P7: 0.3 }
+      - id: c
+        label: { en: '“Lovely. A little less salt, maybe?”', tr: “Ellerine sağlık. Tuzu az olsa tam olur.” }
+        guess: { en: "that you'd put it gently", tr: yumuşatarak söylemeni }
+        result: { en: He writes “less salt” on his sleeve., tr: Kolunun kenarına “az tuz” yazdı. }
+        evidence: { P15: 0.3, P14: 0.5 }
+    expected: { a: 0.16, b: 0.42, c: 0.42 }
+    moral: false
+    calibration: null
+  - id: poem.hour
+    version: 1
+    story: poem
+    plate: page
+    talk: true
+    situation: { cost_bearer: other, reversibility: hard, time_pressure: high, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: She reads in an hour, tr: Bir saat sonra okuyacak }
+    text:
+      en: "A friend shows you the poem she'll read tonight in front of everybody. The first half is beautiful. The second half isn't, yet. She reads in an hour, and she's asking you."
+      tr: "Bir arkadaşın bu akşam herkesin önünde okuyacağı şiiri gösteriyor. İlk yarısı çok güzel. İkinci yarısı henüz değil. Bir saat sonra okuyacak ve sana soruyor."
+    options:
+      - id: a
+        label: { en: “Stop after the first half.”, tr: “İlk yarıda bitir.” }
+        guess: { en: "that you'd tell her to cut it", tr: kesmesini söylemeni }
+        result: { en: She reads half a poem. The room goes quiet at the right place., tr: Yarım şiir okudu. Salon tam yerinde sustu. }
+        evidence: { P15: 1, P12: 0.2 }
+      - id: b
+        label: { en: “The first half is beautiful.”, tr: “İlk yarısı çok güzel.” }
+        guess: { en: the first half, tr: ilk yarısını övmeni }
+        result: { en: '“And the second?” she says. You both look at the sea.', tr: '“Ya ikincisi?” dedi. İkiniz de denize baktınız.' }
+        evidence: { P15: -0.8, P14: 0.3 }
+      - id: c
+        label: { en: “Shall we do the end together?”, tr: “Sonuna beraber bakalım mı?” }
+        guess: { en: "that you'd offer to help", tr: yardım önermeni }
+        result: { en: You find one word to take out. It’s the right one., tr: Çıkarılacak bir kelime buldunuz. Doğru kelimeydi. }
+        evidence: { P15: 0.1, P13: 0.8, P14: 0.2 }
+    expected: { a: 0.26, b: 0.36, c: 0.38 }
+    moral: false
+    calibration: null
+  - id: games.saturday
+    version: 1
+    story: games
+    plate: letters
+    talk: true
+    situation: { cost_bearer: other, reversibility: easy, time_pressure: low, observed: false, stakes: low, more_info_possible: false, can_ask: false }
+    title: { en: 'Games, with teams', tr: Takımlı oyunlar }
+    text:
+      en: "Somebody you like invites you for Saturday. There will be games, with teams. You would rather be anywhere else. They're holding the list and a pencil."
+      tr: "Sevdiğin biri seni cumartesi günü için çağırıyor. Takımlı oyunlar olacak. Başka herhangi bir yerde olmayı yeğlersin. Elinde liste ve kalemle bekliyor."
+    options:
+      - id: a
+        label: { en: '“No, that’s not for me.”', tr: '“Yok, bana göre değil.”' }
+        guess: { en: a plain no, tr: düz bir hayır }
+        result: { en: '“Good,” they say. “Somebody honest. Come on Sunday.”', tr: '“İyi,” dedi. “Dürüst biri. Sen pazar gel.”' }
+        evidence: { P15: 1, P14: -0.2 }
+      - id: b
+        label: { en: “I’ll come if I can.”, tr: '“Bakarım, olursa gelirim.”' }
+        guess: { en: a maybe, tr: bakarım demeni }
+        result: { en: They write you down in pencil., tr: Adını kurşun kalemle yazdı. }
+        evidence: { P15: -1 }
+      - id: c
+        label: { en: “Not Saturday. Coffee on Sunday?”, tr: “Cumartesi olmaz. Pazar kahve?” }
+        guess: { en: "that you'd offer another day", tr: başka gün önermeni }
+        result: { en: Sunday it is. There are no teams., tr: Pazar oldu. Takım yok. }
+        evidence: { P15: 0, P14: 0.6 }
+    expected: { a: 0.22, b: 0.42, c: 0.36 }
+    moral: false
+    calibration: null
+  - id: goat.path
+    version: 1
+    story: goat
+    plate: map
+    talk: true
+    situation: { cost_bearer: both, reversibility: easy, time_pressure: low, observed: true, stakes: low, more_info_possible: false, can_ask: true, ask_cost: low }
+    title: { en: A wall with a goat on it, tr: Üstünde keçi olan duvar }
+    text:
+      en: "The guide is leading eleven people up the wrong path. He's very sure, and tells good stories. You know this path. It ends at a wall with a goat on it."
+      tr: "Rehber on bir kişiyi yanlış patikadan çıkarıyor. Kendinden çok emin, hikâyeleri de güzel. Sen bu patikayı biliyorsun. Sonunda bir duvar var, üstünde de bir keçi."
+    options:
+      - id: a
+        label: { en: “This is the wrong way.”, tr: “Bu yol yanlış.” }
+        guess: { en: "that you'd say so", tr: yanlış demeni }
+        result: { en: '“Is it?” says the guide. “Then who built the wall?”', tr: '“Öyle mi?” dedi rehber. “Duvarı kim yaptı o zaman?”' }
+        evidence: { P15: 1, P7: -0.5, P11: 0.2 }
+      - id: b
+        label: { en: “Can I show you something on the map?”, tr: “Haritada bir şey gösterebilir miyim?” }
+        guess: { en: "that you'd take him aside", tr: kenara çekip söylemeni }
+        result: { en: 'He tells a shorter story, and turns round at the end of it.', tr: Daha kısa bir hikâye anlatıp sonunda geri döndü. }
+        evidence: { P15: 0.2, P7: 0.5, P14: 0.2 }
+      - id: c
+        label: { en: Enjoy the stories, tr: Hikâyelerin tadını çıkarırım }
+        guess: { en: the stories, tr: hikâyeleri dinlemeni }
+        result: { en: The goat is a great success., tr: Keçi çok beğenildi. }
+        evidence: { P15: -1, P12: -0.3 }
+    expected: { a: 0.26, b: 0.48, c: 0.26 }
+    moral: false
+    calibration: null
+  - id: coat.yellow
+    version: 1
+    story: yellow
+    plate: coat
+    talk: true
+    situation: { cost_bearer: other, reversibility: easy, time_pressure: low, observed: false, stakes: medium, more_info_possible: false, can_ask: false }
+    title: { en: A yellow coat, tr: Sarı bir palto }
+    text:
+      en: "Your friend has spent a good deal on a yellow coat. It can still go back tomorrow. They turn round once, slowly, and ask if it suits them. It doesn't, at all."
+      tr: "Arkadaşın epey para verip sarı bir palto almış. Yarın hâlâ geri verebilir. Ağır ağır bir tur dönüp yakıştı mı diye soruyor. Hiç yakışmamış."
+    options:
+      - id: a
+        label: { en: “No. Take it back tomorrow.”, tr: “Hayır. Yarın geri ver.” }
+        guess: { en: a plain no, tr: hayır demeni }
+        result: { en: They’re quiet for a whole street. Then they laugh., tr: 'Bir sokak boyu sustu, sonra güldü.' }
+        evidence: { P15: 1.1, P12: 0.2 }
+      - id: b
+        label: { en: “It’s very yellow.”, tr: “Çok sarı.” }
+        guess: { en: "that you'd mention the yellow", tr: sarı olduğunu söylemeni }
+        result: { en: '“Isn’t it!” they say.', tr: '“Değil mi!” dedi.' }
+        evidence: { P15: -0.1 }
+      - id: c
+        label: { en: “You look wonderful.”, tr: “Harika olmuş.” }
+        guess: { en: "that you'd say it's wonderful", tr: harika demeni }
+        result: { en: They wear it every day. Ships slow down., tr: Her gün giyiyor. Gemiler yavaşlıyor. }
+        evidence: { P15: -1.1, P14: 0.4 }
+    expected: { a: 0.34, b: 0.36, c: 0.3 }
+    moral: false
+    calibration: null

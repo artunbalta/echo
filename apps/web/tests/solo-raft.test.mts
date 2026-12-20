@@ -17,7 +17,7 @@
  * and asserts they agree at every step. Renderer-free, no WebGL, no room: it is about arithmetic
  * over the shared raft.ts, which is the thing that has to match.
  *
- * Run:  npm run test -w @echo/web
+ * Run:  npm run test -w @forenod/web
  */
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -1,19 +1,20 @@
-/**
- * What a crawler may read (C89): the landing, the open village, the evidence and the audit. Not the
- * routes, not the study, not the tools nobody links to.
- *
- * A FRIEND'S LINK IS NOT DISALLOWED, though it was. The page says `noindex` itself, which is what keeps
- * it out of a search. Disallowing it here as well stopped the fetch that reads a page's title and
- * picture, so the one link this product asks people to send arrived in a chat as a bare address.
- * What the friend is asked is in the fragment, which no fetch ever carries.
- */
-import type { MetadataRoute } from "next";
+import type { MetadataRoute } from 'next';
+import { site } from '@/server/api';
 
-const SITE = "https://echovirtualworld.com";
-
-export default function robots(): MetadataRoute.Robots {
+export const dynamic = 'force-dynamic';
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const env = await site();
+  if (env.local) return { rules: { userAgent: '*', disallow: '/' } };
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/pilot", "/moderation", "/dev/", "/you", "/account", "/dashboard"] }],
-    sitemap: `${SITE}/sitemap.xml`,
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      // the village says `noindex` itself, page by page; only what was never a page to read is closed here
+      disallow: [
+        ...['/app', '/v1/', '/mcp', '/device', '/oauth', '/signin', '/practice', '/outbox', '/team'],
+        ...['/api/', '/pilot', '/moderation', '/dev/', '/you', '/account', '/dashboard'],
+      ],
+    },
+    sitemap: `${env.app}/sitemap.xml`,
   };
 }

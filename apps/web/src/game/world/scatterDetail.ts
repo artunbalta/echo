@@ -1,3 +1,5 @@
+import {surfaceMap} from "./surfaces";
+import { palm, sprays, tussock } from "./botany";
 /** Rounded, close-range vegetation and rock forms. Positions, scale and colliders belong to
  * scatterLayer; detailLayer replaces only visible geometry and leaves distant/shadow forms light.
  * Parts merge into one geometry per asset class, preserving a single instanced draw per class.
@@ -164,7 +166,7 @@ const buttressTree = () =>
     { geometry: blob(), colour: P.leaf, at: [1.0, 13.6, -0.5], stretch: [2.8, 1.7, 2.6] },
   ]);
 
-const vineTangle = () => merge(fan(4, 0.9, 3.4, 0.06, 0.2, P.leafDark));
+const vineTangle = () => sprays("vine-tangle", COARSE<1);
 
 const fallenLog = () =>
   merge([
@@ -179,40 +181,14 @@ const bromeliad = () =>
     { geometry: nub(), colour: P.flower, at: [0, 0.44, 0], stretch: [0.11, 0.17, 0.11] },
   ]);
 
-const canopyPalm = () =>
-  merge([
-    { geometry: stem(0.17, 0.3, 10.4), colour: P.trunk, at: [0, 5.2, 0] },
-    ...fan(5, 0.55, 3.1, 1.15, 10.2, P.leaf, 0.2),
-  ]);
+const canopyPalm = () => palm(COARSE < 1 ? "middle" : "near");
 
-const thicket = () =>
-  merge([
-    { geometry: blob(), colour: P.bush, at: [0, 0.75, 0], stretch: [1.2, 0.85, 1.1] },
-    { geometry: blob(), colour: P.leafDark, at: [0.7, 0.5, 0.35], stretch: [0.85, 0.6, 0.8] },
-    { geometry: nub(), colour: P.bushDry, at: [-0.55, 0.4, -0.4], stretch: [0.8, 0.7, 0.85], turn: [0, 0.8, 0] },
-  ]);
-
-const fern = () => {
-  const points: number[] = [];
-  for (let frond = 0; frond < 5; frond++) {
-    const yaw = frond * Math.PI * 2 / 5;
-    for (let leaf = 1; leaf <= 7; leaf++) {
-      const t = leaf / 8, reach = t * .65, height = Math.sin(t * 1.9) * .7;
-      const width = Math.sin(t * Math.PI) * .19;
-      for (const side of [-1, 1]) for (const [x,y,z] of [[0,height,reach], [side*width,height-.045,reach-.04], [0,height+.05,reach+.075]]) {
-        points.push(x!*Math.cos(yaw)-z!*Math.sin(yaw),y!,x!*Math.sin(yaw)+z!*Math.cos(yaw));
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3)); geometry.computeVertexNormals();
-  return merge([{geometry,colour:P.leaf}]);
-};
+const thicket = () => sprays("thicket",COARSE<1);
+const fern = () => sprays("fern",COARSE<1);
 
 const grassTuft = () =>
   merge([
-    { geometry: card(0.6, 0.55), colour: P.grass, turn: [0.05, 0, 0] },
-    { geometry: card(0.6, 0.5), colour: P.grassDry, turn: [0.05, Math.PI / 2, 0] },
+    { geometry: tussock(.5, seg(25, 12)), colour: 0x8baa47 },
     { geometry: stem(.012, .015, .5, 5), colour: P.grass, at: [.06, .25, 0] },
     ...Array.from({ length: 6 }, (_, i): Part => ({
       geometry: new THREE.SphereGeometry(1, 8, 4), colour: 0xf5efd9,
@@ -222,7 +198,7 @@ const grassTuft = () =>
     { geometry: nub(), colour: 0xd9b54e, at: [.06, .52, 0], stretch: [.033, .022, .033] },
   ]);
 
-const reeds = () => merge(fan(4, 0.5, 2.0, 0.18, 0, P.bushDry, 0.12));
+const reeds = () => tussock(2, seg(24, 12));
 
 const boulder = () =>
   merge([
@@ -303,13 +279,7 @@ const deadTree = () =>
     { geometry: flare(0.06, 0.75, 3), colour: P.rope, at: [-0.3, 4.05, -0.15], turn: [0.2, 0, 1.05] },
   ]);
 
-const berryBush = () =>
-  merge([
-    { geometry: blob(), colour: P.bush, at: [0, 0.5, 0], stretch: [0.78, 0.5, 0.72] },
-    { geometry: nub(), colour: P.leafLight, at: [0.3, 0.5, -0.22], stretch: [0.42, 0.34, 0.4] },
-    { geometry: nub(), colour: P.flower, at: [-0.1, 1.02, 0.08], stretch: [0.16, 0.13, 0.15] },
-  ]);
-
+const berryBush = () => sprays("berry-bush",COARSE<1);
 const deadShrub = () =>
   merge([
     { geometry: card(0.95, 0.72), colour: P.bushDry, turn: [0.1, 0, 0] },
@@ -416,11 +386,18 @@ for (const [id, build] of Object.entries(DETAIL_GEOMETRY)) {
  */
 export const MID_BAND_INNER_M: Partial<Record<AssetClassId, number>> = { broadleaf: 79 };
 
-const CARDED = new Set<AssetClassId>(["vine-tangle", "bromeliad", "canopy-palm", "fern", "grass-tuft", "reeds", "tidepool", "dead-shrub"]);
+const CARDED = new Set<AssetClassId>(["thicket", "berry-bush", "vine-tangle", "bromeliad", "canopy-palm", "fern", "grass-tuft", "reeds", "tidepool", "dead-shrub"]);
 
 /** Local-space grain stays attached to a swaying branch, without image/UV seams. */
-function naturalMaterial(side: THREE.Side): THREE.MeshLambertMaterial {
+function naturalMaterial(side: THREE.Side, id: string): THREE.MeshLambertMaterial {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: false, side });
+  const palmMap=id==="canopy-palm"?surfaceMap("palm_bark"):null;
+  const spray=["thicket","vine-tangle","berry-bush","fern"].includes(id);
+  const tree=["buttress-tree","conifer","acacia","broadleaf","fallen-log"].includes(id);
+  const rock=["shore-rock","boulder","lichen-rock","scree"].includes(id);
+  const leaves=spray||tree?surfaceMap("tree_small_02_leaves"):null;
+  const finish=tree?surfaceMap("tree_small_02"):rock?surfaceMap("sandy_gravel"):null;
+  material.addEventListener("dispose",()=>{palmMap?.dispose();leaves?.dispose();finish?.dispose()});
   material.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec3 vNaturalPoint;\n' + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vNaturalPoint = position;');
@@ -440,8 +417,70 @@ function naturalMaterial(side: THREE.Side): THREE.MeshLambertMaterial {
                        mix(naturalHash(i+vec3(0,1,1)), naturalHash(i+vec3(1,1,1)), f.x), f.y), f.z);
       }
     ` + shader.fragmentShader;
+    if(leaves){
+      Object.assign(shader.uniforms,{uLeaves:leaves.map,uLeavesReady:leaves.ready});
+      shader.fragmentShader="uniform sampler2D uLeaves; uniform float uLeavesReady;\n"+shader.fragmentShader;
+    }
+    if(finish){
+      Object.assign(shader.uniforms,{uFinish:finish.map,uFinishReady:finish.ready});
+      shader.fragmentShader="uniform sampler2D uFinish; uniform float uFinishReady;\n"+shader.fragmentShader;
+    }
+    if(spray){
+      shader.vertexShader="varying vec2 vTwig;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
+        #include <begin_vertex>
+        vTwig=uv;
+      `);
+      shader.fragmentShader="varying vec2 vTwig;\n"+shader.fragmentShader;
+    }
+    if (palmMap) {
+      shader.uniforms.uPalmMap=palmMap.map;
+      shader.uniforms.uPalmReady=palmMap.ready;
+      shader.vertexShader="varying vec2 vBlade;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
+        #include <begin_vertex>
+        vBlade=uv;
+        #ifdef USE_INSTANCING
+          float seed=fract(sin(dot(instanceMatrix[3].xz,vec2(.79,1.09)))*871.3);
+          float trunkH=clamp(position.y*.098,0.,1.);
+          float crown=smoothstep(.33,1.25,length(position.xz-vec2(.98,0.)))*smoothstep(5.,7.,position.y);
+          transformed.x+=(seed*2.16-.73)*trunkH*trunkH+.36*sin(3.14*trunkH)*sin(seed*41.);
+          transformed.z+=sin(seed*59.)*trunkH*trunkH*1.14;
+          transformed.y*=.71+.47*seed;
+          transformed.y+=crown*(sin(position.z*1.42+seed*71.)*.41+.53*cos(seed*88.));
+          transformed.x+=crown*(position.x-.98)*.21*cos(seed*42.);
+          transformed.z+=crown*position.z*.24*sin(seed*11.);
+        #ifdef ECHO_WIND
+          transformed.y+=crown*.134*sin(uFoliageTime*1.88+position.z+.68*position.x+seed*52.);
+        #endif
+        #endif
+      `);
+      shader.fragmentShader="varying vec2 vBlade; uniform sampler2D uPalmMap; uniform float uPalmReady;\n"+shader.fragmentShader.replace("#include <clipping_planes_fragment>", `
+        #include <clipping_planes_fragment>
+        float fiber=1.;
+        if(vBlade.y> -1.001 && vNaturalPoint.y>5.2 && length(vNaturalPoint.xz-vec2(.98,0.))>.29) {
+          float crossBlade=abs(vBlade.y);
+          float cuts = vBlade.x*37. - crossBlade*(5.6-3.3*vBlade.x) + .6*sin(vBlade.x*14.);
+          float tear=naturalHash(vec3(floor(cuts),sign(vBlade.y),0.));
+          float width=abs(fract(cuts)-.5);
+          if (fwidth(cuts)<1. && crossBlade>.043 && (width>.50-crossBlade*(.19+tear*.30) || crossBlade>.57+tear*.52)) discard;
+          fiber=mix(.79,1.29-.46*width-.35*tear,1.-smoothstep(.38,1.,fwidth(cuts)));
+        }
+      `).replace("#include <map_fragment>", `
+        #include <map_fragment>
+        if(vBlade.y< -1.001 || vNaturalPoint.y<=5.2){
+          diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uPalmMap,vBlade).rgb*vec3(5.17,6.4,8.),uPalmReady);
+          float ridge=fract(vBlade.y*9.+.074*sin(vBlade.x*7.1+vBlade.y*22.));
+          diffuseColor.rgb*=(.62+.4*smoothstep(.02,.19,ridge)+.14*smoothstep(.75,.96,ridge))*(.61+.39*smoothstep(.0,1.,vNaturalPoint.y));
+        }else diffuseColor.rgb*=fiber;
+      `);
+    }
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
+      ${spray?`
+        vec4 branch=texture2D(uLeaves,vTwig);
+        float margin=min(vTwig.y,1.-vTwig.y);
+        if(uLeavesReady>.5 && (branch.a<.37 || margin<.021)) discard;
+        diffuseColor.rgb*=mix(vec3(.13,.28,.055), branch.rgb*vec3(1.85,2.15,1.42),uLeavesReady);
+      `:""}
       float green = smoothstep(.015, .07, diffuseColor.g - diffuseColor.r);
       float bark = (1.-green) * smoothstep(.015, .07, diffuseColor.r - diffuseColor.b);
       vec3 grainPoint = vNaturalPoint * mix(vec3(7.), vec3(18., .7, 18.), bark);
@@ -451,16 +490,45 @@ function naturalMaterial(side: THREE.Side): THREE.MeshLambertMaterial {
       float filterGrain = 1.-smoothstep(.35, 1.5, length(fwidth(grainPoint)));
       diffuseColor.rgb *= .88 + .24*broadGrain + (grain-.5)*.3*filterGrain;
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.93,1.04,.89), green*broadGrain*.45);
+      float barkRing = fract(vNaturalPoint.y*5.7+grain*.21);
+      diffuseColor.rgb *= 1.-.31*bark*(1.-smoothstep(.0,.14,barkRing))*filterGrain;
+      if(green>.22){
+        float foliage=naturalNoise(vNaturalPoint*vec3(5.,9.,5.));
+        diffuseColor.rgb *= mix(vec3(.54,.69,.66),vec3(1.57,1.39,.91),smoothstep(.29,.69,foliage));
+      }
+      ${tree?`
+        vec3 p=vNaturalPoint;
+        vec2 barkUV=vec2(atan(p.z,p.x)*.53,p.y*.37);
+        vec3 barkSkin=texture2D(uFinish,barkUV).rgb;
+        vec2 tip=vec2(dot(p.xz,vec2(.79,.52)),p.y+.32*p.z);
+        vec2 leafUV=fract(tip*vec2(1.26,.6))*vec2(.426,.97)+.01;
+        vec4 leafSkin=texture2D(uLeaves,leafUV);
+        if(diffuseColor.g>diffuseColor.r*1.18){
+          if(uLeavesReady>.5 && broadGrain<.45 && leafSkin.a<.28) discard;
+          diffuseColor.rgb=mix(diffuseColor.rgb*.79,leafSkin.rgb*1.46,uLeavesReady*leafSkin.a*.75);
+        }else{
+          diffuseColor.rgb=mix(diffuseColor.rgb,barkSkin*vec3(.84,.76,.63)*(.76+.4*grain),uFinishReady);
+        }
+      `:""}
+      ${rock?`
+        vec3 p=vNaturalPoint;
+        vec3 cut=texture2D(uFinish,p.xz*.42+p.y*vec2(.24,.31)).rgb;
+        vec3 strata=vec3(.71,.79,.87)*cut*(.49+.54*broadGrain+.48*grain);
+        diffuseColor.rgb=mix(diffuseColor.rgb,strata,uFinishReady*(1.-green)*.87);
+      `:""}
     `);
+    shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>", `
+      outgoingLight += diffuseColor.rgb * green * (.13+.14*max(0.,normal.y));
+      #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => 'natural-surface-v1';
+  material.customProgramCacheKey = () => "natural-surface-v2-" + id;
   return material;
 }
 
 export const DETAIL_MATERIAL: Record<AssetClassId, () => THREE.MeshLambertMaterial> = {};
 for (const id of Object.keys(DETAIL_GEOMETRY)) {
   const side = CARDED.has(id) ? THREE.DoubleSide : THREE.FrontSide;
-  DETAIL_MATERIAL[id] = () => naturalMaterial(side);
+  DETAIL_MATERIAL[id] = () => naturalMaterial(side, id);
 }
 
 export function hasScatterGeometry(id: AssetClassId): boolean {

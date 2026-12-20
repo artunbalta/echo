@@ -5,12 +5,14 @@
  *         not: the page never learns, and never waits.
  *   GET   the last sixty days' numbers, for the owner (the pilot's admin token, `x-pilot-admin`).
  *
- * Nothing of the request is kept: no id, no address, no agent. With no database, or before migration
+ * Nothing of the request is kept: no id, no address, no agent. A link's tag (`lib/ref.ts`), if it had one,
+ * is counted beside the step. With no database, or before migration
  * 0041, a step is simply not counted.
  */
 import { NextResponse } from "next/server";
 
 import { fromHere } from "@/lib/fromHere";
+import { refFrom } from "@/lib/ref";
 import { isStep } from "@/lib/steps";
 import { adminClient } from "@/lib/supabaseAdmin";
 
@@ -21,12 +23,16 @@ const none = () => new NextResponse(null, { status: 204 });
 export async function POST(req: Request) {
   // Counted only when our own page says so (`lib/fromHere.ts`); anything else gets the same silence.
   if (!fromHere(req)) return none();
-  const body = (await req.json().catch(() => null)) as { step?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { step?: unknown; ref?: unknown } | null;
   if (!body || !isStep(body.step)) return none();
   const admin = adminClient();
   if (!admin) return none();
   try {
-    const { error } = await admin.rpc("step_hit", { p_step: body.step });
+    const ref = refFrom(body.ref);
+    let { error } = ref ? await admin.rpc("step_hit_from", { p_step: body.step, p_ref: ref }) : await admin.rpc("step_hit", { p_step: body.step });
+    // Before migration 0044 there is nowhere to say which link: the step itself is still counted. Only
+    // when the function is missing, so a step that was counted and then failed is not counted twice.
+    if (ref && error?.code === "PGRST202") ({ error } = await admin.rpc("step_hit", { p_step: body.step }));
     if (error) console.warn(`[steps] not counted (${error.message})`);
   } catch (err) {
     console.warn(`[steps] not counted (${(err as Error).message})`);

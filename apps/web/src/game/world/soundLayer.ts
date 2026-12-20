@@ -34,6 +34,7 @@ import type { WeatherLayer } from "./weatherLayer";
 export interface SoundLayer extends WorldLayer {
   setMuted(muted: boolean): void;
   muted(): boolean;
+  chime(note:number,pan:number):void;
   /** For tests and the page: whether the graph exists, the levels now, and how many one-shots played. */
   debug(): { started: boolean; mix: Mix | null; shots: number; steps: number; state: string | null; seaM: number | null; ground: Ground | null; level: number };
 }
@@ -73,6 +74,7 @@ export function soundLayer(options: { clock: WorldClock }): SoundLayer {
   let ground: Ground | null = null;
   let lastFalls: number | null = null;
   let lastJump = -1;
+  let lastKnock = 0;
   let snowing = false;
   let toolClock = 0;
   let lastThunder = 0;
@@ -430,6 +432,15 @@ export function soundLayer(options: { clock: WorldClock }): SoundLayer {
       // The stranger's own feet, as the gait puts them down: a step is heard when a foot is drawn
       // landing, not on a clock of its own, so a run is quicker because the legs are; the oars dip
       // every third stroke of the same count; a jump lands with a thud.
+      const act = player.act?.();
+      const knocks = act?.gesture === "knock" && act.arrived ? act.released : 0;
+      if (knocks > lastKnock) {
+        const tap = ac.currentTime;
+        burst(tap, 0.038, "lowpass", 1460, 0.44);
+        tone(tap, 0.124, "sine", 189 + knocks * 4, 128, .25);
+        tone(tap, 0.071, "sine", 376, 270, .09);
+      }
+      lastKnock = knocks;
       const mv = player.mover();
       const speed = Math.hypot(mv.vx, mv.vy) * frame.tileM;
       const [tx, ty] = frame.fromLocalM(me.x, me.y);
@@ -474,6 +485,13 @@ export function soundLayer(options: { clock: WorldClock }): SoundLayer {
       } else void ac.resume?.();
     },
     muted: () => muted,
+    chime(note,pan) {
+      if(!ac || muted) return;
+      const hz=[329.63,392,493.88,659.25][note%4];
+      tone(ac.currentTime,1.7,"sine",hz,hz*.999,.13,pan);
+      tone(ac.currentTime,.74,"sine",2.015*hz,2.01*hz,.047,pan);
+      tone(ac.currentTime+.17,1.95,"sine",hz*.5,hz*.5,.061,-pan);
+    },
     debug: () => {
       let level = 0;
       if (meter && meterBuf) {
