@@ -1,0 +1,417 @@
+/* The games: black ink on white, hairlines, the site's type. Nothing moves that is not the game. */
+
+/* ── the drawing ─────────────────────────────────────────────────────────────── */
+.stage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 300;
+}
+.stage text {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ink {
+  fill: #000;
+  stroke: #000;
+  stroke-width: 2;
+}
+.paper {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2;
+}
+.num {
+  fill: #000;
+}
+.white {
+  fill: #fff;
+}
+.thin {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2;
+}
+.line {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2.5;
+}
+.hair {
+  fill: none;
+  stroke: #ccc;
+  stroke-width: 2;
+}
+.dash {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.bar {
+  stroke: #000;
+  stroke-width: 7;
+}
+.road {
+  fill: none;
+  stroke: #000;
+  stroke-width: 3;
+}
+/* a clock: it fills, at the pace of the time it stands for */
+.fill {
+  fill: none;
+  stroke: #000;
+  stroke-width: 4;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grow {
+    transition: transform 0.14s ease-out;
+  }
+  .walk {
+    transition: transform 0.7s ease-in-out;
+  }
+  .fly {
+    transition: transform 0.42s cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+}
+
+/* ── a game's page ───────────────────────────────────────────────────────────── */
+.play {
+  /* inside the site's own column, never wider than it */
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 44px) 0 clamp(40px, 6vw, 90px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  column-gap: clamp(28px, 5vw, 80px);
+  row-gap: 18px;
+  align-items: start;
+}
+.head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 12px;
+}
+.head h1 {
+  font-size: clamp(30px, 3.4vw, 52px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.head a {
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  white-space: nowrap;
+}
+.board {
+  display: grid;
+  gap: 14px;
+}
+.frame {
+  border: 1px solid #000;
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.score {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 3px;
+  background: #000;
+}
+.side {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.lead {
+  font:
+    400 clamp(19px, 1.6vw, 24px) / 1.25 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.answers {
+  display: grid;
+  gap: 8px;
+}
+.answers[data-n='2'] {
+  grid-template-columns: 1fr 1fr;
+}
+.answers[data-n='3'] {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.answers[data-n='4'] {
+  grid-template-columns: 1fr 1fr;
+}
+.answers[data-n='6'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.answer {
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid #000;
+  /* every answer drawn alike: one in black would be the one to take */
+  background: #fff;
+  color: #000;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.answer kbd {
+  font-size: 12px;
+  opacity: 0.6;
+  font-weight: 400;
+}
+.answer:disabled {
+  opacity: 0.35;
+}
+.answer:enabled:active {
+  background: #000;
+  color: #fff;
+}
+@media (hover: hover) {
+  .answer:enabled:hover {
+    background: #000;
+    color: #fff;
+  }
+}
+/* the one line: what was sealed, and what it had said once it is opened */
+.said {
+  min-height: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.said em {
+  font:
+    italic 400 18px/1.3 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: 0;
+}
+.seal {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: #555;
+  white-space: nowrap;
+}
+.end {
+  display: grid;
+  gap: 16px;
+}
+.end p {
+  font:
+    italic 400 clamp(22px, 2vw, 30px) / 1.2 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: 0;
+}
+.end .big {
+  font:
+    500 clamp(44px, 5vw, 76px) / 1 'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.end nav {
+  display: grid;
+  gap: 8px;
+}
+.quiet {
+  font-size: 14px;
+  color: #555;
+}
+
+/* the question of the village, asked here too */
+.consent {
+  border: 1px solid #000;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  background: #fff;
+}
+.consent b {
+  font:
+    400 19px/1.25 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: 0;
+}
+.consent p {
+  font-size: 14px;
+  line-height: 1.42;
+  color: #444;
+}
+.consent div {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .play {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    padding-top: 14px;
+    row-gap: 12px;
+  }
+  .head h1 {
+    font-size: 30px;
+  }
+  .side {
+    gap: 12px;
+  }
+  .lead {
+    font-size: 18px;
+  }
+  .answer {
+    min-height: 54px;
+    font-size: 17px;
+  }
+  .answer kbd {
+    display: none;
+  }
+}
+
+/* ── all twenty ──────────────────────────────────────────────────────────────── */
+.all {
+  width: 100%;
+  padding-top: clamp(36px, 4.6vw, 76px);
+  padding-bottom: clamp(40px, 6vw, 96px);
+}
+.all h1 {
+  font-size: clamp(50px, 7.05vw, 116px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.067em;
+  margin-left: -0.05em;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: clamp(28px, 3.4vw, 54px);
+}
+.top p {
+  font-size: clamp(19px, 1.65vw, 27px);
+  line-height: 1.34;
+  letter-spacing: -0.028em;
+  max-width: 24em;
+  margin-top: clamp(16px, 1.6vw, 26px);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #000;
+  border-left: 1px solid #000;
+}
+.card {
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 14px 16px 18px;
+  display: grid;
+  gap: 8px;
+  text-decoration: none;
+  align-content: start;
+}
+.card svg {
+  margin-bottom: 4px;
+}
+.card b {
+  font-size: clamp(19px, 1.5vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.card span {
+  font-size: 14px;
+  line-height: 1.38;
+  color: #444;
+}
+@media (hover: hover) {
+  .card:hover {
+    background: #000;
+    color: #fff;
+  }
+  .card:hover span {
+    color: #ccc;
+  }
+  .card:hover .ink,
+  .card:hover .paper,
+  .card:hover .thin,
+  .card:hover .line,
+  .card:hover .road,
+  .card:hover .bar,
+  .card:hover .dash {
+    stroke: #fff;
+  }
+  .card:hover .ink {
+    fill: #fff;
+  }
+  .card:hover .paper,
+  .card:hover .dash {
+    fill: #000;
+  }
+  .card:hover .num {
+    fill: #fff;
+  }
+  .card:hover .white {
+    fill: #000;
+  }
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    padding: 10px 10px 14px;
+  }
+  .card span {
+    display: none;
+  }
+}
