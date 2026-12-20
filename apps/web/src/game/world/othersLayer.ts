@@ -29,13 +29,21 @@
  * villager's does (`blockedTile`, which the player's gate asks). Two who came in at the same spot can still
  * walk apart: only a step closer into someone is refused.
  *
+ * A NIGHT (C131) IS THE ONE ROOM WHERE PEOPLE ARE MARKED. Every body in a night's room is a person, a guest or
+ * the host, and no echo stands in for anyone there; so each wears a thin violet ring at its feet (`NIGHT.ring`,
+ * the colour the art bible keeps for live humans), this page's own body too, and its plate says "tonight's
+ * guest" (or "host") where a visitor's says whose guest they are. The sentence at the night's door is then
+ * true at every moment: everyone with a ring is a real person invited tonight; the others are villagers. And
+ * a guest within speaking distance comes before a villager, for `T` and for the plate: the night is for them.
+ *
  * THE LAYER KNOWS NOTHING OF WHO IS WATCHING: it draws what the room says and sends what the body does.
  */
 import * as THREE from "three";
 
-import { ROOM, type PoseMsg, type SaidMsg, type WalkerActivity } from "@echo/shared";
+import { NIGHT, ROOM, nightGuestOf, type PoseMsg, type SaidMsg, type WalkerActivity } from "@echo/shared";
 
-import { onSaid, onTold, roomCell, roomOthers, roomSelf, sendAway, sendPose, takePlace, type Other } from "@/lib/villageRoom";
+import { t } from "@/lib/i18n";
+import { onSaid, onTold, roomCell, roomNight, roomOthers, roomSelf, sendAway, sendPose, takePlace, type Other } from "@/lib/villageRoom";
 
 import { Crowd, hashUnit, lookFor, type Look, type Pose } from "./crowd";
 import type { LayerContext, WorldLayer } from "./PlanetWorld";
@@ -55,9 +63,14 @@ export interface OthersSource {
   onTold?(fn: (m: SaidMsg) => void): () => void;
   /** Where this body is to stand, once, when it comes back to one its echo kept (C104). */
   takePlace?(): { x: number; y: number; yaw: number } | null;
+  /** In a night's room (C131): every body is a person, and wears the ring. */
+  night?(): boolean;
 }
 
-const ROOM_SOURCE: OthersSource = { cell: roomCell, self: roomSelf, others: roomOthers, sendPose, away: sendAway, onSaid, onTold, takePlace };
+const ROOM_SOURCE: OthersSource = { cell: roomCell, self: roomSelf, others: roomOthers, sendPose, away: sendAway, onSaid, onTold, takePlace, night: roomNight };
+
+/** The rings drawn at once: everyone a night holds, and this page's own body. */
+const RINGS = ROOM.capacity + 2;
 
 /** Seconds a line stays over the one who said it. */
 const SAY_S = 6;
@@ -90,6 +103,10 @@ export interface OthersLayer extends WorldLayer {
   hold(id: string | null): void;
   /** One of them is being talked to. */
   holding(): boolean;
+  /** In a night, one of them is within speaking distance: their plate, and `T`, come before a villager's (C131). */
+  prefers(): boolean;
+  /** How many rings were drawn in the last frame (C131): for tests. */
+  ringed(): number;
   /**
    * Would a body of `radiusM` at this TILE position step into one of them (C46)? The player's gate, as the
    * villagers' is. A step that takes it no closer is never refused, so two bodies that came in at the
@@ -102,11 +119,19 @@ export interface OthersLayer extends WorldLayer {
  * Who `T` talks to (C107): the nearest within speaking distance, a villager or someone who came into the
  * room, told the same way. A conversation does not care which, and neither does anything that shows it.
  */
-export function nearestToTalk(ctx: LayerContext | null | undefined): NearVillager | null {
+export function nearestToTalk(ctx: LayerContext | null | undefined, night: boolean = roomNight()): NearVillager | null {
   const v = ctx?.layer<VillagersLayer>("villagers")?.nearest() ?? null;
   const o = ctx?.layer<OthersLayer>("others")?.nearest() ?? null;
   if (!o || !v) return o ?? v;
+  // In a night (C131), a guest within reach before a villager, however near the villager stands.
+  if (night) return o;
   return o.distanceM < v.distanceM ? o : v;
+}
+
+/** What a plate in a night says under a body: a guest of tonight's, or its host (C131). */
+export function nightLine(id: string, lang: "en" | "tr"): string | null {
+  const n = nightGuestOf(id);
+  return n === null ? null : t(lang, n === 0 ? "night.plate.host" : "night.plate.guest");
 }
 
 /** The crowd's activity for a room activity. */
@@ -125,6 +150,11 @@ export function activityOf(player: PlayerLayer, speedMps: number): WalkerActivit
 export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
   let crowd: Crowd | null = null;
   let label: HTMLDivElement | null = null;
+  /** The violet rings of a night (C131), one instance a person. */
+  let rings: THREE.InstancedMesh | null = null;
+  let ringsNow = 0;
+  let nightNow = false;
+  const ringAt = new THREE.Matrix4();
   const bubbles: { el: HTMLDivElement; id: string | null; text: string; until: number; at: THREE.Vector3 }[] = [];
   const looks = new Map<string, { key: string; look: Look }>();
   const heads = new Map<string, THREE.Vector3>();
@@ -189,6 +219,16 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       crowd = new Crowd(ROOM.capacity, ctx.frame.tileM, ctx.layer?.<import("./playerLayer").PlayerLayer>("player")?.people?.());
       crowd.group.name = "others";
       ctx.scene.add(crowd.group);
+      // Flat on the ground, thin, and drawn over it: a ring is seen, not shaded.
+      const ring = new THREE.RingGeometry(NIGHT.ringInnerM, NIGHT.ringOuterM, 48);
+      ring.rotateX(-Math.PI / 2);
+      const paint = new THREE.MeshBasicMaterial({ color: NIGHT.ring, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide });
+      rings = new THREE.InstancedMesh(ring, paint, RINGS);
+      rings.name = "night-rings";
+      rings.count = 0;
+      rings.frustumCulled = false;
+      rings.renderOrder = 2;
+      ctx.scene.add(rings);
       const host = ctx.renderer.domElement.parentElement;
       if (host) {
         // The villagers' own plate and bubble, so a person who came in reads as anyone else does.
@@ -219,6 +259,13 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       ctxNow = ctx;
       const self = source.self();
       const inRoom = self !== null && source.cell() === ctx.region.cell;
+      nightNow = inRoom && (source.night?.() ?? false);
+      ringsNow = 0;
+      const ring = (x: number, y: number, z: number) => {
+        if (!rings || !nightNow || ringsNow >= RINGS) return;
+        ringAt.makeTranslation(x, y + 0.06, z);
+        rings.setMatrixAt(ringsNow++, ringAt);
+      };
       crowd.begin();
       drawnNow = 0;
       seenNow.length = 0;
@@ -226,6 +273,7 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       lastAt.clear();
       if (!inRoom) {
         crowd.end();
+        if (rings) rings.count = 0;
         if (wasHere) {
           wasHere = false;
           source.away();
@@ -251,6 +299,8 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
         meAt.y = my;
         const ground = Math.max(0, frame.heightAtTile(at.x, at.y));
         heads.set(self, new THREE.Vector3(at.x * frame.tileM, ground + at.liftM + overHead(1, frame.tileM), at.y * frame.tileM));
+        // This page's own body is a person tonight too.
+        ring(at.x * frame.tileM, ground + at.liftM, at.y * frame.tileM);
         poseClock += dt;
         if (poseClock >= 1 / ROOM.poseHz) {
           poseClock = 0;
@@ -286,6 +336,7 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
           look,
         );
         drawnNow++;
+        ring(tx * frame.tileM, y, ty * frame.tileM);
         seenNow.push({ id: o.id, x: s.x, y: s.y, activity: s.activity });
         lastAt.set(o.id, { x: s.x, y: s.y });
         const top = new THREE.Vector3(tx * frame.tileM, y + overHead(look.scale, frame.tileM), ty * frame.tileM);
@@ -296,6 +347,10 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
         if (eligible && (!nearest || d < nearest.d)) nearest = { id: o.id, d, at: top };
       }
       crowd.end();
+      if (rings) {
+        rings.count = ringsNow;
+        rings.instanceMatrix.needsUpdate = true;
+      }
 
       // Who `T` would talk to, told as a villager is (C107).
       const person = nearest ? source.others().get(nearest.id) : undefined;
@@ -307,9 +362,11 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       // being talked to, whose plate the villagers' layer is already showing.
       const villagers = ctx.layer<VillagersLayer>("villagers");
       const villager = villagers?.nearest();
-      if (held === null && nearest && villager && (villagers!.holding() || villager.distanceM < nearest.d)) nearest = null;
+      // In a night a guest within reach keeps the plate, unless a villager is being talked to (C131).
+      if (held === null && nearest && villager && (villagers!.holding() || (!nightNow && villager.distanceM < nearest.d))) nearest = null;
       if (label) {
-        if (nearest && who && person && nearest.id !== labelled?.id) fillPlate(label, who.name, `${person.age} · ${person.trade}`, who.line);
+        const line = person && nightNow ? nightLine(person.id, document.documentElement?.lang === "tr" ? "tr" : "en") : null;
+        if (nearest && who && person && nearest.id !== labelled?.id) fillPlate(label, who.name, `${person.age} · ${person.trade}`, line ?? who.line);
         labelled = nearest && who ? { id: nearest.id, at: nearest.at } : null;
         if (!labelled) label.style.display = "none";
       }
@@ -385,6 +442,8 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       labelled = null;
     },
     holding: () => held !== null,
+    prefers: () => nightNow && near !== null,
+    ringed: () => ringsNow,
     blockedTile(x, y, radiusM) {
       if (!frameNow || !Number.isFinite(meAt.x)) return false;
       const [lx, ly] = frameNow.toLocalM(x, y);
@@ -403,6 +462,10 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       crowd?.group.removeFromParent();
       crowd?.dispose();
       crowd = null;
+      rings?.removeFromParent();
+      rings?.geometry.dispose();
+      (rings?.material as THREE.Material | undefined)?.dispose();
+      rings = null;
       label?.remove();
       label = null;
       for (const b of bubbles) b.el.remove();

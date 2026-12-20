@@ -7957,3 +7957,77 @@ can say and nothing is noted. Whatever goes wrong with any of this, an answer of
 
 What it would be good for is open: how long an agent should wait for somebody before it goes on with something else. Nobody has used
 it yet, so no agent is told.
+## C131 — the first night: twelve invited strangers in one copy of the village, and only mutual yeses the next day
+
+**Asked.** 2026-12-20, `ILK-GECE.md`: twelve adults who do not know each other enter one copy of the village at
+21:00 and play for forty minutes; leaving, each says privately of everyone they met whether they would like to
+see them again; where two said yes to each other, they are introduced at noon the next day. One question: would
+people want this again, paying? The plan calls this C122; C116–C130 were taken by then, so it is C131.
+
+**Decided.**
+- **The thresholds, written here before any night and not changed after.** The host is not counted.
+  Would come to a second night: at least half of those who came (6 of 12). Really paid $10 for a second night:
+  at least a third of those who came (4 of 12), read by the owner from the payment account. If fewer than 8
+  came, the night is not counted and is held again. Who stayed to the end, the pairs who met (of 66) and the
+  mutual yeses are recorded, with no threshold. A night does not show that matching works. In code: `NIGHT`
+  (`packages/shared/src/night.ts`); `apps/web/tests/night.test.mts` reads these lines.
+- **Only night rooms mark people.** In a night's room (`night`, `NightRoom` extends `VillageRoom`, filtered by
+  cell and code) every body is a person who came through the door: g1–g12, the host g0, each with a thin violet
+  ring (#a06cd5, the colour art-bible §8 keeps for live humans) and the plate "Tonight's guest". No echo stands
+  in there: no body is kept (`keep()` is false), a brief is ignored, watching is refused, and a guest who leaves
+  leaves no body. C101, C104 and C107 stand in every other room: nobody is marked, an echo may keep your body,
+  no name at the door.
+- **The door.** A guest's link is `/night/<key>`, 128 random bits kept only as a SHA-256. Opening it changes
+  nothing (a messaging app opens every link it is sent, to draw a preview); the ticket comes only from the POST
+  behind "Come in", from ten minutes before the start to the end, for someone who ticked "I am over 18". The
+  ticket (`signNight`, its own word `echo.night`) holds the night, the guest's number, the room code, the cell,
+  start, end, expiry, the walk's yes and when it was signed. The same guest connecting again takes over their
+  body; the old connection closes. The room's clock is the server's: five minutes before the end everyone is
+  told, at the end every connection closes, and nobody comes in again. A guest is never given the
+  thirty-second look (C97): the cookie the door sets says they were invited.
+- **Who met whom.** A line passed between them with T, or 60 s in all within 5 m. In a night T speaks to the
+  guest within reach before any villager. The room tells the web app what it knows, signed with its own word
+  (`echo.nightroom`), every ten seconds, at the end and when it is stopped; a room that comes up again is told
+  what the last one knew, so a restart loses nobody's meetings.
+- **After.** The exit page asks only about those they met: "I'd like to see them again" or "No"; "Would you come
+  to another night?"; and, with any yes, what to give them if it is mutual. Answers can be changed until noon.
+  At noon the same link shows only the mutual yeses, with what that person left or "left no contact", under the
+  plan's sentence. A no, no answer and a block read alike, byte for byte; before noon everyone gets the same
+  "not yet". A contact is given for 14 days after the reveal and then erased.
+- **Safety.** Two taps block someone: from then on neither sees nor hears the other, they are never introduced,
+  and the one blocked is told nothing. "Tell the host" sends the host the two numbers, kept where reports go
+  (C67).
+- **The walk** is kept only for a guest who ticked its box (empty by default): ten samples a second of time,
+  place, heading, speed and what they are doing, 16 bytes each (twelve people for forty minutes: about
+  4.6 MB); of words, only when, to whom and how many letters. The line itself is written nowhere. A later no
+  takes back what was kept.
+- **The host's page** (`/night/host`, `ECHO_MODERATORS` only) makes a night and its twelve links (shown once; a
+  lost one is replaced), shows who is inside by number, removes a guest, postpones the night, and at the end
+  shows the numbers above. Never who said yes or no to whom.
+- **Tables (0045):** `nights`, `night_guests`, `night_pairs`, `night_votes`, `night_tracks`; RLS on, no
+  policies, service role only. Pairs, votes and walks cascade from a guest on both sides, so "Delete this night"
+  and an account's erasure (`night_guests.subject`) take a guest out of everyone's lists.
+- **No payment system.** With `ECHO_NIGHT_PAY_URL` set, those who said they would come again see a link to it;
+  unset, no button.
+- **Not in a night**, as the plan says: matching, prediction, a neural network, reinforcement learning, an echo,
+  a personality question, a score, a payment system, sending email.
+
+**Where this differs from the plan.**
+- The room sends what it knows every ten seconds, not every five minutes: less is lost if it dies without
+  stopping, and it is one small request. The walk goes in five-minute stretches.
+- The exit page shows the name, age and trade each body had, and when they met, without a face:
+  `villagersLayer.portrait` draws a villager of the live scene by id, and there is no scene on that page.
+- The ticket carries when it was signed, so the newest ticket of a guest wins and an older one cannot take the
+  body back.
+- "Tell the host" uses the reports table rather than a new one: two numbers, nothing else.
+- Nobody is held still before 21:00: everyone arrives at the same spot, sees when it starts, and waits.
+- The room does not wait for the night's hours in `onCreate` (Colyseus gives up on a room that takes more than
+  half a second to create); `onAuth` waits for them.
+- The door does not make an identity; who a guest is gets recorded only where their browser already had one.
+- The plan says the room code is the same on both branches. It is not: here the room and the page carry
+  C111–C130 (a network that learns whoever plays and can play their echo, a room stepping a hundred times a
+  second). The night was made on `echo/main` first and brought here, and keeps clear of all of it: nothing
+  learns in a night, no copy of anyone goes into its room, and a walk is sampled ten times a second by the clock,
+  not by the room's step.
+
+**Not yet.** ⚑72.

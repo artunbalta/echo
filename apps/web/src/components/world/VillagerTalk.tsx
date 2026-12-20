@@ -72,7 +72,7 @@ import { brain } from "@/lib/brain/client";
 import { Line, onWriting, setWriting, writing } from "@/lib/brain/writing";
 import { askGuess, keepSaid, onWordsKept, settleGuess, wordsKept } from "@/lib/echoWords";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
-import { ANSWER_WAIT_MS, onTold, roomCodeNow, roomOthers, talkInRoom, toldFrom, worldRoom } from "@/lib/villageRoom";
+import { ANSWER_WAIT_MS, blockInNight, onTold, roomCodeNow, roomNight, roomOthers, talkInRoom, tellHost, toldFrom, worldRoom } from "@/lib/villageRoom";
 import { canRecord, canSpeak, cloudWanted, hearIt, hush, hushCloud, ownVoiceHere, recorder, setCloudWanted, setVoiceWanted, speak, speakCloud, speakRoomCloud, speakSelf, unlockCloud, voiceWanted } from "@/lib/villagerVoice";
 
 interface Turn {
@@ -840,6 +840,32 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
           </span>
         </p>
         <div className="flex shrink-0 items-baseline gap-3 text-xs text-parchment/50">
+          {/* A guest of a night may stop seeing this one, or tell the host, in one press each (C131). */}
+          {talking.room && roomNight() ? (
+            <>
+              <button
+                type="button"
+                data-night-block={talking.id}
+                onClick={() => {
+                  blockInNight(talking.id);
+                  end();
+                }}
+                className="hover:text-parchment"
+              >
+                {tr(lang, "night.block")}
+              </button>
+              <button
+                type="button"
+                data-night-tell={talking.id}
+                onClick={() => {
+                  if (tellHost(talking.id)) setNote(tr(lang, "night.told"));
+                }}
+                className="hover:text-parchment"
+              >
+                {tr(lang, "night.tell")}
+              </button>
+            </>
+          ) : null}
           {canSpeak() || canRecord() ? (
             <button type="button" onClick={toggleVoice} aria-pressed={voice} data-talk-voice className="hover:text-parchment">
               {voice ? tr(lang, "talk.voiceOn") : tr(lang, "talk.voiceOff")}

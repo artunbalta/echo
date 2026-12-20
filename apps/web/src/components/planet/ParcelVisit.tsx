@@ -35,7 +35,8 @@ type State =
   | "unavailable";
 
 export default function ParcelVisit({ look, ...parcel }: Omit<ParcelCanvasProps, "preview"> & { look: boolean }) {
-  return look ? <Look {...parcel} /> : <ParcelCanvas {...parcel} preview={null} />;
+  // A night's guest is invited, and is never given a look (C131): the server says so by handing `night`.
+  return look && !parcel.night ? <Look {...parcel} /> : <ParcelCanvas {...parcel} preview={null} />;
 }
 
 function Look(parcel: Omit<ParcelCanvasProps, "preview">) {

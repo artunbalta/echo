@@ -45,6 +45,8 @@ import { cookies } from "next/headers";
 import ParcelVisit from "@/components/planet/ParcelVisit";
 import { shortId } from "@/lib/heldParcel";
 import { isParcel } from "@/lib/parcelGlobe";
+import type { NightProp } from "@/components/world/NightPanel";
+import { NIGHT_COOKIE, nightOfCookie } from "@/lib/night";
 import { planet } from "@/lib/planet";
 import { PASS_COOKIE, isPreview } from "@/lib/previewPass";
 import { OPEN_VILLAGE } from "@/lib/openVillage";
@@ -97,12 +99,15 @@ export default async function ParcelPage({
   const { set, refused } = stationSetFor(cell, query[STATIONS_PARAM]);
   if (refused) console.warn(`[parcel] ${refused}`);
 
-  const look = isPreview((await cookies()).get(PASS_COOKIE)?.value) || (process.env.NODE_ENV !== "production" && query.look === "1");
+  // A night's guest (C131), come in through its door to its own copy: invited, so never given a look.
+  const night: NightProp | null = nightOfCookie((await cookies()).get(NIGHT_COOKIE)?.value, cell, query.room, Date.now());
+  const look = !night && (isPreview((await cookies()).get(PASS_COOKIE)?.value) || (process.env.NODE_ENV !== "production" && query.look === "1"));
 
   return (
     <main data-village className="relative h-[100dvh] w-screen overflow-hidden bg-white">
       <ParcelVisit
         look={look}
+        night={night}
         cell={cell}
         k={PARCEL_REGION_K}
         stations={set}

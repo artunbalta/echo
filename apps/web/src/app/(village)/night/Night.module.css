@@ -1,0 +1,224 @@
+/* The night's pages (C131): the site's black and white. White, black ink, hairlines, Helvetica, Times for
+   what is asked; no colour, no rounded corners, no shadows. The violet ring is the world's, never here. */
+.page {
+  color-scheme: light;
+  background: #fff;
+  color: #000;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.018em;
+  font-size: 17px;
+  line-height: 1.4;
+  padding: clamp(32px, 9vh, 110px) clamp(22px, 5.2vw, 140px) 72px;
+}
+.inner {
+  max-width: 660px;
+}
+.wide {
+  max-width: 980px;
+}
+.title {
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 400;
+  font-size: clamp(44px, 7.4vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  margin: 0 0 22px;
+}
+.when {
+  font-size: clamp(19px, 2vw, 24px);
+  margin: 0 0 18px;
+}
+.text {
+  margin: 0 0 12px;
+  max-width: 34em;
+}
+.door {
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 16px 0;
+  margin: 28px 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: clamp(21px, 2.5vw, 29px);
+  line-height: 1.22;
+}
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 14px 0;
+  cursor: pointer;
+  max-width: 34em;
+}
+.check input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 3px 0 0;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  cursor: pointer;
+}
+.check input:checked {
+  background: #000;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.check input:focus-visible,
+.button:focus-visible,
+.choice:focus-visible,
+.quiet:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: #000;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+  padding: 16px 22px;
+  font: 500 17px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button::after {
+  content: "→";
+}
+.button:disabled {
+  background: #fff;
+  color: #9a9a9a;
+  box-shadow: inset 0 0 0 1px #c8c8c8;
+  cursor: default;
+}
+.quiet {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.small {
+  font-size: 14px;
+  color: #555;
+  margin: 10px 0 0;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 0;
+  border-top: 1px solid #000;
+}
+.row {
+  border-bottom: 1px solid #000;
+  padding: 16px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 18px;
+  align-items: center;
+}
+.name {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 25px;
+  line-height: 1.1;
+  margin: 0;
+}
+.sub {
+  font-size: 14px;
+  color: #555;
+  margin: 4px 0 0;
+}
+.pair {
+  display: flex;
+}
+.choice {
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  padding: 10px 14px;
+  font: 15px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  cursor: pointer;
+}
+.choice + .choice {
+  border-left: 0;
+}
+.choice[aria-pressed="true"] {
+  background: #000;
+  color: #fff;
+}
+.question {
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 400;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.15;
+  margin: 40px 0 14px;
+}
+.field {
+  width: 100%;
+  max-width: 30em;
+  border: 0;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  padding: 10px 0;
+  font: 17px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: transparent;
+  color: #000;
+  outline: none;
+}
+.field::placeholder {
+  color: #8a8a8a;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: 34px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0 0;
+  font-size: 15px;
+}
+.table th,
+.table td {
+  text-align: left;
+  border-bottom: 1px solid #000;
+  padding: 9px 12px 9px 0;
+  vertical-align: top;
+  font-weight: 400;
+}
+.table th {
+  color: #555;
+  font-size: 13px;
+}
+.night {
+  border-top: 1px solid #000;
+  margin-top: 40px;
+  padding-top: 20px;
+}
+.key {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+@media (max-width: 640px) {
+  .page {
+    font-size: 16px;
+  }
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

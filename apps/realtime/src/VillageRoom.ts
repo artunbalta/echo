@@ -249,11 +249,11 @@ const secrets = () =>
   });
 
 export class VillageRoom extends Room<VillageState> {
-  maxClients = ROOM.capacity;
+  maxClients: number = ROOM.capacity;
   /** Which body each connection moves: a session id to a body's handle. */
-  private seats = new Map<string, string>();
+  protected seats = new Map<string, string>();
   /** What a connection is told when it asks which body is its own (`VILLAGE_C2S.WHO`). */
-  private yours = new Map<string, YouMsg>();
+  protected yours = new Map<string, YouMsg>();
   /** Who is watching their own echo (C105): a session id to the body it keeps, and how many moments they have heard of. */
   private watchers = new Map<string, { body: string; seen: number }>();
   /** Each keeping's talking (C109), gone with the keeping. */
@@ -270,7 +270,7 @@ export class VillageRoom extends Room<VillageState> {
     // come as the page writes it: rooms are matched on the options as sent, so a room made for "abcde"
     // would be a second copy beside "ABCDE", with half of a group in each.
     if (!ROOM_VILLAGES.includes(cell) || !code || code !== options.code) throw new Error("village_room_refused");
-    this.setState(new VillageState());
+    this.setState(this.makeState());
     this.state.cell = cell;
     this.state.code = code;
 
@@ -317,7 +317,7 @@ export class VillageRoom extends Room<VillageState> {
     this.home = null;
   }
 
-  onAuth(_client: Client, options: VillageJoinOptions, context?: { token?: string }) {
+  onAuth(_client: Client, options: VillageJoinOptions, context?: { token?: string }): { uid: string } | Promise<{ uid: string }> {
     return authSubject(context?.token || options.token, options.userId);
   }
 
@@ -410,8 +410,24 @@ export class VillageRoom extends Room<VillageState> {
     this.state.walkers.delete(w.id);
   }
 
+  /** The state a room is made with: a night's sees only what each of its people may (C131). */
+  protected makeState(): VillageState {
+    return new VillageState();
+  }
+
+  /**
+   * Whether a line, an offer or a body may pass from one person to another. Always, here; a night says no
+   * between two people one of whom stopped seeing the other (C131).
+   */
+  protected reaches(_from: Walker, _to: Walker): boolean {
+    return true;
+  }
+
+  /** A line said aloud has reached `heard`. Nothing is done with it here; a night keeps when, and how long (C131). */
+  protected saidAloud(_from: Walker, _heard: readonly Walker[], _text: string): void {}
+
   /** The body a connection moves. */
-  private bodyOf(client: Client): Walker | undefined {
+  protected bodyOf(client: Client): Walker | undefined {
     const id = this.seats.get(client.sessionId);
     return id ? this.state.walkers.get(id) : undefined;
   }
@@ -422,7 +438,7 @@ export class VillageRoom extends Room<VillageState> {
   }
 
   /** Their echo keeps the body from now on, if it may: played as it has learned them (C119), else walked the old way (C104). */
-  private keep(w: Walker, speed = 0, dropped = false): boolean {
+  protected keep(w: Walker, speed = 0, dropped = false): boolean {
     if (!this.mayKeep(w)) return false;
     const now = Date.now();
     const echo = keepBody({ x: w.x, y: w.y }, w.trail, w.brief!, `echo|${w.lookSeed}`, now, keepS());
@@ -487,7 +503,7 @@ export class VillageRoom extends Room<VillageState> {
     if (!kept) this.autoDispose = true;
   }
 
-  private tick(dtMs: number) {
+  protected tick(dtMs: number) {
     const now = Date.now();
     // The step is the bodies, the time, the dice and the village they are in: no watcher is in it (C105).
     const over = advanceKept(this.state.walkers.values(), now, dtMs, Math.random, this.home);
@@ -568,7 +584,7 @@ export class VillageRoom extends Room<VillageState> {
     await this.disconnect();
   }
 
-  private brief(client: Client, raw: unknown) {
+  protected brief(client: Client, raw: unknown) {
     const watch = this.watchers.get(client.sessionId);
     const w = watch ? this.state.walkers.get(watch.body) : this.bodyOf(client);
     if (!w) return;
@@ -668,7 +684,7 @@ export class VillageRoom extends Room<VillageState> {
     w.trail.take({ x: w.x, y: w.y, yaw: w.yaw, speed: w.speed, activity: p.activity }, dt);
   }
 
-  private say(client: Client, raw: unknown) {
+  protected say(client: Client, raw: unknown) {
     const w = this.bodyOf(client);
     if (!w || !w.here) return;
     const text = cleanSaid(typeof raw === "object" && raw ? (raw as { text?: unknown }).text : raw);
@@ -677,11 +693,13 @@ export class VillageRoom extends Room<VillageState> {
     if (now - w.sayAt < ROOM.sayEveryMs) return;
     w.sayAt = now;
     const msg: SaidMsg = { from: w.id, text };
-    const hearers = new Set(hearersOf(w.id, w, this.state.walkers.values()).map((h) => h.id));
+    const heard = hearersOf(w.id, w, this.state.walkers.values()).filter((h) => this.reaches(w, h));
+    const hearers = new Set(heard.map((h) => h.id));
     for (const c of this.clients) {
       const body = this.seats.get(c.sessionId);
       if (body && hearers.has(body)) c.send(VILLAGE_S2C.SAID, msg);
     }
+    this.saidAloud(w, heard, text);
   }
 
   /**
@@ -689,13 +707,13 @@ export class VillageRoom extends Room<VillageState> {
    * keeps, to nobody but whoever watches it from outside, and the echo is not told. The speaker hears
    * nothing back from the room in any case: an answer is the person's to give.
    */
-  private talk(client: Client, raw: unknown) {
+  protected talk(client: Client, raw: unknown) {
     const w = this.bodyOf(client);
     if (!w || !w.here || !raw || typeof raw !== "object") return;
     const { to, text: said } = raw as { to?: unknown; text?: unknown };
     const text = cleanSaid(said);
     const them = typeof to === "string" && to !== w.id ? this.state.walkers.get(to) : undefined;
-    if (!text || !them || hearersOf(w.id, w, [them]).length === 0) return;
+    if (!text || !them || hearersOf(w.id, w, [them]).length === 0 || !this.reaches(w, them)) return;
     const now = Date.now();
     if (now - w.sayAt < ROOM.sayEveryMs) return;
     w.sayAt = now;
@@ -712,7 +730,7 @@ export class VillageRoom extends Room<VillageState> {
    * A line to one person, from one body (C107), with the room's token for having it read aloud (C110): bound to
    * whom it was said to, the look of the body that said it, the line and the moment, so it voices nothing else.
    */
-  private told(to: Walker, from: Walker, text: string): void {
+  protected told(to: Walker, from: Walker, text: string): void {
     const msg: SaidMsg = { from: from.id, text };
     const secret = secrets()[0];
     if (secret) {
@@ -856,7 +874,7 @@ export class VillageRoom extends Room<VillageState> {
     const item = itemOf(rawItem);
     if ((k === "ask") !== (item === null)) return;
     const them = typeof to === "string" && to !== w.id ? this.state.walkers.get(to) : undefined;
-    if (!them || !this.within(w, them)) return;
+    if (!them || !this.within(w, them) || !this.reaches(w, them)) return;
     if ([...this.offers.values()].some((o) => o.from === w.id)) return;
     const id = `${w.id}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
     const wait = offerWaitMs();
@@ -890,7 +908,7 @@ export class VillageRoom extends Room<VillageState> {
     // A gift is taken as it is; a trade and an ask are answered with something.
     if ((o.kind === "give") !== (back === null)) return;
     const from = this.state.walkers.get(o.from);
-    if (!from || from.echo || !this.within(from, w)) return this.settle(id!, { ok: false, why: "gone" });
+    if (!from || from.echo || !this.within(from, w) || !this.reaches(from, w)) return this.settle(id!, { ok: false, why: "gone" });
     // Answered: it cannot lapse while the web app makes it.
     o.lapse.clear();
     o.until = Number.POSITIVE_INFINITY;

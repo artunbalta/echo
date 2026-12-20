@@ -6,7 +6,7 @@
  * closed form of the seed and the clock, which every page computes for itself (C27), so a room never
  * moves one and never sends one.
  */
-import { MapSchema, Schema, type } from "@colyseus/schema";
+import { MapSchema, Schema, type, view } from "@colyseus/schema";
 import type { StandInBrief } from "@echo/shared";
 
 import { Trail, type EchoBody } from "./echoBody.js";
@@ -76,4 +76,15 @@ export class VillageState extends Schema {
   /** The code at the door. Everyone inside knows it already; it is how they asked the others in. */
   @type("string") code = "";
   @type({ map: Walker }) walkers = new MapSchema<Walker>();
+}
+
+/**
+ * A night's state (DECISIONS C131): the same bodies, but each page is sent only those it may see. Two people
+ * one of whom stopped seeing the other are sent nothing of each other from then on; everyone else sees
+ * everyone, as in any room. Which bodies a page is sent is the room's (`NightRoom.refreshViews`).
+ */
+export class NightState extends Schema {
+  @type("string") cell = "";
+  @type("string") code = "";
+  @view() @type({ map: Walker }) walkers = new MapSchema<Walker>();
 }
