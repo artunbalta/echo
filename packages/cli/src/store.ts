@@ -44,6 +44,9 @@ export const at = {
   errors: () => join(base(), 'errors.log'),
   down: () => join(base(), 'server-down'),
   rules: () => join(base(), 'revoked.json'),
+  /** when they did what with their agent, and which files the agent wrote, as digests (rhythm.ts) */
+  rhythm: () => join(base(), 'rhythm.jsonl'),
+  hands: () => join(base(), 'hands'),
 };
 
 export interface Config {

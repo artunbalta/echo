@@ -12,7 +12,8 @@ const page = self as unknown as {
 };
 
 const mind = new Mind({
-  weights: (net) => loadWeights(net === undefined ? undefined : 3, net),
+  // also the one their point was learned through: a line that drops is no reason to put the point under another (weights.ts)
+  weights: (net) => loadWeights(undefined, net),
   skill: loadSkill,
   store: openStore,
   post: (m, transfer = []) => page.postMessage(m, transfer),

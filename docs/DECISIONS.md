@@ -7881,7 +7881,16 @@ unless that visit surprised it more. Then it hears what was done in the meantime
 the point that the record and those minutes make under it: no tick missing, none heard twice. If it was surprised more, this browser stays with the old one
 and does not ask again until there is another, and the panel says so.
 
-So an old network's file stays in `apps/web/public/brain` as long as anybody may still be on it. The room server plays by every
+**Only what they played themselves counts.** The record holds their echo's play as well, and nobody is learned from there nor
+guessed. The first version did not ask who had been playing. Somebody who had left their echo to play for the evening got the new
+network untried, because nothing had surprised either of the two; and after two hours of it they got a point made of nothing in
+place of theirs. A second reader found that the same morning. Now the last visit is the last one they were at themselves, and the two
+hours are theirs. Where fewer than fifty changes are left to compare on, or the record holds less than half of what the point was
+learned from (or of two hours), nothing is decided: they stay where they are and it is asked again at another visit. A window that
+was left open in the background does not put its result over what another window has learned meanwhile.
+
+So an old network's file stays in `apps/web/public/brain` as long as anybody may still be on it. It is waited for as long as it takes:
+only a server that says there is no such file is believed, and not a line that dropped for two seconds. The room server plays by every
 network whose file it finds there, so an echo of either is at home in a room.
 
 What was not chosen. Asking the point that is there about that visit: it has been through it already and would win by remembering.
@@ -7908,13 +7917,17 @@ somebody's own weigh as much as it does (`packages/shared/src/pen.ts`).
 **What it does today.** When their echo keeps their place in a room and answers somebody, it takes as long over it as they would,
 where until now it took as long as a villager. What it says, and how long a line it makes of it, still comes from their own words.
 The six numbers go to the room inside the copy, with the same seal, and go with it when the copy goes. Never longer than
-twenty seconds: whoever waits gives up at twenty-five.
+twenty seconds, because whoever waits gives up at twenty-five. What would take longer comes somewhere between fifteen and twenty:
+cut off at twenty, four in five long answers of somebody slow would have come after the same thousandth of a second.
 
 **What it does not do yet.** The shared network does not see it. That takes new columns in what it is given and a network trained
 with them, and v1 does not change before the ten friends have been counted. Their saved walks hold it if they said yes, and nothing
 in that count looks at it.
 
-Taken back in the panel, it is gone from the point's side, from the record and from the next copy. Seen in a real browser: asked under
+Taken back, in whichever window, it is gone: from the point's side and from every page that is open; from the record, where a first
+try that fails is made again before anything else is written, and at the next visit if the page was closed before; and from the copy
+that was lent, which a room lets go of at once. The next one is made without it. An echo that keeps their place elsewhere by such a copy
+gives the place up, because a room can only be told from outside to let go. A first no takes nothing back. Seen in a real browser: asked under
 the first line, nothing kept before the yes, one line of 24 letters kept as 4.8 seconds before it began, 2.6 of typing and one stop of
 2.7, and nothing of it left after it was taken back. None of the 24 requests of that visit had any of it.
 
@@ -7922,21 +7935,25 @@ the first line, nothing kept before the yes, one line of 24 letters kept as 4.8 
 
 The plan speaks of a second stream beside play: how long before somebody answers their agent, where they stop it, what they take back,
 what they change by hand, with a yes of its own, and only when and which of these. `forenod rhythm on` is that yes. Without it
-nothing is written. With it the hook adds a line for nine things (`packages/cli/src/rhythm.ts`): a yes, a no, a question left
-unanswered, a message of theirs, the agent done, the agent stopped, a file it wrote, one put back, one changed by another hand. A line
-holds when, which, how long after what it answers, and a number for the session that says nothing. No code, no command, no file name,
-no word.
+nothing is written. With it the hook adds a line for ten things (`packages/cli/src/rhythm.ts`): a yes, a no, a question left
+unanswered, a message of theirs, the agent done, the agent stopped, a file it wrote, one put back, one changed by another hand, the
+window closed. A line holds when, which, how long after what it answers, and a number for the session that says nothing. No code, no
+command, no file name, no word.
 
-It stays in one file on their own computer, and nothing is decided by it. How long an answer took was already part of each answer that
-goes to the record; stopping and changing by hand are new, and do not go.
+It stays on their own computer, and nothing is decided by it. How long an answer took was already part of each answer that
+goes to the record; stopping and changing by hand are new, and do not go. Beside the times there is, for each session, what the files
+the agent wrote were before and after, as digests without a name. `forenod rhythm forget` deletes both, `off` the digests, so that
+nothing changed while it was off is noted later, and `forenod uninstall` everything.
 
 What is learned is what the village learns of an act that is not begun: a rate that changes with how long it has been. A wait that
 nobody ended counts for as long as it lasted. Leave those out, and whoever stops a slow agent looks quick; on invented waits the
-middle came out more than 15 % too short that way. `forenod rhythm` shows it: within how long they answer half of the time and nine times in
-ten, and, when none has come by then, how likely one still is in the next minute. Under twenty answers it says that it is too little.
+middle came out more than 15 % too short that way. That rate answers one question: none has come for so long, how likely is one still in
+the next minute? How often an answer comes at all is another, and is counted: `forenod rhythm` says 20 of the 120 times it was
+done, half of those within 30 seconds. Under twenty answers it says that it is too little.
 
-Another hand in a file is told by a digest of what the agent left there. What changed within two seconds is taken for a formatter, and
-where the agent ran anything in between that could have done it, nobody can say and nothing is noted.
+Another hand in a file is told by a digest of what the agent left there. What changed within two seconds is taken for a formatter. Where
+the agent ran anything in between that could have done it, its own tests, a commit and the same agent in another window included, nobody
+can say and nothing is noted. Whatever goes wrong with any of this, an answer of theirs is still written down.
 
 What it would be good for is open: how long an agent should wait for somebody before it goes on with something else. Nobody has used
 it yet, so no agent is told.

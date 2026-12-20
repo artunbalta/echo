@@ -1,4 +1,14 @@
-import { beats, forgetRhythm, learn, rhythmFile, soon, waits, within, type Wait } from '../rhythm.ts';
+import {
+  beats,
+  forgetHands,
+  forgetRhythm,
+  learn,
+  rhythmFile,
+  soon,
+  waits,
+  within,
+  type Wait,
+} from '../rhythm.ts';
 import { config, setConfig } from '../store.ts';
 import { bold, dim, interactive, lang, ok, say, t, table, yes } from '../ui.ts';
 
@@ -17,8 +27,8 @@ const time = (s: number): string => {
 };
 const what = (): string =>
   t(
-    'Forenod can also learn how you work with your agent, from times alone: how long before you answer it, when you stop it, what you take back, what you change by hand. Only when, and which of these. No code, no command, no file name, not a word you write. It stays in one file on this computer, and nothing is decided by it.',
-    'Forenod, ajanınla nasıl çalıştığını da yalnız zamanlardan öğrenebilir: ona ne kadar sonra cevap verdiğini, nerede durdurduğunu, neyi geri aldığını, neyi elle düzelttiğini. Yalnız ne zaman ve hangisi. Kod yok, komut yok, dosya adı yok, yazdığın tek kelime yok. Bu bilgisayarda tek bir dosyada kalır ve hiçbir karar buna göre verilmez.',
+    'Forenod can also learn how you work with your agent, from times alone: how long before you answer it, when you stop it, what you take back, what you change by hand. Only when, and which of these. No code, no command, no file name, not a word you write. It stays on this computer, and nothing is decided by it.',
+    'Forenod, ajanınla nasıl çalıştığını da yalnız zamanlardan öğrenebilir: ona ne kadar sonra cevap verdiğini, nerede durdurduğunu, neyi geri aldığını, neyi elle düzelttiğini. Yalnız ne zaman ve hangisi. Kod yok, komut yok, dosya adı yok, yazdığın tek kelime yok. Bu bilgisayardan çıkmaz ve hiçbir karar buna göre verilmez.',
   );
 
 export async function rhythm(word?: string): Promise<number> {
@@ -30,6 +40,7 @@ export async function rhythm(word?: string): Promise<number> {
   }
   if (word === 'off') {
     setConfig((c) => void (c.rhythm = false));
+    forgetHands();
     ok(
       t(
         'Off. What was noted is still on this computer: forenod rhythm forget deletes it.',
@@ -42,6 +53,7 @@ export async function rhythm(word?: string): Promise<number> {
     say(what());
     say();
     if (word !== 'on' && !(await yes(t('May it?', 'Öğrensin mi?'), { dflt: false }))) return 0;
+    if (!on) forgetHands();
     setConfig((c) => void (c.rhythm = true));
     ok(t(`On. It is written to ${rhythmFile()}`, `Açık. Şuraya yazılır: ${rhythmFile()}`));
     return 0;
@@ -57,47 +69,66 @@ export async function rhythm(word?: string): Promise<number> {
     return 0;
   }
   const { answer, next, stop, hand } = waits(all),
-    by = hand.flatMap((x) => (x.ended ? [x.w] : [])).sort((x, y) => x - y),
-    soonest = by[by.length >> 1] ?? 0,
     n = (k: string) => all.filter((b) => b.k === k).length,
-    days = new Set(all.map((b) => new Date(b.t).toDateString())).size;
+    days = new Set(all.map((b) => new Date(b.t).toDateString())).size,
+    answered = n('yes') + n('no'),
+    stopped = stop.filter((x) => x.ended).length;
+  /** How long those took that came, the quick ones first. */
+  const took = (w: Wait[]): number[] => w.flatMap((x) => (x.ended ? [x.w] : [])).sort((x, y) => x - y);
+  const share = (v: number[], p: number): string =>
+    time(v[Math.min(v.length - 1, Math.floor(v.length * p))]!);
+  const few = (k: number): string =>
+    dim(t(`too few to say: ${k} of ${ENOUGH}`, `söylemek için az: ${k} / ${ENOUGH}`));
   say(
     bold(
       t('How you work with your agent, from times alone', 'Ajanınla nasıl çalıştığın, yalnız zamanlardan'),
     ),
   );
-  say(dim(t(`${days} days, ${n('said')} messages of yours`, `${days} gün, ${n('said')} mesajın`)));
+  // Codex tells its hooks nothing of a message
+  const messages = n('said') ? t(`, ${n('said')} messages of yours`, `, ${n('said')} mesajın`) : '';
+  say(dim(`${t(`${days} ${days === 1 ? 'day' : 'days'}`, `${days} gün`)}${messages}`));
   say();
-  const often = (w: Wait[]): string => {
-    const r = learn(w);
-    if (r.ended < ENOUGH)
-      return dim(t(`too few to say: ${r.ended} of ${ENOUGH}`, `söylemek için az: ${r.ended} / ${ENOUGH}`));
-    const half = within(r, 0.5),
-      most = within(r, 0.9);
-    return half === null
-      ? t('less than half of the time within two hours', 'iki saat içinde yarısından azı')
-      : `${t(`within ${time(half)} half of the time`, `yarısı ${time(half)} içinde`)}${most === null ? '' : t(`, within ${time(most)} nine times in ten`, `, onda dokuzu ${time(most)} içinde`)}`;
-  };
-  const a = learn(answer),
-    rows = [[t('You answer it', 'Cevap verirsin'), often(answer)]];
-  if (a.ended >= ENOUGH) {
-    const waited = within(a, 0.9) ?? 600;
+  const a = took(answer),
+    again = took(next),
+    by = took(hand),
+    rows = [
+      [
+        t('You answer it', 'Cevap verirsin'),
+        a.length < ENOUGH
+          ? few(a.length)
+          : t(
+              `${answered} of ${answered + n('left')} times, half of those within ${share(a, 0.5)}, nine in ten within ${share(a, 0.9)}`,
+              `${answered + n('left')} sorudan ${answered} tanesine; yarısına ${share(a, 0.5)}, onda dokuzuna ${share(a, 0.9)} içinde`,
+            ),
+      ],
+    ];
+  if (a.length >= ENOUGH) {
+    const r = learn(answer),
+      waited = within(r, 0.9) ?? 600,
+      now = Math.round(100 * soon(r, waited, 60));
     rows.push([
       t(`After ${time(waited)} without one`, `${time(waited)} cevap yoksa`),
-      t(
-        `${Math.round(100 * soon(a, waited, 60))} in 100 that it comes in the next minute`,
-        `bir dakika içinde gelme ihtimali 100’de ${Math.round(100 * soon(a, waited, 60))}`,
-      ),
+      t(`${now} in 100 that it comes in the next minute`, `bir dakika içinde gelme ihtimali 100’de ${now}`),
     ]);
   }
+  rows.push([
+    t('You write to it again', 'Ona yeniden yazarsın'),
+    again.length < ENOUGH
+      ? few(again.length)
+      : t(
+          `${again.length} of the ${next.length} times it was done, half of those within ${share(again, 0.5)}, nine in ten within ${share(again, 0.9)}`,
+          `bitirdiği ${next.length} işin ${again.length} tanesinden sonra; yarısında ${share(again, 0.5)}, onda dokuzunda ${share(again, 0.9)} içinde`,
+        ),
+  ]);
   rows.push(
-    [t('You write to it again', 'Ona yeniden yazarsın'), often(next)],
     [
       t('You stopped it', 'Durdurdun'),
-      t(
-        `${n('stop')} of ${stop.length} times it worked`,
-        `${stop.length} çalışmasının ${n('stop')} tanesinde`,
-      ),
+      stop.length
+        ? t(
+            `${stopped} of ${stop.length} times it worked`,
+            `${stop.length} çalışmasının ${stopped} tanesinde`,
+          )
+        : t(`${n('stop')} times`, `${n('stop')} kez`),
     ],
     [
       t('You took back', 'Geri aldın'),
@@ -111,8 +142,8 @@ export async function rhythm(word?: string): Promise<number> {
       n('hand') < SOME
         ? t(`${n('hand')} of them`, `${n('hand')} tanesini`)
         : t(
-            `${n('hand')} of them, half of those within ${time(soonest)}`,
-            `${n('hand')} tanesini, bunların yarısını ilk ${time(soonest)} içinde`,
+            `${n('hand')} of them, half of those within ${share(by, 0.5)}`,
+            `${n('hand')} tanesini, bunların yarısını ilk ${share(by, 0.5)} içinde`,
           ),
     ],
   );

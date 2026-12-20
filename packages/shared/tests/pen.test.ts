@@ -35,6 +35,15 @@ test("nobody is waited for longer than whoever waits will wait", () => {
   for (let k = 1; k < 200; k++) assert.ok(writingMs("x".repeat(400), pen, dice(k)) <= 20_000);
 });
 
+test("somebody slow does not answer after exactly as long every time", () => {
+  // a thumb, and a long answer: most of them would take longer than anybody waits
+  const pen = penOf(lines(40, [2.5, 0.28 * 60, 2, 60, 0])), d = dice(7), all = Array.from({ length: 4000 }, () => writingMs("x".repeat(90), pen, d));
+  assert.ok(all.filter((ms) => ms >= 15_000).length > 2000, "this test tests nothing");
+  const often = new Map<number, number>();
+  for (const ms of all) often.set(Math.round(ms), (often.get(Math.round(ms)) ?? 0) + 1);
+  assert.ok(Math.max(...often.values()) < 12, `${Math.max(...often.values())} of 4000 after the same number of milliseconds`);
+});
+
 test("what is kept is eight sums whatever was written, the same in whatever order it came", () => {
   const a: Written = [1, 2, 0, 20, 1], b: Written = [4, 9, 3, 60, 0], c: Written = [2, 3, 0, 9, 2];
   const one = [a, b, c].reduce<PenSums | null>(addWritten, null)!, two = [c, a, b].reduce<PenSums | null>(addWritten, null)!;

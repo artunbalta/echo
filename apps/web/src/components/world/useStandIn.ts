@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import type { ConsentState } from "@/game/world/measure";
 import { brain } from "@/lib/brain/client";
+import { onWriting } from "@/lib/brain/writing";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
 import { markKept, unkept } from "@/lib/knowable/envelopes";
 import type { Standing } from "@/lib/knowable/standing";
@@ -122,9 +123,12 @@ export function useStandIn(env: Envelopes, consent: ConsentState, cell: string):
     };
     void lend();
     const id = setInterval(() => void lend(), COPY_LOOK_MS);
+    // the one there was went with the yes to how they write (lend.ts): another at once
+    const off = onWriting(() => void lend());
     return () => {
       here = false;
       clearInterval(id);
+      off();
     };
   }, [where, load]);
 

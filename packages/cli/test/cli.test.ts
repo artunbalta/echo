@@ -7,6 +7,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   statSync,
@@ -30,7 +31,7 @@ import { tell } from '../src/commands/watch.ts';
 import { ALLOW, hook } from '../src/hook.ts';
 import { savedBundle } from '../src/net.ts';
 import { waitingFiles } from '../src/queue.ts';
-import { beats, rhythmFile } from '../src/rhythm.ts';
+import { beats, handsIn, rhythmFile } from '../src/rhythm.ts';
 import { at, config, counts, recentFeed, setConfig } from '../src/store.ts';
 import { sync } from '../src/sync.ts';
 import { question } from '../src/ui.ts';
@@ -772,12 +773,12 @@ describe('the times of their work with it', () => {
     await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'make it blue' } });
     await agentWrites(s, 'r1', 'one');
     await fire('Stop', null, null, { session: s });
-    expect(existsSync(rhythmFile())).toBe(false);
+    expect(existsSync(rhythmFile()) || existsSync(at.hands())).toBe(false);
     const r = await run('rhythm');
     expect(r.text).toContain('not a word you write');
     expect(config()!.rhythm).toBeUndefined();
   });
-  test('after one: when, and which of nine things, and nothing else of it', async () => {
+  test('after one: when, and which of ten things, and nothing else of it', async () => {
     expect((await run('rhythm', 'on')).text).toContain(rhythmFile());
     const s = sid();
     await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'make it blue' } });
@@ -839,17 +840,131 @@ describe('the times of their work with it', () => {
     offset = 30_000;
     await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
     expect(hands()).toHaveLength(2);
+
+    // nor are its tests, what runs at its commit, or the same agent at work in another window
+    for (const [i, theirs] of [
+      (x: string) => fire('PreToolUse', 'Bash', { command: 'npm test' }, { session: x, id: 'h7' }),
+      (x: string) => fire('PreToolUse', 'Bash', { command: 'git commit -m x' }, { session: x, id: 'h8' }),
+      () => fire('PreToolUse', 'Write', { file_path: file, content: 'c;' }, { session: sid(), id: 'h9' }),
+    ].entries()) {
+      offset = 0;
+      s = sid();
+      await agentWrites(s, `h6${i}`, 'c');
+      offset = 5000;
+      await theirs(s);
+      saved('c;', 20);
+      offset = 30_000;
+      await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+      expect(hands(), `${i}`).toHaveLength(2);
+    }
+  });
+  test('a file is one file however often it goes over it, and a window that was closed is an end', async () => {
+    const s = sid(),
+      from = beats().length,
+      now = () =>
+        beats()
+          .slice(from)
+          .map((x) => x.k);
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+    for (const text of ['1', '2', '3']) await agentWrites(s, `o${text}`, text);
+    await fire('Stop', null, null, { session: s });
+    expect(now()).toEqual(['said', 'wrote', 'done']);
+    saved('mine', 30);
+    offset = 40_000;
+    await agentWrites(s, 'o4', '4');
+    expect(now().slice(3)).toEqual(['hand', 'wrote']);
+    await fire('SessionEnd', null, null, { session: s });
+    expect(now().slice(5)).toEqual(['end']);
+    // of the files there is what they were, and no name of any
+    expect(handsIn(s).filter((l) => l.k === 'wrote')).toHaveLength(4);
+    const kept = readdirSync(at.hands()).map((f) => readFileSync(join(at.hands(), f), 'utf8'));
+    for (const secret of [file, 'rhythm.ts', proj, 'mine']) expect(kept.join('')).not.toContain(secret);
+  });
+  test('a question refused is a no and not a stop as well, and the agent waits from then on', async () => {
+    const from = beats().length;
+    await whole('npm install leftish', { session: sid(), answer: 'no' });
+    expect(
+      beats()
+        .slice(from)
+        .map((x) => x.k),
+    ).toEqual(['no', 'done']);
+    const s = sid();
+    await fire('Interrupt', null, null, { session: s, more: { reason: 'user' } });
+    expect(beats().at(-1)!.k).toBe('stop');
+  });
+  test('where nothing can be noted, an answer of theirs is written down all the same', async () => {
+    const was = readFileSync(rhythmFile(), 'utf8');
+    rmSync(rhythmFile());
+    mkdirSync(rhythmFile()); // nobody can add a line to a folder
+    try {
+      const before = (await decisions()).length;
+      await whole('npm install rightish', { session: sid(), answer: 'yes' });
+      await sync();
+      const after = await decisions();
+      expect(after).toHaveLength(before + 1);
+      expect(after.at(-1)!.outcome).toBe('approved');
+    } finally {
+      rmSync(rhythmFile(), { recursive: true });
+      writeFileSync(rhythmFile(), was, { mode: 0o600 });
+    }
   });
   test('it is shown to them, stopped and deleted', async () => {
     const r = await run('rhythm');
-    expect(r.text).toContain('too few to say: 1 of 20');
-    expect(r.text).toMatch(/You changed by hand\s+1 of them/);
+    expect(r.text).toMatch(/too few to say: \d+ of 20/);
+    expect(r.text).toMatch(/You changed by hand\s+2 of them/);
+    // changed while it is off: nobody's to note, also not once it is on again
+    const s = sid();
+    await agentWrites(s, 'f1', 'on');
     expect((await run('rhythm', 'off')).code).toBe(0);
+    expect(existsSync(at.hands())).toBe(false);
     const before = beats().length;
     await fire('UserPromptSubmit', null, null, { session: sid(), more: { prompt: 'x' } });
-    expect(beats()).toHaveLength(before);
+    saved('off', 30);
+    await run('rhythm', 'on');
+    offset = 40_000;
+    await fire('Stop', null, null, { session: s });
+    expect(
+      beats()
+        .slice(before)
+        .map((x) => x.k),
+    ).toEqual(['done']);
+    await agentWrites(s, 'f2', 'on');
     await run('rhythm', 'forget');
-    expect(existsSync(rhythmFile())).toBe(false);
+    expect(existsSync(rhythmFile()) || existsSync(at.hands())).toBe(false);
+  });
+  test('what it says is what was counted', async () => {
+    const t0 = Date.UTC(2026, 11, 1, 9),
+      one = (k: string, t: number, s: string, w?: number) =>
+        JSON.stringify({ t: t0 + t * 1000, k, s, ...(w === undefined ? {} : { w: w * 1000 }) });
+    // a hundred windows: in twenty they wrote again after half a minute, the others they closed after five seconds
+    const all = Array.from({ length: 100 }, (_, i) => {
+      const s = `w${i}`,
+        t = i * 1000;
+      return [
+        one('said', t, s),
+        one(i % 10 ? 'yes' : 'left', t + 8, s, 8),
+        one('done', t + 10, s),
+        ...(i < 20 ? [one('said', t + 40, s), one('stop', t + 50, s)] : []),
+        one('end', t + (i < 20 ? 55 : 15), s),
+      ];
+    }).flat();
+    writeFileSync(rhythmFile(), all.join('\n') + '\n', { mode: 0o600 });
+    const { text } = await run('rhythm');
+    expect(text).toMatch(/You answer it\s+90 of 100 times, half of those within 8 s, nine in ten within 8 s/);
+    expect(text).toMatch(
+      /You write to it again\s+20 of the 120 times it was done, half of those within 30 s/,
+    );
+    expect(text).toMatch(/You stopped it\s+20 of 120 times it worked/);
+    // where the agent says nothing of a message, as Codex does, only what is known is said
+    writeFileSync(
+      rhythmFile(),
+      Array.from({ length: 3 }, (_, i) => one('stop', i * 60, 'c')).join('\n') + '\n',
+    );
+    const codex = (await run('rhythm')).text;
+    expect(codex).toMatch(/You stopped it\s+3 times/);
+    expect(codex).not.toContain('messages of yours');
+    await run('rhythm', 'forget');
+    expect((await run('rhythm', 'off')).code).toBe(0);
   });
 });
 
@@ -940,6 +1055,18 @@ describe('every day', () => {
     expect((await run('--version')).text.trim()).toBe('0.1.0');
   });
   test('uninstall leaves nothing behind', async () => {
+    // with the times of their work as well
+    await run('rhythm', 'on');
+    const s = sid();
+    write644(join(proj, 'src/last.ts'), 'a');
+    for (const ev of ['PreToolUse', 'PostToolUse'])
+      await fire(
+        ev,
+        'Write',
+        { file_path: join(proj, 'src/last.ts'), content: 'a' },
+        { session: s, id: 'z1' },
+      );
+    expect(existsSync(rhythmFile()) && existsSync(at.hands())).toBe(true);
     const p = join(homeDir, '.claude/settings.json');
     expect(readFileSync(p, 'utf8')).toContain('hook claude');
     await run('lang', 'tr');

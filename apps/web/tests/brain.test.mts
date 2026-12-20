@@ -9,7 +9,7 @@
  *
  * Run:  node --import tsx --test apps/web/tests/brain.test.mts
  */
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -18,7 +18,8 @@ import { recordDay } from "@echo/sim";
 
 import { Brain, type Talks } from "../src/lib/brain/client";
 import { Mind, type FromMind, type ToMind } from "../src/lib/brain/mind";
-import { Across, between } from "../src/lib/brain/across";
+import { Across, LIMITS, between } from "../src/lib/brain/across";
+import { setWriting } from "../src/lib/brain/writing";
 import { addWritten, penOf, type PenSums } from "@echo/shared";
 import { RING_MINUTES, type KeptEvents, type KeptMinute, type KeptPoint, type KeptSession, type Networks, type Store } from "../src/lib/brain/store";
 
@@ -46,7 +47,7 @@ function device() {
   const events = new Map<string, KeptEvents>();
   const sessions = new Map<number, KeptSession>();
   let point: KeptPoint | null = null, networks: Networks | null = null, pen: PenSums | null = null;
-  let full = 0, taken = 0, open = 0, thinned = 0, asked = 0;
+  let full = 0, taken = 0, open = 0, thinned = 0, asked = 0, stuck = 0;
   const byKey = <V extends { session: number; minute: number }>(m: Map<string, V>) => [...m.values()].sort((a, b) => a.session - b.session || a.minute - b.minute);
   const opened = async (mine = taken, closed = false): Promise<Store> => (open++, {
     point: async () => point && structuredClone(point),
@@ -75,6 +76,11 @@ function device() {
     decided: async (n) => void (networks = structuredClone(n)),
     pen: async () => pen && structuredClone(pen),
     async unwrite() {
+      if (mine !== taken || closed) throw new Error("UnknownError: connection lost");
+      if (stuck > 0) {
+        stuck--;
+        throw new Error("UnknownError: connection lost");
+      }
       pen = null;
       for (const [k, e] of events) events.set(k, { ...e, list: e.list.filter((x) => x.what !== "wrote") });
     },
@@ -103,6 +109,12 @@ function device() {
     /** How many minutes were read again one at a time. */
     asked: () => asked,
     full: (times: number) => void (full = times),
+    /** So many times nothing can be taken out of it. */
+    stuck: (times: number) => void (stuck = times),
+    /** The oldest of it is gone, up to this visit. */
+    drop(before: number): void {
+      for (const [k, m] of ticks) if (m.session < before) ticks.delete(k);
+    },
     thinned: () => thinned,
   };
 }
@@ -912,6 +924,12 @@ const known = (w: Weights) => {
   d.put({ at: until, net: w.version, ticks: live.point.seen, data: live.save() });
   return { d, live, until };
 };
+/** The same ticks, with the body in their echo's hands. */
+const asEcho = (bytes: Uint8Array): Uint8Array => {
+  const b = bytes.slice();
+  for (let o = 5; o < b.byteLength; o += PACKED) b[o] = (b[o]! & 15) | (SOURCE.echo << 4);
+  return b;
+};
 /** Their third visit: they play until `enough`, and a little more. */
 async function third(d: ReturnType<typeof device>, opts: Parameters<typeof worker>[1], enough: (m: Mind, b: Brain) => boolean) {
   const w = worker(d, { now: () => THIRD, ...opts }), b = new Brain(w.spawn), p = somebody(b);
@@ -1002,6 +1020,58 @@ test("a new network that cannot be opened, and an old one that is no longer ther
   assert.equal(gone.d.networks(), null);
 });
 
+test("what their echo played decides nothing: a new network is tried on the last visit they were at themselves", async () => {
+  const worse = { ...blankWeights(3), version: "v9" }, { d, until } = known(v1), long_ = recordDay(90003, 0, 12).bytes;
+  // since then their echo has played for twelve minutes, and nothing was learned from that
+  d.visit({ id: 2.5, at: until + 60_000, cell: "84dcee5ffffffff", ticks: 7200, until: until + 13 * 60_000, net: "v1" }, asEcho(long_));
+  const { mind } = await third(d, { weights: worse, older: [v1] }, (_m, b) => !!b.networks);
+  const said = d.networks()!;
+  assert.deepEqual([said.to, said.taken], ["v9", false], "it was let in by a visit nobody was learned from");
+  assert.ok(said.changes > 50 && said.bits[1] > said.bits[0], JSON.stringify(said));
+  assert.equal(mind.live!.net.version, "v1");
+});
+
+test("too little of them left in the record: nothing is decided, what was learned stays, and it is asked again another time", async () => {
+  for (const left of ["none", "a minute"]) {
+    const { d, live, until } = known(v1), better = { ...v1, version: "v9" };
+    d.drop(3);
+    const rest = { cell: "84dcee5ffffffff", net: "v1" };
+    d.visit({ id: 2.4, at: until + 60_000, ticks: 7200, until: until + 13 * 60_000, ...rest }, asEcho(recordDay(90003, 0, 12).bytes));
+    if (left === "a minute") d.visit({ id: 2.5, at: until + 14 * 60_000, ticks: 600, until: until + 15 * 60_000, ...rest }, recordDay(90001, 2, 1).bytes);
+    const { mind, b } = await third(d, { weights: better, older: [v1] }, (m) => m.live!.point.seen > live.point.seen && !(m as unknown as { across: unknown }).across);
+    const inside = mind as unknown as { across: unknown };
+    assert.equal(inside.across, null, "it goes on keeping what they do for a trial that is over");
+    assert.equal(mind.live!.net.version, "v1", left);
+    assert.ok(mind.live!.point.seen > live.point.seen, `${mind.live!.point.seen} ticks of ${live.point.seen} are left`);
+    assert.ok(d.point()!.ticks > live.point.seen);
+    assert.deepEqual([d.networks(), b.networks], [null, null]);
+  }
+});
+
+test("a window nobody is at does not put the new network's point over what another one has learned meanwhile", async () => {
+  const blank = { ...blankWeights(3), version: "v0" }, { d } = known(blank), w = worker(d, { weights: v1, older: [blank], now: () => THIRD }), b = new Brain(w.spawn), p = somebody(b);
+  b.said("accepted");
+  b.open({ id: 3, at: THIRD, cell: "84dcee5ffffffff" });
+  p.play(5);
+  for (let i = 0; i < 400 && d.asked() < 2; i++) p.play(1, SOURCE.away), await breathe();
+  const inside = w.made[0]!.mind! as unknown as { across: unknown };
+  assert.ok(inside.across, "it was not being tried");
+  // the other one, under the network there was: closed again before this one is through
+  const other = learnedUnder(blank);
+  hear(other, recordDay(90001, 2, 3).bytes);
+  const theirs: KeptPoint = { at: THIRD + 1, net: "v0", ticks: other.point.seen, data: other.save() };
+  d.put(theirs);
+  await until("the trial goes on for ever", () => !inside.across);
+  await settled(w, b);
+  assert.deepEqual([d.point()!.at, d.point()!.ticks], [theirs.at, theirs.ticks]);
+  assert.equal(d.networks(), null);
+  // whoever comes back to it goes on from that one
+  p.at(p.k + 100);
+  p.play(5);
+  await settled(w, b);
+  assert.equal(w.made[0]!.mind!.live!.point.seen, theirs.ticks + 4);
+});
+
 test("forgotten while a new network was being tried: both are gone, and nothing of it is written", async () => {
   const blank = { ...blankWeights(3), version: "v0" }, { d } = known(blank), w = worker(d, { weights: v1, older: [blank], now: () => THIRD }), b = new Brain(w.spawn), p = somebody(b);
   b.said("accepted");
@@ -1051,7 +1121,7 @@ test("they are compared on the last visits with ten minutes in them, and what ca
   let o = 0;
   const visits = sizes.map((n, i) => ({ id: i + 1, at: BEGAN + i * DAY_MS, cell: "", ticks: n * N, until: BEGAN + i * DAY_MS + 1000, net: "v0", parts: Array.from({ length: n }, () => all.slice(o, (o += N * PACKED))) }));
   const minute = async (s: number, m: number): Promise<KeptMinute | null> => ({ session: s, minute: m, n: N, data: visits[s - 1]!.parts[m]!.buffer as ArrayBuffer });
-  const a = new Across({ keys: async () => visits.flatMap((v) => v.parts.map((_, m): [number, number] => [v.id, m])), minute }, visits, blank, v1, null, THIRD, () => breathe());
+  const a = new Across({ keys: async () => visits.flatMap((v) => v.parts.map((_, m): [number, number] => [v.id, m])), minute }, visits, blank, v1, null, THIRD, () => breathe(), 0, { ...LIMITS, asked: 10 * N });
   const said = (await a.weigh())!;
   const by = [blank, v1].map((w) => {
     let bits = 0, on = false;
@@ -1066,7 +1136,105 @@ test("they are compared on the last visits with ten minutes in them, and what ca
   assert.deepEqual(said.bits, by);
 });
 
-test("how they write is kept beside the point, goes with a copy of it, and is gone the moment they take the yes back (C129)", async () => {
+/** A browser that keeps their answer to how they write, for as long as a test takes. */
+const answering = (t: TestContext) => {
+  const kept = new Map<string, string>(), g = globalThis as { localStorage?: unknown };
+  g.localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
+  t.after(() => delete g.localStorage);
+  return kept;
+};
+const wroteIn = (d: ReturnType<typeof device>) => d.events().flatMap((e) => e.list).filter((e) => e.what === "wrote").length;
+const aLine = (t: number) => ({ t, what: "wrote", slot: 1, kind: 3, verb: -1, n: 25, echo: false, pen: [3, 4.1, 2, 25, 3] }) as const;
+
+test("taken back while nothing can be written: it is tried again until it is out, and at the next visit if this one ends first (C129)", async (t) => {
+  answering(t);
+  setWriting(true);
+  for (const ends of [false, true]) {
+    setWriting(true);
+    const d = device(), w = worker(d), b = new Brain(w.spawn);
+    b.said("accepted");
+    b.open(session());
+    const p = somebody(b);
+    p.play(60);
+    b.event(aLine(p.k / 10));
+    b.rest();
+    await settled(w, b);
+    assert.ok(d.pen() && wroteIn(d) === 1);
+    d.stuck(ends ? Infinity : 1);
+    setWriting(false);
+    await settled(w, b);
+    assert.ok(d.pen(), "this test tests nothing");
+    if (ends) {
+      // the page is closed, and another opens the next day
+      w.made[0]!.ended = true;
+      d.stuck(0);
+      const next = worker(d), c = new Brain(next.spawn);
+      c.said("accepted");
+      c.open(session(2));
+      await settled(next, c);
+    } else {
+      p.play(30);
+      b.rest();
+      await settled(w, b);
+    }
+    assert.deepEqual([d.pen(), wroteIn(d)], [null, 0], ends ? "the next visit found it and left it" : "it was tried once");
+  }
+});
+
+test("taken back in one window: the other one, where the line was typed, does not bring it back (C129)", async (t) => {
+  answering(t);
+  setWriting(true);
+  const d = device(), w = [worker(d), worker(d)], b = w.map((x) => new Brain(x.spawn)), [one, two] = b as [Brain, Brain];
+  one.said("accepted");
+  one.open(session());
+  const p = somebody(one);
+  p.play(60);
+  one.event(aLine(p.k / 10));
+  one.rest();
+  await settled(w[0]!, one);
+  two.said("accepted");
+  two.open(session(2));
+  await settled(w[1]!, two);
+  assert.equal(wroteIn(d), 1);
+  setWriting(false);
+  for (const i of [0, 1]) await settled(w[i]!, b[i]!);
+  assert.deepEqual([d.pen(), wroteIn(d)], [null, 0]);
+  // and somebody is at the first one again, in the same minute
+  p.play(60);
+  one.rest();
+  await settled(w[0]!, one);
+  assert.deepEqual([d.pen(), wroteIn(d)], [null, 0]);
+  assert.equal(d.ticks().find((m) => m.session === 1)!.n, 120, "nothing else of that minute was kept");
+});
+
+test("a new yes after one that could not be taken out: what they write from then on stays (C129)", async (t) => {
+  answering(t);
+  setWriting(true);
+  const d = device(), w = worker(d), b = new Brain(w.spawn);
+  b.said("accepted");
+  b.open(session());
+  const p = somebody(b);
+  p.play(60);
+  for (let i = 0; i < 3; i++) b.event(aLine(p.k / 10));
+  b.rest();
+  await settled(w, b);
+  assert.equal(d.pen()![0], 3);
+  d.stuck(2);
+  setWriting(false);
+  await settled(w, b);
+  setWriting(true);
+  for (let i = 0; i < 3; i++) {
+    p.play(30);
+    if (!i) b.event(aLine(p.k / 10));
+    b.rest();
+    await settled(w, b);
+  }
+  assert.equal(d.pen()![0], 1);
+});
+
+test("how they write is kept beside the point, goes with a copy of it, and is gone the moment they take the yes back (C129)", async (t) => {
+  answering(t);
+  setWriting(true);
   const d = device(), w = worker(d);
   let b = new Brain(w.spawn);
   b.said("accepted");
@@ -1100,7 +1268,7 @@ test("how they write is kept beside the point, goes with a copy of it, and is go
   await long(again, 300);
   assert.deepEqual((await asked()).pen, want);
 
-  b.unwrite();
+  setWriting(false);
   await long(again, 60);
   b.rest();
   await settled(w, b);

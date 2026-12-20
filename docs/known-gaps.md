@@ -2495,8 +2495,8 @@ not the class:
   with people, the skill of C120 is worth nothing and the sense has to be put right first.
 - **The first real visitors teach the shared network nothing.** It does not change while somebody plays, and no record leaves
   a browser unless its owner saves it and hands it over. The next network needs such files and a yes for that use.
-- **A change of the shared network has only been tried with made-up ones (C128).** The newest two hours of the record are
-  played to the new one and not all twenty. What somebody said was "not me" is in no record, so it is not carried over. And a page
+- **A change of the shared network has only been tried with made-up ones (C128).** The newest two hours of what they played
+  themselves are given to the new one, and not all the record holds. What somebody said was "not me" is in no record, so it is not carried over. And a page
   that is closed before the trial is done begins it again on the next visit.
 - **What an echo has in common with every other echo is not its person's.** It stops a little less often and turns less
   than the walkers it learned from, and looks further off its way. Of nine plain facts of a walk each is nearer to its own
@@ -2534,7 +2534,9 @@ not the class:
 - **It was never run against a real model**, real Stripe, real email or a real GitHub account's history. Every one of
   them was played by a stand-in.
 - **The times of somebody's work with their agent are only shown to them (C130).** Nothing is decided by them, and they are not
-  in the point. Cursor has no such record, only Claude Code and Codex. There is nothing yet to compare one person with: what
+  in the point. Cursor has no such record, only Claude Code and Codex, and Codex tells its hooks nothing of a message, so how soon
+  somebody writes to it again is not known there. Another program that changes a file the agent wrote (Cursor's agent, something that runs
+  in the background) is taken for a hand. There is nothing yet to compare one person with: what
   people in general do here nobody has recorded.
 
 **Status:** OPEN, all of it.

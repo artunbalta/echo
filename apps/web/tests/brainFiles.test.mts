@@ -10,22 +10,22 @@ import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 
 import { openStore } from "../src/lib/brain/store";
-import { load } from "../src/lib/brain/weights";
+import { itsWeights, load } from "../src/lib/brain/weights";
 
 Object.assign(globalThis, { self: { location: { origin: "http://village" } } });
 
 /** What the line does with each time the file is asked for, the last of them from then on. */
-type Line = "drops" | "stalls" | "half" | "busy" | "none" | "comes";
+type Line = "drops" | "stalls" | "half" | "busy" | "wait" | "none" | "comes";
 function line(t: TestContext, ...does: Line[]) {
-  const asked: { stopped: boolean }[] = [], file = new TextEncoder().encode(JSON.stringify({ version: "v", mats: [1, 2, 3] }));
-  t.mock.method(globalThis, "fetch", async (_: unknown, o: { signal: AbortSignal }) => {
-    const me = { stopped: false }, what = does[Math.min(asked.length, does.length - 1)]!;
+  const asked: { stopped: boolean; path: string }[] = [], file = new TextEncoder().encode(JSON.stringify({ version: "v", mats: [1, 2, 3] }));
+  t.mock.method(globalThis, "fetch", async (url: URL, o: { signal: AbortSignal }) => {
+    const me = { stopped: false, path: String(url.pathname) }, what = does[Math.min(asked.length, does.length - 1)]!;
     asked.push(me);
     const stopped = new Promise<never>((_, no) => o.signal.addEventListener("abort", () => ((me.stopped = true), no(o.signal.reason))));
     stopped.catch(() => {});
     if (what === "drops") throw new TypeError("Failed to fetch");
     if (what === "stalls") return stopped;
-    if (what === "busy" || what === "none") return new Response("", { status: what === "busy" ? 503 : 404 });
+    if (what === "busy" || what === "wait" || what === "none") return new Response("", { status: { busy: 503, wait: 429, none: 404 }[what] });
     let k = 0;
     const parts = [file.slice(0, 9), file.slice(9)];
     return { ok: true, status: 200, body: { getReader: () => ({ read: async () => (what === "half" && k === 1 ? stopped : k < 2 ? { done: false, value: parts[k++] } : { done: true, value: undefined }) }) } };
@@ -64,6 +64,25 @@ test("one that comes slowly is not stopped, and one that is not there is not ask
   const none = line(t, "none"), r = await wait(t, load("/brain/v.json"), 60_000);
   assert.match(String(r.why), /v\.json: 404/);
   assert.equal(none.length, 1);
+});
+
+test("the network a point was learned through is believed to be gone only from a server that says so (C128)", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const gone = line(t, "none", "comes");
+  assert.equal((await wait(t, itsWeights("v0", 3), 60_000)).got?.version, "v");
+  assert.deepEqual(gone.map((a) => a.path), ["/brain/v0.json", "/brain/v1.json"]);
+  for (const what of ["drops", "busy", "wait"] as const) {
+    t.mock.reset();
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const asked = line(t, what), r = await wait(t, itsWeights("v0", 3), 60_000);
+    assert.ok(r.why, `${what}: their point was put under another network`);
+    assert.ok(asked.every((a) => a.path === "/brain/v0.json"));
+    // and where they play it is waited for, however long that takes
+    t.mock.reset();
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    line(t, ...Array<Line>(12).fill(what), "comes");
+    assert.equal((await wait(t, itsWeights("v0"), 600_000)).got?.version, "v");
+  }
 });
 
 test("whoever would rather be told is told after so many times", async (t) => {

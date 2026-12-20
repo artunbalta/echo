@@ -6,7 +6,8 @@
  * yes altogether (C108, `lib/echoWords.ts`), and neither yes is the other.
  *
  * ITS OWN YES, asked once, under a line they have typed, and kept in this browser. Until it is given nothing is counted at all.
- * Taken back, what was kept goes (`Store.unwrite`); and erasing them erases the answer too (`eraseBrain`).
+ * Taken back, in whichever window, what was kept goes: out of the record (`Store.unwrite`), out of every page that is open
+ * (`Brain`), and out of the copy that was lent to a room (`lib/lend.ts`). Erasing them erases the answer too (`eraseBrain`).
  *
  * WHAT IT IS FOR. Their echo takes as long over an answer in a room as they would (`writingMs`, `VillageRoom.answer`), and the
  * next shared network can learn from it. The one there is now was trained without it, and asks nothing of it.
@@ -24,6 +25,8 @@ const STOP_S = 1;
 const AT_ONCE = 24;
 
 const heard = new Set<() => void>();
+// said in another window: it holds in this one too, at once
+if (typeof window !== "undefined") window.addEventListener?.("storage", (e: StorageEvent) => e.key === WRITING_KEY && heard.forEach((fn) => fn()));
 /** What they said to it: yes, no, or nothing yet. */
 export function writing(): boolean | null {
   try {

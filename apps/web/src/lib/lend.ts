@@ -14,10 +14,14 @@
  * copy. After that one at once, and a new one every few minutes while they play on, as long as another minute was learned.
  *
  * ERASED (C95), it goes from the room as well: whoever asks for the record on this device to go asks for this first.
+ *
+ * HOW THEY WRITE goes with it (C129), and is six numbers of it. When the yes to that is taken back, the copy there is goes at
+ * once, from wherever it was lent to, also from a room where the echo keeps their place; the next one is made without them.
  */
 import { brain } from "./brain/client";
 import type { Made } from "./brain/copy";
 import { holdsBrain } from "./brain/store";
+import { onWriting, writing } from "./brain/writing";
 import { dropRecapKey } from "./recap";
 import { takeBack } from "./villageRoom";
 
@@ -65,12 +69,24 @@ async function make(from: Pick<typeof brain, "copy">, when: number): Promise<boo
 }
 
 let erased = 0;
-/** There is no copy here any more, nor what opens the moments a room told of one: after a no. */
-export function dropLending(): void {
+/** What there was to lend is so no longer: one that is being made is not used either, and the next is made afresh. */
+function stale(): void {
   erased++;
   now = null;
+}
+/** There is no copy here any more, nor what opens the moments a room told of one: after a no. */
+export function dropLending(): void {
+  stale();
   dropRecapKey();
 }
+let pens = writing() === true;
+onWriting(() => {
+  const had = pens;
+  pens = writing() === true;
+  if (!had || pens) return;
+  stale();
+  void takeBack();
+});
 // Erased here: nothing of it stays, in this page or in a room.
 holdsBrain(async () => {
   dropLending();

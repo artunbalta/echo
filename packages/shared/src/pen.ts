@@ -23,7 +23,7 @@ const BEGINS = Math.log(2), KEY = Math.log(0.055), BEGINS_BY = 0.2, KEY_BY = 0.1
 const KNOWN = 4;
 /** Nobody begins sooner or is taken to think longer than this, seconds; nor is a key quicker or slower. */
 const FROM_S = 0.2, TO_S = 60, KEY_FROM_S = 0.02, KEY_TO_S = 1;
-/** The longest an answer is waited for: whoever waits gives up at twenty-five seconds. */
+/** The longest an answer is waited for: whoever waits gives up at twenty-five seconds. One that would take longer comes somewhere in the last quarter of it, because nobody answers at the same thousandth of a second every time. */
 const MOST_MS = 20_000;
 
 const within = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -68,5 +68,5 @@ export function writingMs(text: string, pen: Pen, dice: () => number = Math.rand
   const normal = () => Math.sqrt(-2 * Math.log(1 - dice() * 0.999999)) * Math.cos(2 * Math.PI * dice());
   const [b, bb, k, kk, stops, back] = pen, letters = text.length;
   const s = Math.exp(b + bb * normal()) + Math.exp(k + kk * normal()) * letters * (1 + 2 * back) - stops * letters * Math.log(1 - dice() * 0.999999);
-  return Math.min(MOST_MS, 1000 * s);
+  return 1000 * s <= MOST_MS ? 1000 * s : MOST_MS * (1 - dice() / 4);
 }

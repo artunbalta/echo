@@ -480,7 +480,8 @@ sent, against four lines of forty letters that had none. An answer of L letters 
 
     exp(m_b + s_b ε₁) + exp(m_k + s_k ε₂) · L · (1 + 2 · back) + stops · L · E,      ε normal, E exponential with mean 1,
 
-twice `back` because a letter taken back is a key to write it and a key to take it away. m₀, s₀ and κ were chosen and not measured.
+twice `back` because a letter taken back is a key to write it and a key to take it away. Over twenty seconds it is drawn anew, evenly
+between fifteen and twenty. m₀, s₀ and κ were chosen and not measured.
 
 How long somebody leaves their agent waiting (C130) is written as the acts of section 1 are, by a rate λ(w) of an answer coming now when
 none has come for w seconds: the chance of none by w is S(w) = exp(−∫₀ʷ λ). λ is taken as one number in each of eleven stretches from
@@ -489,7 +490,8 @@ none has come for w seconds: the chance of none by w is S(w) = exp(−∫₀ʷ �
     λ_b = (d_b + 1) / (e_b + 1/λ̄).
 
 A wait that ended with no answer adds to every e_b it went through and to no d_b. The chance of an answer in the next v seconds after w
-without one is 1 − S(w + v) / S(w).
+without one is 1 − S(w + v) / S(w). That is so for somebody who still has the window open. How often an answer comes at all is not S's to
+say, because a window that is closed ends the wait too: `forenod rhythm` counts that, and gives the middle of those that came.
 
 ## 13. Invented villagers
 

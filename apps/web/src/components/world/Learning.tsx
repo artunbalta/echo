@@ -202,7 +202,7 @@ export function LearningPanel({ chain, alone = true }: { chain: MeasureChain; /*
             ) : null}
             {/* How they write is a yes of its own (C129), given under the first line they type, or here; and taken back here. */}
             {!asked && brain.keeps && why !== "off" && why !== "cannot" ? (
-              <button type="button" data-plain data-learning-do="pen" aria-pressed={pen} onMouseDown={noFocus} onClick={() => (setWriting(!pen), pen && brain.unwrite())}>
+              <button type="button" data-plain data-learning-do="pen" aria-pressed={pen} onMouseDown={noFocus} onClick={() => setWriting(!pen)}>
                 {t(lang, pen ? "live.pen.stop" : "live.pen")}
               </button>
             ) : null}

@@ -216,6 +216,7 @@ function sweep(now = Date.now()): void {
       }
   };
   old(at.state(), 14);
+  old(at.hands(), 14);
   old(at.seals(), 14);
   old(at.day(), 8);
   try {

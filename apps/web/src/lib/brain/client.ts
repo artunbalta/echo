@@ -42,6 +42,7 @@ import type { Did, Made } from "./copy";
 import type { FromMind, ToMind } from "./mind";
 import { seat } from "../ten/seat";
 import { brainGoing, eraseBrain, holdsBrain, openStore, PAUSED_KEY, type Networks } from "./store";
+import { onWriting, writing } from "./writing";
 
 /**
  * off       a no, or stopped, or erased on this page, or a page where nobody is learned from
@@ -135,6 +136,8 @@ export class Brain implements SenseSink {
 
   constructor(private spawn: () => Talks = spawnWorker, private patience = PATIENCE) {
     holdsBrain(() => this.letGo());
+    // a no, and not "never asked", which is what an erasure leaves behind
+    onWriting(() => writing() === false && this.unwrite());
     try {
       this.stopped = typeof localStorage !== "undefined" && localStorage.getItem(PAUSED_KEY) === "1";
     } catch {
@@ -217,8 +220,11 @@ export class Brain implements SenseSink {
   open(session: SenseSession): void {
     this.session = session;
     this.start();
-    this.send({ kind: "open", session });
+    this.send(this.opening(session));
     this.tell();
+  }
+  private opening(session: SenseSession): ToMind {
+    return { kind: "open", session, writes: writing() === true };
   }
 
   room(): DataView | null {
@@ -360,11 +366,11 @@ export class Brain implements SenseSink {
       this.send({ kind: "notMe", moment, did });
     });
   }
-  /** They take back the yes to how they write: what was kept of it goes. */
-  unwrite(): void {
+  /** They took back the yes to how they write: what was kept of it goes. */
+  private unwrite(): void {
     if (this.worker || this.outbox) return this.send({ kind: "unwrite" });
-    // nobody is learned from on this page, and the record is here all the same
-    void openStore().then((s) => s?.unwrite().finally(() => s.close()));
+    // nobody is learned from on this page, and the record is here all the same; what cannot be done now is done when it is opened again
+    void openStore().then((s) => s?.unwrite().catch(() => undefined).finally(() => s.close()));
   }
   /** There is no worker any more: what was lent to it is not coming back, and whoever waits for it is told there is nothing. */
   private gone(): void {
@@ -417,7 +423,7 @@ export class Brain implements SenseSink {
     this.slowly = undefined;
     this.gone();
     (this.slow = slow), (this.slowly = slowly);
-    this.outbox = this.session ? [{ m: { kind: "open", session: this.session }, transfer: [] }] : [];
+    this.outbox = this.session ? [{ m: this.opening(this.session), transfer: [] }] : [];
     this.watch = setTimeout(() => (this.closed ? void (this.outbox = null) : this.start()), after);
   }
   private send(m: ToMind, transfer: Transferable[] = []): void {

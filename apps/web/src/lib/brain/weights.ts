@@ -28,7 +28,7 @@ async function once<T>(path: string, cache: RequestCache): Promise<T> {
   try {
     wait();
     const r = await fetch(new URL(path, self.location.origin), { signal: stop.signal, cache });
-    if (!r.ok) throw Object.assign(new Error(`${path}: ${r.status}`), { none: r.status < 500 });
+    if (!r.ok) throw Object.assign(new Error(`${path}: ${r.status}`), { none: r.status === 404 || r.status === 410 });
     const parts: BlobPart[] = [], from = r.body!.getReader();
     for (;;) {
       wait();
@@ -63,4 +63,9 @@ export async function load<T>(path: string, tries = Infinity, cache: RequestCach
 /** The network in use, or an earlier one by its name: the file beside it. */
 export const loadWeights = (tries?: number, net?: string): Promise<Weights> =>
   net === undefined ? load<Weights>(WEIGHTS, tries) : NAME.test(net) ? load<Weights>(WEIGHTS.replace(/[^/]+(?=\.json$)/, net), tries) : Promise.reject(new Error("no such network"));
+/**
+ * The network a point was learned through. Where a server says that it is there no more, the one in use; and only where it says so:
+ * under another network a point is somebody else, and a line that dropped is no reason for that.
+ */
+export const itsWeights = (net: string, tries?: number): Promise<Weights> => loadWeights(tries, net).catch((e: unknown) => ((e as { none?: boolean }).none ? loadWeights(tries) : Promise.reject(e)));
 export const loadSkill = (): Promise<SkillWeights | null> => (SKILL ? load<SkillWeights>(SKILL, 3).catch(() => null) : Promise.resolve(null));

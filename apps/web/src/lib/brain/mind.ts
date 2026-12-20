@@ -40,7 +40,8 @@ import { Lately, awayFrom, type Did, type Made } from "./copy";
 import type { KeptPoint, KeptSession, Networks, Store } from "./store";
 
 export type ToMind =
-  | { kind: "open"; session: SenseSession }
+  /** `writes`: their yes to how they write stands. Where it does not, what there still is of that goes (writing.ts). */
+  | { kind: "open"; session: SenseSession; writes: boolean }
   | { kind: "tick"; buf: ArrayBuffer }
   | { kind: "event"; event: SenseEvent }
   /** The echo has the body: it starts from standing. */
@@ -126,6 +127,8 @@ export class Mind {
   /** How they write, where they let it be learned, and whether there is more of it than is written down. */
   private pen: PenSums | null = null;
   private penned = false;
+  /** The yes to it was taken back, and it has still to be taken out of the record. */
+  private unsaid = false;
   private drawing = false;
   private owed = 0;
   private settleAt = 0;
@@ -231,23 +234,33 @@ export class Mind {
 
   /** There is a new shared network: whether it takes over here (across.ts). Asked once for each, and answered while they play. */
   private async change(store: Store, before: readonly KeptSession[], to: Weights, at: number): Promise<void> {
-    const { net } = this.live!;
-    const across = (this.across = new Across(store, before, net, to, this.skill, at, (ms) => new Promise((on) => this.ports.later(on, ms))));
+    const { net, point } = this.live!;
+    const across = (this.across = new Across(store, before, net, to, this.skill, at, (ms) => new Promise((on) => this.ports.later(on, ms)), point.seen));
     const had = await store.networks();
     if (this.across !== across) return;
     if (had && !had.taken && had.from === net.version && had.to === to.version) return this.stay(), this.ports.post({ kind: "networks", said: had });
     const said = await across.weigh();
-    if (!said || this.across !== across) return;
-    if (said.taken)
-      await across.catchUp(() => !!this.waiting || this.live?.now.row[T.source] === SOURCE.echo, (live) => {
-        this.live = live;
-        this.aside = this.caster = null;
-        this.lately = new Lately();
-        if (this.session) this.session.net = live.net.version;
-        this.keptSeen = -1;
-        this.keep(true);
-      });
     if (this.across !== across) return;
+    // too little of them in the record to say: asked again at another visit
+    if (!said) return this.stay();
+    let over = !said.taken;
+    if (said.taken)
+      await across.catchUp(
+        () => !!this.waiting || this.live?.now.row[T.source] === SOURCE.echo,
+        // another window may have learned meanwhile what this one did not hear, and its point is not written over
+        async () => ((await this.store?.point().catch(() => null))?.at ?? 0) <= this.keptAt,
+        (live) => {
+          over = true;
+          this.live = live;
+          this.aside = this.caster = null;
+          this.lately = new Lately();
+          if (this.session) this.session.net = live.net.version;
+          this.keptSeen = -1;
+          this.keep(true);
+        },
+      );
+    if (this.across !== across) return;
+    if (!over) return this.stay();
     this.across = null;
     this.writing = this.writing.then(() => (this.over ? undefined : this.store?.decided(said))).catch(() => undefined);
     this.ports.post({ kind: "networks", said });
@@ -287,6 +300,7 @@ export class Mind {
     try {
       switch (m.kind) {
         case "open":
+          if (!m.writes && this.pen) this.unwrite();
           this.keep();
           this.session = { ...m.session, ticks: 0, until: this.now(), net: live.net.version };
           this.minute = -1;
@@ -387,8 +401,16 @@ export class Mind {
   private unwrite(): void {
     this.pen = null;
     this.penned = false;
+    this.unsaid = true;
     for (const [minute, list] of this.events) this.events.set(minute, list.filter((e) => e.what !== "wrote"));
-    this.writing = this.writing.then(() => (this.over ? undefined : this.store?.unwrite())).catch(() => undefined);
+    this.writing = this.writing.then(() => this.takeOut());
+  }
+  /** Out of the record too. Where that fails (a full disk, a store the browser took away) it is tried again before anything else is written, and at the next visit. */
+  private async takeOut(): Promise<void> {
+    if (!this.unsaid || this.over || !this.store) return;
+    this.unsaid = await this.store.unwrite().then(() => false, () => true);
+    // a new yes since, and lines under it: those are written down again
+    if (!this.unsaid) this.penned ||= !!this.pen;
   }
 
   private event(e: SenseEvent): void {
@@ -409,7 +431,7 @@ export class Mind {
     return this.writing.then(async () => {
       const there = await store.point().catch(() => null);
       if (!there || there.at <= this.keptAt || this.over) return;
-      this.pen = await store.pen().catch(() => this.pen);
+      if (!this.unsaid) this.pen = await store.pen().catch(() => this.pen);
       // the other window may have gone over to a new network, or not yet; what it learned has not been heard by one that is being tried here
       const net = there.net === live.net.version ? live.net : await this.ports.weights(there.net).catch(() => null);
       if (!net || this.over) return;
@@ -439,6 +461,7 @@ export class Mind {
     if (point) (this.keptAt = at), (this.keptSeen = live.point.seen);
     for (const minute of this.events.keys()) if (minute < this.minute) this.events.delete(minute);
     this.writing = this.writing.then(async () => {
+      await this.takeOut();
       if (this.over) return;
       try {
         await store.keep(w).catch((e: unknown) => {
@@ -462,6 +485,7 @@ export class Mind {
         if (this.written && !this.over && (await anew.point().catch(() => undefined)) === null) this.gone("elsewhere");
         (this.over ? anew : store).close();
         if (!this.over) this.store = anew;
+        await this.takeOut();
       }
     });
   }

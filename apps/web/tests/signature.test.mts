@@ -17,7 +17,7 @@ import { dark } from "@forenod/api";
 
 import { THERE_KEY, eraseThere, markThere } from "../src/lib/atForenod";
 import { AGAIN_MS, TICKS, lendSignature, type Door, type Hands } from "../src/lib/signature";
-import { signatureOf } from "../src/lib/signatureMake";
+import { netOf, signatureOf } from "../src/lib/signatureMake";
 import { somebody } from "../../../packages/brain/tests/helpers";
 
 const T = Date.UTC(2026, 11, 20, 9);
@@ -55,6 +55,17 @@ test("not before ten minutes of them, and not twice a day", async () => {
   assert.equal(await lendSignature(hands({ at: new Date(T - AGAIN_MS - 1000).toISOString() }, 90_000)), "sent");
   // what Forenod asks for and what the page waits for are the same ten minutes
   assert.equal(TICKS, dark.TICKS);
+});
+
+test("the numbers are read off under the network the copy was made for, and not under the newest (C128)", () => {
+  const v1 = read("v1.json") as Weights, list = (read("moments.json") as { moments: string[] }).moments.slice(0, 8), live = new Live({ weights: v1 });
+  for (const r of somebody(77, 2000)) live.step(r);
+  const text = JSON.stringify(compile(live.point, live.net, live.held(48)));
+  assert.equal(netOf(text), "v1");
+  assert.equal(signatureOf(v1, list, text).length, 64);
+  assert.throws(() => signatureOf({ ...v1, version: "v2" }, list, text), /a copy for v1 under v2/);
+  const src = readFileSync(resolve(import.meta.dirname, "../src/lib/signature.worker.ts"), "utf8");
+  assert.ok(src.includes("loadWeights(undefined, netOf(e.data))"), "the worker loads another network than the copy's");
 });
 
 test("what could not be made is not sent", async () => {

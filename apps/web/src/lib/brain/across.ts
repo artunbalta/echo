@@ -14,19 +14,28 @@
  * THE NEW ONE IS TAKEN UNLESS IT WAS MORE SURPRISED. Then it learns what they did while it was being asked, and goes on in
  * the middle of their walk. If it was, this device stays with the old one and is not asked again until there is another.
  *
- * WHAT IS LOST ON THE WAY. The record reaches back twenty hours at most, and the newest two of them are played: a minute takes
- * the two networks most of a second on a good computer. And what somebody said was not them is in no record.
+ * ONLY WHAT THEY PLAYED THEMSELVES COUNTS. The record holds their echo's play as well, hours of it where it was left to play,
+ * and nobody is learned from there nor guessed. So the last visit is the last one they were at themselves, and the minutes
+ * that are played again are theirs. Where those are too few to say anything, or much less than the point there is was
+ * learned from, nothing is decided: they stay where they are, and it is asked again at another visit.
+ *
+ * WHAT IS LOST ON THE WAY. The record reaches back twenty hours at most, and the newest two of their own are played: a minute
+ * takes the two networks most of a second on a good computer. And what somebody said was not them is in no record.
  */
 import { Live, PACKED, SOURCE, T, TICK, unpack, type Net, type SkillWeights, type Weights } from "@echo/brain";
 
-import type { KeptSession, Networks, Store } from "./store";
+import type { KeptMinute, KeptSession, Networks, Store } from "./store";
 
-/** How much of the record is played again, minutes. */
-const MOST_MINUTES = 120;
-/** The visits at its end that the two are compared on: the last, and those before it until there is this much, minutes. */
-const ASKED_MINUTES = 10;
-/** With fewer changes than this in them nothing says that the new one is worse. */
-const LEAST = 50;
+export const LIMITS = {
+  /** How much of what they played themselves is played again, ticks: two hours. */
+  most: 120 * 600,
+  /** The visits at its end that the two are compared on: the last, and those before it until there is this much of theirs, ticks. */
+  asked: 10 * 600,
+  /** With fewer changes than this in them nobody can say which of the two is worse. */
+  least: 50,
+  /** The new point is made of at least this much of what the old one was learned from, or of this much of `most`. */
+  share: 0.5,
+};
 /** So long at a time, and a rest as long after it, milliseconds. */
 const SLICE_MS = 8;
 /** Ticks that can be heard at once, without one that comes meanwhile being late. */
@@ -55,6 +64,24 @@ export function within(live: Live, away: number): void {
 /** A skill corrects the guesses of the network it was learned with, and no other's. */
 export const fits = (skill: SkillWeights | null, net: string): SkillWeights | null => (skill?.net === net ? skill : null);
 
+/** One minute of the record, and what is in it: ticks of their own, and when somebody, they or their echo, was last there. */
+interface Minute {
+  key: [session: number, minute: number];
+  own: number;
+  there: number;
+}
+const whatIsIn = (key: [number, number], m: KeptMinute, row: Float32Array): Minute => {
+  const d = new DataView(m.data);
+  let own = 0, there = -Infinity;
+  for (let i = 0; i < m.n; i++) {
+    const source = d.getUint8(i * PACKED + 5) >> 4;
+    if (source === SOURCE.person) own++;
+    if (source !== SOURCE.away) there = i;
+  }
+  if (there >= 0) unpack(d, there * PACKED, row), (there = row[T.t]!);
+  return { key, own, there };
+};
+
 export class Across {
   private one: Live;
   private two: Live;
@@ -68,7 +95,7 @@ export class Across {
   private there = Infinity;
   private row = new Float32Array(TICK);
 
-  /** `before`: the visits there had been when this page opened, at `at`. They are played again; what comes after them is told (`tick`, `too`). */
+  /** `before`: the visits there had been when this page opened, at `at`. They are played again; what comes after them is told (`tick`, `too`). `seen`: how many ticks of theirs the point there is has learned from. */
   constructor(
     private store: Pick<Store, "keys" | "minute">,
     private before: readonly KeptSession[],
@@ -77,6 +104,8 @@ export class Across {
     skill: SkillWeights | null,
     private at: number,
     private rest: (ms: number) => Promise<void>,
+    private seen = 0,
+    private limits = LIMITS,
   ) {
     this.one = new Live({ weights: from, onScore: (_q, all) => void (this.asked && (this.bits[0] += all[0]!)) });
     this.two = new Live({ weights: to, skill: fits(skill, to.version), raw: true, onScore: (_q, all, which) => void (this.asked && ((this.bits[1] += all[0]!), which && this.changes++)) });
@@ -93,39 +122,72 @@ export class Across {
     this.tail.length = 0;
   }
 
-  /** Which of the two, or null when it was stopped. */
+  /** Which of the two; or null: it was stopped, or there is too little of them in the record to say. */
   async weigh(): Promise<Networks | null> {
-    const { store, one, two } = this, before = new Map(this.before.map((s) => [s.id, s]));
-    const all = (await store.keys()).filter(([s]) => before.has(s)).slice(-MOST_MINUTES);
-    let from = all.length;
-    while (from > 0 && (all.length - from < ASKED_MINUTES || all[from - 1]![0] === all[from]![0])) from--;
+    const { store, one, two, limits } = this, before = new Map(this.before.map((s) => [s.id, s]));
+    const list = await this.theirs((await store.keys()).filter(([s]) => before.has(s)));
+    if (!list) return null;
+    const own = list.filter((x) => x.own), ticks = own.reduce((a, x) => a + x.own, 0);
+    if (ticks < limits.share * Math.min(this.seen, limits.most)) return null;
+    let from = own.length, asked = 0;
+    while (from > 0 && (asked < limits.asked || own[from - 1]!.key[0] === own[from]!.key[0])) asked += own[--from]!.own;
+    const first = own[from];
     let last: KeptSession | null = null;
-    for (let i = 0; i < all.length; i++) {
-      const s = before.get(all[i]![0])!, m = await store.minute(...all[i]!);
-      if (this.over) return null;
+    for (const x of list) {
+      const s = before.get(x.key[0])!;
       if (last !== s) {
         if (last) for (const live of [one, two]) between(live, (s.at - last.until) / 1000);
         this.there = Infinity;
         last = s;
       }
-      this.asked = i >= from;
-      if (m && !(await this.play(m.data, m.n, [one, two]))) return null;
+      this.asked ||= x === first;
+      if (!x.own) {
+        // their echo had the body, or nobody was there: nothing to hear, but the time went by as it did then
+        if (x.there >= 0) this.there = x.there;
+        continue;
+      }
+      const m = await store.minute(...x.key);
+      if (this.over || (m && !(await this.play(m.data, m.n, [one, two])))) return null;
     }
     this.asked = false;
     if (last) between(two, (this.at - last.until) / 1000);
     this.there = Infinity;
     const { bits, changes } = this;
-    return { at: this.at, from: one.net.version, to: two.net.version, taken: changes < LEAST ? Number.isFinite(bits[1]) : bits[1] <= bits[0], bits, changes };
+    return changes < limits.least ? null : { at: this.at, from: one.net.version, to: two.net.version, taken: bits[1] <= bits[0], bits, changes };
+  }
+  /** The newest minutes of the record, the oldest of them first, as far back as `most` of their own reaches. Null when it was stopped. */
+  private async theirs(keys: [number, number][]): Promise<Minute[] | null> {
+    const out: Minute[] = [];
+    for (let i = keys.length - 1, own = 0; i >= 0 && own < this.limits.most; i--) {
+      if (performance.now() >= this.rested) await this.breathe();
+      const m = await this.store.minute(...keys[i]!);
+      if (this.over) return null;
+      if (!m) continue;
+      const x = whatIsIn(keys[i]!, m, this.row);
+      out.push(x);
+      own += x.own;
+    }
+    return out.reverse();
   }
 
-  /** The new one hears what they did meanwhile, and once there is nothing left to hear it is handed over, with no tick between. `busy`: not now. */
-  async catchUp(busy: () => boolean, over: (live: Live) => void): Promise<void> {
+  /**
+   * The new one hears what they did meanwhile, and once there is nothing left to hear it is handed over, with no tick between.
+   * `busy`: not now. `may`: asked last of all, and false when somebody else has learned meanwhile what this one did not hear.
+   */
+  async catchUp(busy: () => boolean, may: () => Promise<boolean>, over: (live: Live) => void): Promise<void> {
     const { tail, two } = this;
+    let sure = false;
     while (!this.over) {
       if (tail.length <= AT_ONCE && !busy()) {
+        if (!sure) {
+          if (!(await may())) return;
+          sure = true;
+          continue;
+        }
         for (const x of tail.splice(0)) this.hear(x);
         return over(two);
       }
+      sure = false;
       const x = tail.shift();
       if (x === undefined || performance.now() >= this.rested) await this.breathe();
       if (x !== undefined && !this.over) this.hear(x);

@@ -33,6 +33,7 @@ const { resetMemoryStore } = await import("../src/lib/villageStore");
 const { Mind } = await import("../src/lib/brain/mind");
 const { MAY } = await import("../src/lib/brain/play");
 const { eraseBrain } = await import("../src/lib/brain/store");
+const { setWriting } = await import("../src/lib/brain/writing");
 const { RECAP_KEY, recapKey } = await import("../src/lib/recap");
 const LEND = await import("../src/lib/lend");
 const { readCopy } = await import("../../realtime/src/mind");
@@ -211,6 +212,32 @@ test("an erasure and a no leave none, take one that was being made with them, an
   }
   if (had) Object.defineProperty(globalThis, "localStorage", had);
   else delete (globalThis as { localStorage?: unknown }).localStorage;
+});
+
+test("the yes to how they write taken back: the copy with it in goes at once, and one that was being made; a first no takes nothing", async (t) => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, "localStorage"), kept = new Map<string, string>();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) } });
+  t.after(() => (had ? Object.defineProperty(globalThis, "localStorage", had) : void delete (globalThis as { localStorage?: unknown }).localStorage));
+  const b = someone(700);
+  assert.equal(await LEND.renew(["v1"], b, 0), true);
+  const key = recapKey();
+  setWriting(false);
+  assert.ok(LEND.lending(), "there was nothing of it in this one");
+  setWriting(true);
+  assert.ok(LEND.lending(), "and a yes is no reason to make it again before its time");
+  setWriting(false);
+  assert.equal(LEND.lending(), null, "it would have been used for as long as three quarters of an hour");
+  assert.equal(recapKey(), key, "what a room told of their echo is still theirs to read");
+  // and the next look makes another, without waiting three minutes
+  assert.equal(await LEND.renew(["v1"], b, 1000), true);
+  setWriting(true);
+  LEND.dropLending();
+  let give!: (m: Made) => void;
+  const going = LEND.renew(["v1"], { report: b.report, copy: () => new Promise<Made>((ok) => (give = ok)) }, 2000);
+  setWriting(false);
+  give({ net: "v1", text: '{"pen":[0,0,0,0,0,0]}', ticks: 700 });
+  assert.equal(await going, false);
+  assert.equal(LEND.lending(), null);
 });
 
 test("\"not me\" of a moment somewhere else moves the point away from what was done there, and that is what is kept", async () => {

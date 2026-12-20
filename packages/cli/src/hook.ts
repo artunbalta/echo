@@ -14,6 +14,7 @@ import { decide, guard, type Bundle, type Verdict } from '@forenod/model';
 import { canonical, newId, seal, shaText, short, type SealedPayload } from '@forenod/record';
 import { realHost, repoRoot } from './host.ts';
 import {
+  elsewhere,
   note,
   recall,
   startedAt,
@@ -63,7 +64,7 @@ import {
   type AgentId,
   type Config,
 } from './store.ts';
-import { beat, changed, type What, type Wrote } from './rhythm.ts';
+import { beat, changed, handsIn, noteHand, type What, type Wrote } from './rhythm.ts';
 import { fetchGrants, grantsAge } from './sync.ts';
 import { codexAttended, decidedIn } from './transcript.ts';
 
@@ -210,14 +211,15 @@ export async function hook(agentArg: string, name: string, raw: string, s: Surro
     case 'PermissionDenied':
       return refused(h);
     case 'Interrupt':
-      clock(h, 'stop');
       return interrupted(h);
     case 'Stop':
     case 'SessionEnd':
       undone(h);
       byHand(h);
       if (name === 'Stop') clock(h, 'done');
-      return stopped(h);
+      stopped(h);
+      if (name === 'SessionEnd') clock(h, 'end');
+      return;
     default:
       return;
   }
@@ -385,8 +387,9 @@ async function before(h: Here): Promise<void> {
     key: c?.key ?? '',
     type: c?.type ?? '',
     ...(helper(i) ? { helper: true } : {}),
-    ...(file ? { file, ...(h.c.rhythm ? { was: fileSha(file) } : {}) } : {}),
+    ...(file ? { file } : {}),
   };
+  if (file) aside(h, () => noteHand(h.session, { k: 'was', t: h.s.now, h: line.h, sha: fileSha(file) }));
   settleOld(h, line.h);
   if (c && h.agent === 'claude_code' && !h.rehearsal) {
     const seen = seenCount(h.repo, c.key);
@@ -750,6 +753,9 @@ function after(h: Here, failed: boolean): void {
 function interrupted(h: Here): void {
   const open = waiting(h.lines).filter((a) => !a.auto);
   const no = h.i.reason === 'permission_denied' || h.agent === 'codex';
+  // a question refused is a no, and no stop beside it; either way the agent waits for them from now on
+  const refusal = h.i.reason === 'permission_denied' || (no && open.length > 0);
+  if (!refusal) clock(h, 'stop');
   for (const [n, a] of open.entries())
     finish(
       h,
@@ -758,6 +764,7 @@ function interrupted(h: Here): void {
       'interrupt',
       no ? h.s.now - a.t : null,
     );
+  if (refusal) clock(h, 'done');
   if (open.length) later();
 }
 /** "No, and do this instead" fires no event, so the transcript is asked. A helper agent may still be waiting, so the newest one is left alone. */
@@ -806,44 +813,70 @@ function refused(h: Here): void {
 }
 
 // ── the times of their work with it (rhythm.ts) ──
-/** Noted only with their own yes, with somebody at the keyboard, and never while paused or in the practice folder. */
-function clock(h: Here, k: What, w?: number | null, t = h.s.now): void {
-  if (h.c.rhythm === true && !h.paused && !h.rehearsal && attended(h.agent, h.i, h.s.env))
-    beat(k, t, h.sh, w);
+/** Only with their own yes, and never while paused or in the practice folder. Whatever goes wrong here, an answer of theirs is still written down. */
+function aside(h: Here, f: () => void): void {
+  if (h.c.rhythm !== true || h.paused || h.rehearsal) return;
+  try {
+    f();
+  } catch (e) {
+    complain('rhythm', e);
+  }
 }
+/** Noted only with somebody at the keyboard. */
+function clock(h: Here, k: What, w?: number | null, t = h.s.now): void {
+  aside(h, () => attended(h.agent, h.i, h.s.env) && beat(k, t, h.sh, w));
+}
+/** The file a request of this session was about. */
+const fileIn = (h: Here, hash: string): string | undefined =>
+  [...h.lines].reverse().find((l): l is Pre => l.k === 'pre' && l.h === hash)?.file;
 /** The agent wrote one file: what it was before and after is remembered as two digests, so that another hand in it can be noticed. */
 function wrote(h: Here): void {
-  if (h.c.rhythm !== true || h.paused || h.rehearsal) return;
-  const hash = requestHash(h.agent, h.i.tool_name ?? '', h.i.tool_input);
-  const pre = [...h.lines].reverse().find((l): l is Pre => l.k === 'pre' && l.h === hash);
-  if (!pre?.file) return;
-  note(h.session, {
-    k: 'wrote',
-    t: h.s.now,
-    file: pre.file,
-    was: pre.was ?? null,
-    sha: fileSha(pre.file),
+  aside(h, () => {
+    const hash = requestHash(h.agent, h.i.tool_name ?? '', h.i.tool_input),
+      file = fileIn(h, hash);
+    if (!file) return;
+    const newest = handsIn(h.session).reverse(),
+      was = newest.find((l) => l.k === 'was' && l.h === hash),
+      before = newest.find((l) => l.k === 'wrote' && fileIn(h, l.h) === file);
+    // one file is one file, however often the agent goes over it before anybody else does
+    const again = !!before && !newest.some((l) => l.k === 'seen' && l.of === before.t);
+    noteHand(h.session, {
+      k: 'wrote',
+      t: h.s.now,
+      h: hash,
+      was: was?.k === 'was' ? was.sha : null,
+      sha: fileSha(file),
+    });
+    if (!again) clock(h, 'wrote');
   });
-  clock(h, 'wrote');
 }
 /** What the agent may do without any file of somebody's changing under it. */
 const HARMLESS = /^(edit\.|read\.|web\.|mcp\..*\.read$|shell\.(test|build)$|git\.commit$)/;
+/** The same, where it is not asked whether a file is as it was but whether it has changed at all: a test, a build or what runs at a commit may well do that. */
+const STILL = /^(edit\.|read\.|web\.|mcp\..*\.read$)/;
 function byHand(h: Here, only?: string): void {
-  if (h.c.rhythm !== true) return;
-  const seen = new Set(h.lines.flatMap((l) => (l.k === 'seen' ? [l.of] : [])));
-  const last = new Map<string, Wrote>();
-  for (const l of h.lines) if (l.k === 'wrote') last.set(l.file, l);
-  for (const w of last.values()) {
-    if (seen.has(w.t) || (only !== undefined && w.file !== only)) continue;
-    const c = changed(w, (until) =>
-      h.lines.some(
-        (l) => l.k === 'pre' && l.t > w.t && l.t <= until && (l.file === w.file || !HARMLESS.test(l.type)),
-      ),
-    );
-    if (!c) continue;
-    note(h.session, { k: 'seen', t: h.s.now, of: w.t });
-    clock(h, c.k, c.at - w.t, c.at);
-  }
+  aside(h, () => {
+    const all = handsIn(h.session),
+      seen = new Set(all.flatMap((l) => (l.k === 'seen' ? [l.of] : []))),
+      last = new Map<string, Wrote>();
+    for (const l of all) {
+      const file = l.k === 'wrote' ? fileIn(h, l.h) : undefined;
+      if (file && l.k === 'wrote') last.set(file, l);
+    }
+    for (const [file, w] of last) {
+      if (seen.has(w.t) || (only !== undefined && file !== only)) continue;
+      const could = (until: number) => (l: Line) =>
+        l.k === 'pre' && l.t > w.t && l.t <= until && (l.file === file || !STILL.test(l.type));
+      const c = changed(
+        file,
+        w,
+        (until) => h.lines.some(could(until)) || elsewhere(h.session, w.t).some(could(until)),
+      );
+      if (!c) continue;
+      noteHand(h.session, { k: 'seen', t: h.s.now, of: w.t });
+      clock(h, c.k, c.at - w.t, c.at);
+    }
+  });
 }
 
 const HALF_HOUR = 1_800_000;

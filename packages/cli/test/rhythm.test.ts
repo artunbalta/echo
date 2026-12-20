@@ -52,29 +52,32 @@ describe('what is learned from times', () => {
   });
 });
 
+const b = (t: number, k: Beat['k'], w?: number, s = 'a'): Beat => ({
+  t: t * 1000,
+  k,
+  s,
+  ...(w === undefined ? {} : { w: w * 1000 }),
+});
 test('the waits in a record: answers, the next message, a stop, a file left alone', () => {
-  const b = (t: number, k: Beat['k'], w?: number, s = 'a'): Beat => ({
-    t: t * 1000,
-    k,
-    s,
-    ...(w === undefined ? {} : { w: w * 1000 }),
-  });
-  const got = waits([
-    b(0, 'said'),
-    b(9, 'yes', 4),
-    b(12, 'wrote'),
-    b(13, 'wrote'),
-    b(20, 'done'),
-    b(50, 'hand', 38),
-    b(60, 'said'),
-    b(75, 'stop'),
-    b(76, 'left', 11),
-    // another session at the same time is another conversation
-    b(61, 'said', undefined, 'b'),
-    b(90, 'done', undefined, 'b'),
-    // when, nobody could tell: it is counted and not timed
-    b(91, 'no', undefined, 'b'),
-  ]);
+  const got = waits(
+    [
+      b(0, 'said'),
+      b(9, 'yes', 4),
+      b(12, 'wrote'),
+      b(13, 'wrote'),
+      b(20, 'done'),
+      b(50, 'hand', 38),
+      b(60, 'said'),
+      b(75, 'stop'),
+      b(76, 'left', 11),
+      // another session at the same time is another conversation
+      b(61, 'said', undefined, 'b'),
+      b(90, 'done', undefined, 'b'),
+      // when, nobody could tell: it is counted and not timed
+      b(91, 'no', undefined, 'b'),
+    ],
+    100_000,
+  );
   expect(got.answer).toEqual([
     { w: 4, ended: true },
     { w: 11, ended: false },
@@ -88,5 +91,36 @@ test('the waits in a record: answers, the next message, a stop, a file left alon
   expect(got.hand).toEqual([
     { w: 38, ended: true },
     { w: 64, ended: false },
+  ]);
+});
+
+test('a window that was closed: what was waited for did not come, and that counts', () => {
+  const day = 86_400;
+  const got = waits(
+    [
+      b(0, 'said'),
+      b(10, 'done'),
+      b(15, 'end'),
+      // closed in the middle of the work
+      b(0, 'said', undefined, 'b'),
+      b(30, 'end', undefined, 'b'),
+      // never closed, for all this program knows: left, and how long it was waited for nobody can say
+      b(0, 'said', undefined, 'c'),
+      b(20, 'done', undefined, 'c'),
+      // and one that is open now: they may still write
+      b(day - 60, 'said', undefined, 'd'),
+      b(day - 30, 'done', undefined, 'd'),
+    ],
+    day * 1000,
+  );
+  expect(got.next).toEqual([
+    { w: 5, ended: false },
+    { w: 0, ended: false },
+  ]);
+  expect(got.stop).toEqual([
+    { w: 10, ended: false },
+    { w: 30, ended: false },
+    { w: 20, ended: false },
+    { w: 30, ended: false },
   ]);
 });
