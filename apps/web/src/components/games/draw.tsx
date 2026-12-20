@@ -459,7 +459,7 @@ function draw(st: St) {
         {row[k]}
       </Num>
       {Array.from({ length: Math.max(0, row.length - k - 1) }, (_, j) => (
-        <rect key={j} x={360 + j * 6} y={60 - j * 4} width="70" height="100" className={s.paper} />
+        <rect key={j} x={330 + j * 6} y={72 - j * 4} width="70" height="100" className={s.paper} />
       ))}
     </g>
   );
