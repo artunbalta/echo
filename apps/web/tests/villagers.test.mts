@@ -91,7 +91,9 @@ test("children are small, the old are grey and stooped, and nobody is dressed in
   const elder = lookFor("kid", "farmer", 80);
   assert.ok(child.scale < adult.scale * 0.85);
   assert.ok(elder.stoop > 0 && adult.stoop === 0);
-  assert.equal(elder.hair.getHex(), new THREE.Color(0x9a958c).getHex());
+  const grey = { h: 0, s: 0, l: 0 };
+  elder.hair.getHSL(grey);
+  assert.ok(grey.s < 0.12 && grey.l > 0.3, "an old man's hair is grey");
   for (const trade of ["fisher", "farmer", "smith", "trader", "healer", "weaver", "miner"]) {
     const hsl = { h: 0, s: 0, l: 0 };
     lookFor(`p/${trade}`, trade, 30).cloth.getHSL(hsl);

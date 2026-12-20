@@ -34,6 +34,7 @@ import type { People } from "./people";
 import * as THREE from "three";
 
 import { gaitFootTarget, solveLeg } from "../three/character";
+import { distinctDresses, dressFor, type Dress } from "./dress";
 
 // ── the parts ───────────────────────────────────────────────────────────────────
 
@@ -129,6 +130,8 @@ export interface Look {
   age?:number;
   occupation?:string;
   variant?:number;
+  /** Clothes, hair, skin, body and build (C132): `dress.ts`. */
+  dress: Dress;
   skin: THREE.Color;
   cloth: THREE.Color;
   trousers: THREE.Color;
@@ -698,23 +701,6 @@ export class Crowd {
 
 // ── looks ───────────────────────────────────────────────────────────────────────
 
-const SKIN = [0xc98f6a, 0xa8724f, 0xe0b088, 0x8a5a3c, 0xd9a173] as const;
-/** What a dress is dyed with, before the trade's own colour is mixed in: madder, woad, weld, undyed linen. */
-const DRESS = [0x8a4f45, 0x4f5f7a, 0x7a7a4a, 0xa89a7e, 0x7a5a40] as const;
-/** A kerchief over the hair, for some grown women: linen. */
-const KERCHIEF = [0xd8ccb2, 0xc9b99a, 0x8a4f45] as const;
-const HAIR = [0x2e2620, 0x4a3426, 0x6b4a2e, 0x8a6a3a, 0x3a3a3a] as const;
-/**
- * Clothes by trade, muted to sit inside the art bible's palette. Never echo-violet: §8 keeps violet
- * for live humans and the doppelgänger, and a villager is neither.
- */
-const TRADE_CLOTH: Record<string, number> = {
-  fisher: 0x4e6d7a, farmer: 0x7a6a4a, herder: 0x7d6b52, labourer: 0x6e624f,
-  forester: 0x5d6b4a, carpenter: 0x6a6040, miner: 0x5a5550, stonecutter: 0x6a6660, smith: 0x4f4844,
-  potter: 0x8a5a4a, weaver: 0x9a6a50, trader: 0x7a5a3a, innkeeper: 0x7a4e3e, carter: 0x6b5a44,
-  healer: 0xb9a17c, teacher: 0xa89878,
-};
-
 /** A small deterministic number from a string, in [0, 1). The same FNV the palette module uses. */
 export function hashUnit(s: string): number {
   let h = 2166136261 >>> 0;
@@ -722,24 +708,38 @@ export function hashUnit(s: string): number {
   return (h >>> 0) / 4294967296;
 }
 
-export function lookFor(id: string, occupation: string, age: number, sex: "f" | "m" = "m"): Look {
+/**
+ * How someone looks (C132): their clothes, hair, skin, body and build from `dress.ts`, which the skinned
+ * bodies wear close up and the crowd's own parts wear far off, so a person is the same colours at both
+ * distances. A village passes the dress it worked out for the whole family (`dressVillage`); anyone else is
+ * dressed from their id alone.
+ */
+export function lookFor(id: string, occupation: string, age: number, sex: "f" | "m" = "m", dress?: Dress): Look {
   const female = sex === "f";
-  const skin = new THREE.Color(SKIN[Math.floor(hashUnit(`${id}/skin`) * SKIN.length)]);
-  const cloth = new THREE.Color(TRADE_CLOTH[occupation] ?? 0x7a6a50).offsetHSL(0, 0, (hashUnit(`${id}/cloth`) - 0.5) * 0.1);
-  // A dress is its own dye with the trade's colour in it, so a fisherwoman still reads as the sea's.
-  if (female) cloth.lerp(new THREE.Color(DRESS[Math.floor(hashUnit(`${id}/dress`) * DRESS.length)]), 0.55);
-  // Woad over a madder-brown trade makes mauve, and violet is the echo's (art bible §8): turn it blue.
+  const d = dress ?? dressFor({ id, age, sex, occupation });
+  const skin = new THREE.Color(d.skin);
+  const cloth = new THREE.Color(d.top);
+  // Violet is the echo's (art bible §8): turn anything near it blue. The palettes keep clear of it already.
   const hsl = { h: 0, s: 0, l: 0 };
   cloth.getHSL(hsl);
   if (Math.abs(hsl.h - 0.75) <= 0.08 && hsl.s >= 0.12) cloth.setHSL(0.62, hsl.s, hsl.l);
-  const trousers = new THREE.Color(female ? 0x3a302a : 0x4a3e30).offsetHSL(0, 0, (hashUnit(`${id}/trousers`) - 0.5) * 0.08);
-  let hair = new THREE.Color(age >= 60 ? 0x9a958c : HAIR[Math.floor(hashUnit(`${id}/hair`) * HAIR.length)]);
-  // Some grown women cover their hair: a kerchief is the hair part in linen.
-  if (female && age >= 18 && hashUnit(`${id}/kerchief`) < 0.3) hair = new THREE.Color(KERCHIEF[Math.floor(hashUnit(`${id}/kerchief/colour`) * KERCHIEF.length)]);
+  const trousers = new THREE.Color(d.bottom);
+  const hair = new THREE.Color(d.hair);
   let scale = (female ? 0.91 : 0.95) + hashUnit(`${id}/height`) * 0.11;
   if (age < 13) scale *= 0.5 + age * 0.038;
   else if (age < 17) scale *= 0.92 + (age - 13) * 0.02;
-  if (age < 13) cloth.offsetHSL(0, 0.05, 0.08);
   const stoop = age >= 68 ? 0.12 + (age - 68) * 0.006 : 0;
-  return { age, occupation, variant:hashUnit(id+"/face"), skin, cloth, trousers, hair, scale, stoop, longHair: female && age >= 3, skirt: female && age >= 3 };
+  return { age, occupation, variant: hashUnit(id + "/face"), dress: d, skin, cloth, trousers, hair, scale, stoop, longHair: female && age >= 3, skirt: female && age >= 3 };
+}
+
+/**
+ * No two of these look alike (C132): `distinctDresses`, strict by default (a few people who go about together
+ * each wear their own top), and the crowd's own far colours follow the change.
+ */
+export function distinctLooks(looks: readonly Look[], taken?: Set<string>, strict = true): void {
+  distinctDresses(looks.map((l) => l.dress), taken, strict);
+  for (const l of looks) {
+    l.cloth.setHex(l.dress.top);
+    l.trousers.setHex(l.dress.bottom);
+  }
 }

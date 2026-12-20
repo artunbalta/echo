@@ -64,7 +64,7 @@ import {
 } from "@echo/planet";
 
 import { clearLeg, crossingRoute, outsidePicture } from "./arrival";
-import { Crowd, hashUnit, lookFor, type Look, type Task } from "./crowd";
+import { Crowd, distinctLooks, hashUnit, lookFor, type Look, type Task } from "./crowd";
 import type { AnimalsLayer } from "./animalsLayer";
 import { stumpGeometry, treeRings } from "./oldWood";
 import { MomentClock } from "./momentClock";
@@ -830,6 +830,8 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       const child = def.children;
       return lookFor(`moment:${id}:${i}`, child ? "farmer" : (["farmer", "fisher", "weaver", "potter", "labourer", "carter"] as const)[Math.floor(k * 6)], child ? 7 + k * 5 : 22 + k * 40, k < 0.5 ? "f" : "m");
     });
+    // Nobody in one group looks like anybody else in it (C132): three children at a game are three children.
+    distinctLooks(l.looks);
     // Its people walk in; a passer is already on their way; things by the way, the sky and the sea are just there.
     const walkIn = lane === "people" && def.where !== "sky" && def.where !== "sea" && next.kind !== "banging-door";
     if (walkIn) {

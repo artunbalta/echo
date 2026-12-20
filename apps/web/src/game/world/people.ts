@@ -10,35 +10,11 @@ import type { Look, Pose } from "./crowd";
 import type { TerrainLayer } from "./terrainChunks";
 import type { LayerContext } from "./PlanetWorld";
 import { coarsePointer } from "../../lib/pointerKind";
+import { HOODED, MODEL_NAMES, type Dress } from "./dress";
+import { CLUSTERS, DRESS_FRAGMENT, DRESS_VERTEX, ROLE, ROLES, ROLE_VECS, regionsOf, wardrobeOf, type Wardrobe } from "./wardrobe";
 
-const MODELS = [
-  "hiker",
-  "man-in-t-shirt",
-  "fisherman",
-  "female-mechanic",
-  "woman-base-character",
-  "teacher",
-  "elderly-woman",
-  "mechanic",
-  "man",
-  "hoodie-teen",
-  "teen-girl",
-  "woman-in-sweater",
-];
+const MODELS = MODEL_NAMES;
 
-function modelFor(look: Look) {
-  const age = look.age ?? 32,
-    f = look.longHair,
-    trade = look.occupation;
-  const k = look.variant ?? 0.5;
-  if (age < 19) return f ? 10 : 9;
-  if (age >= 60) return f ? 6 : k < 0.62 ? 2 : 5;
-  if (trade === "farmer" || trade === "herder") return f ? (k < 0.52 ? 3 : 11) : k < 0.54 ? 7 : 1;
-  if (trade === "fisher" && !f) return 2;
-  if (trade === "smith" || trade === "miner" || trade === "carpenter") return f ? 3 : 7;
-  if (f) return k < 0.24 ? 4 : k < 0.82 ? 11 : 3;
-  return k < 0.37 ? 1 : k < 0.73 ? 8 : k < 0.88 ? 2 : 7;
-}
 type Skin = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 // These skins have wrists but no phalanges. Derive a relaxed curl and
 // a closed grip from each skin's bind pose once per model. The two morph
@@ -96,10 +72,41 @@ function gripShapes(mesh: Skin) {
   mesh.updateMorphTargets();
 }
 
-function template(gltf: GLTF) {
+/**
+ * What this body wears, found once (C132, `wardrobe.ts`): the regions of its vertices go on the shared
+ * geometry, the texture's colour groups and their parts come back. Null where it cannot be read, and the
+ * body is then drawn as it came, as before.
+ */
+function dressable(gltf: GLTF, mesh: Skin, hood: boolean): Wardrobe | null {
+  try {
+    const image = mesh.material.map?.image as CanvasImageSource | undefined;
+    if (!image || typeof document === "undefined") return null;
+    const size = 256;
+    const canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(size, size) : Object.assign(document.createElement("canvas"), { width: size, height: size });
+    const g = canvas.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+    if (!g) return null;
+    g.drawImage(image, 0, 0, size, size);
+    const pixels = g.getImageData(0, 0, size, size).data;
+    gltf.scene.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    const position = mesh.geometry.attributes.position;
+    const regions = regionsOf(mesh as never, (i, out) => {
+      v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+      out[0] = v.x; out[1] = v.y; out[2] = v.z;
+    });
+    mesh.geometry.setAttribute("region", new THREE.BufferAttribute(regions, 1));
+    return wardrobeOf(pixels, size, mesh.geometry.attributes.uv, mesh.geometry.index, regions, hood);
+  } catch (error) {
+    console.warn("[people] could not read what this body wears", error);
+    return null;
+  }
+}
+
+function template(gltf: GLTF, dress = true, hood = false) {
   const mesh = gltf.scene.getObjectByName("char1") as Skin;
   if (!mesh?.isSkinnedMesh) throw new Error("missing human skin");
   gripShapes(mesh);
+  const wardrobe = dress ? dressable(gltf, mesh, hood) : null;
   mesh.frustumCulled = false;
   mesh.castShadow = mesh.receiveShadow = true;
   const mat = mesh.material;
@@ -107,6 +114,7 @@ function template(gltf: GLTF) {
   mat.normalScale.setScalar(0.82);
   return {
     ...gltf,
+    wardrobe,
     dispose() {
       mesh.geometry.dispose();
       mat.dispose();
@@ -156,6 +164,11 @@ class PersonMesh {
   private warmth = { value: 0 };
   readonly shirt = this.dye.value;
 
+  /** Dressed in the person's own colours (C132): this body's wardrobe was read. */
+  private readonly dressed: boolean;
+  private readonly parts = Array.from({ length: ROLES }, () => new THREE.Vector3(1, 1, 1));
+  private wearing: Dress | null = null;
+
   constructor(
     model: Template,
     private index = 0,
@@ -163,22 +176,44 @@ class PersonMesh {
     this.root = clone(model.scene);
     this.mesh = this.root.getObjectByName("char1") as Skin;
     this.mesh.material = this.mesh.material.clone();
+    const w = index === 0 ? null : model.wardrobe;
+    this.dressed = !!w;
+    const vectors = (from: Float32Array | undefined, n: number) =>
+      Array.from({ length: n }, (_, i) => new THREE.Vector3(from?.[i * 3] ?? 99, from?.[i * 3 + 1] ?? 99, from?.[i * 3 + 2] ?? 99));
+    const roles = Array.from({ length: ROLE_VECS }, (_, i) =>
+      new THREE.Vector4(w?.roles[i * 4] ?? 0, w?.roles[i * 4 + 1] ?? 0, w?.roles[i * 4 + 2] ?? 0, w?.roles[i * 4 + 3] ?? 0));
+    const dress = {
+      uDressed: { value: w ? 1 : 0 },
+      uCentre: { value: vectors(w?.centres, CLUSTERS) },
+      uRef: { value: vectors(w?.refs, CLUSTERS) },
+      uRole: { value: roles },
+      uPart: { value: this.parts },
+    };
     this.mesh.material.onBeforeCompile = (shader) => {
       shader.uniforms.uMain = { value: index === 0 ? 1 : 0 };
       shader.uniforms.uDye = this.dye;
       shader.uniforms.uWarm = this.warmth;
       shader.uniforms.uReveal = this.reveal;
+      Object.assign(shader.uniforms, dress);
+      shader.vertexShader = DRESS_VERTEX.head + shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n" + DRESS_VERTEX.body,
+      );
       shader.fragmentShader =
-        "uniform vec3 uDye; uniform float uWarm,uMain,uReveal;\n" +
+        "uniform vec3 uDye; uniform float uWarm,uMain,uReveal,uDressed;\n" + DRESS_FRAGMENT.head +
         shader.fragmentShader
           .replace(
             "#include <map_fragment>",
             `
           if(uReveal < 1. && fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))) >= uReveal) discard;
           #include <map_fragment>
-          float accent=mix(smoothstep(.015,.105,diffuseColor.b-diffuseColor.r),
-            smoothstep(.045,.21,diffuseColor.r-diffuseColor.g*3.2),uMain);
-          diffuseColor.rgb*=mix(vec3(1.),uDye,accent);
+          if (uDressed > .5) {
+            ${DRESS_FRAGMENT.body}
+          } else {
+            float accent=mix(smoothstep(.015,.105,diffuseColor.b-diffuseColor.r),
+              smoothstep(.045,.21,diffuseColor.r-diffuseColor.g*3.2),uMain);
+            diffuseColor.rgb*=mix(vec3(1.),uDye,accent);
+          }
         `,
           )
           .replace(
@@ -341,6 +376,13 @@ class PersonMesh {
       elapsed, this.root.position.y - base, !act && !air, elapsed > 0.24 || elapsed < 0, contact || r.carry.visible,
     );
   }
+  /** The person's own colours on this body (C132): one LINEAR colour per part, read by `DRESS_FRAGMENT`. */
+  private wear(d: Dress) {
+    if (this.wearing === d) return;
+    this.wearing = d;
+    const colours = dyesOf(d);
+    for (let i = 0; i < ROLES; i++) this.parts[i]!.copy(colours[i]!);
+  }
   grip(left: number, right: number, elapsed: number) {
     const weights = this.mesh.morphTargetInfluences;
     if (!weights) return;
@@ -414,10 +456,13 @@ class PersonMesh {
     this.root.rotation.set(0, this.yaw, 0);
     const scale = (look.scale * unit) / 1.6;
     const young = THREE.MathUtils.clamp((16 - (look.age ?? 35)) / 12, 0, 1);
-    this.root.scale.set(scale * (0.95 + look.cloth.g * 0.29), scale, scale);
+    this.root.scale.set(scale * (1 + 0.07 * look.dress.build), scale, scale);
     this.bones.Head.scale.setScalar(1 + 0.19 * young);
-    this.mesh.material.color.copy(look.cloth).lerp(WHITE, 0.73);
-    this.shirt.copy(look.cloth).multiplyScalar(3).lerp(WHITE, 0.32);
+    if (this.dressed) this.wear(look.dress);
+    else {
+      this.mesh.material.color.copy(look.cloth).lerp(WHITE, 0.73);
+      this.shirt.copy(look.cloth).multiplyScalar(3).lerp(WHITE, 0.32);
+    }
     const moving = p.activity === "walk" || p.activity === "play";
     const idle = moving ? .38 : .28;
     const beat = (side: number) => p.phrase === undefined || p.load || p.task ? 0 :
@@ -499,6 +544,27 @@ class PersonMesh {
   }
 }
 const WHITE = new THREE.Color(1, 1, 1);
+/** A dress's parts as linear colours, by `ROLE`, worked out once per dress. */
+const dyes = new WeakMap<Dress, THREE.Vector3[]>();
+function dyesOf(d: Dress): THREE.Vector3[] {
+  let out = dyes.get(d);
+  if (out) return out;
+  const c = new THREE.Color();
+  const v = (hex: number) => {
+    c.setHex(hex);
+    return new THREE.Vector3(c.r, c.g, c.b);
+  };
+  out = [];
+  out[ROLE.keep] = new THREE.Vector3(1, 1, 1);
+  out[ROLE.skin] = v(d.skin);
+  out[ROLE.hair] = v(d.hair);
+  out[ROLE.top] = v(d.top);
+  out[ROLE.top2] = v(d.bag || !HOODED.has(d.model) ? d.top2 : d.top);
+  out[ROLE.bottom] = v(d.bottom);
+  out[ROLE.shoes] = v(d.shoes);
+  dyes.set(d, out);
+  return out;
+}
 
 export class People {
   private pool: PersonMesh[][] = MODELS.map(() => []);
@@ -545,7 +611,7 @@ export class People {
         clearTimeout(timer);
         signal.removeEventListener("abort", stop);
       }
-      const hero = template(await loader.parseAsync(bytes, "/world/"));
+      const hero = template(await loader.parseAsync(bytes, "/world/"), false);
       if (signal.aborted) {
         hero.dispose();
         return null;
@@ -563,7 +629,7 @@ export class People {
     this.pending.add(i);
     void this.loader
       .loadAsync("/world/game-" + MODELS[i] + ".glb")
-      .then(template)
+      .then((gltf) => template(gltf, true, HOODED.has(i)))
       .then((model) => {
         if (this.disposed) model.dispose();
         else this.models.set(i, model);
@@ -591,7 +657,7 @@ export class People {
     const cam = this.ctx.camera;
     const range = this.target.set(p.x, p.y + 0.87, p.z).distanceToSquared(cam.position);
     if (!p.portrait && range > 46 * 46) return null;
-    const i = p.echo===undefined ? modelFor(look):0;
+    const i = p.echo === undefined ? look.dress.model : 0;
     // Warm a nearby character before the camera turns to face them.
     if (range < 16 * 16 && !this.models.has(i)) this.request(i);
     this.target.applyMatrix4(cam.matrixWorldInverse);

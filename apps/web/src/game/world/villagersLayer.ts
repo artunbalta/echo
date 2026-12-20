@@ -84,6 +84,7 @@ import { CLEAR_M, RoundYou } from "@echo/sim/roundYou";
 import { newStance, type Stance } from "@echo/sim/stance";
 
 import { Crowd, TASK_OF_TRADE, hashUnit, lookFor, type Look, type Task } from "./crowd";
+import { dressVillage, type Dress } from "./dress";
 import { workThings, type WorkThings } from "./workThings";
 import type { InteractLayer } from "./interactLayer";
 import type { LayerContext, WorldFrame, WorldLayer } from "./PlanetWorld";
@@ -334,6 +335,15 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
   let people = new Map<string, Person>();
   let names = new Map<string, string>();
   let life = new Map<string, LifeEvent[]>();
+  /** What everyone wears (C132), worked out once per village for the whole family tree. */
+  let dresses: Map<string, Dress> | null = null;
+  const dressOf = (p: Person, day: number) =>
+    (dresses ??= dressVillage(
+      village!.settlement.people,
+      (q) => ageYears(q as Person, day),
+      (q) => occupationOn(q as Person, day),
+      (q) => (q as Person).birthDay <= day && (q as Person).deathDay > day,
+    )).get(p.id);
   const looks = new Map<string, Look>();
   /** What each person is working at when they are at work (C98): their trade's own task. */
   const tasks = new Map<string, Task | undefined>();
@@ -453,7 +463,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
     for (const d of next.plans) {
       if (!looks.has(d.person)) {
         const p = people.get(d.person)!;
-        looks.set(d.person, lookFor(p.id, occupationOn(p, day), ageYears(p, day), p.sex));
+        looks.set(d.person, lookFor(p.id, occupationOn(p, day), ageYears(p, day), p.sex, dressOf(p, day)));
       }
       const who = people.get(d.person);
       if (who) tasks.set(d.person, TASK_OF_TRADE[occupationOn(who, day)]);
@@ -464,6 +474,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
     const s = v.settlement;
     people = new Map(s.people.map((p) => [p.id, p]));
     names = new Map(s.people.map((p) => [p.id, p.given]));
+    dresses = null;
     life = lives(s);
   };
 
@@ -788,7 +799,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           const activity = indoors.forced ? "stand" : home === "asleep" ? "sleep" : "sit";
           const lift = activity === "sleep" ? 0.47 : 0;
           const heading = roomHeading(indoors.plot, spot.heading);
-          const look = looks.get(id) ?? lookFor(p.id, occupationOn(p, day), ageYears(p, day), p.sex);
+          const look = looks.get(id) ?? lookFor(p.id, occupationOn(p, day), ageYears(p, day), p.sex, dressOf(p, day));
           looks.set(id, look);
           crowd.pose(
             { x: tx * frame.tileM, y: indoors.floor + lift, z: ty * frame.tileM, yaw: heading + Math.PI / 2, activity, speed: 0, time: seconds, phase0: hashUnit(id) * Math.PI * 2 },
