@@ -79,9 +79,9 @@ export default function Play({
   const ask: Ask | null = st === null ? null : g.ask(st);
   const over = st !== null && ask === null;
   if (ask?.answers.length) shown.current = ask;
-  // what the answers read off, from inside a clock or a key
-  const now = useRef({ st, ask, step, seal });
-  now.current = { st, ask, step, seal };
+  // what an answer reads off: a key's listener is made once, and a clock a step before, so never their own render's
+  const now = useRef({ st, ask, step, seal, learning, moment });
+  now.current = { st, ask, step, seal, learning, moment };
 
   const begin = (seed: number) => {
     setSt(g.start(seed));
@@ -99,7 +99,7 @@ export default function Play({
   }, [id]);
 
   const give = (i: number, at: number) => {
-    const { st, ask, step, seal } = now.current;
+    const { st, ask, step, seal, learning, moment } = now.current;
     if (!st || !ask || at !== step) return;
     if (ask.answers.length && !ask.answers[i]) return;
     const x = ask.answers[i];
