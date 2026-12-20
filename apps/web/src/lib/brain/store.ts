@@ -10,7 +10,8 @@
  *   events     what happened in that minute with its exact time: an act begun, an answer, somebody passed
  *   sessions   when somebody played and where, so that a gap is a gap
  *   kept       the point, and how well it has guessed: what learning goes on from after a reload; and, when there has been a
- *              new shared network, which of the two this device uses (across.ts)
+ *              new shared network, which of the two this device uses (across.ts); and, with a yes of its own, how
+ *              they write, as eight sums (C129)
  *
  * A PAGE THAT DIES LOSES TWENTY SECONDS. The minute being played is written again every twenty seconds as it grows,
  * with the point in the same transaction: both, or neither.
@@ -22,7 +23,10 @@
  * WITHOUT THE BROWSER'S STORE (a private window, a full disk) everything works and nothing is kept: `openStore` is
  * null, the point lives as long as the page, and whoever asks is told so.
  */
+import type { PenSums } from "@echo/shared";
+
 import type { SenseEvent, SenseSession } from "../../game/world/senseLayer";
+import { WRITING_KEY } from "./writing";
 
 /** The two names under which anything of this is on the device: the record, and that they asked it to stop learning. */
 export const BRAIN_DB = "echo.brain";
@@ -35,6 +39,7 @@ const SESSIONS = "sessions";
 const KEPT = "kept";
 const POINT = "point";
 const NETWORKS = "networks";
+const PEN = "pen";
 const ALL = [TICKS, EVENTS, SESSIONS, KEPT];
 
 export interface KeptMinute {
@@ -80,6 +85,8 @@ export interface Writing {
   minutes: KeptMinute[];
   events: KeptEvents[];
   point?: KeptPoint;
+  /** How they write, when there is another line of it. */
+  pen?: PenSums;
 }
 
 export interface Store {
@@ -99,6 +106,9 @@ export interface Store {
   minute(session: number, minute: number): Promise<KeptMinute | null>;
   networks(): Promise<Networks | null>;
   decided(n: Networks): Promise<void>;
+  pen(): Promise<PenSums | null>;
+  /** They take back the yes to how they write: the sums go, and every line of it out of what happened. */
+  unwrite(): Promise<void>;
   count(): Promise<{ ticks: number; events: number; sessions: number; point: number }>;
   clear(): Promise<void>;
   close(): void;
@@ -173,13 +183,14 @@ export async function openStore(gone?: () => void): Promise<Store | null> {
 
   return {
     point: () => read<KeptPoint | undefined>(KEPT, (s) => s.get(POINT)).then((p) => p ?? null),
-    async keep({ session, minutes, events, point }) {
+    async keep({ session, minutes, events, point, pen }) {
       const t = db.transaction(ALL, "readwrite", { durability: "relaxed" });
       const done = through(t);
       for (const m of minutes) t.objectStore(TICKS).put(m);
       for (const e of events) t.objectStore(EVENTS).put(e);
       t.objectStore(SESSIONS).put(session);
       if (point) t.objectStore(KEPT).put(point, POINT);
+      if (pen) t.objectStore(KEPT).put(pen, PEN);
       trim(t, () => RING_MINUTES);
       await done;
     },
@@ -203,6 +214,19 @@ export async function openStore(gone?: () => void): Promise<Store | null> {
     async decided(n) {
       const t = db.transaction(KEPT, "readwrite"), done = through(t);
       t.objectStore(KEPT).put(n, NETWORKS);
+      await done;
+    },
+    pen: () => read<PenSums | undefined>(KEPT, (s) => s.get(PEN)).then((p) => p ?? null),
+    async unwrite() {
+      const t = db.transaction([KEPT, EVENTS], "readwrite"), done = through(t), cursor = t.objectStore(EVENTS).openCursor();
+      t.objectStore(KEPT).delete(PEN);
+      cursor.onsuccess = () => {
+        const at = cursor.result;
+        if (!at) return;
+        const e = at.value as KeptEvents, list = e.list.filter((x) => x.what !== "wrote");
+        if (list.length < e.list.length) at.update({ ...e, list });
+        at.continue();
+      };
       await done;
     },
     async count() {
@@ -246,6 +270,7 @@ async function erase(): Promise<void> {
   await Promise.all([...holders].map((letGo) => letGo().catch(() => undefined)));
   try {
     localStorage.removeItem(PAUSED_KEY);
+    localStorage.removeItem(WRITING_KEY);
   } catch {
     // no browser storage, so nothing in it
   }

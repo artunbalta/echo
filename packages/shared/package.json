@@ -20,6 +20,11 @@
       "types": "./dist/standInBrief.d.ts",
       "import": "./dist/standInBrief.js",
       "default": "./dist/standInBrief.js"
+    },
+    "./pen": {
+      "types": "./dist/pen.d.ts",
+      "import": "./dist/pen.js",
+      "default": "./dist/pen.js"
     }
   },
   "scripts": {

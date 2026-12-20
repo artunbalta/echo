@@ -38,6 +38,8 @@
 import { SOURCE, STATES, TICK, WEATHERS, Senser, actNo, groupOf, kindNo, pack, G, type At } from "@echo/brain";
 import { SITUATIONS, navGraph, route, scatterRef, verbsOf, villageThings, worldDayIndex, type WorldClock, type WorldEffect } from "@echo/planet";
 
+import type { Written } from "@echo/shared";
+
 import type { Doings } from "../../lib/brain/doings";
 import type { AnimalsLayer } from "./animalsLayer";
 import type { DirectorLayer } from "./directorLayer";
@@ -76,12 +78,14 @@ const WIDE: Record<number, number> = { [G.tree]: 1.4, [G.plant]: 0.8, [G.rock]: 
 /** Something that happened, with its exact time in the session, and a number instead of a name. */
 export interface SenseEvent {
   t: number;
-  what: "begun" | "done" | "left" | "talk" | "over" | "line" | "answer" | "sat" | "rose" | "in" | "out" | "aboard" | "ashore" | "passed" | "echo" | "mine" | "hidden" | "back";
+  what: "begun" | "done" | "left" | "talk" | "over" | "line" | "answer" | "wrote" | "sat" | "rose" | "in" | "out" | "aboard" | "ashore" | "passed" | "echo" | "mine" | "hidden" | "back";
   slot: number;
   kind: number;
   verb: number;
   n: number;
   echo: boolean;
+  /** For `wrote` (C129): how a line was written, never a letter of it. */
+  pen?: Written;
 }
 
 export interface SenseSession {
@@ -449,7 +453,7 @@ export class Sense extends Eyes {
       else if (h.what === "over") senser.talkOver(h.n > 0);
       // a line answered and another come within one tick would look like one long wait
       else if (h.what === "answer") b.awaited = false;
-      sink.event({ t: this.clock(h.at), what: h.what, slot: h.kind > 0 ? senser.slot(ref) : 0, kind: h.kind, verb: h.verb, n: h.n, echo: h.byEcho });
+      sink.event({ t: this.clock(h.at), what: h.what, slot: h.kind > 0 ? senser.slot(ref) : 0, kind: h.kind, verb: h.verb, n: h.n, echo: h.byEcho, ...(h.pen ? { pen: h.pen } : {}) });
     }
     if (list.length) doings.clear();
     const d = doings.doing;

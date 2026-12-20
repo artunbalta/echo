@@ -19,6 +19,7 @@ import { FORGET_EVENT, keeper } from "../src/lib/knowable/keeper";
 import { IDENTITY_TOKEN_KEY, refusedUnsigned } from "../src/lib/identity";
 
 import { BRAIN_DB, holdsBrain, PAUSED_KEY } from "../src/lib/brain/store";
+import { WRITING_KEY } from "../src/lib/brain/writing";
 import { ERASED } from "../src/lib/first/store";
 import { STORY_KEY } from "../src/lib/first/voyage";
 import { RECAP_KEY, ROOM_KEPT_KEY } from "../src/lib/recap";
@@ -56,7 +57,7 @@ function browser(count: "ok" | "down" | "refuses", kept: Record<string, string> 
 }
 
 const invitation = "echo.first.friend." + "e".repeat(32);
-const RECORD = { [STORY_KEY]: "local story", [invitation]: "private key", [PAUSED_KEY]: "1", [BOOK_KEY]: '{"v":1,"chain":[],"words":null,"twin":null}', [ADDING_KEY]: "1", [VISITOR_KEY]: "abcdefghij0123456789", [RECAP_KEY]: "its key" };
+const RECORD = { [STORY_KEY]: "local story", [invitation]: "private key", [PAUSED_KEY]: "1", [BOOK_KEY]: '{"v":1,"chain":[],"words":null,"twin":null}', [ADDING_KEY]: "1", [VISITOR_KEY]: "abcdefghij0123456789", [RECAP_KEY]: "its key", [WRITING_KEY]: "1" };
 
 test("everything goes: the count's rows by their id, then the id, the yes, the record, and the page is told", async () => {
   const b = browser("ok", { ...RECORD, "echo.userId": "u-1" });
@@ -124,7 +125,7 @@ test("a demo's end erases the guest's envelopes and leaves the owner's count alo
   const b = browser("ok", RECORD);
   assert.equal(await eraseEnvelopes({ count: false }), "none");
   assert.deepEqual(b.asked, [], "a guest on someone else's machine removed the owner's rows from the count");
-  assert.deepEqual([...b.store.keys()].sort(), [ADDING_KEY, VISITOR_KEY, STORY_KEY, PAUSED_KEY, RECAP_KEY, invitation].sort());
+  assert.deepEqual([...b.store.keys()].sort(), [ADDING_KEY, VISITOR_KEY, STORY_KEY, PAUSED_KEY, RECAP_KEY, WRITING_KEY, invitation].sort());
   assert.deepEqual(b.heard, [FORGET_EVENT]);
   assert.ok(b.dbs.has(BRAIN_DB), "a guest took with them what the machine's owner's echo had learned");
 });

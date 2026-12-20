@@ -91,6 +91,8 @@ export interface Compiled {
   every: string;
   /** Where they are along the ways people differ, where the network knows them. */
   place?: string;
+  /** How they write (`Pen` in @echo/shared), where they said yes to that: for how long their echo takes over an answer (C129). */
+  pen?: readonly number[];
   /** How far its answers were from the point's, nats, and over how many moments. */
   kl: number;
   probes: number;

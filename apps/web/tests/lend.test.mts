@@ -153,7 +153,7 @@ test("a page that has only just opened makes one all the same, from moments the 
   play(m, 3000);
   const kept = m.live!.save();
   const said: FromMind[] = [];
-  const again = new Mind({ weights: async () => weights, skill: async () => null, store: async () => ({ point: async () => ({ at: Date.now(), net: "v1", ticks: 3000, data: kept }), close: () => {}, keep: async () => {}, thin: async () => {} }) as never, post: (x) => void said.push(x), later: (fn) => void setImmediate(fn) });
+  const again = new Mind({ weights: async () => weights, skill: async () => null, store: async () => ({ point: async () => ({ at: Date.now(), net: "v1", ticks: 3000, data: kept }), pen: async () => null, close: () => {}, keep: async () => {}, thin: async () => {} }) as never, post: (x) => void said.push(x), later: (fn) => void setImmediate(fn) });
   for (let i = 0; i < 50 && !again.live; i++) await new Promise((r) => setTimeout(r, 5));
   await new Promise((r) => setTimeout(r, 5));
   again.hear({ kind: "copy" });

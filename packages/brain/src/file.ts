@@ -13,6 +13,8 @@ export interface WalkSession {
   ticks: number;
   /** The hour of the world when it began. */
   hour?: number;
+  /** Only with a yes of its own (C129): for each line they typed, when it was sent, seconds into the session, and how it was written (`Written` in @echo/shared). Never a letter of it. */
+  wrote?: (readonly number[])[];
 }
 export interface WalkFile {
   forenod: "walk";
@@ -26,9 +28,9 @@ export interface Walk {
   parts: DataView[];
 }
 
-export function saveWalk(saved: string, sessions: { began: string; hour?: number; ticks: Uint8Array }[]): Uint8Array {
+export function saveWalk(saved: string, sessions: { began: string; hour?: number; wrote?: (readonly number[])[]; ticks: Uint8Array }[]): Uint8Array {
   const whole = sessions.map((s) => ({ ...s, ticks: s.ticks.subarray(0, s.ticks.length - (s.ticks.length % PACKED)) })).filter((s) => s.ticks.length);
-  const about: WalkFile = { forenod: "walk", v: 1, saved, sessions: whole.map((s) => ({ began: s.began, ticks: s.ticks.length / PACKED, ...(s.hour == null ? {} : { hour: s.hour }) })) };
+  const about: WalkFile = { forenod: "walk", v: 1, saved, sessions: whole.map((s) => ({ began: s.began, ticks: s.ticks.length / PACKED, ...(s.hour == null ? {} : { hour: s.hour }), ...(s.wrote?.length ? { wrote: s.wrote } : {}) })) };
   const head = new TextEncoder().encode(JSON.stringify(about) + "\n"), out = new Uint8Array(head.length + whole.reduce((n, s) => n + s.ticks.length, 0));
   out.set(head);
   let at = head.length;

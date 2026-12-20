@@ -2486,7 +2486,7 @@ not the class:
 
 **Status:** OPEN, all of it, written down rather than discovered.
 
-## ⚑ 68. What C116–C123 and C128 do not do yet (2026-12-20)
+## ⚑ 68. What C116–C123, C128 and C129 do not do yet (2026-12-20)
 
 - **Nobody real has been learned.** Every number so far comes from walkers invented by hand-written rules, who differ
   in the ways those rules let them differ. "People in general" today is a network that has only ever seen them, and
@@ -2508,8 +2508,10 @@ not the class:
   schedules it and no real player's copy has been in it.
 - **An echo says nothing of its own accord.** What it would say in a room is C109's and needs a model and a key; the point
   gives when and how long it waits. Voice, gesture and face (phase 9) are not begun and wait for the owner's word.
-- **How somebody writes is not learned.** The questions about people are four: whether they greet, how long they wait,
-  how long they stay and who ends it.
+- **The shared network does not know how somebody writes (C129).** It is recorded with a yes of its own and sets how long their
+  echo takes over an answer in a room. The network's questions about people are still four: whether they greet, how long they
+  wait, how long they stay and who ends it. The next one can be given it. How fast people in general type, and that four lines are
+  enough to begin to believe somebody, was set by hand and not measured.
 - **The same person on two devices is two points.** A thumb and a mouse move a camera differently, and the test on
   friends asks everybody to use one kind of device for both days.
 - **What it costs was measured on one computer**, an Apple M4 Pro. On a phone it has run in a browser that pretends to

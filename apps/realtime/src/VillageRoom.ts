@@ -95,6 +95,7 @@ import {
   stepToward,
   TALK_KIND,
   typingMs as typingFor,
+  writingMs,
   yawToward,
   type AnswerMsg,
   type AwayEntry,
@@ -108,6 +109,7 @@ import {
   type StandInBrief,
   type HeardMsg,
   type KeepsMsg,
+  type Pen,
   type SpeakAnswer,
   type SpeakRequest,
   type WouldMsg,
@@ -181,9 +183,12 @@ interface TalkState {
 /**
  * How long typing a line takes, ms: a person reads, thinks a moment, and types. An answer that came at once
  * would tell an echo from a person. `ECHO_TALK_PACE` scales it (0 in tests).
+ *
+ * With `pen` it is how long THIS person takes over a line of their own (C129), which they said may be learned; without, as
+ * long as people take, which is also how long a villager takes (C110).
  */
-export function typingMs(text: string, dice: () => number = Math.random): number {
-  return typingFor(text, dice, talkPace());
+export function typingMs(text: string, dice: () => number = Math.random, pen: Pen | null = null): number {
+  return pen ? writingMs(text, pen, dice) * talkPace() : typingFor(text, dice, talkPace());
 }
 const talkPace = () => Number(process.env.ECHO_TALK_PACE ?? "1");
 
@@ -751,7 +756,7 @@ export class VillageRoom extends Room<VillageState> {
       const got = await this.askWeb(body.refId, level, turns);
       const line = got ? cleanSaid(got.say ?? "") : null;
       if (!got || !line) return;
-      const wait = typingMs(line) - (Date.now() - now);
+      const wait = typingMs(line, undefined, level === "act" ? body.mind?.pen : null) - (Date.now() - now);
       // Typing it, as a person would: standing, turned to whoever it is answering (C110).
       const them = level === "act" ? this.state.walkers.get(speaker) : undefined;
       if (them && !echo.play) echo.facing = { yaw: yawToward(body, them), until: Date.now() + Math.max(0, wait) + FACE_AFTER_MS };

@@ -466,6 +466,22 @@ The code does not write the sum over the waves, it *fits* the table to what the 
 
 What is theirs in a copy is the place c, which travels as it is. **MEASURED** (`ways --what days`): of 40 walkers' first days, the one whose place lies nearest to that of a second day is the same walker's for 28 of 40. Luck gives one. So whoever holds two copies can find out that they are of one person. A copy must be treated as what it came from: personal, erasable, never given to anybody it was not meant for. That is not what "compiled" suggests. (The privacy page says that the way somebody moves can give them away like a fingerprint, and that it is treated as one.)
 
+### How long an answer takes them
+
+How somebody writes (C129) is the same idea as the point, small enough to be written out. How long until the first letter and how
+long a key takes are positive with a long tail, so their logarithms x are taken as normal. People in general have the middle m₀ (two
+seconds; 55 thousandths a key) and the spread s₀ (0.2; 0.15), believed as much as κ = 4 lines. After n lines of somebody's own
+
+    m = (κ m₀ + Σ x) / (κ + n),      s² = ( κ (s₀² + (m₀ − m)²) + Σ (x − m)² ) / (κ + n)
+
+so after n lines m has gone n / (n + 4) of the way to their own mean: half after four, three quarters after twelve. Σ (x − m)² is
+Σx² − 2mΣx + nm², and that is why n, Σx and Σx² are enough to keep. Seconds stopped and letters taken back are counted for each letter
+sent, against four lines of forty letters that had none. An answer of L letters then takes
+
+    exp(m_b + s_b ε₁) + exp(m_k + s_k ε₂) · L · (1 + 2 · back) + stops · L · E,      ε normal, E exponential with mean 1,
+
+twice `back` because a letter taken back is a key to write it and a key to take it away. m₀, s₀ and κ were chosen and not measured.
+
 ## 13. Invented villagers
 
 A villager leans by a table of random numbers over 256 waves, and, where the network knows how people differ, by a place drawn from N(0, S).

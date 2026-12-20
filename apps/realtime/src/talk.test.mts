@@ -32,6 +32,7 @@ import {
   type AwayReport,
   type HeardMsg,
   type MetMsg,
+  type Pen,
   type SaidMsg,
   type SpeakRequest,
   type StandInBrief,
@@ -110,8 +111,12 @@ function typing() {
   assert.equal(short, 1400 + 55 * 2, "a short line: a moment to read and a moment to type");
   assert.equal(long, 12_000, "never longer than twelve seconds");
   assert.ok(typingMs("a line of some length", () => 0.5) > short);
+  // whoever let it be learned how they write is waited for as long as they take (C129): five seconds, and a fifth of one a key
+  const theirs: Pen = [Math.log(5), 0, Math.log(0.2), 0, 0, 0];
+  assert.ok(Math.abs(typingMs("x".repeat(30), () => 0.5, theirs) - 11_000) < 1, `${typingMs("x".repeat(30), () => 0.5, theirs)}`);
   process.env.ECHO_TALK_PACE = "0";
   assert.equal(typingMs("anything"), 0, "a test can say no waiting");
+  assert.equal(typingMs("anything", undefined, theirs), 0);
   if (saved === undefined) delete process.env.ECHO_TALK_PACE;
   else process.env.ECHO_TALK_PACE = saved;
   console.log("✓ an answer waits about as long as typing it would take");

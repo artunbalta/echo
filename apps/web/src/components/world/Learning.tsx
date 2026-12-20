@@ -25,6 +25,7 @@ import { sayIdle, type Idle } from "@/components/live/reading";
 import s from "@/components/live/live.module.css";
 import type { MeasureChain } from "@/game/world/measure";
 import { brain, type BrainState } from "@/lib/brain/client";
+import { onWriting, setWriting, writing } from "@/lib/brain/writing";
 import { t, useLang } from "@/lib/i18n";
 import { closePanel, openPanel, usePanel } from "@/lib/panels";
 import { seat, type Seat } from "@/lib/ten/seat";
@@ -120,6 +121,7 @@ export function LearningPanel({ chain, alone = true }: { chain: MeasureChain; /*
   const waiting = useWaiting();
   const small = useQuiet();
   const sitting = useSeat();
+  const pen = useSyncExternalStore(onWriting, () => writing() === true, never);
   const beside = useBrain(() => (alone && !sitting && brain.canAccompany ? (brain.beside ? "there" : "may") : null), null);
   const open = usePanel() === "live";
   const [asked, setAsked] = useState(false);
@@ -197,6 +199,12 @@ export function LearningPanel({ chain, alone = true }: { chain: MeasureChain; /*
                   {t(lang, "live.record")}
                 </a>
               </>
+            ) : null}
+            {/* How they write is a yes of its own (C129), given under the first line they type, or here; and taken back here. */}
+            {!asked && brain.keeps && why !== "off" && why !== "cannot" ? (
+              <button type="button" data-plain data-learning-do="pen" aria-pressed={pen} onMouseDown={noFocus} onClick={() => (setWriting(!pen), pen && brain.unwrite())}>
+                {t(lang, pen ? "live.pen.stop" : "live.pen")}
+              </button>
             ) : null}
             <button type="button" data-plain data-learning-do="quiet" aria-pressed={small} onMouseDown={noFocus} onClick={() => setQuiet(!small)}>
               {t(lang, small ? "live.loud" : "live.quiet")}

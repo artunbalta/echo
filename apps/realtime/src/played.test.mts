@@ -45,6 +45,10 @@ function copies(p: Learned): void {
     assert.deepEqual([...theirs.lean(z)], [...mine.lean(z)], "it leans as the point's own copy does");
   }
   assert.ok(p.text.length < STAND_IN.copyMaxBytes, `${p.text.length} characters`);
+  // how they write comes with it, where they let that be learned (C129)
+  const PEN = [1.1, 0.4, -1.6, 0.2, 0.02, 0.1], penned = JSON.stringify({ ...p.copy, pen: PEN }), with_ = readCopy(penned, sealOf(penned, NET));
+  assert.deepEqual("mind" in with_ && with_.mind.pen, PEN);
+  assert.equal(lent(p).pen, null, "and nothing is said of it where they did not");
 
   const c = p.copy, half = Buffer.from([0, 0x7e]).toString("base64"), huge = Buffer.from(c.every, "base64");
   for (let k = 0; k < huge.length; k += 2) huge.writeUInt16LE(0x7bff, k);
@@ -67,6 +71,8 @@ function copies(p: Learned): void {
     ["a part that is not numbers", as({ left: `!${c.left.slice(1)}` }), NET, "unreadable"],
     ["a number that is none", as({ every: nan(c.every) }), NET, "unreadable"],
     ["a leaning nobody has", as({ every: huge.toString("base64") }), NET, "unreadable"],
+    ["a way of writing nobody has", as({ pen: [99, ...PEN.slice(1)] }), NET, "unreadable"],
+    ["half a way of writing", as({ pen: PEN.slice(0, 3) }), NET, "unreadable"],
     ["a place where there is none, or none where there is one", as({ place: c.place ? undefined : c.every }), NET, "unreadable"],
   ];
   for (const [what, text, of, why] of bad) {

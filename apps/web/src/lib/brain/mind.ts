@@ -30,6 +30,8 @@
  */
 import { HZ, Live, PACKED, SOURCE, STANDS_S, T, standing, type Command, type GoalNow, type LiveReport, type Net, type SkillWeights, type Weights } from "@echo/brain";
 
+import { addWritten, penOf, type PenSums } from "@echo/shared/pen";
+
 import type { SenseEvent, SenseSession } from "../../game/world/senseLayer";
 import { Across, NOBODY_S, between, fits, within } from "./across";
 import { Aside, type Question } from "./aside";
@@ -55,6 +57,8 @@ export type ToMind =
   | { kind: "copy" }
   /** "That is not me", of what an echo did at a moment elsewhere (copy.ts). */
   | { kind: "notMe"; moment: string; did: Did }
+  /** They take back the yes to how they write (writing.ts). */
+  | { kind: "unwrite" }
   | { kind: "forget" };
 
 export type FromMind =
@@ -119,6 +123,9 @@ export class Mind {
   private n = 0;
   private events = new Map<number, SenseEvent[]>();
   private lately = new Lately();
+  /** How they write, where they let it be learned, and whether there is more of it than is written down. */
+  private pen: PenSums | null = null;
+  private penned = false;
   private drawing = false;
   private owed = 0;
   private settleAt = 0;
@@ -165,6 +172,8 @@ export class Mind {
     const before = was && (await store!.sessions().catch(() => null));
     if (this.over) return;
     this.written = !!had;
+    this.pen = (await store?.pen().catch(() => null)) ?? null;
+    if (this.over) return;
     this.skill = skill;
     this.live = this.goOn(was ?? weights, had ?? null);
     if (store && !this.live.point.n) await this.again(store);
@@ -318,8 +327,10 @@ export class Mind {
           this.ports.post({ kind: "hash", hash: live.point.hash(), ticks: live.point.seen });
           return;
         case "copy":
-          this.ports.post({ kind: "copy", made: this.lately.make(live) });
+          this.ports.post({ kind: "copy", made: this.lately.make(live, this.pen && penOf(this.pen)) });
           return;
+        case "unwrite":
+          return this.unwrite();
         case "notMe": {
           const moved = awayFrom(live, m.moment, m.did);
           this.across?.too((other) => void awayFrom(other, m.moment, m.did));
@@ -373,7 +384,15 @@ export class Mind {
     });
   }
 
+  private unwrite(): void {
+    this.pen = null;
+    this.penned = false;
+    for (const [minute, list] of this.events) this.events.set(minute, list.filter((e) => e.what !== "wrote"));
+    this.writing = this.writing.then(() => (this.over ? undefined : this.store?.unwrite())).catch(() => undefined);
+  }
+
   private event(e: SenseEvent): void {
+    if (e.pen) (this.pen = addWritten(this.pen, e.pen)), (this.penned = true);
     const minute = Math.floor(e.t / 60 + 1e-6);
     const list = this.events.get(minute);
     if (list) list.push(e);
@@ -390,6 +409,7 @@ export class Mind {
     return this.writing.then(async () => {
       const there = await store.point().catch(() => null);
       if (!there || there.at <= this.keptAt || this.over) return;
+      this.pen = await store.pen().catch(() => this.pen);
       // the other window may have gone over to a new network, or not yet; what it learned has not been heard by one that is being tried here
       const net = there.net === live.net.version ? live.net : await this.ports.weights(there.net).catch(() => null);
       if (!net || this.over) return;
@@ -413,7 +433,9 @@ export class Mind {
       minutes: this.n ? [{ session: session.id, minute: this.minute, n: this.n, data: this.bytes.slice(0, this.n * PACKED).buffer as ArrayBuffer }] : [],
       events: [...this.events].map(([minute, list]) => ({ session: session.id, minute, list: list.slice() })),
       point: point ? { at, net: live.net.version, ticks: live.point.seen, data: live.save() } : undefined,
+      pen: (this.penned && this.pen) || undefined,
     };
+    this.penned = false;
     if (point) (this.keptAt = at), (this.keptSeen = live.point.seen);
     for (const minute of this.events.keys()) if (minute < this.minute) this.events.delete(minute);
     this.writing = this.writing.then(async () => {
@@ -432,6 +454,7 @@ export class Mind {
         // No room, or the browser took the store away (Safari does, behind another app): they play on, and in twenty
         // seconds it is tried again, with a store that was opened anew.
         if (point) this.keptSeen = -1;
+        this.penned ||= !!w.pen && !!this.pen;
         this.kept(false);
         const anew = await this.opened();
         if (!anew) return;
@@ -455,6 +478,7 @@ export class Mind {
     this.live = this.aside = null;
     this.stay();
     this.lately = new Lately();
+    this.pen = null;
     this.session = null;
     this.bytes.fill(0);
     this.events.clear();

@@ -45,6 +45,9 @@
  * (`keepSaid`); what someone who came in says to you is never sent. Nothing of it shows in this panel, so a
  * panel open on a villager looks as one open on a person does; the line under the input says that your words
  * are kept, the same line whoever you are talking to.
+ *
+ * AND HOW YOU WRITE (C129) is another question, asked once under a line you have typed: how soon you begin, how fast, where
+ * you stop, how much you take back (`lib/brain/writing.ts`). Only the length of what stands in the box is looked at, after a yes.
  */
 import { workStory } from "./villageVoices";
 import { canChoose } from "@/lib/knowable/readiness";
@@ -65,6 +68,8 @@ import type { PlayerLayer } from "@/game/world/playerLayer";
 import { nearestToTalk, type OthersLayer } from "@/game/world/othersLayer";
 import type { NearVillager, VillagersLayer } from "@/game/world/villagersLayer";
 import { doings } from "@/lib/brain/doings";
+import { brain } from "@/lib/brain/client";
+import { Line, onWriting, setWriting, writing } from "@/lib/brain/writing";
 import { askGuess, keepSaid, onWordsKept, settleGuess, wordsKept } from "@/lib/echoWords";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
 import { ANSWER_WAIT_MS, onTold, roomCodeNow, roomOthers, talkInRoom, toldFrom, worldRoom } from "@/lib/villageRoom";
@@ -137,6 +142,10 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     setKeeping(wordsKept());
     return onWordsKept(setKeeping);
   }, []);
+  /** How the line in the box is being written, once they have said yes to that (C129); and whether to ask them. */
+  const pen = useRef(new Line());
+  const [penAsked, setPenAsked] = useState(false);
+  useEffect(() => onWriting(() => setPenAsked(false)), []);
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
@@ -202,6 +211,8 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     setRecording(false);
     conv.current = null;
     guess.current = null;
+    pen.current = new Line();
+    setPenAsked(false);
     setTalking(null);
     setTurns([]);
     setDraft("");
@@ -349,6 +360,10 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
   const lastTurn = turns.at(-1);
   const theirLine = !talking || pending ? null : lastTurn ? (lastTurn.role === "stranger" ? null : `turn ${turns.length}`) : greeting;
   useEffect(() => doings.waiting(theirLine), [theirLine]);
+  // Their turn to write, from now on, whether anything was said to them yet or not.
+  useEffect(() => {
+    if (talking && !pending) pen.current.turn(performance.now() / 1000);
+  }, [talking, pending, theirLine]);
 
   /** A decision this conversation made, folded into the page's own village at once. */
   const adopt = useCallback((change: LifeChange) => {
@@ -403,6 +418,11 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
       if (consent === "unset") {
         setNote("Answer the card first: talking needs the answer, either way.");
         return;
+      }
+      const how = pen.current.sent(performance.now() / 1000);
+      if (spoken === undefined) {
+        if (how && writing()) doings.wrote(how);
+        else if (writing() === null && brain.state === "learning" && brain.keeps) setPenAsked(true);
       }
       faceThem(talking);
       worldRef.current()?.context()?.layer<PlayerLayer>("player")?.speakFor?.(Math.min(1.5, .61 + .018 * text.length));
@@ -887,7 +907,11 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
         <input
           ref={input}
           value={draft}
-          onChange={(e) => setDraft(e.target.value.slice(0, 400))}
+          onChange={(e) => {
+            const next = e.target.value.slice(0, 400);
+            if (writing()) pen.current.now(performance.now() / 1000, next.length, draft.length);
+            setDraft(next);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               e.preventDefault();
@@ -919,6 +943,19 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
           {tr(lang, "talk.say")}
         </button>
       </form>
+      {penAsked ? (
+        <div data-pen-ask className="mx-5 mb-2 border-t border-parchment/15 pt-2 text-xs leading-snug text-parchment/70">
+          <p>{tr(lang, "talk.pen")}</p>
+          <div className="mt-1.5 flex gap-2">
+            <button type="button" data-pen-yes onClick={() => setWriting(true)} className="rounded-full bg-parchment px-3 py-1 font-medium text-ink">
+              {tr(lang, "talk.pen.yes")}
+            </button>
+            <button type="button" data-pen-no onClick={() => setWriting(false)} className="rounded-full border border-parchment/20 px-3 py-1">
+              {tr(lang, "talk.pen.no")}
+            </button>
+          </div>
+        </div>
+      ) : null}
       {/* What happens to what is said, in one line; the whole of it a tap away (C68). Every promise
           the long paragraph made is still made, word for word, behind "How this works". */}
       <div className="px-5 pb-3 text-[11px] leading-snug text-parchment/40">

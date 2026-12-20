@@ -7891,3 +7891,29 @@ by however little may not.
 Tried in a browser with a store of its own, with a network of random numbers as the old one and v1 as the new one, and the other way
 round. At 0.6 milliseconds a tick, an hour of record is about a minute and a half of work in the background. No second network has
 come yet: v1 does not change before the ten friends have been counted (C123, C127).
+
+## C129 — How somebody writes, with a yes of its own
+
+The plan asks for four more senses one after the other, each with its own yes. The first is how somebody writes. Under the first
+line somebody has typed to a villager they are asked once: may it also learn how soon you begin, how fast, where you stop and how
+much you take back. Never the words, which have a yes of their own (C108). Before a yes nothing is counted at all. What looks at it is
+given the length of what stands in the box, and no letter of it (`apps/web/src/lib/brain/writing.ts`). A line that was
+spoken, pasted, picked from the ready ones or put back after it could not be sent is not somebody's writing and is left out.
+
+Of their lines eight sums are kept beside the point, and how each was written stands in the record like anything else they did. The
+eight make six numbers: the middle and the spread of how long until the first letter, the same of how long a key takes, how long they
+stop and how much they take back for each letter sent. As with the point, there is one way people in general write, and four lines of
+somebody's own weigh as much as it does (`packages/shared/src/pen.ts`).
+
+**What it does today.** When their echo keeps their place in a room and answers somebody, it takes as long over it as they would,
+where until now it took as long as a villager. What it says, and how long a line it makes of it, still comes from their own words.
+The six numbers go to the room inside the copy, with the same seal, and go with it when the copy goes. Never longer than
+twenty seconds: whoever waits gives up at twenty-five.
+
+**What it does not do yet.** The shared network does not see it. That takes new columns in what it is given and a network trained
+with them, and v1 does not change before the ten friends have been counted. Their saved walks hold it if they said yes, and nothing
+in that count looks at it.
+
+Taken back in the panel, it is gone from the point's side, from the record and from the next copy. Seen in a real browser: asked under
+the first line, nothing kept before the yes, one line of 24 letters kept as 4.8 seconds before it began, 2.6 of typing and one stop of
+2.7, and nothing of it left after it was taken back. None of the 24 requests of that visit had any of it.

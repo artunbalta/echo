@@ -22,7 +22,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { Copy, Net, OUT, PARTS, WAVES, Waves, Ways, Z, type Compiled, type SkillWeights, type Weights } from "@echo/brain";
-import { STAND_IN, type CopySeal, type KeepsMsg } from "@echo/shared";
+import { STAND_IN, readPen, type CopySeal, type KeepsMsg, type Pen } from "@echo/shared";
 
 /** A shared network, with what it needs to read copies of people's points, and how to get there without being stuck. */
 export interface Shared {
@@ -104,6 +104,8 @@ export function shared(version: string): Shared | null {
 /** Somebody's mind, to play a body by: the network everybody shares and the copy of how this person leans. */
 export interface Lent extends Shared {
   copy: Copy;
+  /** How they write, where they said yes to that (C129): for how long their echo takes over an answer. */
+  pen: Pen | null;
 }
 
 /** A leaning no point of anybody's comes near: past this a copy is not a copy of a person. */
@@ -130,7 +132,8 @@ export function readCopy(text: unknown, seal: CopySeal | undefined): { mind: Len
   try {
     const raw = JSON.parse(text) as Partial<Compiled> | null;
     if (!raw || raw.kind !== "echo.copy/1" || raw.net !== seal.net) return { why: "unreadable" };
-    const { waves, rank, left, right, every, place } = raw;
+    const { waves, rank, left, right, every, place } = raw, pen = raw.pen === undefined ? null : readPen(raw.pen);
+    if (raw.pen !== undefined && !pen) return { why: "unreadable" };
     if (waves !== s.waves.d || typeof rank !== "number" || !Number.isInteger(rank) || rank < 1 || rank > OUT) return { why: "unreadable" };
     if (halves(left) !== waves * rank || halves(right) !== rank * OUT || halves(every) !== OUT) return { why: "unreadable" };
     // where they are along the ways people differ, when this network knows any: all of it, or it is another network's
@@ -146,7 +149,7 @@ export function readCopy(text: unknown, seal: CopySeal | undefined): { mind: Len
       z.fill(k / 4);
       if (!copy.lean(z).every((v) => Math.abs(v) <= LEAN_MOST)) return copy.forget(), { why: "unreadable" };
     }
-    return { mind: { ...s, copy } };
+    return { mind: { ...s, copy, pen } };
   } catch {
     return { why: "unreadable" };
   }

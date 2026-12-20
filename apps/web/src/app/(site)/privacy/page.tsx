@@ -187,6 +187,12 @@ export default async function Page() {
           </p>
           <p>
             {t(
+              'How you write is asked about separately, under the first line you type to somebody: how soon you began, how fast, where you stopped and how much you took back, and never a letter of it. Say yes and your echo takes as long over an answer as you do; six numbers about it then go to the room with the copy. Say no, or take it back later, and nothing of it is kept.',
+              'Nasıl yazdığın ayrıca sorulur, birine yazdığın ilk satırın altında: ne kadar sonra başladığın, hızın, nerede durduğun, ne kadar sildiğin; tek harfi bile değil. Evet dersen yankın da bir cevaba senin kadar zaman ayırır; o zaman bununla ilgili altı sayı kopyayla birlikte odaya gider. Hayır dersen ya da sonra geri alırsan bundan hiçbir şey saklanmaz.',
+            )}
+          </p>
+          <p>
+            {t(
               'The village itself is a place on our server, so some of what you do there is told to it, under a random number and with no name: what you chose, and while you walk six numbers about how, such as how straight it was and how often you turned back. That is kept for ninety days. What you say to a villager goes to a language model so that they can answer, and they keep a short note of what they know of you.',
               'Köyün kendisi sunucumuzda bir yer, o yüzden orada yaptığının bir kısmı ona söylenir; adınla değil, rastgele bir numarayla: ne seçtiğin ve yürürken nasıl yürüdüğünü anlatan altı sayı, ne kadar düz gittiğin ve ne sıklıkta geri döndüğün gibi. Bunlar doksan gün tutulur. Bir köylüye söylediğin söz, cevap verebilsin diye bir dil modeline gider; köylü de seninle ilgili bildiğini kısa bir notta tutar.',
             )}

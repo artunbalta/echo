@@ -6,10 +6,14 @@
  * WHAT IT IS. The same leaning written another way (`compile`): no moment anybody had is in it, and it is as much theirs
  * as the point is. It is made on being asked and not kept here; who asks, and with whose permission, is `lib/lend.ts`.
  *
+ * HOW THEY WRITE goes with it, six numbers, where they said yes to that being learned (C129): for how long their echo takes over
+ * an answer.
+ *
  * WHAT IT IS TRIED ON. A copy is cut as short as it can be and still answer as the point does, so it matters which moments
  * it is asked about: this person's last five minutes, one every two and a half seconds, and, on a page that has only just
  * opened, moments the point remembers.
  */
+import type { Pen } from "@echo/shared";
 import { compile, momentText, newSight, readMoment, describe, CHI, THINGS, type Live, type Probe } from "@echo/brain";
 
 /** A copy as it is handed on: its text, the network it is for, and how much had been learned when it was made. */
@@ -42,12 +46,12 @@ export class Lately {
     if (this.kept.length > MOST) this.kept.shift();
   }
   /** The copy, or null: nothing has been learned, or it could not be made, which is no reason to stop learning. */
-  make(live: Live): Made | null {
+  make(live: Live, pen: Pen | null = null): Made | null {
     const { kept } = this, { point, net } = live;
     if (!point.n) return null;
     try {
       const probes = kept.length < ENOUGH ? [...kept, ...live.held(ENOUGH - kept.length)] : kept;
-      return { net: net.version, text: JSON.stringify(compile(point, net, probes)), ticks: point.seen };
+      return { net: net.version, text: JSON.stringify({ ...compile(point, net, probes), ...(pen ? { pen: pen.map((v) => Math.round(v * 1e4) / 1e4) } : {}) }), ticks: point.seen };
     } catch {
       return null;
     }

@@ -19,6 +19,7 @@ import { recordDay } from "@echo/sim";
 import { Brain, type Talks } from "../src/lib/brain/client";
 import { Mind, type FromMind, type ToMind } from "../src/lib/brain/mind";
 import { Across, between } from "../src/lib/brain/across";
+import { addWritten, penOf, type PenSums } from "@echo/shared";
 import { RING_MINUTES, type KeptEvents, type KeptMinute, type KeptPoint, type KeptSession, type Networks, type Store } from "../src/lib/brain/store";
 
 const weights = blankWeights(1);
@@ -44,7 +45,7 @@ function device() {
   const ticks = new Map<string, KeptMinute>();
   const events = new Map<string, KeptEvents>();
   const sessions = new Map<number, KeptSession>();
-  let point: KeptPoint | null = null, networks: Networks | null = null;
+  let point: KeptPoint | null = null, networks: Networks | null = null, pen: PenSums | null = null;
   let full = 0, taken = 0, open = 0, thinned = 0, asked = 0;
   const byKey = <V extends { session: number; minute: number }>(m: Map<string, V>) => [...m.values()].sort((a, b) => a.session - b.session || a.minute - b.minute);
   const opened = async (mine = taken, closed = false): Promise<Store> => (open++, {
@@ -60,6 +61,7 @@ function device() {
       for (const e of c.events) events.set(`${e.session}:${e.minute}`, e);
       sessions.set(c.session.id, c.session);
       if (c.point) point = c.point;
+      if (c.pen) pen = c.pen;
       for (const m of byKey(ticks).slice(0, Math.max(0, ticks.size - RING_MINUTES))) ticks.delete(`${m.session}:${m.minute}`);
     },
     thin: async () => void thinned++,
@@ -71,8 +73,13 @@ function device() {
     minute: async (s, m) => (asked++, structuredClone(ticks.get(`${s}:${m}`) ?? null)),
     networks: async () => networks && structuredClone(networks),
     decided: async (n) => void (networks = structuredClone(n)),
+    pen: async () => pen && structuredClone(pen),
+    async unwrite() {
+      pen = null;
+      for (const [k, e] of events) events.set(k, { ...e, list: e.list.filter((x) => x.what !== "wrote") });
+    },
     count: async () => ({ ticks: ticks.size, events: events.size, sessions: sessions.size, point: point ? 1 : 0 }),
-    clear: async () => (ticks.clear(), events.clear(), sessions.clear(), void (point = networks = null)),
+    clear: async () => (ticks.clear(), events.clear(), sessions.clear(), void (point = networks = pen = null)),
     close: () => void (closed || ((closed = true), open--)),
   });
   return {
@@ -92,6 +99,7 @@ function device() {
       for (let m = 0, o = 0; o < data.byteLength; m++, o += 600 * PACKED) ticks.set(`${s.id}:${m}`, { session: s.id, minute: m, n: Math.min(600, (data.byteLength - o) / PACKED), data: data.slice(o, o + 600 * PACKED).buffer as ArrayBuffer });
     },
     networks: () => networks,
+    pen: () => pen,
     /** How many minutes were read again one at a time. */
     asked: () => asked,
     full: (times: number) => void (full = times),
@@ -1056,4 +1064,48 @@ test("they are compared on the last visits with ten minutes in them, and what ca
     return bits;
   });
   assert.deepEqual(said.bits, by);
+});
+
+test("how they write is kept beside the point, goes with a copy of it, and is gone the moment they take the yes back (C129)", async () => {
+  const d = device(), w = worker(d);
+  let b = new Brain(w.spawn);
+  b.said("accepted");
+  b.open(session());
+  const p = somebody(b), lines = [[3, 4.1, 2, 25, 3], [5, 6, 0, 40, 0]] as const;
+  const asked = async () => {
+    const got = b.copy();
+    await settled(w, b);
+    return JSON.parse((await got)!.text) as { pen?: number[] };
+  };
+  await long(p, 600);
+  assert.equal((await asked()).pen, undefined, "nothing was said about how they write");
+  for (const pen of lines) b.event({ t: p.k / 10, what: "wrote", slot: 1, kind: 3, verb: -1, n: pen[3], echo: false, pen });
+  await long(p, 60);
+  b.rest();
+  await settled(w, b);
+  const sums = lines.reduce<PenSums | null>(addWritten, null)!;
+  assert.deepEqual(d.pen(), sums);
+  assert.equal(d.events().flatMap((e) => e.list).filter((e) => e.what === "wrote").length, 2);
+  const want = penOf(sums).map((v) => Math.round(v * 1e4) / 1e4);
+  assert.deepEqual((await asked()).pen, want);
+  // it teaches the network that is there nothing: the point is the one it would have been
+  const seen = w.made[0]!.mind!.live!.point.seen;
+  assert.equal(seen, 660);
+
+  // another visit goes on from it
+  b = new Brain(w.spawn);
+  b.said("accepted");
+  b.open(session(2));
+  const again = somebody(b);
+  await long(again, 300);
+  assert.deepEqual((await asked()).pen, want);
+
+  b.unwrite();
+  await long(again, 60);
+  b.rest();
+  await settled(w, b);
+  assert.equal(d.pen(), null);
+  assert.deepEqual(d.events().flatMap((e) => e.list).filter((e) => e.what === "wrote"), []);
+  assert.equal((await asked()).pen, undefined);
+  assert.ok(w.made.at(-1)!.mind!.live!.point.seen > seen, "everything else about them stays");
 });

@@ -41,7 +41,7 @@ import type { Cast } from "./cast";
 import type { Did, Made } from "./copy";
 import type { FromMind, ToMind } from "./mind";
 import { seat } from "../ten/seat";
-import { brainGoing, eraseBrain, holdsBrain, PAUSED_KEY, type Networks } from "./store";
+import { brainGoing, eraseBrain, holdsBrain, openStore, PAUSED_KEY, type Networks } from "./store";
 
 /**
  * off       a no, or stopped, or erased on this page, or a page where nobody is learned from
@@ -359,6 +359,12 @@ export class Brain implements SenseSink {
       this.moves.push(ok);
       this.send({ kind: "notMe", moment, did });
     });
+  }
+  /** They take back the yes to how they write: what was kept of it goes. */
+  unwrite(): void {
+    if (this.worker || this.outbox) return this.send({ kind: "unwrite" });
+    // nobody is learned from on this page, and the record is here all the same
+    void openStore().then((s) => s?.unwrite().finally(() => s.close()));
   }
   /** There is no worker any more: what was lent to it is not coming back, and whoever waits for it is told there is nothing. */
   private gone(): void {

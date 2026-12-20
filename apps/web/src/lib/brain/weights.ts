@@ -16,6 +16,8 @@ import type { SkillWeights, Weights } from "@echo/brain";
 export const WEIGHTS = "/brain/v1.json";
 /** How to get there without being stuck (section 11), once there is one for this network. */
 export const SKILL: string | null = null;
+/** What a network may be called: `NET_NAME` of @echo/shared, which is not worth its weight in here. */
+const NAME = /^[\w.+:-]{1,80}$/;
 
 // Fetched by the worker, when there is a yes, and by nobody else. Its own address may not be one a path can be added
 // to, so the page's origin is named.
@@ -60,5 +62,5 @@ export async function load<T>(path: string, tries = Infinity, cache: RequestCach
 }
 /** The network in use, or an earlier one by its name: the file beside it. */
 export const loadWeights = (tries?: number, net?: string): Promise<Weights> =>
-  net === undefined ? load<Weights>(WEIGHTS, tries) : /^[\w-]{1,32}$/.test(net) ? load<Weights>(WEIGHTS.replace(/[^/]+(?=\.json$)/, net), tries) : Promise.reject(new Error("no such network"));
+  net === undefined ? load<Weights>(WEIGHTS, tries) : NAME.test(net) ? load<Weights>(WEIGHTS.replace(/[^/]+(?=\.json$)/, net), tries) : Promise.reject(new Error("no such network"));
 export const loadSkill = (): Promise<SkillWeights | null> => (SKILL ? load<SkillWeights>(SKILL, 3).catch(() => null) : Promise.resolve(null));

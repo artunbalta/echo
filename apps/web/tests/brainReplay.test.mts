@@ -12,10 +12,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { DT, PACKED, SOURCE, Senser, TICK, kindNo, openWalk, pack } from "@echo/brain";
+import type { Written } from "@echo/shared";
 
 import { things, tickAt, walkOf } from "../src/lib/brain/replay";
 import { dayFile, daysOf } from "../src/lib/brain/save";
-import type { KeptMinute, KeptSession } from "../src/lib/brain/store";
+import type { KeptEvents, KeptMinute, KeptSession } from "../src/lib/brain/store";
 
 /** Ten minutes of somebody, as the device keeps them, and where they really were. */
 function played(ticks: number, each: (i: number, s: Senser) => void) {
@@ -148,7 +149,7 @@ test("a day saved as a file is that day's ticks and when they began, and not whe
   const kept = new Map<number, KeptMinute[]>([first, next].map((s) => [s.id, minutes.map((m, k) => ({ session: s.id, minute: k, n: m.n, data: m.data.slice(0, m.n * PACKED) }))]));
   // the ring has let the second sitting's first minute go
   kept.set(2, kept.get(2)!.slice(1));
-  const store = { minutes: async (id: number) => kept.get(id) ?? [] };
+  const store = { minutes: async (id: number) => kept.get(id) ?? [], events: async () => [] };
   const [one, two] = daysOf([next, first]);
   const file = await dayFile(store, one!, +new Date(2026, 11, 22, 12)), { about, parts } = openWalk(file);
   assert.deepEqual([about.saved, about.sessions.length, about.sessions[0]!.began, about.sessions[0]!.ticks], ["2026-12-22", 1, new Date(first.at).toISOString(), 1500]);
@@ -161,4 +162,14 @@ test("a day saved as a file is that day's ticks and when they began, and not whe
   // the other day is the other sitting alone, and it begins where what is left of it does
   const other = openWalk(await dayFile(store, two!)).about.sessions;
   assert.deepEqual(other.map((s) => [s.began, s.ticks]), [[new Date(next.at + 60_000).toISOString(), 900]]);
+});
+
+test("how lines were written is in the file only where they let it be learned, from when what is left of the sitting begins", async () => {
+  const { minutes } = played(1300, (_, s) => void (s.body.touched = true));
+  const one = sitting(1, new Date(2026, 11, 20, 20), 3), at = (t: number, what: "wrote" | "line", pen?: Written) => ({ t, what, slot: 1, kind: 3, verb: -1, n: 4, echo: false, ...(pen ? { pen } : {}) });
+  const events = [{ session: 1, minute: 0, list: [at(20, "line"), at(31, "wrote", [1, 2, 0, 12, 1])] }, { session: 1, minute: 1, list: [at(92.04, "wrote", [3, 4.1, 4, 15, 3])] }];
+  const file = async (from: number, list: KeptEvents[]) => openWalk(await dayFile({ minutes: async () => minutes.map((m, k) => ({ session: 1, minute: k, n: m.n, data: m.data.slice(0, m.n * PACKED) })).slice(from), events: async () => list }, daysOf([one])[0]!)).about.sessions[0]!;
+  assert.deepEqual((await file(0, events)).wrote, [[31, 1, 2, 0, 12, 1], [92, 3, 4.1, 4, 15, 3]]);
+  assert.deepEqual((await file(1, events)).wrote, [[32, 3, 4.1, 4, 15, 3]]);
+  assert.deepEqual(Object.keys(await file(0, [{ ...events[0]!, list: [at(20, "line")] }])).sort(), ["began", "hour", "ticks"]);
 });

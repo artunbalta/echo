@@ -131,4 +131,4 @@ Looked at, reported as such, and no claim rests on any of it: which of the five 
 
 ## 11. The files
 
-They stay on the owner's computer, in the browser the table stands in, under any name but the person's own. What is kept for the paper is `human.json`, as the table saves it: numbers, no name, no movement. A movement record can name somebody as a fingerprint does (docs/paper/RELATED.md, 10), so the files are erased when the paper is done, or earlier if their person says so, and no file or point is ever published.
+They stay on the owner's computer, in the browser the table stands in, under any name but the person's own. What is kept for the paper is `human.json`, as the table saves it: numbers, no name, no movement. Whoever types to a villager is asked there whether the timing of their typing may be kept as well; where they say yes it is in their file, and nothing in this plan looks at it. A movement record can name somebody as a fingerprint does (docs/paper/RELATED.md, 10), so the files are erased when the paper is done, or earlier if their person says so, and no file or point is ever published.

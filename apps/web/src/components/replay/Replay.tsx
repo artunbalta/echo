@@ -75,6 +75,10 @@ function told(lang: Lang, e: SenseEvent): string {
     case "hidden": return t("left the page", "sayfadan ayrıldı");
     case "back": return t("came back", "geri döndü");
     case "line": return t("something was said to you", "sana bir söz söylendi");
+    case "wrote": {
+      const [begins, typing, stopped, letters, back] = e.pen ?? [0, 0, 0, e.n, 0];
+      return t(`wrote ${letters} letters: began after ${begins.toFixed(1)} s, typed for ${typing.toFixed(1)} s, stopped for ${stopped.toFixed(1)} s, took back ${back}`, `${letters} harf yazdı: ${begins.toFixed(1)} sn sonra başladı, ${typing.toFixed(1)} sn yazdı, ${stopped.toFixed(1)} sn durdu, ${back} harf sildi`);
+    }
   }
 }
 
@@ -222,8 +226,8 @@ export default function Replay() {
                     <h2>{t("Save it as a file", "Dosya olarak kaydet")}</h2>
                     <p>
                       {t(
-                        "In it, ten times a second: how you walked, stopped and looked, what you did, and when. Not in it: your name, a place on the planet, or a word you said. Nothing is sent. You give the file to whoever you want.",
-                        "İçinde, saniyede on kez: nasıl yürüdüğün, durduğun, baktığın, ne yaptığın ve ne zaman. İçinde yok: adın, gezegendeki bir yer, söylediğin bir söz. Hiçbir yere gönderilmez. Dosyayı istediğin kişiye sen verirsin.",
+                        "In it, ten times a second: how you walked, stopped and looked, what you did, and when; and the timing of the lines you typed, if you let it learn that. Not in it: your name, a place on the planet, or a word you said. Nothing is sent. You give the file to whoever you want.",
+                        "İçinde, saniyede on kez: nasıl yürüdüğün, durduğun, baktığın, ne yaptığın ve ne zaman; izin verdiysen yazdığın satırların zamanlaması da. İçinde yok: adın, gezegendeki bir yer, söylediğin bir söz. Hiçbir yere gönderilmez. Dosyayı istediğin kişiye sen verirsin.",
                       )}
                     </p>
                     <div>

@@ -45,8 +45,8 @@ export function daysOf(sessions: readonly KeptSession[]): Day[] {
 }
 
 /** One day's play as the bytes of a file, every sitting of it in order. */
-export async function dayFile(store: Pick<Store, "minutes">, day: Day, saved = Date.now()): Promise<Uint8Array<ArrayBuffer>> {
-  const parts: { began: string; hour?: number; ticks: Uint8Array }[] = [], first = new Float32Array(TICK);
+export async function dayFile(store: Pick<Store, "minutes" | "events">, day: Day, saved = Date.now()): Promise<Uint8Array<ArrayBuffer>> {
+  const parts: { began: string; hour?: number; wrote: number[][]; ticks: Uint8Array }[] = [], first = new Float32Array(TICK);
   for (const s of day.sessions) {
     const minutes = await store.minutes(s.id);
     if (!minutes.length) continue;
@@ -56,7 +56,8 @@ export async function dayFile(store: Pick<Store, "minutes">, day: Day, saved = D
     // the ring may have let its first minutes go: it begins where what is left of it does
     unpack(new DataView(minutes[0]!.data), 0, first);
     const hour = ((Math.atan2(first[T.hourSin]!, first[T.hourCos]!) / (2 * Math.PI)) * 24 + 24) % 24;
-    parts.push({ began: new Date(s.at + first[T.t]! * 1000).toISOString(), hour: Math.round(hour * 10) / 10, ticks });
+    const from = first[T.t]!, wrote = (await store.events(s.id)).flatMap((e) => e.list).flatMap((e) => (e.pen && e.t >= from ? [[Math.round((e.t - from) * 10) / 10, ...e.pen]] : []));
+    parts.push({ began: new Date(s.at + from * 1000).toISOString(), hour: Math.round(hour * 10) / 10, wrote, ticks });
   }
   return saveWalk(dateOf(saved), parts) as Uint8Array<ArrayBuffer>;
 }

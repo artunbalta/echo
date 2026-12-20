@@ -17,6 +17,7 @@
  * (`beginByEcho`), which is `Interact`'s own `begin`, the same one a key calls.
  */
 import { kindNo, verbIndex } from "@echo/brain";
+import type { Written } from "@echo/shared";
 
 /** A thing with something to do at it now: where it stands, and a bit for every act that can be done. */
 export interface Offer {
@@ -31,7 +32,7 @@ export interface Offer {
 
 /** Something that happened, and exactly when. `verb` is its place among its kind's verbs, -1 for none. */
 export interface Happened {
-  what: "begun" | "done" | "left" | "talk" | "over" | "answer" | "line";
+  what: "begun" | "done" | "left" | "talk" | "over" | "answer" | "line" | "wrote";
   at: number;
   ref: string;
   kind: number;
@@ -39,6 +40,8 @@ export interface Happened {
   /** For `over`: 1 when the person ended it. For `answer`: the seconds they took. */
   n: number;
   byEcho: boolean;
+  /** For `wrote`, and only with a yes of its own (C129): how the line was written, never a letter of it. */
+  pen?: Written;
 }
 
 /** The act being done now, for the tick's `act` and how much of it is done. */
@@ -76,6 +79,8 @@ export interface Doings {
   waiting(line: string | null): void;
   /** The person has begun to answer: the first key, or the press of a ready reply. */
   answering(): void;
+  /** They sent a line they had typed, and have said that how they write may be learned (writing.ts). */
+  wrote(how: Written): void;
 
   /** The echo asks for an act at a thing. `Interact` sets it; it answers whether the act was begun. */
   beginByEcho: ((ref: string, verb: number) => boolean) | null;
@@ -101,10 +106,10 @@ export function createDoings(now: () => number = () => performance.now()): Doing
   let answered: string | null = null;
   let since = 0;
   const happened: Happened[] = [];
-  const tell = (what: Happened["what"], ref: string, kind: number, verb = -1, n = 0, byEcho = false) => {
+  const tell = (what: Happened["what"], ref: string, kind: number, verb = -1, n = 0, byEcho = false, pen?: Written) => {
     if (!self.listening) return;
     if (happened.length >= MOST) happened.shift();
-    happened.push({ what, at: now(), ref, kind, verb, n, byEcho });
+    happened.push({ what, at: now(), ref, kind, verb, n, byEcho, ...(pen ? { pen } : {}) });
   };
 
   const self: Doings = {
@@ -189,6 +194,9 @@ export function createDoings(now: () => number = () => performance.now()): Doing
       if (!partner || line === null || line === answered) return;
       answered = line;
       tell("answer", partner.ref, partner.kind, -1, (now() - since) / 1000);
+    },
+    wrote(how) {
+      if (partner) tell("wrote", partner.ref, partner.kind, -1, how[3], false, how);
     },
     clear() {
       happened.length = 0;

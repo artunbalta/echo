@@ -24,3 +24,4 @@ export * from "./mover.js";
 // a client ever genuinely needs the parse, widening this line is the deliberate act that says so.
 export { tokenMatchesSubject } from "./identityFormat.js";
 export type { IdentityClaim } from "./identityFormat.js";
+export * from "./pen.js";
