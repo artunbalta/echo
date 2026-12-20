@@ -109,6 +109,12 @@
   font-size: 11px;
   fill: var(--mid);
 }
+/* what the empty chart says, before its first two dots */
+.loss .empty {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  fill: var(--ink);
+}
 .loss .big {
   font-size: 15px;
   font-weight: 600;

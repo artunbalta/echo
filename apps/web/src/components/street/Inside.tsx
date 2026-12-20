@@ -7,21 +7,33 @@
 import { useRef } from 'react';
 import { sayIn, type Lang } from '@/lib/say';
 import Brain from '../live/Brain';
-import Loss from '../live/Loss';
+import Loss, { dots, type LossCurve } from '../live/Loss';
 import Shadow from '../live/Shadow';
 import v from '../live/live.module.css';
 import b from '../landing/Sections.module.css';
 import { useSeen, useStreet } from './shared';
 import s from './Inside.module.css';
 
+/** No stretches yet: what is drawn before the first report. */
+const NONE: LossCurve = { me: new Float32Array(0), general: new Float32Array(0), n: new Uint16Array(0) };
+
 export default function Inside({ lang }: { lang: Lang }) {
   const t = sayIn(lang),
     box = useRef<HTMLElement>(null),
-    { report: r, shadow, who, net, state } = useStreet();
+    { report: r, before, shadow, who, net, state } = useStreet();
   useSeen(box, true);
   const you = who !== 'other',
     name = you ? t('you', 'sen') : t('this walker', 'bu yürüyen');
   const big = net ? net.size.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en') : '…';
+  // Never an empty hole: their own curve once it has two dots, until then the invented walker's it learned before
+  // (said so on it), and before anything has come, the empty chart.
+  const own = r && dots(r.curve) > 1 ? r.curve : null,
+    curve: LossCurve = own ?? before ?? NONE,
+    whose = own
+      ? you
+        ? t('your point', 'senin noktan')
+        : t('this walker’s point', 'bu yürüyenin noktası')
+      : t('the invented walker', 'uydurma yürüyüşçü');
   return (
     <section className={b.band} id="inside" aria-labelledby="inside-title" ref={box}>
       <div className={b.top}>
@@ -46,20 +58,23 @@ export default function Inside({ lang }: { lang: Lang }) {
           <div className={s.low}>
             <div>
               <h3>{t('How wrong it was', 'Ne kadar yanıldığı')}</h3>
-              {r && r.curve.me.length > 1 ? (
-                <Loss
-                  curve={r.curve}
-                  lang={lang}
-                  tall={0.5}
-                  names={{
-                    me: you
-                      ? t('your point', 'senin noktan')
-                      : t('this walker’s point', 'bu yürüyenin noktası'),
-                    general: t('anybody', 'herhangi biri'),
-                  }}
-                />
-              ) : (
-                <div className={s.wait} aria-hidden="true" />
+              <Loss
+                curve={curve}
+                lang={lang}
+                tall={0.5}
+                names={{ me: whose, general: t('anybody', 'herhangi biri') }}
+                frame={
+                  !r
+                    ? t('Waking up.', 'Uyanıyor.')
+                    : you
+                      ? t('Yours begins after twenty seconds.', 'Seninki yirmi saniye sonra başlar.')
+                      : t('The first dots come in twenty seconds.', 'İlk noktalar yirmi saniyede gelir.')
+                }
+              />
+              {!own && before && you && (
+                <p className={s.yet}>
+                  {t('Yours begins after twenty seconds.', 'Seninki yirmi saniye sonra başlar.')}
+                </p>
               )}
             </div>
             <div className={s.cast}>

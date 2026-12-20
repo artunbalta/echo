@@ -25,12 +25,14 @@ const mean = (a: Float32Array, n: Uint16Array, to: number): number => {
   for (let i = Math.max(0, to + 1 - LAST); i <= to; i++) if (n[i]) (v += a[i] * n[i]), (w += n[i]);
   return w ? v / w : NaN;
 };
+/** Stretches in which anything was asked: the dots there are. */
+export const dots = (c: LossCurve | null | undefined): number => (c ? c.n.reduce((k, v) => k + (v > 0 ? 1 : 0), 0) : 0);
 export const clock = (stretches: number): string => `${Math.floor(stretches / 6)}:${String((stretches % 6) * 10).padStart(2, "0")}`;
 
-export default function Loss({ curve, lang, tall = 0.4, names }: { curve: LossCurve; lang: Lang; /** Its height next to its width. */ tall?: number; names?: { me: string; general: string } }) {
+export default function Loss({ curve, lang, tall = 0.4, names, frame }: { curve: LossCurve; lang: Lang; /** Its height next to its width. */ tall?: number; names?: { me: string; general: string }; /** Before there are two dots: the empty chart, with this said in it, rather than a line of text where a chart will be. */ frame?: string }) {
   const t = sayIn(lang), [on, setOn] = useState<number | null>(null), box = useRef<HTMLElement>(null), [w, setW] = useState(420);
   // drawn at the width it has, so that the letters on it are as large as the letters beside it
-  const shown = curve.n.reduce((k, v) => k + (v > 0 ? 1 : 0), 0) > 1;
+  const shown = dots(curve) > 1;
   useEffect(() => {
     if (!box.current) return;
     const watch = new ResizeObserver(([e]) => e.contentRect.width > 80 && setW(Math.round(e.contentRect.width)));
@@ -40,6 +42,20 @@ export default function Loss({ curve, lang, tall = 0.4, names }: { curve: LossCu
   const h = Math.max(150, Math.round(w * tall));
   const at = Array.from({ length: curve.me.length }, (_, i) => i).filter((i) => curve.n[i] > 0), n = at.length;
   const me = names?.me ?? t("your point", "senin noktan"), general = names?.general ?? t("people in general", "genel olarak insanlar");
+  if (n < 2 && frame !== undefined) {
+    // the same box the chart will fill, drawn at once: the page never holds an empty hole where a chart is coming
+    const fy = (v: number) => 8 + (1 - v) * (h - 28);
+    return (
+      <figure className={s.loss} style={{ margin: 0 }} ref={box} data-loss-frame="">
+        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={frame}>
+          {[0, 0.5, 1].map((v) => <path key={v} className={v ? s.grid : s.base} d={`M26 ${fy(v)}H${w - 118}`} />)}
+          <text className={s.tick} x={26} y={h - 5}>0:00</text>
+          <text className={s.empty} x={(w - 92) / 2} y={fy(0.5) - 10} textAnchor="middle">{frame}</text>
+        </svg>
+        <figcaption aria-live="off">{t("Surprise, in bits. Lower is better.", "Şaşkınlık, bit olarak. Düşük iyidir.")}</figcaption>
+      </figure>
+    );
+  }
   if (n < 2) return <p className={s.small}>{t("The first dots come after twenty seconds of play.", "İlk noktalar yirmi saniye oynayınca gelir.")}</p>;
   const spots = at.map((i) => ({ i, me: mean(curve.me, curve.n, i), general: mean(curve.general, curve.n, i), raw: curve.me[i], rawGeneral: curve.general[i] }));
   // the dots decide nothing about the scale beyond the highest twentieth: one wild stretch must not flatten the rest

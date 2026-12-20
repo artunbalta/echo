@@ -1,0 +1,75 @@
+/* a row of its own under the corner, as wide as it needs and no wider */
+.row {
+  flex: 1 0 100%;
+}
+/* Its turn: it waits while another card lies over the world. The how-to card, the inspector, the map, and any card
+   that says it is one with data-hud-card. */
+:global(
+    body:has([data-hud-controls-hint], [data-inspector-close], [data-hud-map][aria-pressed='true'], [data-hud-card])
+  )
+  .row {
+  display: none;
+}
+.card {
+  position: relative;
+  max-width: 340px;
+  padding: 10px 34px 10px 12px;
+  background: var(--ground);
+  border: 1px solid color-mix(in srgb, var(--ink) 27%, transparent);
+  pointer-events: auto;
+}
+.says {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.says b {
+  font-weight: 500;
+}
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+.line code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.line button,
+.more {
+  flex: none;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--mid);
+}
+.more {
+  display: inline-block;
+  margin-top: 6px;
+}
+.away {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--mid);
+}
+@media (hover: hover) {
+  .line button:hover,
+  .more:hover,
+  .away:hover {
+    color: var(--ink);
+  }
+}
+/* a phone runs no terminal: there, the step and the page that has every agent */
+@media (max-width: 640px) {
+  .line {
+    display: none;
+  }
+}

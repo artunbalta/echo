@@ -30,8 +30,10 @@
 .cast figcaption {
   max-width: 34em;
 }
-.wait {
-  aspect-ratio: 2;
+.yet {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--mid);
 }
 .from {
   margin-top: clamp(30px, 3.4vw, 52px);

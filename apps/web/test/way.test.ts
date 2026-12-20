@@ -1,0 +1,131 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import Yours from '../src/components/app/Yours';
+import Agent from '../src/components/landing/Agent';
+import Teams from '../src/components/landing/Teams';
+import Loss, { type LossCurve } from '../src/components/live/Loss';
+import Inside from '../src/components/street/Inside';
+import KnowsYou, { KNOWS_AT, knowsStep } from '../src/components/world/KnowsYou';
+import type { Where } from '../src/components/Connect';
+
+const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+const draw = (type: any, props: object) => renderToStaticMarkup(createElement(type, props));
+const NONE: LossCurve = { me: new Float32Array(0), general: new Float32Array(0), n: new Uint16Array(0) };
+const PUBLIC: Where = { install: 'npm i -g forenod', server: '', mcp: 'https://mcp.forenod.com/mcp' };
+
+describe('how wrong it was', () => {
+  it('is drawn at once on the landing: before the network has said anything, there is a chart, never a hole', () => {
+    for (const lang of ['en', 'tr'] as const) {
+      const html = draw(Inside, { lang });
+      const col = html.slice(html.indexOf(lang === 'en' ? 'How wrong it was' : 'Ne kadar yanıldı'));
+      expect(col).toMatch(/^[^]*?data-loss-frame=""[^]*?<svg/);
+    }
+    expect(src('components/street/Inside.tsx')).not.toMatch(/s\.wait\b/);
+  });
+  it('draws an empty chart with what it waits for in it, when asked to; the old line otherwise', () => {
+    const frame = draw(Loss, { curve: NONE, lang: 'en', frame: 'Waking up.' });
+    expect(frame).toContain('data-loss-frame');
+    expect(frame).toContain('<svg');
+    expect(frame).toContain('Waking up.');
+    expect(draw(Loss, { curve: NONE, lang: 'en' })).not.toContain('<svg');
+  });
+});
+
+describe('the landing leads', () => {
+  it('says the way in steps one can take: play, thirty seconds, connect, keep playing', () => {
+    const html = draw(Agent, { lang: 'en', where: PUBLIC });
+    const steps = html.match(/<li[^>]*>[^]*?<\/li>/g)?.map((l) => l.replace(/<[^>]+>/g, '')) ?? [];
+    expect(steps.slice(0, 4).map((l) => l.split('.')[0])).toEqual([
+      'Play',
+      'Thirty seconds',
+      'Connect your agent',
+      'Keep playing',
+    ]);
+    expect(html).toContain('href="/games"');
+  });
+  it('has no price table in the team band: the sizes are on /pricing', () => {
+    for (const lang of ['en', 'tr'] as const) {
+      const html = draw(Teams, { lang, command: 'npx forenod learn github --test' });
+      expect(html).not.toContain('<table');
+      expect(html).not.toContain('href="/pricing"');
+    }
+  });
+});
+
+describe('the card in the world', () => {
+  it('comes after thirty seconds of play, again at five minutes, and never once put away', () => {
+    expect(KNOWS_AT).toEqual([30, 300]);
+    expect(knowsStep(0, 0)).toBe(0);
+    expect(knowsStep(29.9, 0)).toBe(0);
+    expect(knowsStep(30, 0)).toBe(1);
+    expect(knowsStep(299, 0)).toBe(1);
+    expect(knowsStep(300, 0)).toBe(2);
+    expect(knowsStep(120, 1)).toBe(0);
+    expect(knowsStep(300, 1)).toBe(2);
+    expect(knowsStep(900, 2)).toBe(0);
+  });
+  it('shows nothing before this browser is read, so a card put away never flashes', () => {
+    expect(draw(KnowsYou, { lang: 'en', report: { seconds: 400 } })).toBe('');
+  });
+  it('is mounted in one line, in the corner that hides with the panels and the consent question', () => {
+    expect(src('components/world/Learning.tsx').match(/<KnowsYou /g)).toHaveLength(1);
+  });
+});
+
+describe('/app', () => {
+  const page = src('app/(site)/app/page.tsx');
+  it('is one column in the order of the way through, with no card beside it', () => {
+    expect(page).toContain('data-one-column');
+    expect(page).not.toMatch(/<Desk\b|<Curve\b/);
+    const at = (x: string) => page.indexOf(x);
+    expect(at('id="echo"')).toBeGreaterThan(0);
+    expect(at('id="echo"')).toBeLessThan(at('id="agent"'));
+    expect(at('id="agent"')).toBeLessThan(at('/app/settings'));
+  });
+  it('has no bar at the top when signed in', () => {
+    expect(src('components/Site.tsx')).toMatch(/\{!app && \(\s*<nav aria-label=\{t\('Main'/);
+  });
+  it('keeps every page it had, one press from it: the record, the settings, the bill, and taking back', () => {
+    for (const r of [
+      '',
+      'ask-first',
+      'billing',
+      'echo',
+      'health',
+      'offers/[id]',
+      'record',
+      'settings',
+      'team',
+      'team/friday',
+      'week',
+    ])
+      expect(
+        existsSync(new URL(`../src/app/(site)/app/${r}${r ? '/' : ''}page.tsx`, import.meta.url)),
+        r,
+      ).toBe(true);
+    for (const href of [
+      '/app/record',
+      '/app/settings',
+      '/app/billing',
+      '/app/week',
+      '/app/ask-first',
+      '/app/echo',
+      '/me',
+    ])
+      expect(page, href).toContain(`href="${href}"`);
+    // what was handed over is taken back from the map of it, and everything stops from one button
+    expect(page).toMatch(/<Map\b/);
+    expect(page).toMatch(/<Pause\b/);
+  });
+  it('shows your echo first, drawn as the landing draws it, with one way to go on', () => {
+    for (const lang of ['en', 'tr'] as const) {
+      const html = draw(Yours, { lang, arrow: null });
+      expect(html).toContain('data-loss-frame');
+      expect(html).toContain(lang === 'en' ? 'Where your point is' : 'Noktan nerede');
+      expect(html).toMatch(/class="btn" href="\/parcel\//);
+      expect(html).toContain('href="/games"');
+    }
+  });
+});

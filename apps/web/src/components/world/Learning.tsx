@@ -32,6 +32,7 @@ import { seat, type Seat } from "@/lib/ten/seat";
 import { LEAST_TICKS } from "@/lib/which/link";
 
 import Sitting from "@/components/ten/Sitting";
+import KnowsYou from "./KnowsYou";
 import { letItPlay, PlayButton, usePlayKey, useStanding } from "./LetItPlay";
 import EchoPanel from "./Panel";
 
@@ -108,6 +109,7 @@ export function LearningGauge({ coarse = false, keyed = true }: { coarse?: boole
           {line}
         </p>
       ) : null}
+      {sitting || state !== "learning" ? null : <KnowsYou report={report} lang={lang} />}
     </div>
   );
 }

@@ -1,10 +1,50 @@
+/* the way through: four steps, a number, a few words, nothing to read twice */
+.path {
+  margin-top: clamp(22px, 2.4vw, 36px);
+  counter-reset: step;
+  border-top: 1px solid #000;
+}
+.path li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  column-gap: 4px;
+  padding: 12px 0 13px;
+  border-bottom: 1px solid #0003;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.path li::before {
+  content: counter(step);
+  grid-row: span 2;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.path b {
+  font-weight: 500;
+}
+.path span {
+  color: #333;
+}
+.path a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
 .wire > p {
   margin: clamp(22px, 2.4vw, 34px) 0 6px;
   font-size: 16px;
   line-height: 1.42;
   text-wrap: pretty;
 }
-/* under the lead, in the left column: it stays put whichever agent is chosen */
+/* says which of the steps the tabs are */
+.wire > p.step {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #555;
+}
+/* under the steps, in the left column: it stays put whichever agent is chosen */
 .honest {
   margin-top: clamp(30px, 3.4vw, 54px);
   max-width: 17em;

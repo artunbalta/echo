@@ -46,25 +46,16 @@ export async function Header({
       <Link className={s.logo} href={app ? '/app' : '/'}>
         Forenod
       </Link>
-      <nav aria-label={t('Main', 'Ana menü')}>
-        {app ? (
-          <>
-            {to('/app', t('Today', 'Bugün'))}
-            {to(OPEN_VILLAGE_PATH, t('World', 'Dünya'))}
-            {to('/me', t('You', 'Sen'))}
-            {to('/app/record', t('Record', 'Kayıt'))}
-            {to('/app/settings', t('Settings', 'Ayarlar'))}
-          </>
-        ) : (
-          <>
-            {to(OPEN_VILLAGE_PATH, t('World', 'Dünya'))}
-            {/* somebody who has played has a page about them, also before they sign in */}
-            {!who.user && played && to('/me', t('You', 'Sen'))}
-            {to('/pricing', t('Pricing', 'Fiyat'))}
-            {who.user ? to('/app', t('Dashboard', 'Panel')) : to('/signin', t('Sign in', 'Giriş'))}
-          </>
-        )}
-      </nav>
+      {/* signed in, there is no bar: /app leads the way, and the name goes back to it from every page */}
+      {!app && (
+        <nav aria-label={t('Main', 'Ana menü')}>
+          {to(OPEN_VILLAGE_PATH, t('World', 'Dünya'))}
+          {/* somebody who has played has a page about them, also before they sign in */}
+          {!who.user && played && to('/me', t('You', 'Sen'))}
+          {to('/pricing', t('Pricing', 'Fiyat'))}
+          {who.user ? to('/app', t('Dashboard', 'Panel')) : to('/signin', t('Sign in', 'Giriş'))}
+        </nav>
+      )}
     </header>
   );
 }

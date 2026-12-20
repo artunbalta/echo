@@ -1,10 +1,15 @@
+import Link from 'next/link';
 import Connect, { type Where } from '@/components/Connect';
 import { Copy } from '@/components/Copy';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { sayIn, type Lang } from '@/lib/say';
 import b from './Sections.module.css';
 import s from './Agent.module.css';
 
-/** The same echo, beside an agent at work. What the village can and cannot teach it is said here, not in small print. */
+/**
+ * The way through, in four steps one can do: play, it knows you a little, connect your agent, keep playing. What the
+ * village can and cannot teach the agent is said here, not in small print.
+ */
 export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
   const t = sayIn(lang);
   return (
@@ -12,12 +17,33 @@ export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
       <div className={b.two}>
         <div>
           <h2 id="agent-title">{t('Then it goes to work.', 'Sonra işe koyulur.')}</h2>
-          <p className={b.lead}>
-            {t(
-              'At every fork, your agent asks your echo first. When it isn’t sure, it asks you.',
-              'Her yol ayrımında ajanın önce yankına sorar. Yankın emin değilse sana.',
-            )}
-          </p>
+          <ol className={s.path}>
+            <li>
+              <b>{t('Play.', 'Oyna.')}</b>
+              <span>
+                <Link href={OPEN_VILLAGE_PATH} prefetch={false}>
+                  {t('The world', 'Dünya')}
+                </Link>
+                {t(', or ', ' ya da ')}
+                <Link href="/games" prefetch={false}>
+                  {t('a game', 'bir oyun')}
+                </Link>
+                .
+              </span>
+            </li>
+            <li>
+              <b>{t('Thirty seconds.', 'Otuz saniye.')}</b>
+              <span>{t('It knows you a little.', 'Seni biraz tanır.')}</span>
+            </li>
+            <li>
+              <b>{t('Connect your agent.', 'Ajanını bağla.')}</b>
+              <span>{t('At a fork it asks your echo first.', 'Yol ayrımında önce yankına sorar.')}</span>
+            </li>
+            <li>
+              <b>{t('Keep playing.', 'Oynamaya devam et.')}</b>
+              <span>{t('It keeps learning you.', 'Seni öğrenmeye devam eder.')}</span>
+            </li>
+          </ol>
           <p className={`${b.verdict} ${s.honest}`}>
             {t(
               'Does how you play say how you work? We are testing it. Until it does, it is used for nothing.',
@@ -26,6 +52,7 @@ export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
           </p>
         </div>
         <div className={s.wire}>
+          <p className={s.step}>{t('Step three, here:', 'Üçüncü adım, burada:')}</p>
           <Connect lang={lang} where={where} />
           <p>
             {t(

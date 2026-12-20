@@ -56,38 +56,9 @@
   margin-top: 10px;
   font-size: clamp(14px, 1.15vw, 17px);
 }
-.offer table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.offer caption {
-  caption-side: top;
-  text-align: left;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #000;
-  font-size: 15px;
-  color: #444;
-}
-.offer tr {
-  border-bottom: 1px solid #000;
-}
-.offer :is(th, td) {
-  padding: 10px 0 12px;
-  font-weight: 400;
-  text-align: left;
-  font-size: clamp(16px, 1.3vw, 19px);
-  vertical-align: baseline;
-}
-.offer td {
-  text-align: right;
-}
-.offer td b {
-  font-size: clamp(34px, 3.5vw, 54px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-  margin-right: 4px;
+/* the free test beside the offer, level with its title */
+.offer > p {
+  margin-top: 0.35em;
 }
 @media (max-width: 1000px) {
   .steps {

@@ -39,12 +39,11 @@ describe('the prices', () => {
     expect(s).toMatch(/Your agent asks your echo\./);
     expect(s).toMatch(/Everybody’s agent asks your senior’s echo\./);
   });
-  it('come from the one list the bills come from, on the landing and on the pricing page alike', () => {
-    for (const p of ['components/landing/Teams.tsx', 'components/money/Plans.tsx']) {
-      const s = src(p);
-      expect(s, p).toMatch(/SIZES\.map\(/);
-      // no figure typed by hand, in either language
-      expect(s, p).not.toMatch(/\$\d|\d \$|\d+ dolar/);
-    }
+  it('come from the one list the bills come from; the sizes are listed on the pricing page only', () => {
+    expect(src('components/money/Plans.tsx')).toMatch(/SIZES\.map\(/);
+    expect(src('components/landing/Teams.tsx')).not.toMatch(/SIZES/);
+    // no figure typed by hand, in either language
+    for (const p of ['components/landing/Teams.tsx', 'components/money/Plans.tsx'])
+      expect(src(p), p).not.toMatch(/\$\d|\d \$|\d+ dolar/);
   });
 });

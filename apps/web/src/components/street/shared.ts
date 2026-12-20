@@ -22,6 +22,8 @@ export interface Street {
   seconds: number;
   fast: boolean;
   report: LiveReport | null;
+  /** The curve of whoever it learned before somebody took the walker: shown until theirs has two dots of its own. */
+  before: LiveReport['curve'] | null;
   shadow: { at: [number, number]; path: [number, number][]; others: Float32Array | null } | null;
 }
 /** What changes ten times a second is read by the canvas itself and never goes through the page. */
@@ -34,7 +36,7 @@ export const now: {
   trail: { x: number; y: number; echo: boolean }[];
 } = { frame: null, before: null, at: 0, fans: [], trail: [] };
 
-const SHUT: Street = { state: 'shut', chart: null, net: null, who: 'other', seconds: 0, fast: true, report: null, shadow: null };
+const SHUT: Street = { state: 'shut', chart: null, net: null, who: 'other', seconds: 0, fast: true, report: null, before: null, shadow: null };
 let state = SHUT, worker: Worker | null = null;
 const asking = new Set<() => void>(), looking = new Set<object>(), pictured = new Set<object>();
 
@@ -63,7 +65,13 @@ function hear({ data: m }: MessageEvent<FromStreet>) {
     const s = m.shade, had = state.shadow, fresh = !had || (m.report.ticks < (state.report?.ticks ?? 0));
     const path = fresh ? [] : had.path;
     if (s) (path.push(s.at), path.length > 400 && path.splice(0, 1));
-    put({ report: m.report, shadow: s ? { at: s.at, path: [...path], others: s.others ?? had?.others ?? null } : had });
+    // a new point began (somebody took the walker): what the old one had stays to be shown until the new one has some
+    const gone = state.report && m.report.ticks < state.report.ticks ? state.report.curve : null;
+    put({
+      report: m.report,
+      before: gone && gone.n.filter((v) => v > 0).length > 1 ? gone : state.before,
+      shadow: s ? { at: s.at, path: [...path], others: s.others ?? had?.others ?? null } : had,
+    });
   }
 }
 function close() {
