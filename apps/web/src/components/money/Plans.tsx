@@ -128,7 +128,10 @@ export default function Plans({
                     `${usd(PRICES.pro_year.amount, lang)} once a year.`,
                     `Yılda bir kez ${usd(PRICES.pro_year.amount, lang)}.`,
                   )
-                : t('One person. Plus tax where you live.', 'Tek kişi. Yaşadığın yerin vergisi eklenir.')}
+                : t(
+                    'Your agent asks your echo. Plus tax where you live.',
+                    'Ajanın senin yankına sorar. Yaşadığın yerin vergisi eklenir.',
+                  )}
           </p>
           <Gets
             of={[
@@ -187,7 +190,12 @@ export default function Plans({
               ))}
             </tbody>
           </table>
-          <p className={s.sub}>{t('A month, for the whole team.', 'Ayda, bütün takım için.')}</p>
+          <p className={s.sub}>
+            {t(
+              'A month. Everybody’s agent asks your senior’s echo.',
+              'Ayda. Herkesin ajanı kıdemlinin yankısına sorar.',
+            )}
+          </p>
           <Gets
             of={[
               t('Everything in Pro, for each person', 'Herkese Pro’daki her şey'),

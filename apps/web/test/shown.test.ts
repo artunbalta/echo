@@ -34,6 +34,11 @@ describe('the commands on the site', () => {
 });
 
 describe('the prices', () => {
+  it('say what each plan is for: Pro, your own echo; Team, your senior’s echo for everybody', () => {
+    const s = src('components/money/Plans.tsx');
+    expect(s).toMatch(/Your agent asks your echo\./);
+    expect(s).toMatch(/Everybody’s agent asks your senior’s echo\./);
+  });
   it('come from the one list the bills come from, on the landing and on the pricing page alike', () => {
     for (const p of ['components/landing/Teams.tsx', 'components/money/Plans.tsx']) {
       const s = src(p);
