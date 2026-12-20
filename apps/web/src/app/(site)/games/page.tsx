@@ -3,9 +3,17 @@ import { here } from '@/server/lang';
 import { Arrow, Paper } from '@/components/Site';
 import { backOf } from '@/components/games/back';
 import { Stage } from '@/components/games/draw';
-import { GAMES, IDS } from '@/components/games/rules';
+import { GAMES, IDS, type GameId } from '@/components/games/rules';
 import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import s from '@/components/games/Games.module.css';
+
+/** What a game first shows that is something: past a first moment of nothing, as Stop!'s blank before its first shape. */
+function first(id: GameId) {
+  const g = GAMES[id],
+    st = g.start(1),
+    ask = g.ask(st);
+  return ask && !ask.answers.length ? g.answer(st, -1) : st;
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await here();
@@ -48,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
                 className={s.card}
                 href={`/games/${id}${back ? `?back=${encodeURIComponent(back)}` : ''}`}
               >
-                <Stage id={id} st={g.start(1)} label="" />
+                <Stage id={id} st={first(id)} label="" />
                 <b>{g.name[tr]}</b>
                 <span>{g.line[tr]}</span>
               </a>
