@@ -26,16 +26,16 @@ export default function GamesRail() {
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
   return (
-    <div data-games-rail className="pointer-events-none absolute left-0 top-1/2 z-20 flex -translate-y-1/2 items-center" style={{ fontFamily: FACE, letterSpacing: "-0.01em" }}>
+    <div data-games-rail className={`pointer-events-none absolute left-0 top-1/2 flex -translate-y-1/2 items-center ${open ? "z-[45]" : "z-20"}`} style={{ fontFamily: FACE, letterSpacing: "-0.01em" }}>
       {open ? (
         // marked as a card of the HUD's: the world's other card steps aside while this one is open
         <nav data-hud-card aria-label={tr ? "Oyunlar" : "Games"} className="pointer-events-auto max-h-[72vh] w-[min(240px,62vw)] overflow-y-auto border border-l-0 border-black bg-white text-black">
           {IDS.map((id) => (
-            <a key={id} href={`/games/${id}?back=${back}`} className="block border-b border-black px-4 py-[9px] text-[15px] leading-tight text-black no-underline hover:bg-black hover:text-white">
+            <a key={id} href={`/games/${id}?back=${back}`} className="block border-b border-black px-4 py-[9px] text-[15px] leading-tight text-black no-underline hover:bg-black hover:text-white md:py-[6px] md:text-[14px]">
               {GAMES[id].name[tr]}
             </a>
           ))}
-          <a href={`/games?back=${back}`} className="block px-4 py-[10px] text-[14px] text-black underline underline-offset-4 hover:no-underline">
+          <a href={`/games?back=${back}`} className="block px-4 py-[10px] text-[14px] text-black underline underline-offset-4 hover:no-underline md:py-[7px]">
             {tr ? "Yirmisi bir arada" : "All twenty"}
           </a>
         </nav>
