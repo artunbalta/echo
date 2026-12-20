@@ -7958,6 +7958,41 @@ can say and nothing is noted. Whatever goes wrong with any of this, an answer of
 What it would be good for is open: how long an agent should wait for somebody before it goes on with something else. Nobody has used
 it yet, so no agent is told.
 
+## C132 — The people of the village look, walk, carry and talk like people
+
+Four children of one game came in one body, one hoodie and one bag. People walked through each other, what they
+carried hung in the air beside them, and what they said was one line each, to nobody.
+
+**Looks.** Everybody is dressed from who they are (`dress.ts`): a body that fits their age, their own top, trousers,
+shoes and hair, a skin between their parents', grey from their forties, a bag for some children only. Nobody alive
+in a village wears what another wears, nor two children of one game, nor brothers and sisters. The textures are read
+once to find the top, the trousers, the hair and the skin (`wardrobe.ts`), and dyed in the shader: no draw call more.
+The body in underwear is no longer used.
+
+**Room.** Each body keeps a little room (`personalSpace.ts`). A walker sees somebody in the way in good time and keeps
+to the side they are on, to the right when two meet head on. Two sent one way walk side by side. Whoever sits, works
+or talks to the stranger stays put. Nobody is drawn inside the stranger.
+
+**Carrying.** A basket or a loaf is held between the palms the body is drawn with (`carry.ts`), in both hands, or held
+out to the stranger; a sack sits on the shoulder under one hand. Hands under a load do not swing, and a load slows
+the walk. What cannot be held so is not carried.
+
+**Talk.** Two standing together have a conversation (`conversation`, `social.ts`): one opens, the other answers what
+was said as who they are, and the first sometimes has the last word. A fisher hears of a storm as a fisher, a child as
+a child; husband and wife talk of supper; news of the stranger is asked after by whoever had not heard it and told by
+whoever saw it. It comes a line at a time over whoever says it, and the two face each other. Nobody opens twice with
+what this stranger has already heard that day. Whoever wants something of the stranger calls out first, as who they
+are ("Hey! Stranger!", "You there. A moment."), then asks, and asks again only once, when the stranger has gone off and
+come back. Nobody breaks off talking with a neighbour to ask.
+
+Talking with the stranger without a model (`localReply`), a villager hears the answer to the question they just asked
+("Just passing through?" "Yes." "Drink from the well before you go."), knows who the people the stranger names are,
+greets them by what they gave or did and by how often they came, and never says a line twice. A name the stranger gives
+is heard, never said back or kept. The model's way is as it was.
+
+Not done: a backpack is part of the hoodie's mesh, so it is dyed, not taken off. The people of a moment (C87) still walk
+up to the stranger as the moment has them.
+
 ## C134 — Twenty small games beside the village
 
 Beside the open world there are now twenty small games, for whoever is tired of it for a minute: on `/games`, one sheet of them, and
