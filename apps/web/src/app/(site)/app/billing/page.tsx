@@ -3,9 +3,11 @@ import { redirect } from 'next/navigation';
 import { here } from '@/server/lang';
 import { load } from '@/server/api';
 import { me, Paper } from '@/components/Site';
+import { usd } from '@/lib/money';
 import { count, longDay, agentName } from '@/lib/work';
 import Plans from '@/components/money/Plans';
 import { Change, Keep, Own, Portal } from '@/components/money/Manage';
+import Sizes from '@/components/money/Sizes';
 import p from '@/components/Paper.module.css';
 import s from '@/components/money/Money.module.css';
 
@@ -20,17 +22,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
   const { plan, used } = b;
   const d = (x: string) => longDay(x, lang, (who.user as any).tz);
   const { limits } = plan;
-  const name =
-    plan.name === 'team' ? t('Team', 'Takım') : plan.name === 'pro' ? 'Pro' : t('Free', 'Ücretsiz');
+  const tries = plan.name === 'team' && plan.trial; // a team's thirty days, paid once; the trial of Pro is another one
+  const runs = plan.org?.role === 'admin';
   const title = plan.grace
     ? t('The payment didn’t go through.', 'Ödeme geçmedi.')
     : q.done && plan.name !== 'free'
       ? t('Thank you.', 'Teşekkürler.')
-      : plan.trial
-        ? t('Pro, for now.', 'Şimdilik Pro.')
-        : plan.name === 'free'
-          ? t('You’re on Free.', 'Ücretsiz plandasın.')
-          : t(`You’re on ${name}.`, plan.name === 'team' ? 'Takım planındasın.' : 'Pro’dasın.');
+      : tries
+        ? t('Your team is trying it.', 'Takımın deniyor.')
+        : plan.trial
+          ? t('Pro, for now.', 'Şimdilik Pro.')
+          : plan.name === 'free'
+            ? t('You’re on Free.', 'Ücretsiz plandasın.')
+            : plan.name === 'team'
+              ? t(`Team, up to ${plan.size}.`, `Takım, ${plan.size} kişiye kadar.`)
+              : t('You’re on Pro.', 'Pro’dasın.');
   const lead = plan.grace
     ? t(
         `Nothing changes until ${d(plan.grace)}. After that one action stays on and the others wait.`,
@@ -41,26 +47,41 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
           'Waiting for the payment to be confirmed. Refresh in a moment.',
           'Ödemenin onayı bekleniyor. Birazdan yenile.',
         )
-      : plan.trial
+      : tries
         ? t(
-            `You earned two actions, so Pro is on until ${d(plan.trialUntil)}. There is nothing to cancel.`,
-            `İki eylem hak ettin, o yüzden ${d(plan.trialUntil)} gününe kadar Pro açık. İptal edilecek bir şey yok.`,
+            `It ends by itself on ${d(plan.trial.ends)}.${b.team?.credit ? ` If you go on, the ${usd(b.team.credit, lang)} you paid comes off the first month.` : ''}`,
+            `${d(plan.trial.ends)} günü kendiliğinden biter.${b.team?.credit ? ` Sürdürürsen ödediğin ${usd(b.team.credit, lang)} ilk aydan düşülür.` : ''}`,
           )
-        : plan.ending && plan.periodEnd
+        : plan.trial
           ? t(
-              `It ends on ${d(plan.periodEnd)}. Until then nothing changes.`,
-              `${d(plan.periodEnd)} günü bitiyor. O güne kadar hiçbir şey değişmez.`,
+              `You earned two actions, so Pro is on until ${d(plan.trial.ends)}. There is nothing to cancel.`,
+              `İki eylem hak ettin, o yüzden ${d(plan.trial.ends)} gününe kadar Pro açık. İptal edilecek bir şey yok.`,
             )
-          : plan.name !== 'free' && plan.periodEnd
+          : plan.ending && plan.periodEnd
             ? t(
-                `${plan.founding ? 'Founding price. ' : ''}The next payment is on ${d(plan.periodEnd)}.`,
-                `${plan.founding ? 'Kurucu fiyatı. ' : ''}Sonraki ödeme ${d(plan.periodEnd)} günü.`,
+                `It ends on ${d(plan.periodEnd)}. Until then nothing changes.`,
+                `${d(plan.periodEnd)} günü bitiyor. O güne kadar hiçbir şey değişmez.`,
               )
-            : t('This is what you have used this month.', 'Bu ay kullandıkların.');
+            : plan.name !== 'free' && plan.periodEnd
+              ? t(
+                  `${plan.founding ? 'Founding price. ' : ''}The next payment is on ${d(plan.periodEnd)}.`,
+                  `${plan.founding ? 'Kurucu fiyatı. ' : ''}Sonraki ödeme ${d(plan.periodEnd)} günü.`,
+                )
+              : t('This is what you have used this month.', 'Bu ay kullandıkların.');
   const bar = (n: number, of: number | null) =>
     of === null ? undefined : (
       <div className={s.bar} style={{ '--at': `${Math.min(100, (100 * n) / of)}%` } as React.CSSProperties} />
     );
+  const note = (!b.open || b.practice) && (
+    <p className={p.note} style={{ marginBottom: 20 }}>
+      {b.open
+        ? t(
+            'There is no Stripe key on this computer, so paying is practice here. No card, no money.',
+            'Bu bilgisayarda Stripe anahtarı yok, o yüzden ödeme burada bir prova. Kart da yok, para da.',
+          )
+        : t('Payments aren’t set up yet.', 'Ödemeler henüz kurulmadı.')}
+    </p>
+  );
   return (
     <Paper app on="/app/billing">
       <div className={p.main} style={{ width: '100%' }}>
@@ -126,15 +147,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
             {bar(used.tools.length, limits.tools)}
           </div>
         </div>
-        {b.change && (
-          <Change
-            key={`${plan.cycle}-${plan.seats}`}
-            lang={lang}
-            cycle={plan.cycle}
-            founding={plan.founding}
-            seats={b.change.seats}
-            taken={b.change.taken}
-          />
+        {b.change && plan.name === 'pro' && (
+          <Change key={plan.cycle} lang={lang} cycle={plan.cycle} founding={plan.founding} />
         )}
         {b.own && <Own lang={lang} ends={b.own.ends} until={b.own.periodEnd ? d(b.own.periodEnd) : null} />}
         {b.waiting.length > 0 && limits.grants !== null && (
@@ -145,27 +159,37 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
             </div>
           </section>
         )}
-        {(plan.name === 'free' ||
-          (plan.name === 'pro' && plan.org?.role === 'admin') ||
-          (plan.name === 'team' && plan.ending && !b.manage && plan.org?.role === 'admin')) && (
+        {b.team && (
+          <section className={p.part}>
+            <h2 style={{ marginBottom: 'clamp(18px, 2vw, 32px)' }}>
+              {tries
+                ? t('If you go on', 'Sürdürürsen')
+                : plan.name === 'team'
+                  ? t('For how many people', 'Kaç kişi için')
+                  : t(`For ${plan.org.name}`, `${plan.org.name} için`)}
+            </h2>
+            {note}
+            <Sizes
+              lang={lang}
+              team={b.team}
+              trying={!!tries}
+              running={b.change && plan.name === 'team'}
+              pro={plan.name === 'pro' || !!b.own}
+              open={b.open}
+            />
+          </section>
+        )}
+        {plan.name === 'free' && (
           <section className={p.part}>
             <h2 style={{ marginBottom: 'clamp(24px, 2.6vw, 42px)' }}>
-              {plan.trial ? t('To keep it', 'Sürdürmek için') : t('The plans', 'Planlar')}
+              {plan.trial
+                ? t('To keep it', 'Sürdürmek için')
+                : b.team
+                  ? t('For you alone', 'Yalnız senin için')
+                  : t('The plans', 'Planlar')}
             </h2>
-            {!b.open && (
-              <p className={p.note} style={{ marginBottom: 20 }}>
-                {t('Payments aren’t set up yet.', 'Ödemeler henüz kurulmadı.')}
-              </p>
-            )}
-            {b.practice && (
-              <p className={p.note} style={{ marginBottom: 20 }}>
-                {t(
-                  'There is no Stripe key on this computer, so paying is practice here. No card, no money.',
-                  'Bu bilgisayarda Stripe anahtarı yok, o yüzden ödeme burada bir prova. Kart da yok, para da.',
-                )}
-              </p>
-            )}
-            <Plans lang={lang} now={b} team={plan.org?.role === 'admin'} />
+            {!b.team && note}
+            <Plans lang={lang} now={b} team={runs} />
           </section>
         )}
       </div>

@@ -12,8 +12,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",
+    "@echo/brain": "*",
     "@echo/planet": "*",
     "@echo/shared": "*",
+    "@echo/sim": "*",
     "@fal-ai/client": "^1.10.1",
     "@forenod/api": "0.1.0",
     "@forenod/db": "0.1.0",

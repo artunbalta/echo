@@ -1,15 +1,18 @@
 import { sql, type Tx } from '@forenod/db';
 import { iso, type Ctx } from './env.ts';
+import { MOST, fits } from './prices.ts';
+export * from './prices.ts';
 export type PlanName = 'free' | 'pro' | 'team';
 export interface Plan {
   name: PlanName;
-  trial: boolean;
-  trialUntil: string | null;
+  /** it is being tried, until then: fourteen days of Pro that cost nothing, or a team's thirty days */ trial: {
+    ends: string;
+  } | null;
   grace: string | null;
   periodEnd: string | null;
   ending: boolean;
   cycle: string | null;
-  seats: number | null;
+  /** for how many people a team's plan is: 10, 25 or 75 */ size: number | null;
   founding: boolean;
   customer: boolean;
   org: { id: string; name: string; role: string; policy: Policy } | null;
@@ -56,29 +59,30 @@ const ALL = {
   mirror: true,
   writer: true,
 } as const;
-export const PRICES = {
-  pro_month: { name: 'Pro', amount: 1500, every: 'month' },
-  pro_year: { name: 'Pro', amount: 14400, every: 'year' },
-  team_month: { name: 'Team', amount: 3000, every: 'month' },
-  team_year: { name: 'Team', amount: 28800, every: 'year' },
-  founding: { name: 'Pro, founding member', amount: 900, every: 'month' },
-} as const;
-export type PriceId = keyof typeof PRICES;
 export const FOUNDING_SEATS = 500;
-/** What someone may use now. A paid plan that failed to renew keeps working for seven days; the trial is ours, not Stripe's, so it needs no card. */
+/** A paid plan that failed to renew keeps working for seven days. A team's trial is paid once and is over on its day, whether or not anything has said so. */
+const running = (x: any, now: number): boolean =>
+  !!x &&
+  x.plan &&
+  x.plan !== 'free' &&
+  !(x.cycle === 'once' && !(x.period_end && new Date(x.period_end).getTime() > now)) &&
+  (x.status === 'active' ||
+    x.status === 'trialing' ||
+    (x.status === 'past_due' && x.grace_until && new Date(x.grace_until).getTime() > now));
+const sizeFor = (seats: number | null): number => fits(seats ?? 1)?.size ?? MOST;
+/** The size a team pays for now, or null while it pays for none. */
+export async function sizeNow(t: Tx, c: Pick<Ctx, 'now'>, org: string): Promise<number | null> {
+  const p = await t.one(sql`select * from plans where owner = ${org}`);
+  return running(p, c.now()) ? sizeFor(p!.seats) : null;
+}
+/** What someone may use now. The trial of Pro is ours, not Stripe's, so it needs no card. */
 export async function planOf(t: Tx, c: Pick<Ctx, 'now'>, user: string): Promise<Plan> {
   const p = await t.one(sql`select * from plans where owner = ${user}`);
   const o = await t.one(
     sql`select o.id, o.name, o.policy, m.role, p.plan, p.status, p.grace_until, p.period_end, p.seats, p.cycle, p.cancel_at_end, p.customer from org_members m join orgs o on o.id = m.org_id left join plans p on p.owner = o.id where m.user_id = ${user}`,
   );
   const now = c.now();
-  const live = (x: any): boolean =>
-    !!x &&
-    x.plan &&
-    x.plan !== 'free' &&
-    (x.status === 'active' ||
-      x.status === 'trialing' ||
-      (x.status === 'past_due' && x.grace_until && new Date(x.grace_until).getTime() > now));
+  const live = (x: any): boolean => running(x, now);
   const d = (v: any): string | null => (v ? new Date(v).toISOString() : null);
   const trialOn = !!p?.trial_until && new Date(p.trial_until).getTime() > now;
   const org = o
@@ -86,15 +90,20 @@ export async function planOf(t: Tx, c: Pick<Ctx, 'now'>, user: string): Promise<
     : null;
   const name: PlanName = live(o) ? 'team' : live(p) ? 'pro' : 'free';
   const src = name === 'team' ? o : p;
+  const ends =
+    name === 'team' && o!.cycle === 'once'
+      ? d(o!.period_end)
+      : name === 'free' && trialOn
+        ? d(p!.trial_until)
+        : null;
   return {
     name,
-    trial: name === 'free' && trialOn,
-    trialUntil: trialOn ? d(p.trial_until) : null,
+    trial: ends ? { ends } : null,
     grace: src?.status === 'past_due' ? d(src.grace_until) : null,
     periodEnd: d(src?.period_end),
     ending: !!src?.cancel_at_end,
     cycle: src?.cycle ?? null,
-    seats: name === 'team' ? o!.seats : null,
+    size: name === 'team' ? sizeFor(o!.seats) : null,
     founding: !!p?.founding,
     customer: !!src?.customer,
     org,

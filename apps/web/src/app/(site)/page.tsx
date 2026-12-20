@@ -5,116 +5,95 @@ import { where } from '@/server/where';
 import { Arrow, Footer, Header } from '@/components/Site';
 import { Language } from '@/components/Language';
 import Seen from '@/components/Seen';
-import Connect from '@/components/Connect';
-import { Copy } from '@/components/Copy';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import Film from '@/components/film/Film';
+import Agent from '@/components/landing/Agent';
 import Earn from '@/components/landing/Earn';
 import Founding from '@/components/landing/Founding';
-import Hero from '@/components/landing/Hero';
-import Moves from '@/components/landing/Moves';
-import { moves } from '@/components/landing/ferry';
 import Past from '@/components/landing/Past';
+import Shown from '@/components/landing/Shown';
 import Sealed from '@/components/landing/Sealed';
-import Field from '@/components/look/Field';
-import { EXAMPLE, words } from '@/components/look/words';
+import Inside from '@/components/street/Inside';
+import Street from '@/components/street/Street';
+import Teams from '@/components/landing/Teams';
+import World from '@/components/landing/World';
+import o from '@/components/landing/Open.module.css';
 import s from '@/components/landing/Landing.module.css';
-import b from '@/components/landing/Sections.module.css';
-import k from '@/components/look/Look.module.css';
 
 export default async function Home() {
   const [{ lang, t }, w] = [await here(), await where()];
   return (
     <>
-      <div className={s.page}>
+      <div className={`${s.page} ${o.page}`}>
         <Header wide />
-        <main className={s.main}>
-          <div className={s.copy}>
+        <main className={`${s.main} ${o.main}`}>
+          <div className={o.copy}>
             <h1>
               {lang === 'tr' ? (
                 <>
-                  Senden önce
+                  Seni öğrenir.
                   <br />
-                  baş sallar.
+                  Sonra senin
+                  <br />
+                  gibi davranır.
                 </>
               ) : (
                 <>
-                  It nods
+                  It learns you.
                   <br />
-                  before you do.
+                  Then it acts
+                  <br />
+                  like you.
                 </>
               )}
             </h1>
             <p>
-              {t('A game that learns you.', 'Seni öğrenen bir oyun.')}
-              <br />
-              {t('An agent that acts like you.', 'Senin gibi davranan bir ajan.')}
+              {t(
+                'Walk into a living village. Nobody asks you anything. A small neural network in your browser watches how you walk, look, stop and talk, and learns you ten times a second.',
+                'Yaşayan bir köye gir. Kimse sana bir şey sormaz. Tarayıcındaki küçük bir sinir ağı nasıl yürüdüğüne, baktığına, durduğuna ve konuştuğuna bakar, seni saniyede on kez öğrenir.',
+              )}
             </p>
             <div className={s.actions}>
-              <Link className={s.play} href="/play">
-                {t('Play', 'Oyna')} <Arrow />
+              <Link className={s.play} href={OPEN_VILLAGE_PATH} prefetch={false}>
+                {t('Enter the world', 'Dünyaya gir')} <Arrow />
               </Link>
               <Link className={s.friend} href="/connect">
                 {t('Connect Claude Code', 'Claude Code’u bağla')}
               </Link>
             </div>
             <div className={s.hint}>
-              {t('The Last Ferry. Three minutes, no account.', 'Son Vapur. Üç dakika, üyelik gerekmez.')}
+              {t(
+                'No account. The record of how you move stays in your browser.',
+                'Üyelik yok. Nasıl hareket ettiğinin kaydı tarayıcında kalır.',
+              )}
             </div>
           </div>
-          <Hero lang={lang} />
+          <div className={o.map}>
+            <Street lang={lang} />
+          </div>
         </main>
         <div className={s.footer}>
           <nav aria-label={t('On this page', 'Bu sayfada')}>
-            <a href="#film">{t('Watch the film', 'Filmi izle')}</a>
-            <a href="#point">{t('Be a point', 'Nokta ol')}</a>
-            <a href="#past">{t('Try to get past it', 'Geçmeyi dene')}</a>
-            <a href="#connect">{t('Connect', 'Bağla')}</a>
+            <a href="#inside">{t('See it learn', 'Öğrenişini gör')}</a>
+            <a href="#world">{t('The world', 'Dünya')}</a>
+            <a href="#agent">{t('Your agent', 'Ajanın')}</a>
+            <a href="#teams">{t('For a team', 'Ekip için')}</a>
             <Language lang={lang} />
           </nav>
         </div>
       </div>
+      <Inside lang={lang} />
+      <World lang={lang} />
+      <Agent lang={lang} where={w} />
       <Film lang={lang} />
-      <Moves lang={lang} all={moves(lang)} />
       <Past lang={lang} />
       <Earn lang={lang} />
       <Sealed lang={lang} />
-      <section className={b.band} id="connect" aria-labelledby="connect-title">
-        <div className={b.wire}>
-          <div>
-            <h2 id="connect-title">{t('Two commands.', 'İki komut.')}</h2>
-            <p className={b.lead}>
-              {t(
-                'Work as you always do. Forenod sits beside your agent and guesses.',
-                'Her zamanki gibi çalış. Forenod ajanının yanında durur ve tahmin eder.',
-              )}
-            </p>
-          </div>
-          <Connect lang={lang} where={w} />
-        </div>
-      </section>
-      <section className={b.band} id="lookback" aria-labelledby="look-title">
-        <div className={b.top}>
-          <h2 id="look-title">{t('What did it do without asking?', 'Sormadan neler yaptı?')}</h2>
-          <div>
-            <p>
-              {t(
-                'Claude Code keeps a history. One command counts it, on your own computer. Nothing is sent.',
-                'Claude Code geçmişini tutar. Tek komut onu kendi bilgisayarında sayar. Hiçbir şey gönderilmez.',
-              )}
-            </p>
-            <div className={k.line}>
-              <Copy lang={lang} text={w.local ? 'forenod lookback' : 'npx forenod lookback'} />
-            </div>
-          </div>
-        </div>
-        <Field look={EXAMPLE} label={words(EXAMPLE, lang).label} />
-        <p className={k.under}>
-          {t(
-            'An example. Each square is one thing an agent did, in order. The white ones are the times it asked.',
-            'Bir örnek. Her kare ajanın yaptığı bir iş, sırasıyla. Beyazlar, sorduğu anlar.',
-          )}
-        </p>
-      </section>
+      <Teams
+        lang={lang}
+        command={w.local ? 'forenod learn github --test' : 'npx forenod learn github --test'}
+      />
+      <Shown lang={lang} />
       <Founding lang={lang} gate={(await site()).inviteOnly} />
       <Seen name="landing_view" />
       <Footer />

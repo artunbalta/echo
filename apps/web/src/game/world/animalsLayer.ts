@@ -43,6 +43,8 @@ export interface AnimalsLayer extends WorldLayer {
   following(): string | null;
   /** How many animals were drawn last frame, for tests and the frame budget. */
   drawn(): number;
+  /** Every animal drawn last frame but the fish, one after another, making nothing: what the sense reads (C117). */
+  each(visit: (id: string, kind: Animal["kind"], x: number, y: number) => void): void;
   /** Every animal drawn last frame within `r` of a local point, birds and all: what can be heard (C56). */
   audible(x: number, y: number, r: number): { id: string; kind: Animal["kind"]; x: number; y: number; d: number; coastal: boolean }[];
 }
@@ -325,6 +327,12 @@ export function animalsLayer(options: { clock: WorldClock }): AnimalsLayer {
         if (d <= r) out.push({ ...h, d, coastal });
       }
       return out;
+    },
+    each(visit) {
+      for (let i = 0; i < heard.length; i++) {
+        const h = heard[i]!;
+        if (h.kind !== "fish") visit(h.id, h.kind, h.x, h.y);
+      }
     },
     drawn: () => drawnCount,
 

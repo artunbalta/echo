@@ -13,6 +13,11 @@ import * as team from './team.ts';
 import * as pk from './signin.ts';
 import { exportRecord, readEvents } from './record.ts';
 import { decisionDetail, facets, overview, table, timeline, weekReport, wire } from './reports.ts';
+import { LearnIn, learn, learntOf, unlearn } from './learn.ts';
+import * as loan from './lend.ts';
+import * as dark from './shadow.ts';
+import * as walk from './walk.ts';
+import { fridayOf, rowsOf, wordsOf } from './friday.ts';
 import { editProfile, profileOf } from './profile.ts';
 import { planOf, PRICES, type PriceId } from './plans.ts';
 import { SEEN, firstSeen, health, track } from './analytics.ts';
@@ -172,7 +177,14 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
   app.get('/health', async (x) => {
     const c = x.get('c');
     await c.db.one(sql`select 1 as x`);
-    return x.json({ ok: true, local: c.env.local, ...(c.env.hold ? { hold: true } : {}) });
+    // which build is open, for whoever starts a newer one on the same computer (infra/start.mjs)
+    const build = c.env.local && process.env.FORENOD_BUILD;
+    return x.json({
+      ok: true,
+      local: c.env.local,
+      ...(build ? { build } : {}),
+      ...(c.env.hold ? { hold: true } : {}),
+    });
   });
   app.get('/keys', (x) => {
     const c = x.get('c');
@@ -546,6 +558,7 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
       });
       await s.writeSSE({ event: 'hello', data: '{}' });
       let n = (await c.db.one(sql`select n from heads where user_id = ${u.id}`))?.n ?? 0;
+      let asked = await walk.pulse(c, u.id);
       for (let i = 0; open; i++) {
         await s.sleep(c.db.kind === 'postgres' ? 2500 : 15_000);
         if (!open) break;
@@ -553,6 +566,11 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
           c.db.kind === 'postgres'
             ? ((await c.db.one(sql`select n from heads where user_id = ${u.id}`))?.n ?? 0)
             : n;
+        if (c.db.kind === 'postgres') {
+          const a = await walk.pulse(c, u.id);
+          if (a !== asked) await s.writeSSE({ event: 'walk', data: '{}' });
+          asked = a;
+        }
         if (h !== n) {
           n = h;
           await s.writeSSE({ event: 'changed', data: '{}' });
@@ -598,7 +616,11 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
     const c = x.get('c');
     const u = me(x);
     flood(`x:${u.id}`, 12, 600, c.now());
-    const g = exportRecord(c, u.id);
+    const g = (async function* () {
+      yield* exportRecord(c, u.id);
+      yield* walk.fileOf(c, u.id);
+      yield* dark.fileOf(c, u, !x.get('dev'));
+    })();
     const enc = new TextEncoder();
     const s = new ReadableStream<Uint8Array>({
       async pull(k) {
@@ -672,6 +694,8 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
     llm_baseline: z.boolean().optional(),
     min_p: z.number().min(0.9).max(0.99).optional(),
     never_offer: z.array(type).max(80).optional(),
+    echo_out: z.boolean().optional(),
+    shadow: z.boolean().optional(),
   });
   app.patch('/me/settings', web, async (x) => {
     const c = x.get('c');
@@ -690,6 +714,10 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
         sql`update users set lang = ${b.lang ?? u.lang}, tz = ${b.tz ? acc.tz(b.tz) : u.tz}, name = ${b.name === undefined ? u.name : b.name?.replace(/[<>\u0000-\u001f]/g, '').trim() || null} where id = ${u.id}`,
       );
     const s = b.settings ? await acc.setSettings(c, u.id, b.settings) : u.settings;
+    if (b.settings?.echo_out !== undefined && b.settings.echo_out !== !!u.settings.echo_out)
+      await walk.switched(c, { ...u, settings: s }, b.settings.echo_out);
+    if (b.settings?.shadow !== undefined && b.settings.shadow !== !!u.settings.shadow)
+      await dark.switched(c, u, b.settings.shadow);
     if (b.settings) c.bus.send(u.id, { kind: 'settings' });
     return x.json({ settings: s });
   });
@@ -800,6 +828,97 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
   app.delete('/game/forks/:id', web, async (x) =>
     x.json(await gm.forget(x.get('c'), me(x), x.req.param('id').slice(0, 60))),
   );
+
+  // What they did before Forenod: their own past reviews, read on their own computer. Theirs to see and to take back, from either place.
+  const via = (x: X): string => (x.get('dev') ? 'cli' : 'web');
+  app.post('/learn', either, async (x) => {
+    const c = x.get('c');
+    const u = me(x);
+    flood(`learn:${u.id}`, 20, 600, c.now());
+    const r = await learn(c, u, await body(x, LearnIn), via(x));
+    if (r.taken) c.bus.send(u.id, { kind: 'learnt', n: r.taken });
+    await track(c, 'learnt_past', { user: u.id, props: { n: r.taken } });
+    return x.json(r);
+  });
+  app.get('/learn', either, async (x) => x.json(await learntOf(x.get('c'), me(x), lang(x))));
+  app.delete('/learn', either, async (x) => x.json(await unlearn(x.get('c'), me(x), {}, via(x))));
+  app.delete('/learn/words', either, async (x) =>
+    x.json(await unlearn(x.get('c'), me(x), { words: true }, via(x))),
+  );
+  app.delete('/learn/:id', either, async (x) =>
+    x.json(await unlearn(x.get('c'), me(x), { id: x.req.param('id').slice(0, 60) }, via(x))),
+  );
+
+  // Their echo, lent to their team. Each of these is about whoever is signed in: nobody can lend, widen or read somebody else's.
+  // The village's page asks this of whoever opens it, so somebody who has no account here is simply told that there is nothing to do.
+  app.get('/walk', async (x) => x.json(await walk.door(x.get('c'), x.get('who')?.user ?? null)));
+  app.post('/walk/:id', web, async (x) =>
+    x.json(
+      await walk.fromPage(x.get('c'), me(x), x.req.param('id').slice(0, 60), await body(x, walk.FromPage)),
+    ),
+  );
+  app.get('/walks', web, async (x) => x.json(await walk.walksOf(x.get('c'), me(x))));
+  app.delete('/walks', web, async (x) => {
+    await walk.forget(x.get('c'), me(x));
+    return x.json({ ok: true });
+  });
+  // Sixty-four numbers of how their echo plays, from the village's page, for a question that is asked in the dark. Nothing about it is told by anything.
+  app.get('/shadow', async (x) => x.json(await dark.door(x.get('c'), x.get('who')?.user ?? null)));
+  app.post('/shadow', web, async (x) =>
+    x.json(await dark.put(x.get('c'), me(x), await body(x, dark.SignIn))),
+  );
+  app.delete('/shadow', web, async (x) => {
+    await dark.forget(x.get('c'), me(x));
+    return x.json({ ok: true });
+  });
+  app.get('/echo', web, async (x) => x.json(await loan.myEcho(x.get('c'), me(x), lang(x))));
+  app.post('/echo', fresh, async (x) => {
+    const c = x.get('c');
+    const r = await loan.lend(c, me(x), await body(x, loan.LendIn), lang(x));
+    await track(c, 'echo_lent', { user: me(x).id });
+    return x.json(r);
+  });
+  app.patch('/echo', web, async (x) => {
+    await loan.changeLoan(x.get('c'), me(x), await body(x, loan.LoanIn), {
+      fresh: !!x.get('who')?.fresh,
+      lang: lang(x),
+    });
+    return x.json({ ok: true });
+  });
+  // ending it needs nothing but being them, also from their own computer
+  app.delete('/echo', either, async (x) => {
+    const c = x.get('c');
+    if (!(await loan.endLoan(c, me(x).id, 'self', via(x)))) throw new Fail(404, 'no_loan');
+    await track(c, 'echo_ended', { user: me(x).id });
+    return x.json({ ok: true });
+  });
+  app.post('/echo/asked/:id', web, async (x) => {
+    const b = await body(x, z.object({ option: z.string().length(1) }));
+    return x.json(await loan.settleAsk(x.get('c'), me(x), x.req.param('id').slice(0, 60), b.option));
+  });
+  app.post('/echo/asked/:id/look', web, async (x) =>
+    x.json(await loan.lookAt(x.get('c'), me(x), x.req.param('id').slice(0, 60))),
+  );
+  app.delete('/echo/asked/:id', web, async (x) =>
+    x.json(await gm.forget(x.get('c'), me(x), x.req.param('id').slice(0, 60))),
+  );
+
+  // The team's page for a week. The numbers and the sentences beside them are the ones the letter has.
+  app.get('/team/friday', web, async (x) => {
+    const c = x.get('c');
+    const f = await fridayOf(c, me(x), x.req.query('w')?.slice(0, 10));
+    await track(c, 'friday_read', { user: me(x).id });
+    const l = lang(x);
+    return x.json({
+      ...f,
+      echoes: f.echoes.map((e) => ({
+        ...e,
+        rows: rowsOf(e, l),
+        words: wordsOf(e, l, { at: Math.min(c.now(), Date.parse(f.page.to)), tz: f.tz }),
+      })),
+    });
+  });
+
   app.post('/game/self', async (x) => {
     await gm.selfReport(x.get('c'), await player(x), await body(x, gm.SelfIn));
     return x.json({ ok: true });
@@ -859,13 +978,7 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
       await bill.checkout(
         x.get('c'),
         me(x),
-        await body(
-          x,
-          z.object({
-            price: z.enum(Object.keys(PRICES) as [PriceId, ...PriceId[]]),
-            seats: z.number().int().min(1).max(500).optional(),
-          }),
-        ),
+        await body(x, z.object({ price: z.enum(Object.keys(PRICES) as [PriceId, ...PriceId[]]) })),
       ),
     ),
   );
@@ -874,13 +987,7 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
       await bill.change(
         x.get('c'),
         me(x),
-        await body(
-          x,
-          z.object({
-            price: z.enum(Object.keys(PRICES) as [PriceId, ...PriceId[]]).optional(),
-            seats: z.number().int().min(1).max(500).optional(),
-          }),
-        ),
+        await body(x, z.object({ price: z.enum(Object.keys(PRICES) as [PriceId, ...PriceId[]]) })),
       ),
     ),
   );
@@ -897,7 +1004,7 @@ export function createApi(get: () => Promise<Ctx>): Hono<E> {
       x.get('c'),
       x.req.param('id')!,
       me(x),
-      (await body(x, z.object({ act: z.enum(['cancel', 'resume', 'fail', 'recover', 'end']) }))).act,
+      (await body(x, z.object({ act: z.enum(bill.ACTS) }))).act,
     );
     return x.json({ ok: true });
   });

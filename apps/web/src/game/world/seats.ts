@@ -10,6 +10,7 @@
  */
 import { BENCH, alongBench, benchPlace, benchSeat, type VillagePlan } from "@echo/planet";
 
+import type { CompanionLayer } from "./companion";
 import type { MomentsLayer } from "./momentsLayer";
 import type { LayerContext, WorldFrame } from "./PlanetWorld";
 import type { PlayerLayer, Seat } from "./playerLayer";
@@ -43,6 +44,11 @@ export function benchSeatAt(frame: WorldFrame, plan: VillagePlan, i: number, alo
   return { ...benchSeat(plan, b, along), topM: Math.max(0, frame.heightAtTile(tx, ty)) + BENCH.seatTopM };
 }
 
+const local = (frame: WorldFrame, at: { x: number; y: number }) => {
+  const [x, y] = frame.toLocalM(at.x, at.y);
+  return { x, y };
+};
+
 /** A place as the player layer takes it: tiles, its heading, and where to stand up from it. */
 export function toSeat(frame: WorldFrame, s: SeatAt): Seat {
   const [x, y] = frame.fromLocalM(s.x, s.y);
@@ -64,9 +70,10 @@ const LEANT_ON = new Set(["conifer", "broadleaf", "buttress-tree", "canopy-palm"
  * Where sitting down at a thing puts the stranger, or null for where they stand (the sand, the moss).
  * A moment says where its own place is (`seatFor`: beside them, the far end, the gap by the fire); a
  * bench gives one of its two seats if one is free, the nearer first, or the nearest room on the plank;
- * a tree, a rock or a log is leant on, from where one stands.
+ * a tree, a rock or a log is leant on, from where one stands. `from` (tiles) is for the figure that walks
+ * beside them (C119): it sits down from where it is, and neither of the two takes the other's place.
  */
-export function seatOf(ctx: LayerContext, thing: { ref: string; kind: string; x: number; y: number }, verbId: string): Seat | null {
+export function seatOf(ctx: LayerContext, thing: { ref: string; kind: string; x: number; y: number }, verbId: string, from?: { x: number; y: number }): Seat | null {
   const moments = ctx.layer<MomentsLayer>("moments");
   if (thing.ref.startsWith("moment:")) {
     const s = moments?.seatFor(thing.ref, verbId) ?? null;
@@ -74,18 +81,18 @@ export function seatOf(ctx: LayerContext, thing: { ref: string; kind: string; x:
   }
   const plan = ctx.region.village?.plan;
   const player = ctx.layer<PlayerLayer>("player");
-  if (LEANT_ON.has(thing.kind) && player) {
-    const at = player.position();
+  const at = from ?? player?.position();
+  if (LEANT_ON.has(thing.kind) && at) {
     const [mx, my] = ctx.frame.toLocalM(at.x, at.y);
     if (Math.hypot(mx - thing.x, my - thing.y) < 0.05) return null;
     return toSeat(ctx.frame, { x: mx, y: my, heading: Math.atan2(my - thing.y, mx - thing.x), topM: null });
   }
-  if (thing.kind !== "bench" || !plan || !player) return null;
+  if (thing.kind !== "bench" || !plan || !player || !at) return null;
   const i = Number(thing.ref.split(":")[1]);
   const b = plan.benches[i];
   if (!b) return null;
-  const taken = takenOn(b, [...(ctx.layer<VillagersLayer>("villagers")?.seated() ?? []), ...(moments?.seated() ?? [])]);
-  const at = player.position();
+  const other = from ? player.seat() : (ctx.layer<CompanionLayer>("companion")?.position() ?? null);
+  const taken = takenOn(b, [...(ctx.layer<VillagersLayer>("villagers")?.seated() ?? []), ...(moments?.seated() ?? []), ...(other ? [local(ctx.frame, other)] : [])]);
   const [mx, my] = ctx.frame.toLocalM(at.x, at.y);
   const me = alongBench(b, { x: mx, y: my }).along;
   const own = [...BENCH.seats].sort((p, q) => Math.abs(p - me) - Math.abs(q - me)).find((a) => benchPlace(taken, a) === a);

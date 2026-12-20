@@ -40,6 +40,7 @@ import { ageYears, checkChange, doorOf, homeChanges, metOn, moveChanges, needOf,
 
 import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { subjectOf, subjectRejection } from "@/lib/subject";
+import { keyOf } from "@/lib/sealed";
 import { villageStore } from "@/lib/villageStore";
 import { refuseBarred } from "@/lib/moderation";
 import {
@@ -66,7 +67,7 @@ import { strangerNotes } from "@/lib/strangerNotes";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const KEY = process.env.ANTHROPIC_API_KEY ?? "";
+const key = () => keyOf("ANTHROPIC_API_KEY");
 const MODEL = process.env.VILLAGER_MODEL || "claude-opus-5-5";
 /** Claude Haiku 5.5 has no server-side fallback; the parameter is only sent where it means something. */
 const FALLBACKS = !MODEL.startsWith("claude-haiku");
@@ -159,7 +160,7 @@ export async function POST(req: Request) {
     );
     return answer({ reply, source, remembered: await save() });
   };
-  if (!KEY) {
+  if (!key()) {
     const effects = store ? ((await store.effectsFor(cell, day)) ?? []) : [];
     return fromFacts(needOf(s, village.plan, me, day, changes, effects), "mock");
   }
@@ -274,7 +275,7 @@ export async function POST(req: Request) {
   const wanting = needLine(s, village.plan, me, day, changes, effects, deeds);
   const late = [nowLine(s, village.plan, me, day, hour, changes), strangerLine(memory, day), topicContext(memory), doings, came, homeLine, seenTalking, wanting, decisionsLine(offers, meetings)].filter(Boolean).join("\n\n");
   // Constructed per request, with fetch looked up at call time, so a test's recorder sees the call.
-  const client = new Anthropic({ apiKey: KEY, timeout: 25_000, maxRetries: 1, fetch: (url, init) => globalThis.fetch(url, init) });
+  const client = new Anthropic({ apiKey: key(), timeout: 25_000, maxRetries: 1, fetch: (url, init) => globalThis.fetch(url, init) });
 
   const ask = (note: string) =>
     client.beta.messages.create({

@@ -73,14 +73,17 @@
 }
 .actions {
   margin-top: 40px;
+  flex-wrap: wrap;
   gap: clamp(24px, 2.5vw, 44px);
 }
 .page .play {
   background: black;
   color: white;
   justify-content: space-between;
+  gap: 20px;
+  white-space: nowrap;
   min-height: 60px;
-  width: clamp(170px, 14vw, 235px);
+  min-width: clamp(170px, 14vw, 235px);
   padding: 12px 24px;
   font-size: 20px;
   font-weight: 500;
@@ -187,7 +190,7 @@
   }
   .page .play {
     min-height: 55px;
-    width: 158px;
+    min-width: 158px;
     font-size: 19px;
   }
 }
@@ -244,7 +247,7 @@
   }
   .page .play {
     min-height: 53px;
-    width: clamp(133px, 40vw, 190px);
+    min-width: clamp(133px, 40vw, 190px);
     padding-inline: 18px;
   }
   .friend {

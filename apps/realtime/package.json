@@ -16,14 +16,20 @@
     "test:watch": "tsx src/watch.test.mts",
     "test:shutdown": "tsx src/shutdown.test.mts",
     "test:talk": "tsx src/talk.test.mts",
-    "test:offer": "tsx src/offer.test.mts"
+    "test:offer": "tsx src/offer.test.mts",
+    "test:played": "tsx src/played.test.mts",
+    "test:keeps": "tsx src/keeps.test.mts",
+    "test:tells": "tsx src/tells.test.mts",
+    "test:incoming": "tsx src/incoming.test.mts"
   },
   "dependencies": {
     "@colyseus/core": "^0.16.0",
     "@colyseus/schema": "^3.0.0",
     "@colyseus/ws-transport": "^0.16.0",
+    "@echo/brain": "*",
     "@echo/planet": "*",
     "@echo/shared": "*",
+    "@echo/sim": "*",
     "colyseus": "^0.16.0",
     "dotenv": "^16.4.5",
     "undici": "^6.21.0"

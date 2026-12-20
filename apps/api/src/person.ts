@@ -1,5 +1,6 @@
 import { sql, type Tx } from '@forenod/db';
 import {
+  choicesOf,
   estimateFor,
   heard,
   itemOf,
@@ -11,7 +12,6 @@ import {
 } from '@forenod/game';
 import {
   challenger,
-  gamePassed,
   gameStrength,
   posterior,
   type Decision,
@@ -19,17 +19,25 @@ import {
   type Posterior,
 } from '@forenod/model';
 import { ACTIONS } from '@forenod/taxonomy';
+import { rowsOf } from './learn.ts';
 
 /** Everything the model knows about one person, worked out from their own rows. */
 export interface Known {
   /** who they are: every answer, the forks of their own projects included */ est: Estimate;
   person: Person;
   k: number;
-  passed: boolean;
   counts: Map<string, { s: number; n: number }>;
-  post: Record<string, Posterior>;
+  /** what the guesses are made from: the game leans on where each kind starts */ post: Record<
+    string,
+    Posterior
+  >;
+  /** the same with nothing out of the game in it. Whether to ask is put to both, and the more careful one counts */ plain: Record<
+    string,
+    Posterior
+  >;
   /** how many answers the game has had, and how many forks of their own projects they have settled */ choices: number;
   forks: number;
+  /** how many choices out of their own past reviews it leans on as well */ past: number;
   said: Said[];
 }
 export const toDecision = (
@@ -74,17 +82,28 @@ export interface ForkData extends Fork {
   own?: string;
   /** somebody else told it what they chose, instead of their own hand in the game */ via?: 'agent';
   session?: string;
+  /** asked of their echo by a teammate's agent: under which loan, and for whom (lend.ts) */ loan?: string;
+  by?: string;
+  /** asked while the echo only kept score: whether it would have answered. Told to its owner once they have chosen, and to nobody else */ would?: boolean;
 }
-/** What somebody settled in their own project is worth a little less than a scene: the words for it were an agent's. Told by the agent, less again. */
+/**
+ * What somebody settled in their own project is worth a little less than a scene: the words for it were an agent's. Told by the agent, less
+ * again. What rules read out of an old review is worth the least (packages/game, past.ts).
+ */
 const WORTH = { hand: 0.8, agent: 0.6 };
 export interface Played {
   /** from every answer there is */ est: Estimate;
   /** from the game and what they said themselves, without anything an agent wrote: all that a guess about a permission may lean on */ own: Estimate;
   choices: Choice[];
   forks: Choice[];
+  /** out of their own past reviews, what the point leans on, and how many remarks that came from */ past: Choice[];
+  read: number;
   said: Said[];
   stated: NonNullable<Person['stated']>;
 }
+/** Everything but the game, in the order it happened: what moves the point, and never what is allowed without asking. */
+export const beside = (g: Pick<Played, 'forks' | 'past'>): Choice[] =>
+  [...g.forks, ...g.past].sort((a, b) => a.ts - b.ts);
 export async function gameOf(t: Tx, user: string, lang: 'en' | 'tr' = 'en'): Promise<Played> {
   const rows = await t.all(
     sql`select scene, option, position, rt_ms, said, at from game_choices where user_id = ${user} order by at, i`,
@@ -101,7 +120,7 @@ export async function gameOf(t: Tx, user: string, lang: 'en' | 'tr' = 'en'): Pro
   const said: Said[] = rows.flatMap((r) => (r.said ? [{ text: r.said as string, ts: ts(r.at) }] : []));
   const forks: Choice[] = (
     await t.all(
-      sql`select id, data, answer, answered_at from questions where user_id = ${user} and kind = 'fork' and status = 'answered' order by answered_at`,
+      sql`select id, data, answer, answered_at from questions where user_id = ${user} and kind in ('fork', 'lent') and status = 'answered' order by answered_at`,
     )
   ).map((q) => {
     const d = q.data as ForkData;
@@ -113,15 +132,17 @@ export async function gameOf(t: Tx, user: string, lang: 'en' | 'tr' = 'en'): Pro
       weight: WORTH[d.via ?? 'hand'],
     };
   });
+  const { choices: past, read } = choicesOf(await rowsOf(t, user));
   const mine = [...choices, ...heard(said)].sort((a, b) => a.ts - b.ts);
   const own = estimateFor(mine, self?.data ?? {}, lang);
-  const est = forks.length
-    ? estimateFor(
-        [...mine, ...forks].sort((a, b) => a.ts - b.ts),
-        self?.data ?? {},
-        lang,
-      )
-    : own;
+  const est =
+    forks.length || past.length
+      ? estimateFor(
+          [...mine, ...forks, ...past].sort((a, b) => a.ts - b.ts),
+          self?.data ?? {},
+          lang,
+        )
+      : own;
   const stated: NonNullable<Person['stated']> = {};
   // mirror answers: one parameter's worth of evidence on the person, and a word about the type itself
   for (const q of await t.all(
@@ -130,7 +151,7 @@ export async function gameOf(t: Tx, user: string, lang: 'en' | 'tr' = 'en'): Pro
     const s = (stated[q.type] ??= { yes: 0, no: 0 });
     s[statedOf(q.answer)]++;
   }
-  return { est, own, choices, forks, said, stated };
+  return { est, own, choices, forks, past, read, said, stated };
 }
 const cache = new Map<string, { n: string; v: Known }>();
 export async function knownOf(t: Tx, user: string, rehearsal = false): Promise<Known> {
@@ -150,21 +171,24 @@ export async function knownOf(t: Tx, user: string, rehearsal = false): Promise<K
   const person: Person = rehearsal ? {} : { ...(played ? g.own.traits : {}), stated: g.stated };
   const list = [...counts].map(([type, c]) => ({ type, ...c }));
   const k = rehearsal || !played ? 6 : gameStrength(list, person);
-  const passed = !rehearsal && played && gamePassed(await decisionsOf(t, user), person, k);
   const post: Record<string, Posterior> = {};
+  const plain: Record<string, Posterior> = {};
+  const four = (p: Posterior): Posterior => p.map((x) => Math.round(x * 1e4) / 1e4) as Posterior;
   for (const type of new Set([...ACTIONS.map((a) => a.id), ...counts.keys()])) {
     const c = counts.get(type) ?? { s: 0, n: 0 };
-    post[type] = posterior(type, c.s, c.n, person, k).map((x) => Math.round(x * 1e4) / 1e4) as Posterior;
+    post[type] = four(posterior(type, c.s, c.n, person, k));
+    plain[type] = four(posterior(type, c.s, c.n));
   }
   const v: Known = {
     est: g.est,
     person,
     k,
-    passed,
     counts,
     post,
+    plain,
     choices: g.choices.length,
     forks: g.forks.length,
+    past: g.read,
     said: g.said,
   };
   if (cache.size > 400) cache.clear();

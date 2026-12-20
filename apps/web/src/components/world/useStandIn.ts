@@ -13,15 +13,21 @@
  * in a village room when you leave it. It is handed to the room (`setStandInBrief`), asked for afresh well
  * before it runs out, and taken back from the room with a no.
  *
+ * In a room whose server has the network it learned through, a copy of what the echo has learned of you goes with the
+ * brief (C119; `lib/lend.ts`): the echo plays in your place by it instead of walking your own way back. It is made when
+ * you come in and made anew as you play on, and a no takes it back, also from a room where your echo is keeping your place.
+ *
  * Only on a yes to watching: an echo that has not watched has nothing to stand in from.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ConsentState } from "@/game/world/measure";
+import { brain } from "@/lib/brain/client";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
 import { markKept, unkept } from "@/lib/knowable/envelopes";
 import type { Standing } from "@/lib/knowable/standing";
-import { setStandInBrief } from "@/lib/villageRoom";
+import { dropLending, enough, lending, renew } from "@/lib/lend";
+import { giveUpPlace, setStandInBrief, useRoomView } from "@/lib/villageRoom";
 
 import type { Envelopes } from "./Envelopes";
 
@@ -30,6 +36,10 @@ const SEND_MS = 3000;
 const ROWS_MAX = 200;
 /** A brief is good for two hours (`STAND_IN.briefMs`); it is asked for afresh every twenty minutes. */
 const BRIEF_EVERY_MS = 20 * 60 * 1000;
+/** In a room, how often it is looked at whether it is time for another copy of what the echo has learned (`lib/lend.ts`), ms. */
+const COPY_LOOK_MS = 15_000;
+/** Outside a room there is nobody to lend one to. */
+const NOWHERE: readonly string[] = [];
 
 export interface StandIn {
   /** Whether it can be asked for at all here: a yes to watching. */
@@ -62,11 +72,26 @@ export function useStandIn(env: Envelopes, consent: ConsentState, cell: string):
   const load = useCallback(async () => {
     try {
       await ensureIdentity();
-      const r = await fetch("/api/echo/standin", { headers: identityHeaders() });
+      // With a copy to lend, the brief that vouches for it is asked for too: by its fingerprint, and nothing else of it.
+      const copy = lending();
+      const r = await fetch(
+        "/api/echo/standin",
+        copy
+          ? { method: "POST", headers: identityHeaders({ "content-type": "application/json" }), body: JSON.stringify({ copy: { net: copy.net, sha256: copy.sha256 } }) }
+          : { headers: identityHeaders() },
+      );
+      if (r.status === 409) {
+        // The yes was taken back elsewhere: there is nobody to lend it to, and what is asked next says the rest.
+        dropLending();
+        setStandInBrief(null);
+        setOnState(false);
+        return;
+      }
       if (!r.ok) return;
-      const d = (await r.json()) as { on?: boolean; kept?: number; standing?: Standing[]; brief?: string };
+      const d = (await r.json()) as { on?: boolean; kept?: number; standing?: Standing[]; brief?: string; lent?: string };
       setOnState(d.on === true);
-      setStandInBrief(d.on === true && typeof d.brief === "string" ? d.brief : null);
+      const lent = copy && lending() === copy && typeof d.lent === "string" ? { token: d.lent, net: copy.net, text: copy.text } : null;
+      setStandInBrief(d.on === true && typeof d.brief === "string" ? d.brief : null, lent);
       setKept(d.kept ?? 0);
       setStanding(d.standing ?? null);
     } catch {
@@ -83,6 +108,25 @@ export function useStandIn(env: Envelopes, consent: ConsentState, cell: string):
     const id = setInterval(() => void load(), BRIEF_EVERY_MS);
     return () => clearInterval(id);
   }, [can, on, load]);
+
+  // In a room that can read one: a copy of what the echo has learned, made as soon as there is enough of it (which is at once for
+  // somebody who comes back: whoever goes again after ten seconds is still played), and now and again as they play on.
+  const { nets } = useRoomView();
+  const known = useSyncExternalStore(brain.subscribe, () => enough(), () => false);
+  const where = can && on && known ? nets : NOWHERE;
+  useEffect(() => {
+    if (where.length === 0) return;
+    let here = true;
+    const lend = async () => {
+      if ((await renew(where)) && here) await load();
+    };
+    void lend();
+    const id = setInterval(() => void lend(), COPY_LOOK_MS);
+    return () => {
+      here = false;
+      clearInterval(id);
+    };
+  }, [where, load]);
 
   const send = useCallback(
     async (closing = false) => {
@@ -132,8 +176,10 @@ export function useStandIn(env: Envelopes, consent: ConsentState, cell: string):
         setOnState(yes);
         if (yes) await send();
         else {
-          // The room lets the body go when you do, from now on.
+          // The room lets the body go when you do, from now on, and one your echo is keeping elsewhere now.
+          dropLending();
           setStandInBrief(null);
+          void giveUpPlace();
           // What went is gone on the server; the envelopes here may go again after a new yes.
           envRef.current.apply((b) => ({ ...b, chain: b.chain.map((e) => (e.kept ? { ...e, kept: false } : e)) }));
         }

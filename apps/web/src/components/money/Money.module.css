@@ -81,22 +81,6 @@
 .plan :global(.btn) {
   width: 100%;
 }
-.seats {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
-  font-size: 16px;
-}
-.seats input {
-  width: 92px;
-  min-height: 46px;
-  border: 1px solid #000;
-  padding: 0 12px;
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-}
 .here {
   min-height: 56px;
   display: flex;
@@ -204,6 +188,21 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.change i.here {
+  min-height: 0;
+  font-size: 20px;
+}
+.over {
+  max-width: 760px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.over b {
+  font-weight: 500;
 }
 
 /* the stand-in for Stripe's page, which is not ours to imitate: it says what it is */

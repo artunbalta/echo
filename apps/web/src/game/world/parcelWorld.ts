@@ -33,6 +33,7 @@ import { lanternLayer } from "./lanternLayer";
  *     committed this frame rather than the one from the frame before.
  *   slice last, where there is one: it reads the same player position, and it may only act on a
  *     frame the walk layer has already reported.
+ *   sense after even that, where a page hands one in (C117): it reads every layer's last word.
  *
  * NO MOUNT MAY PASS `follow`. The player layer drives ctx.camera itself, with orbit and terrain
  * collision; PlanetWorld's provisional boom runs after the layers whenever `setFollow` is set and
@@ -75,6 +76,8 @@ import { echoMeetingLayer } from "./echoMeetingLayer";
 import { othersLayer } from "./othersLayer";
 import { animalsLayer } from "./animalsLayer";
 import { weatherLayer } from "./weatherLayer";
+import { senseLayer, type Sense } from "./senseLayer";
+import { openLives } from "@/lib/villagers/lives";
 import type { TouchControlHandle } from "./touchInput";
 import type { ReactionReading } from "@/components/world/Inspector";
 import { WORLD_EPOCH, worldClock, type WorldClock } from "@echo/planet";
@@ -114,6 +117,8 @@ export interface ParcelWorldOptions {
   touch?: TouchControlHandle;
   /** Present only where the demo's two structures stand. Absent: an ordinary parcel, no stations. */
   slice?: ParcelSliceOptions;
+  /** The page's sense (C117), where somebody plays and their echo learns from it. Absent: nothing is sensed at all. */
+  sense?: Sense;
   /**
    * The world's clock (DECISIONS C24). Defaults to the planet's own epoch, which is what every
    * mount should use; a test passes its own to hold an hour still.
@@ -164,7 +169,8 @@ export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clo
     canopyClosureLayer(),
     detailLayer(),
     playerLayer({ inputEnabled, touch }),
-    villagersLayer({ clock }),
+    // How the villagers go about their day (C121) is worked out only where somebody is there to play: a preview shows their plans.
+    villagersLayer({ clock, lives: inputEnabled ? openLives : undefined }),
     // Goats, hens, dogs, birds and fish (C55): after the villagers, whose people the dogs keep to.
     animalsLayer({ clock }),
     // The market stall on the green, on market day (C58).
@@ -175,7 +181,7 @@ export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clo
   ];
 }
 
-export function parcelLayers({ chain, lanterns, slice, inputEnabled = true, touch, clock = WORLD_CLOCK }: ParcelWorldOptions): WorldLayer[] {
+export function parcelLayers({ chain, lanterns, slice, inputEnabled = true, touch, clock = WORLD_CLOCK, sense }: ParcelWorldOptions): WorldLayer[] {
   const layers = parcelEnvironmentLayers({ slice, inputEnabled, touch, clock });
   const player = layers.find(layer => layer.name === "player") as ReturnType<typeof playerLayer>;
   const playerTile = () => { const at = player.position(); return { x: at.x, y: at.y }; };
@@ -201,5 +207,8 @@ export function parcelLayers({ chain, lanterns, slice, inputEnabled = true, touc
   layers.push(soundLayer({ clock }));
   if (lanterns && !slice) layers.push(lanternLayer());
   if (slice) layers.push(sliceLayer({ chain, playerTile, onReaction: slice.onReaction, onBeat: slice.onBeat }));
+  // What this body sees and does, ten times a second (C117): after everything, because it reads everything, and
+  // the camera where every layer above has left it.
+  if (sense) layers.push(senseLayer({ sense, clock }));
   return layers;
 }

@@ -1,6 +1,6 @@
 import { sql } from '@forenod/db';
 import { newId } from '@forenod/record';
-import type { Ctx } from './env.ts';
+import { iso, type Ctx } from './env.ts';
 export type Lang = 'en' | 'tr';
 /** a heading inside a sentence: "I" stays as it is, and the Turkish İ becomes a plain i */
 const low = (x: string): string =>
@@ -79,7 +79,7 @@ export async function post(c: Ctx, m: Mail): Promise<{ id: string; sent: boolean
   const { html, body } = render(m);
   const id = newId('mail');
   await c.db.run(
-    sql`insert into outbox (id, kind, recipient, subject, html, body) values (${id}, ${m.kind}, ${m.to}, ${m.subject}, ${html}, ${body})`,
+    sql`insert into outbox (id, kind, recipient, subject, html, body, created_at) values (${id}, ${m.kind}, ${m.to}, ${m.subject}, ${html}, ${body}, ${iso(c.now())})`,
   );
   if (!c.env.resend) return { id, sent: false };
   try {

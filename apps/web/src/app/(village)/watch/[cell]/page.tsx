@@ -15,13 +15,13 @@ import WatchVisit from "@/components/world/WatchVisit";
 import { planet } from "@/lib/planet";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Watching your echo", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Watching your echo · Forenod", robots: { index: false, follow: false } };
 
 export default async function WatchPage({ params }: { params: Promise<{ cell: string }> }) {
   const { cell } = await params;
   const { world, calibration, commons } = planet();
   return (
-    <main className="relative h-[100dvh] w-screen overflow-hidden bg-ink">
+    <main data-village="watched" className="relative h-[100dvh] w-screen overflow-hidden bg-black">
       <WatchVisit
         cell={cell}
         k={PARCEL_REGION_K}

@@ -31,16 +31,17 @@ import {
   type SelfReport,
   type Sitting,
 } from '@forenod/game';
-import { posterior, specific, type Person } from '@forenod/model';
+import { posterior, specific } from '@forenod/model';
 import { newId, seal, short, type SealedPayload } from '@forenod/record';
 import { actionType, mayI, phrase, redactText } from '@forenod/taxonomy';
 import { z } from 'zod';
 import { Fail, iso, token, type Ctx } from './env.ts';
 import { write } from './record.ts';
-import { gameOf, knownOf, type ForkData, type Played } from './person.ts';
+import { beside, gameOf, knownOf, type ForkData, type Played } from './person.ts';
 import { planOf } from './plans.ts';
 import { standings } from './agent.ts';
 import { FORKS, reason, went } from './decide.ts';
+import { asksSettled } from './lend.ts';
 import { ENOUGH, profileOf, type Line } from './profile.ts';
 import type { User } from './account.ts';
 
@@ -64,6 +65,8 @@ export interface Shown {
   /** a fork of their own: which project, and whether the agent has already gone one way, for them or by itself */ project?: string;
   taken?: boolean;
   alone?: boolean;
+  /** a teammate's fork, brought to the echo they have lent: whose it was. `taken` then says that the echo has answered, and `quiet` that it only keeps score. */
+  lent?: { by: string | null; quiet?: boolean };
 }
 /** The first crossing, the ferry of the day, five more whenever one likes, the agent's turn, and the questions it never asked. */
 export type Kind = Sitting | 'back';
@@ -155,16 +158,18 @@ export const unasked = (t: Tx, c: Ctx, u: User): Promise<any[]> =>
           order by r.type, r.at desc, r.id desc
         ) x order by (x.features->>'reversibility' in ('hard', 'irreversible')) desc, x.at desc, x.id desc limit ${BACK}`,
       );
+/** A fork their own agent stood at, or a teammate's while their echo is lent: both are put to them in the same way. */
+const isFork = (kind: string): boolean => kind === 'fork' || kind === 'lent';
 /**
- * Forks of their own projects that are still open: first what the agent is waiting for, then what it chose by itself, then what it did
- * for them, the least sure first.
+ * Forks that are still open: first what somebody is waiting for, then what an agent chose by itself, then what was done or said in their
+ * name, the least sure first.
  * Not in a sealed study, where laying the guesses open would teach the thing that is being measured.
  */
 export const openForks = (t: Tx, c: Ctx, u: User, n: number = FORKS.sitting): Promise<any[]> =>
   u.settings.pilot
     ? Promise.resolve([])
     : t.all(
-        sql`select * from questions where user_id = ${u.id} and kind = 'fork' and status in ('open', 'shown') and created_at > ${iso(c.now() - FORKS.days * 86_400_000)} order by case when (data->>'taken')::boolean then 2 when data->>'alone' is null then 0 else 1 end, (data->>'p')::float8, created_at desc limit ${n}`,
+        sql`select * from questions where user_id = ${u.id} and kind in ('fork', 'lent') and status in ('open', 'shown') and created_at > ${iso(c.now() - FORKS.days * 86_400_000)} order by case when (data->>'taken')::boolean then 2 when data->>'alone' is null then 0 else 1 end, (data->>'p')::float8, created_at desc limit ${n}`,
       );
 export interface Started {
   session: string;
@@ -240,7 +245,10 @@ async function lengthOf(t: Tx, c: Ctx, u: User, s: { id: string; kind: string })
     const played = (await t.one(
       sql`select count(*)::int as n from game_choices where session_id = ${s.id}`,
     ))!;
-    const n = ((await t.one(mine('fork')))!.n as number) + (await openForks(t, c, u)).length;
+    const n =
+      ((await t.one(mine('fork')))!.n as number) +
+      ((await t.one(mine('lent')))!.n as number) +
+      (await openForks(t, c, u)).length;
     if (!played.n && n) return Math.min(FORKS.sitting, n);
   }
   return MORE;
@@ -268,7 +276,7 @@ function question(q: any, l: Lang, order?: string[]): Omit<Shown, 'i' | 'of' | '
       options: q.data.options.map((x: string, i: number) => ({ id: String(i), label: x })),
       from: q.client ?? undefined,
     };
-  if (q.kind === 'fork') {
+  if (isFork(q.kind)) {
     const d = q.data as ForkData;
     return {
       kind: 'fork',
@@ -283,6 +291,9 @@ function question(q: any, l: Lang, order?: string[]): Omit<Shown, 'i' | 'of' | '
       ...(d.project ? { project: d.project } : {}),
       taken: d.taken,
       ...(d.alone ? { alone: true } : {}),
+      ...(q.kind === 'lent'
+        ? { lent: { by: d.by ?? null, ...(d.would === undefined ? {} : { quiet: true }) } }
+        : {}),
     };
   }
   const m = mirror(q.data);
@@ -336,10 +347,10 @@ async function deal(
   if (over) return null;
   const q = await brought(t, c, u, s.kind, { done, played: mine.length, mirrors });
   if (q) {
-    const order = q.kind === 'fork' ? mix([...WAYS.slice(0, q.data.options.length)]) : undefined;
+    const order = isFork(q.kind) ? mix([...WAYS.slice(0, q.data.options.length)]) : undefined;
     const v = question(q, s.lang, order);
     // the envelope of a fork was sealed when the agent stood at it, and that is the one to open
-    const k = q.kind === 'fork' ? await sealOf(t, q.data.seal) : await lockGuess(t, c, u, q, g, v);
+    const k = isFork(q.kind) ? await sealOf(t, q.data.seal) : await lockGuess(t, c, u, q, g, v);
     const p: Pending = {
       kind: v.kind,
       id: q.id,
@@ -483,7 +494,7 @@ const nearOffer = async (t: Tx, c: Ctx, u: User): Promise<string[]> =>
 /** Kinds close to an offer, calls it was unsure about, rare ones, and things that ran without asking. At most one a day. */
 async function fromWeek(t: Tx, c: Ctx, u: User, mirrors: boolean, near: string[]): Promise<any | null> {
   const a = await t.one(
-    sql`select * from questions where user_id = ${u.id} and status = 'open' and kind <> 'fork' order by kind = 'agent' desc, created_at limit 1`,
+    sql`select * from questions where user_id = ${u.id} and status = 'open' and kind not in ('fork', 'lent') order by kind = 'agent' desc, created_at limit 1`,
   );
   if (a) return a;
   const fork = (await openForks(t, c, u, 1))[0];
@@ -524,6 +535,30 @@ const HINDSIGHT: Record<string, [string, string]> = {
 function afterwards(q: any, option: string, l: Lang): string {
   const i = l === 'tr' ? 1 : 0;
   if (q.data.back) return HINDSIGHT[option]![i];
+  if (q.kind === 'lent')
+    return (
+      q.data.taken
+        ? q.data.pick === option
+          ? ['Your echo had said the same.', 'Yankın da bunu söylemişti.']
+          : [
+              'Your echo had said otherwise. They will hear what you chose.',
+              'Yankın başka söylemişti. Seçtiğini duyacaklar.',
+            ]
+        : q.data.would
+          ? q.data.pick === option
+            ? [
+                'Your echo would have said the same. Their agent will hear what you chose.',
+                'Yankın da bunu söylerdi. Seçtiğin, soran ajana gidecek.',
+              ]
+            : [
+                'Your echo would have said otherwise. Their agent will hear what you chose.',
+                'Yankın başka söylerdi. Seçtiğin, soran ajana gidecek.',
+              ]
+          : [
+              'Your echo didn’t know. Their agent will hear what you chose.',
+              'Yankın bilmiyordu. Seçtiğin, soran ajana gidecek.',
+            ]
+    )[i]!;
   if (q.kind === 'fork') {
     const way = went(q.data);
     return (
@@ -620,6 +655,7 @@ export async function choose(c: Ctx, u: User, x: z.infer<typeof Choose>, lang: L
       const q = (await t.one(
         sql`update questions set status = 'answered', answer = ${x.option}, answered_at = ${iso(now)}, data = data - 'via' where id = ${p.question!} returning *`,
       ))!;
+      if (q.kind === 'lent') await asksSettled(t, c, q.id, x.option);
       const v = question(q, lang);
       text = `“${v.options.find((o) => o.id === pay.guess)?.label ?? ''}”`;
       result = afterwards(q, x.option, lang);
@@ -673,11 +709,20 @@ export interface Result {
   streak: number;
   total: number;
   self: typeof SELF | null;
-  daily?: { closer: string[]; /** how many kinds today's answers moved towards an offer */ moved: number };
+  daily?: { closer: string[] };
   /** the questions it never asked: what should have been asked about, what was fine, and what is asked about already */
   back?: { first: string[]; fine: string[]; guard: { always: string[]; predicted: boolean; budget: number } };
   /** the agent's turn: where it had gone ahead for them, how often it went the way they would have, what it chose by itself, and how many are still open */
-  turn?: { taken: number; same: number; alone: number; asked: number; left: number };
+  turn?: {
+    taken: number;
+    same: number;
+    alone: number;
+    asked: number;
+    left: number;
+    /** forks of teammates, brought to their echo: how many it had answered, and how many of those the way they would have */
+    /** `would`: of those it was sure of, how many it kept to itself because it only kept score */
+    lent?: { asked: number; said: number; same: number; would: number };
+  };
 }
 /** The way the point has come, with a name at each end of the sheet, and where this sitting began. */
 export interface Way {
@@ -723,31 +768,13 @@ const askedByAgents = async (t: Tx, session: string): Promise<number> =>
   (await t.one(
     sql`select count(*)::int as n from questions where data->>'session' = ${session} and kind = 'agent' and status = 'answered'`,
   ))!.n;
-/** Which kinds of work stand nearest to an offer, and how many of them these answers moved. In a sealed study neither is said. */
-async function closer(
-  t: Tx,
-  c: Ctx,
-  u: User,
-  l: Lang,
-  before: Person,
-): Promise<{ closer: string[]; moved: number }> {
-  if (u.settings.pilot) return { closer: [], moved: 0 };
+/** Which kinds of work stand nearest to an offer, by their answers at work. No answer in the game moves one nearer. In a sealed study none is said. */
+async function closer(t: Tx, c: Ctx, u: User, l: Lang): Promise<{ closer: string[] }> {
+  if (u.settings.pilot) return { closer: [] };
   const near = (await standings(t, c, u))
     .filter((x) => x.next === 'act_and_tell' && !x.ready && x.record.ys.length >= 5)
     .sort((a, b) => a.needs.length - b.needs.length);
-  const kn = await knownOf(t, u.id);
-  const then: Person = { ...kn.person, ...before };
-  const sure = (type: string, who: Person): number => {
-    const n = kn.counts.get(type) ?? { s: 0, n: 0 };
-    const [a, b] = posterior(type, n.s, n.n, who, kn.k);
-    return a / (a + b);
-  };
-  return {
-    closer: near.slice(0, 2).map((x) => phrase(x.type, l)),
-    moved: new Set(
-      near.filter((x) => sure(x.type, kn.person) - sure(x.type, then) > 0.002).map((x) => x.type),
-    ).size,
-  };
+  return { closer: near.slice(0, 2).map((x) => phrase(x.type, l)) };
 }
 export async function resultOf(t: Tx, c: Ctx, u: User, id: string, l: Lang): Promise<Result> {
   const s = await t.one(sql`select * from game_sessions where id = ${id}`);
@@ -757,24 +784,26 @@ export async function resultOf(t: Tx, c: Ctx, u: User, id: string, l: Lang): Pro
   const called: Called[] = rows
     .map((r) => ({ scene: byId.get(r.scene)!, chose: r.option, guessed: r.guess, p: r.p, hit: r.hit }))
     .filter((x) => x.scene);
-  const forks = await t.all(
-    sql`select id, data, answer from questions where user_id = ${u.id} and kind = 'fork' and data->>'session' = ${id} and status = 'answered'`,
+  const all = await t.all(
+    sql`select id, kind, data, answer from questions where user_id = ${u.id} and kind in ('fork', 'lent') and data->>'session' = ${id} and status = 'answered'`,
   );
+  const forks = all.filter((q) => q.kind === 'fork');
+  const lent = all.filter((q) => q.kind === 'lent');
   // where they stood before this sitting
   const then = g.choices.filter(
     (x) => !rows.some((r) => r.scene === x.scene && new Date(r.at).getTime() === x.ts),
   );
   const own = estimateFor(then);
-  const thenForks = g.forks.filter((x) => !forks.some((q) => q.id === x.scene));
-  const before = thenForks.length ? estimateFor([...then, ...thenForks].sort((a, b) => a.ts - b.ts)) : own;
+  const thenBeside = beside(g).filter((x) => !all.some((q) => q.id === x.scene));
+  const before = thenBeside.length ? estimateFor([...then, ...thenBeside].sort((a, b) => a.ts - b.ts)) : own;
   const self = await t.one(sql`select user_id from self_reports where user_id = ${u.id}`);
   const base = rows.filter((r) => {
     const e = byId.get(r.scene)?.expected;
     return e && Object.entries(e).sort((a, b) => b[1] - a[1])[0]![0] === r.option;
   }).length;
-  const daily = s.kind === 'daily' ? await closer(t, c, u, l, own.traits) : null;
+  const daily = s.kind === 'daily' ? await closer(t, c, u, l) : null;
   const total = g.choices.length + g.forks.length;
-  const p = total >= ENOUGH ? portrait(g.est, l) : null;
+  const p = total + g.read >= ENOUGH ? portrait(g.est, l) : null;
   return {
     session: id,
     kind: s.kind,
@@ -795,7 +824,7 @@ export async function resultOf(t: Tx, c: Ctx, u: User, id: string, l: Lang): Pro
     self: s.kind === 'onboarding' && !self ? SELF : null,
     ...(daily ? { daily } : {}),
     ...(s.kind === 'back' ? { back: await hindsight(t, u, id) } : {}),
-    ...(s.kind === 'turn' && forks.length
+    ...(s.kind === 'turn' && all.length
       ? {
           turn: {
             taken: forks.filter((q) => q.data.taken).length,
@@ -803,6 +832,17 @@ export async function resultOf(t: Tx, c: Ctx, u: User, id: string, l: Lang): Pro
             alone: forks.filter((q) => q.data.alone).length,
             asked: forks.length,
             left: (await openForks(t, c, u, FORKS.waiting)).length,
+            ...(lent.length
+              ? {
+                  lent: {
+                    asked: lent.length,
+                    said: lent.filter((q) => q.data.taken || q.data.would).length,
+                    same: lent.filter((q) => (q.data.taken || q.data.would) && q.data.pick === q.answer)
+                      .length,
+                    would: lent.filter((q) => q.data.would).length,
+                  },
+                }
+              : {}),
           },
         }
       : {}),
@@ -812,7 +852,7 @@ export interface You {
   portrait: Portrait | null;
   trail: Way | null;
   /** what an agent is told, the way they have left it */ note: Line[];
-  counts: { scenes: number; forks: number; days: number };
+  counts: { scenes: number; forks: number; days: number; /** out of their own past reviews */ past: number };
   /** what their agents decided for them, and how often it was what they would have done */
   agent: { taken: number; settled: number; same: number; left: number };
   /** what they wrote in their own words, the newest first */ said: {
@@ -838,7 +878,7 @@ export interface Work {
 export const youOf = (c: Ctx, u: User, l: Lang): Promise<You> =>
   c.db.as(u.id, async (t) => {
     const g = await gameOf(t, u.id);
-    const p = g.choices.length + g.forks.length >= ENOUGH ? portrait(g.est, l) : null;
+    const p = g.choices.length + g.forks.length + g.read >= ENOUGH ? portrait(g.est, l) : null;
     const n = (await t.one(
       sql`select count(distinct (at at time zone ${u.tz || 'UTC'})::date)::int as days from game_choices where user_id = ${u.id}`,
     ))!;
@@ -849,7 +889,7 @@ export const youOf = (c: Ctx, u: User, l: Lang): Promise<You> =>
       portrait: p,
       trail: p && wayOf(g, 0, p, l),
       note: p ? (await profileOf(t, u)).lines : [],
-      counts: { scenes: g.choices.length, forks: g.forks.length, days: n.days },
+      counts: { scenes: g.choices.length, forks: g.forks.length, days: n.days, past: g.read },
       agent: {
         taken: f.taken,
         settled: f.settled,
@@ -892,7 +932,15 @@ export const forget = (c: Ctx, u: User, id: string): Promise<{ ok: true }> =>
     await t.run(
       sql`update game_sessions set pending = null where user_id = ${u.id} and finished_at is null and pending->>'question' = ${id}`,
     );
-    if (!(await t.run(sql`delete from questions where id = ${id} and user_id = ${u.id} and kind = 'fork'`)))
+    // of a question a teammate brought, the letters go as well. That there was one stays counted.
+    await t.run(
+      sql`update asks set forgotten = true, pick = null, beside = null, answer = null, p = null where question = ${id}`,
+    );
+    if (
+      !(await t.run(
+        sql`delete from questions where id = ${id} and user_id = ${u.id} and kind in ('fork', 'lent')`,
+      ))
+    )
       throw new Fail(404, 'no_question');
     return { ok: true };
   });

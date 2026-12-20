@@ -1,0 +1,235 @@
+/* One sheet of white paper, as /walk is: ink, hairlines, and two drawings of the same size. */
+.page {
+  height: 100dvh;
+  overflow-y: auto;
+  background: #fff;
+  color: #000;
+  font:
+    400 15px/1.45 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.008em;
+  font-variant-numeric: tabular-nums;
+}
+.sheet {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 28px 48px;
+  display: grid;
+  gap: 22px;
+}
+.head {
+  display: grid;
+  gap: 6px;
+}
+.head h1 {
+  margin: 0;
+  max-width: 24ch;
+  font-size: clamp(24px, 3.6vw, 40px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.quiet {
+  margin: 0;
+  max-width: 62ch;
+  font:
+    italic 400 18px/1.35 "Times New Roman",
+    Times,
+    serif;
+  letter-spacing: 0;
+  color: #595959;
+}
+.page p {
+  margin: 0;
+  max-width: 68ch;
+}
+.page a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.legend {
+  font-size: 13px;
+  color: #595959;
+}
+
+/* the two */
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.one {
+  display: grid;
+  padding: 0;
+  border: 1px solid #d9d9d9;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.one canvas {
+  display: block;
+  width: 100%;
+  height: min(58vh, 46vw, 500px);
+}
+.one span {
+  padding: 11px 12px;
+  border-top: 1px solid #d9d9d9;
+  font-size: 17px;
+}
+.one:not(:disabled) span {
+  background: #000;
+  color: #fff;
+}
+.one:hover:not(:disabled),
+.one[data-pressed] {
+  border-color: #000;
+}
+.one:disabled {
+  cursor: default;
+}
+
+/* after */
+.after,
+.made,
+.count {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.main,
+.page button[data-main] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid #000;
+  background: #000;
+  color: #fff;
+  font-size: 17px;
+  text-decoration: none;
+}
+.page a.main {
+  color: #fff;
+  text-decoration: none;
+}
+.back,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.back code {
+  padding: 8px 10px;
+  border: 1px solid #d9d9d9;
+  font:
+    400 13px/1.3 ui-monospace,
+    Menlo,
+    monospace;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.page button:not(.one):not([data-main]) {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.page button[data-main] {
+  border-radius: 0;
+  font-family: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.page button:disabled:not(.one) {
+  color: #595959;
+  border-color: #a6a6a6;
+  background: #fff;
+  cursor: default;
+}
+
+/* what one types, and what one pastes */
+.made,
+.count {
+  width: 100%;
+}
+.made label,
+.count label {
+  max-width: 62ch;
+}
+.page input,
+.page textarea {
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  /* a phone zooms in on anything smaller */
+  font-size: 16px;
+}
+.page input {
+  height: 46px;
+  padding: 0 12px;
+}
+.made > input {
+  width: min(100%, 680px);
+}
+.page textarea {
+  width: min(100%, 680px);
+  padding: 10px 12px;
+  resize: vertical;
+}
+.page ::placeholder {
+  color: #767676;
+  opacity: 1;
+}
+.row output {
+  font-size: 13px;
+  color: #595959;
+}
+.count {
+  padding-top: 22px;
+  border-top: 1px solid #d9d9d9;
+}
+.page :is(a, button, input, textarea):focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    padding: 18px 14px 32px;
+    gap: 14px;
+  }
+  .quiet {
+    font-size: 16px;
+  }
+  /* one above the other, and both on the first screen */
+  .two {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .one canvas {
+    height: min(29dvh, 78vw);
+  }
+  .one span {
+    padding: 8px 12px;
+  }
+  .made > input,
+  .row input {
+    width: 100%;
+  }
+}

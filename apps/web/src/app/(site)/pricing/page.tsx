@@ -39,6 +39,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
           <div className={p.rows} style={{ marginTop: 26 }}>
             <div>
               <span>
+                {t('A team tries it first', 'Takım önce dener')}
+                <small>
+                  {t(
+                    'Thirty days for $500, once. It comes off your first month. Two tests are fixed before it starts; if it misses either, do not go on.',
+                    'Otuz gün, bir kez 500 dolar. Kalırsan ilk ayından düşülür. İki sınav baştan bellidir; birini bile tutturamazsa devam etme.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
                 {t('If you stop paying', 'Ödemeyi bırakırsan')}
                 <small>
                   {t(

@@ -9,8 +9,10 @@ import { createServer } from "node:http";
 import { Server } from "@colyseus/core";
 import { Encoder } from "@colyseus/schema";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { VILLAGE_ROOM } from "@echo/shared";
+import { ROOM_MESSAGE_MAX, ROOM_VILLAGES, VILLAGE_ROOM } from "@echo/shared";
 
+import { networks } from "./mind.js";
+import { warm } from "./played.js";
 import { VillageRoom } from "./VillageRoom.js";
 import { WorldRoom } from "./WorldRoom.js";
 
@@ -36,7 +38,9 @@ const httpServer = createServer((req, res) => {
 // Shutting down is this file's (below), once: Colyseus's own signal handler would run beside it, and the
 // second of the two to call `gracefullyShutdown` exits the process at once, before the rooms have closed.
 const gameServer = new Server({
-  transport: new WebSocketTransport({ server: httpServer }),
+  // The transport takes no message over 4 KB unless told to, and closes the connection of whoever sends one: a brief
+  // is nearly that by itself, and the copy that may come beside it (C119) is several times as large.
+  transport: new WebSocketTransport({ server: httpServer, maxPayload: ROOM_MESSAGE_MAX }),
   gracefullyShutdown: false,
 });
 
@@ -54,6 +58,18 @@ httpServer.listen(PORT, HOST, () => {
   if (!process.env.ECHO_WEB_URL) {
     console.warn("[echo-realtime] ECHO_WEB_URL is not set: what an echo did while it kept a place is not kept with its person's record");
   }
+  // Which shared networks there are to play by (C119), and the ground they would play on, drawn up now: the first body
+  // an echo is given would hold everybody up for half a second otherwise.
+  setImmediate(() => {
+    const nets = networks();
+    if (!nets.length) return console.warn("[echo-realtime] no shared network here: an echo walks its person's own way back (C104), and plays nowhere");
+    console.log(`[echo-realtime] echoes play by: ${nets.join(", ")}`);
+    try {
+      warm(ROOM_VILLAGES);
+    } catch (e) {
+      console.warn(`[echo-realtime] the village could not be drawn up beforehand: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  });
 });
 
 /**

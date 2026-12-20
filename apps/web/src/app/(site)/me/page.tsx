@@ -9,7 +9,9 @@ import { Directions, Whens, waysText } from '@/components/game/Known';
 import Point from '@/components/game/Point';
 import type { Portrait, Way } from '@/components/game/types';
 import Note from '@/components/me/Note';
+import Past, { type PastRow } from '@/components/me/Past';
 import Said from '@/components/me/Said';
+import Walked from '@/components/me/Walked';
 import Work, { type Asked } from '@/components/me/Work';
 import p from '@/components/Paper.module.css';
 import s from '@/components/me/Me.module.css';
@@ -22,34 +24,22 @@ interface You {
   portrait: Portrait | null;
   trail: Way | null;
   note: { key: string; en: string; tr: string }[];
-  counts: { scenes: number; forks: number; days: number };
+  counts: { scenes: number; forks: number; days: number; past: number };
   agent: { taken: number; settled: number; same: number; left: number };
   said: { seal: string; title: string; text: string }[];
   work: Asked[];
 }
-/** Everything the game has made of somebody, for nobody but them. */
+/** Everything that is known of somebody, for nobody but them. What the village has learned is in their own browser, and read there. */
 export default async function Page() {
   const [{ lang, t }, who] = [await here(), await me()];
   const r = (await cookies()).has('forenod') ? await load<You>('/you') : null;
   const y = r?.ok ? r.data : null;
   const is = y?.portrait;
+  const past = y && who.user ? ((await load<{ rows: PastRow[] }>('/learn')).data?.rows ?? []) : [];
   if (!y || !is)
     return (
       <Paper on="/me" app={!!who.user}>
-        <div className={`${p.main} ${s.none}`}>
-          <h1>{t('I don’t know you yet.', 'Seni daha tanımıyorum.')}</h1>
-          <p className={p.lead}>
-            {t(
-              'Play a little, the way you really would. What I see of you appears here, and nobody else sees it.',
-              'Biraz oyna, gerçekte nasılsan öyle. Senden gördüğüm burada belirir, başka kimse görmez.',
-            )}
-          </p>
-          <p className={p.actions}>
-            <Link className="btn" href="/play">
-              {t('Play', 'Oyna')} <Arrow />
-            </Link>
-          </p>
-        </div>
+        <Walked lang={lang} arrow={<Arrow />} />
       </Paper>
     );
   const a = y.agent;
@@ -63,8 +53,8 @@ export default async function Page() {
             <p className={`${p.says} ${s.lines}`}>{is.lines.join(' ')}</p>
             <p className={p.note}>
               {t(
-                `From ${seen} choices${y.counts.days > 1 ? ` on ${y.counts.days} days` : ''}${y.counts.forks ? `, ${y.counts.forks} of them in your own projects` : ''}. Every one you make moves the point.`,
-                `${y.counts.days > 1 ? `${y.counts.days} günde ` : ''}${seen} seçimden${y.counts.forks ? `, ${y.counts.forks} tanesi kendi projelerinde` : ''}. Yaptığın her seçim noktayı kaydırır.`,
+                `From ${seen} choices${y.counts.days > 1 ? ` on ${y.counts.days} days` : ''}${y.counts.forks ? `, ${y.counts.forks} of them in your own projects` : ''}${y.counts.past ? `, and ${y.counts.past} read out of your past reviews` : ''}. Every one you make moves the point.`,
+                `${y.counts.days > 1 ? `${y.counts.days} günde ` : ''}${seen} seçimden${y.counts.forks ? `, ${y.counts.forks} tanesi kendi projelerinde` : ''}${y.counts.past ? `, bir de geçmiş incelemelerinden okunan ${y.counts.past} seçimden` : ''}. Yaptığın her seçim noktayı kaydırır.`,
               )}
             </p>
             <div className={p.actions}>
@@ -83,6 +73,8 @@ export default async function Page() {
           </div>
           {y.trail && <Point way={y.trail} lang={lang} />}
         </div>
+
+        <Walked part lang={lang} arrow={<Arrow />} />
 
         {is.rules.length > 0 && (
           <section className={`${p.part} ${s.pair}`} id="first">
@@ -135,6 +127,21 @@ export default async function Page() {
               </p>
             </div>
             <Work lang={lang} rows={y.work} tz={(who.user as any)?.tz} />
+          </section>
+        )}
+
+        {past.length > 0 && (
+          <section className={`${p.part} ${s.pair}`} id="past">
+            <div>
+              <h2>{t('From your past.', 'Geçmişinden.')}</h2>
+              <p className={p.lead}>
+                {t(
+                  'What your own computer read out of your old reviews. A machine read it, by rules, and about one in three is read wrongly. Delete what is not you.',
+                  'Kendi bilgisayarının eski incelemelerinden okuduğu. Bunu kurallarla bir makine okudu, üçte biri yanlış okunmuş olabilir. Sen olmayanı sil.',
+                )}
+              </p>
+            </div>
+            <Past lang={lang} rows={past} tz={(who.user as any)?.tz} />
           </section>
         )}
 

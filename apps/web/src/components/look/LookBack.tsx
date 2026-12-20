@@ -23,6 +23,37 @@ const Arrow = ({ down }: { down?: boolean }) => (
   </svg>
 );
 
+/** The same for a team, added up by hand: no page of ours is in between. */
+function Team({ lang, where }: { lang: Lang; where: Where }) {
+  const t = sayIn(lang);
+  const run = where.local ? 'forenod' : 'npx forenod';
+  return (
+    <section className={p.part}>
+      <h2>{t('For a whole team', 'Bütün bir ekip için')}</h2>
+      <div className={s.two}>
+        <div>
+          <p className={p.lead}>
+            {t(
+              'Each of you runs one command and gets a short line of counts. One of you adds the lines up into one page: how many things your agents did without asking, and how many of them reached other people.',
+              'Herkes tek komut çalıştırır ve sayılardan oluşan kısa bir satır alır. Biriniz satırları tek sayfada toplar: ajanlarınız sormadan kaç iş yaptı, kaçı başkalarına ulaştı.',
+            )}
+          </p>
+          <p className={`${p.note} ${s.free}`}>
+            {t(
+              'Free, and without an account. Nothing is sent: the lines go from hand to hand, and the page is made on your own computer.',
+              'Ücretsiz, hesap istemez. Hiçbir şey gönderilmez: satırlar elden ele geçer, sayfa kendi bilgisayarında yapılır.',
+            )}
+          </p>
+        </div>
+        <div className={s.lines}>
+          <Copy lang={lang} text={`${run} lookback --team`} />
+          <Copy lang={lang} text={`${run} lookback --team ${t('<line> <line> …', '<satır> <satır> …')}`} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** What the agent did without asking. The count comes in behind the # of the address and goes nowhere from here. */
 export default function LookBack({ lang, where }: { lang: Lang; where: Where }) {
   const t = sayIn(lang);
@@ -61,6 +92,7 @@ export default function LookBack({ lang, where }: { lang: Lang; where: Where }) 
             'Bir örnek. Her kare ajanın yaptığı bir iş, sırasıyla. Beyazlar, sorduğu anlar.',
           )}
         </p>
+        <Team lang={lang} where={where} />
       </div>
     );
 
@@ -144,6 +176,7 @@ export default function LookBack({ lang, where }: { lang: Lang; where: Where }) 
           )}
         </div>
       </div>
+      <Team lang={lang} where={where} />
     </div>
   );
 }

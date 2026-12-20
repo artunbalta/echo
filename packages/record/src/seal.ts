@@ -7,7 +7,7 @@ export interface Seal {
   commitment: string;
 }
 /** commitment = SHA-256(salt || canonical(prediction)), salt fresh and 16 bytes long */
-export function seal(payload: SealedPayload, salt = bytesToHex(randomBytes(16))): Seal {
+export function seal<T extends object = SealedPayload>(payload: T, salt = bytesToHex(randomBytes(16))): Seal {
   return { salt, commitment: commit(payload, salt) };
 }
 export const commit = (payload: unknown, salt: string): string => {

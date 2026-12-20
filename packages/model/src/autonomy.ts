@@ -5,7 +5,6 @@ import { specific, type Posterior } from './predict.ts';
 export type Level = 'ask' | 'act_and_tell' | 'act_quietly';
 export interface Bar {
   min: number;
-  minGame: number;
   q: number;
   noRejectionIn: number;
   accuracy: number;
@@ -20,10 +19,9 @@ export interface Bar {
   breaker: number;
   breakerDays: number;
 }
-/** The rules for earning autonomy (spec 9.6). */
+/** The rules for earning autonomy (spec 9.6). The same for everybody: whatever somebody did in the game, none of these gets smaller. */
 export const BAR: Bar = {
   min: 30,
-  minGame: 20,
   q: 0.9,
   noRejectionIn: 10,
   accuracy: 0.9,
@@ -38,11 +36,10 @@ export const BAR: Bar = {
   breaker: 2,
   breakerDays: 7,
 };
-export const LONGER: Pick<Bar, 'min' | 'minGame' | 'q'> = { min: 60, minGame: 40, q: 0.95 };
+export const LONGER: Pick<Bar, 'min' | 'q'> = { min: 60, q: 0.95 };
 /** Handed over in one tool already: the record stands as the prior in the next one, so ten decisions there are enough (spec 12.8). */
-export const NEXT_TOOL: Pick<Bar, 'min' | 'minGame' | 'sealed' | 'accuracyOver' | 'days'> = {
+export const NEXT_TOOL: Pick<Bar, 'min' | 'sealed' | 'accuracyOver' | 'days'> = {
   min: 10,
-  minGame: 10,
   sealed: 8,
   accuracyOver: 10,
   days: 1,
@@ -51,7 +48,6 @@ export const NEXT_TOOL: Pick<Bar, 'min' | 'minGame' | 'sealed' | 'accuracyOver' 
 export const REHEARSAL: Bar = {
   ...BAR,
   min: 4,
-  minGame: 4,
   q: 0.6,
   noRejectionIn: 3,
   accuracy: 0.5,
@@ -71,7 +67,8 @@ export interface TypeRecord {
   ys: (0 | 1)[];
   hits: boolean[];
   days: string[];
-  post: Posterior;
+  /** what the guesses are made from: the game leans on where it starts */ post: Posterior;
+  /** the same answers with nothing out of the game in it */ plain: Posterior;
   level: Level;
   never?: boolean;
   rolledBackAt?: number;
@@ -83,7 +80,6 @@ export interface Overall {
   firstAt: number | null;
   n: number;
   now: number;
-  gamePassed: boolean;
   paused: boolean;
 }
 export type Need = {
@@ -103,7 +99,9 @@ export function standing(r: TypeRecord, o: Overall, bar: Bar = BAR): Standing {
   const long = a.grantable === 'longer' && bar === BAR;
   const b = { ...bar, ...(long ? LONGER : {}), ...(r.elsewhere && bar === BAR ? NEXT_TOOL : {}) };
   const n = r.ys.length;
-  const q05 = betaQuantile(0.05, ...r.post);
+  // every rule about being sure is put to both readings: the game may hold an offer back, and never bring one forward
+  const both = [r.post, r.plain];
+  const q05 = Math.min(...both.map((p) => betaQuantile(0.05, ...p)));
   const needs: Need[] = [];
   const out = (next: Level | null): Standing => ({
     type: r.type,
@@ -122,8 +120,7 @@ export function standing(r: TypeRecord, o: Overall, bar: Bar = BAR): Standing {
   const days = o.firstAt === null ? 0 : Math.floor((o.now - o.firstAt) / 86_400_000);
   if (days < b.shadowDays) needs.push({ kind: 'shadow_days', left: b.shadowDays - days });
   if (o.n < b.shadowN) needs.push({ kind: 'shadow_n', left: b.shadowN - o.n });
-  const min = o.gamePassed ? b.minGame : b.min;
-  if (n < min) needs.push({ kind: 'decisions', left: min - n });
+  if (n < b.min) needs.push({ kind: 'decisions', left: b.min - n });
   const last = r.ys.slice(-b.noRejectionIn);
   const lastNo = last.lastIndexOf(0);
   if (lastNo >= 0) needs.push({ kind: 'approvals', left: b.noRejectionIn - (last.length - 1 - lastNo) });
@@ -132,21 +129,27 @@ export function standing(r: TypeRecord, o: Overall, bar: Bar = BAR): Standing {
   const seen = new Set(r.days).size;
   if (seen < b.days) needs.push({ kind: 'days', left: b.days - seen });
   const hits = r.hits.slice(-b.accuracyOver);
-  if (n >= min && hits.length < b.sealed) needs.push({ kind: 'sealed', left: b.sealed - hits.length });
+  if (n >= b.min && hits.length < b.sealed) needs.push({ kind: 'sealed', left: b.sealed - hits.length });
   if (hits.length && hits.filter(Boolean).length / hits.length < b.accuracy)
     needs.push({ kind: 'accuracy', left: 1 });
   // sure enough that the person says yes nearly always, and sure enough that the permission would really be used: one that asks every time is no offer
-  const enough = (k: number): boolean => {
-    const post: Posterior = [r.post[0] + k, r.post[1]];
-    return (
-      betaQuantile(0.05, ...post) >= b.q &&
-      specific(r.type, post, { novelty: 'routine', reversibility: a.rev }) >= b.minP
-    );
-  };
-  if (n >= min && !enough(0)) {
-    let k = 1;
-    while (k < 400 && !enough(k)) k++;
-    needs.push({ kind: 'sure', left: k });
+  const enough = (k: number): boolean =>
+    both.every(([yes, no]) => {
+      const post: Posterior = [yes + k, no];
+      return (
+        betaQuantile(0.05, ...post) >= b.q &&
+        specific(r.type, post, { novelty: 'routine', reversibility: a.rev }) >= b.minP
+      );
+    });
+  if (n >= b.min && !enough(0)) {
+    // more yeses only ever make it surer, so the number still missing can be closed in on from both sides
+    let [short, left] = [0, 400];
+    while (left - short > 1) {
+      const k = (short + left) >> 1;
+      if (enough(k)) left = k;
+      else short = k;
+    }
+    needs.push({ kind: 'sure', left });
   }
   return out('act_and_tell');
 }

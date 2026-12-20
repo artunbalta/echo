@@ -62,7 +62,7 @@ for (const height of [568, 664]) {
   });
 }
 
-test("a link's tag survives a press on Play before the page has woken up", async ({ page }) => {
+test("a link's tag survives a press on the main button before the page has woken up", async ({ page }) => {
   const sent = await site(page);
   // No script on the landing: what a slow phone is for its first seconds.
   const onLanding = () => page.url() === "about:blank" || new URL(page.url()).pathname === "/echo";
@@ -70,8 +70,9 @@ test("a link's tag survives a press on Play before the page has woken up", async
   await page.goto("/echo?ref=x");
   expect(await page.evaluate(() => sessionStorage.getItem("echo.ref")), "the landing woke up after all").toBeNull();
   await page.locator("[data-first-play]").click();
-  await expect(page.locator("[data-story-scene]")).toBeVisible();
-  await expect.poll(() => sent.steps.find((s) => s.step === "play")).toEqual({ step: "play", ref: "x" });
+  // Straight into the world (C116), and the world is where the tag is first counted.
+  await expect(page).toHaveURL(/\/parcel\/84dcee5ffffffff$/);
+  await expect.poll(() => sent.steps.find((s) => s.step === "arrived"), { timeout: 60_000 }).toEqual({ step: "arrived", ref: "x" });
 });
 
 test("with no parcel to hold, none is spoken of and the list still takes an email", async ({ page }) => {

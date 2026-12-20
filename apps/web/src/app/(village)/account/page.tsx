@@ -81,7 +81,7 @@ const COPY: Record<
     notErasedWhy: (what) => `Some of your data is still on the server and the erasure stopped rather than pretend otherwise. Nothing was cleared locally, so you can try again. If it keeps failing, this needs a person: ${what}`,
     erased: "Erased.",
     erasedLine: "No one knows you here again, not even your echo.",
-    countLeft: "One thing could not be reached: what you added to a village's count. The envelopes in a village (O) can remove it.",
+    countLeft: "One thing could not be reached: what you added to a village's count. Erase everything once more, later, and it goes too.",
     back: "Back to the village",
   },
   tr: {
@@ -112,7 +112,7 @@ const COPY: Record<
     notErasedWhy: (what) => `Verilerinin bir kısmı hâlâ sunucuda; silme işlemi, olmuş gibi yapmak yerine durdu. Bu tarayıcıda hiçbir şey temizlenmedi, yeniden deneyebilirsin. Yine olmazsa buna bir insanın bakması gerekiyor: ${what}`,
     erased: "Silindi.",
     erasedLine: "Burada seni yine kimse tanımıyor, yankın bile.",
-    countLeft: "Bir şeye ulaşılamadı: bir köyün sayımına eklediklerin. Köydeki zarflar (O) bunu kaldırabilir.",
+    countLeft: "Bir şeye ulaşılamadı: bir köyün sayımına eklediklerin. Daha sonra her şeyi bir kez daha sil, o da gider.",
     back: "Köye dön",
   },
 };

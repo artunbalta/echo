@@ -21,7 +21,7 @@ const clock = (at: Date | string, l: Lang, tz: string, day = false): string =>
     hour12: false,
     ...(day ? { weekday: 'short' } : {}),
   }).format(new Date(at));
-const percent = (x: number, l: Lang): string =>
+export const percent = (x: number, l: Lang): string =>
   l === 'tr' ? `%${Math.round(x * 100)}` : `${Math.round(x * 100)}%`;
 
 interface Run {

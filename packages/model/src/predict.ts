@@ -100,6 +100,19 @@ export function specific(
 /** A yes and a no count of this person's own for one kind of work. */
 export type OwnCounts = Record<string, [yes: number, n: number]>;
 /**
+ * The more careful of two readings: the guess as it is, which the game may lean on, and the one their answers at work bear by themselves.
+ * Whether to ask is always put to this one, so nothing somebody does in the game can spare them a question. It can only add one.
+ */
+export const careful = (
+  type: string,
+  posts: Record<string, Posterior>,
+  counts: OwnCounts,
+  x: { novelty: Novelty; reversibility: Reversibility },
+): number => {
+  const alone = posterior(type, ...(counts[type] ?? ([0, 0] as const)));
+  return Math.min(specific(type, posts[type] ?? alone, x), specific(type, alone, x));
+};
+/**
  * Why the guess is what it is, in a form that can be sealed with it and read again years later. Only numbers and kinds: `own 41/43; people 0.93; first`.
  * `by` names the kind that decided, when one request holds several.
  */

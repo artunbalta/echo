@@ -44,7 +44,7 @@ import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { subjectOf, subjectRejection } from "@/lib/subject";
 import { villageStore } from "@/lib/villageStore";
 import { refuseBarred } from "@/lib/moderation";
-import { whereNow } from "@/lib/villager";
+import { metresFrom, whereNow } from "@/lib/villager";
 import { loadVillage } from "@/lib/villageTalk";
 
 export const runtime = "nodejs";
@@ -52,7 +52,7 @@ export const dynamic = "force-dynamic";
 
 const CELL = /^[0-9a-f]{15}$/;
 const PERSON = /^[0-9a-f]{16}$/;
-/** How near a villager out of doors must be to be handed something, metres: an arm, and frames that disagree. */
+/** How near a villager out of doors must be to be handed something, metres: an arm, how far aside of their way they may be (C121), and frames that disagree. */
 const TRADE_REACH_M = 8;
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
   const w = whereNow(s, village.plan, me, day, hour, changes);
   if (w && w.visible) {
     if (w.boat !== null) return bad("at_sea", 409);
-    if (Math.hypot(w.x - pos.x, w.y - pos.y) > TRADE_REACH_M) return bad("too_far", 403);
+    if (metresFrom(s, village.plan, me, day, hour, changes, pos) > TRADE_REACH_M) return bad("too_far", 403);
   } else {
     const home = residentsOn(s, village.plan, day).find((r) => r.person.id === me.id)?.plot;
     const d = dayPlans(s, village.plan, day, changes).plans.find((x) => x.person === me.id);

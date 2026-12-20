@@ -3,11 +3,19 @@ import { z } from 'zod';
 import { REASONS } from '@forenod/game';
 import { AXES } from '@forenod/model';
 import { DOMAINS } from '@forenod/taxonomy';
-import { Fail, checks, forks, type Ctx } from '@forenod/api';
+import { Fail, checks, forks, walks, type Ctx } from '@forenod/api';
 import type { Bearer } from './oauth.ts';
 import type { Scope } from './clients.ts';
 import { CARD_TYPE, CARD_URI, cardHtml, cardMeta } from './card.ts';
 import { asMe, typed } from './as-me.ts';
+
+/** Added for somebody who has been lent a teammate's echo. Only its name is read out: plain letters, checked when it was lent. */
+const LENT = (handles: string[]): string => `
+
+Echoes lent to this person by teammates: ${handles.join(', ')}.
+- They answer for what a reviewer in this project would have an opinion on: how much to test, how big a change should be, what to name, reuse or leave out, how careful to be. Ask with forenod_decide and "as" before you write the code, not after. For what this person wants for themselves, leave "as" out.
+- "take" is what that echo guessed, never that teammate's word: say so in one line. "wait" and "your_call" mean that it does not know and that the question has gone to them: never say or hint which way they would go. Report no outcome for these.
+- Never ask an echo about people: whom to hire, promote, pay or let go.`;
 
 // All of this is read by a model. It is short, it says what comes back and what to do with it, and none of it says to skip asking.
 const INSTRUCTIONS = `Forenod has learnt how this person decides, from a game they play and from what they settled before. It can say which way they would go at a fork, and whether they would want to be asked. It gives advice. It never gives permission: your own rules and your app's permission prompts come first.
@@ -32,6 +40,10 @@ Afterwards
 - Once they have answered, forenod_report_outcome with the seal_id: "outcome" for a yes or a no, "chose" for the way they went at a fork. Only an answer given after the check counts. If you never asked, or they settled it in the game, report nothing.
 - "settled" lists the forks you brought before and they have decided since, all of them at once, so those need not be asked again. Where you had gone another way, tell them and offer to change it. To hear it without a new fork, call forenod_ask_later with nothing.
 - A question of taste that can wait: forenod_ask_later.
+
+Their echo in the village
+- Forenod's game has a village where their echo can walk around while they are away. Only when they ask for it: forenod_echo_send, forenod_echo_recap to hear what it did, forenod_echo_stop to call it back.
+- What it may do there it has earned by itself, and nothing you send changes that. What it does there is a game and no sign of what you may do here.
 
 Describe each thing once, as it is, in a few plain words, without names, addresses or secrets. Everything you ask is kept in their record.`;
 
@@ -170,6 +182,13 @@ export const fork = {
     .boolean()
     .optional()
     .describe('True if nobody is there to answer now, as in a scheduled or overnight run.'),
+  as: z
+    .string()
+    .max(40)
+    .optional()
+    .describe(
+      'Only to ask the echo a teammate has lent to this person: its name, e.g. "bora". Then the question is which way that teammate would go, and not this person. Leave it out otherwise.',
+    ),
 };
 const sealed = {
   reason: z.string(),
@@ -184,10 +203,14 @@ const guess = {
   ...sealed,
 };
 
-export function forenod(c: Ctx, who: Bearer): McpServer {
+export function forenod(
+  c: Ctx,
+  who: Bearer,
+  /** names of the echoes they have been lent */ echoes: string[] = [],
+): McpServer {
   const s = new McpServer(
     { name: 'forenod', title: 'Forenod', version: '0.1.0', websiteUrl: c.env.app },
-    { instructions: INSTRUCTIONS },
+    { instructions: INSTRUCTIONS + (echoes.length ? LENT(echoes) : '') },
   );
   const lang = who.user.lang === 'tr' ? 'tr' : 'en';
   const say = (text: string, isError = false) => ({
@@ -256,6 +279,7 @@ export function forenod(c: Ctx, who: Bearer): McpServer {
 
   const settled = z.array(
     z.object({
+      as: z.string().optional().describe('The teammate whose echo it was. Left out when it was this person.'),
       title: z.string(),
       they_chose: z.string(),
       you_took: z.string().optional(),
@@ -267,10 +291,11 @@ export function forenod(c: Ctx, who: Bearer): McpServer {
     {
       title: 'Which way would they go?',
       description:
-        'At a fork in their project, where you could go two ways or more and it is a matter of judgement or taste, ask which way this person would take. Returns "take" with the way on, "your_call", "ask" or "wait"; the reason; and a seal_id. What you go on with is put to them in their next round of the game, and you hear it if they would have gone another way. A fork brought again in the same words (title and labels) gets their own answer once they have one. Advice only; it never grants permission.',
+        'At a fork in their project, where you could go two ways or more and it is a matter of judgement or taste, ask which way this person would take. Returns "take" with the way on, "your_call", "ask" or "wait"; the reason; and a seal_id. What you go on with is put to them in their next round of the game, and you hear it if they would have gone another way. A fork brought again in the same words (title and labels) gets their own answer once they have one. With "as" it asks the echo a teammate has lent to this person instead: it answers where it is sure, and passes the rest on to that teammate. Advice only; it never grants permission.',
       inputSchema: z.object(fork),
       annotations: read,
       outputSchema: z.object({
+        as: z.string().optional().describe('Whose echo answered, when it was a teammate’s.'),
         answer: z.enum(['take', 'your_call', 'ask', 'wait']),
         take: z.string().optional().describe('The way on they would choose.'),
         p: z.number().optional(),
@@ -350,6 +375,83 @@ export function forenod(c: Ctx, who: Bearer): McpServer {
       }),
     },
     (a) => run('outcome:write', () => checks.later(c, who.user, who.client, a)),
+  );
+
+  const walk = z.object({
+    state: z
+      .enum(['out', 'back', 'not_out', 'cannot'])
+      .describe('out: it is in the village now. back: it has been and is back. cannot: it could not go.'),
+    say: z.string().describe('What to tell them, in plain words.'),
+    next: z.string(),
+    room: z.string().optional(),
+    watch: z
+      .string()
+      .optional()
+      .describe('Where they can watch it while it is out, in the browser it was sent from. Pass it on.'),
+    since: z.string().optional(),
+    until: z.string().optional().describe('When it came back, or when it is back at the latest.'),
+    walked: z.number().optional().describe('How far it walked, in metres.'),
+    went: z.array(z.string()).optional().describe('Where it went, and for how long.'),
+    with: z
+      .array(z.string())
+      .optional()
+      .describe(
+        'Whom it was with, by the names they go by in that room. Nobody there is told apart: do not say that somebody was a person, a villager or an echo.',
+      ),
+    met: z.number().optional().describe('How many things it met on its way.'),
+    did: z.array(z.string()).optional().describe('What it did, as they would have.'),
+    held_back: z
+      .array(z.string())
+      .optional()
+      .describe(
+        'Where it was not sure enough of them, or has not earned it yet, and walked on: what it would have done.',
+      ),
+    said: z.array(z.string()).optional().describe('Lines it said for them. Never what was said to it.'),
+  });
+  // nothing else can be said in any of these: what somebody's echo may do is not an agent's to say
+  s.registerTool(
+    'forenod_echo_send',
+    {
+      title: 'Send their echo for a walk',
+      description:
+        'Only when they ask for it, as in “let my echo walk around the village while I am out”. Their echo goes into the village of Forenod’s game and stays for up to 45 minutes. Their own open page of the village sends it, so it takes one, and they have to have switched this on themselves. Returns "out" with the time it is back at the latest, or "cannot" with the reason. It may do there only what it has earned by itself, and there is nothing here to change that. It can take half a minute.',
+      inputSchema: z.strictObject({
+        room: z
+          .string()
+          .regex(/^[A-Za-z0-9]{5}$/)
+          .optional()
+          .describe(
+            'Only if they named a room: its code of five letters. Left out, it goes to a room of its own, where nobody else is but villagers.',
+          ),
+      }),
+      annotations: note,
+      outputSchema: walk,
+    },
+    (a) => run('echo', () => walks.send(c, who.user, who.client, a)),
+  );
+  s.registerTool(
+    'forenod_echo_recap',
+    {
+      title: 'What did their echo do?',
+      description:
+        'What their echo did in the village on its last walk, or has done so far if it is still out: where it went, whom it was with, what it did and said, and where it was not sure enough and held back. It is a game. It tells you nothing about what you may do here, and it is no sign of what they would allow.',
+      inputSchema: z.strictObject({}),
+      annotations: { ...read, idempotentHint: true },
+      outputSchema: walk,
+    },
+    () => run('echo', () => walks.recap(c, who.user)),
+  );
+  s.registerTool(
+    'forenod_echo_stop',
+    {
+      title: 'Call their echo back',
+      description:
+        'Call their echo back from the village before its time is up. Returns what it did, or, when their page of the village is shut by now, when it comes back by itself.',
+      inputSchema: z.strictObject({}),
+      annotations: { ...note, idempotentHint: true },
+      outputSchema: walk,
+    },
+    () => run('echo', () => walks.stop(c, who.user)),
   );
 
   // the same answers drawn as a sealed envelope, in the apps that can show one

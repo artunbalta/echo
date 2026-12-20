@@ -29,6 +29,10 @@ export const EVENT_TYPES = [
   'mode.changed',
   'consent.granted',
   'consent.revoked',
+  'learn.taken',
+  'learn.forgotten',
+  'echo.out',
+  'echo.back',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -66,6 +70,12 @@ export interface SealedPayload {
   options?: Record<string, number>;
   /** the next model, sealed beside this one so the two can be compared */
   challenger?: { model: string; p: number };
+  /** what somebody who does not know the person would have picked, sealed beside the guess it is measured against */
+  beside?: { by: string; guess: string };
+  /** a lent echo that only keeps score says nothing: whether it would have answered */
+  would?: boolean;
+  /** the seal of a second guess that is measured in the dark, for whoever said yes to that: nobody is shown it (docs/MODEL.md) */
+  shadow?: string;
   why?: string;
 }
 export const OUTCOMES = [

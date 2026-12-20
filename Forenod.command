@@ -18,7 +18,13 @@ fi
 
 export PORT="${PORT:-4747}"; ADRES="http://localhost:$PORT"
 hazir() { curl -fs -m 2 -o /dev/null "$ADRES/v1/health"; }
-if hazir; then echo "  Zaten açık: $ADRES"; open "$ADRES"; exit 0; fi
+if hazir; then
+  # açık olan en yeni haliyse yalnız tarayıcıyı aç; eskiyse o kapanır, yenisi açılır
+  node infra/start.mjs --make-way >/dev/null; ESKI=$?
+  [ "$ESKI" -eq 0 ] && { echo "  Zaten açık: $ADRES"; open "$ADRES"; exit 0; }
+  [ "$ESKI" -eq 3 ] || dur "Eski hali hâlâ açık. Onun penceresini kapat, sonra bu dosyaya yeniden çift tıkla."
+  echo "  Eski hali kapandı, yenisi açılıyor."
+fi
 
 echo "  Açılıyor. İlk seferde bir dakika kadar sürer, sonra tarayıcın kendiliğinden açılır."
 node infra/start.mjs & SUNUCU=$!

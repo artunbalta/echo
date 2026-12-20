@@ -12,6 +12,7 @@
 import "server-only";
 
 import type { Counted, CountRow } from "@/lib/knowable/crowd";
+import { sealed } from "@/lib/sealed";
 import { adminClient, hasAdmin } from "@/lib/supabaseAdmin";
 
 export interface OpenCount {
@@ -90,8 +91,9 @@ function supabaseCount(): OpenCount | null {
  * count while it was on must be able to take theirs back after it is switched off.
  */
 export function openCountStore(): OpenCount | null {
+  if (sealed()) return null;
   if (process.env.VILLAGE_STORE === "memory") return memoryCount();
-  return hasAdmin ? supabaseCount() : null;
+  return hasAdmin() ? supabaseCount() : null;
 }
 
 /** The count's store, or null: switched off, or nowhere to keep it. */

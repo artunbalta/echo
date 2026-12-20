@@ -65,6 +65,24 @@ On any other host, every five minutes:
 curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://forenod.com/v1/cron/tick
 ```
 
+### The village
+
+It is behind the one button of the front page, and it runs in the visitor's own browser: the network, the learning and the echo cost the server nothing but a file of 830 KB, sent once. What it needs to be open to strangers:
+
+| Name | What it does | Without it |
+|---|---|---|
+| `ECHO_OPEN=1` | Everybody walks the whole village | A stranger gets a look of thirty seconds and then the waitlist |
+| `ECHO_PASS` | A list of codes, commas between, at least eight characters each. `forenod.com/in/<code>` lets its holder in. Taking a code out ends it for everybody who came by it | Nobody gets in by a link |
+| `ECHO_IDENTITY_SECRET` | Signs who walks. The same long random value here and in the room server | No rooms, and nothing is kept of anybody |
+| `ANTHROPIC_API_KEY` | The villagers' words come from a model, about half a cent a line. Set a monthly limit on the key before you open the doors | They answer from what they know of their day |
+| `NEXT_PUBLIC_REALTIME_URL` | Where the rooms are, `wss://...`. Read when the site is built | No rooms with friends. Everything else works |
+
+**Rooms** need a server that never sleeps, since an echo may keep somebody's place for three quarters of an hour. `render.yaml` describes it under `echo-realtime`; set the secret above and `ECHO_WEB_URL` there. One instance only. This costs money every month and has not been set up.
+
+**Its database** is the Supabase of ECHO, not Forenod's own tables. The migrations in `db/migrations` from 0033 on have not been run there.
+
+**Try it as a stranger** before anybody else does: a private window on a phone, the mobile network, no account. Ten minutes of walking, then `O`.
+
 ## 4. Email
 
 Verify the domain in Resend (SPF, DKIM, and DMARC at `p=none` to begin with). Then sign in on the live site with your own address. Every letter is also in the table `outbox` for 90 days, with the sign-in links taken out after use.
@@ -77,7 +95,7 @@ Do all of it in a test account first.
 STRIPE_SECRET_KEY=sk_test_... APP_URL=https://forenod.com npm run stripe:setup
 ```
 
-It makes the products, the five prices, the customer portal and the webhook, and prints the webhook secret. Running it again changes nothing that is already right. It refuses a live key unless you add `-- --live`.
+It makes the products, the seven prices, the customer pages and the webhook, and prints the webhook secret. A team changes its size on our own page and not on Stripe's, because only ours knows how many people are in it. What a team paid for its trial comes off its first month as a coupon that is made at that moment, so there is nothing to set up for it. Running it again changes nothing that is already right. It refuses a live key unless you add `-- --live`.
 
 Then buy Pro with the card `4242 4242 4242 4242`, let a renewal fail with `4000 0000 0000 0341`, and cancel. The site should say Pro, then seven days of grace, then Free. In live mode, Managed Payments must be switched on in the Stripe account: Stripe is then the seller and handles tax and refunds.
 

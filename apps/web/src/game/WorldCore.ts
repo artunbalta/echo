@@ -38,6 +38,7 @@ import {
   strain01,
   type EntitySnapshot,
   type Facing,
+  type ActivityKind,
 } from "@echo/shared";
 import { isBlocked, isWater, type TileMap } from "./tilemap";
 
@@ -51,7 +52,7 @@ export const INTERP_DELAY = 100;
  * motion (a vigorous vs languid build).
  */
 /** The last five are the planet world's acts (C45): seated, kneeling, pushing, climbing, rowing. */
-export type ActivityKind = "gather" | "carry" | "build" | "dig" | "plant" | "study" | "still" | "sit" | "kneel" | "push" | "climb" | "row";
+export type { ActivityKind };
 export interface EntityActivity {
   kind: ActivityKind;
   /** performance.now() when the activity started (drives the rhythmic phase). */

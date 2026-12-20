@@ -137,6 +137,11 @@ export function walkLayer(options: WalkLayerOptions): WalkLayer {
         forget();
       }
       if (!armed) return;
+      // Where their echo took the body (C119) is not a walk of theirs: no metre of it, and no step from there to here.
+      if (chain.echoPlaying) {
+        last = null;
+        return;
+      }
       if (!visited) visited = new Set<string>();
 
       measuredMs += dt * 1000;

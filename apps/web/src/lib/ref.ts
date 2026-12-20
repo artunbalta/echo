@@ -6,10 +6,10 @@
  * people who came from X left an email" has an answer, and nothing else is done with it.
  *
  * Kept for the tab (`sessionStorage`), because the first page opened carries the tag and the pages that
- * count do not: Play is a client navigation to `/echo/first#play`, and Turkish is a full one to `/echo/tr`. A
+ * count do not: the main button leads into the world, and Turkish is a full navigation to `/echo/tr`. A
  * browser that refuses storage keeps it for the page.
  *
- * On a slow phone Play is pressed before any of this has run, and the browser simply follows the link. The
+ * On a slow phone the button is pressed before any of this has run, and the browser simply follows the link. The
  * page it opens is then told by the browser where it came from, with the tag still on it.
  */
 const KEY = "echo.ref";

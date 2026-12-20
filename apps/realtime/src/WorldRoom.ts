@@ -9,6 +9,7 @@
  */
 import { Room, type Client } from "@colyseus/core";
 import { authSubject } from "./auth.js";
+import { guard } from "./incoming.js";
 import {
   WORLD,
   TICK_MS,
@@ -111,6 +112,7 @@ export class WorldRoom extends Room<WorldState> {
   private hasCrossed = new Set<string>();
 
   async onCreate(options: { worldId?: string }) {
+    guard(this);
     this.setState(new WorldState());
     this.state.worldId = options.worldId ?? "echo-world-1";
 

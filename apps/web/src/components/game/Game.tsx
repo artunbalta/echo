@@ -323,6 +323,12 @@ export default function Game({
     );
     if (now.again) return line(<b>{t('One thing changes', 'Tek bir şey değişti')}</b>);
     if (kind === 'back') return line(t('The questions it never asked', 'Sormadığı sorular'));
+    if (fork && now.lent)
+      return line(
+        // whose agent it was comes first: what is chosen here goes back to them
+        <b>{[now.lent.by ?? t('A teammate', 'Takımından biri'), now.project].filter(Boolean).join(', ')}</b>,
+        now.of > 1 ? count : t('asks your echo', 'yankına soruyor'),
+      );
     if (fork)
       return line(
         <b>{now.project ?? t('Your own project', 'Senin projen')}</b>,
@@ -414,22 +420,42 @@ export default function Game({
                     </span>
                   ) : (
                     <span>
-                      {fork
+                      {fork && now.lent
                         ? now.taken
                           ? t(
-                              'It has already gone one way. That is in the envelope.',
-                              'Ajanın bir yolu seçti bile. Hangisi, zarfın içinde.',
+                              'Your echo has answered this one. What it said is in the envelope.',
+                              'Yankın buna cevap verdi. Ne dediği, zarfın içinde.',
                             )
-                          : now.alone
+                          : now.lent.quiet
                             ? t(
-                                'It chose this one by itself. My guess is sealed.',
-                                'Ajanın bunu kendi seçti. Tahminim mühürlü.',
+                                'Your echo only keeps score for now. My guess is sealed.',
+                                'Yankın şimdilik yalnız puan tutuyor. Tahminim mühürlü.',
                               )
-                            : t(
-                                'It is waiting for you. My guess is sealed.',
-                                'Ajanın seni bekliyor. Tahminim mühürlü.',
+                            : now.alone
+                              ? t(
+                                  'Your echo didn’t know, so they went on by themselves. My guess is sealed.',
+                                  'Yankın bilmiyordu, onlar da kendileri devam etti. Tahminim mühürlü.',
+                                )
+                              : t(
+                                  'Your echo didn’t know this one. My guess is sealed.',
+                                  'Yankın bunu bilmiyordu. Tahminim mühürlü.',
+                                )
+                        : fork
+                          ? now.taken
+                            ? t(
+                                'It has already gone one way. That is in the envelope.',
+                                'Ajanın bir yolu seçti bile. Hangisi, zarfın içinde.',
                               )
-                        : t('My guess is sealed.', 'Tahminim mühürlendi.')}{' '}
+                            : now.alone
+                              ? t(
+                                  'It chose this one by itself. My guess is sealed.',
+                                  'Ajanın bunu kendi seçti. Tahminim mühürlü.',
+                                )
+                              : t(
+                                  'It is waiting for you. My guess is sealed.',
+                                  'Ajanın seni bekliyor. Tahminim mühürlü.',
+                                )
+                          : t('My guess is sealed.', 'Tahminim mühürlendi.')}{' '}
                       <code>{now.sealed.short}</code>
                     </span>
                   )}

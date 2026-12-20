@@ -18,19 +18,25 @@ import { ADDING_KEY, eraseEnvelopes, eraseFromCount, VISITOR_KEY } from "../src/
 import { FORGET_EVENT, keeper } from "../src/lib/knowable/keeper";
 import { IDENTITY_TOKEN_KEY, refusedUnsigned } from "../src/lib/identity";
 
+import { BRAIN_DB, holdsBrain, PAUSED_KEY } from "../src/lib/brain/store";
 import { ERASED } from "../src/lib/first/store";
 import { STORY_KEY } from "../src/lib/first/voyage";
+import { RECAP_KEY, ROOM_KEPT_KEY } from "../src/lib/recap";
 
 const SRC = resolve(import.meta.dirname, "../src");
 type Asked = { url: string; method: string; body: unknown };
 
-/** A browser: a store, a window that hears events, and a count that answers as told. */
+/** A browser: a store, the larger store beside it, a window that hears events, and a count that answers as told. */
 function browser(count: "ok" | "down" | "refuses", kept: Record<string, string> = {}) {
   const store = new Map(Object.entries(kept));
   const heard: string[] = [];
+  // What the echo learned here (C117). One that cannot be opened is still removed whole, which is all this one knows.
+  const dbs = new Set(["somebody else's", BRAIN_DB]);
+  const answer = (r: { onsuccess?: () => void; onerror?: () => void }, ok: boolean) => (setTimeout(() => (ok ? r.onsuccess?.() : r.onerror?.()), 0), r);
   const listeners = new Map<string, Set<() => void>>();
   const asked: Asked[] = [];
   const g = globalThis as Record<string, unknown>;
+  g.indexedDB = { open: () => answer({}, false), deleteDatabase: (name: string) => (dbs.delete(name), answer({}, true)) };
   g.localStorage = { get length() { return store.size; }, key: (i: number) => [...store.keys()][i] ?? null, getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
   g.window = {
     location: { search: "" },
@@ -46,11 +52,11 @@ function browser(count: "ok" | "down" | "refuses", kept: Record<string, string> 
     if (count === "down") throw new Error("no route to the count");
     return new Response(count === "ok" ? '{"removed":3}' : '{"error":"unavailable"}', { status: count === "ok" ? 200 : 503 });
   };
-  return { store, heard, asked };
+  return { store, heard, asked, dbs };
 }
 
 const invitation = "echo.first.friend." + "e".repeat(32);
-const RECORD = { [STORY_KEY]: "local story", [invitation]: "private key", [BOOK_KEY]: '{"v":1,"chain":[],"words":null,"twin":null}', [ADDING_KEY]: "1", [VISITOR_KEY]: "abcdefghij0123456789" };
+const RECORD = { [STORY_KEY]: "local story", [invitation]: "private key", [PAUSED_KEY]: "1", [BOOK_KEY]: '{"v":1,"chain":[],"words":null,"twin":null}', [ADDING_KEY]: "1", [VISITOR_KEY]: "abcdefghij0123456789", [RECAP_KEY]: "its key" };
 
 test("everything goes: the count's rows by their id, then the id, the yes, the record, and the page is told", async () => {
   const b = browser("ok", { ...RECORD, "echo.userId": "u-1" });
@@ -58,6 +64,35 @@ test("everything goes: the count's rows by their id, then the id, the yes, the r
   assert.deepEqual(b.asked, [{ url: "/api/calls", method: "DELETE", body: { visitor: "abcdefghij0123456789" } }]);
   assert.deepEqual([...b.store.keys()], ["echo.userId"], "it cleared a key that is not the envelopes', or left one that is");
   assert.deepEqual(b.heard, [ERASED, FORGET_EVENT]);
+  assert.deepEqual([...b.dbs], ["somebody else's"], "what the echo learned from how they play, and the record of it, are still on the device");
+});
+
+test("a place their echo is still keeping in a room is given up, from a page with no village on it", async () => {
+  // Where no room answers: what this browser knew of it goes all the same. (That the room lets go is held by the room's own `test:keeps`.)
+  process.env.NEXT_PUBLIC_REALTIME_URL = "ws://localhost:1";
+  const b = browser("ok", { ...RECORD, [ROOM_KEPT_KEY]: JSON.stringify({ cell: "84dcee5ffffffff", code: "WATCH", at: Date.now() }) });
+  const t = performance.now();
+  await eraseEnvelopes();
+  assert.equal(b.store.has(ROOM_KEPT_KEY), false);
+  assert.ok(performance.now() - t < 5000, "a room that is not there holds nobody up");
+  // A demo's guest has no place of their own anywhere: the owner's stays.
+  const demo = browser("ok", { [ROOM_KEPT_KEY]: "theirs" });
+  await eraseEnvelopes({ count: false });
+  assert.equal(demo.store.get(ROOM_KEPT_KEY), "theirs");
+});
+
+test("whoever learns from them on this page lets go before the record is removed, and whatever the count says", async () => {
+  for (const how of ["ok", "down"] as const) {
+    const b = browser(how, RECORD);
+    const order: string[] = [];
+    const off = holdsBrain(async () => void order.push(b.dbs.has(BRAIN_DB) ? "let go" : "too late"));
+    const g = globalThis as unknown as { indexedDB: { deleteDatabase(name: string): unknown } };
+    const remove = g.indexedDB.deleteDatabase;
+    g.indexedDB.deleteDatabase = (name) => (order.push(`removed ${name}`), remove(name));
+    await eraseEnvelopes();
+    assert.deepEqual(order, ["let go", `removed ${BRAIN_DB}`], how);
+    off();
+  }
 });
 
 test("a count that cannot be reached keeps the id its rows are under, and says they are left", async () => {
@@ -89,8 +124,9 @@ test("a demo's end erases the guest's envelopes and leaves the owner's count alo
   const b = browser("ok", RECORD);
   assert.equal(await eraseEnvelopes({ count: false }), "none");
   assert.deepEqual(b.asked, [], "a guest on someone else's machine removed the owner's rows from the count");
-  assert.deepEqual([...b.store.keys()].sort(), [ADDING_KEY, VISITOR_KEY, STORY_KEY, invitation].sort());
+  assert.deepEqual([...b.store.keys()].sort(), [ADDING_KEY, VISITOR_KEY, STORY_KEY, PAUSED_KEY, RECAP_KEY, invitation].sort());
   assert.deepEqual(b.heard, [FORGET_EVENT]);
+  assert.ok(b.dbs.has(BRAIN_DB), "a guest took with them what the machine's owner's echo had learned");
 });
 
 test("a page that is open hears the erasure and keeps nothing more (the helper and the keeper, joined as the page joins them)", async () => {
@@ -113,6 +149,7 @@ test("every page that erases a person goes through the helper, and keeps no list
     assert.match(src, /eraseEnvelopes\(/, `${file} erases a person and not their envelopes`);
     assert.doesNotMatch(src, /["']echo\.calls/, `${file} names the envelopes' keys itself: a list kept in two places is wrong in one of them`);
     assert.doesNotMatch(src, /echo:envelopes-forget/, `${file} tells the keeper itself and not through the helper`);
+    assert.doesNotMatch(src, /echo\.brain|eraseBrain/, `${file} removes what the echo learned itself and not through the helper`);
   }
   // And the hook's own removal is the helper's, so "remove mine" and an erasure cannot come apart.
   const hook = readFileSync(resolve(SRC, "components/world/Envelopes.tsx"), "utf8");

@@ -74,6 +74,14 @@
   margin-top: 8px;
   text-align: left;
 }
+.went b {
+  font-weight: 700;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
 .said small {
   display: flex;
   align-items: center;
@@ -92,6 +100,20 @@
 }
 .none {
   min-height: 46vh;
+}
+.none h1 {
+  max-width: 11em;
+  text-wrap: balance;
+}
+.none > * + * {
+  margin-top: 18px;
+}
+.village {
+  border-top: 1px solid #000;
+  padding-top: 18px;
+}
+.village > * + * {
+  margin-top: 14px;
 }
 @media (min-width: 821px) and (min-height: 620px) {
   .stays {

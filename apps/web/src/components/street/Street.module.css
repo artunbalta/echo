@@ -1,0 +1,87 @@
+/* The village beside the headline: it runs off the edge of the page, and its left side is lost in the white. */
+.street {
+  position: relative;
+  color: #000;
+  background: #fff;
+}
+.street canvas {
+  width: 100%;
+  height: 100%;
+  outline-offset: -2px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.street[data-who='you'] canvas {
+  touch-action: none;
+  outline: none;
+}
+.hand {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 372px);
+  background: #000;
+  color: #fff;
+  border: solid #fff;
+  border-width: 1px 0 0 1px;
+  padding: 18px 20px 0;
+}
+.hand p:first-child {
+  font-size: 18px;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.hand .small {
+  font-size: 13px;
+  line-height: 1.42;
+  letter-spacing: -0.008em;
+  color: #cfcfcf;
+  margin-top: 8px;
+  min-height: 3em;
+  font-variant-numeric: tabular-nums;
+}
+.hand .small b {
+  color: #fff;
+  font-weight: 500;
+}
+.thumb {
+  display: none;
+}
+.acts {
+  margin: 14px -20px 0;
+  border-top: 1px solid #555;
+}
+.acts button {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 20px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.acts button:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+@media (hover: hover) {
+  .acts button:enabled:hover {
+    background: #fff;
+    color: #000;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .thumb {
+    display: inline;
+  }
+  .keys {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .hand {
+    position: static;
+    width: 100%;
+  }
+}

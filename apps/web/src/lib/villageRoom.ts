@@ -19,6 +19,11 @@
  * which body is yours (it may be one your echo kept: same handle, somewhere else), this page takes its
  * place there (`takePlace`), and what your echo did meanwhile is kept for the door to show (`away`).
  *
+ * PLAYED BY WHAT IT HAS LEARNED (C119). Beside the brief this page may lend the room a copy of what the echo has learned of
+ * its person (`lib/lend.ts` makes it and has it vouched for): to a room whose server has said it has the network the copy
+ * is for, and to no other. The room says how the echo would keep the body if they left now (`keeps`). An erasure takes the
+ * copy back from the room (`takeBack`), from outside too, where the echo is keeping the place.
+ *
  * BETWEEN PEOPLE AS WITH A VILLAGER (C110). An offer to someone at arm's length (a gift, a trade, an ask)
  * goes through the room to them alone (`offerTo`); an offer made to this body comes in (`onOffered`) and is
  * answered by `answerOffer`; how each ended, with this page's pack as it now is, comes to both (`onSettled`).
@@ -38,10 +43,13 @@ import {
   normalizeRoomCode,
   type AnswerMsg,
   type AwayEntry,
+  type BriefMsg,
+  type KeepsMsg,
   type OfferKind,
   type OfferMsg,
   type OfferedMsg,
   type PoseMsg,
+  type Recap,
   type SaidMsg,
   type SettledMsg,
   type WalkerActivity,
@@ -52,6 +60,7 @@ import { OthersTrack } from "@/game/world/othersTrack";
 
 import { config } from "./config";
 import { ensureIdentity, identityToken } from "./identity";
+import { ROOM_KEPT_KEY, recapKey } from "./recap";
 
 /** The address that names a room: `/parcel/<cell>?room=<code>`. */
 export const ROOM_PARAM = "room";
@@ -70,7 +79,18 @@ export interface RoomView {
   /** Why the last attempt to come in failed, as a key the panel can say: `full`, `refused`, `offline`. */
   error: string | null;
   /** What your echo did with your body while you were away (C104), until it has been read. */
-  away: { since: number; until: number; log: AwayEntry[] } | null;
+  away: { since: number; until: number; log: AwayEntry[]; recap?: Recap } | null;
+  /** The shared networks this room's server has (C119): what a copy may be lent to it for. */
+  nets: readonly string[];
+  /** How your echo would keep your body if you left now, as the room says it (C119); null before it has. */
+  keeps: KeepsMsg["how"] | null;
+}
+
+/** A copy of what your echo has learned of you, lent to a room (C119): the brief that vouches for it, the network it is for, and its text. */
+export interface LentCopy {
+  token: string;
+  net: string;
+  text: string;
 }
 
 /** Someone else in the room, as the layer draws them. */
@@ -84,7 +104,7 @@ export interface Other {
   track: OthersTrack;
 }
 
-const SOLO: RoomView = { status: "solo", code: null, cell: null, people: 0, error: null, away: null };
+const SOLO: RoomView = { status: "solo", code: null, cell: null, people: 0, error: null, away: null, nets: [], keeps: null };
 
 let view: RoomView = SOLO;
 let room: Room | null = null;
@@ -93,6 +113,8 @@ let selfId: string | null = null;
 let attempt = 0;
 /** The brief your echo keeps your body by (C104), as the web app signed it; null without a yes. */
 let brief: string | null = null;
+/** The same brief with a copy vouched for, and the copy (C119); null without one. In this page's memory and nowhere else. */
+let lent: LentCopy | null = null;
 /** Where this page's body stands, told by the room on coming back to a body its echo kept: taken once. */
 let place: { x: number; y: number; yaw: number } | null = null;
 /** How this page's own body looks in the room (C107): the door says who you are here. */
@@ -240,6 +262,16 @@ function absorb(state: any): void {
   if (people !== view.people || changed) set({ people });
 }
 
+/**
+ * Hand the room what your echo may keep your body by: the brief, and the copy it plays by when the room's server has the
+ * network for it. A server that names no network could not read one, so it is sent the brief alone.
+ */
+function hand(r: Room): void {
+  const copy = brief && lent && view.nets.includes(lent.net) ? lent : null;
+  const key = copy && recapKey();
+  r.send(VILLAGE_C2S.BRIEF, (copy ? { token: copy.token, copy: copy.text, ...(key ? { key } : {}) } : { token: brief }) satisfies BriefMsg);
+}
+
 function bind(r: Room, cell: string, code: string): void {
   room = r;
   selfId = r.sessionId;
@@ -268,15 +300,24 @@ function bind(r: Room, cell: string, code: string): void {
     others.delete(m.id);
     if (m.at) place = m.at;
     if (m.away) set({ away: m.away });
+    const nets = Array.isArray(m.nets) ? m.nets.filter((n) => typeof n === "string") : [];
+    if (nets.join() !== view.nets.join()) set({ nets });
+    if (lent && nets.includes(lent.net)) hand(r);
     try {
-      if (m.away && keptIn(cell)?.code === code) localStorage.removeItem(ROOM_KEPT_KEY);
+      // Back in the body: nobody else is keeping it here.
+      if (keptIn(cell)?.code === code) localStorage.removeItem(ROOM_KEPT_KEY);
     } catch {
       // Offered once more, and answered by the room that there is nothing to watch.
     }
   });
+  r.onMessage(VILLAGE_S2C.KEEPS, (m: KeepsMsg) => {
+    if (room === r && (m?.how === "plays" || m?.how === "walks") && m.how !== view.keeps) set({ keeps: m.how });
+  });
+  // Which server this is comes with the answer to this, and the copy goes to it then, if it can be read there.
+  set({ nets: [], keeps: null });
   r.send(VILLAGE_C2S.WHO);
   // This page's brief, or none: a body taken back is kept by nothing until its page says so.
-  r.send(VILLAGE_C2S.BRIEF, { token: brief });
+  hand(r);
   r.onLeave((code_) => {
     if (room !== r) return;
     room = null;
@@ -361,9 +402,6 @@ export async function joinRoom(cell: string, code: string): Promise<boolean> {
   }
 }
 
-/** Where your echo is keeping your place (C105): the room you left with a brief handed in, for the door to offer watching. */
-export const ROOM_KEPT_KEY = "echo.room.kept";
-
 /** The room your echo keeps your place in, if it may still be: left with a brief, within the keeping's time. */
 export function keptIn(cell: string): { cell: string; code: string; at: number } | null {
   try {
@@ -375,15 +413,58 @@ export function keptIn(cell: string): { cell: string; code: string; at: number }
   }
 }
 
-export function leaveRoom(): void {
-  attempt++;
-  const r = room;
+/** Going with a brief handed in: the echo keeps the place, and the door can offer to watch it, or it can be given up. */
+function noteKept(): void {
   try {
-    // Left with a brief handed in: the echo keeps the place, and the door can offer to watch it.
-    if (r && brief && view.status === "in" && view.cell && view.code) localStorage.setItem(ROOM_KEPT_KEY, JSON.stringify({ cell: view.cell, code: view.code, at: Date.now() }));
+    if (room && brief && view.status === "in" && view.cell && view.code) localStorage.setItem(ROOM_KEPT_KEY, JSON.stringify({ cell: view.cell, code: view.code, at: Date.now() }));
   } catch {
     // Not offered, then; the room keeps the body all the same.
   }
+}
+// A page that is closed leaves the room without a word to this module.
+if (typeof window !== "undefined") window.addEventListener?.("pagehide", noteKept);
+
+/** How long a room is given to be told to let go of a place, ms: an erasure does not wait for a server that is not there. */
+const GIVE_UP_MS = 3000;
+
+/**
+ * The place your echo may still be keeping in a room you have left is given up (C104, C119): said to the room from outside,
+ * as the page that watches it can. The body goes there, and with it what the echo played it by. After a no, and when what
+ * is known of you is erased.
+ */
+export async function giveUpPlace(): Promise<void> {
+  const kept = ROOM_VILLAGES.map((cell) => keptIn(cell)).find((k) => k);
+  try {
+    localStorage.removeItem(ROOM_KEPT_KEY);
+  } catch {
+    // Nothing is known here of a place being kept.
+  }
+  if (!kept) return;
+  const tell = async () => {
+    const r = await new Client(config.realtimeUrl).join(VILLAGE_ROOM, { cell: kept.cell, code: kept.code, watch: true, userId: await ensureIdentity(), token: identityToken() });
+    r.onMessage("*", () => {});
+    r.send(VILLAGE_C2S.BRIEF, { token: null } satisfies BriefMsg);
+    await r.leave(true);
+  };
+  // No room by that code, or nothing of yours kept in it any more: then there is nothing to give up.
+  await Promise.race([tell().catch(() => {}), new Promise<void>((ok) => setTimeout(ok, GIVE_UP_MS))]);
+}
+
+/** The copy lent to a room is taken back and goes there (C119): from the room this page is in, and from one where the echo keeps the place. */
+export async function takeBack(): Promise<void> {
+  lent = null;
+  if (room && view.status === "in") {
+    room.send(VILLAGE_C2S.BRIEF, { token: null } satisfies BriefMsg);
+    // The brief alone again, if there is a yes: without a copy the echo walks their own way back.
+    if (brief) hand(room);
+  }
+  await giveUpPlace();
+}
+
+export function leaveRoom(): void {
+  attempt++;
+  const r = room;
+  noteKept();
   room = null;
   selfId = null;
   selfLook = null;
@@ -395,13 +476,15 @@ export function leaveRoom(): void {
 }
 
 /**
- * The brief your echo keeps your body by (C104), or null after a no. Handed to the room now if this page is
- * in one, and on coming into one.
+ * The brief your echo keeps your body by (C104), or null after a no, and with it the copy it plays by (C119), where there
+ * is one. Handed to the room now if this page is in one, and on coming into one.
  */
-export function setStandInBrief(token: string | null): void {
-  if (token === brief) return;
+export function setStandInBrief(token: string | null, copy: LentCopy | null = null): void {
+  const next = token ? copy : null;
+  if (token === brief && next?.token === lent?.token) return;
   brief = token;
-  if (room && view.status === "in") room.send(VILLAGE_C2S.BRIEF, { token });
+  lent = next;
+  if (room && view.status === "in") hand(room);
 }
 
 /** Where this page's body stands, once, after coming back to a body its echo kept; else null. */

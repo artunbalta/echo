@@ -183,6 +183,47 @@ const big = (x: string): string => x.charAt(0).toLocaleUpperCase('tr') + x.slice
 /** The line at the top: who they are, what became clearer, or what the agent did for them. */
 function headline(r: R, lang: Lang): string[] {
   const t = sayIn(lang);
+  // nothing of their own agents this time, only what teammates had brought to their echo
+  if (r.turn?.lent && !r.turn.asked) {
+    const { asked, said, same, would } = r.turn.lent;
+    return [
+      t(
+        `You settled ${word(asked, 'en')} ${asked === 1 ? 'question' : 'questions'} for your team.`,
+        `Takımın için ${word(asked, 'tr')} soruya karar verdin.`,
+      ),
+      !said
+        ? t(
+            'Your echo didn’t know. Now it knows a little more.',
+            'Yankın bilmiyordu. Şimdi biraz daha biliyor.',
+          )
+        : would
+          ? // some of it was never said to anybody: it only kept score
+            same === said
+            ? t(
+                said === 1
+                  ? 'Your echo would have said the same.'
+                  : 'Your echo would have said the same each time.',
+                said === 1 ? 'Yankın da öyle derdi.' : 'Yankın her seferinde aynısını derdi.',
+              )
+            : t(
+                `Of the ${word(said, 'en')} it was sure of, your echo got ${same ? word(same, 'en') : 'none'} right.`,
+                same
+                  ? `Yankın emin olduğu ${word(said, 'tr')} sorunun ${word(same, 'tr')} tanesini bildi.`
+                  : `Yankın emin olduğu ${word(said, 'tr')} sorunun hiçbirini bilemedi.`,
+              )
+          : same === said
+            ? t(
+                said === 1 ? 'Your echo had said the same.' : 'Your echo had said the same each time.',
+                said === 1 ? 'Yankın da öyle demişti.' : 'Yankın her seferinde aynısını demişti.',
+              )
+            : same
+              ? t(
+                  `Of the ${word(said, 'en')} it had answered, your echo got ${word(same, 'en')} right.`,
+                  `Yankın cevapladığı ${word(said, 'tr')} sorunun ${word(same, 'tr')} tanesini bildi.`,
+                )
+              : t('Your echo had said otherwise.', 'Yankın başka türlü demişti.'),
+    ];
+  }
   if (r.turn)
     return r.turn.taken
       ? [
@@ -277,13 +318,15 @@ export default function Result({
         <div className={s.verdict}>
           <div className={s.who}>
             <div className={s.time}>
-              {turn
-                ? t('What your agent decided', 'Ajanının kararları')
-                : first
-                  ? t('The far shore', 'Karşı kıyı')
-                  : r.kind === 'daily'
-                    ? t('Today’s ferry', 'Bugünkü vapur')
-                    : t('You, so far', 'Şimdilik sen')}
+              {turn && !turn.asked
+                ? t('For your team', 'Takımın için')
+                : turn
+                  ? t('What your agent decided', 'Ajanının kararları')
+                  : first
+                    ? t('The far shore', 'Karşı kıyı')
+                    : r.kind === 'daily'
+                      ? t('Today’s ferry', 'Bugünkü vapur')
+                      : t('You, so far', 'Şimdilik sen')}
               {r.kind === 'daily' && r.streak > 1 && (
                 <>
                   <span />
@@ -413,28 +456,24 @@ export default function Result({
                 ? plain
                 : turn
                   ? t(
-                      'Each guess was sealed the moment your agent asked.',
-                      'Her tahmin, ajanın sorduğu anda mühürlendi.',
+                      'Each guess was sealed the moment an agent asked.',
+                      'Her tahmin, bir ajan sorduğu anda mühürlendi.',
                     )
                   : t('Each one was sealed before you chose.', 'Her biri sen seçmeden önce mühürlendi.')}
             </p>
+            {!!turn?.lent && !!turn.asked && (
+              <p className={s.small}>
+                {t(
+                  `${big(word(turn.lent.asked, 'en'))} of them ${turn.lent.asked === 1 ? 'was' : 'were'} for your team. They will hear what you chose.`,
+                  `${big(word(turn.lent.asked, 'tr'))} tanesi takımın içindi. Ne seçtiğini öğrenecekler.`,
+                )}
+              </p>
+            )}
             {!!turn?.alone && !!turn.taken && (
               <p className={s.small}>
                 {t(
                   `It made ${word(turn.alone, 'en')} by itself, where I did not know you yet. Now I know a little more.`,
                   `${big(word(turn.alone, 'tr'))} kararı kendi başına verdi, orada seni henüz tanımıyordum. Şimdi biraz daha tanıyorum.`,
-                )}
-              </p>
-            )}
-            {!!r.daily?.moved && (
-              <p className={s.small}>
-                {t(
-                  r.daily.moved === 1
-                    ? 'Today’s answers moved one offer closer.'
-                    : `Today’s answers moved ${r.daily.moved} offers closer.`,
-                  r.daily.moved === 1
-                    ? 'Bugünkü cevapların bir teklifi yaklaştırdı.'
-                    : `Bugünkü cevapların ${r.daily.moved} teklifi yaklaştırdı.`,
                 )}
               </p>
             )}

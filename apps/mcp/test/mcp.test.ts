@@ -1,3 +1,4 @@
+import { SCOPES } from '../src/clients.ts';
 import { createServer } from 'node:net';
 import { createHash, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -60,7 +61,9 @@ afterAll(async () => {
 /** What a browser does: open the address the app gives, press a button on the consent page, follow the way back. */
 async function press(url: URL, answer: 'yes' | 'no' = 'yes', scopes?: string[], c = cookie): Promise<URL> {
   const f = new URLSearchParams({ request: url.search.slice(1), answer });
-  for (const s of scopes ?? []) f.append('scope', s);
+  // every box is ticked on the page as it opens
+  for (const s of scopes ?? (url.searchParams.get('scope') ?? SCOPES.join(' ')).split(' '))
+    f.append('scope', s);
   const r = await fetch(`${base}/oauth/decision`, {
     method: 'POST',
     redirect: 'manual',
@@ -155,6 +158,9 @@ describe('connecting', () => {
       'forenod_ask_later',
       'forenod_check',
       'forenod_decide',
+      'forenod_echo_recap',
+      'forenod_echo_send',
+      'forenod_echo_stop',
       'forenod_plan',
       'forenod_profile',
       'forenod_report_outcome',
@@ -450,6 +456,10 @@ describe('holding the door', () => {
     const no = await press((await flow()).u, 'no');
     expect(no.searchParams.get('error')).toBe('access_denied');
     expect(no.searchParams.get('code')).toBeNull();
+    // every box unticked and the button pressed all the same: that gives nothing, the village included
+    const none = await press((await flow()).u, 'yes', []);
+    expect(none.searchParams.get('error')).toBe('access_denied');
+    expect(none.searchParams.get('code')).toBeNull();
     expect(
       (
         await fetch(`${base}/mcp`, {

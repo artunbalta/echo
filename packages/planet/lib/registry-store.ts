@@ -8,6 +8,12 @@
  * The in memory backend is not a stub. It runs the same rules as the SQL: the trigger watches the
  * assignable pool, a landless cell is terminal and never subdivides, and the round closes exactly
  * once. It is a real registry with a short memory, which is what local development wants.
+ *
+ * IT MEASURES THE LAND ONLY WHEN SOMEBODY ASKS FOR SOME, AND NEVER IN ONE GO. A quarter of a million cells are ten to
+ * thirty seconds of work, and a server has one thread: done at once, on the first visit to a server just started, every
+ * other request waited behind it, the page's own files among them, and whoever had come stood in a village that learned
+ * nothing from them. Who owns what needs no land measured (nobody has claimed any yet), and the rest is done a few
+ * milliseconds at a time.
  */
 
 import { cellToChildren } from "h3-js";
@@ -112,6 +118,9 @@ function mulberry32(seed: number): () => number {
   };
 }
 
+/** How long it measures before it lets others have the thread, milliseconds. */
+const SLICE_MS = 8;
+
 export class MemoryRegistry implements ParcelRegistry {
   private readonly cells = new Map<string, MemoryCell>();
   private readonly assignablePool: string[] = [];
@@ -122,18 +131,34 @@ export class MemoryRegistry implements ParcelRegistry {
   private resolution: number;
   private triggerAt = 0;
   private random: () => number;
+  private measuring: Promise<void> | null = null;
 
   constructor(
     private readonly manifest: WorldRow,
     private readonly landFraction: (cell: string) => number,
     seed = 0x91a7,
+    /** Told once the land is measured, and how long that took. */
+    private readonly onMeasured?: (ms: number) => void,
   ) {
     this.resolution = manifest.startResolution;
     this.random = mulberry32(seed);
-    for (const cell of seedInventory(manifest.startResolution, manifest.reserved)) {
-      this.add(cell, manifest.startResolution);
+  }
+
+  /** The inventory of the first round: measured once, on being asked for. */
+  private measured(): Promise<void> {
+    return (this.measuring ??= this.measure());
+  }
+  private async measure(): Promise<void> {
+    const began = Date.now(), { startResolution, reserved } = this.manifest;
+    let until = began + SLICE_MS;
+    for (const cell of seedInventory(startResolution, reserved)) {
+      this.add(cell, startResolution);
+      if (Date.now() < until) continue;
+      await new Promise<void>((on) => setTimeout(on));
+      until = Date.now() + SLICE_MS;
     }
     this.openRound();
+    this.onMeasured?.(Date.now() - began);
   }
 
   private add(cell: string, resolution: number): void {
@@ -152,6 +177,7 @@ export class MemoryRegistry implements ParcelRegistry {
   }
 
   async status(): Promise<RegistryStatus> {
+    await this.measured();
     return {
       round: this.round,
       resolution: this.resolution,
@@ -165,6 +191,7 @@ export class MemoryRegistry implements ParcelRegistry {
 
   async claim(ownerId: string, options: ClaimOptions = {}): Promise<RegistryClaim> {
     const { displayName, referrerParcel, promised } = options;
+    await this.measured();
     const existing = this.byOwner.get(ownerId);
     if (existing) return { status: "assigned", parcel: this.parcels.get(existing)! };
     if (this.assignablePool.length === 0) return { status: "waitlisted" };

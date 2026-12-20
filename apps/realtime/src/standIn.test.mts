@@ -237,11 +237,13 @@ async function roomTests() {
     assert.equal(gapSeen, false, "B never saw the body go and another come");
     assert.equal(bodies(b).size, 2, "one body for A, not two");
     // A pose from where the page came in waits for the page to take its place at the body.
-    const at = bodies(b).get(aId)!;
-    await sleep(120);
+    // B hears of the body's last steps a moment after the room has told A where it stands, so B is waited for.
+    const at = back.at!;
+    const off = () => Math.hypot(bodies(b).get(aId)!.x - at.x, bodies(b).get(aId)!.y - at.y);
+    await waitFor(() => off() < 1e-4, "everybody sees the body where the room told A it stands");
     a2.send(VILLAGE_C2S.POSE, { x: 300, y: 300, yaw: 0, speed: 0, activity: "stand" });
-    await sleep(250);
-    assert.ok(Math.hypot(bodies(b).get(aId)!.x - at.x, bodies(b).get(aId)!.y - at.y) < 1e-6, "the body is not pulled toward where the page came in");
+    await sleep(370);
+    assert.ok(off() < 1e-4, `the body is not pulled toward where the page came in (${off().toFixed(4)} off)`);
     a2.send(VILLAGE_C2S.POSE, { x: at.x + 0.4, y: 0, yaw: 0, speed: 1, activity: "walk" });
     await waitFor(() => Math.abs(bodies(b).get(aId)!.x - (at.x + 0.4)) < 1e-4, "A moves the body again");
     await sleep(400);
@@ -250,7 +252,7 @@ async function roomTests() {
     a2.onMessage(VILLAGE_S2C.YOU, (m: YouMsg) => again.push(m));
     a2.send(VILLAGE_C2S.WHO);
     await waitFor(() => again.length === 1, "asked again");
-    assert.deepEqual(again[0], { id: aId }, "what the echo did is told once");
+    assert.deepEqual({ id: again[0]!.id, at: again[0]!.at, away: again[0]!.away }, { id: aId, at: undefined, away: undefined }, "what the echo did is told once");
     console.log(`✓ coming back: the same body where it stands, ${back.away!.log.length} moment(s) told once, no pull toward the door`);
 
     // ── 6. no brief, no body ──

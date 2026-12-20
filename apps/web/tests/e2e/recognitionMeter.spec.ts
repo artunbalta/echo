@@ -9,13 +9,17 @@
  * passes while measuring something that is not what ships, and the fix is always the same: assert
  * against the page.
  *
+ * Where that is has changed (C118): on an ordinary parcel the corner under the name says how well the live network
+ * guesses this person (`Learning.tsx`, brain.spec.ts), and the meter is left on the demo cell's stations, which have no
+ * such network. So that is the page asserted against.
+ *
  * It also pins the one honesty rule the component exists for. A person who declines is told that
  * nothing is being measured, and no fill is drawn, because a bar at zero reads as a measurement and
  * "not measuring" is not zero.
  */
 import { expect, test } from "@playwright/test";
 
-const PARCEL = "/parcel/8482589ffffffff";
+import { SLICE_HREF as PARCEL } from "./demoUrl";
 
 /** The consent click has to reach React, not just a DOM node; this project has been bitten by that. */
 async function answerConsent(page: import("@playwright/test").Page, accept: boolean): Promise<void> {
@@ -29,7 +33,7 @@ async function answerConsent(page: import("@playwright/test").Page, accept: bool
   throw new Error("the consent click never reached React");
 }
 
-test("the meter is on the parcel a person actually opens", async ({ page }) => {
+test("the meter is on the page that still draws it", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto(PARCEL, { waitUntil: "domcontentloaded" });
 

@@ -313,8 +313,7 @@ describe('a team’s rules', () => {
     const w = await make();
     const boss = await w.signIn('boss@acme.dev');
     await w.req('/team', { cookie: boss, body: { name: 'Acme' } });
-    const co = (await w.req('/billing/checkout', { cookie: boss, body: { price: 'team_month', seats: 3 } }))
-      .json.url;
+    const co = (await w.req('/billing/checkout', { cookie: boss, body: { price: 'team_10' } })).json.url;
     await w.req(`/practice/checkout/${co.split('/').pop()}`, { body: {}, cookie: boss });
     let d = await w.device(boss);
     for (let day = 0; day < 8; day++) {

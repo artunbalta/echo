@@ -26,8 +26,12 @@
   align-items: start;
   margin-top: clamp(38px, 4.4vw, 72px);
 }
-h1 + .two {
+h1 + .two,
+h2 + .two {
   margin-top: clamp(20px, 2.4vw, 38px);
+}
+.free {
+  margin-top: 18px;
 }
 .lines,
 .line {

@@ -1,0 +1,87 @@
+/**
+ * What the brain waits for from outside (C118): the network's file (`lib/brain/weights.ts`) and the browser's own store
+ * (`lib/brain/store.ts`), when they are slow, or do not come. A first visit to a server that was busy with something
+ * else once left somebody in the village for a minute with nothing learned from them: neither of the two may hold a
+ * person up for ever, and a file is asked for until it comes.
+ *
+ * Run:  node --import tsx --test apps/web/tests/brainFiles.test.mts
+ */
+import test, { type TestContext } from "node:test";
+import assert from "node:assert/strict";
+
+import { openStore } from "../src/lib/brain/store";
+import { load } from "../src/lib/brain/weights";
+
+Object.assign(globalThis, { self: { location: { origin: "http://village" } } });
+
+/** What the line does with each time the file is asked for, the last of them from then on. */
+type Line = "drops" | "stalls" | "half" | "busy" | "none" | "comes";
+function line(t: TestContext, ...does: Line[]) {
+  const asked: { stopped: boolean }[] = [], file = new TextEncoder().encode(JSON.stringify({ version: "v", mats: [1, 2, 3] }));
+  t.mock.method(globalThis, "fetch", async (_: unknown, o: { signal: AbortSignal }) => {
+    const me = { stopped: false }, what = does[Math.min(asked.length, does.length - 1)]!;
+    asked.push(me);
+    const stopped = new Promise<never>((_, no) => o.signal.addEventListener("abort", () => ((me.stopped = true), no(o.signal.reason))));
+    stopped.catch(() => {});
+    if (what === "drops") throw new TypeError("Failed to fetch");
+    if (what === "stalls") return stopped;
+    if (what === "busy" || what === "none") return new Response("", { status: what === "busy" ? 503 : 404 });
+    let k = 0;
+    const parts = [file.slice(0, 9), file.slice(9)];
+    return { ok: true, status: 200, body: { getReader: () => ({ read: async () => (what === "half" && k === 1 ? stopped : k < 2 ? { done: false, value: parts[k++] } : { done: true, value: undefined }) }) } };
+  });
+  return asked;
+}
+/** The clock, moved on until it has come to something. */
+async function wait<T>(t: TestContext, p: Promise<T>, most: number): Promise<{ after: number; got?: T; why?: unknown }> {
+  let over: { got?: T; why?: unknown } | null = null;
+  p.then((got) => (over = { got }), (why) => (over = { why }));
+  for (let after = 0; after <= most; after += 100) {
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    await new Promise((on) => setImmediate(on));
+    if (over) return { after, ...(over as object) };
+    t.mock.timers.tick(100);
+  }
+  return { after: Infinity };
+}
+
+test("the network's file is asked for until it comes, whatever became of it before", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const asked = line(t, "drops", "stalls", "half", "busy", "busy", "comes"), r = await wait(t, load<{ version: string }>("/brain/v.json"), 120_000);
+  assert.equal(r.got?.version, "v");
+  assert.equal(asked.length, 6);
+  assert.deepEqual(asked.map((a) => a.stopped), [false, true, true, false, false, false], "one that stopped coming was not given up on, or one that had come was");
+  assert.ok(r.after < 65_000, `${r.after} ms`);
+});
+
+test("one that comes slowly is not stopped, and one that is not there is not asked for twice", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const there = line(t, "comes");
+  assert.equal((await wait(t, load<{ version: string }>("/brain/v.json"), 1000)).got?.version, "v");
+  assert.equal(there.length, 1);
+  t.mock.reset();
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const none = line(t, "none"), r = await wait(t, load("/brain/v.json"), 60_000);
+  assert.match(String(r.why), /v\.json: 404/);
+  assert.equal(none.length, 1);
+});
+
+test("whoever would rather be told is told after so many times", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const asked = line(t, "drops"), r = await wait(t, load("/brain/v.json", 3), 60_000);
+  assert.match(String(r.why), /Failed to fetch/);
+  assert.equal(asked.length, 3);
+});
+
+test("a browser whose store does not answer keeps nothing, instead of holding everything up; should it open later it is closed", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let closed = 0;
+  const open: { result: { close(): void }; onsuccess: (() => void) | null } = { result: { close: () => closed++ }, onsuccess: null };
+  Object.assign(globalThis, { indexedDB: { open: () => open } });
+  t.after(() => delete (globalThis as { indexedDB?: unknown }).indexedDB);
+  const r = await wait(t, openStore(), 60_000);
+  assert.equal(r.got, null);
+  assert.ok(r.after >= 4900 && r.after <= 5200, `${r.after} ms`);
+  open.onsuccess!();
+  assert.equal(closed, 1);
+});

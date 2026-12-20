@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLang, type Lang } from "@/lib/lang";
+import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { pouchOutline, pouchStrokes } from "./pouch";
 import s from "./Rule.module.css";
 
@@ -27,7 +28,7 @@ const COPY = {
     right: "It was right.",
     wrong: "It guessed wrong.",
     after: "The rule in this demo predicts three jars if you took the gold and one if you didn’t.",
-    play: "Play ECHO",
+    play: "Enter the world",
     again: "Try again",
   },
   tr: {
@@ -44,7 +45,7 @@ const COPY = {
     right: "Doğru bildi.",
     wrong: "Yanıldı.",
     after: "Bu örneğin kuralına göre altını aldıysan üç kavanoz, almadıysan bir kavanoz alacağın tahmin ediliyor.",
-    play: "ECHO’yu oyna",
+    play: "Dünyaya gir",
     again: "Tekrar dene",
   },
 } satisfies Record<Lang, object>;
@@ -154,7 +155,7 @@ export default function TryOne() {
                 </p>
               </div>
               <div className={s.actions}>
-                <a href="/echo/first#play" className={s.action}>
+                <a href={OPEN_VILLAGE_PATH} className={s.action}>
                   {copy.play}
                   {next}
                 </a>

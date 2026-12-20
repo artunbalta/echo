@@ -35,6 +35,7 @@ import { ageYears, dayPlans, present, timeOfDay, whereabouts, worldClock, worldD
 import type { EchoLine, EchoTurn, Encounter, Outing } from "@/lib/echoTypes";
 import { agentTurn } from "@/lib/ml";
 import { villageNamed } from "@/lib/moves";
+import { keyOf } from "@/lib/sealed";
 import { strangerNotes } from "@/lib/strangerNotes";
 import { REPLY_SCHEMA, VILLAGER_PREAMBLE, decisionsLine, mockReply, needLine, nowLine, parseReply, strangerLine, unknownNames, villagerContext, type StrangerMemory } from "@/lib/villager";
 import { loadVillage } from "@/lib/villageTalk";
@@ -210,7 +211,7 @@ async function villagerReply(args: {
 }): Promise<{ say: string; remember: string | null }> {
   const { store, subject, cell, village, changes, me, day, hour } = args;
   const s = village.settlement;
-  const key = process.env.ANTHROPIC_API_KEY ?? "";
+  const key = keyOf("ANTHROPIC_API_KEY");
   if (!key) return { say: mockReply(s, me, day, args.history.length / 2), remember: null };
   const placeName = (c: string) => villageNamed(c)?.name ?? null;
   const { facts, names } = villagerContext(s, village.plan, me, day, changes, placeName);

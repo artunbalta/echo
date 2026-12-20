@@ -294,11 +294,16 @@ test("the consent card names the count only where it is on", async () => {
   const draw = (crowd: boolean) => renderToStaticMarkup(createElement(Card, { consent: "unset", onAccept: () => undefined, onDecline: () => undefined, crowd }));
   assert.doesNotMatch(draw(false), /data-consent-crowd|count of what people do/);
   assert.match(draw(true), /data-consent-crowd[^>]*>With no name on it, what you choose is also added to the count of what people do here\./);
-  // Every promise the card made before is still made, word for word.
+  // What the card promises, with the count and without it: what it learns from, what it never reads, where the record
+  // stays, and that it can be ended. And a no is as easy as a yes.
   for (const html of [draw(false), draw(true)]) {
-    assert.match(html, /never what you type/);
-    assert.match(html, /Stop it any time from the menu/);
-    assert.match(html, /Saying no changes nothing here/);
+    assert.match(html, /how you walk, where you stop, what you look at, what you do and with whom/);
+    assert.match(html, /It never reads what you type/);
+    assert.match(html, /The raw record never leaves this browser/);
+    assert.match(html, /turn it off and delete it whenever you like/);
+    // and what does go: the older measuring tells the village's server what was chosen and how somebody walked
+    assert.match(html, /data-consent-server[^>]*> The village&#x27;s server is told only what you choose and a few numbers about how you walk, without your name\./);
+    assert.match(html, /data-consent-no/);
   }
   assert.equal(renderToStaticMarkup(createElement(Card, { consent: "accepted", onAccept: () => undefined, onDecline: () => undefined, crowd: true })), "");
 });

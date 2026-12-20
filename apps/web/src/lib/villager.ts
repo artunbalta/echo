@@ -55,6 +55,7 @@ import {
   weatherAt,
   weatherWords,
   whereabouts,
+  WORLD_DAY_S,
   type GoalKind,
   type LifeChange,
   type LifeEvent,
@@ -67,6 +68,7 @@ import {
   type Whereabouts,
   type WorldEffect,
 } from "@echo/planet";
+import { MOST } from "@echo/sim/stance";
 
 // ── the preamble: the same for every villager on the planet ─────────────────────
 
@@ -229,6 +231,22 @@ export function whereNow(s: Settlement, plan: VillagePlan, me: Person, day: numb
   const { plans, boats, moorings } = dayPlans(s, plan, day, changes);
   const d = plans.find((x) => x.person === me.id);
   return d ? whereabouts(d, hour, boats, moorings) : null;
+}
+
+/**
+ * How far a stranger stands from a villager who is out of doors, metres. Their page draws them going about their day
+ * (C121), up to `MOST` off the plan this server knows: so it is measured to the nearest place the plan has them in the
+ * seconds around, and what they may be aside of it is left to whoever asks.
+ */
+export function metresFrom(s: Settlement, plan: VillagePlan, me: Person, day: number, hour: number, changes: readonly LifeChange[], at: { x: number; y: number }): number {
+  const { plans, boats, moorings } = dayPlans(s, plan, day, changes);
+  const d = plans.find((x) => x.person === me.id);
+  let m = Infinity;
+  if (d) for (let k = -MOST.lateS; k <= MOST.lateS; k++) {
+    const w = whereabouts(d, hour + k / WORLD_DAY_S, boats, moorings);
+    if (w.visible && w.boat === null) m = Math.min(m, Math.hypot(w.x - at.x, w.y - at.y));
+  }
+  return m;
 }
 
 /** What a person is doing at an hour, in words: the mid-conversation system message. */

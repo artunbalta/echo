@@ -12,7 +12,7 @@ import {
 } from '../src/index.ts';
 
 const DAY = 86_400_000;
-const all: Overall = { firstAt: 0, n: 400, now: 40 * DAY, gamePassed: false, paused: false };
+const all: Overall = { firstAt: 0, n: 400, now: 40 * DAY, paused: false };
 const record = (type: string, yes: number, no = 0, hits = yes + no): TypeRecord => {
   const ys = [...Array(no).fill(0), ...Array(yes).fill(1)] as (0 | 1)[];
   return {
@@ -21,6 +21,7 @@ const record = (type: string, yes: number, no = 0, hits = yes + no): TypeRecord 
     hits: Array(hits).fill(true),
     days: ys.map((_, i) => `d${i % 7}`),
     post: posterior(type, yes, yes + no),
+    plain: posterior(type, yes, yes + no),
     level: 'ask',
   };
 };

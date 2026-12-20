@@ -7,10 +7,10 @@ import './globals.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await here();
   const env = await site();
-  const title = t('Forenod. It nods before you do.', 'Forenod. Senden önce baş sallar.');
+  const title = t('Forenod. It learns you, then it acts like you.', 'Forenod. Seni öğrenir, sonra senin gibi davranır.');
   const description = t(
-    'Your agents ask too much. Forenod learns when they don’t need to: it seals a guess before every decision you make, and earns your agents permission one action at a time.',
-    'Ajanların çok soru soruyor. Forenod, sormalarına ne zaman gerek olmadığını öğrenir: her kararından önce bir tahmin mühürler ve ajanlarına her seferinde tek bir iş için izin kazandırır.',
+    'Walk into a living village. A small neural network in your browser learns how you move, look, stop and talk, ten times a second. Then your echo plays like you, and your agents ask it what you would choose.',
+    'Yaşayan bir köye gir. Tarayıcındaki küçük bir sinir ağı nasıl yürüdüğünü, baktığını, durduğunu ve konuştuğunu saniyede on kez öğrenir. Sonra yankın senin gibi oynar, ajanların da neyi seçeceğini ona sorar.',
   );
   return {
     metadataBase: new URL(env.app),

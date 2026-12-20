@@ -5,8 +5,8 @@
  *
  * The envelopes, the mirror, the friends' panel and the report had four frames: four widths, four
  * places on the screen, three ways to close (a cross, the word "×", "Esc · close"). Here they have
- * one: the same place, the same surface, one cross. The four that are about the echo carry the same
- * row of tabs, so they read as one place with four pages, and each page leads to the others.
+ * one: the same place, the same surface, one cross. Those that are about the echo carry the same
+ * row of tabs, so they read as one place with a few pages, and each page leads to the others.
  *
  * It is a frame and nothing else: what is open is `lib/panels.ts`'s to say, and what is inside is each
  * panel's own, with its own hooks for the tests.
@@ -14,11 +14,12 @@
 import type { ReactNode } from "react";
 
 import { t, useLang, type Key } from "@/lib/i18n";
-import { closePanel, ECHO_TABS, openPanel, useWaiting, type PanelName } from "@/lib/panels";
+import { closePanel, ECHO_TABS, openPanel, useTabs, useWaiting, type EchoTab, type PanelName } from "@/lib/panels";
 
 const noFocus = (e: React.MouseEvent) => e.preventDefault();
 
-const TAB_KEY: Record<(typeof ECHO_TABS)[number], Key> = {
+const TAB_KEY: Record<EchoTab, Key> = {
+  live: "hub.live",
   guesses: "hub.guesses",
   portrait: "hub.portrait",
   friends: "hub.friends",
@@ -26,7 +27,7 @@ const TAB_KEY: Record<(typeof ECHO_TABS)[number], Key> = {
 };
 
 export interface EchoPanelProps {
-  /** Which panel this is. One of the echo's four gets the tabs; the report gets its title. */
+  /** Which panel this is. One of the echo's own gets the tabs; the report gets its title. */
   tab: PanelName;
   /** What it is, for a screen reader, and the title where there are no tabs. */
   label: string;
@@ -41,7 +42,8 @@ export interface EchoPanelProps {
 export default function EchoPanel({ tab, label, wide = false, attrs, onKeyDown, children }: EchoPanelProps) {
   const lang = useLang();
   const waiting = useWaiting();
-  // The echo's four carry the tabs; the report and the room's door are pages of their own.
+  const shown = useTabs();
+  // The echo's own carry the tabs; the report and the room's door are pages of their own.
   const tabs = (ECHO_TABS as readonly string[]).includes(tab);
   return (
     <section
@@ -56,7 +58,7 @@ export default function EchoPanel({ tab, label, wide = false, attrs, onKeyDown, 
         <div className="flex items-center gap-2 border-b border-parchment/10 py-2 pl-2.5 pr-2">
           {tabs ? (
             <div role="tablist" aria-label={t(lang, "hub.title")} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-              {ECHO_TABS.map((name) => (
+              {shown.map((name) => (
                 <button
                   key={name}
                   type="button"

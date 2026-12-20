@@ -241,5 +241,5 @@ export async function register(c: Ctx, b: any): Promise<Record<string, unknown>>
     scope: SCOPES.join(' '),
   };
 }
-export const SCOPES = ['profile:read', 'check', 'outcome:write'] as const;
+export const SCOPES = ['profile:read', 'check', 'outcome:write', 'echo'] as const;
 export type Scope = (typeof SCOPES)[number];

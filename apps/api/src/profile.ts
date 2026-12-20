@@ -14,8 +14,8 @@ export interface Line extends Statement {
 export const ENOUGH = 6;
 /** What the game has seen: how they are, what they put first and when, and how they write. */
 function played(kn: Known): Line[] {
-  if (kn.choices + kn.forks < ENOUGH) return [];
-  const n = kn.choices + kn.forks;
+  const n = kn.choices + kn.forks + kn.past;
+  if (n < ENOUGH) return [];
   const own = samples(kn.said);
   const said = own.map((x) => `“${x}”`).join(' ');
   return [

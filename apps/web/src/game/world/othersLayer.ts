@@ -79,6 +79,11 @@ export interface OthersLayer extends WorldLayer {
   distanceTo(id: string): number | null;
   /** Where one of them was drawn last frame, planet-local metres, or null: for turning to them (C110). */
   whereIs(id: string): { x: number; y: number } | null;
+  /**
+   * Each of them drawn last frame, one after another, for the sense (C117): a place and nothing else. Not which way
+   * they look, not how they move, not who they are: what is learned here is learned about the person at the keys.
+   */
+  each(visit: (id: string, x: number, y: number) => void): void;
   /** What this page calls one of them (C107), drawn from their look as a villager's name is; null if not here. */
   nameOf(id: string): string | null;
   /** Keep the plate on one of them while a conversation lasts; null lets it go. Presentation only. */
@@ -136,6 +141,8 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
   let held: string | null = null;
   /** Where each of them was drawn last frame, planet-local metres; and this body. */
   const lastAt = new Map<string, { x: number; y: number }>();
+  let visitor: ((id: string, x: number, y: number) => void) | null = null;
+  const show = (at: { x: number; y: number }, id: string) => visitor!(id, at.x, at.y);
   const meAt = { x: Number.NaN, y: Number.NaN };
   let frameNow: LayerContext["frame"] | null = null;
   let ctxNow: LayerContext | null = null;
@@ -363,6 +370,11 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
     whereIs(id) {
       const at = lastAt.get(id);
       return at ? { x: at.x, y: at.y } : null;
+    },
+    each(visit) {
+      visitor = visit;
+      lastAt.forEach(show);
+      visitor = null;
     },
     nameOf(id) {
       const o = source.others().get(id);

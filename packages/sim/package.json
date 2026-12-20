@@ -1,0 +1,26 @@
+{
+  "name": "@echo/sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The village without a screen: the same world rules the browser runs, bodies that live in it, and invented people to walk it.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./dist/index.js" },
+    "./ground": { "types": "./dist/ground.d.ts", "import": "./dist/ground.js", "default": "./dist/ground.js" },
+    "./planet": { "types": "./dist/planet.d.ts", "import": "./dist/planet.js", "default": "./dist/planet.js" },
+    "./roundYou": { "types": "./dist/roundYou.d.ts", "import": "./dist/roundYou.js", "default": "./dist/roundYou.js" },
+    "./stance": { "types": "./dist/stance.d.ts", "import": "./dist/stance.js", "default": "./dist/stance.js" },
+    "./villagers": { "types": "./dist/villagers.d.ts", "import": "./dist/villagers.js", "default": "./dist/villagers.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "TSX_TSCONFIG_PATH=../../apps/web/tsconfig.json node --import tsx --test tests/*.test.ts",
+    "walk": "node --import tsx scripts/walk.ts"
+  },
+  "dependencies": { "@echo/brain": "*", "@echo/planet": "*", "@echo/shared": "*" },
+  "devDependencies": { "tsx": "^4.19.2", "typescript": "5.9.3" }
+}

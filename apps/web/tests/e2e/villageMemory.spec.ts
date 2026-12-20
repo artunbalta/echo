@@ -74,7 +74,7 @@ test("a guest can return, review a real object choice and continue beyond six wi
   await page.locator("[data-visit-note]").tap();
   await expect(page.locator("[data-visit-conversation]")).toContainText("He trusts you now");
   await page.getByText("Review predictions").tap();
-  await page.locator("[data-companion-toggle]").tap();
+  await page.keyboard.press("Escape");
   await expect(panel).toBeVisible();
   await page.locator("[data-action=examine]").tap();
   await expect(gesture).toBeVisible({ timeout: 12000 });

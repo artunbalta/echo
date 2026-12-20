@@ -14,7 +14,6 @@ import {
   replyLimit,
   memoryLimit,
 } from "../src/lib/knowable/habits";
-import { styleOf } from "../src/game/world/companion";
 import { story, storyLength } from "../src/components/world/villageStories";
 const empty: Visit = { initial: [], log: [] };
 const add = (v: Visit, verb: string, kind = "shell") => remember(v, toHabit(verb, kind));
@@ -38,10 +37,8 @@ test("a repeated collection or fast gait never becomes a refusal to help", () =>
     b = add(b, "stroll", "path");
   }
   assert.equal(forecastVisit(a, "quick").p, 0.5);
-  assert.ok(styleOf(a).speed > styleOf(b).speed);
   assert.equal(historyOf(a).tally.pace, 32);
   assert.ok(forecastVisit(a, "comfort", "collect").p > 0.5);
-  assert.ok(styleOf(add(empty, "examine")).attention > styleOf(empty).attention);
 });
 test("world evidence transfers into dialogue and the private rehearsal without polluting the study", async () => {
   const a = add(empty, "stroke", "dog"),

@@ -51,6 +51,8 @@ export default function Director({ world, cell, consent, chain, pace = "world" }
     const headers = () => identityHeaders({ "content-type": "application/json" });
 
     const passed = async (s: ShownStaging, distM: number) => {
+      // Walked past by their echo (C119): no answer of theirs. It stands there for them still.
+      if (chain.echoPlaying) return;
       const interact = worldRef.current()?.context().layer<InteractLayer>("interact");
       const at = interact?.bodyAt();
       if (!at) return;
@@ -80,7 +82,7 @@ export default function Director({ world, cell, consent, chain, pace = "world" }
       const l = layer();
       if (!l || !live) return;
       l.onPassed((s, d) => void passed(s, d));
-      if (op === "ask" && l.staging() && pace !== "pilot") return;
+      if (op === "ask" && ((l.staging() && pace !== "pilot") || chain.echoPlaying)) return;
       try {
         await ensureIdentity();
         if (op === "look") {

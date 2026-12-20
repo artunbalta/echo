@@ -127,3 +127,22 @@ test("a parcel promised to a visitor is never given to somebody else, and the re
   assert.equal(a.parcel!.h3Index, b.parcel!.h3Index, "one person was given two parcels");
   assert.equal((await store.status()).parcelsSold, 1);
 });
+
+test("whose land it is needs none of it measured, and measuring it keeps nobody else waiting", async () => {
+  const commons = chooseCommons(PLANET_PARAMS.commonsResolution ?? 1, () => 1, PLANET_PARAMS.minLandFraction);
+  const world = memoryWorld(PLANET_PARAMS, SEED, 0, 1, commons.cells, commons.reserved);
+  let cells = 0, told = 0;
+  const store = new MemoryRegistry(world, () => (cells++, 1), undefined, () => told++);
+  assert.equal(await store.parcelOf("id-gggg-7777"), null);
+  assert.deepEqual(await store.recentlyClaimed(10), []);
+  assert.equal(cells, 0, "land was measured for a question that has no land in it");
+  // two ask at once, and somebody else wants the thread meanwhile
+  let turns = 0;
+  const other = setInterval(() => turns++, 1);
+  const [a, b] = await Promise.all([store.status(), store.status()]);
+  clearInterval(other);
+  assert.deepEqual(a, b);
+  assert.equal(a.remaining, cells, "it was measured twice, or not whole");
+  assert.equal(told, 1);
+  assert.ok(turns > 3, `the thread was let go of ${turns} times while ${cells} cells were measured`);
+});

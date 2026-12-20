@@ -14,6 +14,15 @@ import { lifeLineTR, tradeWord } from "../../lib/residentLanguage";
  * frozen for a screenshot, the villagers must freeze with it, which is the lesson the windows taught
  * — and the world day only changes which plan is in force.
  *
+ * HOW THEY GO ABOUT IT (C121). Where a page is given their lives (`options.lives`), somebody near enough to be seen
+ * moving walks their plan the way they would: their own pace and side of the lane, a pause to look at something, room
+ * for whoever comes. That too is a function of the world, the person and the hour, worked out off this thread, the same
+ * on every page and never more than 4 m or 20 s off the plan (`@echo/sim/villagers`). It is put in the place of
+ * `whereabouts`' answer before anything else here happens, so all this layer does about the stranger (stopping,
+ * turning, stepping round, waving) comes on top of it as it always did. Nobody's life has arrived, or the page has
+ * none: the plan, as before. NOT IN A ROOM: there the room server has the last word on who is where, and it does not
+ * know of this yet, so in a room everybody walks their plan.
+ *
  * THE NAMEPLATE. Walk up to someone and their name, age, trade and one line of the life they have
  * lived (`life.ts`) appear over them. Identity is gated by distance, as the design always had it: a
  * stranger across the green is a figure, and only close enough to speak is a name.
@@ -45,6 +54,7 @@ import {
   residentsOn,
   roomHeading,
   watchOn,
+  WORLD_DAY_S,
   roomToLocal,
   occupationOn,
   timeOfDay,
@@ -68,6 +78,10 @@ import {
 } from "@echo/planet";
 
 import { earshotOf } from "@/lib/soundscape";
+import { worldRoom } from "@/lib/villageRoom";
+import type { LivesAt, VillageLives } from "@/lib/villagers/lives";
+import { CLEAR_M, RoundYou } from "@echo/sim/roundYou";
+import { newStance, type Stance } from "@echo/sim/stance";
 
 import { Crowd, TASK_OF_TRADE, hashUnit, lookFor, type Look, type Task } from "./crowd";
 import { workThings, type WorkThings } from "./workThings";
@@ -80,8 +94,6 @@ import { BOAT_PAINT, boatForm } from "./villageGeometry";
 export const PLAYER_WALK_MPS = 1.65;
 /** Close enough to speak: the nameplate shows inside this many metres. */
 export const SPEAKING_M = 7;
-/** How far a villager keeps from the stranger's middle when their way crosses (C46). */
-const STEP_ASIDE_M = 0.8;
 /** A villager's half-width, for the player's gate. */
 const BODY_M = 0.3;
 /**
@@ -187,6 +199,11 @@ export interface VillagersLayer extends WorldLayer {
   earshot(x: number, y: number, r: number): { people: number; talking: number; working: { id: string; occupation: string; activity: string; x: number; y: number }[] };
   /** Where someone was drawn out of doors last frame (C55: a dog keeps to its person as drawn), or null. */
   whereIs(id: string): { x: number; y: number; heading: number; visible: boolean; boat: number | null } | null;
+  /**
+   * Everyone drawn awake last frame, one after another: what the sense reads ten times a second (C117), so it
+   * hands over numbers and makes nothing. Planet-local metres, headings as theirs (anticlockwise from east).
+   */
+  each(visit: (id: string, x: number, y: number, heading: number, speedMps: number) => void): void;
   /**
    * A household's boat is out with the stranger (C45): its mooring is drawn empty, in this view only,
    * until `lend(null)`. The schedule — the family's fisher rowing out at dawn — is untouched.
@@ -303,7 +320,12 @@ export function lifeLine(events: readonly LifeEvent[], day: number, names: Map<s
   return "Born here, and has never lived anywhere else.";
 }
 
-export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
+/** Ticks of a world day: what a stretch of somebody's life is counted in. */
+const DAY_TICKS = WORLD_DAY_S * 10;
+/** Frames between two looks whether this page is in a room now. The first is the first frame there is: the village is built by then. */
+const AWAKE = 45;
+
+export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesAt) => VillageLives | null }): VillagersLayer {
   let village: SettledParcel | null = null;
   let frame: WorldFrame | null = null;
   let crowd: Crowd | null = null;
@@ -327,7 +349,12 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   const tint = new THREE.Color();
   let drawn = 0;
   /** Where each visible villager stood last frame, local metres. Reused; the hook may not allocate per person. */
-  const lastAt = new Map<string, { x: number; y: number; activity: string; sx: number; sy: number; sz: number; heading?: number }>();
+  const lastAt = new Map<string, { x: number; y: number; activity: string; sx: number; sy: number; sz: number; heading?: number; speed?: number }>();
+  /** Whoever `each` is showing them to, and the one function that shows them: no closure is made for it. */
+  let visitor: ((id: string, x: number, y: number, heading: number, speedMps: number) => void) | null = null;
+  const show = (at: { x: number; y: number; activity: string; heading?: number; speed?: number }, id: string) => {
+    if (at.activity !== "sleep") visitor!(id, at.x, at.y, at.heading ?? NaN, at.speed ?? 0);
+  };
   /** What two villagers standing together say (C49): three bubbles at most, near the stranger. */
   let deeds: Deed[] = [];
   const bubbles: { el: HTMLDivElement; at: THREE.Vector3 | null; key: string }[] = [];
@@ -353,6 +380,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   // Pause only the person in conversation. After saying goodbye, let
   // their feet follow the planned path at up to 1.18x until back on time.
   // Interpolating straight to the live clock used to cut through buildings.
+  const round = new RoundYou();
   const delays = new Map<string, number>();
   let previousHour = -1;
   /** The player's last position (local metres) and the sky's last hour, for the calls between frames. */
@@ -387,6 +415,17 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
   let lastHour = 0.5;
   let lent: number | null = null;
   const zero = new THREE.Vector3(0, 0, 0);
+
+  /** How they go about their day, off this thread (C121): undefined while nobody has asked for it, null where it cannot be had. */
+  let living: VillageLives | null | undefined;
+  let frames = 0;
+  const asPlanned = newStance();
+  const planAt = (id: string, tick: number) => {
+    const d = state.plans.find((x) => x.person === id);
+    if (!d) return null;
+    const w = whereabouts(d, tick / DAY_TICKS, state.boats, state.moorings);
+    return { x: w.x, y: -w.y };
+  };
 
   /** Where a bubble sits over someone: a hand above their head, a child's lower than a man's. */
   const overHead = (id: string) => (1.95 * (looks.get(id)?.scale ?? 1) + 0.45) * ((frame?.tileM ?? 1.6) / 1.6);
@@ -490,7 +529,17 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       const sky = ctx.layer<SkyLayer>("sky");
       const hour = sky ? sky.timeOfDay() : timeOfDay(options.clock, Date.now());
       const day = worldDayIndex(options.clock, Date.now());
-      if (day !== state.day) { delays.clear(); refresh(day); }
+      if (day !== state.day) { delays.clear(); refresh(day); living?.people(village, day); }
+      if (options.lives && frames++ % AWAKE === 0 && living !== null) {
+        // in a room the room has the last word on where everybody is (see the header); one is gone into and left
+        // without the page being opened again
+        const { seed, radiusKm, calibration, region } = ctx, here = region.k === 1 && !worldRoom(region.cell);
+        if (here && !living) {
+          living = options.lives({ seed, radiusKm, calibration, cell: region.cell, plan: planAt });
+          living?.people(village, day);
+        } else if (!here && living) living = void living.close();
+      }
+      living?.frame(_dt);
       const advance = previousHour < 0 ? 0 : Math.max(0, hour - previousHour);
       previousHour = hour;
       const seconds = performance.now() / 1000;
@@ -544,6 +593,22 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         if (delay) delays.set(d.person, delay);
         else if (delays.size) delays.delete(d.person);
         const w = whereabouts(d, hour - delay, state.boats, state.moorings);
+        let own: Stance | null = null;
+        if (living && w.visible && w.boat === null && held?.id !== d.person) {
+          asPlanned.x = w.x;
+          asPlanned.y = -w.y;
+          asPlanned.heading = -w.heading;
+          asPlanned.mps = w.activity === "walk" || w.activity === "play" ? w.speed * SCHEDULE.walkMps : 0;
+          asPlanned.doing = w.activity;
+          own = living.pose(d.person, (hour - delay) * DAY_TICKS, asPlanned, Math.hypot(w.x - mx, w.y - my));
+        }
+        if (own) {
+          w.x = own.x;
+          w.y = -own.y;
+          w.heading = -own.heading;
+          w.activity = own.doing;
+          w.speed = own.mps / SCHEDULE.walkMps;
+        }
         if (delay && w.activity === "walk") w.speed *= 1.18;
         if (held && held.id === d.person) {
           // Talking: where they stood when it began, turned to the player, sitting if they sat.
@@ -564,10 +629,11 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         }
         if (!w.visible) {
           lastAt.delete(d.person);
+          round.forget(d.person);
           continue;
         }
-        // Nobody walks through the stranger (C46): a villager whose way crosses where you stand steps
-        // round you. Presentation only, and only here; the schedule everyone else sees is untouched.
+        // Nobody walks through the stranger (C46): a villager whose way crosses where you stand goes
+        // round you (roundYou.ts). Presentation only, and only here; the schedule everyone else sees is untouched.
         // Someone ON A BENCH is not stepped aside off it (they were: sat in the air behind the plank). They
         // keep their seat unless the stranger is sat down beside them nearer than two bodies sit, or is stood
         // where they sit; then they move ALONG the plank to the nearest room, and only with none left get up.
@@ -575,7 +641,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         if (!(held && held.id === d.person) && w.boat === null) {
           const gap = Math.hypot(w.x - mx, w.y - my);
           const beside = !!player?.seat?.();
-          const clear = bench === undefined ? STEP_ASIDE_M : beside ? BENCH.apartM : SEAT_CLEAR_M;
+          const clear = bench === undefined ? CLEAR_M : beside ? BENCH.apartM : SEAT_CLEAR_M;
           const b = bench === undefined ? null : village.plan.benches[bench];
           let moved = false;
           if (b && gap < (beside ? BENCH.apartM : SEAT_INSIDE_M)) {
@@ -589,11 +655,9 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
               moved = true;
             } else w.activity = "stand";
           }
-          if (!moved && gap < STEP_ASIDE_M && gap > 1e-6 && (!b || w.activity === "stand")) {
-            w.x = mx + ((w.x - mx) / gap) * STEP_ASIDE_M;
-            w.y = my + ((w.y - my) / gap) * STEP_ASIDE_M;
-          }
-        }
+          if (!moved && (!b || w.activity === "stand")) round.give(d.person, w, w.activity === "walk" || w.activity === "play" ? SCHEDULE.walkMps * w.speed : 0, mx, my, _dt);
+          else round.forget(d.person);
+        } else round.forget(d.person);
         const [tx, ty] = frame.fromLocalM(w.x, w.y);
         const y = w.boat !== null ? 0.22 + Math.sin(seconds * 1.3 + w.boat) * 0.03 : Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity);
         const seen = lastAt.get(d.person);
@@ -601,11 +665,12 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
           seen.x = w.x;
           seen.y = w.y;
           seen.heading = w.heading;
+          seen.speed = w.activity === "walk" || w.activity === "play" ? SCHEDULE.walkMps * w.speed : 0;
           seen.activity = w.activity;
           seen.sx = tx * frame.tileM;
           seen.sy = y;
           seen.sz = ty * frame.tileM;
-        } else lastAt.set(d.person, { x: w.x, y: w.y, activity: w.activity, sx: tx * frame.tileM, sy: y, sz: ty * frame.tileM, heading: w.heading });
+        } else lastAt.set(d.person, { x: w.x, y: w.y, activity: w.activity, sx: tx * frame.tileM, sy: y, sz: ty * frame.tileM, heading: w.heading, speed: 0 });
         const look = looks.get(d.person)!;
         const gait = w.activity === "walk" || w.activity === "play" ? (SCHEDULE.walkMps * w.speed) / PLAYER_WALK_MPS : 0;
         // Alive to the stranger and to each other (C84). Anyone standing, sitting or at work within a few
@@ -627,6 +692,8 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
             lookYaw += weight * (Math.atan2(Math.sin(to),Math.cos(to))-lookYaw);
           }
         }
+        // Where they would be looking if nobody were there; the stranger takes over as they come near.
+        if (own) lookYaw = lookYaw === undefined ? -own.look : lookYaw + THREE.MathUtils.smoothstep(dp, 4, 6) * (-own.look - lookYaw);
         if (still && w.activity !== "work" && dp < 4.5 && !nearMe.has(d.person)) {
           nearMe.add(d.person);
           const last = waved.get(d.person);
@@ -638,7 +705,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         const since = seconds - (waved.get(d.person) ?? -Infinity) - 0.24 - greeting * 1.6;
         const wave = held?.id !== d.person && greeting < 0.48 && still && w.activity !== "work"
           && Math.abs(lookYaw ?? Math.PI) < 1.32 && since >= 0 && since < 1.56
-          ? Math.sin(Math.PI * since / 1.56) ** 2 : 0;
+          ? Math.sin(Math.PI * since / 1.56) ** 2 : own ? own.hail : 0;
         let talk = speaking.has(d.person) ? 1 : 0;
         const phrase = held?.id === d.person && replyStart > 0 ? seconds - replyStart : undefined;
         if (held?.id === d.person) {
@@ -738,6 +805,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       }
       // What someone works at stays where they left it, for as long as this page has seen them at it:
       // a weed basket goes with the weeder, a loom does not go to dinner with its weaver.
+      living?.ask();
       if (work) for (const at of workAt.values()) if (at.seen !== seconds && at.task !== "weed" && Math.hypot(at.lx - mx, at.ly - my) < WORK_SEEN_M) work.rest(at.task, at, at.yaw, at.scale);
       crowd.end();
       work?.end();
@@ -957,6 +1025,11 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       if (!at || at.activity === "sleep" || at.activity === "row" || at.activity === "fish") return null;
       return { x: at.x, y: at.y, heading: at.heading ?? 0, visible: true, boat: null };
     },
+    each(visit) {
+      visitor = visit;
+      lastAt.forEach(show);
+      visitor = null;
+    },
     host(id, plot) {
       hosting = id !== null && plot !== null ? { id, plot } : null;
     },
@@ -988,6 +1061,7 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
       adopt(v);
       labelled = null; // the plate is rebuilt for whoever is nearest, from the new life
       refresh(worldDayIndex(options.clock, Date.now()));
+      living?.people(v, state.day);
     },
 
     distanceTo(id) {
@@ -1033,11 +1107,14 @@ export function villagersLayer(options: { clock: WorldClock }): VillagersLayer {
         if (!at || !d) return;
         // The sky's hour, as everywhere in this layer: never the clock's (see the header).
         const w = whereabouts(d, lastHour - (delays.get(id) ?? 0), state.boats, state.moorings);
-        held = { id, x: at.x, y: at.y, activity: w.activity, heading: at.heading ?? w.heading };
+        // as they were drawn, where they live by more than the plan: it may have them sitting before they have come to the bench
+        held = { id, x: at.x, y: at.y, activity: living?.version && at.activity !== "sleep" ? at.activity : w.activity, heading: at.heading ?? w.heading };
       }
     },
 
     dispose() {
+      living?.close();
+      living = null;
       for (const b of bubbles) b.el.remove();
       bubbles.length = 0;
       crowd?.dispose();

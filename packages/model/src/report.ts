@@ -99,14 +99,6 @@ export function gameAgreement(ds: Decision[], traits?: Traits): Agreement | null
     population: r.filter((d) => right(actionType(d.type).base, d.y!)).length / r.length,
   };
 }
-/** The game may shorten the wait only once it has beaten the population on real decisions. */
-export function gamePassed(ds: Decision[], traits: Traits | undefined, k: number): boolean {
-  const r = ds.filter((d) => d.y !== null && !d.auto);
-  if (!traits || r.length < 30 || k < 10) return false;
-  const loss = (f: (t: string) => number) =>
-    r.reduce((a, d) => a - Math.log(d.y ? f(d.type) : 1 - f(d.type)), 0);
-  return loss((t) => priorMean(t, traits)) < loss((t) => actionType(t).base);
-}
 
 export function weekly(
   all: Decision[],

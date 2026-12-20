@@ -17,6 +17,10 @@
  * `setFollow` is set and would overwrite this camera every frame; a mount that wants this camera
  * must therefore not pass `follow`. `position()` is still exposed for anything that wants the
  * host's camera instead, or the player's tile for a label or a station.
+ *
+ * TWO HANDS, ONE BODY (C119). The person's echo may have the body for a while: `drive` takes the same
+ * MoveInput the keys make, and from there on nothing in here knows whose it is. The person's own hand
+ * is above it. Whatever they press, the body is theirs in that very frame, and whoever was driving is told.
  */
 
 import * as THREE from "three";
@@ -36,6 +40,7 @@ import { raftSpeed } from "../../lib/raft";
 import { boatForm, raftForm, sailForm } from "./villageGeometry";
 import { facingFromHeading, initialMover, jumpHeightM, parcelMovement, stepMover, type MoveInput, type MoverState } from "./controller";
 import {
+  FOLLOW_CAMERA,
   initialFollowCamera,
   stepFollowCamera,
   type FollowCameraOptions,
@@ -104,7 +109,26 @@ export interface PlayerLayer extends WorldLayer {
   speakFor?(duration: number): void;
   /** The seat the body is on, or null: whoever sits beside it keeps clear of it. */
   seat(): Seat | null;
+  /** Sitting or lying, on something or on the ground: down until it gets up (C117). */
+  sitting(): boolean;
   wantsToMove(): boolean;
+  /** What was asked of the body in the last frame, in the tile frame: the way they want to go (C117). Read it at once. */
+  asked(): MoveInput;
+  /**
+   * The second hand on the body (C119): the way to go from now on, as the keys would ask for it, until the next call;
+   * null lets go. A step, a jump or a drag of the person's own takes the body back in the frame it is made in, and
+   * `taken` is called then. The wheel stays the person's throughout: looking closer is not taking over.
+   */
+  drive(move: MoveInput | null, taken?: () => void): void;
+  driven(): boolean;
+  /** Turn the eye at this rate from now on, radians a second, to the right and down. Only while the body is driven. */
+  look(yaw: number, pitch: number): void;
+  /**
+   * Which way the screen looks, as whoever holds the camera has it (C117): atan2 of the south step against the east
+   * step, before a talk or a door eases the shot onto a face. The middle of the screen is a little to the right of the
+   * body (the shoulder), so this is not the boom's own heading. Read it at once: it is the layer's own object.
+   */
+  view(): { heading: number; pitch: number; boomM: number };
   /**
    * The act the body is in the middle of (C98), for whoever owns the thing it is done to: how far in
    * it is, whether the thing is in the hand, where the hand is, and how far a thing that answers the
@@ -229,6 +253,9 @@ const ROW_MPS = 1.4;
 
 const NEUTRAL: MoveInput = { dx: 0, dy: 0, run: false, jump: false, activity: null };
 
+/** A drag that takes the body back from the echo, pixels: more than the hand shakes when it clicks. */
+const TUG_PX = 4;
+
 /**
  * The rig's yaw for a continuous heading. The rig faces +z at rotation 0 (its nose is at +z), and
  * heading h is atan2(south, east) in the tile frame, whose south is this world's +z. Rotating +z
@@ -276,6 +303,24 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
   const sendTo = new THREE.Vector3();
   let advance = 0;
   let wants = false;
+  let lastAsked: MoveInput = NEUTRAL;
+  /** Whoever else has the body now (C119), how fast they turn the eye and want to, and how hard the person pulls at it. */
+  let driver: { move: MoveInput; taken?: () => void } | null = null;
+  const spin = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0 };
+  let tug = 0;
+  /** Can a body stand at this tile? Every gate there is, asked as the mover asks them. */
+  let stands: (x: number, y: number) => boolean = () => true;
+  /** The nearest place to this one that a body can stand at, looked for outward from the way it faces. */
+  const footing = (at: { x: number; y: number }, heading: number) => {
+    for (let r = 0; r < 1.6; r += 0.15)
+      for (let k = 0; k < (r ? 12 : 1); k++) {
+        const a = heading + ((k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 6;
+        const x = at.x + Math.cos(a) * r, y = at.y + Math.sin(a) * r;
+        if (stands(x, y)) return { x, y };
+      }
+    return at;
+  };
+  const seen = { heading: 0, pitch: 0.2, boomM: 4 };
   let carrying = false;
   let speechStart = 0, speechLength = 0, carryLift = 0;
   const otherPalm = new THREE.Vector3(), loadAxis = new THREE.Vector3();
@@ -369,6 +414,8 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
         (stall()?.blockedTile(x, y, bodyRadiusM) ?? false) ||
         (home()?.blockedTile(x, y, bodyRadiusM) ?? false);
 
+      stands = (x, y) => (ctx.frame.walkableTile(x, y) || Number.isFinite(deckAt(x, y))) && !blocked?.(x, y);
+
       const colliderIndex = obstacles?.colliders?.();
       colliders = colliderIndex ?? null;
       contactWeight = 0;
@@ -447,8 +494,18 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
     update(dt, ctx) {
       if (!parts) return;
       const frame = input?.read(cam.yaw);
-      const asked = inputEnabled && frame ? frame.move : NEUTRAL;
+      const own = inputEnabled && frame ? frame.move : NEUTRAL;
+      if (driver) {
+        tug = tug * 0.9 + Math.abs(frame?.orbitDx ?? 0) + Math.abs(frame?.orbitDy ?? 0);
+        if (own.dx !== 0 || own.dy !== 0 || own.jump || tug > TUG_PX) {
+          const { taken } = driver;
+          driver = null;
+          taken?.();
+        }
+      }
+      const asked = driver ? driver.move : own;
       wants = Math.hypot(asked.dx, asked.dy) > 0.1 || asked.jump;
+      lastAsked = asked;
       // While acting the body holds its pose and the mover is told so; the ask is kept for wantsToMove.
       // In a boat the ground is the water: anything deep enough, inside the region, and no jumping.
       // A village boat is rowed and never runs; the raft is paddled, and Shift puts up its sail (C57).
@@ -747,11 +804,19 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       // The camera. The ground it must stay above is the ground the feet stand on: the sea sheet
       // counts, exactly as toScene clamps the feet to it.
       const ground = (x: number, y: number) => Math.max(0,ctx.frame.heightAtTile(x,y),boating?0:deckAt(x,y));
-      const orbit = frame ?? { orbitDx: 0, orbitDy: 0, zoom: 0 };
+      const orbit = { orbitDx: frame?.orbitDx ?? 0, orbitDy: frame?.orbitDy ?? 0, zoom: frame?.zoom ?? 0 };
+      if (driver) {
+        // The echo's eye turns at a rate, as a wrist does, and eases from one wish into the next.
+        const step = Math.min(dt, 0.1), ease = 1 - Math.exp(-step * 9), perPx = camOpts.orbitRadPerPx ?? FOLLOW_CAMERA.orbitRadPerPx;
+        spin.yaw += (spin.toYaw - spin.yaw) * ease;
+        spin.pitch += (spin.toPitch - spin.pitch) * ease;
+        orbit.orbitDx = (spin.yaw * step) / perPx;
+        orbit.orbitDy = (spin.pitch * step) / perPx;
+      }
       const result = stepFollowCamera(
         cam,
         { x: state.x, y: state.y, liftM: .36 * jumpHeightM(state) },
-        { orbitDx: orbit.orbitDx, orbitDy: orbit.orbitDy, zoom: orbit.zoom },
+        orbit,
         dt,
         ground,
         camOpts,
@@ -768,6 +833,9 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       const rightX=(ctx.camera.position.z-look.z)/length, rightZ=(look.x-ctx.camera.position.x)/length;
       look.x+=rightX*shoulder;
       look.z+=rightZ*shoulder;
+      seen.heading = Math.atan2(look.z - ctx.camera.position.z, look.x - ctx.camera.position.x);
+      seen.pitch = cam.pitch;
+      seen.boomM = cam.boom;
       if(moving&&!boating)ctx.camera.position.y+=.009*Math.sin(animTime*18)*Math.min(1,speed);
       // The door is often between the original orbit and the actor.
       // Ease onto the striking side while the feet finish lining up.
@@ -844,8 +912,9 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
     },
     release() {
       if (acting?.act && acting.arrived && acting.target) easing = { act: acting.act, t: acting.t, ahead: Math.hypot(acting.target.x - state.x, acting.target.y - state.y), weight: 1 };
-      // Up off a seat is onto your feet in front of it, not inside the plank.
-      if (acting?.seat && acting.arrived) state = { ...state, x: acting.seat.up.x, y: acting.seat.up.y, vx: 0, vy: 0 };
+      // Up off a seat is onto your feet in front of it, not inside the plank; nor inside the market's stall, which on
+      // its day may stand just there: the mover lets nobody out of what they are standing in.
+      if (acting?.seat && acting.arrived) state = { ...state, ...footing(acting.seat.up, acting.seat.heading), vx: 0, vy: 0 };
       acting = null;
       now = null;
     },
@@ -862,7 +931,20 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       state = { ...state, heading, facing: facingFromHeading(heading) };
     },
     seat: () => (acting?.arrived ? acting.seat : null),
+    sitting: () => acting !== null && acting.arrived && acting.act !== null && acting.act.holdS === 0 && (acting.act.gesture === "sit" || acting.act.gesture === "lie"),
     wantsToMove: () => wants,
+    asked: () => lastAsked,
+    drive(move, taken) {
+      if (move && driver) return void ((driver.move = move), (driver.taken = taken ?? driver.taken));
+      driver = move ? { move, taken } : null;
+      spin.yaw = spin.pitch = spin.toYaw = spin.toPitch = tug = 0;
+    },
+    driven: () => driver !== null,
+    look(yaw, pitch) {
+      spin.toYaw = yaw;
+      spin.toPitch = pitch;
+    },
+    view: () => seen,
     act() {
       const a = acting?.act;
       if (!acting || !a) return null;
@@ -931,7 +1013,9 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       things = null;
       input?.dispose();
       input = null;
+      driver = null;
       blocked = null;
+      stands = () => true;
       cameraObstacles = undefined;
       colliders = null;
       if (parts) {

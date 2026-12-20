@@ -20,12 +20,13 @@ import { NextResponse } from "next/server";
 import { GUESS_MS, judgeLines, mockSame, openGuess, sealOf } from "@/lib/knowable/talkGuess";
 import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { identitySecrets, subjectOf, subjectRejection } from "@/lib/subject";
+import { keyOf } from "@/lib/sealed";
 import { villageStore } from "@/lib/villageStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const KEY = process.env.ANTHROPIC_API_KEY ?? "";
+const key = () => keyOf("ANTHROPIC_API_KEY");
 const SAID_MAX = 400;
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
 
   const deployed = process.env.NODE_ENV === "production" || !!process.env.VERCEL_ENV;
   // A guess made by a model is judged by one; one made without (the developer's machine) is counted by words.
-  if (g.source === "model" && !KEY) return bad("no_model", 503);
+  if (g.source === "model" && !key()) return bad("no_model", 503);
   const rate = await rateLimit(req, { bucket: "echo-guess", windowMs: 10 * 60 * 1000, max: 100, onUnavailable: deployed ? "deny" : "allow" });
   if (!rate.ok) {
     const { body: error, status } = rateLimitRejection(rate);
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
   if (g.source === "mock") verdict = mockSame(g.guess, said);
   else {
     try {
-      verdict = await judgeLines(KEY, g.heard, g.guess, said, randomInt(2) === 0);
+      verdict = await judgeLines(key(), g.heard, g.guess, said, randomInt(2) === 0);
     } catch (err) {
       console.warn("[echo-settle] judge failed:", (err as Error).message);
       verdict = null;

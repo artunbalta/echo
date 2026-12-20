@@ -28,12 +28,13 @@ import { verifySpeak } from "@echo/shared/standin";
 import { standingOf, vetoesByBucket } from "@/lib/knowable/standing";
 import { LINES_SHOWN, answerLine, mockGuess } from "@/lib/knowable/talkGuess";
 import { identitySecrets } from "@/lib/subject";
+import { keyOf } from "@/lib/sealed";
 import { villageStore } from "@/lib/villageStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const KEY = process.env.ANTHROPIC_API_KEY ?? "";
+const key = () => keyOf("ANTHROPIC_API_KEY");
 /** A request older than this is not about a line just said, ms. */
 const FRESH_MS = 60_000;
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -82,14 +83,14 @@ export async function POST(req: Request) {
   if (level === "watch" || (ask.mode === "act" && level !== "act")) return bad("not_earned", 409);
 
   const deployed = process.env.NODE_ENV === "production" || !!process.env.VERCEL_ENV;
-  if (!KEY && deployed) return bad("no_model", 503);
+  if (!key() && deployed) return bad("no_model", 503);
   const lines = (await store.linesOf(ask.sub, LINES_SHOWN)) ?? [];
-  if (!KEY) {
+  if (!key()) {
     const m = mockGuess(lines);
     return NextResponse.json({ say: m.say, sure: m.sure });
   }
   try {
-    const got = await answerLine(KEY, lines, ask.turns);
+    const got = await answerLine(key(), lines, ask.turns);
     if (!got) return NextResponse.json({ say: null });
     return NextResponse.json({ say: got.say || null, sure: got.sure });
   } catch (err) {

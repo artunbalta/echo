@@ -1,0 +1,445 @@
+/* Ink on paper on the site, paper on ink in the world: the same drawing, the two words turned round. */
+.live {
+  --ink: #000;
+  --ground: #fff;
+  --mid: #595959;
+  --line: #d9d9d9;
+  color: var(--ink);
+  font:
+    400 13px/1.4 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.008em;
+  font-variant-numeric: tabular-nums;
+}
+.live[data-dark] {
+  --ink: #fff;
+  --ground: #0c0c0c;
+  --mid: #b4b4b4;
+  --line: #3a3a3a;
+}
+.live svg,
+.live canvas {
+  display: block;
+}
+.live button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.live button:focus-visible,
+.live a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ── the rose: where it thought you would be in a second, once the second is over ── */
+.rose .ring {
+  fill: none;
+  stroke: var(--line);
+}
+.rose .ahead {
+  stroke: var(--line);
+}
+.rose .me {
+  fill: var(--ink);
+}
+.rose .general {
+  fill: none;
+  stroke: var(--mid);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 2;
+  stroke-linejoin: round;
+}
+.rose .did {
+  fill: var(--ground);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* ── the loss ── */
+.loss svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.loss .base {
+  stroke: var(--ink);
+}
+.loss .grid {
+  stroke: var(--line);
+}
+.loss .hair {
+  stroke: var(--ink);
+  stroke-width: 0.6;
+}
+.loss .raw {
+  fill: var(--mid);
+}
+.loss .me {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.loss .general {
+  fill: none;
+  stroke: var(--mid);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.loss .between {
+  fill: var(--ink);
+  opacity: 0.09;
+}
+.loss .end {
+  fill: var(--ink);
+  stroke: var(--ground);
+  stroke-width: 2;
+}
+.loss .tick {
+  font-size: 10.5px;
+  fill: var(--mid);
+}
+.loss .name {
+  font-size: 11px;
+  fill: var(--mid);
+}
+.loss .big {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  fill: var(--ink);
+}
+.loss figcaption {
+  margin-top: 6px;
+  min-height: 2.8em;
+  font-size: 12px;
+  color: var(--mid);
+  text-wrap: pretty;
+}
+.loss figcaption b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── a shadow of the point ── */
+.shadow svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.shadow .grid {
+  stroke: var(--line);
+  stroke-width: 0.016;
+}
+.shadow .other {
+  fill: var(--mid);
+  opacity: 0.55;
+}
+.shadow .trace {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.026;
+  stroke-linejoin: round;
+}
+.shadow .halo {
+  fill: var(--ground);
+}
+.shadow .spot {
+  fill: var(--ink);
+}
+.shadow .who {
+  font-size: 0.27px;
+  letter-spacing: -0.01em;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--ground);
+  stroke-width: 0.09px;
+  stroke-linejoin: round;
+}
+.shadow figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--mid);
+  text-wrap: pretty;
+}
+
+/* who they are, and today */
+.apart {
+  margin: 0 0 12px;
+  border-top: 1px solid var(--line);
+}
+.apart div {
+  display: grid;
+  grid-template-columns: 3.2ch minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.apart dt {
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.apart dd {
+  margin: 0;
+}
+
+/* ── the network ── */
+.brain {
+  position: relative;
+}
+.brain canvas {
+  width: 100%;
+  height: auto;
+}
+
+/* ── the moments it holds ── */
+.held canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* ── the corner ── */
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 264px;
+  padding: 7px 12px 7px 8px;
+  background: var(--ground);
+  border: 1px solid color-mix(in srgb, var(--ink) 27%, transparent);
+  text-align: left;
+}
+.gauge:hover {
+  border-color: var(--ink);
+}
+.gauge b {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.gauge span span {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--mid);
+}
+.gauge[data-quiet] .words {
+  display: none;
+}
+
+/* what is said beside the corner for a while, on the world itself */
+.said {
+  flex: 1 0 100%;
+  margin: 2px 0 0;
+  font:
+    italic 400 17px/1.3 "Times New Roman",
+    Times,
+    serif;
+  color: #fff;
+  text-wrap: pretty;
+}
+
+/* ── opened ── */
+.panel {
+  display: grid;
+  gap: 22px;
+  padding: 18px 20px 20px;
+  background: var(--ground);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel h2 {
+  margin: 0;
+  max-width: 24em;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.panel h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.panel p {
+  margin: 0;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.quiet {
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--mid);
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px 32px;
+}
+.machine {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
+  gap: 20px 28px;
+}
+.side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.side .small {
+  margin-top: 6px;
+  line-height: 1.35;
+}
+.now .small {
+  margin: 0;
+}
+.now {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.table caption {
+  text-align: left;
+  padding-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.table th,
+.table td {
+  padding: 7px 0 6px 12px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.table thead th {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--mid);
+  white-space: normal;
+  vertical-align: bottom;
+  line-height: 1.2;
+}
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+.table td b {
+  font-weight: 600;
+}
+.table td[data-won]::after {
+  content: " ✓";
+}
+.table tr[data-none] td {
+  color: var(--mid);
+}
+.scroll {
+  overflow-x: auto;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.foot button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  background: transparent;
+}
+.foot p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+/* the same, standing under a page that scrolls */
+.under {
+  padding: 12px 20px;
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+}
+.foot [data-plain] {
+  margin-left: auto;
+  padding: 0 4px;
+  border-color: transparent;
+  color: var(--mid);
+}
+.foot [data-plain] ~ [data-plain] {
+  margin-left: 0;
+}
+/* what is not about the learning itself: a line of its own, under the buttons */
+.foot .plain {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+}
+.plain [data-plain] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin-left: 0;
+  padding: 0;
+}
+.foot a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.foot button[data-main] {
+  background: var(--ink);
+  color: var(--ground);
+}
+.foot button:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .foot button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .foot button[data-main]:hover,
+  .foot [data-plain]:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+}
+.small {
+  font-size: 12px;
+  color: var(--mid);
+}
+@media (max-width: 720px) {
+  .two,
+  .machine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    padding: 14px 14px 18px;
+  }
+  .panel h2 {
+    font-size: 19px;
+  }
+}

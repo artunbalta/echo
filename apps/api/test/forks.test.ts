@@ -492,6 +492,7 @@ describe('what an agent asked, afterwards', () => {
       alone: 0,
       waits: 1,
       titles: ['Telling the client', 'A colleague is stuck'],
+      lent: { n: 0, titles: [] },
     });
 
     const turn = (await w.req('/game/sessions', { body: { kind: 'turn' }, cookie })).json;
@@ -513,7 +514,7 @@ describe('what an agent asked, afterwards', () => {
       { title: 'A colleague is stuck', you: 'Finish your own part first', agent: 'Sit down with them' },
     ]);
     expect(after.counts.forks).toBe(1);
-    expect(await today()).toEqual({ took: 0, alone: 0, waits: 0, titles: [] });
+    expect(await today()).toEqual({ took: 0, alone: 0, waits: 0, titles: [], lent: { n: 0, titles: [] } });
 
     // what was learnt from it goes with it
     expect((await w.req(`/game/forks/${after.work[0].id}`, { method: 'DELETE', cookie })).status).toBe(200);

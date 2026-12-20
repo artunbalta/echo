@@ -41,7 +41,6 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
   const [enabled, toggle] = useState(false);
   const [returned, welcome] = useState(false);
   const [failed, fail] = useState(false);
-  const [companion, show] = useState(false);
   const current = useRef(state);
   const key = useRef<string | null>(null);
   const write = useRef<string | null>(null);
@@ -55,7 +54,6 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
     welcome(!!value && !!(value.log.length || value.actions?.length));
     current.current = value ?? empty();
     render(current.current);
-    if (!value) show(false);
   }, []);
   const restore = useCallback(() => {
     key.current = awake.current ? scope() : null;
@@ -137,7 +135,6 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
           write.current = null;
           toggle(false);
           fail(true);
-          show(false);
         }
       }
       current.current = next;
@@ -230,5 +227,5 @@ export function useVillageMemory(active: boolean, world: RefObject<PlanetWorld |
     }, 300);
     return () => clearInterval(timer);
   }, [active, enabled, paused, observe, world, set]);
-  return { state, set, focus, focusOn, enabled, returned, failed, enable, forget, observe, companion, show };
+  return { state, set, focus, focusOn, enabled, returned, failed, enable, forget, observe };
 }

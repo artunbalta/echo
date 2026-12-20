@@ -2,6 +2,11 @@
  * A body its echo keeps while its person is away (DECISIONS C104): the way it walks, and what it does
  * at what it meets.
  *
+ * PLAYED, OR WALKED (C119). With a copy of what the echo has learned of its person, the body is played (`played.ts`):
+ * it goes where they would, in the room's own village. Without one, or with one this server cannot read, it is
+ * walked as below. Who may do what, the log and the end of it are the same for both and live here, and so is how
+ * often a kept body is seen to move (`advanceKept`).
+ *
  * WHERE IT WALKS. The person's own way, kept as breadcrumbs while they walked it (`Trail`): the echo
  * walks it back, then on again, at the person's own pace, and stops where they stopped, as long as they
  * did (sitting where they sat). It never walks anywhere its person had not: the room has no ground of its
@@ -31,7 +36,9 @@
  * Pure but for `now` and `rand`, which are passed in.
  */
 import { MOMENT, MOMENTS, WORLD_EPOCH, nextMoment, timeOfDay, worldClock, type MomentKind, type MomentLane } from "@echo/planet";
-import { STAND_IN, yawOfHeading, type AwayEntry, type StandInBrief, type StandInCall, type WalkerActivity } from "@echo/shared";
+import { ROOM, STAND_IN, yawOfHeading, type AwayEntry, type StandInBrief, type StandInCall, type WalkerActivity } from "@echo/shared";
+
+import type { Home, Played } from "./played.js";
 
 /** Walking on: the call for doing nothing at a moment (apps/web `calls.ts` ON). */
 export const ON = "on";
@@ -44,6 +51,12 @@ interface P {
   y: number;
 }
 const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** A page drawn sixty times a second, for a person who sent too few poses to say how theirs came. */
+export const GAPS: readonly number[] = [100, 100, 101, 117, 100, 116, 101, 100, 117, 101];
+/** How many of a person's own gaps are kept, and the longest that is one: past it a page was asleep. */
+export const GAPS_KEPT = 40;
+export const GAP_MOST_MS = 4 * (1000 / ROOM.poseHz);
 
 /** One breadcrumb of the person's way: where, and how long they stood there (and whether they sat). */
 export interface Crumb {
@@ -127,6 +140,19 @@ export interface EchoBody {
    * person typing an answer does. Set by the room when it answers, never by a watcher.
    */
   facing: { yaw: number; until: number } | null;
+  /** Played as it has learned its person (C119); null or not there: it walks their own way back. */
+  play?: Played | null;
+  /**
+   * How far apart its person's own poses came in, ms, the last of them: a body its echo keeps is seen to move as
+   * often and as unevenly as theirs was (C110). Not there: at every step of the room.
+   */
+  gaps?: readonly number[];
+  /** When it is next seen to move, the frame its last pose was of, and the time it has not been walked for yet, ms. */
+  dueAt?: number;
+  frameAt?: number;
+  owed?: number;
+  /** Their connection dropped: they did not say they were going. */
+  dropped?: boolean;
 }
 
 /** Hands on a thing, sitting, or just standing a moment: how a verb looks on the body. */
@@ -201,6 +227,21 @@ function crumbAhead(b: EchoBody, from: P): number {
   return i;
 }
 
+/** What the brief says of a kind of moment, and whether the echo does it: where it stands at `act`, and not for walking on. */
+export function decide(brief: StandInBrief, kind: MomentKind): { call: StandInCall; acts: boolean } {
+  const call: StandInCall = brief.calls[kind] ?? { call: ON, p: 0, may: "watch" };
+  return { call, acts: call.may === "act" && call.call !== ON };
+}
+
+/** A moment met, kept for its person to read: what the echo would do there, and whether it did it or walked on. */
+export function note(b: EchoBody, e: { at: number; kind: MomentKind } & StandInCall, did: boolean): AwayEntry {
+  const entry: AwayEntry = { at: e.at, kind: e.kind, call: e.call, p: e.p, may: e.may, did: did ? e.call : ON };
+  b.log.push(entry);
+  b.met++;
+  if (b.log.length > STAND_IN.logMax) b.log.shift();
+  return entry;
+}
+
 /** The next moment of a stream, if one is due and comes this way now; what the echo does there is decided as it comes. */
 function meet(b: EchoBody, lane: MomentLane, pose: BodyPose, now: number, rand: () => number): void {
   const L = b.lanes[lane];
@@ -218,11 +259,8 @@ function meet(b: EchoBody, lane: MomentLane, pose: BodyPose, now: number, rand: 
   }
   L.count = next.n;
   b.lastMet.set(next.kind, now);
-  const c: StandInCall = b.brief.calls[next.kind] ?? { call: ON, p: 0, may: "watch" };
-  const acts = c.may === "act" && c.call !== ON;
-  b.log.push({ at: now, kind: next.kind, call: c.call, p: c.p, may: c.may, did: acts ? c.call : ON });
-  b.met++;
-  if (b.log.length > STAND_IN.logMax) b.log.shift();
+  const { call: c, acts } = decide(b.brief, next.kind);
+  note(b, { at: now, kind: next.kind, ...c }, acts);
   if (acts) {
     b.doing = { kind: next.kind, lane, call: c.call, activity: activityOf(c.call), at: crumbAhead(b, pose), until: 0, giveUpAt: now + 40_000 };
     if (b.doing.at < 0) b.doing.until = now + takesS(c.call) * 1000;
@@ -299,32 +337,86 @@ export function stepEcho(b: EchoBody, pose: BodyPose, now: number, dtMs: number,
 
 /** A body as the room holds it: where it is, and whose keeping it is in, if anyone's. */
 export interface KeptBody extends Omit<BodyPose, "activity"> {
+  id?: string;
+  here?: boolean;
   activity: string;
   echo: EchoBody | null;
 }
 
 /**
- * The room's whole step for the bodies echoes keep: each moved on by `dtMs` at `now`. Returns those whose
- * keeping is over, for the room to let go. Takes no watcher, and nothing it reads says whether there is one.
+ * A page's frame, ms; how many of them lie between two poses at least; how old a pose is when it gets here; and how far ahead of the
+ * clock the frames may come where the poses came closer together than a page sends them: whatever a page sent, its echo goes no faster.
  */
-export function advanceKept<T extends KeptBody>(bodies: Iterable<T>, now: number, dtMs: number, rand: () => number = Math.random): T[] {
+const FRAME_MS = 1000 / 60;
+const FRAMES_LEAST = Math.round(1000 / ROOM.poseHz / FRAME_MS);
+const ON_ITS_WAY_MS = 25;
+const AHEAD_MS = 250;
+
+/**
+ * The next time a kept body is seen to move: the moment its pose is of, or null when this is not the time. A page sends a
+ * pose at the first frame after a tenth of a second, so a person's come at a hundred and some milliseconds, never quite
+ * evenly: a body moved at every tenth exactly would be an echo's to whoever counted.
+ *
+ * And what a page sends is where the body was AT THAT FRAME, whenever it gets here: between two poses a person has walked for six
+ * frames, or seven. A body put where it is when the room happens to look at it goes as far as the room's own clock ran, which is
+ * one and a half times that every now and then, and nobody's ever is: an echo's to whoever had a ruler.
+ */
+function due(e: EchoBody, now: number, rand: () => number): number | null {
+  const { gaps } = e;
+  if (!gaps?.length) return now;
+  const at = (e.dueAt ??= now);
+  if (now < at) return null;
+  const gap = gaps[Math.floor(rand() * gaps.length)]!, late = at + gap < now, came = (late ? now : at) - ON_ITS_WAY_MS;
+  e.dueAt = (late ? now : at) + gap;
+  return (e.frameAt = e.frameAt === undefined ? came : Math.min(came + AHEAD_MS, e.frameAt + FRAME_MS * Math.max(FRAMES_LEAST, Math.round((came - e.frameAt) / FRAME_MS))));
+}
+
+/** Its village has failed it, which no body may show: it walks its person's own way from here, if it is near it, and else stands. */
+export function unplayed(e: EchoBody, at: P): void {
+  const i = e.trail.reduce((n, c, k) => (dist(c, at) < dist(e.trail[n]!, at) ? k : n), 0);
+  e.play = null;
+  if (e.trail.length && dist(e.trail[i]!, at) < 2 * STAND_IN.crumbM) e.i = i;
+  else e.trail = [];
+}
+
+/**
+ * The room's whole step for the bodies echoes keep: each moved on by `dtMs` at `now`, those that are played in the
+ * village they are played in (`home`). Returns those whose keeping is over, for the room to let go. Takes no watcher,
+ * and nothing it reads says whether there is one.
+ */
+export function advanceKept<T extends KeptBody>(bodies: Iterable<T>, now: number, dtMs: number, rand: () => number = Math.random, home: Home | null = null): T[] {
   const over: T[] = [];
-  for (const w of bodies) {
-    if (!w.echo) continue;
-    if (now >= w.echo.until) {
+  const all = [...bodies];
+  if (home) {
+    try {
+      home.advance(all, now);
+    } catch (err) {
+      home.failed(err);
+      for (const w of all) if (w.echo?.play) unplayed(w.echo, w);
+    }
+  }
+  for (const w of all) {
+    const e = w.echo;
+    if (!e) continue;
+    if (now >= e.until) {
       over.push(w);
       continue;
     }
+    e.owed = Math.min(1000, (e.owed ?? 0) + dtMs);
+    const was = e.frameAt, at = due(e, now, rand);
+    if (at === null) continue;
+    const since = was === undefined ? e.owed : Math.min(1000, at - was);
+    e.owed = 0;
     // Answering someone (C110): it stands where it is, turned to them, until the answer is said.
-    const f = w.echo.facing;
-    if (f && now < f.until) {
+    const f = e.facing;
+    if (f && now < f.until && !e.play) {
       w.yaw = f.yaw;
       w.speed = 0;
       if (w.activity === "walk") w.activity = "stand";
       continue;
     }
-    if (f) w.echo.facing = null;
-    const p = stepEcho(w.echo, { x: w.x, y: w.y, yaw: w.yaw, speed: w.speed, activity: w.activity as BodyPose["activity"] }, now, dtMs, rand);
+    if (f) e.facing = null;
+    const p = e.play?.pose(at) ?? stepEcho(e, { x: w.x, y: w.y, yaw: w.yaw, speed: w.speed, activity: w.activity as BodyPose["activity"] }, at, since, rand);
     w.x = p.x;
     w.y = p.y;
     w.yaw = p.yaw;

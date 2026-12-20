@@ -1,6 +1,6 @@
 "use client";
 
-import VillageLoad from "./VillageLoad";
+import VillageLoad, { LEAVES_MS } from "./VillageLoad";
 
 /**
  * The bare mount for the planet world (contract, plan §4). Owned by C0 as a scaffold; A3 fills
@@ -41,6 +41,13 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
   const lang = useLang();
   const [phase, setPhase] = useState<BuildPhase>("idle");
   const [error, setError] = useState<string | null>(null);
+  /** What stood here while it was built goes over a moment into the world that is there now. */
+  const [covered, setCovered] = useState(true);
+  useEffect(() => {
+    if (phase !== "ready") return setCovered(true);
+    const gone = setTimeout(() => setCovered(false), LEAVES_MS);
+    return () => clearTimeout(gone);
+  }, [phase]);
   // The last reading, for the readout below. It is state and not a ref because the readout is the
   // only way to see these numbers on a phone, which has no console to print them to.
   const [reading, setReading] = useState<RenderInfo | null>(null);
@@ -153,7 +160,7 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
   return (
     <div className={className ?? "relative h-full w-full"}>
       <div ref={host} className="absolute inset-0" data-phase={phase} />
-      {phase !== "ready" && <VillageLoad error={phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : undefined} />}
+      {(phase !== "ready" || covered) && <VillageLoad leaving={phase === "ready"} error={phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : undefined} />}
       {/* The readout, which exists for exactly one reason: a phone has no devtools, and DECISIONS
           C23 ends on the fact that this frame has never been measured on one. Rendered only when a
           reading exists, which is only when the URL asked for it (C68): development still measures

@@ -560,7 +560,22 @@ main[data-village] :is(.font-serif,.font-display,.font-pixel,.font-sans) {font-f
 main[data-village] :is(.hud-pop,.hud-btn,.panel) {background:rgba(10,10,10,.86);border:1px solid #fff4;color:white;border-radius:0;box-shadow:none;backdrop-filter:none}
 main[data-village] :is(.hud-pop,.panel) {background:rgba(12,12,12,.96)}
 main[data-village] .hud-btn:is(:hover,[aria-expanded=true],[aria-pressed=true]){background:#000;border-color:white}
+main[data-village] :is(.hud-pop,.panel) :is(.rounded-md,.rounded-lg,.rounded-xl) {border-radius:0}
+/* what is heard and sent from afar (the bell, the lantern walk): the same black box as everything else that is pressed */
+main[data-village] .lantern-hud {color:white}
+main[data-village] .lantern-hud :is(button,kbd,.lantern-dest) {border-radius:0}
+main[data-village] .lantern-hud button {background:rgba(10,10,10,.86);border-color:#fff4;backdrop-filter:none}
+main[data-village] .lantern-hud button:is(:hover,.listening) {background:white;border-color:white;color:black}
+main[data-village] .lantern-hud kbd {border-color:currentColor;opacity:.7}
+main[data-village] .chime,main[data-village] .listening .chime {background:none;border-color:currentColor;box-shadow:none}
+main[data-village] .lantern-letter {background:rgba(10,10,10,.86);font:italic 17px/1.35 "Times New Roman",Times,serif;text-shadow:none}
+main[data-village] .lantern-letter small {font:500 12px/1.7 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#fffa}
+main[data-village] .lantern-dest {background:rgba(10,10,10,.86)}
+main[data-village] :is(.lantern-dest,.lantern-dest span) {color:white}
+/* whoever watches their echo from outside talks to nobody there: a card says who somebody is, and offers nothing */
+main[data-village=watched] :is([data-villager-label],[data-others-label]) button {display:none !important}
 main[data-village] :is(.text-parchment,.text-echo,.text-ember){color:white}
+main[data-village] .bg-ember {background:white}
 main[data-village] :is(.hud-pop,.hud-btn,[data-hud-menu-open],.panel) {filter:grayscale(1)}
 main[data-village] :is(.hud-pop,.panel) :is(button,a,.field,kbd) {border-radius:0}
 main[data-village] [data-preview-left]{width:max-content;max-width:84vw;top:max(96px,10vh)}

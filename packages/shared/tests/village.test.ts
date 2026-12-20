@@ -11,13 +11,16 @@ import {
   ROOM_ALPHABET,
   ROOM_VILLAGES,
   cleanSaid,
+  headingOfYaw,
   hearersOf,
   newRoomCode,
   normalizeRoomCode,
   readPose,
+  readSeal,
   roomLookOf,
   stepToward,
   typingMs,
+  yawOfHeading,
   yawToward,
 } from "../src/village.js";
 
@@ -127,4 +130,20 @@ test("facing someone is the yaw a pose carries for the heading toward them (C110
   assert.ok(close(yawToward({ x: 0, y: 0 }, { x: 0, y: -5 }), 0), "south: heading pi/2");
   assert.ok(close(yawToward({ x: 0, y: 0 }, { x: 0, y: 5 }), Math.PI), "north: heading -pi/2");
   assert.ok(close(yawToward({ x: 2, y: 2 }, { x: -3, y: 2 }), -Math.PI / 2), "west: heading pi");
+});
+
+test("a body that goes a way faces that way: the yaw of a heading is the yaw toward what lies there (C119)", () => {
+  const close = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-9;
+  for (let k = 0; k < 16; k++) {
+    const heading = (k / 16) * 2 * Math.PI;
+    const ahead = { x: Math.cos(heading), y: Math.sin(heading) };
+    assert.ok(close(yawOfHeading(heading), yawToward({ x: 0, y: 0 }, ahead)), `from east toward north by ${k}/16 of a turn`);
+    assert.ok(close(headingOfYaw(yawOfHeading(heading)), heading), "and back");
+  }
+});
+
+test("a copy's seal is a network's name and a fingerprint, and nothing else is one (C119)", () => {
+  const seal = { net: "v1", sha256: "ab".repeat(32) };
+  assert.deepEqual(readSeal({ ...seal, more: "x" }), seal);
+  for (const bad of [null, "v1", {}, { ...seal, net: "" }, { ...seal, net: "a b" }, { ...seal, net: "x".repeat(81) }, { ...seal, sha256: "AB".repeat(32) }, { ...seal, sha256: "ab" }, { net: "v1" }]) assert.equal(readSeal(bad), null, JSON.stringify(bad));
 });

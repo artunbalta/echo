@@ -7,7 +7,7 @@ import {
   type Novelty,
 } from '@forenod/taxonomy';
 import { sign, verify, type KeyPair } from '@forenod/record';
-import { posterior, predict, reasons, specific, type OwnCounts, type Posterior } from './predict.ts';
+import { careful, posterior, predict, reasons, specific, type OwnCounts, type Posterior } from './predict.ts';
 
 export interface Grant {
   id: string;
@@ -34,7 +34,7 @@ export interface Bundle {
   grants: Grant[];
   revoked: string[];
   posteriors: Record<string, Posterior>;
-  /** the person's own yes and total for each kind */ counts?: OwnCounts;
+  /** the person's own yes and total for each kind: what a permission has to stand on without the game */ counts?: OwnCounts;
   limits: { tools: number | null; grants: number | null; seals_left: number | null };
   guard: { always: string[]; predicted: boolean; budget: number; quiet_repos?: string[] };
   opts: { corrections: boolean; repo_names: boolean; full_commands: boolean; status_line?: boolean };
@@ -120,7 +120,10 @@ export function decide(b: Bundle | null, s: Situation): Verdict {
           ? 'shadow mode'
           : `no grant for ${actionType(t).en.toLowerCase()}`,
       );
-    const p = specific(t, b.posteriors[(s.rehearsal ? 'rehearsal:' : '') + t] ?? posterior(t, 0, 0), x);
+    // a practice folder has a count of its own, and nothing out of the game is in it
+    const p = s.rehearsal
+      ? specific(t, b.posteriors[`rehearsal:${t}`] ?? posterior(t, 0, 0), x)
+      : careful(t, b.posteriors, b.counts ?? {}, x);
     if (p < Math.max(g.min_p, s.rehearsal ? 0.5 : 0.8)) return no('not sure enough about this one');
     used.push(g);
   }
@@ -135,7 +138,10 @@ export function decide(b: Bundle | null, s: Situation): Verdict {
     quiet: used.every((g) => g.level === 'act_quietly'),
   };
 }
-/** The other direction: where an agent would go ahead by itself, should it stop and ask? Guard only ever adds a question. */
+/**
+ * The other direction: where an agent would go ahead by itself, should it stop and ask? Guard only ever adds a question, and nothing out of
+ * the game takes one of them away: each is asked when the guess calls for it or when their answers at work alone do.
+ */
 export function guard(
   b: Bundle | null,
   s: Pick<Situation, 'c' | 'novelty' | 'now' | 'attended' | 'paused'> & { managed?: boolean },
@@ -149,7 +155,8 @@ export function guard(
   /** false when the request may be of that kind, but could not be read to the end */
   sure?: boolean;
 } {
-  const p = predict(s.c.types, { novelty: s.novelty, reversibility: s.c.rev }, b?.posteriors ?? {}).p;
+  const x = { novelty: s.novelty, reversibility: s.c.rev };
+  const p = predict(s.c.types, x, b?.posteriors ?? {}).p;
   const no = { ask: false, why: null, p } as const;
   if (
     !b ||
@@ -164,12 +171,19 @@ export function guard(
     b.guard.always.includes(t) || b.guard.always.includes(actionType(t).never ?? '-');
   const type = s.c.types.find(chosen) ?? s.c.maybe.find(chosen);
   if (type) return { ask: true, why: 'always', p, type, sure: s.c.types.includes(type) };
-  const weight = s.c.types.some((t) => {
-    const q = b.posteriors[t];
-    return !!q && q[0] + q[1] >= 12;
-  });
-  if (b.guard.predicted && weight && p <= 0.35) return { ask: true, why: 'predicted', p };
-  if (b.guard.budget > asked.today && p > 0.3 && p < 0.85 && !s.c.types.every((t) => t.startsWith('read.')))
+  const own = b.counts ?? {};
+  const weight = s.c.types.some((t) =>
+    [b.posteriors[t], own[t] && posterior(t, ...own[t])].some((q) => !!q && q[0] + q[1] >= 12),
+  );
+  // what the guess would be by their answers at work alone
+  const alone = predict(
+    s.c.types,
+    x,
+    Object.fromEntries(Object.entries(own).map(([t, n]) => [t, posterior(t, ...n)])),
+  ).p;
+  if (b.guard.predicted && weight && Math.min(p, alone) <= 0.35) return { ask: true, why: 'predicted', p };
+  const unsure = [p, alone].some((q) => q > 0.3 && q < 0.85);
+  if (b.guard.budget > asked.today && unsure && !s.c.types.every((t) => t.startsWith('read.')))
     return { ask: true, why: 'learning', p };
   return no;
 }

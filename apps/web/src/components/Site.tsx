@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { here } from '@/server/lang';
 import { load } from '@/server/api';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { Language } from './Language';
 import s from './Site.module.css';
 
@@ -49,14 +50,14 @@ export async function Header({
         {app ? (
           <>
             {to('/app', t('Today', 'Bugün'))}
-            {to('/play?daily=1', t('Play', 'Oyna'))}
+            {to(OPEN_VILLAGE_PATH, t('World', 'Dünya'))}
             {to('/me', t('You', 'Sen'))}
             {to('/app/record', t('Record', 'Kayıt'))}
             {to('/app/settings', t('Settings', 'Ayarlar'))}
           </>
         ) : (
           <>
-            {to('/play', t('Play', 'Oyna'))}
+            {to(OPEN_VILLAGE_PATH, t('World', 'Dünya'))}
             {/* somebody who has played has a page about them, also before they sign in */}
             {!who.user && played && to('/me', t('You', 'Sen'))}
             {to('/pricing', t('Pricing', 'Fiyat'))}

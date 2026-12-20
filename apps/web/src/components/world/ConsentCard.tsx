@@ -12,8 +12,12 @@
  * person in the demo, so they are asked in exactly the same words. Two copies of this text is two
  * promises that can drift, and the one that drifts is the one nobody is reading.
  *
- * THE WORDS ARE SHORTER NOW (C68), and they still make the same three promises: what it reads and
- * what it never reads, that it can be stopped, and that no changes nothing.
+ * THE WORDS ARE THE OWNER'S (C117): what it learns from, where the record stays, and that it can be ended. The promise
+ * it made before that, never what you type, still holds and is still made: there is no text in a frame (frame layout,
+ * `@echo/brain` row.ts), and a person's own lines are kept only by a yes of their own (C108).
+ *
+ * WHAT GOES ELSEWHERE IS SAID TOO. The village is a place on a server, and the older measuring tells it what somebody chose and
+ * how they walked, as numbers. The card said only what stays, so whoever said yes could take it that nothing goes.
  *
  * `consent` is the chain's own state, and unset means OFF on this path: the card shows only while
  * the question is unanswered, and an answer of either kind is remembered by the chain, not here.
@@ -21,6 +25,7 @@
 
 import type { ConsentState } from "@/game/world/measure";
 import { t, useLang } from "@/lib/i18n";
+import { seat } from "@/lib/ten/seat";
 
 export interface ConsentCardProps {
   consent: ConsentState;
@@ -40,7 +45,11 @@ export default function ConsentCard({ consent, onAccept, onDecline, crowd = fals
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-5 lg:justify-end lg:p-8">
       <div className="hud-pop hud-in pointer-events-auto w-[min(380px,100%)] px-5 py-4">
         <p className="font-serif text-[17px] leading-snug text-parchment">{t(lang, "consent.title")}</p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-parchment/60">{t(lang, "consent.body")}</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-parchment/60">
+          {t(lang, "consent.body")} {t(lang, "consent.never")}
+          {/* The older measuring says these to the village's server after a yes (measure.ts); at the table nothing is sent (C127). */}
+          {seat() ? null : <span data-consent-server> {t(lang, "consent.server")}</span>}
+        </p>
         {crowd ? (
           <p data-consent-crowd className="mt-1.5 text-[13px] leading-relaxed text-parchment/60">
             {t(lang, "consent.crowd")}

@@ -77,6 +77,40 @@ export default async function Page() {
             )}
           </p>
 
+          <h2 id="echo">{t('An echo lent to a team', 'Takıma ödünç verilen yankı')}</h2>
+          <p>
+            {t(
+              'Somebody in a team may let the agents of their teammates ask their echo which way they would go. These hold for both sides:',
+              'Takımdaki biri, arkadaşlarının ajanlarının “o hangisini seçerdi?” diye yankısına sormasına izin verebilir. İki taraf için de şunlar geçerlidir:',
+            )}
+          </p>
+          <ul>
+            <li>
+              {t(
+                'The echo belongs to the person it was learnt from. Only they can lend it. No admin and no employer can switch it on for them, or make it a condition of the job.',
+                'Yankı, kimden öğrenildiyse onundur. Onu yalnız o kişi ödünç verebilir. Hiçbir yönetici, hiçbir işveren onun yerine açamaz, bunu işin şartı yapamaz.',
+              )}
+            </li>
+            <li>
+              {t(
+                'They see every question it was asked. They can narrow it, pause it or end it at any moment, without giving a reason. It ends by itself when they leave the team.',
+                'Sorulan her soruyu görür. İstediği an, sebep söylemeden daraltır, durdurur ya da bitirir. Takımdan ayrılınca kendiliğinden biter.',
+              )}
+            </li>
+            <li>
+              {t(
+                'Neither the echo nor any number about it may be used to judge a person: not in a review of their work, not for pay, promotion or letting somebody go. Nobody may ask it about a person.',
+                'Yankı da onunla ilgili hiçbir sayı da bir insanı değerlendirmek için kullanılamaz: performans, maaş, terfi ya da işten çıkarma için hiç. Kimse ona bir insan hakkında soru soramaz.',
+              )}
+            </li>
+            <li>
+              {t(
+                'What it says is a guess. Whoever asks may not pass it off as that person’s word. It allows nothing: what an agent does with it is the decision of the one it works for.',
+                'Söylediği bir tahmindir. Soran, bunu o kişinin sözüymüş gibi gösteremez. Hiçbir şeye izin vermez: ajanın bununla yaptığı, kimin için çalışıyorsa onun kararıdır.',
+              )}
+            </li>
+          </ul>
+
           <h2>{t('Paying', 'Ödeme')}</h2>
           <ul>
             <li>
@@ -88,6 +122,12 @@ export default async function Page() {
               {t(
                 'Pro for 14 days comes on by itself at your second offer, without a card. Nothing is charged when it ends.',
                 'İkinci teklifinde 14 günlük Pro kendiliğinden açılır, kart istemez. Bitince bir şey çekilmez.',
+              )}
+            </li>
+            <li>
+              {t(
+                'A team pays for its size, not for each person. Growing past it cuts nobody off; we tell whoever runs the team. The 30 day trial is paid once and ends by itself. It comes off the first month you go on with, and only off that one.',
+                'Takım kişi başına değil, büyüklüğüne göre öder. Büyüklüğü aşınca kimse dışarıda kalmaz; takımı yönetene söyleriz. 30 günlük deneme bir kez ödenir ve kendiliğinden biter. Sürdürdüğün ilk aydan düşülür, yalnız ondan.',
               )}
             </li>
             <li>

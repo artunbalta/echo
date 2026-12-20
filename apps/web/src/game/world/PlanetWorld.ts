@@ -185,6 +185,8 @@ export interface LayerContext {
   readonly seed: string;
   readonly radiusKm: number;
   readonly region: RegionInfo;
+  /** When the frame being drawn began, `performance.now()`: the moment its positions are true of (C117). 0 before the first. */
+  readonly frameAt?: number;
   /** Layers may look each other up by name (the reactions layer finds the campfire). */
   layer<T extends WorldLayer>(name: string): T | undefined;
 }
@@ -612,6 +614,7 @@ export class PlanetWorld {
       seed: this.options.seed,
       radiusKm: this.options.radiusKm,
       region: this.region,
+      frameAt: this.lastT,
       layer: <T extends WorldLayer>(name: string) => this.byName.get(name) as T | undefined,
     };
   }

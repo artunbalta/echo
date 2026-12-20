@@ -51,6 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   // choices in their own projects they have not said a word about yet
   const { took, alone, waits } = o.forks as { took: number; alone: number; waits: number };
   const forks = took + alone + waits;
+  const team = o.forks.lent as { n: number; titles: string[] };
   const [h, lead] = o.hold
     ? [
         t('Automatic answers are off for everybody.', 'Otomatik cevaplar herkes için kapalı.'),
@@ -325,6 +326,35 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
                 {t('What would you have done?', 'Sen ne yapardın?')} <Arrow />
               </Link>
               <Link href="/me#work">{t('All it has asked', 'Bütün sordukları')}</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {team.n > 0 && (
+        <section className={s.part} id="for-your-team">
+          <div className={s.offer}>
+            <div>
+              <h3>
+                {t(
+                  `${cap(word(team.n, 'en'))} question${team.n === 1 ? '' : 's'} from your team ${team.n === 1 ? 'is' : 'are'} waiting for you.`,
+                  `Takımından ${word(team.n, 'tr')} soru seni bekliyor.`,
+                )}
+              </h3>
+              <p>
+                {team.titles.map((x) => `“${x}”`).join(', ')}
+                {team.n > team.titles.length &&
+                  t(
+                    ` and ${word(team.n - team.titles.length, 'en')} more`,
+                    ` ve ${word(team.n - team.titles.length, 'tr')} tane daha`,
+                  )}
+              </p>
+            </div>
+            <div className={s.choices}>
+              <Link href="/play?turn=1">
+                {t('Which way would you go?', 'Sen hangisini seçerdin?')} <Arrow />
+              </Link>
+              <Link href="/app/echo">{t('All your echo was asked', 'Yankına sorulan her şey')}</Link>
             </div>
           </div>
         </section>

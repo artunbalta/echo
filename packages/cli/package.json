@@ -6,6 +6,7 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
+    "@forenod/game": "0.1.0",
     "@forenod/model": "0.1.0",
     "@forenod/record": "0.1.0",
     "@forenod/taxonomy": "0.1.0",

@@ -15,8 +15,9 @@ import { packNote,unpackNote,type Topic } from "./villagerRecall";
 import "server-only";
 
 import { WRONGS, type Deed, type Home, type Landing, type LifeChange, type Look, type Pack, type Staging, type WorldEffect } from "@echo/planet";
-import { worldKey, worldOf, type AwayEntry } from "@echo/shared";
+import { worldKey, worldOf, type AwayEntry, type Recap } from "@echo/shared";
 
+import { sealed } from "@/lib/sealed";
 import { adminClient } from "@/lib/supabaseAdmin";
 import type { DemoVisit, EchoInvite, EchoMeeting, EchoPair, Outing } from "@/lib/echoTypes";
 import type { Bar, CellTraces, ModerationEntry, Report, Traces } from "@/lib/moderationTypes";
@@ -59,7 +60,12 @@ export interface AwayRecord {
   since: number;
   until: number;
   log: AwayEntry[];
+  /** The short story of it, where the echo played (C119). Its moments are sealed, and the key is their browser's: they cannot be read here. */
+  recap?: Recap;
 }
+/** The one column a record's lines are kept in: the log alone, as before C119, or the log and the recap together. */
+export const awayColumn = (r: AwayRecord): unknown => (r.recap ? { log: r.log, recap: r.recap } : r.log);
+export const awayLines = (v: unknown): Pick<AwayRecord, "log" | "recap"> => (Array.isArray(v) ? { log: v as AwayEntry[] } : (v as Pick<AwayRecord, "log" | "recap">));
 
 /** "That was not me" (C105): one moment the echo met, and the call it made there. */
 export interface Veto {
@@ -1172,7 +1178,7 @@ function supabaseStore(): VillageStore | null {
     },
     async keepAway(subject, r) {
       const { error } = await admin.from("echo_away").upsert(
-        { subject, cell: r.cell, room: r.room, since: new Date(r.since).toISOString(), until: new Date(r.until).toISOString(), log: r.log },
+        { subject, cell: r.cell, room: r.room, since: new Date(r.since).toISOString(), until: new Date(r.until).toISOString(), log: awayColumn(r) },
         { onConflict: "subject,since", ignoreDuplicates: true },
       );
       if (error) return warn("keepAway", error.message), false;
@@ -1181,7 +1187,7 @@ function supabaseStore(): VillageStore | null {
     async awayOf(subject, limit = 5) {
       const { data, error } = await admin.from("echo_away").select("cell, room, since, until, log").eq("subject", subject).order("since", { ascending: false }).limit(limit);
       if (error) return warn("awayOf", error.message), null;
-      return (data as { cell: string; room: string; since: string; until: string; log: AwayEntry[] }[]).map((r) => ({ cell: r.cell, room: r.room, since: Date.parse(r.since), until: Date.parse(r.until), log: r.log }));
+      return (data as { cell: string; room: string; since: string; until: string; log: unknown }[]).map((r) => ({ cell: r.cell, room: r.room, since: Date.parse(r.since), until: Date.parse(r.until), ...awayLines(r.log) }));
     },
     async keepVeto(subject, v) {
       const { error } = await admin.from("echo_vetoes").upsert({ subject, at: v.at, kind: v.kind, call: v.call }, { onConflict: "subject,at,kind", ignoreDuplicates: true });
@@ -1860,6 +1866,8 @@ function scoped(raw: VillageStore, room: string | null): VillageStore {
  * no store to use.
  */
 export function villageStore(room: string | null = null): VillageStore | null {
+  // at the table it is the seed's village, the same for whoever sits there
+  if (sealed()) return null;
   let raw: VillageStore | null;
   if (process.env.VILLAGE_STORE === "memory") {
     if (!announced) {

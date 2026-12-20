@@ -24,7 +24,7 @@ test("the half-minute film waits for play, follows the keyboard and can replay",
   await expect(page.locator("#film audio")).toHaveJSProperty("muted", true);
   await seek.press("End");
   await expect(film).toHaveAttribute("data-film", "ended");
-  await expect(film.locator("a")).toHaveAttribute("href", "/echo/first#play");
+  await expect(film.locator("a")).toHaveAttribute("href", "/parcel/84dcee5ffffffff");
   await expect(play).toHaveAccessibleName("Replay");
   await play.click();
   await expect(film).toHaveAttribute("data-film", "playing");

@@ -29,6 +29,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 
 import { readTwinCalls, twinSituations } from "@/lib/knowable/twin";
+import { keyOf } from "@/lib/sealed";
 import { hasAdmin } from "@/lib/supabaseAdmin";
 
 export const twinModel = (): string => process.env.ECHO_TWIN_MODEL || "claude-opus-5-5";
@@ -48,7 +49,7 @@ export const twinDeployed = (): boolean => process.env.NODE_ENV === "production"
  * A press that cannot be counted is refused on a deployment (`api/twin`), so nothing is offered there
  * that would only say no.
  */
-export const twinOn = (): boolean => !!process.env.ANTHROPIC_API_KEY && (!twinDeployed() || (process.env.ECHO_TWIN === "1" && hasAdmin));
+export const twinOn = (): boolean => !!keyOf("ANTHROPIC_API_KEY") && (!twinDeployed() || (process.env.ECHO_TWIN === "1" && hasAdmin()));
 
 /** What the model is asked, before the situations and the paragraph. A test holds it to these promises. */
 export const TWIN_PROMPT = `You are building a digital twin of one person from a short paragraph they wrote about themselves, and from nothing else.

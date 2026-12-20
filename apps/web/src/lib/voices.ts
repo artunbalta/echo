@@ -35,8 +35,10 @@
  */
 import "server-only";
 
+import { keyOf } from "@/lib/sealed";
+
 const API = "https://api.elevenlabs.io";
-const KEY = () => process.env.ELEVENLABS_API_KEY ?? "";
+const KEY = () => keyOf("ELEVENLABS_API_KEY");
 const TTS_MODEL = () => process.env.ELEVENLABS_TTS_MODEL ?? "eleven_multilingual_v2";
 const STT_MODEL = () => process.env.ELEVENLABS_STT_MODEL ?? "scribe_v2";
 

@@ -31,6 +31,10 @@ export interface Option {
 export interface Item {
   id: string;
   /** what a fork of their own project was called, or what they wrote themselves; a scene is named in the book of scenes */ name?: string;
+  /** the same in both languages, and its ways on in their order, when the words are ours and not an agent's */ names?: Record<
+    Lang,
+    { title: string; ways: string[] }
+  >;
   story?: string;
   situation?: Partial<Situation>;
   /** how it was put */ words?: string;

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { here } from '@/server/lang';
 import { Arrow, Paper } from '@/components/Site';
 import Door from '@/components/ink/Door';
@@ -26,8 +27,8 @@ export default async function NotFound() {
               <Link className="btn" href="/">
                 {t('Back to the start', 'Başa dön')} <Arrow />
               </Link>
-              <Link className="link" href="/play">
-                {t('Take the ferry', 'Vapura bin')}
+              <Link className="link" href={OPEN_VILLAGE_PATH} prefetch={false}>
+                {t('Enter the world', 'Dünyaya gir')}
               </Link>
             </div>
           </div>

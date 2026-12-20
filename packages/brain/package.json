@@ -1,0 +1,21 @@
+{
+  "name": "@echo/brain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "What sees, learns and plays: the tick, the shared network, and the point that is a person. One code for the browser, the room server and the headless village.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./dist/index.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "kinds": "node scripts/kinds.mjs"
+  },
+  "dependencies": { "@echo/shared": "*" },
+  "devDependencies": { "@echo/planet": "*", "tsx": "^4.19.2", "typescript": "5.9.3" }
+}

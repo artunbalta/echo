@@ -42,7 +42,7 @@ const sans = Hanken_Grotesk({
 
 export const metadata: Metadata = {
   // Absolute base so the file-based icon/opengraph-image URLs resolve correctly in prod.
-  metadataBase: new URL("https://echovirtualworld.com"),
+  metadataBase: new URL(process.env.APP_URL || "https://echovirtualworld.com"),
   title: "ECHO · Who knows you best?",
   description: "Can a friend predict your next three choices better than ECHO? Play The Last Ferry in your browser.",
   openGraph: {

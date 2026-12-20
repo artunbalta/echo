@@ -47,9 +47,13 @@ import { shortId } from "@/lib/heldParcel";
 import { isParcel } from "@/lib/parcelGlobe";
 import { planet } from "@/lib/planet";
 import { PASS_COOKIE, isPreview } from "@/lib/previewPass";
+import { OPEN_VILLAGE } from "@/lib/openVillage";
 import { STATIONS_PARAM, stationSetFor } from "@/lib/stationSet";
 
 export const dynamic = "force-dynamic";
+
+const VILLAGE_SAYS = "A living village by the sea, in your browser. Nobody asks you anything: a small network learns how you move, look, stop and talk. Then let it play as you.";
+const VILLAGE_CARD = { url: "/social/village.jpg", width: 1200, height: 630, alt: "Somebody walks from the jetty into a village by the sea. Walk in. It learns you." };
 
 /**
  * A parcel's link shows that parcel (C115): the planet with the one spot on it, drawn by `card.png` beside
@@ -58,6 +62,15 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ cell: string }> }): Promise<Metadata> {
   const { cell } = await params;
   if (!isParcel(cell)) return {};
+  // the village itself is where this site begins: it is shared in the site's own words, with its own picture
+  if (cell === OPEN_VILLAGE)
+    return {
+      title: "Walk in. It learns you. · Forenod",
+      description: VILLAGE_SAYS,
+      alternates: { canonical: `/parcel/${cell}` },
+      openGraph: { title: "Walk in. It learns you.", description: VILLAGE_SAYS, type: "website", url: `/parcel/${cell}`, siteName: "Forenod", images: [VILLAGE_CARD] },
+      twitter: { card: "summary_large_image", title: "Walk in. It learns you.", description: VILLAGE_SAYS, images: [VILLAGE_CARD] },
+    };
   const title = `Parcel ${shortId(cell)} · ECHO`;
   const description = "One place on a small planet. Walk on it in your browser.";
   const images = [{ url: `/parcel/${cell}/card.png`, width: 1200, height: 630, alt: `A small planet with parcel ${shortId(cell)} marked on it.` }];

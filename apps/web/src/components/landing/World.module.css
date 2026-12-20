@@ -1,0 +1,100 @@
+/* The world runs the whole width of the page, and the three things it can do stand under it in three columns. */
+.scene {
+  position: relative;
+  background: #000;
+  color: #fff;
+}
+.scene video {
+  display: block;
+  width: 100%;
+  height: min(56.25vw, 86svh);
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.over {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: #000;
+  padding: clamp(22px, 2.6vw, 42px) clamp(24px, 3.4vw, 56px) clamp(22px, 2.6vw, 40px) max(5.2vw, calc(50vw - 720px));
+}
+.over h2 {
+  font-size: clamp(38px, 5vw, 78px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  margin-left: -0.045em;
+}
+.over a {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 48px;
+  margin-top: clamp(14px, 1.4vw, 22px);
+  font-size: clamp(18px, 1.4vw, 21px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.over a:focus-visible {
+  outline-color: #fff;
+}
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 6%;
+  border-top: 0;
+}
+.three h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(24px, 2.1vw, 33px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  min-height: 1.4em;
+}
+.three kbd {
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  background: #000;
+  color: #fff;
+  font: 500 0.82em/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+}
+.three p {
+  margin-top: 14px;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .over svg {
+    transition: transform 0.16s ease-out;
+  }
+}
+@media (hover: hover) {
+  .over a:hover {
+    text-decoration: none;
+  }
+  .over a:hover svg {
+    transform: translateX(5px);
+  }
+}
+@media (max-width: 820px) {
+  .scene video {
+    height: 116vw;
+  }
+  .over {
+    position: static;
+    padding-inline: 6vw;
+  }
+  .three {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 34px;
+  }
+}

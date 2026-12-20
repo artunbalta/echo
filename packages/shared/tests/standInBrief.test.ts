@@ -92,3 +92,20 @@ test("a line handed on in a room is vouched for to whom it was said, as said, by
   assert.equal(verifyToldVoice(line, token, ["k2"]), false);
   assert.equal(verifyToldVoice(line, signHand(JSON.stringify(line), "k1"), ["k1"]), false, "a hand-over's signature is not a line's");
 });
+
+test("version 2 vouches for a copy of the point by its network and fingerprint, and version 1 is as it was (C119)", () => {
+  const copy = { net: "v1", sha256: "0f".repeat(32) };
+  const token = signBrief({ ...brief, copy }, "k1");
+  assert.equal(token.split(".")[0], "standin2");
+  assert.deepEqual(verifyBrief(token, ["k1"], NOW), { ...brief, copy });
+  assert.equal(signBrief(brief, "k1").split(".")[0], "standin1", "without a copy it is the brief a room from before reads");
+  assert.deepEqual(verifyBrief(signBrief(brief, "k1"), ["k1"], NOW), brief);
+
+  const [, body, sig] = token.split(".");
+  assert.equal(verifyBrief(`standin1.${body}.${sig}`, ["k1"], NOW), null, "the version is signed too");
+  const other = JSON.parse(Buffer.from(body!, "base64url").toString("utf8")) as StandInBrief;
+  other.copy!.sha256 = "1f".repeat(32);
+  assert.equal(verifyBrief(`standin2.${Buffer.from(JSON.stringify(other)).toString("base64url")}.${sig}`, ["k1"], NOW), null, "another copy under the same signature");
+  for (const bad of [{ net: "v1" }, { net: "a b", sha256: copy.sha256 }, { net: "v1", sha256: "short" }])
+    assert.equal(verifyBrief(signBrief({ ...brief, copy: bad as never }, "k1"), ["k1"], NOW), null, JSON.stringify(bad));
+});

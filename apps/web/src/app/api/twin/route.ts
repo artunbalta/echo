@@ -24,6 +24,7 @@ import { NextResponse } from "next/server";
 import { fromHere } from "@/lib/fromHere";
 import { TWIN_TEXT } from "@/lib/knowable/twin";
 import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
+import { keyOf } from "@/lib/sealed";
 import { askTwin, twinDeployed, twinOn } from "@/lib/twinModel";
 
 export const runtime = "nodejs";
@@ -37,7 +38,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const key = process.env.ANTHROPIC_API_KEY ?? "";
+  const key = keyOf("ANTHROPIC_API_KEY");
   // No key, or a deployment whose owner has not switched the twin on: nothing is spent.
   if (!key || !twinOn()) return NextResponse.json({ on: false }, { status: 503 });
   // Only our own page may ask: a press is paid for, and another site must not be able to make its

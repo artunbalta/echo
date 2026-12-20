@@ -352,7 +352,7 @@ describe('the daily root', () => {
   });
 });
 
-describe('the evening ferry', () => {
+describe('the evening minute', () => {
   const play = async (w: World, cookie: string): Promise<{ kinds: string[]; asked: string[]; done: any }> => {
     const s = (await w.req('/game/sessions', { body: { kind: 'daily' }, cookie })).json;
     const kinds: string[] = [];
@@ -382,7 +382,8 @@ describe('the evening ferry', () => {
     expect(r.kinds).toContain('mirror');
     expect(r.asked[0]).toMatch(/build/i);
     expect(r.done.daily.closer.join(' ')).toMatch(/build/i);
-    expect(typeof r.done.daily.moved).toBe('number');
+    // and never that playing had brought one nearer, because it does not
+    expect(Object.keys(r.done.daily)).toEqual(['closer']);
   });
   it('in a sealed study says nothing about offers, and does not choose its questions by them', async () => {
     const w = await make();
@@ -392,7 +393,7 @@ describe('the evening ferry', () => {
     await weeks(w, id, 'shell.build', 24, { days: 6 });
     await w.req('/me/settings', { method: 'PATCH', body: { settings: { pilot: true } }, cookie });
     const r = await play(w, cookie);
-    expect(r.done.daily).toEqual({ closer: [], moved: 0 });
+    expect(r.done.daily).toEqual({ closer: [] });
     expect(r.asked.join(' ')).not.toMatch(/build/i);
   });
 });

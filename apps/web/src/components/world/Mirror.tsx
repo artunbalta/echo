@@ -26,7 +26,7 @@ import type { ConsentState } from "@/game/world/measure";
 import { t, useLang } from "@/lib/i18n";
 import { identityHeaders, identityToken, peekUserId, refusedUnsigned } from "@/lib/identity";
 import { eraseEnvelopes } from "@/lib/knowable/erase";
-import { closePanel, openPanel, togglePanel, usePanel } from "@/lib/panels";
+import { closePanel, openPanel, tabsNow, togglePanel, usePanel, useTabs } from "@/lib/panels";
 
 import EchoPanel from "./Panel";
 import type { Contributor, MirrorView, Move, SetOut } from "@/lib/mirror";
@@ -55,6 +55,8 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
   // everything was under eight lines of a reading most visitors do not have yet.
   const panel = usePanel();
   const open = panel === "portrait" || panel === "privacy";
+  // The reading along named lines, and the engine's numbers behind it, only where no live network learns (C118).
+  const old = useTabs().includes("portrait");
   // Your say over the echo is said in the visitor's language (C96); the reading itself is still English (⚑58).
   const lang = useLang();
   const [view, setView] = useState<Loaded | null>(null);
@@ -99,10 +101,10 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
   useEffect(() => {
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyY" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) togglePanel("portrait");
+      if (e.code === "KeyY" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target) && tabsNow().includes("portrait")) togglePanel("portrait");
       else if (e.code === "Escape" && open) close();
     };
-    const onAsk = () => openPanel("portrait");
+    const onAsk = () => openPanel(tabsNow().includes("portrait") ? "portrait" : "live");
     window.addEventListener("keydown", onKey);
     window.addEventListener("echo:mirror", onAsk);
     return () => {
@@ -164,7 +166,7 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
       setErasing(t(lang, "priv.said.left", { counted }));
       return;
     }
-    window.location.assign("/echo");
+    window.location.assign("/");
   }, [onRevoke, lang]);
 
   if (!open) return null;
@@ -384,7 +386,7 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
                 <p className="text-danger" data-mirror-erase-failed>
                   {erasing}
                 </p>
-                <button type="button" data-mirror-erase-after={after} onClick={() => (after === "leave" ? window.location.assign("/echo") : setErasing("asking"))} className="btn btn-sm btn-ghost mt-2.5">
+                <button type="button" data-mirror-erase-after={after} onClick={() => (after === "leave" ? window.location.assign("/") : setErasing("asking"))} className="btn btn-sm btn-ghost mt-2.5">
                   {t(lang, after === "leave" ? "priv.erase.leave" : "priv.erase.again")}
                 </button>
               </div>
@@ -395,9 +397,9 @@ export default function Mirror({ consent, onAccept, onRevoke }: { consent: Conse
             {t(lang, "priv.id")} <span className="select-all font-mono">{peekUserId() || t(lang, "priv.idNone")}</span>
           </p>
           <p className="mt-1 text-[11px] leading-snug text-white/40">
-            {t(lang, "priv.note")}
+            {t(lang, old ? "priv.note" : "priv.note.live")}
           </p>
-          <p className="mt-3 border-t border-white/10 pt-3 text-xs text-white/50">
+          <p hidden={!old} className="mt-3 border-t border-white/10 pt-3 text-xs text-white/50">
             {t(lang, "priv.inspect")}{" "}
             <button
               type="button"

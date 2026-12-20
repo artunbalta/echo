@@ -62,10 +62,18 @@ export default async function Page() {
     [
       'Anthropic',
       t(
-        'Only if you switch on “Compare me with Claude”: the same few words, and nothing about you.',
-        'Yalnız “Beni Claude’la karşılaştır”ı açarsan: aynı birkaç söz, senin hakkında hiçbir şey.',
+        'Writes the villagers’ answers when you speak to them, from what you said and what that villager knows. And, only if you switch on “Compare me with Claude”, sees the same few words, with nothing about you.',
+        'Köylülerle konuşunca cevabı yazar: söylediğini ve o köylünün bildiklerini görür. “Beni Claude’la karşılaştır”ı açarsan aynı birkaç sözü de görür, senin hakkında hiçbir şey olmadan.',
       ),
       !!env.anthropic,
+    ],
+    [
+      'ElevenLabs',
+      t(
+        'Only if you say yes to hearing the villagers: the words they say, and your voice when you speak instead of typing.',
+        'Yalnız köylüleri sesli duymak istersen: söyledikleri sözler; yazmak yerine konuşursan senin sesin.',
+      ),
+      !!process.env.ELEVENLABS_API_KEY,
     ],
   ];
   return (
@@ -138,6 +146,18 @@ export default async function Page() {
                   'Ajanın “hangisini seçerdi?” diye sorunca: soru ve seçenekler, ajanın kendi sözüyle, sırları ve adresleri çıkarılmış olarak',
                 )}
               </li>
+              <li>
+                {t(
+                  'What you decided in your own past reviews. A sentence of yours only if you say yes to exactly that',
+                  'Geçmişteki kendi incelemelerinde neye karar verdiğin. Senin bir cümlen, ancak tam olarak ona evet dersen',
+                )}
+              </li>
+              <li>
+                {t(
+                  'To your teammates’ agents, once you lend them your echo: which way you would probably go',
+                  'Yankını ödünç verirsen takım arkadaşlarının ajanlarına: büyük olasılıkla hangisini seçeceğin',
+                )}
+              </li>
             </ul>
           </section>
           <section>
@@ -151,7 +171,39 @@ export default async function Page() {
           </section>
         </div>
 
-        <div className={p.words}>
+        <div className={p.words} id="village">
+          <h2>{t('In the village', 'Köyde')}</h2>
+          <p>
+            {t(
+              'If you say yes at the door, this browser writes down ten times a second how you walk, where you stop, what you look at and what you do with whom. A small neural network in this page turns that into one point, and the point is what your echo plays by. Without your yes nothing is written down at all.',
+              'Kapıda evet dersen bu tarayıcı saniyede on kez nasıl yürüdüğünü, nerede durduğunu, neye baktığını, kiminle ne yaptığını yazar. Sayfadaki küçük bir sinir ağı bunu tek bir noktaya çevirir; yankın o noktayla oynar. Evet demezsen hiçbir şey yazılmaz.',
+            )}
+          </p>
+          <p>
+            {t(
+              'The record and the point stay in this browser. There is no name in them, no place on the planet, no word anybody said; other people are only a distance and a direction. If you let your echo keep your place in a room, a copy of the point, never the record, goes to that room for as long as it plays. The way somebody moves can give them away like a fingerprint, so we treat it as one.',
+              'Kayıt da nokta da bu tarayıcıda kalır. İçlerinde ad yok, gezegendeki yerin yok, kimsenin söylediği bir söz yok; başkaları yalnız bir uzaklık ve bir yön. Yankına odada yerini tutması için izin verirsen kaydın değil, noktanın bir kopyası oynadığı sürece o odaya gider. İnsanın hareketi parmak izi gibi ele verebilir; biz de ona öyle davranırız.',
+            )}
+          </p>
+          <p>
+            {t(
+              'The village itself is a place on our server, so some of what you do there is told to it, under a random number and with no name: what you chose, and while you walk six numbers about how, such as how straight it was and how often you turned back. That is kept for ninety days. What you say to a villager goes to a language model so that they can answer, and they keep a short note of what they know of you.',
+              'Köyün kendisi sunucumuzda bir yer, o yüzden orada yaptığının bir kısmı ona söylenir; adınla değil, rastgele bir numarayla: ne seçtiğin ve yürürken nasıl yürüdüğünü anlatan altı sayı, ne kadar düz gittiğin ve ne sıklıkta geri döndüğün gibi. Bunlar doksan gün tutulur. Bir köylüye söylediğin söz, cevap verebilsin diye bir dil modeline gider; köylü de seninle ilgili bildiğini kısa bir notta tutar.',
+            )}
+          </p>
+          <p>
+            {t(
+              'One thing about work leaves too, and only if you switch it on in Settings: 64 numbers about how your echo plays, once a day at most. With them we ask whether play says anything about work. Nobody is shown what comes out for you, and switching it off deletes them.',
+              'İşle ilgili bir şey daha çıkar, o da yalnız Ayarlar’dan sen açarsan: yankının nasıl oynadığını anlatan 64 sayı, günde en çok bir kez. Onlarla oyunun iş hakkında bir şey söyleyip söylemediğine bakarız. Senin için ne çıktığını kimse görmez; kapatınca sayılar silinir.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Turning it off stops it at once. Erasing takes the record, the point and every copy, and what the server was told.',
+              'Kapatınca o an durur. Silince kayıt, nokta, bütün kopyaları ve sunucuya söylenenler gider.',
+            )}
+          </p>
+
           <h2>{t('It guesses about you', 'Senin hakkında tahmin yürütür')}</h2>
           <p>
             {t(
@@ -161,14 +213,24 @@ export default async function Page() {
           </p>
           <p>
             {t(
-              'A guess only ever answers your own agents, about your own work, for the kinds of action you handed over yourself. It decides nothing about you for anybody else, and we don’t sell it or show it to anyone.',
-              'Bir tahmin yalnız senin ajanlarına, senin işin hakkında, kendi elinle devrettiğin işlemler için cevap verir. Senin hakkında başkası adına hiçbir karar vermez. Onu satmayız, kimseye göstermeyiz.',
+              'A guess says yes only to your own agents, about your own work, for the kinds of action you handed over yourself. It decides nothing about you for anybody else, and we don’t sell it.',
+              'Bir tahmin yalnız senin ajanlarına, senin işin hakkında, kendi elinle devrettiğin işlemler için evet der. Senin hakkında başkası adına hiçbir karar vermez. Onu satmayız.',
             )}
           </p>
           <p>
             {t(
-              'If you join a team, its administrators see which kinds of action you handed over, and totals for the whole team once three people have been active. They see your single answers only if you switch that on. Your record stays yours when you leave.',
-              'Bir takıma katılırsan yöneticileri hangi işlemleri devrettiğini ve en az üç kişi etkinse takımın toplamlarını görür. Tek tek cevaplarını yalnız sen açarsan görürler. Ayrılınca kaydın seninle kalır.',
+              'There is one way another person’s agent hears a guess about you: you lend your echo to teammates you name. Then their agents can ask which way you would go at a fork in their work. It answers only where it is sure, every question stays in front of you, and you can end it at any moment. It is never used to judge you: ',
+              'Başka birinin ajanının senin hakkında bir tahmin duymasının tek yolu var: yankını adını verdiğin takım arkadaşlarına ödünç vermen. O zaman ajanları, işlerinde iki yoldan birini seçerken senin hangisini seçeceğini sorabilir. Yalnız emin olduğunda cevap verir, her soru gözünün önünde kalır, istediğin an bitirirsin. Seni değerlendirmek için asla kullanılmaz: ',
+            )}
+            <Link href="/terms#echo">
+              {t('the rules of a lent echo', 'ödünç verilen yankının kuralları')}
+            </Link>
+            .
+          </p>
+          <p>
+            {t(
+              'If you join a team, its administrators see which kinds of action you handed over, and totals for the whole team once three people have been active. If you lend your echo, the team also sees every Friday how much it was asked and how often it was right. Single answers they see only if you switch that on. Your record stays yours when you leave.',
+              'Bir takıma katılırsan yöneticileri hangi işlemleri devrettiğini ve en az üç kişi etkinse takımın toplamlarını görür. Yankını ödünç verirsen takım her cuma ona ne kadar sorulduğunu ve ne sıklıkta bildiğini de görür. Tek tek cevaplarını yalnız sen açarsan görürler. Ayrılınca kaydın seninle kalır.',
             )}
           </p>
 
@@ -217,8 +279,8 @@ export default async function Page() {
             </li>
             <li>
               {t(
-                'To let an app ask about you, to remind you of the ferry, to send more than the few words: only as long as you say yes.',
-                'Bir uygulamanın seni sorması, vapuru hatırlatmak, birkaç sözden fazlasını göndermek için: yalnız sen evet dedikçe.',
+                'To let an app ask about you, to lend your echo to teammates, to learn from your past reviews, to remind you of the evening minute, to send more than the few words: only as long as you say yes.',
+                'Bir uygulamanın seni sorması, yankını takım arkadaşlarına ödünç vermek, geçmiş incelemelerinden öğrenmek, akşam dakikasını hatırlatmak, birkaç sözden fazlasını göndermek için: yalnız sen evet dedikçe.',
               )}
             </li>
             <li>
@@ -240,8 +302,8 @@ export default async function Page() {
             <li>{t('Your record: as long as you have an account.', 'Kaydın: hesabın olduğu sürece.')}</li>
             <li>
               {t(
-                'What you wrote in your own words, and what your agents asked: until you delete it on your own page, or the whole account.',
-                'Kendi sözünle yazdıkların ve ajanlarının sordukları: sen onları kendi sayfanda silene ya da hesabını silene kadar.',
+                'What you wrote in your own words, what agents asked your echo, and what was learnt from your past reviews: until you delete it on your own page, or the whole account.',
+                'Kendi sözünle yazdıkların, ajanların yankına sordukları ve geçmiş incelemelerinden öğrenilenler: sen onları kendi sayfanda silene ya da hesabını silene kadar.',
               )}
             </li>
             <li>

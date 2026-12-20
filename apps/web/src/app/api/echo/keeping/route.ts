@@ -6,24 +6,30 @@
  * `signReport`, the identity secret both services hold). Kept only while the person's yes stands: after a
  * no, there is nothing of theirs to keep it with (409). One per keeping.
  *
+ * WHERE THE ECHO PLAYED (C119) the report has the short story of it too: where it went, whom it was with, what it did and what it
+ * left. What the echo saw at each choice is closed with a key that only its person's browser has, and is handed back as it came.
+ *
+ * One that an agent of theirs had sent out (C125) is over for that agent too (`lib/walkOver.ts`).
+ *
  * GET, by the person: their last keepings, newest first, and which moments they have said were not them.
  *
  * PRIVATE. The room's signature, or your own signed subject: nobody else's record, either way.
  */
 import { NextResponse } from "next/server";
-import { ROOM, ROOM_VILLAGES, STAND_IN, TALK_KIND, normalizeRoomCode, type AwayEntry, type AwayReport, type StandInLevel } from "@echo/shared";
+import { ROOM, ROOM_VILLAGES, STAND_IN, TALK_KIND, normalizeRoomCode, readRecap, type AwayEntry, type AwayReport, type StandInLevel } from "@echo/shared";
 import { verifyReport } from "@echo/shared/standin";
 
 import { known, outcomesOf } from "@/lib/knowable/calls";
 import { identitySecrets, subjectOf, subjectRejection } from "@/lib/subject";
 import { villageStore, type AwayRecord } from "@/lib/villageStore";
+import { walkOver } from "@/lib/walkOver";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const LEVELS: readonly StandInLevel[] = ["act", "ask", "watch"];
-/** A report is small: sixty moments of a few fields. */
-const BODY_MAX = 32_000;
+/** A report is small: sixty moments of a few fields, and where the echo played (C119) the short story of it, whose sealed moments are most of it. */
+const BODY_MAX = 96_000;
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 /** One moment as the room logged it, or null where it could not have been. */
@@ -55,7 +61,9 @@ function readReport(raw: unknown): (AwayRecord & { sub: string }) | null {
   if (!Array.isArray(r.log) || r.log.length > STAND_IN.logMax) return null;
   const log = r.log.map(readEntry);
   if (log.some((e) => e === null)) return null;
-  return { sub: r.sub, cell: r.cell, room, since: r.since, until: r.until, log: log as AwayEntry[] };
+  const recap = r.recap === undefined ? undefined : readRecap(r.recap, readEntry);
+  if (recap === null) return null;
+  return { sub: r.sub, cell: r.cell, room, since: r.since, until: r.until, log: log as AwayEntry[], ...(recap ? { recap } : {}) };
 }
 
 export async function POST(req: Request) {
@@ -77,6 +85,8 @@ export async function POST(req: Request) {
   if (!on) return bad("not_on", 409);
   const { sub, ...record } = report;
   if (!(await store.keepAway(sub, record))) return bad("store_unavailable", 503);
+  // Sent there by an agent of theirs (C125), it is told that the walk is over, whether or not a page is open.
+  await walkOver(report);
   return NextResponse.json({ kept: true });
 }
 

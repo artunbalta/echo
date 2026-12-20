@@ -16,18 +16,31 @@
  *   2. the page's keeper is told (`FORGET_EVENT`), so the record goes from memory and nothing more is
  *      kept on this page; and the keys go from the browser, whether or not a keeper was listening.
  *
- * The envelopes were only ever in the browser, so none of this waits on the server's own erasure.
+ *   3. what the echo learned here from how somebody plays, and the record it learned from (C117): the
+ *      point, the ticks, what happened beside them, the sessions (`lib/brain/store.ts`). Whoever holds
+ *      it on this page lets go first, and learns nothing more until a reload or a new yes.
+ *
+ *   4. a place their echo is still keeping in a village room (C104) is given up: the body goes there, and with it the
+ *      copy of the point it was played by (C119). And the key this browser's recaps are opened with (`lib/recap.ts`).
+ *   5. what Forenod has of that echo under their account, where they let it have some: the last walks it was
+ *      sent on and the numbers of how it plays (`lib/atForenod.ts`).
+ *
+ * The envelopes and the record were only ever in the browser, so none of this waits on the server's own erasure.
  *
  * A DEMO'S END passes `count: false`. A demo runs on someone else's machine and adds nothing to the
  * count (`useEnvelopes`' `countable`), so the only rows under this browser's id are the machine's
- * owner's, and a guest erasing themselves must not take those with them.
+ * owner's, and a guest erasing themselves must not take those with them. Nor does a demo sense anybody:
+ * what was learned on that machine is its owner's too, and stays.
  */
 import { BOOK_KEY } from "./envelopes";
 import { FORGET_EVENT } from "./keeper";
 import { keyForMemory } from "./habits";
 import { peekUserId } from "../identity";
 import { purgeFirst } from "../first/store";
+import { eraseBrain } from "../brain/store";
 import { forgetParcel } from "../heldParcel";
+import { ROOM_KEPT_KEY, dropRecapKey } from "../recap";
+import { eraseThere } from "../atForenod";
 
 /** This browser's yes to adding to the count, and the id it adds under (`components/world/Envelopes.tsx`). */
 export const ADDING_KEY = "echo.calls.crowd";
@@ -58,14 +71,30 @@ export async function eraseFromCount(): Promise<CountErased> {
   return "removed";
 }
 
-/** Erase everything the envelopes keep: the count's rows first, then the record here and on the page. */
+/** What a room still has of them goes (C119). The room's own code is asked for only where a place is being kept. */
+async function giveUp(): Promise<void> {
+  dropRecapKey();
+  try {
+    if (localStorage.getItem(ROOM_KEPT_KEY)) await (await import("../villageRoom")).giveUpPlace();
+  } catch {
+    // no browser storage, or no room to be told: the keeping there ends by itself
+  }
+}
+
+/** Erase everything the envelopes keep, and everything the echo learned here: the count's rows first, then the record here and on the page. */
 export async function eraseEnvelopes(opts: { count?: boolean } = {}): Promise<CountErased> {
+  // at once, and not after the count has answered: the page stops learning before anything else is asked
+  const brain = opts.count === false ? null : eraseBrain(), place = opts.count === false ? null : giveUp();
+  const there = opts.count === false ? null : eraseThere();
   if (opts.count !== false) {
     purgeFirst();
     forgetParcel();
     try { localStorage.removeItem(keyForMemory(peekUserId())); } catch { /* no browser storage */ }
   }
   const count = opts.count === false ? "none" : await eraseFromCount();
+  await brain;
+  await place;
+  await there;
   if (typeof window !== "undefined") window.dispatchEvent(new Event(FORGET_EVENT));
   try {
     localStorage.removeItem(BOOK_KEY);

@@ -48,6 +48,7 @@ import {
 } from "@echo/shared";
 
 import { ensureIdentity, identityHeaders, peekUserId, resolveUserId } from "../../lib/identity";
+import { seat } from "../../lib/ten/seat";
 import { LocomotionSampler, TelemetryCollector } from "../telemetry";
 import { ACTION_AXIS_MAP, type ActionRow } from "./actionMap";
 
@@ -228,6 +229,12 @@ export interface MeasureChain {
   feedPosition(x: number, y: number, now?: number): void;
   /** The positions fed from now on are in another frame (C57): end the path here. */
   breakPath(): void;
+  /**
+   * Their echo has the body, or they have it again (C119). What it walks and does is not what the person does: none of
+   * it is sampled, and nothing is sent. `armed` does not change, because the yes has not.
+   */
+  echoPlays(on: boolean): void;
+  readonly echoPlaying: boolean;
   emitAction(action: string, opts?: EmitActionOptions): Promise<ActionResult>;
   /** The last LOG_SIZE events, oldest first. A copy. */
   log(): MeasureLogEntry[];
@@ -262,11 +269,19 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
   let inFlight = false;
   let seeded = false;
   let disposed = false;
+  let playing = false;
   let seq = 0;
   const log: MeasureLogEntry[] = [];
   const listeners = new Set<() => void>();
 
   const consentOn = () => !opts.preview && landingConsent() === "accepted";
+  /**
+   * One of the ten sits at the table (C127). They were told that only whoever asked them to sit there sees how they move, and
+   * that all of it can be erased there; what has gone to a server could not be. So their yes arms the chain, since the senses
+   * write their record only while it is armed (`senseLayer.ts`), and nothing goes out from here: no window of their walk, no
+   * act, no reading back, and no id is made for them.
+   */
+  const seated = seat() !== null;
   const nextId = () => `${sessionId}#${++seq}`;
   const notify = () => {
     for (const fn of listeners) fn();
@@ -387,6 +402,10 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
 
   function arm(): void {
     if (collector || disposed) return;
+    if (seated) {
+      collector = new TelemetryCollector(sessionId, send, opts.flushMs ?? 2000, false); // it takes nothing in
+      return;
+    }
     // Consent has been given, so the id may now be written down. Before this line the chain has
     // only ever READ it, which is what lets a decline leave nothing behind.
     if (!userId) userId = resolveUserId();
@@ -446,10 +465,17 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
     armed: () => collector !== null,
 
     feedPosition(x, y, now = clock()) {
-      sampler?.feed(x, y, now);
+      if (!playing) sampler?.feed(x, y, now);
     },
     breakPath() {
       sampler?.breakPath();
+    },
+    echoPlays(on) {
+      if (on !== playing) sampler?.breakPath();
+      playing = on;
+    },
+    get echoPlaying() {
+      return playing;
     },
 
     async emitAction(action, o = {}) {
@@ -458,7 +484,9 @@ export function createMeasureChain(opts: MeasureChainOptions = {}): MeasureChain
         ok: false, eventId, event: null, mocked: true, durable: false, reason, persona: null, delta_mu: null, response: null,
       });
       if (!consentOn()) return refuse("consent_off");
+      if (seated) return refuse("at_the_table");
       if (!collector) return refuse("not_armed");
+      if (playing) return refuse("not_theirs");
 
       // Before the envelope is built, because `actorId` is read out of `userId` below and a
       // provisional id would be stamped into an event that outlives it.

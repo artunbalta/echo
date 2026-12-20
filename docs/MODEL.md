@@ -84,6 +84,97 @@ In the evening the same decisions come back as a round of the game: "What would 
 
 **These answers never open a door.** They sharpen guesses, the portrait and what an agent reads. They never count towards handing over a kind of action ("run the tests without asking"), because the words in them were written by an agent, and an agent could otherwise ask its way to a permission.
 
+**Nor does anything from the game.** Whether to ask is put to two readings of the same answers, one where the game leans on the starting point and one with nothing of the game in it, and the more careful one counts (SPEC 9.6). Somebody who is bold on a ferry is asked exactly as often as somebody who never played. The same goes for the village: what an echo does there is earned there, and changes nothing at work.
+
+## What is learnt from reviews
+
+People who have reviewed code for years have already answered hundreds of such questions. `forenod learn github` reads them on their own computer, with their own `gh`: their own remarks, approvals and requests for a change, and the titles of what those were on. It keeps no code, and it sends none of their words unless they say yes to exactly that after seeing three examples.
+
+**A remark is a fork that was settled.** The change could have gone in as it was, and they asked for something, or said it was fine without. Seventeen kinds are known (a test, a way back, a smaller change, a name, leftovers, ask the owner first ...) and one for letting a change in or not. Each is a fixed question with two ways on, in the same shape agents use. They are found with plain patterns in English and Turkish, in one order, with no model behind them: the same remark is always read the same way, and anybody can see why.
+
+**What that is worth, measured.** On 3,467 public remarks from 42 projects the rules understood 738, about one in five. The rest is left out, counted and said. Of 120 readings checked by hand, on remarks the rules had not been made with, 82 were right (68%, between 60 and 76%). Of the 38 that were wrong only 4 had the person going the opposite way; the others had found a choice where there was none, or the wrong kind.
+
+So a choice out of a review counts half of one made by hand. It counts towards knowing somebody well enough to answer at all, and never towards a permission.
+
+**One remark says two things.** That they went this way; and that they said something about *this* and not about the many other things one can remark on. The second says more. Everybody asks for something seven times in eight, so an ask alone tells little of who wrote it, while letting something go tells much. How often people in general do either was counted on 2,483 public remarks from 21 projects, and is what each choice is held against.
+
+**What can't be seen.** What somebody let pass without a word. An approval without a word is left out for that reason: it could mean anything.
+
+### Would it have known you?
+
+`forenod learn github --test` asks that before anybody pays, on their own past, and keeps and sends nothing. It goes through their asks in the order they happened. Each change is guessed by a point that has learnt only from what was said before the first word on that change, so nothing is guessed from itself, from the same change or from later. Each question puts what they did ask for beside something else reviewers ask for, and goes through all of those others, each as often as people ask for it.
+
+Beside the echo stand two that know nothing of the person: whatever they have asked for the most so far, and whatever reviewers in general ask for more often. The score is the share each had right, by change, with a range that covers the true one 95 times in 100. Under 70 asks it says "too few to say" and how many are missing.
+
+On made-up reviewers with a leaning of their own the echo came out 17 to 31 points ahead of people in general, and was called better every time from 150 asks on. On made-up reviewers without one it came out between 5 behind and 2 ahead, and was never called better. Nobody real has taken the test yet. It can't be compared with a language model that has read the project's own rules, because there is none in it: that comparison is made later, on the Friday page, by the agent itself.
+
+## An echo that is lent
+
+Somebody can let their teammates' agents ask their echo "which way would they go?" ([API.md](API.md), `as`). It is the same point and the same guess, with stricter rules around it:
+
+- For the first two weeks it only keeps score: it guesses and seals, says nothing, and every question goes to its owner. Whether it would have answered is sealed with the guess. Its owner can shorten that with a yes, or begin it again without one.
+- It answers only when it is sure (the first row of the table above), and only while nothing happens at once.
+- What it does not know goes to its owner as a question, and the agent that asked is told so, not what the echo leans to.
+- The first ten it is sure of all go to the owner as well, unopened, those of the two weeks counted in, and after that one answer in five, by lot. Those are what its score is made of. The owner says what they would have done before they see what the echo said; an answer they looked at first is left out of the score.
+- After fourteen of those that nobody has settled, it says nothing until the owner looks. No more than twenty questions wait at a time.
+- What the owner settles teaches their own point and nobody else's.
+
+**The Friday page** counts a week of that for the team: how many questions, how many the echo answered, how many of the checked ones it had right, how many questions never reached the owner. Where everything is put together, what it would have said in the two weeks, what it answered and what it did not know are three sorts: of the first and the last all is checked, of the answers about a fifth, and each sort counts for as many questions as there were of it. The share comes with its range by Wilson's formula, and with few answers the page says that they are few.
+
+Beside it stands what the agent would have done alone. Every agent says which way it would take itself before it hears the echo, and it has read the project and its rules. So "the echo is worth something" means: it agrees with its owner more often than an agent that knows everything but the owner. The bar is ten points, and the lower end of the range above zero.
+
+## The question in the dark
+
+In the village a network in somebody's browser learns how they play: one point, ten times a second, from every step and every stillness. Does that say anything about how they decide at work? Nobody knows. It would be easy to believe, so it is asked in a way that can come out as no.
+
+**What is done.** Whoever switches it on in their settings lends a signature of how their echo plays. Their own browser asks the point how it would go on at 256 moments that are the same for everybody, lays the answers beside those of people in general, and folds the differences into 64 numbers. These go to Forenod, once a day at most and not before ten minutes of play. The point itself stays where it is. The numbers are in the file somebody takes with them, and switching it off deletes them.
+
+Every night, how far people lie apart at work is written as
+
+```
+k(i, j) = size · ( ρ · alike(i, j) + (1 − ρ) · [i is j] )
+```
+
+`alike` comes from the signatures alone, measured from the middle of the people there are. `ρ` is the share of what sets people apart at work that play already says, and `size` is found for each scale. Out of it comes a place where a guess about each person would start, learnt from the others and from nobody else: their own answers are taken out exactly, also out of what is thought of `ρ` and of the sizes.
+
+From then on each guess for their agents has two more beside it: the same answers weighed anew from where all of these people start, and from that place moved by what play says. Both are sealed with the real guess, which holds nothing of them but their seal. Nobody is shown them, the person included, and no answer, bar, letter or page knows of them. `apps/api/test/shadow.test.ts` goes red if one does.
+
+**When it may be used.** When the guess out of play was less surprised by what people then chose than both of the others: today's guess, and the one that knows what these people share. By person, however many choices each of them brought; with the one-sided lower bound at 95% above zero for both; with ten people and five answers each at the least. An answer given after something had been chosen for the person does not count, because it leans to that. `npm run shadow` says how it stands, and it is for a person to decide what follows.
+
+**Why both comparisons.** People who work with agents may all lie to one side of people in general. Then any guess that has learnt where they lie beats today's, with no play in it at all. On a hundred made-up people whose play says nothing, all lying a little to one side, the guess out of play beat today's in 10 of 12 runs. It beat the one that knows what they share in none.
+
+**Today it says nothing, because there is nothing.** Nobody real has played, and nobody has said yes:
+
+```
+0 people said yes to being asked this in the dark. The browsers of 0 have sent how their echo plays.
+0 guesses sealed in the dark, 0 of them answered since.
+
+NOT SHOWN TO HELP. Nothing of it is used, and nobody is shown it.
+It takes 10 people with 5 answers each to say anything, and there are 0.
+```
+
+**What made-up people say of the method**, and nothing of play and work (`npm run shadow -- --invented`). Twelve answers before the night, twelve runs each; all of these people lie a little to one side of people in general:
+
+| Play says | People | Answers each | Share found (lowest to highest run) | Said to help | Beats today’s guess, taken alone |
+|---|---|---|---|---|---|
+| nothing | 12 | 8 | 43% (33% to 61%) | 0 of 12 | 0 of 12 |
+| nothing | 40 | 8 | 34% (21% to 53%) | 0 of 12 | 1 of 12 |
+| nothing | 100 | 8 | 24% (7% to 80%) | 0 of 12 | 4 of 12 |
+| nothing | 100 | 40 | 24% (9% to 39%) | 0 of 12 | 10 of 12 |
+| half | 12 | 8 | 46% (29% to 59%) | 0 of 12 | 1 of 12 |
+| half | 40 | 8 | 63% (41% to 81%) | 1 of 12 | 2 of 12 |
+| half | 100 | 8 | 86% (66% to 91%) | 12 of 12 | 12 of 12 |
+| half | 40 | 40 | 63% (43% to 78%) | 5 of 12 | 6 of 12 |
+| half | 100 | 40 | 84% (67% to 91%) | 12 of 12 | 12 of 12 |
+
+**What to keep in mind.**
+
+- It takes many people. A link that says half of it was seen in 1 of 12 runs with forty people and eight answers each, in 5 of 12 when the forty answered forty times, and in all 12 with a hundred people. A weaker link takes more.
+- `ρ` is a rough number. While people have answered little it can't be told from the noise in their places, and it errs upwards: with a hundred people, where nothing was there it came out at 24%, and half of it at 86%. It is not what decides.
+- Every look is one more chance to be fooled by luck. Set out for a number of people, and look once, when they are there.
+- A signature is somebody's own. On 40 invented walkers, each learnt on two days, the nearest signature of the other day was the same walker's 8 times; by luck it would be once. So it is kept as theirs, and it goes with their no, with an erasure in the village and with the account.
+- The 256 moments are invented walkers'. What only real people do in the village is not in them.
+
 ## How well it works
 
 ### Made-up people
@@ -118,7 +209,7 @@ This was an exploration and was not registered beforehand. `research/directions/
 ### What nobody knows yet
 
 - How often an agent that goes on at the "leaning" step does what the person would have done. Every such guess is sealed and opened by the person's own answer, so it will be counted. Until then the numbers in that table are a design decision.
-- Whether what somebody does on a ferry in a game carries over to their work. The method assumes that it does to some degree, and the first weeks with real people have to show it.
+- Whether what somebody does on a ferry in a game carries over to their work. The method assumes that it does to some degree, and the first weeks with real people have to show it. Whether how they move about in the village does is asked apart, and assumed nowhere ([the question in the dark](#the-question-in-the-dark)).
 - Whether the author's guesses of how people in general split are right. No scene has been calibrated.
 
 ## Where this stands in the literature
@@ -151,4 +242,8 @@ None of the parts is new. What is put together here in an unusual way is a game 
 | The book of reasons | `packages/game/src/reasons.ts`, and `scenes/reasons.yaml` for which answer speaks for which |
 | Which question comes next | `packages/game/src/select.ts` |
 | What is said about somebody | `packages/game/src/portrait.ts` |
+| What a remark in a review is read as | `REVIEWS` in `packages/taxonomy/src/reviews.ts`; what it counts for, `packages/game/src/past.ts` |
+| The test on somebody's own past | `packages/game/src/pretest.ts` |
+| What a lent echo may answer, and who settles it | `LENT` in `apps/api/src/lend.ts`; how a week is counted, `apps/api/src/friday.ts` |
+| The question in the dark | `packages/model/src/shadow.ts`, `apps/api/src/shadow.ts`, `packages/brain/src/signature.ts` |
 | When an agent may go on | `BEARS`, `FORKS`, `clear` and `leaning` in `apps/api/src/decide.ts` |

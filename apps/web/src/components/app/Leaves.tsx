@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { classifyTool, features, redactCommand, type Host } from '@forenod/taxonomy';
 import { sayIn, type Lang } from '@/lib/say';
 import s from './App.module.css';
@@ -17,6 +17,9 @@ const host: Host = {
 export default function Leaves({ lang, full }: { lang: Lang; full: boolean }) {
   const t = sayIn(lang);
   const [line, setLine] = useState('git commit -m "Raise prices for Acme" src/billing/acme.ts');
+  // The hour is this computer's, and the server that drew the page first has its own.
+  const [here, setHere] = useState(false);
+  useEffect(() => setHere(true), []);
   const c = useMemo(
     () =>
       line.trim()
@@ -60,10 +63,12 @@ export default function Leaves({ lang, full }: { lang: Lang; full: boolean }) {
               [t('new here', 'burada yeni mi'), f.novelty],
               [
                 t('when', 'ne zaman'),
-                t(
-                  `${f.weekday} ${f.tod}, ${f.session_min} min in, ${f.prompts_before} asked`,
-                  `${f.weekday} ${f.tod}, ${f.session_min}. dakika, ${f.prompts_before} soru`,
-                ),
+                here
+                  ? t(
+                      `${f.weekday} ${f.tod}, ${f.session_min} min in, ${f.prompts_before} asked`,
+                      `${f.weekday} ${f.tod}, ${f.session_min}. dakika, ${f.prompts_before} soru`,
+                    )
+                  : '…',
               ],
               [t('project', 'proje'), f.repo],
               [t('size', 'boy'), f.size],

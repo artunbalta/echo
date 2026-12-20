@@ -52,8 +52,20 @@ const WORDS: Record<string, [string, string]> = {
   offer_gone: ['This offer isn’t open any more.', 'Bu teklif artık açık değil.'],
   web_only: ['This can only be done on the website.', 'Bu yalnızca sitede yapılabilir.'],
   seats: [
-    'Your plan has no free seat. Add seats on the billing page first.',
-    'Planında boş yer yok. Önce ödeme sayfasından yer ekle.',
+    'Without a plan a team is up to 3 people. Whoever runs it can take a size on the billing page.',
+    'Plansız bir takım en çok 3 kişidir. Takımı yöneten, ödeme sayfasından bir büyüklük seçebilir.',
+  ],
+  team_full: [
+    'A team is up to 75 people here. For more, write to us.',
+    'Burada bir takım en çok 75 kişidir. Daha fazlası için bize yaz.',
+  ],
+  too_small: [
+    'More people than that are in your team. Take the next size.',
+    'Takımda bundan fazla kişi var. Bir sonraki büyüklüğü al.',
+  ],
+  trial_used: [
+    'A team is tried once. Take the size that fits you.',
+    'Bir takım bir kez dener. Sana uyan büyüklüğü seç.',
   ],
   founding_over: [
     'The founding price is for the first five hundred people on the list.',
@@ -73,15 +85,38 @@ const WORDS: Record<string, [string, string]> = {
     'A team plan ends by cancelling it. You can take Pro after that.',
     'Takım planı iptal edilerek biter. Pro’yu ondan sonra alabilirsin.',
   ],
-  seats_taken: [
-    'More people than that are in the team. Remove somebody first.',
-    'Takımda bundan fazla kişi var. Önce birini çıkar.',
-  ],
   stripe_busy: [
     'Your subscription could not be ended just now, so nothing was deleted. Try again in a minute.',
     'Aboneliğin şu anda bitirilemedi, o yüzden hiçbir şey silinmedi. Bir dakika sonra yeniden dene.',
   ],
   owner_only: ['Only the owner can hand the team over.', 'Takımı yalnız sahibi devredebilir.'],
+  team_plan: ['This starts when the team has a plan.', 'Bu, takımın bir planı olunca başlar.'],
+  pilot: ['While your sealed study runs, this stays shut.', 'Mühürlü çalışman sürerken burası kapalı.'],
+  bad_handle: [
+    'Two to 24 small letters, digits or dashes, starting with a letter.',
+    '2 ile 24 arası küçük harf, rakam ya da tire. Harfle başlasın.',
+  ],
+  handle_taken: ['Somebody else here goes by that name.', 'Burada başkası bu adla anılıyor.'],
+  nobody_named: [
+    'Choose whose agents may ask, or let the whole team.',
+    'Kimlerin ajanı sorabilsin, seç. Ya da bütün takıma izin ver.',
+  ],
+  not_in_team: [
+    'One of them is no longer in your team. Open the page again.',
+    'Seçtiklerinden biri artık takımında değil. Sayfayı yeniden aç.',
+  ],
+  already_lent: ['It is lent already.', 'Zaten ödünç verdin.'],
+  no_loan: ['Your echo isn’t lent any more.', 'Yankın artık ödünçte değil.'],
+  yes_needed: [
+    'This lends it wider, so it needs your yes again.',
+    'Bu onu genişletiyor, yeniden evet demen gerek.',
+  ],
+  echo_over: [
+    'Your echo is no longer lent, so nobody waits for this one.',
+    'Yankın artık ödünçte değil, bunu bekleyen kimse yok.',
+  ],
+  answered: ['You have settled this one already.', 'Buna zaten karar verdin.'],
+  no_question: ['This question isn’t here any more.', 'Bu soru artık burada değil.'],
   not_shared: [
     'This person has not let admins see their decisions.',
     'Bu kişi yöneticilerin kararlarını görmesine izin vermemiş.',

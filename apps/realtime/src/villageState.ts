@@ -10,6 +10,7 @@ import { MapSchema, Schema, type } from "@colyseus/schema";
 import type { StandInBrief } from "@echo/shared";
 
 import { Trail, type EchoBody } from "./echoBody.js";
+import type { Lent } from "./mind.js";
 
 /** A body in the room. */
 export class Walker extends Schema {
@@ -47,8 +48,21 @@ export class Walker extends Schema {
   placeBy = 0;
   /** The person's own way, kept from their poses for their echo to walk (C104). */
   trail = new Trail();
+  /** How far apart their last poses came in, ms: a body their echo keeps is seen to move as theirs did (C110). */
+  gaps: number[] = [];
   /** What their echo may keep the body by, as the web app signed it; null until their page sends one, and after a no. */
   brief: StandInBrief | null = null;
+  /**
+   * What the echo would play the body by (C119): the shared network and the copy of their point their page handed in
+   * beside the brief. Null without one. Here and nowhere else, and wiped when the keeping ends, when they say no and when
+   * the body goes.
+   */
+  mind: Lent | null = null;
+  /** When the last copy was taken, and when the last no was said that let the next one in at once, ms. */
+  copyAt = 0;
+  noAt = 0;
+  /** What their browser opens its own records with (`Recap.sealed`): handed in with the copy, and gone with it. */
+  key: string | null = null;
   /**
    * Who moves the body: null while its person does, their echo's keeping while they are away. Never
    * synced and never said: from outside, a body is a body.

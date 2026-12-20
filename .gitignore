@@ -41,3 +41,6 @@ pipeline/assets/out/
 # Playwright leaves per-run traces and artefacts here. They are output, not source.
 apps/web/test-results/
 apps/web/playwright-report/
+
+# written by docs/paper/fill.mjs out of DRAFT.md and numbers.json
+docs/paper/PAPER.md

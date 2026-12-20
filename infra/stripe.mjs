@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { PRICES } from '../apps/api/src/plans.ts';
+import { PRICES } from '../apps/api/src/prices.ts';
 
 const root = resolve(import.meta.dirname, '..');
 if (existsSync(join(root, '.env.local'))) process.loadEnvFile(join(root, '.env.local'));
@@ -30,7 +30,11 @@ console.log(`\n  Stripe, ${live ? 'live' : 'sandbox'}\n`);
 // Software as a service, for business use. Managed Payments sells it, so Stripe works out and pays the tax.
 const PRODUCTS = {
   forenod_pro: { name: 'Forenod Pro', description: 'Every tool, every kind of action, no monthly limit.' },
-  forenod_team: { name: 'Forenod Team', description: 'Pro for everybody in a team, with shared limits.' },
+  forenod_team: {
+    name: 'Forenod Team',
+    description:
+      'Pro for everybody in a team, and the echoes they lend each other. One price for the whole team.',
+  },
 };
 for (const [id, p] of Object.entries(PRODUCTS)) {
   const have = await stripe.products.retrieve(id).catch((e) => {
@@ -45,8 +49,9 @@ const made = {};
 for (const [id, p] of Object.entries(PRICES)) {
   const look = `forenod_${id}`;
   const have = (await stripe.prices.list({ lookup_keys: [look], active: true, limit: 1 })).data[0];
-  const text = `$${p.amount / 100} a ${p.every}, ${p.name}`;
-  if (have && have.unit_amount === p.amount && have.recurring?.interval === p.every) {
+  const every = p.every === 'once' ? undefined : p.every;
+  const text = `$${p.amount / 100} ${every ? `a ${every}` : 'once'}, ${p.name}`;
+  if (have && have.unit_amount === p.amount && have.recurring?.interval === every) {
     did(text, 'there');
     made[id] = have.id;
     continue;
@@ -55,7 +60,7 @@ for (const [id, p] of Object.entries(PRICES)) {
     product: id.startsWith('team') ? 'forenod_team' : 'forenod_pro',
     currency: 'usd',
     unit_amount: p.amount,
-    recurring: { interval: p.every },
+    ...(every ? { recurring: { interval: every } } : {}),
     tax_behavior: 'exclusive',
     lookup_key: look,
     transfer_lookup_key: true,
@@ -65,14 +70,11 @@ for (const [id, p] of Object.entries(PRICES)) {
   did(text, have ? 'changed' : 'made');
 }
 
-// Where a customer changes between monthly and yearly, cancels, changes the card or finds an invoice. Pro and Team have
-// a page each, so nobody is shown the other's prices. People are added to a team on Forenod's own page, which knows how
-// many seats are in use.
+// Where a customer cancels, changes the card or finds an invoice, and where Pro changes between monthly and yearly. Pro and Team
+// have a page each, so nobody is shown the other's prices. A team changes its size on Forenod's own page, which knows how many
+// people are in it: here it could take one that does not hold them.
 const portals = (await stripe.billingPortal.configurations.list({ active: true, limit: 100 })).data;
-for (const [plan, prices] of Object.entries({
-  pro: ['pro_month', 'pro_year'],
-  team: ['team_month', 'team_year'],
-})) {
+for (const [plan, prices] of Object.entries({ pro: ['pro_month', 'pro_year'], team: [] })) {
   const want = {
     business_profile: {
       headline: 'Forenod',
@@ -85,12 +87,14 @@ for (const [plan, prices] of Object.entries({
       payment_method_update: { enabled: true },
       customer_update: { enabled: false },
       subscription_cancel: { enabled: true, mode: 'at_period_end' },
-      subscription_update: {
-        enabled: true,
-        default_allowed_updates: ['price'],
-        proration_behavior: 'create_prorations',
-        products: [{ product: `forenod_${plan}`, prices: prices.map((p) => made[p]) }],
-      },
+      subscription_update: prices.length
+        ? {
+            enabled: true,
+            default_allowed_updates: ['price'],
+            proration_behavior: 'create_prorations',
+            products: [{ product: `forenod_${plan}`, prices: prices.map((p) => made[p]) }],
+          }
+        : { enabled: false },
     },
   };
   const have = portals.find((c) => c.metadata?.forenod === plan);
@@ -110,6 +114,7 @@ const EVENTS = [
   'refund.created',
   'charge.refunded',
   'charge.dispute.created',
+  'charge.dispute.funds_withdrawn',
 ];
 if (app.startsWith('https:')) {
   const url = `${app}/v1/webhooks/stripe`;

@@ -1,6 +1,6 @@
 # Build log
 
-For whoever picks this up next: what was built on 19 December 2026, what was checked, what was not, and where the code differs from [the specification](SPEC.md) on purpose.
+For whoever picks this up next: what was built on 19 and 20 December 2026, what was checked, what was not, and where the code differs from [the specification](SPEC.md) on purpose. The night of the 20th, in which the village began to learn whoever plays in it, has a part of its own.
 
 ## In the order it happened
 
@@ -30,6 +30,37 @@ For whoever picks this up next: what was built on 19 December 2026, what was che
 | 00:20 | How a step described in words is read, taken apart again. It began with a plan that had stopped for nothing: a step that took the weather report a day earlier was read as telling people something. The opposite turned out to be worse. Many Turkish nouns begin like a verb, and by their first letters alone a serious step could pass for a harmless one; of 33 sentences chosen for that weakness, 17 did. A word now counts as a deed only with the ending of a verb. “The files to be deleted” is read as a thing. A sentence is cut at each of its verbs, and where one part is not understood, neither is the whole. A language model that had never seen the program then wrote new steps, three rounds of them, and each round was read once before anything was changed because of it. In the last round, by the words alone, 3 of 90 serious steps got through where 11 had before, and 19 of 90 harmless ones were stopped where 32 had been. Words will never be enough, so an agent now has to say of every step in a plan whether it touches anybody else and how hard it is to undo. With that, no serious step got through, and 9 harmless ones were stopped. What the last round showed is closed as well, and all 510 steps are kept as a test (`apps/api/test/steps.test.ts`). |
 | 00:58 | The last trial with a real model, on the finished build, showed a stop for nothing in the very step the guide ends on. The made-up person had chosen otherwise, the agent went to take the hour of a game out of a list of tasks, and that was read as deleting a file. It was no rare case. The steps tried before had hardly any that take something out, so 128 new ones were written by a language model that had never seen the program: of the 76 harmless ones, 48 were stopped although the agent had said they were easy to undo. Taking out a sentence, a row, a button, or anything named as part of a document now counts as changing it. Whole files, records, people and whatever others look at stay with the deletions. A heading in front (“Menu: drop the fish”) is no longer taken for a deed, and moving a paragraph is no longer moving a file. A second set of 128 gave the number below. All 256 are kept as tests. |
 
+## The night of 20 December: the village learns whoever plays in it
+
+Until that night the village was something to walk about in, and what Forenod knew of somebody came from choices in a game of scenes. Now nobody is asked anything. The decisions are C116 to C127 in [DECISIONS.md](DECISIONS.md), the mathematics is in [MATH.md](MATH.md).
+
+| Time | What |
+|---|---|
+| 02:20 | The sense. Ten times a second one row of 400 bytes: how the body moves, where the eye goes, what stands around, what was done and what was passed by. Standing still is a row like any other. Nothing is made before a yes. |
+| 02:30 | The shared network, the point and the live loop: guess, see, score, learn. The browser and the trainer compute the same numbers (furthest apart 0.0000009, where 0.00001 was allowed). |
+| 02:50 | The same village without a screen, with the browser's ground, houses, people and weather, for walkers we invented and for the night. |
+| 03:15 | The front page has one main button, and it opens the village. The card there asks once whether it may watch. |
+| 03:30 | How people differ is learned from other people, so that a new one only has to be placed. The four questions (how somebody moves, what they do, where they are headed, how they are with people) are learned apart, and who somebody is apart from how they are today. |
+| 03:45 | `O` hands the body over, any key takes it back. Nothing the echo does teaches the point. |
+| 04:00 | The front page opens on the village seen from above, with somebody invented in it and the network learning them in the page. The page for teams, the sizes and their prices, the free test on somebody's own past reviews, the Friday page, a senior's echo lent to a team's agents. |
+| 04:30 | Rooms: with a yes the echo keeps somebody's place, played by a copy of what it learned. The villagers walk by the same network, and two browsers see them in the same place. |
+| 05:00 | The network that is in the village now, learned from 1,140 invented walkers on two days each and asked of 285 others. An agent can send the echo out, ask what it did and call it home. |
+| 05:20 | Laid beside its own person, the echo stopped an eighth as often. The network was asked how far a body comes in a second, and drawn with as it stands that keeps a body going. It now draws what the body does when the second is over, and a way gone on with is no second turn. |
+| 05:40 | `/which`: a friend is shown two echoes and says which one is you. Villagers go round a player in good time; one of them had leapt to the other side of whoever came straight at them. |
+| 05:50 | Asked to play, the echo stood for ten seconds, because its person had stood there to press the key. It sets off at once now, and whoever reads a panel is no longer taken for somebody who stands about. |
+| 06:00 | Whether play says anything about work is asked in the dark: two more guesses are sealed beside each real one, seen by nobody and used for nothing ([MODEL.md](MODEL.md), “The question in the dark”). |
+| 06:20 | The first night's practice ended, and its exam said no: the echoes had stood against something for 7 seconds in an hour, and no version of the skill halved that. So nothing changed, and the reason is written down (C120). |
+| 06:30 | The door of the village opens in black and white: while the place loads, the village is drawn in the style of the front page, and the way out leads back there. A learner that breaks in the middle of a visit is started again and goes on from what it last kept. |
+| 06:35 | An echo a senior lends to their team only keeps score for its first two weeks. Every question still goes to its owner, its guess stays sealed until they have chosen, and the first two Friday pages show how often it would have been right ([TEAMS.md](TEAMS.md)). |
+| 06:40 | `Forenod.command` pressed twice opens the newest one. An older one that is still running is closed first, and a new build is made beside the one being served, so nobody is turned away meanwhile. |
+| 06:45 | Two readers who had built none of it went over the server: nineteen things mended, each with a test. The worst: one empty message could end the room server for everybody; a first month the bank refused ended a team's trial and what it was worth; and on the page that lets an app in, every box unticked gave it everything. |
+| 07:05 | The same skill sat the longer exam, 360 echoes and 72 hours, and did not pass that either: the version that halved the seconds was taken for its own person 44 times in 100 instead of 58 (C120). |
+| 07:10 | The ten friends the whole question hangs on no longer need a terminal. `/ten` is a table they sit down at (C127). |
+| 07:20 | The control of that table pressed in a real browser with ten invented walkers: 8 of 10 by name, and 0, 1, 0, 0, 0 once their days were handed round. A second reader found that the older measuring would have sent on how the ten move; at the table it sends nothing now. |
+| 07:30 | Left to play for an hour, an echo moved its person's point by nothing and was never stuck, but stood still for six minutes twice: turning its eye did not count as touching anything, so the network took it for somebody who had left. Mended, with an end to long stands on the page and in a room (C119). |
+| 07:40 | The page about somebody (`/me`) knows what the village has learned of them. It reads it in their own browser. The last buttons that still led to the old question game lead into the world. |
+| 08:00 | The table for ten friends has no keys. On a computer that holds those of the live village they would have met what others left there, and their words would have gone out. Now nothing is asked or sent from there, checked with every lookup of a name written down. The privacy page says what the village's own server is told, which it did not. |
+
 ## What the move changed in ECHO
 
 ECHO's pages look and behave as they did; they were photographed beside the old ones. Underneath, five things are new:
@@ -37,7 +68,7 @@ ECHO's pages look and behave as they did; they were photographed beside the old 
 - **One React.** There were two copies, 18 for the tests and 19 for the app. Now both use 19.
 - **Strict mode only for Forenod.** On a development server it runs every effect twice, and the village then loses the notices it shows once. So it is switched off for the app and wrapped around Forenod's pages alone (`apps/web/src/app/(site)/layout.tsx`).
 - **The village is open on one's own computer.** `infra/start.mjs` sets `ECHO_OPEN=1` and makes a key for identities (`.data/village.key`) when no public address is set. On a host nothing changes: the thirty-second look and the pass are as before.
-- **The way out of the village leads to `/echo`**, not to Forenod's front page.
+- **The way out of the village leads to the front page**, since the village is behind its one button. ECHO's own page is at `/echo`.
 - **The port is 4747.** `npm run dev` still starts the site and the room server together.
 
 ECHO's browser tests pass: 84, with one skipped. `touch.spec.ts:59` (the globe under a finger) was red in earlier runs, before the move as well, and passed in the last one. The five files ECHO had set aside are still set aside and were not run.
@@ -108,6 +139,16 @@ How many clean yeses in a row it takes, measured with the model as it is: 30 for
 | How well the game finds made-up people whose character bends with the situation | The weights correlate with the true ones at 0.49 after a first crossing and 0.79 after forty more choices | A small part of it runs in `packages/game/test/game.test.ts` |
 | How often the guess is clear enough to act on when an agent asks, for made-up people | With two ways on, in one case of six after a first crossing and in three of ten after 30 more choices, and then right in 62 to 67%. With three or four ways almost never | `npx tsx research/directions/bars.ts` |
 | Whether many directions are worth it, on 2,058 real people | 5 directions guess 12.5% of the difference between people on questions unlike those seen, 15 guess 18.0%, all of them 20.1% (160 answers) | `python3 research/directions/directions.py` |
+| Whether the village's network tells who is playing, on 60 walkers we invented, whom it had never met | Twelve minutes on one day, twelve on another in another village. The second day is told from nine others' for 46 of 60 (8.0 of ten, 95% 7.0 to 8.9; luck gives one) and for 32 from all sixty at once. After one minute of play it is 6.0 of ten | `node --import tsx scripts/study.ts` in `packages/brain` counts it; [paper/DRAFT.md](paper/DRAFT.md) tells all of it |
+| Whether the point foretells its own walker better than it foretells everybody | Yes for 54 of 60, with the point held still for the whole second day, and for 60 of 60 against the average of the others' points. Set on a stranger, it did so for 19 in 100 | The same |
+| What the half without an end adds on those walkers | Nothing: 8.0 of ten with it and 8.1 without. Alone it does 6.3. Invented walkers may simply have nothing in them that it could find; real people can show it | The same |
+| Whether the echo moves like its person, on the same 60 | Laid beside the second day of its own walker and of somebody else, it lies nearer to its own 65 times in 100 (59 to 71). Their own first day does that 81 times | `node --import tsx scripts/alike.ts` in `packages/sim` |
+| Whether an hour of the echo at play changes whose point it is (T8) | No: the point's fingerprint was the same before and after 3,608 seconds in a browser on the built site. It went 2.3 km and was never stuck for longer than 1.4 seconds. It did stand still for six minutes twice, for a reason that was found and mended | [DECISIONS.md](DECISIONS.md), C119 |
+| Whether a night of practice makes the echo better | No, the first time. Forty minutes, then 72 echoes in places never practised in: 7.2 seconds an hour against something without the skill, 5.0 at best with it, where half was asked for. A longer exam of the same skill (360 echoes, 72 hours) said no as well: 6.7 without, 3.3 at best, and that one lost fourteen points of likeness. The old one stays | README, “Teach the network” |
+| A minute of standing still | 600 rows in a minute, three times out of three | [DECISIONS.md](DECISIONS.md), C117 |
+| What learning costs the picture, on the built site | 0.05 ms at the slowest twentieth of the frames, with the corner and a companion beside you; 0.10 ms for the villagers. 0.3 was allowed | `npm test -w @echo/sim` measures the villagers’ part |
+| How soon it learns, on a server that has only just been started | 1.0 second after the yes | `npx playwright test brainStarts` in `apps/web`, with the file or the code failing once as well |
+| Whether two browsers see the same villager in the same place | 0 m apart. 4 m and 20 seconds were allowed | The same, under T7 |
 | The 30-day study, when the program is truly no better than the comparison | The interval is wrong in 6.8% of 400 simulated months | `infra/test/pilot.test.ts` |
 
 The description reader decides how carefully the MCP server answers about an action outside code. It can be wrong. That is why the advice on a single action there is always "ask", whatever the estimate says, and why a plan rests first on what the agent itself says of each step.
@@ -125,4 +166,7 @@ The description reader decides how carefully the MCP server answers about an act
 - The terms, the privacy page, the DPIA and the study plan are drafts. A lawyer has not read them.
 - The checks for GitHub (`.github/workflows`) are written and have never run there.
 - The room server's container was built by hand, step by step, not with Docker.
-- Nothing is committed, published or deployed.
+- No real person has walked in the village with the network learning them. Every number about it is about walkers we invented, and the test with ten people ([paper/ANALYSIS-PLAN.md](paper/ANALYSIS-PLAN.md)) has not begun.
+- Nobody knows whether play says anything about work. It is asked in the dark, and so far nobody is in it.
+- The village has been walked in Chrome's engine, and shortly in Safari's. Nobody has played it for long on a real phone or in Safari itself.
+- Nothing is published or deployed. All of it is committed on one computer, on the branch `feat/village-rooms`, and pushed nowhere.

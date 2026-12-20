@@ -25,6 +25,10 @@ const CAN = {
     'Say how something it asked about turned out',
     'Sorduğu bir işin nasıl sonuçlandığını bildirir',
   ],
+  echo: [
+    'Send your echo into the village, call it back and hear what it did there. Only once you have switched that on yourself',
+    'Yankını köye yollar, geri çağırır, orada ne yaptığını öğrenir. Ancak sen bunu kendin açtıysan',
+  ],
 } as const;
 /** An app asks to read a little. The person sees what it will get and what it will never get. */
 export default async function Page({

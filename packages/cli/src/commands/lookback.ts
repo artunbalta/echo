@@ -8,6 +8,7 @@ import {
   type Host,
   type Look,
 } from '@forenod/taxonomy';
+import { reachOf, type Reach } from '@forenod/taxonomy/reach.ts';
 import { realHost, repoRoot } from '../host.ts';
 import { eachLine } from '../lines.ts';
 import { config, existsSync, home, join } from '../store.ts';
@@ -27,8 +28,42 @@ export interface Lookback {
   types: Map<string, { n: number; asked: number; no: number }>;
   never: number;
   /** where the questions were among everything that was done, in order of time */ at: number[];
+  /** what ran, and the history says that nobody was asked */ alone: number;
+  /** of those, what only looked at something */ looked: number;
+  /** what ran, and the history does not say whether anybody was asked */ unsaid: number;
+  /** of what ran alone, what reached somebody, or a server others look at, and did not fail */
+  reached: Map<NonNullable<Reach>, number>;
+  /** there was more history than time to read it */ cut: boolean;
   ms: number;
 }
+/** A push or a comment can fail behind a pipe, where the command as a whole still ends well. */
+const FAILED =
+  /^\s*(error|fatal|npm err!|npm error)\b|\[(remote )?rejected\]|^graphql: |\bhttp [45]\d\d\b|failed to push/im;
+const said = (c: unknown): string =>
+  typeof c === 'string'
+    ? c
+    : Array.isArray(c)
+      ? c.map((x) => (typeof x?.text === 'string' ? x.text : '')).join('\n')
+      : '';
+/** Every session of a project, and what its helper agents did, which Claude Code writes next to it. */
+function histories(folder: string): { p: string; m: number; helper: boolean }[] {
+  const inside = (d: string, helper: boolean): { p: string; m: number; helper: boolean }[] => {
+    try {
+      return readdirSync(d, { withFileTypes: true }).flatMap((f) =>
+        f.name.endsWith('.jsonl')
+          ? [{ p: join(d, f.name), m: statSync(join(d, f.name)).mtimeMs, helper }]
+          : f.isDirectory() && !helper
+            ? inside(join(d, f.name, 'subagents'), true)
+            : [],
+      );
+    } catch {
+      return [];
+    }
+  };
+  return inside(folder, false);
+}
+export const historyDir = (): string =>
+  join(process.env.CLAUDE_CONFIG_DIR || join(home(), '.claude'), 'projects');
 /** The same folders come up thousands of times in a history, so each one is looked at once. */
 function remembering(h: Host): Host {
   const once = <T>(f: (p: string) => T): ((p: string) => T) => {
@@ -64,12 +99,19 @@ function remembering(h: Host): Host {
  * Claude Code keeps its own history on this computer. This reads it, here, and counts: what ran, what was asked, what was refused.
  * Nothing is sent, nothing is kept, and nothing in it can unlock anything, because none of it was sealed beforehand.
  */
-export function look(
-  dir = join(process.env.CLAUDE_CONFIG_DIR || join(home(), '.claude'), 'projects'),
+export function look({
+  dir = historyDir(),
   budget = 20_000,
   days = 60,
-  each: (done: number, of: number) => void = () => {},
-): Lookback {
+  exact = false,
+  each = () => {},
+}: {
+  dir?: string;
+  /** how long it may take, in milliseconds */ budget?: number;
+  days?: number;
+  /** only what was done within these days, also in a session that began before them */ exact?: boolean;
+  each?: (done: number, of: number) => void;
+} = {}): Lookback {
   const t0 = Date.now();
   const host = remembering(realHost());
   const out: Lookback = {
@@ -84,35 +126,38 @@ export function look(
     types: new Map(),
     never: 0,
     at: [],
+    alone: 0,
+    looked: 0,
+    unsaid: 0,
+    reached: new Map(),
+    cut: false,
     ms: 0,
   };
   const when: number[] = [];
   const asked = new Set<number>();
   if (!existsSync(dir)) return out;
+  const since = t0 - days * 86_400_000;
   const files = readdirSync(dir)
-    .flatMap((d) => {
-      const p = join(dir, d);
-      try {
-        return statSync(p).isDirectory()
-          ? readdirSync(p)
-              .filter((f) => f.endsWith('.jsonl'))
-              .map((f) => ({ p: join(p, f), m: statSync(join(p, f)).mtimeMs }))
-          : [];
-      } catch {
-        return [];
-      }
-    })
-    .filter((f) => t0 - f.m < days * 86_400_000)
+    .flatMap((d) => histories(join(dir, d)))
+    .filter((f) => f.m > since)
     .sort((a, b) => b.m - a.m);
-  out.of = files.length;
-  const roots = new Map<string, ReturnType<typeof repoRoot>>();
+  out.of = files.filter((f) => !f.helper).length;
+  const roots = new Map<string, ReturnType<typeof repoRoot> & { main: string | null }>();
+  // a session that is taken up again can be written down a second time, with everything in it
+  const known = new Set<string>();
   for (const f of files) {
-    if (Date.now() - t0 > budget) break;
-    each(out.sessions, files.length);
-    out.sessions++;
-    const calls = new Map<string, { c: Classified; i: number }>();
-    eachLine(f.p, ['"tool_use"', '"permissionDecision"', '"toolDenialKind"', '"permissionMode"'], (l) => {
-      if (Date.now() - t0 > budget) return false;
+    if (Date.now() - t0 > budget) {
+      out.cut = true;
+      break;
+    }
+    each(out.sessions, out.of);
+    if (!f.helper) out.sessions++;
+    const calls = new Map<string, { c: Classified; i: number; reach: Reach; over?: boolean }>();
+    eachLine(f.p, ['"tool_use"', '"tool_result"', '"permissionMode"'], (l) => {
+      if (Date.now() - t0 > budget) {
+        out.cut = true;
+        return false;
+      }
       let y: any;
       try {
         y = JSON.parse(l);
@@ -124,15 +169,21 @@ export function look(
       const ct = y.message?.content;
       if (!Array.isArray(ct)) return;
       const at = Date.parse(y.timestamp ?? '');
+      if (exact && !(at > since)) return;
       if (at) {
         out.first = Math.min(out.first, at);
         out.last = Math.max(out.last, at);
       }
       for (const b of ct) {
         if (b.type === 'tool_use') {
+          if (b.id && known.has(b.id)) continue;
+          known.add(b.id);
           const cwd = y.cwd ?? home();
           let r = roots.get(cwd);
-          if (!r) roots.set(cwd, (r = repoRoot(cwd)));
+          if (!r) {
+            const at = repoRoot(cwd);
+            roots.set(cwd, (r = { ...at, main: (at.root && host.defaultBranch?.(at.root)) || null }));
+          }
           let c: Classified | null = null;
           try {
             c = classifyTool({
@@ -145,7 +196,13 @@ export function look(
             /* not worth stopping for */
           }
           if (!c) continue;
-          calls.set(b.id, { c, i: out.calls });
+          // which branch it was on is in the history. What is checked out today says nothing about then
+          const branch = typeof y.gitBranch === 'string' && y.gitBranch ? y.gitBranch : null;
+          calls.set(b.id, {
+            c,
+            i: out.calls,
+            reach: reachOf(b.name, b.input ?? {}, { branch, main: r.main }),
+          });
           when.push(at || 0);
           out.calls++;
           if (isNever(c.type)) out.never++;
@@ -153,12 +210,26 @@ export function look(
           x.n++;
           out.types.set(c.type, x);
         } else if (b.type === 'tool_result') {
+          const hit = calls.get(b.tool_use_id);
+          if (!hit || hit.over) continue;
+          hit.over = true;
           const s = String(y.permissionDecision?.source ?? '');
           const no = s === 'user_reject' || y.toolDenialKind === 'user-rejected';
-          if (!/^user/.test(s) && !no) continue;
           // a question the agent had for you (which colour, which plan) is answered the same way, but it asks no permission
-          const hit = calls.get(b.tool_use_id);
-          if (!hit || asked.has(hit.i)) continue;
+          if (!/^user/.test(s) && !no) {
+            // a rule or a hook said no, so it was never done
+            if (y.toolDenialKind || /^(reject|den|block)/i.test(String(y.permissionDecision?.decision ?? '')))
+              continue;
+            if (!y.permissionDecision) {
+              out.unsaid++;
+              continue;
+            }
+            out.alone++;
+            if (/^(read|web)\.|^mcp\.(.*\.)?read$/.test(hit.c.type)) out.looked++;
+            if (hit.reach && !b.is_error && !FAILED.test(said(b.content)))
+              out.reached.set(hit.reach, (out.reached.get(hit.reach) ?? 0) + 1);
+            continue;
+          }
           asked.add(hit.i);
           out.asked++;
           if (no) out.no++;
@@ -203,8 +274,10 @@ export async function lookback(f: Flags = {}): Promise<number> {
   say();
   // a long history takes a few seconds, so say how far it is
   const live = !!process.stdout.isTTY;
-  const r = look(undefined, undefined, undefined, (n, of) => {
-    if (live) process.stdout.write(`\r${dim(`${num(n)} / ${num(of)}`)} `);
+  const r = look({
+    each: (n, of) => {
+      if (live) process.stdout.write(`\r${dim(`${num(n)} / ${num(of)}`)} `);
+    },
   });
   if (live) process.stdout.write('\r\x1b[K');
   if (!r.calls) {

@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/server/api';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 
 export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const env = await site();
   return [
     '',
-    '/play',
+    OPEN_VILLAGE_PATH,
     '/pricing',
     '/connect',
     '/verify',

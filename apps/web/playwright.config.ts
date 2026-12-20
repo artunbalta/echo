@@ -130,7 +130,8 @@ export default defineConfig({
     : {
         command: "npx next dev -H localhost -p 3000",
         url: "http://localhost:3000/echo",
-        env: { NEXT_DIST_DIR: ".next-e2e", FORENOD_DATA: ".next-e2e/data" },
+        // The village's cards are off (C116, `lib/cards.ts`); the specs that press them run with them on.
+        env: { NEXT_DIST_DIR: ".next-e2e", FORENOD_DATA: ".next-e2e/data", NEXT_PUBLIC_ECHO_CARDS: "1" },
         reuseExistingServer: true,
         timeout: 180_000,
       },

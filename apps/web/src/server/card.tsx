@@ -34,7 +34,8 @@ export async function card({
   big = 100,
   wide = 690,
 }: {
-  title: string;
+  /** One line, or the lines it is to be broken into. */
+  title: string | string[];
   ask?: string;
   art: ReactNode;
   big?: number;
@@ -68,6 +69,7 @@ export async function card({
           <div
             style={{
               display: 'flex',
+              flexDirection: typeof title === 'string' ? 'row' : 'column',
               fontFamily: 'Sans, SansMore',
               fontWeight: 500,
               fontSize: big,
@@ -76,7 +78,7 @@ export async function card({
               marginLeft: -6,
             }}
           >
-            {title}
+            {typeof title === 'string' ? title : title.map((line) => <div key={line}>{line}</div>)}
           </div>
           {ask ? (
             <div
@@ -101,6 +103,10 @@ export async function card({
     { ...size, fonts: await fonts(), headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400' } },
   );
 }
+const picture = async (name: string) => {
+  const at = [join(process.cwd(), 'src/server/pictures'), join(process.cwd(), 'apps/web/src/server/pictures')].find((d) => existsSync(d))!;
+  return `data:image/png;base64,${(await readFile(join(at, name))).toString('base64')}`;
+};
 const Half = ({ flip }: { flip?: boolean }) => (
   <svg width="192" height="362" viewBox="0 0 212 400" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
     <path d={PROFILE} fill="#000" />
@@ -108,6 +114,16 @@ const Half = ({ flip }: { flip?: boolean }) => (
     <circle cx="126" cy="158" r="13" fill="#000" />
   </svg>
 );
+/** The same forty seconds twice, as /which draws them: the same stretch of the same village, and two who walk it. */
+export const TwoWalks = async () => {
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  return <img src={await picture('which.png')} width={610} height={630} style={{ position: 'absolute', right: -62, top: -54 }} />;
+};
+/** The village from above, with somebody walking in it and where the network thought they would go. A picture of the front page's own drawing. */
+export const Village = async () => {
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  return <img src={await picture('village.png')} width={560} height={630} style={{ position: 'absolute', right: -62, top: -54 }} />;
+};
 /** The two of them, face to face: the one who decides and the one who already knew. */
 export const Faces = () => (
   <div style={{ display: 'flex', gap: 22 }}>

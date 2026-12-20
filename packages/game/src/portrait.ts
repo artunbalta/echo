@@ -252,6 +252,8 @@ export const shown = (pt: Point, i: number, l: Lang): Named | null => {
   }
   if (item.name && item.id.startsWith('said.'))
     return { title: l === 'tr' ? 'Kendi sözün' : 'In your own words', chose: `“${item.name}”`, own: true };
+  const told = item.names?.[l];
+  if (told) return { title: told.title, chose: told.ways[item.options.findIndex((y) => y.id === option)]! };
   const chose = item.options.find((y) => y.id === option)?.words;
   return item.name && chose ? { title: item.name, chose } : null;
 };

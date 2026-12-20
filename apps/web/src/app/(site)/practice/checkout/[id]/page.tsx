@@ -30,14 +30,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <div className={s.slip}>
           <p className={p.says}>Forenod {price.name}</p>
           <dl>
-            {x.quantity > 1 && (
+            <dt>
+              {price.every === 'once'
+                ? t('Once', 'Bir kez')
+                : price.every === 'year'
+                  ? t('Every year', 'Her yıl')
+                  : t('Every month', 'Her ay')}
+            </dt>
+            <dd>{$(price.amount)}</dd>
+            {x.total_details?.amount_discount > 0 && (
               <>
-                <dt>{t('People', 'Kişi')}</dt>
-                <dd>{x.quantity}</dd>
+                <dt>{t('Already paid for the trial', 'Denemeye ödenen')}</dt>
+                <dd>−{$(x.total_details.amount_discount)}</dd>
               </>
             )}
-            <dt>{price.every === 'year' ? t('Every year', 'Her yıl') : t('Every month', 'Her ay')}</dt>
-            <dd>{$(x.amount_total)}</dd>
             <dt>{t('Today', 'Bugün')}</dt>
             <dd>{$(x.amount_total)}</dd>
           </dl>

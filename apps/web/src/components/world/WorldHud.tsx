@@ -38,7 +38,9 @@ import type { ConsentState } from "@/game/world/measure";
 import type { PlanetWorld } from "@/game/world/PlanetWorld";
 import { LANG_NAME, LANGS, setLang, t, useLang } from "@/lib/i18n";
 import LanternHud from "./LanternHud";
+import { PlayItem } from "./LetItPlay";
 import { openPanel, usePanel, useWaiting } from "@/lib/panels";
+import { seat } from "@/lib/ten/seat";
 import { useVillageNews } from "@/lib/villageNews";
 
 const NAME_STEPS_BACK_MS = 6000;
@@ -91,11 +93,15 @@ export interface WorldHudProps {
   study?: boolean;
   mayMeet?: boolean;
   preview?: boolean;
+  /** Guesses to open, and the key that opens them (C89): off in the open village (C116, `lib/cards.ts`). */
+  cards?: boolean;
+  /** They are learned from as they play (C118): the menu leads to it. */
+  live?: boolean;
   /** The village can be entered as a room with friends (C101): the menu offers the door. */
   rooms?: boolean;
 }
 
-export default function WorldHud({ world, observe,name, owned, shore, cell, coarse, consent, meter, readiness, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false }: WorldHudProps) {
+export default function WorldHud({ world, observe,name, owned, shore, cell, coarse, consent, meter, readiness, under = null, onBack, inspecting, onToggleInspector, study = false, rooms = false, mayMeet = false, preview = false, cards = true, live = false }: WorldHudProps) {
   const lang = useLang();
   const waiting = useWaiting();
   const panelOpen = usePanel() !== null;
@@ -176,7 +182,7 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
       <div className="village-overview">
       {!study && <LanternHud world={world} hidden={consent==="unset"||panelOpen||controls||menuOpen||inspecting} coarse={coarse}/>}
       {/* ── top left: where you are, and your echo ──────────────────────────────── */}
-      <div data-hud-identity className={`pointer-events-none absolute left-4 top-3 z-20 flex flex-col gap-1.5 ${preview ? "max-w-[calc(100vw-2rem)]" : "max-w-[min(380px,58vw)]"}`}>
+      <div data-hud-identity className={`pointer-events-none absolute left-4 top-3 z-20 flex flex-col gap-1.5 ${preview ? "max-w-[calc(100vw-2rem)]" : live ? "max-w-[min(460px,58vw)]" : "max-w-[min(380px,58vw)]"}`}>
         <h1
           data-place-name
           className={`hud-shadow max-w-[54vw] truncate font-serif text-[22px] leading-tight text-parchment transition-opacity duration-[1500ms] max-sm:text-lg ${named ? "opacity-100" : "opacity-60"}`}
@@ -185,7 +191,8 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
         </h1>
         {/* One row, and each thing in it says what it is: the echo's mark, and what it has waiting. */}
         <div data-hud-actions className={`flex flex-wrap items-center gap-1.5 ${preview ? "pt-3 max-[390px]:gap-1 max-[390px]:[&>*]:px-1 max-[390px]:[&>*]:text-[12px]" : ""}`}>
-          {meter}
+          {/* On a phone the how-to card opens over this corner, and half a mark is no mark. */}
+          <div className={controls && !panelOpen ? "contents max-sm:hidden" : "contents"}>{meter}</div>
           {under}
           {mayMeet && !study && !panelOpen && !menuOpen && !inspecting ? (
             <>
@@ -227,7 +234,7 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
           </svg>
           <span className="max-sm:hidden">{t(lang, "hud.menu")}</span>
         </button>
-        <Link href="/echo" data-hud-back aria-label={t(lang, "hud.backLong")} title={t(lang, "hud.backLong")} onMouseDown={noFocus} onClick={onBack} className="hud-btn gap-1.5 px-3 text-[12px]" style={{ display: "inline-flex" }}>
+        <Link href="/" data-hud-back aria-label={t(lang, "hud.backLong")} title={t(lang, "hud.backLong")} onMouseDown={noFocus} onClick={onBack} className="hud-btn gap-1.5 px-3 text-[12px]" style={{ display: "inline-flex" }}>
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 1.5H2.5v10H5M8.5 4l2.5 2.5L8.5 9M11 6.5H5" />
           </svg>
@@ -243,17 +250,36 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
                   <Glyph d={rings} />
                   <span className="flex-1 text-white">{meetTitle}</span>
                 </button>}
-                <button type="button" role="menuitem" data-hud-envelopes onMouseDown={noFocus} onClick={ask("echo:envelopes")} className={item}>
-                  <Glyph d="M1.5 3.5h13v9h-13zM1.8 3.9 8 8.6l6.2-4.7" />
-                  <span className="flex-1">{t(lang, "menu.envelopes")}</span>
-                  {waiting > 0 ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-echo px-1 text-[11px] tabular-nums text-ink-deep">{waiting}</span> : null}
-                  {coarse ? null : <span className={keycap}>O</span>}
-                </button>
-                <button type="button" role="menuitem" data-hud-mirror onMouseDown={noFocus} onClick={ask("echo:mirror")} className={item}>
+                {live ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-hud-live
+                    onMouseDown={noFocus}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      openPanel("live");
+                    }}
+                    className={item}
+                  >
+                    <Glyph d="M8 14.500a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM8 8V1.800M8 8l4.200-2.600M8 8l1.800 4" />
+                    <span className="flex-1">{t(lang, "menu.live")}</span>
+                  </button>
+                ) : null}
+                {live ? <PlayItem className={item} glyph={<Glyph d="M5 3.200v9.600l7.600-4.800z" />} keycap={coarse || cards ? null : <span className={keycap}>O</span>} onPress={() => setMenuOpen(false)} /> : null}
+                {cards ? (
+                  <button type="button" role="menuitem" data-hud-envelopes onMouseDown={noFocus} onClick={ask("echo:envelopes")} className={item}>
+                    <Glyph d="M1.5 3.5h13v9h-13zM1.8 3.9 8 8.6l6.2-4.7" />
+                    <span className="flex-1">{t(lang, "menu.envelopes")}</span>
+                    {waiting > 0 ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-echo px-1 text-[11px] tabular-nums text-ink-deep">{waiting}</span> : null}
+                    {coarse ? null : <span className={keycap}>O</span>}
+                  </button>
+                ) : null}
+                {live ? null : <button type="button" role="menuitem" data-hud-mirror onMouseDown={noFocus} onClick={ask("echo:mirror")} className={item}>
                   <Glyph d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
                   <span className="flex-1">{t(lang, "menu.mirror")}</span>
                   {coarse ? null : <span className={keycap}>Y</span>}
-                </button>
+                </button>}
                 <button type="button" role="menuitem" data-hud-meet onMouseDown={noFocus} onClick={ask("echo:pairs")} className={item}>
                   <Glyph d="M5.5 7.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.400zM1.5 13c.3-2.2 1.9-3.5 4-3.5s3.700 1.3 4 3.500M10.800 7.300a2 2 0 1 0 0-4M11.500 9.600c1.600.300 2.700 1.500 3 3.400" />
                   <span className="flex-1">{t(lang, "menu.meet")}</span>
@@ -340,8 +366,8 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
                 ))}
               </span>
             </div>
-            {/* The rarely wanted, said quietly: every number behind the echo, for whoever asks. */}
-            {study ? null : (
+            {/* The rarely wanted, said quietly: every number behind the old echo, for whoever asks. The live network has a page of its own. */}
+            {study || live ? null : (
               <button
                 type="button"
                 role="menuitem"
@@ -381,14 +407,15 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-parchment/70">
             {t(lang, "help.goal")}
-            {consent === "accepted" && !study ? ` ${t(lang, "help.goal.echo")}` : ""}
+            {consent === "accepted" && !study && (live || cards) ? ` ${t(lang, live ? "help.goal.live" : "help.goal.echo")}` : ""}
           </p>
           {coarse ? (
             <ul className="mt-3 space-y-1.5 text-[13px] text-parchment/85">
               <li>{t(lang, "help.touch.walk")}</li>
               <li>{t(lang, "help.touch.look")}</li>
               <li>{t(lang, "help.touch.act")}</li>
-              {study ? null : <li>{t(lang, "help.touch.guesses")}</li>}
+              {study || !cards ? null : <li>{t(lang, "help.touch.guesses")}</li>}
+              {live && !seat() ? <li>{t(lang, "help.touch.play")}</li> : null}
             </ul>
           ) : (
             <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] text-parchment/85 max-sm:grid-cols-1">
@@ -397,7 +424,8 @@ export default function WorldHud({ world, observe,name, owned, shore, cell, coar
               <Row keys={["Shift"]} what={t(lang, "help.run")} />
               <Row keys={["T"]} what={t(lang, "help.talk")} />
               <Row keys={["Space"]} what={t(lang, "help.jump")} />
-              {study ? null : <Row keys={["O"]} what={t(lang, "help.guesses")} />}
+              {study || !cards ? null : <Row keys={["O"]} what={t(lang, "help.guesses")} />}
+              {live && !cards && !seat() ? <Row keys={["O"]} what={t(lang, "help.play")} /> : null}
               <Row keys={["I"]} what={t(lang, "help.pack")} />
               <Row keys={["M"]} what={t(lang, "help.sound")} />
               <li className="col-span-full text-parchment/55">{t(lang, "help.look")}</li>

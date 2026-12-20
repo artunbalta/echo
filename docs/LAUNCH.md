@@ -1,6 +1,6 @@
 # Launch kit
 
-> **Türkçe not.** Bu dosya yayına hazır metinler. Hiçbiri gönderilmedi. Sırayla git: önce "Before the first post", sonra günler. `[...]` olan yerler boş bırakıldı, çünkü o sayıyı ancak pilot verir. Doldurmadan paylaşma, uydurma sayı yazma. Metinler senin ağzından; cümleyi kendine göre değiştirebilirsin, ama şu dört şeyi ekleme: gelmemiş sonuç, "devrim" gibi büyük laf, uzun tire, başkasının sözü. Mektuplar ve gönderiler İngilizce; Türkçe okuyanlara site ve mektup zaten Türkçe gider.
+> **Türkçe not.** Bu dosya yayına hazır metinler. Hiçbiri gönderilmedi. İki hikâye var: önce **köy** (gir, yürü, bırak, o yürüsün), sonra **iş** (ajanın sana sormadan önce yankına sorsun). Önde köy durur. İkisini aynı gönderide anlatma. Sırayla git: önce "Before the first post", sonra günler. `[...]` olan yerler boş bırakıldı, çünkü o sayıyı ancak pilot verir. Doldurmadan paylaşma, uydurma sayı yazma. Metinler senin ağzından; cümleyi kendine göre değiştirebilirsin, ama şu dört şeyi ekleme: gelmemiş sonuç, "devrim" gibi büyük laf, uzun tire, başkasının sözü. Mektuplar ve gönderiler İngilizce; Türkçe okuyanlara site ve mektup zaten Türkçe gider.
 
 Everything here is ready to paste. Nothing has been posted or sent.
 
@@ -10,7 +10,10 @@ Words in `[brackets]` are blanks. A blank that waits for the pilot is filled on 
 
 ## Before the first post
 
-- [ ] `forenod.com` answers, and a stranger can play a whole game on a phone.
+- [ ] `forenod.com` answers, and a stranger has walked in the village on their own phone for ten minutes, without help, while you said nothing.
+- [ ] The village is open for longer than a look: `ECHO_OPEN=1`, or links of the form `/in/<code>` ([RUNBOOK.md](RUNBOOK.md), “The village”).
+- [ ] If you invite people to come together: the room server answers, and two browsers have met in one room.
+- [ ] The ten people have been counted ([paper/ANALYSIS-PLAN.md](paper/ANALYSIS-PLAN.md)). Until then every post about the network says “invented walkers”.
 - [ ] The program is on npm and works on a Mac that has never seen it ([RELEASE.md](RELEASE.md)).
 - [ ] `forenod/plugins` and `forenod/transparency` exist on GitHub, and yesterday's root is in the second one.
 - [ ] `FORENOD_INVITE_ONLY=1` is set on the live site ([RUNBOOK.md](RUNBOOK.md), "Letting people in").
@@ -20,11 +23,67 @@ Words in `[brackets]` are blanks. A blank that waits for the pilot is filled on 
 | Where the link goes | Use |
 |---|---|
 | The X profile | `forenod.com/?ref=x` |
+| The film, the thread | `forenod.com/parcel/84dcee5ffffffff?ref=x-film` |
+| Show HN, the village | `forenod.com/parcel/84dcee5ffffffff?ref=hn` |
 | A post about the pilot | `forenod.com/?ref=x-pilot` |
 | A poll | `forenod.com/play?ref=x-poll` |
-| Show HN | `forenod.com/?ref=hn` |
+| Show HN, the agent | `forenod.com/connect?ref=hn-agent` |
 | An MCP directory | `forenod.com/connect?ref=mcp` |
 | The plugin page | `forenod.com/connect?ref=plugin` |
+
+---
+
+## The village first
+
+It is what people can do within a minute, without an account, and see with their own eyes. So it goes out first, and the work side waits until somebody asks what it is for.
+
+### The film
+
+Twenty-four seconds, no sound, in `film/` after `npm run film:walk`: `walk-tall-en.mp4` for phones, `walk-wide-en.mp4` for the rest, and both in Turkish. Nothing in it is animated by hand. An invented walker walks, the network of the site guesses each step, they let go, and it goes on. It says so in the corner; leave that in.
+
+> Walk. Ten times a second it guesses where you will go.
+>
+> Then let go, and it goes on the way you would.
+>
+> No sign-up: [link]
+
+Reply to your own post:
+
+> What is real in this: the network is the one on the site. The walker is invented. Whether it can tell real people apart, I don't know yet. I am asking ten friends, two days each, and I wrote down beforehand what would count as a no: [link to the analysis plan]
+
+### A thread, if one post is too little
+
+> We made a village that guesses your next move before you make it. Walk in, no sign-up. [link] [film]
+
+> It starts by guessing what people in general would do. Then it looks at what you did, and moves a little towards you. Standing still counts too.
+
+> It keeps no list of what you are like. There is one point, and it moves.
+
+> Press O and it walks for you. Take your body back the moment it is not you.
+
+> What I don't know yet: whether it can tell real people apart. It has only been tried on invented ones. What you did stays in your browser. If you want to help, save your walk from forenod.com/walk and send me the file.
+
+### Which one is me?
+
+Ten minutes in, the panel gives a link. Post yours, with nothing else:
+
+> One of these two learned from me. Which one? [your link from the panel]
+
+Whoever knows you opens it and says which. They can put their own echo in the place of the invented one, and then somebody who knows them can be asked. This is the only post that brings people by itself, so answer everybody who guesses.
+
+### Show HN, the village
+
+Hacker News asks for your own words: “Please don't put generated text in HN posts. Write your text yourself” ([guidelines](https://news.ycombinator.com/newsguidelines.html)). So there is no text here, only the facts in an order. It must work without a sign-up, you must be there to answer, and you must not ask anybody to vote ([rules](https://news.ycombinator.com/showhn.html)). A Tuesday, Wednesday or Thursday, around 14:00 in London.
+
+**Title** (68 characters): `Show HN: A 3D village that guesses your next move before you make it`
+
+1. What it is, in one sentence.
+2. What to try: walk for five minutes, since the corner gives no number before that. Then press O.
+3. What the corner says: how much less your next second surprises it than it would if you were anybody. Its idea of “anybody” was learned from walkers I invented.
+4. How it works: one network that stands still while you play, and one point of your own that moves. It runs in your browser, and what you did stays there.
+5. What is weak. [The numbers from the ten people, whichever way they went. The numbers on invented walkers are in [BUILD-LOG.md](BUILD-LOG.md), “What was measured”: say “invented” in the same sentence.]
+6. Why you made it.
+7. One question: when it walked for you, was that you?
 
 ---
 
@@ -39,11 +98,11 @@ Rename @echoknows to @forenod. The followers stay. Take @echoknows again with a 
 **Bio:**
 
 > I don't know you yet.
-> I guess what you'll say to your coding agent, seal the guess, then look.
+> I guess your next move, then I look. Walk in.
 
 **Link:** `forenod.com/?ref=x`
 
-**Pinned post:** day 1 of the pilot, then the result.
+**Pinned post:** the film. From day 31, the result of the pilot.
 
 ### Day 1 of the pilot
 
@@ -149,15 +208,15 @@ What the guess is: what Forenod expects from people it knows nothing about. It i
 
 ---
 
-## Show HN
+## Show HN, the agent
 
-Post it on a Tuesday, Wednesday or Thursday, around 14:00 in London. Stay at the keyboard for the next four hours. Don't ask anybody to vote.
+The second one, at least a month after the village, and only with the result of the pilot in it. If you do one of the two, do the village. The same rules hold: your own words, at the keyboard for four hours, nobody asked to vote. What follows is the facts in your voice; say them anew.
 
 **Title** (80 characters at most):
 
 > Show HN: Forenod guesses your answer to your coding agent, and seals it first
 
-**URL:** `https://forenod.com/?ref=hn`
+**URL:** `https://forenod.com/connect?ref=hn-agent`
 
 **First comment:**
 
@@ -175,7 +234,7 @@ Post it on a Tuesday, Wednesday or Thursday, around 14:00 in London. Stay at the
 >
 > What I don't know yet: whether knowing a person beats knowing the situation. Most people say yes to `npm test`, so being right there proves nothing. I'm running a preregistered 30 days on myself to find out: [link]. [One sentence with the result, if it is there.]
 >
-> It works with Claude Code and Codex. In Cursor it can only watch. There is a three-minute game if you want to see it guess you without installing anything.
+> It works with Claude Code and Codex. In Cursor it can only watch. There is a village on the front page if you want to see something guess you without installing anything. Whether how you play says anything about how you decide at work, nobody knows; it is being counted, and it changes nothing until it has been shown.
 
 **Answers to have ready:**
 
@@ -183,7 +242,7 @@ Post it on a Tuesday, Wednesday or Thursday, around 14:00 in London. Stay at the
 - *What stops a prompt injection from using my permissions?* Permissions are for narrow kinds of action. A changed script counts as a new one and is asked again. Commands it can't fully read are always asked. The list of things it never does can't be edited by anybody, you included.
 - *Why does it need a server?* So that the guess is sealed somewhere you and I can't rewrite. What you allowed is kept on your computer and works offline.
 - *Is it open source?* The program on your computer and the plugin are MIT. The server isn't open yet.
-- *How do you make money?* One tool, 300 sealed guesses a month and one kind of action handed over are free. More than that is $15 a month.
+- *How do you make money?* The village is free. So are one tool, 300 sealed guesses a month and one kind of action handed over; more than that is $15 a month. Teams pay, from $490 a month for up to ten people: their agents ask the echo of the one person everything goes back to.
 - *How often is it right?* Give the number from your own sealed record with the number for the situation alone beside it. Never one without the other.
 
 ---
@@ -206,9 +265,11 @@ Forenod's MCP server gives advice and never permission. Say that in the first li
 |---|---|
 | `forenod_check` | Would they say yes to this one action? |
 | `forenod_plan` | A job with several steps: where to stop and ask |
+| `forenod_decide` | Two ways on or more: which one would they take? |
 | `forenod_profile` | How this person likes to work |
 | `forenod_report_outcome` | What they said in the end |
-| `forenod_ask_later` | A question for the person's next ferry ride, when it can wait |
+| `forenod_ask_later` | A question for the person, when it can wait |
+| `forenod_echo_send`, `forenod_echo_recap`, `forenod_echo_stop` | Send their echo for a walk in the village, hear what it did, call it back. Off until the person switches it on |
 
 **Address:** `https://mcp.forenod.com/mcp` (Streamable HTTP, sign-in with OAuth)
 
@@ -266,7 +327,7 @@ Send it on day 1 of the pilot, once. Whoever signed up was told "we'll write whe
 >
 > After that, people come in from this list, in the order they signed up: 50, then 200, then 500.
 >
-> Until then there is a game. It takes three minutes, needs no account, and guesses you as you play: forenod.com/play?ref=letter
+> Until then there is a village. You walk about, it guesses your next step, and after a while you can let it walk for you. No account: forenod.com/?ref=letter
 >
 > [name]
 >
@@ -290,18 +351,21 @@ By hand, only to people who came in and stopped. Short.
 
 ## An order of days
 
-Day 0 is the day the site is up and a stranger has played it.
+Day 0 is the day the site is up and a stranger has walked in it.
 
 | Day | What |
 |---|---|
-| 0 | Rename the X account. New bio. The first poll. |
-| 1 | The pilot starts (planned for 7 January 2027). The pinned post. The letter to the list. The preregistration is public. |
-| 2 to 30 | A poll once or twice a week. One "while it runs" post a week. Nothing about how well it guesses. |
-| 14 | The first 50 from the list. Read what they say before doing anything else. |
+| 0 | Rename the X account. New bio. The film, pinned. |
+| 1 | The pilot starts (planned for 7 January 2027), and its post. The letter to the list. The preregistration is public. The first of the ten people plays. |
+| 2 to 30 | “Which one is me?” once a week. A poll once or twice a week. One “while it runs” post a week. Nothing about how well it guesses. |
+| 14 | The ten people are counted, whichever way it went. The first 50 from the list. Read what they say before doing anything else. |
+| 16 | Show HN, the village, with the ten people's numbers in it. |
 | 21 | MCP registry and directories. The plugin in Anthropic's directory. Both take days to be looked at. |
 | 31 | `npm run pilot`. The result, whichever it is. Then 200 from the list. |
-| 33 | Show HN, with the result in the first comment. |
 | 45 | 500 from the list, if the numbers at `/app/health` are where they should be. |
+| 50 | Show HN, the agent, with the result of the pilot in it. |
+
+Letters to teams go on beside this, ten on every working day, and they are what the money comes from. They are in the business plan, not here.
 
 Wait with the next group when one of these is true: more than one rollback in 500 automatic answers, more than one permission in ten ended within its first week, or a fault at `/app/health` that you can't explain.
 
@@ -312,5 +376,7 @@ Wait with the next group when one of these is true: more than one rollback in 50
 Say: guess, seal, ask, hand over, take back, record.
 
 Don't say: AI-powered, revolutionary, seamless, autonomous, 10x, "knows you". It doesn't know anybody yet. That is the line.
+
+Don't say either that playing shows how somebody decides at work, that it makes a permission come sooner, or that it works because the space has no last dimension. The first is being counted, the second is not so, and on invented walkers the third added nothing.
 
 Never show how often it was right without how often the situation alone would have been.

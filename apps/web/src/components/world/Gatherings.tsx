@@ -54,6 +54,8 @@ export default function Gatherings({ world, cell, consent, chain, observe }: { o
     };
 
     const tell = async (e: AttendEvent, at: { x: number; y: number }, audience: number) => {
+      // Where their echo stood (C119) is not somewhere they chose to be, and the village is not told that it was.
+      if (chain.echoPlaying) return;
       if(e.kind==="joined")observe?.("attend",e.gathering.kind);
       const label = attendanceLabel(e);
       let knew = false;

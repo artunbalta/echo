@@ -34,6 +34,8 @@ export interface Settings {
   min_p?: number;
   keep?: string;
   /** kinds of action the person does not want to be offered */ never_offer?: string[];
+  /** their agents may send their echo into the village, call it back and read what it did there (walk.ts) */ echo_out?: boolean;
+  /** how their echo plays may be held against how they decide at work, in the dark (shadow.ts) */ shadow?: boolean;
 }
 export interface Who {
   user: User;
@@ -388,6 +390,15 @@ export async function eraseUser(c: Ctx, user: string): Promise<void> {
       await t.run(sql`delete from waitlist where email = ${u.email}`);
       await t.run(sql`delete from org_invites where email = ${u.email}`);
     }
+    // what they once asked a teammate's echo stays with that teammate, without their name on it
+    await t.run(
+      sql`update questions set data = data - 'by' where kind = 'lent' and id in (select question from asks where asker = ${user} and not again)`,
+    );
+    await t.run(
+      sql`update loans set people = array_remove(people, ${user}::text) where ${user}::text = any(people)`,
+    );
+    // a team with others in it has been handed on by now (team.ts, passOn): what is left is theirs alone, and goes with what it paid by
+    await t.run(sql`delete from plans where owner in (select id from orgs where owner = ${user})`);
     await t.run(sql`delete from orgs where owner = ${user}`);
     await t.run(sql`delete from plans where owner = ${user}`);
     await t.run(sql`delete from analytics where user_id = ${user}`);

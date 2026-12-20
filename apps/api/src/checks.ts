@@ -63,6 +63,8 @@ async function countOf(t: Tx, user: string, type: string): Promise<{ s: number; 
 interface Guess {
   d: Described;
   p: number;
+  /** the more careful of the guess and what their answers outside the game bear by themselves: where to stop and how bold the advice may be go by it */
+  safe: number;
   baseline: number;
   reason: string;
   /** sealed with the guess: this person's own answers of the kind, and how often people in general say yes */ why: string;
@@ -77,14 +79,18 @@ async function guessFor(t: Tx, c: Ctx, u: User, kn: Known, a: Action, l: Lang): 
     return {
       d,
       p: g.p,
+      safe: Math.min(g.p, worldGuess(d, undefined, n).p),
       baseline: g.baseline,
       reason: worldWhy(d, g, n, kn.person, l),
       why: `own ${n.s}/${n.n}; people ${g.baseline}`,
       recommendation: 'ask',
     };
   }
-  const pr = predict([d.type], { novelty: 'seen', reversibility: d.rev }, kn.post, kn.person, kn.k);
-  const p = Math.round(((8 * pr.p + n.s * 0.5) / (8 + n.n * 0.5)) * 1e4) / 1e4;
+  const x = { novelty: 'seen', reversibility: d.rev } as const;
+  const pr = predict([d.type], x, kn.post, kn.person, kn.k);
+  const told = (q: number): number => Math.round(((8 * q + n.s * 0.5) / (8 + n.n * 0.5)) * 1e4) / 1e4;
+  const p = told(pr.p);
+  const safe = Math.min(p, told(predict([d.type], x, kn.plain).p));
   const own = kn.counts.get(d.type);
   const never = isNever(d.type);
   // advice can only be as bold as a permission the person has already given for this kind of work, and never beyond it
@@ -94,7 +100,7 @@ async function guessFor(t: Tx, c: Ctx, u: User, kn: Known, a: Action, l: Lang): 
       : await t.one(
           sql`select level, min_p from grants where user_id = ${u.id} and type = ${d.type} and status = 'active' and not rehearsal order by level limit 1`,
         );
-  const bold = g && p >= g.min_p && d.sure;
+  const bold = g && safe >= g.min_p && d.sure;
   const reason = !d.sure
     ? [
         'Forenod could not tell what this does, so its guess is a weak one.',
@@ -114,14 +120,10 @@ async function guessFor(t: Tx, c: Ctx, u: User, kn: Known, a: Action, l: Lang): 
   return {
     d,
     p,
+    safe,
     baseline: pr.baseline,
     reason,
-    why: reasons(
-      [d.type],
-      { novelty: 'seen', reversibility: d.rev },
-      kn.post,
-      own ? { [d.type]: [own.s, own.n] } : {},
-    ),
+    why: reasons([d.type], x, kn.post, own ? { [d.type]: [own.s, own.n] } : {}),
     recommendation: bold ? (g!.level === 'act_quietly' ? 'act' : 'act_and_tell') : 'ask',
   };
 }
@@ -270,7 +272,7 @@ export async function plan(c: Ctx, u: User, cl: Client, steps: Action[], l: Lang
     return r;
   });
   const b = blind(u);
-  const likely = (g: Guess): number => (b ? g.baseline : g.p);
+  const likely = (g: Guess): number => (b ? g.baseline : g.safe);
   const own = steps.map((a, i) => ownWord(a, out[i]!.g, likely(out[i]!.g)));
   const stops = out.map((x, i) => stopAt(steps[i]!, x.g, likely(x.g)));
   const at = stops.flatMap((v, i) => (v ? [i + 1] : []));

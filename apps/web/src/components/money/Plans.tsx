@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { SIZES } from '@forenod/api/prices.ts';
 import { ask } from '@/lib/api';
+import { usd, type TeamSize } from '@/lib/money';
 import { oops } from '@/lib/oops';
 import { sayIn, type Lang } from '@/lib/say';
 import { Right } from '@/components/landing/Past';
@@ -12,10 +14,10 @@ export interface Standing {
   manage?: boolean;
   plan: any;
   founding: { place: number } | null;
+  team: TeamSize | null;
   practice: boolean;
   open: boolean;
 }
-const money = (cents: number): string => `$${cents / 100}`;
 /** The three plans. On the pricing page a press leads to signing in; signed in, it leads straight to paying. */
 export default function Plans({
   lang,
@@ -28,7 +30,6 @@ export default function Plans({
 }) {
   const t = sayIn(lang);
   const [year, setYear] = useState(false);
-  const [seats, setSeats] = useState(3);
   const [busy, setBusy] = useState('');
   const [bad, setBad] = useState('');
   const founding = now?.founding;
@@ -37,10 +38,9 @@ export default function Plans({
     if (busy) return;
     setBad('');
     if (!now) return location.assign(`/signin?next=${encodeURIComponent('/app/billing')}`);
-    if (price.startsWith('team') && !team) return location.assign('/app/team');
     setBusy(price);
     try {
-      const r = await ask('/billing/checkout', { price, ...(price.startsWith('team') ? { seats } : {}) });
+      const r = await ask('/billing/checkout', { price });
       location.assign(r.url);
     } catch (e: any) {
       setBusy('');
@@ -81,7 +81,7 @@ export default function Plans({
           <p className={s.sub}>{t('No card.', 'Kart istemez.')}</p>
           <Gets
             of={[
-              t('The ferry, every evening', 'Vapur, her akşam'),
+              t('The village, and your echo in it', 'Köy ve içindeki yankın'),
               t('One coding tool', 'Bir kodlama aracı'),
               t('300 sealed guesses a month', 'Ayda 300 mühürlü tahmin'),
               t('One action it may do without asking', 'Sormadan yapabileceği bir eylem'),
@@ -159,20 +159,18 @@ export default function Plans({
         <section className={s.plan}>
           <h2>{t('Team', 'Takım')}</h2>
           <p className={s.price}>
-            <b>{year ? '$24' : '$30'}</b>
-            <span>
-              {t('a person,', 'kişi başı,')}
-              <br />
-              {m}
-            </span>
+            <b>${SIZES[0]!.amount / 100}</b>
+            <span>{m}</span>
           </p>
           <p className={s.sub}>
-            {year
-              ? t(
-                  `${money(28800)} a person once a year. Three people or more.`,
-                  `Kişi başı yılda bir kez 288 $. En az üç kişi.`,
-                )
-              : t('Three people or more.', 'En az üç kişi.')}
+            {t(
+              `For the whole team, up to ${SIZES[0]!.size} people. ${SIZES.slice(1)
+                .map((z) => `Up to ${z.size}: ${usd(z.amount, lang)}.`)
+                .join(' ')}`,
+              `Bütün takım için, ${SIZES[0]!.size} kişiye kadar. ${SIZES.slice(1)
+                .map((z) => `${z.size} kişiye kadar ${usd(z.amount, lang)}.`)
+                .join(' ')}`,
+            )}
           </p>
           <Gets
             of={[
@@ -191,48 +189,12 @@ export default function Plans({
           {has === 'team' && !(now?.plan.ending && !now.manage) ? (
             <p className={s.here}>{t('You are here.', 'Buradasın.')}</p>
           ) : (
-            <>
-              {team && (
-                <label className={s.seats}>
-                  {t('People', 'Kişi')}
-                  <input
-                    type="number"
-                    min={3}
-                    max={500}
-                    value={seats}
-                    onChange={(e) => setSeats(Math.max(3, Math.min(500, Number(e.target.value) || 3)))}
-                  />
-                </label>
-              )}
-              <button
-                type="button"
-                className="btn plain"
-                disabled={!!busy || (now && !now.open)}
-                onClick={() => buy(year ? 'team_year' : 'team_month')}
-              >
-                {busy.startsWith('team')
-                  ? t('One moment…', 'Bir saniye…')
-                  : team
-                    ? has === 'pro'
-                      ? t(`Turn my Pro into Team for ${seats}`, `Pro’mu ${seats} kişilik Takım yap`)
-                      : t(`Take Team for ${seats}`, `${seats} kişilik Takım’ı al`)
-                    : t('Start a team', 'Takım kur')}{' '}
-                <Right />
-              </button>
-              {team && has === 'pro' && (
-                <p className={s.sub} style={{ marginTop: 12 }}>
-                  {year
-                    ? t(
-                        `${money(28800 * seats)} a year, less what is left of your Pro. No second subscription.`,
-                        `Yılda ${288 * seats} $, Pro’ndan kalan düşülür. İkinci bir abonelik açılmaz.`,
-                      )
-                    : t(
-                        `${money(3000 * seats)} a month, less what is left of your Pro. The difference is on your next bill.`,
-                        `Ayda ${30 * seats} $, Pro’ndan kalan düşülür. Fark sonraki faturanda.`,
-                      )}
-                </p>
-              )}
-            </>
+            <Link
+              className="btn plain"
+              href={!now ? '/signin?next=/app/team' : team ? '/app/billing#sizes' : '/app/team'}
+            >
+              {team ? t('Choose a size', 'Büyüklüğünü seç') : t('Start a team', 'Takım kur')} <Right />
+            </Link>
           )}
         </section>
       </div>

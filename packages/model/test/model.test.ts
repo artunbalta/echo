@@ -35,10 +35,11 @@ const rec = (n: number, o: Partial<TypeRecord> = {}): TypeRecord => ({
   hits: Array(n).fill(true),
   days: days(n),
   post: posterior('shell.test', n, n),
+  plain: posterior(o.type ?? 'shell.test', n, n),
   level: 'ask',
   ...o,
 });
-const all = { firstAt: now - 8 * DAY, n: 80, now, gamePassed: false, paused: false };
+const all = { firstAt: now - 8 * DAY, n: 80, now, paused: false };
 describe('arithmetic', () => {
   it('beta quantiles match the closed form in the spec', () => {
     expect(betaQuantile(0.05, 31, 1)).toBeCloseTo(0.05 ** (1 / 31), 6);
@@ -127,11 +128,11 @@ describe('earning autonomy', () => {
     expect(standing(r(59), all).ready).toBe(false);
     expect(standing(r(90), all).ready).toBe(true);
   });
-  it('the game can shorten the wait by a third and no more', () => {
-    const o = { ...all, gamePassed: true };
+  it('the game does not shorten the wait by one decision', () => {
     const t = { P4: { m: 2, v: 0.05 } };
-    expect(standing(rec(19, { post: posterior('shell.test', 19, 19, t, 20) }), o).ready).toBe(false);
-    expect(standing(rec(20, { post: posterior('shell.test', 20, 20, t, 20) }), o).ready).toBe(true);
+    const r = (n: number) => rec(n, { post: posterior('shell.test', n, n, t, 20) });
+    expect(standing(r(29), all)).toMatchObject({ ready: false, needs: [{ kind: 'decisions', left: 1 }] });
+    expect(standing(r(30), all).ready).toBe(true);
   });
   it('after a rollback it takes fifteen yeses in a row', () => {
     expect(standing(rec(60, { rolledBackAt: now - DAY, streakSince: 14 }), all).ready).toBe(false);

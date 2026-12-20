@@ -52,6 +52,10 @@ export const KINDS: { id: string; en: string; tr: string; types: string[] }[] = 
       'consent.granted',
       'consent.revoked',
       'profile.edited',
+      'learn.taken',
+      'learn.forgotten',
+      'echo.out',
+      'echo.back',
     ],
   },
 ];
@@ -275,15 +279,81 @@ export function tell(e: Line, lang: Lang): string {
         `${who} sonucu bildirdi: ${outcomeText(d.outcome, 'tr').toLocaleLowerCase('tr-TR')}`,
       );
     case 'mcp.question':
+      // their own agent asked a teammate's echo
+      if (d.asked_echo)
+        return t(`${who} asked an echo lent to you`, `${who} sana ödünç verilen bir yankıya sordu`);
+      // a teammate's agent asked theirs
+      if (d.lent)
+        return d.taken
+          ? t(
+              'Your echo answered a question from your team',
+              'Yankın takımından gelen bir soruya cevap verdi',
+            )
+          : t(
+              'Your echo passed a question from your team on to you',
+              'Yankın takımından gelen bir soruyu sana iletti',
+            );
       if (d.fork)
         return d.taken
           ? t(`${who} went the way you would have`, `${who} senin gideceğin yoldan gitti`)
           : t(`${who} asked which way you would go`, `${who} hangi yoldan gideceğini sordu`);
       return t(`${who} left you a question`, `${who} sana bir soru bıraktı`);
+    case 'echo.out':
+      return t(`${who} sent your echo into the village`, `${who} yankını köye yolladı`);
+    case 'echo.back':
+      return t('Your echo came back from the village', 'Yankın köyden döndü');
     case 'consent.granted':
+      if (d.what === 'village')
+        return t(
+          'You let your agents send your echo into the village',
+          'Ajanlarının yankını köye yollamasına izin verdin',
+        );
+      if (d.what === 'shadow')
+        return t(
+          'You said yes to asking, in the dark, whether your play says anything about your work',
+          'Oyununun işin hakkında bir şey söyleyip söylemediğinin karanlıkta sorulmasına evet dedin',
+        );
+      if (d.what === 'echo')
+        return t(
+          'You said yes to lending your echo to your team',
+          'Yankını takımına ödünç vermeye evet dedin',
+        );
       return t(`You let ${d.name ?? who} ask about you`, `${d.name ?? who} seni sorabilsin dedin`);
     case 'consent.revoked':
+      if (d.what === 'village')
+        return t(
+          'Your agents may no longer send your echo into the village',
+          'Ajanların yankını artık köye yollayamaz',
+        );
+      if (d.what === 'shadow')
+        return t(
+          'You ended the question about your play and your work, and what was kept for it is gone',
+          'Oyunun ve işin hakkındaki soruyu bitirdin, bunun için tutulanlar silindi',
+        );
+      if (d.what === 'echo')
+        return d.part
+          ? t('You changed how your echo is lent', 'Yankını ödünç verme biçimini değiştirdin')
+          : d.why === 'left' || d.why === 'removed'
+            ? t(
+                'You left the team, so your echo is no longer lent',
+                'Takımdan ayrıldın, yankın artık ödünçte değil',
+              )
+            : t('You took your echo back from your team', 'Yankını takımından geri aldın');
       return t(`You ended ${d.name ?? who}`, `${d.name ?? who} bağlantısını bitirdin`);
+    case 'learn.taken':
+      return d.n
+        ? t(
+            `${count(d.n, 'en')} ${d.n === 1 ? 'choice' : 'choices'} read out of your past reviews`,
+            `Geçmiş incelemelerinden ${count(d.n, 'tr')} seçim okundu`,
+          )
+        : t('Your own words were added to your past reviews', 'Geçmiş incelemelerine kendi sözlerin eklendi');
+    case 'learn.forgotten':
+      return d.words
+        ? t('You deleted the words from your past reviews', 'Geçmiş incelemelerindeki sözleri sildin')
+        : t(
+            `You deleted ${count(d.n, 'en')} of the choices read out of your past`,
+            `Geçmişinden okunan ${count(d.n, 'tr')} seçimi sildin`,
+          );
     case 'profile.edited':
       return t('You changed your summary', 'Özetini değiştirdin');
     default:

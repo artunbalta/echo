@@ -3,7 +3,8 @@
  * entry point is run as its own process, as a host runs it, and stopped while an echo keeps a body and its
  * person watches:
  *
- *   1. what the echo did reaches the web app, signed, before the process is gone;
+ *   0. the entry point as a host starts it finds the shared networks and plays a body by a copy made for one (C119);
+ *   1. what the echoes did reaches the web app, signed, before the process is gone;
  *   2. whoever watches is told the keeping is over, and the people in the room are let go;
  *   3. the process exits by itself, well inside a host's grace (Render waits thirty seconds);
  *   4. the same code makes the room again on the server that comes up.
@@ -17,9 +18,11 @@ import { createServer as createHttp, type IncomingMessage } from "node:http";
 import { strict as assert } from "node:assert";
 import { Client, type Room } from "colyseus.js";
 import { MOMENT_KINDS, verbsOf } from "@echo/planet";
-import { ROOM_VILLAGES, VILLAGE_C2S, VILLAGE_ROOM, VILLAGE_S2C, type AwayReport, type StandInBrief, type WatchEndMsg } from "@echo/shared";
+import { ROOM_VILLAGES, VILLAGE_C2S, VILLAGE_ROOM, VILLAGE_S2C, type AwayReport, type KeepsMsg, type StandInBrief, type WatchEndMsg } from "@echo/shared";
 import { identitySecretsFor, signIdentity } from "@echo/shared/identity";
 import { signBrief, verifyReport } from "@echo/shared/standin";
+
+import { NET, learned } from "./helpers.test.mjs";
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 function waitFor(pred: () => boolean, label: string, timeoutMs = 8000): Promise<void> {
@@ -91,6 +94,8 @@ async function main() {
   const url = `ws://127.0.0.1:${port}`;
   const join = (subject: string) => new Client(url).joinOrCreate(VILLAGE_ROOM, { cell: CELL, code: "STAND", ...signed(subject) });
 
+  // Before anything is open: seconds of learning in this process are seconds in which no connection of it is heard.
+  const someone = learned(5, 1);
   const first = serve(port, webUrl);
   let second: ReturnType<typeof serve> | null = null;
   try {
@@ -104,6 +109,16 @@ async function main() {
     a.send(VILLAGE_C2S.BRIEF, { token: signBrief(briefFor("subject-artun"), secret) });
     await sleep(150);
     await a.leave(true);
+    // And somebody whose echo plays by a copy of what it has learned: the network is found from where the server was started.
+    await waitFor(() => first.log().includes("echoes play by"), "the server to say which networks it has");
+    const c = await join("subject-emre");
+    let keeps: KeepsMsg | null = null;
+    c.onMessage(VILLAGE_S2C.KEEPS, (m: KeepsMsg) => (keeps = m));
+    c.send(VILLAGE_C2S.POSE, { x: 8, y: -4, yaw: 0, speed: 0, activity: "stand" });
+    c.send(VILLAGE_C2S.BRIEF, { token: signBrief({ ...briefFor("subject-emre"), copy: someone.seal }, secret), copy: someone.text });
+    await waitFor(() => keeps !== null, "the room to say how its echo would keep the body");
+    assert.deepEqual(keeps, { how: "plays" }, `with a copy for "${NET}": ${first.log()}`);
+    await c.leave(true);
     await sleep(300);
     const watcher: Room = await new Client(url).join(VILLAGE_ROOM, { cell: CELL, code: "STAND", watch: true, ...signed("subject-artun") });
     let end: WatchEndMsg | null = null;
@@ -123,17 +138,20 @@ async function main() {
     assert.equal(code, 0, "and cleanly");
     assert.ok(tookMs < 8000, `well inside a host's grace (${tookMs} ms)`);
 
-    assert.equal(got.length, 1, "what the echo did was sent before the process went");
-    assert.ok(got[0]!.at < t0 + tookMs, "while it was still there");
-    assert.equal(verifyReport(got[0]!.body, got[0]!.sig, secrets), true, "signed by the room");
-    const report = JSON.parse(got[0]!.body) as AwayReport;
-    assert.equal(report.sub, "subject-artun");
-    assert.equal(report.room, "STAND");
-    assert.ok(report.until >= t0 - 50 && report.until <= t0 + tookMs, "ending when the server did");
+    assert.equal(got.length, 2, "what the echoes did was sent before the process went");
+    for (const g of got) {
+      assert.ok(g.at < t0 + tookMs, "while it was still there");
+      assert.equal(verifyReport(g.body, g.sig, secrets), true, "signed by the room");
+      const report = JSON.parse(g.body) as AwayReport;
+      assert.equal(report.room, "STAND");
+      assert.ok(report.until >= t0 - 50 && report.until <= t0 + tookMs, "ending when the server did");
+    }
+    assert.deepEqual(got.map((g) => (JSON.parse(g.body) as AwayReport).sub).sort(), ["subject-artun", "subject-emre"]);
+    assert.ok(!/village on .* failed|could not be given|walks the old way/.test(first.log()), first.log());
     await waitFor(() => end !== null, "the watcher told");
     assert.equal(end!.reason, "over", "the keeping is over");
     await waitFor(() => bLeft !== null, "the person in the room let go");
-    console.log(`✓ stopped with an echo keeping a body: its record sent and signed, the watcher told, the people let go, the process gone in ${tookMs} ms`);
+    console.log(`✓ stopped with two echoes keeping a body, one walking and one playing by "${NET}": their records sent and signed, the watcher told, the people let go, the process gone in ${tookMs} ms`);
 
     // ── the server that comes up ──
     second = serve(port, webUrl);

@@ -47,11 +47,19 @@
  * village's own tongue, as it names the villagers, so no name typed at a door can say who someone is.
  *
  * WHEN SOMEONE LEAVES (C104). A person who let their echo stand in for them (C103), and whose page gave
- * the room the brief the web app signed for it, leaves their body behind: their echo keeps it, walking
- * their own way and doing at what it meets only what it has earned the right to (`echoBody.ts`), for
- * `STAND_IN.maxS` at most. Without that, the body goes, as before. Coming back, the person takes the same
+ * the room the brief the web app signed for it, leaves their body behind: their echo keeps it, doing at
+ * what it meets only what it has earned the right to (`echoBody.ts`), for `STAND_IN.maxS` at most: played
+ * as it has learned them (C119, below), else walking their own way back. Without that, the body goes, as before. Coming back, the person takes the same
  * body back where it stands, under the same handle, and is told what their echo did. Who moves a body is
  * never synced and never said: nobody else can tell a body its echo keeps from one its person moves.
+ *
+ * PLAYED AS IT HAS LEARNED THEM (C119). Beside the brief a page may hand in a copy of its person's point, which the web
+ * app has vouched for by its fingerprint and has not seen. With it, and with the shared network the copy is for, the
+ * body is not walked back along its person's way: it is played, in a village of the room's own (`played.ts`), by the same
+ * echo that plays on the page. The page is told which of the two it would be (`VILLAGE_S2C.KEEPS`); when it is the old way,
+ * the log says why. The copy stays in this process, beside the body (`Walker.mind`): it is sent to nobody, written
+ * nowhere, and wiped when the keeping ends, when a no is said and when the body goes. One person's echo plays in
+ * `STAND_IN.playsMost` rooms of this server at a time; where else they left a body, it is walked.
  *
  * WATCHING YOUR ECHO (C105). A person whose echo keeps their body may come in to watch it, with
  * `watch: true`: no body of their own, nothing synced about them, nobody told. They are sent what the
@@ -89,13 +97,17 @@ import {
   typingMs as typingFor,
   yawToward,
   type AnswerMsg,
+  type AwayEntry,
   type AwayReport,
   type HandAnswer,
   type HandRequest,
   type OfferKind,
   type OfferedMsg,
+  type Recap,
   type SettledMsg,
+  type StandInBrief,
   type HeardMsg,
+  type KeepsMsg,
   type SpeakAnswer,
   type SpeakRequest,
   type WouldMsg,
@@ -106,10 +118,13 @@ import {
   type YouMsg,
 } from "@echo/shared";
 import { identitySecretsFor } from "@echo/shared/identity";
-import { signHand, signReport, signSpeak, signToldVoice, verifyBrief } from "@echo/shared/standin";
+import { closeFor, signHand, signReport, signSpeak, signToldVoice, verifyBrief } from "@echo/shared/standin";
 
 import { authSubject } from "./auth.js";
-import { advanceKept, keepBody, newsFor, type EchoBody } from "./echoBody.js";
+import { GAPS, GAPS_KEPT, GAP_MOST_MS, advanceKept, keepBody, newsFor, type EchoBody } from "./echoBody.js";
+import { guard } from "./incoming.js";
+import { networks, readCopy } from "./mind.js";
+import { Home } from "./played.js";
 import { VillageState, Walker } from "./villageState.js";
 
 interface VillageCreateOptions {
@@ -131,6 +146,23 @@ const MIN_POSE_GAP_MS = 1000 / (ROOM.poseHz * 3);
 /** How long a page coming back to a body its echo kept has to take its place there, ms. */
 const PLACE_MS = 5000;
 
+/** How often the room sends what has changed, ms: twice as often as a page sends a pose. */
+const STEP_MS = 1000 / (STAND_IN.tickHz * 2);
+
+/**
+ * How often the room looks whether a body an echo keeps is to be moved, ms: often enough that each is moved at its person's own
+ * gaps (`advanceKept`), at any moment between two patches, as a pose comes in from a page. Moved at the beat the patches go out by, it
+ * would stand at the same place in every patch, behind everybody whose pose came in meanwhile: an echo's to whoever read the order.
+ */
+const LOOK_MS = 10;
+
+/**
+ * A connection that dropped, when an echo will keep the body: how long the room waits for it before the echo has it,
+ * seconds. Never the same, and within what a page takes to find its way back (`villageRoom.ts` `comeBack`): a body that
+ * stood for exactly `ROOM.reconnectS` and then walked on would be an echo's to whoever had a watch.
+ */
+const DROPPED_S = [2, 9] as const;
+
 /** How long a record of what an echo did is given to reach the web app, ms. */
 const REPORT_MS = 5000;
 
@@ -151,8 +183,9 @@ interface TalkState {
  * would tell an echo from a person. `ECHO_TALK_PACE` scales it (0 in tests).
  */
 export function typingMs(text: string, dice: () => number = Math.random): number {
-  return typingFor(text, dice, Number(process.env.ECHO_TALK_PACE ?? "1"));
+  return typingFor(text, dice, talkPace());
 }
+const talkPace = () => Number(process.env.ECHO_TALK_PACE ?? "1");
 
 /** How long a body an echo keeps stays turned to someone after its answer is said, ms: a person does not walk off mid-sentence. */
 const FACE_AFTER_MS = 2500;
@@ -182,6 +215,26 @@ const keepS = () => {
   return Number.isFinite(s) && s > 0 ? Math.min(s, STAND_IN.maxS) : STAND_IN.maxS;
 };
 
+/**
+ * The story of a keeping as its record has it (C119): what its person is told, with what the echo saw at each choice closed with
+ * their own browser's key, or left out where there is none. Whoever keeps the record for them cannot read those.
+ */
+function sealed(recap: Recap, key: string | null): Recap {
+  const shut = closeFor(key, JSON.stringify(recap.lines.flatMap((l, i) => (l.m ? [[i, l.m, l.chose]] : []))));
+  return { metres: recap.metres, lines: recap.lines.map(({ m: _m, chose: _chose, ...l }) => l), ...(shut ? { sealed: shut } : {}) };
+}
+
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** The rooms of this server, for what is counted over all of them. */
+const rooms = new Set<VillageRoom>();
+/** In how many of them somebody's echo is playing a body of theirs now. Counted each time, so there is no number that could be left behind. */
+const playing = (who: string): number => {
+  let n = 0;
+  for (const r of rooms) for (const w of r.state.walkers.values()) if (w.refId === who && w.echo?.play) n++;
+  return n;
+};
+
 const secrets = () =>
   identitySecretsFor({
     secret: process.env.ECHO_IDENTITY_SECRET,
@@ -202,6 +255,8 @@ export class VillageRoom extends Room<VillageState> {
   private talks = new WeakMap<EchoBody, TalkState>();
   /** Offers made and not yet answered (C110), by id. */
   private offers = new Map<string, Open>();
+  /** The village echoes play in (C119), there while one does. */
+  private home: Home | null = null;
 
   onCreate(options: VillageCreateOptions) {
     const cell = typeof options.cell === "string" ? options.cell : "";
@@ -214,6 +269,7 @@ export class VillageRoom extends Room<VillageState> {
     this.state.cell = cell;
     this.state.code = code;
 
+    guard(this, [VILLAGE_C2S.BRIEF]);
     this.onMessage(VILLAGE_C2S.POSE, (client, raw) => this.pose(client, raw));
     this.onMessage(VILLAGE_C2S.SAY, (client, raw) => this.say(client, raw));
     this.onMessage(VILLAGE_C2S.TALK, (client, raw) => this.talk(client, raw));
@@ -233,7 +289,8 @@ export class VillageRoom extends Room<VillageState> {
       if (watch) {
         const w = this.state.walkers.get(watch.body);
         if (!w?.echo) return;
-        const msg: WatchMsg = { id: w.id, since: w.echo.since, until: w.echo.until, log: w.echo.log.map((e) => ({ ...e })) };
+        const recap = w.echo.play?.recap();
+        const msg: WatchMsg = { id: w.id, since: w.echo.since, until: w.echo.until, log: w.echo.log.map((e) => ({ ...e })), ...(recap ? { recap: sealed(recap, null) } : {}) };
         watch.seen = w.echo.met;
         client.send(VILLAGE_S2C.WATCH, msg);
         return;
@@ -241,10 +298,18 @@ export class VillageRoom extends Room<VillageState> {
       const you = this.yours.get(client.sessionId);
       if (!you) return;
       client.send(VILLAGE_S2C.YOU, you);
-      // Where the body stood and what the echo did are told once; which body it is, as often as asked.
-      if (you.at || you.away) this.yours.set(client.sessionId, { id: you.id });
+      // Where the body stood and what the echo did are told once; which body it is, and the networks there are, as often as asked.
+      this.yours.set(client.sessionId, { id: you.id, ...(you.nets ? { nets: you.nets } : {}) });
     });
-    this.setSimulationInterval((dt) => this.tick(dt), 1000 / STAND_IN.tickHz);
+    this.setSimulationInterval((dt) => this.tick(dt), LOOK_MS);
+    this.patchRate = STEP_MS;
+    rooms.add(this);
+  }
+
+  onDispose() {
+    rooms.delete(this);
+    for (const w of this.state.walkers.values()) this.forget(w);
+    this.home = null;
   }
 
   onAuth(_client: Client, options: VillageJoinOptions, context?: { token?: string }) {
@@ -264,22 +329,21 @@ export class VillageRoom extends Room<VillageState> {
     const kept = [...this.state.walkers.values()].find((w) => w.echo && w.refId === subject);
     if (kept) {
       const echo = kept.echo!;
-      kept.echo = null;
-      // The brief it was kept by was the last page's: this one hands in its own, or none (a no said since).
-      kept.brief = null;
-      void this.report(kept, echo, Date.now());
+      const now = Date.now();
+      // Back so soon after a connection that dropped that nothing has happened: there is nothing to tell.
+      const told = !echo.dropped || echo.log.length > 0 || now - echo.since > ROOM.reconnectS * 1000;
+      const recap = told ? echo.play?.recap() : undefined;
+      if (told) void this.report(kept, echo, now);
+      this.release(kept);
       this.endWatching(kept.id, "back");
-      kept.speed = 0;
-      kept.activity = "stand";
-      // The page takes its place at the body (it is told where, below); until it has, a pose from where
-      // the page came in is not a step the body takes, so it does not walk off toward it.
-      kept.poseAt = Date.now();
-      kept.placeBy = Date.now() + PLACE_MS;
-      this.seats.set(client.sessionId, kept.id);
-      this.yours.set(client.sessionId, { id: kept.id, at: { x: kept.x, y: kept.y, yaw: kept.yaw }, away: { since: echo.since, until: Date.now(), log: echo.log } });
+      this.backAt(client, kept, told ? { since: echo.since, until: now, log: echo.log, ...(recap ? { recap } : {}) } : null);
       this.settleDispose();
       return;
     }
+    // Back to their own body while the room still waits for the connection that dropped (a page loaded again): the
+    // same body, or there would be two of them, and an echo would keep the one nobody came back to.
+    const mine = [...this.state.walkers.values()].find((w) => w.refId === subject && !this.clients.some((c) => c !== client && this.seats.get(c.sessionId) === w.id));
+    if (mine) return this.backAt(client, mine, null);
 
     // Bodies its echoes keep take room too: a room is for a group, whoever moves them.
     if (this.state.walkers.size >= ROOM.capacity) throw new Error("village_full");
@@ -293,26 +357,51 @@ export class VillageRoom extends Room<VillageState> {
     w.trade = look.trade;
     this.state.walkers.set(w.id, w);
     this.seats.set(client.sessionId, w.id);
-    this.yours.set(client.sessionId, { id: w.id });
+    this.yours.set(client.sessionId, { id: w.id, nets: networks() });
+  }
+
+  /** A connection takes a body that is there already: its page is told where it stands, and takes its place at it. */
+  private backAt(client: Client, w: Walker, away: YouMsg["away"] | null): void {
+    // The brief and the copy were the last page's: this one hands in its own, or none (a no said since).
+    w.brief = null;
+    this.forget(w);
+    w.speed = 0;
+    w.activity = "stand";
+    // Until the page has taken its place at the body (it is told where, below), a pose from where the page came in
+    // is not a step the body takes, so it does not walk off toward it.
+    w.poseAt = Date.now();
+    w.placeBy = Date.now() + PLACE_MS;
+    // Whichever connection had it has it no longer, should the room still be waiting for that one.
+    for (const [session, body] of [...this.seats]) if (body === w.id) this.seats.delete(session);
+    this.seats.set(client.sessionId, w.id);
+    this.yours.set(client.sessionId, { id: w.id, nets: networks(), ...(w.here ? { at: { x: w.x, y: w.y, yaw: w.yaw } } : {}), ...(away ? { away } : {}) });
   }
 
   async onLeave(client: Client, consented?: boolean) {
     // A watcher has no body to keep or let go; a page that dropped comes back by coming in again.
     if (this.watchers.delete(client.sessionId)) return;
     const w = this.bodyOf(client);
-    if (w) w.speed = 0;
+    // A body nobody moves stands: that its connection dropped is nobody's to read off it.
+    const was = w?.speed ?? 0;
+    if (w) {
+      w.speed = 0;
+      if (w.activity === "walk") w.activity = "stand";
+    }
     if (!consented) {
+      const [a, b] = DROPPED_S;
       try {
-        await this.allowReconnection(client, ROOM.reconnectS);
+        await this.allowReconnection(client, w && this.mayKeep(w) ? a + Math.random() * (b - a) : ROOM.reconnectS);
+        // Another page of theirs has the body by now: this one has to come in by the door again.
+        if (w && !this.seats.has(client.sessionId)) client.leave();
         return;
       } catch {
         // The window passed: the body goes, or its echo keeps it.
       }
     }
-    this.seats.delete(client.sessionId);
     this.yours.delete(client.sessionId);
-    if (!w || [...this.seats.values()].includes(w.id)) return;
-    if (this.keep(w)) return;
+    if (!this.seats.delete(client.sessionId) || !w) return;
+    if (this.keep(w, consented ? was : 0, !consented)) return;
+    this.forget(w);
     this.state.walkers.delete(w.id);
   }
 
@@ -322,19 +411,69 @@ export class VillageRoom extends Room<VillageState> {
     return id ? this.state.walkers.get(id) : undefined;
   }
 
-  /**
-   * Whether the person's echo keeps their body: they let it (a brief, signed for them, still good), the
-   * body is in the village, and it is not on the water.
-   */
-  private keep(w: Walker): boolean {
+  /** Whether their echo may keep the body: they let it (a brief, signed for them, still good), it is in the village, and not on the water. */
+  private mayKeep(w: Walker): boolean {
+    return !!w.brief && w.brief.sub === w.refId && w.brief.exp > Date.now() && w.here && w.activity !== "row";
+  }
+
+  /** Their echo keeps the body from now on, if it may: played as it has learned them (C119), else walked the old way (C104). */
+  private keep(w: Walker, speed = 0, dropped = false): boolean {
+    if (!this.mayKeep(w)) return false;
     const now = Date.now();
-    if (!w.brief || w.brief.sub !== w.refId || w.brief.exp <= now || !w.here || w.activity === "row") return false;
-    w.echo = keepBody({ x: w.x, y: w.y }, w.trail, w.brief, `echo|${w.lookSeed}`, now, keepS());
-    w.speed = 0;
-    w.activity = "stand";
+    const echo = keepBody({ x: w.x, y: w.y }, w.trail, w.brief!, `echo|${w.lookSeed}`, now, keepS());
+    echo.gaps = w.gaps.length >= GAPS_KEPT / 4 ? w.gaps.slice() : GAPS;
+    echo.dropped = dropped;
+    w.echo = echo;
+    this.play(w, echo, speed, now);
     // The room stays while a body is kept in it, with nobody connected or not.
     this.autoDispose = false;
     return true;
+  }
+
+  /** Give the body to the echo to play, when its person's copy is here. Whatever goes wrong, it is walked the old way. */
+  private play(w: Walker, echo: EchoBody, speed: number, now: number): void {
+    if (!w.mind) return;
+    // Playing one is work at every tick, and somebody may leave a body in as many rooms as they like. Past a few the rest are walked,
+    // as a body without a copy is, and their copy goes at once.
+    if (playing(w.refId) >= STAND_IN.playsMost) {
+      console.warn(`[echo] ${this.state.cell}: an echo that plays in ${STAND_IN.playsMost} rooms already walks the old way here`);
+      return this.forget(w);
+    }
+    try {
+      this.home ??= new Home(this.state.cell, now, (id) => this.state.walkers.get(id)?.lookSeed ?? null);
+      echo.play = this.home.enter(w.id, { x: w.x, y: w.y, yaw: w.yaw, speed, activity: "stand" }, w.mind, echo, Math.random);
+      if (!echo.play) console.warn(`[echo] ${this.state.cell}: there is no floor near where a body was left: its echo walks the old way`);
+    } catch (e) {
+      echo.play = null;
+      console.warn(`[echo] ${this.state.cell}: an echo could not be given a body to play and walks the old way: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (this.home?.empty) this.home = null;
+  }
+
+  /** The keeping of a body is over, however it ended: where it got to is where it stands, and what it was played by is gone. */
+  private release(w: Walker): void {
+    const play = w.echo?.play;
+    w.echo = null;
+    if (play) {
+      try {
+        const at = play.end();
+        w.x = at.x;
+        w.y = at.y;
+        w.yaw = at.yaw;
+      } catch {
+        // Where it was last seen, then.
+      }
+    }
+    this.forget(w);
+    if (this.home?.empty) this.home = null;
+  }
+
+  /** The copy of a person's point is wiped: nothing of it is kept past what it was handed in for (C119). */
+  private forget(w: Walker): void {
+    w.mind?.copy.forget();
+    w.mind = null;
+    w.copyAt = 0;
+    w.key = null;
   }
 
   /** The room goes by itself again once no echo keeps a body in it. */
@@ -345,14 +484,16 @@ export class VillageRoom extends Room<VillageState> {
 
   private tick(dtMs: number) {
     const now = Date.now();
-    // The step is the bodies, the time and the dice: no watcher is in it (C105).
-    const over = advanceKept(this.state.walkers.values(), now, dtMs);
+    // The step is the bodies, the time, the dice and the village they are in: no watcher is in it (C105).
+    const over = advanceKept(this.state.walkers.values(), now, dtMs, Math.random, this.home);
     for (const w of over) {
       // Its keeping is over: what it did goes to its person's record, and the body goes, as a person's does.
       void this.report(w, w.echo!, now);
       this.endWatching(w.id, "over");
+      this.release(w);
       this.state.walkers.delete(w.id);
     }
+    if (this.home?.empty) this.home = null;
     if (over.length) this.settleDispose();
     // Then, and only reading, what each watcher has not heard yet.
     for (const [sessionId, watch] of this.watchers) {
@@ -384,7 +525,8 @@ export class VillageRoom extends Room<VillageState> {
     const url = process.env.ECHO_WEB_URL;
     const secret = secrets()[0];
     if (!url || !secret) return Promise.resolve();
-    const report: AwayReport = { sub: w.refId, cell: this.state.cell, room: this.state.code, since: echo.since, until, log: echo.log };
+    const recap = echo.play?.recap();
+    const report: AwayReport = { sub: w.refId, cell: this.state.cell, room: this.state.code, since: echo.since, until, log: echo.log, ...(recap ? { recap: sealed(recap, w.key) } : {}) };
     const body = JSON.stringify(report);
     return fetch(`${url.replace(/\/$/, "")}/api/echo/keeping`, {
       method: "POST",
@@ -411,9 +553,13 @@ export class VillageRoom extends Room<VillageState> {
       if (!w.echo) continue;
       sent.push(this.report(w, w.echo, now));
       this.endWatching(w.id, "over");
+      this.release(w);
       this.state.walkers.delete(w.id);
     }
     await Promise.all(sent);
+    // Said here, and not left to `disconnect()`: where somebody took their body back and left it again within a second, Colyseus still holds
+    // the timer it began for an empty room, and by that one the room would never go, nor the process, which waits for it.
+    this.autoDispose = true;
     await this.disconnect();
   }
 
@@ -421,19 +567,27 @@ export class VillageRoom extends Room<VillageState> {
     const watch = this.watchers.get(client.sessionId);
     const w = watch ? this.state.walkers.get(watch.body) : this.bodyOf(client);
     if (!w) return;
-    const token = raw && typeof raw === "object" ? (raw as { token?: unknown }).token : raw;
+    const { token, copy, key } = (raw && typeof raw === "object" ? raw : { token: raw }) as { token?: unknown; copy?: unknown; key?: unknown };
     // Nothing, or null: the person said no, or it is not theirs to give any more.
     if (token === null || token === undefined || token === "") {
       w.brief = null;
       // A no while the echo keeps the body (said from outside): it lets go at once, and nothing is reported.
       if (w.echo) {
         this.endWatching(w.id, "over");
+        this.release(w);
         this.state.walkers.delete(w.id);
         this.settleDispose();
+        return;
       }
+      // Whoever says no and then yes again has their next copy read at once, but not again and again: reading one is work.
+      const at = w.copyAt, again = Date.now() - w.noAt < STAND_IN.copyEveryMs;
+      this.forget(w);
+      if (again) w.copyAt = at;
+      else w.noAt = Date.now();
       return;
     }
-    const brief = verifyBrief(token, secrets(), Date.now());
+    const now = Date.now();
+    const brief = verifyBrief(token, secrets(), now);
     // Only the person's own: a brief signed for anyone else is not one this body can be kept by.
     if (!brief || brief.sub !== w.refId) return;
     w.brief = brief;
@@ -442,6 +596,43 @@ export class VillageRoom extends Room<VillageState> {
       w.echo.brief = brief;
       w.echo.until = Math.min(w.echo.since + keepS() * 1000, brief.exp);
     }
+    const keeps = this.takeCopy(w, brief, copy, now);
+    if (w.mind && typeof key === "string") w.key = key;
+    client.send(VILLAGE_S2C.KEEPS, keeps);
+  }
+
+  /**
+   * The copy handed in beside a brief of version 2 (C119), and how the echo would keep the body now. A brief without one
+   * says what the echo may do and leaves the copy the room has as it is. A copy that cannot be used is dropped with the one
+   * before it, and the log says why: the room and the page never disagree silently about the network. What is in a copy is
+   * never logged.
+   */
+  private takeCopy(w: Walker, brief: StandInBrief, text: unknown, now: number): KeepsMsg {
+    let why: KeepsMsg["why"] = "none";
+    // For a body that is walked already a copy would be kept for nothing.
+    if (brief.copy && (!w.echo || w.echo.play) && now - w.copyAt >= STAND_IN.copyEveryMs) {
+      w.copyAt = now;
+      const got = readCopy(text, brief.copy);
+      if ("mind" in got) {
+        const { play } = w.echo ?? {};
+        // Handed in while it plays: it goes on by the newer one, if that is for the same network.
+        if (!play || play.takes(got.mind)) {
+          w.mind?.copy.forget();
+          w.mind = got.mind;
+        } else got.mind.copy.forget();
+      } else {
+        why = got.why;
+        const said = { none: "none came with the brief that vouches for it", unreadable: "it is not a copy, or not the one vouched for", network: `it is for the network "${brief.copy.net}" and this server has ${networks().map((n) => `"${n}"`).join(", ") || "none"}` };
+        console.warn(`[echo] ${this.state.cell}: a copy was not taken, so the echo walks the old way: ${said[got.why]}`);
+        if (!w.echo?.play) {
+          w.mind?.copy.forget();
+          w.mind = null;
+        }
+      }
+    }
+    // Their echo plays in as many rooms as it may already: their own page hears that it would walk here, and nobody else does.
+    if (w.mind && !w.echo && playing(w.refId) >= STAND_IN.playsMost) return { how: "walks", why: "rooms" };
+    return w.mind ? { how: "plays" } : { how: "walks", why, ...(why === "network" ? { nets: networks() } : {}) };
   }
 
   private pose(client: Client, raw: unknown) {
@@ -461,6 +652,7 @@ export class VillageRoom extends Room<VillageState> {
     // at, not a step to be held to a walk.
     const at = stepToward(w.here && w.poseAt ? { x: w.x, y: w.y } : null, p, now - w.poseAt);
     const dt = w.poseAt ? now - w.poseAt : 0;
+    if (dt > 0 && dt <= GAP_MOST_MS && w.gaps.push(dt) > GAPS_KEPT) w.gaps.shift();
     w.x = at.x;
     w.y = at.y;
     w.yaw = p.yaw;
@@ -545,10 +737,12 @@ export class VillageRoom extends Room<VillageState> {
   private async answer(body: Walker, speaker: string, text: string, now: number): Promise<void> {
     const echo = body.echo!;
     const level = echo.brief.talk ?? "watch";
+    const t = this.talkOf(echo);
+    // Played (C119), it looks up at whoever speaks to it whether it may answer or not, and whoever is watching.
+    echo.play?.spokenTo(speaker, level === "act" && !t.busy && t.said < STAND_IN.talkMax);
     if (level === "watch") return;
     const watched = [...this.watchers.values()].some((w) => w.body === body.id);
     if (level === "ask" && !watched) return;
-    const t = this.talkOf(echo);
     const turns = [...(t.with.get(speaker) ?? []), { from: "them" as const, text }].slice(-STAND_IN.talkContext);
     t.with.set(speaker, turns);
     if (t.busy || t.said >= STAND_IN.talkMax) return;
@@ -560,8 +754,10 @@ export class VillageRoom extends Room<VillageState> {
       const wait = typingMs(line) - (Date.now() - now);
       // Typing it, as a person would: standing, turned to whoever it is answering (C110).
       const them = level === "act" ? this.state.walkers.get(speaker) : undefined;
-      if (them) echo.facing = { yaw: yawToward(body, them), until: Date.now() + Math.max(0, wait) + FACE_AFTER_MS };
-      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      if (them && !echo.play) echo.facing = { yaw: yawToward(body, them), until: Date.now() + Math.max(0, wait) + FACE_AFTER_MS };
+      if (wait > 0) await pause(wait);
+      // Played, it answers no sooner than its person would have (C119): the same question as how long they wait.
+      while (level === "act" && body.echo === echo && echo.play && !echo.play.wouldAnswer && talkPace() > 0) await pause(STEP_MS);
       if (body.echo !== echo) return;
       if (level === "act") {
         this.sayFor(body, echo, speaker, line, got.sure ?? 0.5, "act");
@@ -573,6 +769,7 @@ export class VillageRoom extends Room<VillageState> {
       this.toWatchers(body.id, VILLAGE_S2C.WOULD, { id, to: speaker, text: line, until } satisfies WouldMsg);
     } finally {
       t.busy = false;
+      if (level === "act") echo.play?.silent(speaker);
     }
   }
 
@@ -581,12 +778,14 @@ export class VillageRoom extends Room<VillageState> {
     const speaker = this.state.walkers.get(to);
     if (!speaker || hearersOf(body.id, body, [speaker]).length === 0) return false;
     this.told(speaker, body, text);
+    const entry: AwayEntry = { at: Date.now(), kind: TALK_KIND, call: "answer", p: Math.min(1, Math.max(0, sure)), may, did: "answer", said: text };
     // Said, it stays turned to them a moment (C110), as a person does who has just answered.
-    echo.facing = { yaw: yawToward(body, speaker), until: Math.max(echo.facing?.until ?? 0, Date.now() + FACE_AFTER_MS) };
+    if (echo.play) echo.play.said(to, entry);
+    else echo.facing = { yaw: yawToward(body, speaker), until: Math.max(echo.facing?.until ?? 0, Date.now() + FACE_AFTER_MS) };
     const t = this.talkOf(echo);
     t.said++;
     t.with.set(to, [...(t.with.get(to) ?? []), { from: "me" as const, text }].slice(-STAND_IN.talkContext));
-    echo.log.push({ at: Date.now(), kind: TALK_KIND, call: "answer", p: Math.min(1, Math.max(0, sure)), may, did: "answer", said: text });
+    echo.log.push(entry);
     echo.met++;
     if (echo.log.length > STAND_IN.logMax) echo.log.shift();
     return true;

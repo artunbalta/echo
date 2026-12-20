@@ -5,8 +5,10 @@ import { isKnownType } from '@forenod/taxonomy';
 import { z } from 'zod';
 import { Fail, digest, iso, token, type Ctx } from './env.ts';
 import { post } from './email.ts';
-import { planOf } from './plans.ts';
+import { planOf, sizeNow } from './plans.ts';
+import { MOST, UNPAID, fits } from './prices.ts';
 import { decisionsOf } from './person.ts';
+import { leftTeam, lendersOf, lentTo } from './lend.ts';
 import type { User } from './account.ts';
 export const PolicyIn = z.object({
   types: z.array(z.string().refine(isKnownType)).max(80).optional(),
@@ -50,19 +52,16 @@ export async function invite(
   u: User,
   emails: string[],
   role: 'member' | 'admin' = 'member',
-): Promise<{ sent: number; links?: string[] }> {
+): Promise<{ sent: number; over: number; links?: string[] }> {
   const s = await seat(c, u, true);
   const o = (await c.db.one(sql`select name from orgs where id = ${s.org}`))!;
-  const plan = await planOf(c.db, c, u.id);
-  const taken = (await c.db.one(
-    sql`select (select count(*)::int from org_members where org_id = ${s.org}) + (select count(*)::int from org_invites where org_id = ${s.org} and used_at is null and expires_at > ${iso(c.now())}) as n`,
-  ))!.n;
-  if (taken + emails.length > (plan.seats ?? 3))
-    throw new Fail(
-      402,
-      'seats',
-      `Your plan has ${plan.seats ?? 3} seats. Add seats on the billing page first.`,
-    );
+  const size = await sizeNow(c.db, c, s.org);
+  const all =
+    emails.length +
+    (await c.db.one(
+      sql`select (select count(*)::int from org_members where org_id = ${s.org}) + (select count(*)::int from org_invites where org_id = ${s.org} and used_at is null and expires_at > ${iso(c.now())}) as n`,
+    ))!.n;
+  room(all, size);
   const links: string[] = [];
   for (const e of emails) {
     const t = token('finv');
@@ -83,7 +82,23 @@ export async function invite(
     if (!r.sent && c.env.local) links.push(url);
   }
   await log(c, u, 'team.invited', s.org, { n: emails.length, role });
-  return { sent: emails.length, ...(links.length ? { links } : {}) };
+  return {
+    sent: emails.length,
+    /** by how many the team is over its size once all of them are in: said, and nobody is turned away for it */
+    over: size ? Math.max(0, all - size) : 0,
+    ...(links.length ? { links } : {}),
+  };
+}
+/** A team that pays may grow out of its size, and is told so. What stops anybody is only having no plan at all, or being more than we sell to. */
+function room(people: number, size: number | null): void {
+  if (size && people > MOST)
+    throw new Fail(402, 'team_full', `A team is up to ${MOST} people here. For more, write to us.`);
+  if (!size && people > UNPAID)
+    throw new Fail(
+      402,
+      'seats',
+      `Without a plan a team is up to ${UNPAID} people. Whoever runs it can take a size on the billing page.`,
+    );
 }
 export const peekInvite = async (c: Ctx, t: string) =>
   (await c.db.one(
@@ -93,7 +108,7 @@ export async function joinTeam(c: Ctx, u: User, t?: string): Promise<{ name: str
   if (u.anonymous) throw new Fail(401, 'sign_in');
   if (await c.db.one(sql`select 1 as x from org_members where user_id = ${u.id}`))
     throw new Fail(409, 'in_team', 'You are already in a team.');
-  return c.db.tx(async (x) => {
+  const now = await c.db.tx(async (x) => {
     const i = t
       ? await x.one(
           sql`update org_invites set used_at = ${iso(c.now())} where hash = ${digest(t)} and used_at is null and expires_at > ${iso(c.now())} returning org_id, role`,
@@ -103,14 +118,71 @@ export async function joinTeam(c: Ctx, u: User, t?: string): Promise<{ name: str
       i?.org_id ??
       (u.email ? (await x.one(sql`select id from orgs where domain = ${u.email.split('@')[1]!}`))?.id : null);
     if (!org) throw new Fail(410, 'invite_gone', 'This invitation has been used or is too old.');
-    const p = await x.one(sql`select seats from plans where owner = ${org}`);
-    const n = (await x.one(sql`select count(*)::int as n from org_members where org_id = ${org}`))!.n;
-    if (n >= (p?.seats ?? 3)) throw new Fail(402, 'seats', 'This team has no free seat.');
+    // one at a time, so that of two who come at the same moment each is counted
+    const { name } = (await x.one(sql`select name from orgs where id = ${org} for update`))!;
+    const before = (await x.one(sql`select count(*)::int as n from org_members where org_id = ${org}`))!.n;
+    const [people, size]: [number, number | null] = [before + 1, await sizeNow(x, c, org)];
+    room(people, size);
     await x.run(
       sql`insert into org_members (org_id, user_id, role) values (${org}, ${u.id}, ${i?.role ?? 'member'})`,
     );
-    return { name: (await x.one(sql`select name from orgs where id = ${org}`))!.name as string };
+    return { org: org as string, name: name as string, people, size };
   });
+  if (now.size && (now.people === now.size || now.people === now.size + 1))
+    await grown(c, u, { ...now, size: now.size });
+  return { name: now.name };
+}
+/**
+ * A letter to whoever runs the team, whichever way somebody came in: that it is full, so that they know before the next one is one too many, and
+ * once more when that one is there. Coming and going at the edge of it is told once a day.
+ */
+async function grown(
+  c: Ctx,
+  u: User,
+  o: { org: string; name: string; people: number; size: number },
+): Promise<void> {
+  const full = o.people === o.size;
+  const next = fits(o.people + 1);
+  const who = u.name ?? u.email;
+  const to = await c.db.all(
+    sql`select u.email, u.lang from org_members m join users u on u.id = m.user_id where m.org_id = ${o.org} and m.role = 'admin' and m.user_id <> ${u.id} and u.email is not null`,
+  );
+  for (const a of to) {
+    const tr = a.lang === 'tr';
+    const t = (en: string, turkish: string): string => (tr ? turkish : en);
+    const month = next && (next.amount / 100).toLocaleString(tr ? 'tr-TR' : 'en-US');
+    const subject = full
+      ? t(`${o.name} is full: ${o.size} people`, `${o.name} doldu: ${o.size} kişi`)
+      : t(`${o.name} is one over its size of ${o.size}`, `${o.name}, ${o.size} kişilik büyüklüğünü aştı`);
+    const told = await c.db.one(
+      sql`select 1 as x from outbox where kind = 'team' and recipient = ${a.email} and subject = ${subject} and created_at > ${iso(c.now() - 86_400_000)}`,
+    );
+    if (told) continue;
+    await post(c, {
+      kind: 'team',
+      to: a.email,
+      subject,
+      lines: [
+        t(
+          `${who} joined ${o.name}. You are ${o.people} now, and your size is for up to ${o.size}.`,
+          `${who}, ${o.name} takımına katıldı. Şimdi ${o.people} kişisiniz, büyüklüğünüz ${o.size} kişiye kadar.`,
+        ),
+        ...(full && next
+          ? [t('Whoever comes next is one too many.', 'Bundan sonra gelen bir kişi fazla olacak.')]
+          : []),
+        next
+          ? t(
+              `Nobody is cut off, and nothing changes by itself. The next size is for up to ${next.size} people, $${month} a month.`,
+              `Kimse dışarıda kalmaz, hiçbir şey kendiliğinden değişmez. Sonraki büyüklük ${next.size} kişiye kadar, ayda ${month} $.`,
+            )
+          : t(
+              `A team is up to ${MOST} people here, so nobody else can join. For more, write to us.`,
+              `Burada bir takım en çok ${MOST} kişidir, o yüzden başkası katılamaz. Daha fazlası için bize yaz.`,
+            ),
+        ...(next ? [{ link: t('Take your size', 'Büyüklüğünü seç'), url: `${c.env.app}/app/billing` }] : []),
+      ],
+    });
+  }
 }
 export async function setPolicy(c: Ctx, u: User, p: z.infer<typeof PolicyIn>): Promise<void> {
   const s = await seat(c, u, true);
@@ -125,6 +197,7 @@ export async function removeMember(c: Ctx, u: User, member: string): Promise<voi
   if (member === o.owner) throw new Fail(409, 'owner', 'The owner stays. Hand the team over first.');
   if (!(await c.db.run(sql`delete from org_members where org_id = ${s.org} and user_id = ${member}`)))
     throw new Fail(404, 'no_member');
+  await leftTeam(c, s.org, member, member === u.id);
   await log(c, u, 'member.removed', member);
 }
 /** Makes somebody an admin or a member again, or hands the whole team over. Only the owner can hand it over. */
@@ -260,6 +333,10 @@ export async function teamView(c: Ctx, u: User) {
           shares: m.shares,
         })),
     plan: await planOf(c.db, c, u.id),
+    /** who lends their echo here, and which of them this person's own agents may ask */ echoes: {
+      all: (await lendersOf(c, s.org)).filter((e) => admin || e.user === u.id),
+      mine: await lentTo(c, u.id),
+    },
   };
   if (!admin)
     return {

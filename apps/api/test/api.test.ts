@@ -831,13 +831,13 @@ describe('paying', () => {
     expect(await startTrial(w.c.db, w.c, u)).toBe(true);
     expect((await w.req('/entitlements', { cookie })).json).toMatchObject({
       name: 'free',
-      trial: true,
+      trial: { ends: new Date(w.clock.t + 14 * DAY).toISOString() },
       limits: { quiet: true },
     });
     expect(await startTrial(w.c.db, w.c, u)).toBe(false);
     w.clock.t += 15 * DAY;
     expect((await w.req('/entitlements', { cookie: await w.signIn('a@example.com') })).json).toMatchObject({
-      trial: false,
+      trial: null,
       limits: { grants: 1 },
     });
   });
@@ -847,10 +847,9 @@ describe('teams and leaving', () => {
     const w = await make();
     let boss = await w.signIn('boss@acme.dev');
     await w.req('/team', { cookie: boss, body: { name: 'Acme' } });
-    const co = (await w.req('/billing/checkout', { cookie: boss, body: { price: 'team_month', seats: 2 } }))
-      .json.url;
+    const co = (await w.req('/billing/checkout', { cookie: boss, body: { price: 'team_10' } })).json.url;
     await w.req(`/practice/checkout/${co.split('/').pop()}`, { method: 'POST', body: {}, cookie: boss });
-    expect((await w.req('/entitlements', { cookie: boss })).json).toMatchObject({ name: 'team', seats: 3 });
+    expect((await w.req('/entitlements', { cookie: boss })).json).toMatchObject({ name: 'team', size: 10 });
     const inv = (await w.req('/team/invites', { cookie: boss, body: { emails: ['dev@acme.dev'] } })).json;
     const dev = await w.signIn('dev@acme.dev');
     expect(

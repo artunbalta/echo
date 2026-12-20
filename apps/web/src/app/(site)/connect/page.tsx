@@ -108,6 +108,78 @@ export default async function Page() {
           />
         </section>
 
+        <section className={`${p.part} ${s.pair}`} id="past">
+          <div>
+            <h2>{t('It need not start from nothing.', 'Sıfırdan başlamak zorunda değil.')}</h2>
+            <p className={p.lead}>
+              {t(
+                'You have said how you choose for years, in your reviews. One command reads your own, on this computer.',
+                'Nasıl seçtiğini yıllardır incelemelerinde söylüyorsun. Tek komut seninkileri bu bilgisayarda okur.',
+              )}
+            </p>
+            <div style={{ borderTop: '1px solid #000', marginTop: 24 }}>
+              <Copy lang={lang} text="forenod learn github" />
+            </div>
+          </div>
+          <div className={p.rows}>
+            <div>
+              <span>
+                {t('With your own gh', 'Kendi gh’nla')}
+                <small>
+                  {t(
+                    'GitHub’s program on your computer, signed in as you. I never see a key.',
+                    'Bilgisayarındaki GitHub programı, senin girişinle. Ben anahtar görmem.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
+                {t('Only what you wrote yourself', 'Yalnız kendi yazdıkların')}
+                <small>
+                  {t(
+                    'Your remarks, approvals and change requests, with the title of what they were on. No code, no diff, nobody else’s words.',
+                    'Notların, onayların ve değişiklik isteklerin, bir de neyin üstünde olduklarının başlığı. Kod yok, fark yok, başkasının sözü yok.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
+                {t('You see what goes before it goes', 'Ne gideceğini gitmeden görürsün')}
+                <small>
+                  {t(
+                    'Choices like “asked for a test first”. Your own sentences stay on your computer unless you say yes to exactly them.',
+                    '“Önce test istedi” gibi seçimler. Kendi cümlelerin, yalnız onlara ayrıca evet dersen gider.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
+                {t('It says how little it understood', 'Ne kadar azını anladığını söyler')}
+                <small>
+                  {t(
+                    'Plain rules, no model. Of public remarks they understand about one in five, and count the rest as left out.',
+                    'Düz kurallar, model yok. Herkese açık notların yaklaşık beşte birini anlıyorlar, kalanını dışarıda bırakılan diye sayıyorlar.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
+                {t('You can try it first', 'Önce deneyebilirsin')}
+                <small>
+                  {t(
+                    'With --test it learns from your older reviews, guesses the newer ones and shows the score. Nothing is kept or sent.',
+                    '--test eklersen eski incelemelerinden öğrenir, yenilerini tahmin eder ve sonucu gösterir. Hiçbir şey saklanmaz, gönderilmez.',
+                  )}
+                </small>
+              </span>
+            </div>
+          </div>
+        </section>
+
         <section className={`${p.part} ${s.pair}`} id="never-asks">
           <div>
             <h2>{t('Does it ever ask you?', 'Sana hiç soruyor mu?')}</h2>
@@ -217,7 +289,7 @@ export default async function Page() {
                     'Ask me later, through Forenod, whether I prefer short or long commit messages.',
                     'Kısa mı uzun mu commit mesajı sevdiğimi bana sonra, Forenod üzerinden sor.',
                   ),
-                  why: t('Waits for tomorrow’s ferry', 'Yarınki vapuru bekler'),
+                  why: t('Waits for your evening minute', 'Akşamki dakikanı bekler'),
                 },
               ]}
             />

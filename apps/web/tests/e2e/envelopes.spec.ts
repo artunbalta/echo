@@ -263,6 +263,11 @@ test("an erasure in another tab of this browser is heard here: the record goes, 
   await expect(page.locator("[data-envelopes-chip]")).toHaveCount(0);
 });
 
+/** Your say over it is a page of its own (C96), and the menu leads to it, whatever the echo learns by (C118). */
+async function say(page: Page): Promise<void> {
+  await page.locator("[data-hud-menu]").click();
+  await page.locator("[data-hud-privacy]").click();
+}
 /** A browser that said yes, with a record kept, seeded once: a page arrived at after an erasure is not seeded again. */
 async function arriveOnce(page: Page, extra: Record<string, string> = {}): Promise<void> {
   // The server as production has it today: no identity is configured, so nothing is minted and an erasure is refused.
@@ -293,13 +298,11 @@ test("erasing everything in the mirror, where the server knows nobody, clears th
   await arriveOnce(page);
   expect(await page.evaluate(() => localStorage.getItem("echo.identityToken")), "this browser holds a signature: the test is of one that holds none").toBeNull();
 
-  await page.keyboard.press("y");
-  // Your say over it is the echo's own page now (C96), one tab along from how it sees you.
-  await page.locator("[data-echo-tab='privacy']").click();
+  await say(page);
   await page.locator("[data-mirror-erase]").click();
   await page.locator("[data-mirror-erase-yes]").click();
   // It used to stop at the refusal, keep every key and say "try again".
-  await page.waitForURL((u) => u.pathname === "/echo", { timeout: 30_000 });
+  await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });
   expect(await keptKeys(page)).toEqual([]);
 });
 
@@ -314,9 +317,7 @@ test("where the count cannot be reached, the mirror says that one thing is left,
   });
   await arriveOnce(page, { "echo.calls.visitor": "abcdefghij0123456789", "echo.calls.crowd": "1" });
 
-  await page.keyboard.press("y");
-  // Your say over it is the echo's own page now (C96), one tab along from how it sees you.
-  await page.locator("[data-echo-tab='privacy']").click();
+  await say(page);
   await page.locator("[data-mirror-erase]").click();
   await page.locator("[data-mirror-erase-yes]").click();
   const said = page.locator("[data-mirror-erase-failed]");
@@ -341,12 +342,10 @@ test("where the count cannot be reached, the mirror says that one thing is left,
 
   // Asked again (closing the page puts the question back), with nothing left anywhere, it leaves.
   await page.keyboard.press("Escape");
-  await page.keyboard.press("y");
-  // Your say over it is the echo's own page now (C96), one tab along from how it sees you.
-  await page.locator("[data-echo-tab='privacy']").click();
+  await say(page);
   await page.locator("[data-mirror-erase]").click();
   await page.locator("[data-mirror-erase-yes]").click();
-  await page.waitForURL((u) => u.pathname === "/echo", { timeout: 30_000 });
+  await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });
 });
 
 test("a local correction leaves the sealed score intact and survives reopening", async ({ page }) => {

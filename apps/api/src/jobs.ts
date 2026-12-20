@@ -6,11 +6,13 @@ import { label, phrase } from '@forenod/taxonomy';
 import { iso, type Ctx } from './env.ts';
 import { post, type Lang } from './email.ts';
 import { planOf } from './plans.ts';
-import { trim } from './billing.ts';
+import { endTrial, trialEnds, trim } from './billing.ts';
 import { dailyLetter, weeklyLetter } from './letters.ts';
+import { fridayLetter, fridayMail } from './friday.ts';
 import { health } from './analytics.ts';
 import { sendTurns } from './cohorts.ts';
 import { endDue } from './agent.ts';
+import { refit } from './shadow.ts';
 const DAY = 86_400_000;
 const day = (n: number): string => new Date(n).toISOString().slice(0, 10);
 /** Once a day, one hash that stands for everybody's record as it was then. Published, so that nobody, this company included, can write history afterwards. */
@@ -284,10 +286,10 @@ export async function tick(c: Ctx): Promise<{ did: string[] }> {
             post(c, {
               kind: 'ferry',
               to: u.email,
-              subject: T(l, 'The evening ferry', 'Akşam vapuru'),
+              subject: T(l, 'Your evening minute', 'Akşam dakikan'),
               lines: [
                 T(l, 'Three scenes, about a minute.', 'Üç sahne, bir dakika kadar.'),
-                { link: T(l, 'Get on', 'Bin'), url: `${c.env.app}/play?daily=1` },
+                { link: T(l, 'Begin', 'Başla'), url: `${c.env.app}/play?daily=1` },
                 {
                   small: T(
                     l,
@@ -301,6 +303,18 @@ export async function tick(c: Ctx): Promise<{ did: string[] }> {
         );
     }
   }
+  await run('fridays', async () => {
+    for (const p of await fridayMail(c))
+      await run('friday', () =>
+        once(c, `friday:${p.org}:${p.week}:${p.user}`, () => fridayLetter(c, p.user, p.week)),
+      );
+    return false;
+  });
+  for (const p of await c.db.all(
+    sql`select owner from plans where cycle = 'once' and plan <> 'free' and period_end > ${iso(now)} and period_end <= ${iso(now + 5 * DAY)}`,
+  ))
+    await run('trial ends', () => once(c, `trial ends:${p.owner}`, () => trialEnds(c, p.owner)));
+  await run('in the dark', () => once(c, `in the dark:${day(now)}`, () => refit(c)));
   await run('health', () =>
     once(c, `health:${day(now)}`, async () => {
       const h = await health(c);
@@ -320,8 +334,12 @@ export async function tick(c: Ctx): Promise<{ did: string[] }> {
   await planCheck(c);
   return { did };
 }
-/** Whoever is past what their plan covers keeps one action on; nothing is deleted. */
+/** Whoever is past what their plan covers keeps one action on; nothing is deleted. A team's trial that has had its thirty days is over first. */
 async function planCheck(c: Ctx): Promise<void> {
+  for (const p of await c.db.all(
+    sql`select owner from plans where cycle = 'once' and plan <> 'free' and period_end <= ${iso(c.now())}`,
+  ))
+    await endTrial(c, p.owner);
   for (const r of await c.db.all(
     sql`select user_id, count(*)::int as n from grants where status = 'active' and not rehearsal group by user_id having count(*) > 1`,
   )) {

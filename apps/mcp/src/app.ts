@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { COOKIE, Fail, checks, flood, forks, who, type Ctx } from '@forenod/api';
+import { COOKIE, Fail, checks, flood, forks, loans, who, type Ctx } from '@forenod/api';
 import { SCOPES, register, type GetDocument, type Scope } from './clients.ts';
 import {
   SendBack,
@@ -106,7 +106,8 @@ export function createMcp(get: () => Promise<Ctx>, o: McpOptions = {}): Hono {
         w.user,
         q,
         f.get('answer') === 'yes',
-        f.has('scope') ? f.getAll('scope') : undefined,
+        // the boxes that are ticked. None of them is nothing, and never everything that was asked for
+        f.getAll('scope'),
         o.getDocument,
       );
     } catch (e) {
@@ -118,12 +119,12 @@ export function createMcp(get: () => Promise<Ctx>, o: McpOptions = {}): Hono {
       headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
     });
   });
-  const people = new WeakMap<object, { c: Ctx; b: Bearer }>();
+  const people = new WeakMap<object, { c: Ctx; b: Bearer; echoes: string[] }>();
   const handler = createMcpHandler(
     (r) => {
       const k = r.authInfo?.extra && people.get(r.authInfo.extra);
       if (!k) throw new Error('no one is signed in');
-      return forenod(k.c, k.b);
+      return forenod(k.c, k.b, k.echoes);
     },
     {
       responseMode: 'json',
@@ -170,7 +171,8 @@ export function createMcp(get: () => Promise<Ctx>, o: McpOptions = {}): Hono {
     }
     flood(`mcp:${b.user.id}`, 240, 60, c.now());
     const extra = { user: b.user.id };
-    people.set(extra, { c, b });
+    const echoes = (await loans.lentTo(c, b.user.id)).filter((e) => !e.paused).map((e) => e.handle);
+    people.set(extra, { c, b, echoes });
     const r = await handler.fetch(x.req.raw, {
       authInfo: {
         token: b.token,

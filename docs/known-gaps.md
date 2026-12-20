@@ -2485,3 +2485,71 @@ not the class:
   does to one village's memory of strangers (C44, C45) is unmeasured.
 
 **Status:** OPEN, all of it, written down rather than discovered.
+
+## ⚑ 68. What C116–C123 do not do yet (2026-12-20)
+
+- **Nobody real has been learned.** Every number so far comes from walkers invented by hand-written rules, who differ
+  in the ways those rules let them differ. "People in general" today is a network that has only ever seen them, and
+  every page that shows a number says so. T3 (whose second day is this), T4 (is it closer than people in general where
+  something changes) and T5 (does a friend know the echo) are open and need ten friends and two days. If T3 fails
+  with people, the skill of C120 is worth nothing and the sense has to be put right first.
+- **The first real visitors teach the shared network nothing.** It does not change while somebody plays, and no record leaves
+  a browser unless its owner saves it and hands it over. The next network needs such files and a yes for that use.
+- **What an echo has in common with every other echo is not its person's.** It stops a little less often and turns less
+  than the walkers it learned from, and looks further off its way. Of nine plain facts of a walk each is nearer to its own
+  person than to others by a little; the next network should be asked what a body does at the END of the second, so that nothing
+  has to be worked out of how far it came.
+- **How often somebody stops is read off ticks.** A key let go between two ticks counts a little less than one let go on a
+  tick, and the invented walkers let go on ticks. For a real person that makes stops about a third rarer than they are.
+- **The night is run by hand**, on the owner's machine (`packages/sim/scripts/night.ts`), from invented people. Nothing
+  schedules it and no real player's copy has been in it.
+- **An echo says nothing of its own accord.** What it would say in a room is C109's and needs a model and a key; the point
+  gives when and how long it waits. Voice, gesture and face (phase 9) are not begun and wait for the owner's word.
+- **How somebody writes is not learned.** The questions about people are four: whether they greet, how long they wait,
+  how long they stay and who ends it.
+- **The same person on two devices is two points.** A thumb and a mouse move a camera differently, and the test on
+  friends asks everybody to use one kind of device for both days.
+- **What it costs was measured on one computer**, an Apple M4 Pro. On a phone it has run in a browser that pretends to
+  be one, and nobody has held it in a hand.
+- **The copy a room is handed is bounded on moments like the ones it was made from** (a hundredth of a nat). In a
+  village unlike any its person has walked, the copy can lean differently from the point by more.
+- **"Not me" teaches more than it should be trusted with yet.** It pushes twice as hard as a moment; how many it takes to undo
+  a habit, and whether somebody would press it at all, nobody has seen.
+
+## ⚑ 69. What the agent's side does not do yet (2026-12-20)
+
+- **That play says anything about work is a hypothesis.** It is tested sealed, beside the real decisions, shown to
+  nobody and used for nothing (T10). Until its lower bound is above nothing, the village is the free door and the
+  team's product stands on its own data: what somebody's reviews and answers were.
+- **The tools for the echo work only while the village is open** in a tab of that person, and only Drurnscree has rooms.
+- **No team has used it and nobody has paid.** The prices, the thirty-day trial and the numbers of the plan are
+  worked out, not found out.
+- **Old reviews are read by rules that are wrong about one time in three** on remarks they had never seen. The free
+  test says so and shows each one; whoever it is about can strike it out.
+- **It was never run against a real model**, real Stripe, real email or a real GitHub account's history. Every one of
+  them was played by a stand-in.
+
+**Status:** OPEN, all of it.
+
+## ⚑ 70. The thirty days can be had more than once (2026-12-20)
+
+A team is tried once, and whoever made a team that was tried, or paid for it, can't try another. Two ways are left. A
+colleague who did neither makes a new team and pays for its trial. Or whoever made it deletes their account and signs up
+again, and nothing says that it is the same person. Either way up to 25 people go on for $500 a month instead of $990, and
+everybody has to join anew and lend their echo anew. To stop it something has to be kept. The fingerprint Stripe has of the
+card that paid for a trial would stop both while the card is the same, and says nothing about whose it is. A digest of the
+address, or of the company's domain, would stop it with another card too, but it would be kept of somebody who asked for
+everything to be deleted, and the privacy page would have to say so.
+
+**Status:** OPEN. What may be kept about somebody is for the owner to decide, so nothing was built.
+
+## ⚑ 71. An echo steps as a page at sixty frames a second does (2026-12-20)
+
+In a room a page sends its pose at the first frame after a tenth of a second. A body its echo keeps is sent at the gaps its
+own person's page had, but how far it goes in one of them is counted in frames of a sixtieth of a second (`FRAME_MS` in
+`apps/realtime/src/echoBody.ts`): 100 or 117 milliseconds of walking. A person's page steps 100 or 108 on a screen with 120
+frames a second, and 104 on one with 144. So whoever recorded every pose of such a person, before and after they left, could
+in principle read off the length of the steps that something had changed. It is known from reading the code: nobody has
+measured it, and no page shows it. Reading the frame off the person's own poses, as the gaps are read, would close it.
+
+**Status:** OPEN.

@@ -285,8 +285,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
             <dt>{t('The game and your work', 'Oyun ve işin')}</dt>
             <dd>
               {t(
-                `From your answers on the ferry alone I’d have called ${pc(r.game.game)} of your work. Knowing nothing about you, ${pc(r.game.population)}.`,
-                `Yalnız vapurdaki cevaplarına bakarak işinin ${pc(r.game.game)} kadarını bilirdim. Seni hiç tanımadan ${pc(r.game.population)}.`,
+                `From your answers in the game alone I’d have called ${pc(r.game.game)} of your work. Knowing nothing about you, ${pc(r.game.population)}.`,
+                `Yalnız oyundaki cevaplarına bakarak işinin ${pc(r.game.game)} kadarını bilirdim. Seni hiç tanımadan ${pc(r.game.population)}.`,
               )}
             </dd>
           </div>

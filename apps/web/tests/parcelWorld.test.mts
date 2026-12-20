@@ -174,6 +174,43 @@ test("after a yes, the walk is on the wire as passive_locomotion and in the tall
   chain.dispose();
 });
 
+test("what their echo walks and does is not told as theirs, and neither is the step from there to here (C119)", async (t) => {
+  store.clear();
+  posts.length = 0;
+  const clock = { now: 10_000 };
+  const chain = createMeasureChain({ now: () => clock.now });
+  t.after(() => chain.dispose());
+  chain.accept();
+  chain.echoPlays(true);
+  assert.ok(chain.echoPlaying && chain.armed(), "the yes is theirs, and it has not changed");
+
+  const at = { x: 0, y: 0 };
+  const layer = walkLayer({ chain, playerTile: () => at });
+  await layer.build(ctx, new AbortController().signal);
+  const walk = (frames: number) => {
+    for (let i = 0; i < frames; i++) {
+      at.x += 0.25;
+      clock.now += FRAME_MS;
+      layer.update(FRAME_S, ctx);
+    }
+  };
+  walk(200);
+  const acted = await chain.emitAction("sit_bench", { cue: "F1" } as never);
+  chain.flush();
+  await settle();
+  assert.equal(acted.reason, "not_theirs");
+  assert.deepEqual(posts.filter((p) => p.url === "/api/telemetry"), [], "a walk of the echo's was sent as the person's");
+  assert.equal(layer.tally()?.distanceM ?? 0, 0);
+
+  // back in their hands, fifty metres from where they left it: the first metre is a metre
+  chain.echoPlays(false);
+  walk(41);
+  assert.equal(Number(layer.tally()!.distanceM.toFixed(3)), 16);
+  chain.flush();
+  await settle();
+  assert.ok(posts.some((p) => p.url === "/api/telemetry"), "and from then on it is heard again");
+});
+
 test("a later no drops the tally as well as the sending, the way revoke drops the log", async () => {
   store.clear();
   posts.length = 0;

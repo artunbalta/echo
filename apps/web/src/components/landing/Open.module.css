@@ -1,0 +1,102 @@
+/* The first screen (everything under .page, so that it stands over the plain first screen's rules whichever comes last): the sentence on the left, and a village that runs off the right edge of the page. */
+.page {
+  position: relative;
+}
+.page .main {
+  padding: 0;
+  align-self: stretch;
+  max-width: none;
+  display: flex;
+  align-items: center;
+}
+.page .copy {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  padding: 48px 0 64px;
+}
+.page .copy h1 {
+  font-family: inherit;
+  font-size: min(6.9vw, 13.4svh, 126px);
+  line-height: 0.94;
+  font-weight: 500;
+  letter-spacing: -0.064em;
+  margin: 0 0 30px -0.055em;
+  white-space: nowrap;
+}
+.page .copy p {
+  font-size: clamp(18px, 1.5vw, 25px);
+  line-height: 1.34;
+  letter-spacing: -0.025em;
+  max-width: 21em;
+  text-wrap: pretty;
+}
+.page .map {
+  position: absolute;
+  left: 45vw;
+  right: 0;
+  top: clamp(86px, 12vh, 135px);
+  bottom: clamp(76px, 10dvh, 110px);
+}
+.page .map canvas {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 24%);
+}
+.page .map > * {
+  height: 100%;
+}
+@media (min-width: 701px) and (max-height: 610px) {
+  .page .map {
+    top: 64px;
+    bottom: 64px;
+  }
+  .page .copy {
+    padding-block: 20px;
+  }
+  .page .copy h1 {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 960px) and (min-width: 701px) {
+  .page .copy {
+    width: 52%;
+  }
+  .page .copy h1 {
+    font-size: 7.4vw;
+  }
+  .page .map {
+    left: 48vw;
+  }
+}
+@media (max-width: 700px) {
+  .page .main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  .page .copy {
+    width: auto;
+    padding: 14px 0 30px;
+  }
+  .page .copy h1 {
+    font-size: clamp(46px, 14.2vw, 92px);
+    margin-bottom: 18px;
+  }
+  .page .copy p {
+    font-size: clamp(17px, 4.6vw, 21px);
+  }
+  .page .map {
+    position: relative;
+    inset: auto;
+    margin-inline: calc(-1 * clamp(21px, 6vw, 40px));
+  }
+  .page .map > * {
+    height: auto;
+  }
+  .page .map canvas {
+    height: min(96vw, 62svh);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 16%);
+  }
+}

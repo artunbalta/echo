@@ -607,7 +607,6 @@ export async function standings(
     firstAt: rows[0] ? new Date(rows[0].at).getTime() : null,
     n: rows.length,
     now: c.now(),
-    gamePassed: kn.passed,
     paused: !!u.settings.paused && !rehearsal,
   };
   const by = new Map<string, any[]>();
@@ -646,6 +645,7 @@ export async function standings(
       hits: xs.filter((x) => x.p !== null && x.sealed_by).map((x) => (x.p >= 0.5 ? 1 : 0) === x.y),
       days: xs.map((x) => fmt.format(new Date(x.at))),
       post: kn.post[ty] ?? [1, 1],
+      plain: kn.plain[ty] ?? [1, 1],
       level: g?.status === 'active' ? g.level : 'ask',
       ...(rbAt !== undefined ? { rolledBackAt: rbAt, streakSince: streak } : {}),
       since,

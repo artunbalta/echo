@@ -33,9 +33,9 @@ Conventions:
 | First tool | **Claude Code**, which comes with a Claude Pro or Max subscription. Codex and Cursor follow. |
 | Where autonomy is granted | **Only on forenod.com**, one action type at a time, never from inside an agent conversation. |
 | What can never be automated | A fixed hard-never list (section 8) that no grant, plan or setting can override. |
-| The game's role | It sets the starting prior and is the channel through which Forenod asks its questions. It **never unlocks autonomy on its own**. |
+| The game's role | It sets the starting prior and is the channel through which Forenod asks its questions. It **never brings a permission nearer**: every bar is measured without it as well (9.6). |
 | Payments | **Stripe Checkout with Managed Payments**, so Stripe is merchant of record and handles VAT and sales tax. UK-based businesses are eligible (verify). |
-| Pricing | Free / Pro $15 a month ($12 yearly) / Team $30 per seat (minimum 3) / API from $500 a month / Audit $8k to $15k per study. |
+| Pricing | Free / Pro $15 a month ($12 yearly) / a team by its size: $490 a month up to 10 people, $990 up to 25, $2,500 up to 75, and $500 once to try it for 30 days / API from $500 a month / Audit $8k to $15k per study. |
 | First user | The founder: a 30-day sealed pilot on his own coding work, preregistered and then published. |
 
 ---
@@ -76,7 +76,7 @@ Nobody measures whether an agent's guess about a specific person is right. Agent
 ### 1.5 Who it is for, in order
 
 1. Developers who use coding agents every day (Claude Code, Codex, Cursor). Paid by the developer.
-2. Engineering teams of 3 to 30. Paid by the team lead, per seat.
+2. Engineering teams of 10 to 75. Paid by the team lead, one price for the whole team.
 3. Companies whose agents act for their own customers (booking, shopping, sales calls, support). Paid through the API and audits.
 
 ### 1.6 The core loop
@@ -420,15 +420,19 @@ Endpoint `https://mcp.forenod.com/mcp`, Streamable HTTP, stateless, OAuth 2.1 wi
 | Tool | Purpose | Returns |
 |---|---|---|
 | `forenod_check` | "Would my user approve this?" for any described action | `p_approve`, `recommendation` (`ask` / `act_and_tell` / `act`), a one-line reason, `seal_id` |
+| `forenod_plan` | A job with several steps, brought before the first one that changes anything | The steps to stop before, and an estimate and a `seal_id` for each |
+| `forenod_decide` | Two ways on or more, where it is a matter of judgement: which one would they take? With `as`, the same put to a teammate's echo that was lent to them ([docs/TEAMS.md](TEAMS.md)) | `take`, `your_call`, `ask` or `wait`, the reason, `seal_id` |
 | `forenod_profile` | Short, user-editable preference summary, optionally for one domain | Plain text, at most about 400 tokens |
 | `forenod_report_outcome` | The agent tells Forenod what the user did after a check | Acknowledgement |
 | `forenod_ask_later` (v2) | Queue a non-urgent preference question into the user's next game session instead of interrupting now | Acknowledgement |
+| `forenod_echo_send`, `forenod_echo_recap`, `forenod_echo_stop` | Send their echo for a walk in the village, hear what it did, call it back. Only when they ask for it; off until they switch it on themselves, and their own open page of the village sends it | Where it is, or why it could not go; afterwards what it did, what it said, and where it held back |
 
 Rules:
 
 - `recommendation` from MCP is advice to the model. It is never a permission. For non-coding domains (email, calendar, purchases, messages) the recommendation is always `ask` in v1, whatever the record says.
 - Tool descriptions MUST be short and factual. They MUST NOT tell the model to skip asking the user.
 - Every MCP call is logged in the user's record with its source client.
+- No tool takes a level or a threshold. What somebody's echo may do, at work or in the village, is theirs to say and the record's to earn, and never an agent's. Nothing from the village brings a permission at work nearer (9.6).
 
 ---
 
@@ -594,7 +598,7 @@ Once a user has at least 20 real decisions, Forenod checks how well the game alo
 5. Forenod's own sealed accuracy on the type is at least 0.90 over its last 30 predictions.
 6. The evidence spans at least 3 different days.
 
-**The game can shorten the wait, never replace it.** If a user's game calibration has passed (empirical-Bayes $k_u \ge 10$, and the game-only prior beat the population on at least 30 real decisions), the minimum in rule 2 drops by up to a third (to 20 and 40). It never drops further, and rules 3 to 6 still apply to real decisions only. Three reasons: choices in a game cost nothing, people can make themselves look bolder in a game than at work, and someone could play the game strategically to unlock autonomy.
+**Nothing from the game lowers a bar.** Forenod is advice and not a permission. That somebody is bold in a game is no reason for their agent to delete a file without asking: choices in a game cost nothing, people can make themselves look bolder there than they are at work, and someone could play it on purpose to unlock autonomy. So every rule about being sure is put to two readings of the same answers, the one the guesses are made from, where the game leans on the starting point, and one with nothing of the game in it, and the more careful of the two counts. That holds for the offer (rules 2 and 3), for each request inside a grant, for the guard's questions, and for where a plan is told to stop. The game can hold an offer back. It can never bring one forward by a single answer. (Until December 2026 a game that had predicted somebody well could shorten rule 2 by a third. That is gone.)
 
 **Inside a grant, each request is still checked.** A grant means "allow requests of this type when the specific prediction is at least 0.90". A request that is novel and hard to undo, or unusually large (for example an edit touching many files), falls below that and is asked as usual.
 
@@ -764,7 +768,7 @@ Mirror answers are stored as stated evidence (source `game.mirror`) and weighted
 
 ### 11.12 The daily ferry
 
-Three scenes a day, about a minute. Streaks are shown but never punished. Reminders are opt-in. After each session the player sees what moved: "Your answers on undo-able changes moved two of your offers closer." At most one mirror scene per day.
+Three scenes a day, about a minute. Streaks are shown but never punished. Reminders are opt-in. After each session the player sees which kinds of work stand nearest to an offer, by their answers at work: no answer in the game moves one nearer (9.6). At most one mirror scene per day.
 
 ### 11.13 Build notes
 
@@ -896,7 +900,7 @@ After **Allow, and tell me**:
 
 - Three scenes a day, about a minute, from a phone or the browser.
 - Some are mirror scenes "from your week", built from decisions Forenod was unsure about.
-- After each session: "Your answers on undo-able changes moved two offers closer."
+- After each session: "Closest to an offer: build the project." Never that playing moved one closer, because it does not (9.6).
 
 ### 12.8 Month 2: a second tool
 
@@ -997,7 +1001,7 @@ Connected agents and devices, opt-ins (learn from corrections; send repo names),
 |---|---|---|
 | **Free** | $0 | The game and daily ferry, shadow mode, 1 connected tool, 300 sealed predictions a month, a weekly headline report, full export, **1 active grant** |
 | **Pro** | $15 a month, or $12 a month billed yearly ($144) | Unlimited tools, predictions and grants; full weekly report (per type, calibration, misses); mirror scenes; profile writer; "act quietly" level |
-| **Team** | $30 per seat a month, 3 seats minimum | Everything in Pro, plus team policies, admin controls, team-level stats and an audit log of grants |
+| **Team** | By size, for the whole team: $490 a month up to 10 people, $990 up to 25, $2,500 up to 75. $500 once to try it for 30 days, and it comes off the first month | Everything in Pro for each person, plus a senior’s echo lent to the team’s agents, the Friday page, team policies, admin controls, team-level stats and an audit log of grants |
 | **API** | From $500 a month, then usage | Per-end-user records and the check call at scale, consent screens, SLA |
 | **Audit** | $8k to $15k per study | A sealed-prediction study of how often a company's agent picks what its users would have picked |
 
@@ -1009,9 +1013,12 @@ Above 300 predictions a month, Free keeps recording outcomes but stops sealing n
 
 Forenod is priced as an add-on below the tools it plugs into. For reference, [Cursor Teams](https://cursor.com/blog/teams-pricing-june-2026) costs $40 per seat a month on monthly billing, and the memory layer Mem0 sold self-serve plans at [$19 and $249 a month](https://pricingsaas.com/news/article/mem0-drops-starter-and-pro-self-serve-pricing-for-free-and-custom-plans) before moving to free and custom plans in October 2026. Users bring their own models, so Forenod pays for no inference except the baseline's in the pilot; its own compute stays under $1 per Pro user a month (assumption), and the target gross margin is 85% or more.
 
-### 14.3 Trial and founding members
+A team pays for its size and not for each person. A price that goes up with everybody who joins makes people think twice before they invite somebody, and the echo is worth more the more of them ask it. So growing past a size cuts nobody off: whoever runs the team is told by how many they are over and what the next size costs, and takes it when they like. Past 75 people they write to us.
+
+### 14.3 Trials and founding members
 
 - A 14-day Pro trial without a card starts automatically when a user earns their **second** offer, the moment Pro's value becomes visible. It is an entitlement inside Forenod, not a Stripe trial, so there is no card friction.
+- A team's trial costs $500 once, lasts 30 days and is for up to 25 people. There is no subscription behind it, so it ends by itself; a letter says so five days before. What was paid comes off the first month the team goes on with, and only off that one: on the smallest size that month is free and the last $10 are not carried over. One trial for a team, and none for a team that has paid before.
 - Founding members (the first 500 from the waitlist): Pro at $9 a month for as long as they stay subscribed (assumption; test it).
 
 ### 14.4 Payment provider: Stripe Managed Payments
@@ -1029,17 +1036,17 @@ Stripe's merchant-of-record product, where Stripe (through Link) becomes the sel
 
 ### 14.5 Integration
 
-1. **Catalogue in Stripe:** products Pro and Team, each with the eligible tax code; prices Pro monthly ($15), Pro yearly ($144), Team monthly ($30 per seat, quantity at least 3), Team yearly. List prices in USD; Adaptive Pricing shows local currency. Tax added on top (`tax_behavior: exclusive`), shown at checkout.
-2. **Checkout:** `POST /v1/billing/checkout` on Forenod's API creates a Checkout Session with `mode=subscription`, `managed_payments[enabled]=true`, `client_reference_id=<user id>`, and success and cancel URLs, then redirects.
-3. **Webhooks** (`POST /v1/webhooks/stripe`, signature verified): `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Never rely on the success page alone.
-4. **Entitlements table:** plan, status, seats, current period end, grace-until. The CLI receives limits (tools, grants, predictions) inside the signed grant bundle.
+1. **Catalogue in Stripe:** products Pro and Team, each with the eligible tax code; prices Pro monthly ($15), Pro yearly ($144), founding ($9), a team's three sizes (monthly, quantity always one) and its trial (once). The list is `apps/api/src/prices.ts`, and everything that says or charges a price reads it from there. List prices in USD; Adaptive Pricing shows local currency. Tax added on top (`tax_behavior: exclusive`), shown at checkout.
+2. **Checkout:** `POST /v1/billing/checkout` (`{ "price": "team_25" }`) on Forenod's API creates a Checkout Session with `mode=subscription` (`payment` for a team's trial), `managed_payments[enabled]=true`, `client_reference_id=<user id>`, and success and cancel URLs, then redirects.
+3. **Webhooks** (`POST /v1/webhooks/stripe`, signature verified): `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, and what went back: `charge.refunded`, `charge.dispute.created`, `charge.dispute.funds_withdrawn`. Never rely on the success page alone.
+4. **Entitlements table:** plan, status, size (in `seats`), current period end, grace-until, and what a trial still takes off a month (`credit`). The credit goes to Stripe as one coupon with the team's name, good for one bill; it is written off when the subscription that carries it starts, and taken back when the trial is refunded or a bank takes its money back. The CLI receives limits (tools, grants, predictions) inside the signed grant bundle.
 5. **Customer Portal** for upgrades, downgrades, cancellation and payment methods.
 6. **Failed payment:** 7 days of grace, then the account moves to Free. Grants beyond Free's one are **paused, not deleted**; the user chooses which one stays active.
 7. **Cancellation:** Pro continues to the end of the paid period, then as above.
 
 ### 14.6 Team plan details
 
-- An organisation with seats and invites by email or by email domain.
+- An organisation with a size and invites by email or by email domain.
 - Admin policy: which action types members may grant at all, extra hard-never entries, "shadow only" for the whole organisation, required "act and tell" (no "act quietly").
 - **Members' records stay theirs.** Admins see team-level statistics (decisions, accuracy, interruptions saved, grants by type) and the grant audit log, not individual decisions, unless a member chooses to share. This is both the right default and a selling point to developers.
 - Managed-settings deployment for organisations that push agent configuration centrally.
@@ -1295,7 +1302,7 @@ M1 to M3 are within reach of the founder working with a coding agent. Scene writ
 
 From the business plan doc (all numbers are assumptions until the first 90 days produce real ones):
 
-- **MRR targets:** about $24k at month 12, $170k at month 24, $480k at month 36 (about $5.8M ARR). Team seats overtake Pro subscriptions in year two. A 5,000-person waitlist alone gives about $1.3k MRR: launch fuel, not the business.
+- **MRR targets:** about $24k at month 12, $170k at month 24, $480k at month 36 (about $5.8M ARR). Teams overtake Pro subscriptions in year two. A 5,000-person waitlist alone gives about $1.3k MRR: launch fuel, not the business.
 - **Pre-seed:** $750k for 18 months. The seed round, around month 12 to 15, needs about $25k MRR growing 15% a month, a preregistered pilot where sealed predictions beat the situation-only baseline on real people, three API design partners with at least one paying, and at least one full-time founder with clean ownership of the engine.
 - **Exit:** a $50M exit needs about $5M ARR at a 10x multiple, or a proven capability a buyer cannot build fast enough. Buyers: customer engagement platforms, AI coding tool companies, agent memory and infrastructure companies, AI labs. Two 2026 deals show both ends: MoEngage bought Aampe (an AI agent per customer) for a reported tens of millions in cash, and Anthropic bought Vercept, whose app shut down within 30 days.
 - **Closest players:** Plastic Labs' Honcho (user modelling exposed over MCP), Command Code (learns coding taste from accepts, rejects and edits), slagent (an open-source CLI that writes learned rules into instruction files), and the agents' own built-in modes, such as Claude Code's auto mode with its classifier.
@@ -1433,6 +1440,8 @@ codex mcp login forenod
 Cursor's `before*` hooks run before every execution, not only when Cursor would ask the user. Before the Cursor adapter ships, a short spike must answer two questions: how a hook defers to Cursor's own approval flow without changing it (needed for shadow mode), and how the user's answer to Cursor's own prompt can be observed (needed for learning). Until then, Cursor is supported for MCP only.
 
 ## Appendix D. MCP tool schemas
+
+The first three, as they were planned. What each tool takes and gives today is in [docs/API.md](API.md), those added since included: `forenod_plan`, `forenod_decide`, `forenod_ask_later` and the three of the village.
 
 ```json
 [

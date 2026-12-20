@@ -26,7 +26,8 @@
  *
  * WHEN YOU LEAVE (C103). The door is also where a person lets their echo take their place when they leave a
  * room, and sees, for every kind of situation, whether it has earned the right to (`standing.ts`). A no
- * erases what was kept.
+ * erases what was kept. In a room it also says how the echo would keep the body if they left now, as the room told
+ * this page: as it has learned them, or along their own way back (C119).
  *
  * WHILE YOU WERE AWAY (C104). Coming back to a body your echo kept, the door opens on what it did: each
  * moment it met, and whether it did what it said you would or held back, and what it would have done.
@@ -57,7 +58,10 @@ import { keepSaid } from "@/lib/echoWords";
 import { closePanel, openPanel, usePanel } from "@/lib/panels";
 import { ROOM_PARAM, dismissAway, joinRoom, keptIn, leaveRoom, recentRooms, roomSelfLook, roomable, sayInRoom, useRoomView, worldQuery, worldRoom } from "@/lib/villageRoom";
 
+import { opened } from "@/lib/recap";
+
 import { AwayList, awaySum, shown, vetoKey, vetoMoment } from "./AwayList";
+import RecapCard, { type Away } from "./Recap";
 
 import EchoPanel from "./Panel";
 import type { StandIn } from "./useStandIn";
@@ -97,7 +101,10 @@ function standingLine(lang: ReturnType<typeof useLang>, s: Standing, words: bool
   return s.toGo ? `${head} · ${t(lang, "standin.toGo", { n: s.toGo })}` : head;
 }
 
-/** What your echo did while you were away (C104), with "not me" beside what it could stand in at (C105). */
+/**
+ * What your echo did while you were away (C104), with "not me" beside what it could stand in at (C105). Where it played as it
+ * has learned you (C119) there is the short story of it instead, with "not me" beside every line (`Recap.tsx`).
+ */
 function AwayCard({
   lang,
   away,
@@ -107,12 +114,13 @@ function AwayCard({
   onOk,
 }: {
   lang: ReturnType<typeof useLang>;
-  away: { since: number; until: number; log: AwayEntry[] };
+  away: Away;
   title: string;
   vetoed: ReadonlySet<string>;
-  onVeto: (e: AwayEntry) => void;
+  onVeto: (e: AwayEntry) => Promise<boolean>;
   onOk?: () => void;
 }) {
+  if (away.recap) return <RecapCard lang={lang} away={away} recap={away.recap} title={title} vetoed={vetoed} onVeto={onVeto} onOk={onOk} />;
   // Moments it met, and lines it said for you (C109).
   const met = away.log.filter(shown);
   const minutes = Math.max(1, Math.round((away.until - away.since) / 60000));
@@ -125,7 +133,7 @@ function AwayCard({
       ) : (
         <>
           <p className="mt-1 text-[12px] text-parchment/55">{t(lang, "standin.away.sum", awaySum(met))}</p>
-          <AwayList lang={lang} entries={met} vetoed={vetoed} onVeto={onVeto} />
+          <AwayList lang={lang} entries={met} vetoed={vetoed} onVeto={(e) => void onVeto(e)} />
         </>
       )}
       {onOk ? (
@@ -194,7 +202,7 @@ export default function RoomPanel({ cell, world, standIn, words }: { cell: strin
   const sayRef = useRef<HTMLInputElement>(null);
   const wasInside = useRef(false);
   const can = roomable(cell);
-  const [last, setLast] = useState<{ since: number; until: number; log: AwayEntry[] } | null>(null);
+  const [last, setLast] = useState<Away | null>(null);
   const [vetoed, setVetoed] = useState<ReadonlySet<string>>(new Set());
   const [kept, setKept] = useState<{ code: string } | null>(null);
 
@@ -227,9 +235,10 @@ export default function RoomPanel({ cell, world, standIn, words }: { cell: strin
       try {
         await ensureIdentity();
         const r = await fetch("/api/echo/keeping", { headers: identityHeaders() });
-        const d = r.ok ? ((await r.json()) as { records?: { since: number; until: number; log: AwayEntry[] }[]; vetoes?: { at: number; kind: string }[] }) : null;
+        const d = r.ok ? ((await r.json()) as { records?: Away[]; vetoes?: { at: number; kind: string }[] }) : null;
+        const was = d?.records?.[0], recap = was?.recap && (await opened(was.recap));
         if (!live || !d) return;
-        setLast(d.records?.[0] ?? null);
+        setLast(was ? { ...was, recap } : null);
         setVetoed(new Set((d.vetoes ?? []).map(vetoKey)));
       } catch {
         // Shown the next time the door opens.
@@ -250,10 +259,11 @@ export default function RoomPanel({ cell, world, standIn, words }: { cell: strin
   }, [open, words.can]);
 
   /** "That was not me": kept, and the echo's brief asked for again so the room has the standing that follows. */
-  const veto = async (e: AwayEntry) => {
-    if (!(await vetoMoment(e))) return;
+  const veto = async (e: AwayEntry): Promise<boolean> => {
+    if (!(await vetoMoment(e))) return false;
     setVetoed((v) => new Set([...v, vetoKey(e)]));
     await standIn.refresh();
+    return true;
   };
 
   // The address says which room's world this is, so it can be sent as it stands; and when it changes, the
@@ -378,7 +388,7 @@ export default function RoomPanel({ cell, world, standIn, words }: { cell: strin
       {open ? (
         <EchoPanel tab="room" label={t(lang, "room.title")} attrs={{ "data-room-panel": room.status }}>
           <div className="min-h-0 overflow-y-auto px-5 pb-5 pt-4 text-sm text-parchment">
-            {room.away ? <AwayCard lang={lang} away={room.away} title={t(lang, "standin.away.title")} vetoed={vetoed} onVeto={(e) => void veto(e)} onOk={dismissAway} /> : null}
+            {room.away ? <AwayCard lang={lang} away={room.away} title={t(lang, "standin.away.title")} vetoed={vetoed} onVeto={veto} onOk={dismissAway} /> : null}
             <p className={`${room.away ? "mt-4 " : ""}text-[13px] leading-relaxed text-parchment/70`}>{t(lang, "room.intro")}</p>
             <p className="mt-2 text-[13px] leading-relaxed text-parchment/55">{t(lang, "room.notice")}</p>
 
@@ -485,6 +495,11 @@ export default function RoomPanel({ cell, world, standIn, words }: { cell: strin
                   </label>
                   <p className="mt-2 text-[12px] leading-relaxed text-parchment/60">{t(lang, "standin.what")}</p>
                   <p className="mt-1 text-[12px] text-parchment/45">{t(lang, "standin.off")}</p>
+                  {standIn.on && inside && room.keeps ? (
+                    <p className="mt-2 text-[13px] text-parchment/85" data-standin-keeps={room.keeps}>
+                      {t(lang, room.keeps === "plays" ? "standin.plays" : "standin.walks")}
+                    </p>
+                  ) : null}
                   {standIn.error ? <p className="mt-2 text-xs text-rose-300">{t(lang, "standin.error")}</p> : null}
                   {standIn.on && standIn.standing ? (
                     <>
@@ -497,7 +512,7 @@ export default function RoomPanel({ cell, world, standIn, words }: { cell: strin
                         ))}
                       </ul>
                       <p className="mt-2 text-[11px] text-parchment/40">{t(lang, "standin.kept", { n: standIn.kept })}</p>
-                      {last && !room.away ? <AwayCard lang={lang} away={last} title={t(lang, "standin.last")} vetoed={vetoed} onVeto={(e) => void veto(e)} /> : null}
+                      {last && !room.away ? <AwayCard lang={lang} away={last} title={t(lang, "standin.last")} vetoed={vetoed} onVeto={veto} /> : null}
                     </>
                   ) : null}
                   <WordsSection lang={lang} words={words} />

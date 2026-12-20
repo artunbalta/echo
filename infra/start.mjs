@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { closeTheTable, withTheTable } from './table.mjs';
 
 const root = resolve(import.meta.dirname, '..'),
   web = join(root, 'apps/web'),
@@ -20,6 +21,7 @@ if (existsSync(join(root, '.env.local'))) process.loadEnvFile(join(root, '.env.l
 const port = Number(process.env.PORT || 4747);
 process.env.PORT = String(port);
 process.env.NODE_ENV = 'production';
+process.env.NEXT_TELEMETRY_DISABLED ??= '1'; // Next would otherwise tell its makers about every build
 process.env.FORENOD_DATA = resolve(root, process.env.FORENOD_DATA || '.data');
 const app = process.env.APP_URL || `http://localhost:${port}`;
 if (process.env.HOST && !process.env.APP_URL) {
@@ -45,13 +47,11 @@ if (!process.env.APP_URL) {
 }
 
 const there = await fetch(`http://localhost:${port}/v1/health`, { signal: AbortSignal.timeout(1500) }).then(
-  (r) => r.ok,
-  () => false,
+  (r) => (r.ok ? r.json() : null),
+  () => null,
 );
-if (there) {
-  console.log(`Forenod is already running at ${app}`);
-  process.exit(0);
-}
+/** `npm run ready`: make the next build while this one is being served. The next start finds it and opens at once. */
+const ready = args.includes('--ready');
 
 /** Build when there is no build yet, or when something in it has changed since. */
 const newest = (dir) => {
@@ -69,21 +69,69 @@ const newest = (dir) => {
   }
   return t;
 };
-const id = join(web, '.next/BUILD_ID');
-const changed = () =>
-  [
+const since = Math.max(
+  ...[
     web,
     join(root, 'apps/api/src'),
     join(root, 'apps/mcp/src'),
-    ...['db', 'game', 'model', 'planet', 'record', 'shared', 'taxonomy'].map((p) =>
+    ...['brain', 'db', 'game', 'model', 'planet', 'record', 'shared', 'sim', 'taxonomy'].map((p) =>
       join(root, 'packages', p),
     ),
-  ].some((d) => newest(d) > statSync(id).mtimeMs + 1000);
-if (args.includes('--build') || !existsSync(id) || changed()) {
+  ].map(newest),
+);
+// Two builds may lie side by side, so that one can be made while the other is being served. `.data/build` says which was opened last.
+const own = process.env.NEXT_DIST_DIR,
+  places = own ? [own] : ['.next', '.next-ready'],
+  note = join(process.env.FORENOD_DATA, 'build');
+const last = [existsSync(note) ? readFileSync(note, 'utf8').trim() : '', places[0]].find((p) =>
+  places.includes(p),
+);
+const upToDate = (place) => {
+  const id = join(web, place, 'BUILD_ID');
+  return existsSync(id) && since <= statSync(id).mtimeMs + 1000;
+};
+let place = args.includes('--build') ? undefined : [last, ...places].find(upToDate);
+const idOf = (p) => readFileSync(join(web, p, 'BUILD_ID'), 'utf8').trim();
+
+/**
+ * Somebody opens Forenod while it is open. If that one is of the newest build there is nothing to do. An older one makes
+ * way, because whoever starts it again wants to see what has changed; only if it was started by this very file, though.
+ */
+if (there && !ready) {
+  if (process.env.APP_URL || (place && there.build === idOf(place))) {
+    console.log(`Forenod is already running at ${app}`);
+    process.exit(0);
+  }
+  const out = (cmd, a) => spawnSync(cmd, a, { encoding: 'utf8' }).stdout?.trim() ?? '';
+  const pid = Number(out('lsof', ['-ti', `tcp:${port}`, '-sTCP:LISTEN']).split('\n')[0]);
+  if (!pid || !/infra\/start\.mjs/.test(out('ps', ['-o', 'command=', '-p', String(pid)]))) {
+    console.error(`An older Forenod is open at ${app}. Close its window, then start this again.`);
+    process.exit(1);
+  }
+  console.log('An older Forenod was open. It makes way for the newest.');
+  process.kill(pid, 'SIGTERM');
+  const gone = () => {
+    try {
+      return !process.kill(pid, 0);
+    } catch {
+      return true;
+    }
+  };
+  for (let i = 0; i < 60 && !gone(); i++) await new Promise((ok) => setTimeout(ok, 200));
+  if (!gone()) {
+    console.error('It did not close. Close its window, then start this again.');
+    process.exit(1);
+  }
+}
+/** Asked by Forenod.command before it opens the browser: 0 if the newest is open already, 3 if nothing is now. */
+if (args.includes('--make-way')) process.exit(3);
+
+if (!place) {
+  place = (ready && places.find((p) => p !== last)) || last;
   console.log('Building the site. This happens once, and again only when something changes.');
-  // the village reads two packages as they were compiled
+  // the village reads four packages as they were compiled, each after those it is made with
   const ts = createRequire(join(root, 'package.json')).resolve('typescript/bin/tsc');
-  for (const p of ['shared', 'planet'])
+  for (const p of ['shared', 'planet', 'brain', 'sim'])
     if (spawnSync(process.execPath, [ts, '-p', join(root, 'packages', p)], { stdio: 'inherit' }).status !== 0)
       process.exit(1);
   const r = spawnSync(
@@ -92,7 +140,7 @@ if (args.includes('--build') || !existsSync(id) || changed()) {
     {
       cwd: web,
       stdio: ['ignore', args.includes('--loud') ? 'inherit' : 'ignore', 'inherit'],
-      env: { ...process.env, BROWSERSLIST_IGNORE_OLD_DATA: '1' },
+      env: { ...process.env, NEXT_DIST_DIR: place, BROWSERSLIST_IGNORE_OLD_DATA: '1' },
     },
   );
   if (r.status !== 0) {
@@ -100,11 +148,23 @@ if (args.includes('--build') || !existsSync(id) || changed()) {
     process.exit(1);
   }
 }
+if (ready) {
+  console.log('The newest build is ready. Forenod opens with it the next time it starts.');
+  process.exit(0);
+}
+process.env.NEXT_DIST_DIR = place;
+process.env.FORENOD_BUILD = idOf(place);
+if (!own) {
+  mkdirSync(process.env.FORENOD_DATA, { recursive: true });
+  writeFileSync(note, place);
+}
 
+// On somebody's own computer, what is asked at the table ten friends sit at reaches nobody (infra/table.mjs).
+if (!process.env.APP_URL) closeTheTable();
 const next = createRequire(join(web, 'package.json'))('next');
 const server = next({ dev: false, dir: web, hostname: 'localhost', port });
 await server.prepare();
-const handle = server.getRequestHandler();
+const handle = process.env.APP_URL ? server.getRequestHandler() : withTheTable(server.getRequestHandler());
 // Only this computer can reach it: signing in is easy here on purpose, so nobody else on the network may try.
 const hosts = process.env.HOST ? [process.env.HOST] : ['127.0.0.1', '::1'];
 const open = await Promise.all(

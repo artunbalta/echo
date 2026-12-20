@@ -127,7 +127,7 @@ test("the route asks once and hands it down; a look is never asked the question,
   for (const own of ["components/pilot/PilotFlow.tsx", "components/demo/YouDemo.tsx"]) assert.doesNotMatch(read(own), /preview=/);
 });
 
-test("the landing leads with the ungated short story and keeps the full village preview separate", () => {
+test("the landing's main button is the world itself, and the short story keeps its address (C116)", () => {
   const landing = read("app/(village)/_landing/Landing.tsx");
   const village = read("app/(village)/_landing/Village.tsx");
   assert.match(village, /<WaitlistForm\s+where="landing"/);
@@ -139,7 +139,9 @@ test("the landing leads with the ungated short story and keeps the full village 
   for (const part of ["app/(village)/_landing/Section.tsx", "app/(village)/_landing/TryOne.tsx", "app/(village)/_landing/Evidence.tsx", "app/(village)/_landing/Film.tsx", "app/(village)/_landing/Closing.tsx", "components/site/SiteFooter.tsx"]) {
     assert.doesNotMatch(code(read(part)), /border-[tblr]\b|border-y\b|className="eyebrow|italic/, part);
   }
-  assert.match(landing, /href="\/echo\/first#play"\s+data-first-play/);
+  assert.match(landing, /href=\{OPEN_VILLAGE_PATH\}\s+prefetch=\{false\}\s+data-first-play/);
+  assert.match(landing, /"Dünyaya gir" : "Enter the world"/);
+  assert.match(landing, /href="\/echo\/first#play"/);
   assert.doesNotMatch(landing, /href="\/playtest"/);
   assert.ok(landing.indexOf("<Join tr=") >= 0 && landing.indexOf("<Join tr=") < landing.indexOf("data-first-play"));
   assert.match(landing, /href="\/village"/);

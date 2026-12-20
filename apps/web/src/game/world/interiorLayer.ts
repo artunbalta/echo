@@ -190,7 +190,7 @@ export function interiorLayer(options: { clock: WorldClock }): InteriorLayer {
       (fire.material as THREE.MeshBasicMaterial).color.setHSL(0.07 + Math.sin(performance.now() / 180) * 0.01, 1, 0.55 + Math.sin(performance.now() / 97) * 0.06);
     },
 
-    inside: () => (current ? { plot: current.plot, room: current.room } : null),
+    inside: () => current,
     invite(plot, host) {
       invited.set(plot, worldDayIndex(options.clock, Date.now()));
       if (host) hostOf = { plot, host };

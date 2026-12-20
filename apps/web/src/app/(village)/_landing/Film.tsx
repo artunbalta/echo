@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServedLang } from "@/lib/servedLang";
 import { setLang } from "@/lib/lang";
+import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { frame, LENGTH } from "./filmFrames";
 import s from "./Film.module.css";
 
@@ -233,8 +234,8 @@ export default function Film() {
             <canvas ref={art} aria-hidden="true" />
           </button>
           {ended && (
-            <a className={s.next} href="/echo/first#play" onClick={() => setLang(lang)}>
-              {tr ? "Oyna" : "Play ECHO"} <span aria-hidden="true">→</span>
+            <a className={s.next} href={OPEN_VILLAGE_PATH} onClick={() => setLang(lang)}>
+              {tr ? "Dünyaya gir" : "Enter the world"} <span aria-hidden="true">→</span>
             </a>
           )}
         </div>

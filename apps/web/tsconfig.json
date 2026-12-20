@@ -35,6 +35,8 @@
     "tailwind.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
+    ".next-ready/types/**/*.ts",
+    ".next-ready/dev/types/**/*.ts",
     ".next-check/types/**/*.ts",
     ".next-e2e/types/**/*.ts",
     ".next-e2e/dev/types/**/*.ts"

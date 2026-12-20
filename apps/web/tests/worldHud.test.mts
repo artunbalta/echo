@@ -48,7 +48,7 @@ test("arriving shows the name, the meter's mark and three buttons, and no panel"
   const html = draw();
   assert.match(html, /data-place-name[^>]*>Senstrand</);
   assert.match(html, /data-recognition/);
-  for (const hook of ["data-hud-map", "data-hud-menu", 'href="/echo"']) assert.ok(html.includes(hook), `missing ${hook}`);
+  for (const hook of ["data-hud-map", "data-hud-menu", 'href="/"']) assert.ok(html.includes(hook), `missing ${hook}`);
   assert.doesNotMatch(html, /data-hud-menu-open/, "the menu was open on arrival");
   assert.doesNotMatch(html, /data-hud-controls-hint/, "the controls were spelled out before anyone could have read them");
   assert.doesNotMatch(html, /data-village-news/, "news with nothing to say drew a box");
@@ -71,7 +71,7 @@ test("every thing the old cards and buttons offered is still a line of the menu"
   }
   // And what had only a key, or was under something else, has a line too (C96): the envelopes, the
   // pack, and your say over the echo, which was the foot of the mirror.
-  for (const hook of ["data-hud-envelopes", "data-hud-pack", "data-hud-privacy"]) assert.ok(src.includes(hook), `the menu has no line for ${hook}`);
+  for (const hook of ["data-hud-envelopes", "data-hud-pack", "data-hud-privacy", "data-hud-live"]) assert.ok(src.includes(hook), `the menu has no line for ${hook}`);
 });
 
 test("the three buttons say what they are, and the menu is in two named groups (C96)", () => {
@@ -82,7 +82,7 @@ test("the three buttons say what they are, and the menu is in two named groups (
   const place = src.indexOf('"menu.group.place"');
   assert.ok(echo > 0 && place > echo, "the menu's two groups are not there, or not in that order");
   // The echo's things are under the echo's heading, the place's under the place's.
-  for (const hook of ["data-hud-envelopes", "data-hud-mirror", "data-hud-meet", "data-hud-privacy"]) assert.ok(src.indexOf(hook) > echo && src.indexOf(hook) < place, `${hook} is not under "Your echo"`);
+  for (const hook of ["data-hud-live", "data-hud-envelopes", "data-hud-mirror", "data-hud-meet", "data-hud-privacy"]) assert.ok(src.indexOf(hook) > echo && src.indexOf(hook) < place, `${hook} is not under "Your echo"`);
   for (const hook of ["data-hud-pack", "data-sound-toggle", "data-hud-controls", "data-report-open"]) assert.ok(src.indexOf(hook) > place, `${hook} is not under "This place"`);
   // A pilot visit shows nothing of the echo (C75): the whole group is behind that one question.
   const gate = src.lastIndexOf("{study ? null : (", echo);

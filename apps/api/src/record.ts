@@ -8,6 +8,7 @@ import {
   type ExportHeader,
 } from '@forenod/record';
 import { json, sql, type Tx } from '@forenod/db';
+import { forkOf } from '@forenod/taxonomy/reviews.ts';
 import { iso, type Ctx } from './env.ts';
 
 export interface Entry {
@@ -142,7 +143,8 @@ export async function* exportRecord(c: Ctx, user: string): AsyncGenerator<string
         path: r.path,
       }) + '\n'
     );
-  // what is kept outside the record, because a record can't forget: their words, what agents asked them, the lines they wrote themselves
+  // what is kept outside the record, because a record can't forget: their words, what agents asked them, to whom they lent their echo,
+  // the lines they wrote themselves, what was read out of their past
   const beside = await c.db.as(user, async (t) => [
     ...(
       await t.all(
@@ -151,16 +153,16 @@ export async function* exportRecord(c: Ctx, user: string): AsyncGenerator<string
     ).map((r) => ({ what: 'words', seal_id: r.seal_id, scene: r.scene, text: r.said, at: r.at })),
     ...(
       await t.all(
-        sql`select data, answer, status, client, created_at, answered_at from questions where user_id = ${user} and kind = 'fork' order by created_at`,
+        sql`select kind, data, answer, status, client, created_at, answered_at from questions where user_id = ${user} and kind in ('fork', 'lent') order by created_at`,
       )
     ).map((r) => {
-      const { pick, p, seal, own, ...d } = r.data;
+      const { pick, p, seal, own, would, ...d } = r.data;
       const blind = h.blind || r.status !== 'answered';
       return {
-        what: 'fork',
+        what: r.kind,
         seal_id: seal,
         ...d,
-        ...(blind ? {} : { pick, p, ...(own ? { own } : {}) }),
+        ...(blind ? {} : { pick, p, ...(own ? { own } : {}), ...(would === undefined ? {} : { would }) }),
         answer: r.answer,
         client: r.client,
         created_at: r.created_at,
@@ -168,8 +170,30 @@ export async function* exportRecord(c: Ctx, user: string): AsyncGenerator<string
       };
     }),
     ...(
+      await t.all(
+        sql`select id, handle, everyone, people, projects, kinds, shows, status, terms, made_at, quiet_until, ended_at, end_reason from loans where user_id = ${user} order by made_at`,
+      )
+    ).map((r) => ({ what: 'loan', ...r })),
+    ...(
       await t.all(sql`select key, status, en, tr, at from profile_edits where user_id = ${user} order by at`)
     ).map((r) => ({ what: 'line', ...r })),
+    ...(
+      await t.all(
+        sql`select source, kind, way, data, because, at, taken_at from learnt where user_id = ${user} order by at, id`,
+      )
+    ).map((r) => {
+      const f = forkOf(r.kind);
+      return {
+        what: 'past',
+        from: r.source,
+        about: f?.title ?? r.kind,
+        chose: f?.options[r.way === 'a' ? 0 : 1]!.label ?? r.way,
+        ...r.data,
+        ...(r.because ? { because: r.because } : {}),
+        at: r.at,
+        taken_at: r.taken_at,
+      };
+    }),
   ]);
   for (const b of beside) yield JSON.stringify({ kind: 'beside', ...b }) + '\n';
 }

@@ -1,0 +1,64 @@
+.machine {
+  margin-top: clamp(30px, 3.6vw, 58px);
+  display: grid;
+  gap: clamp(34px, 4vw, 64px);
+}
+.net p {
+  margin-top: 12px;
+  max-width: 62em;
+  font-size: 14px;
+  color: var(--mid);
+  text-wrap: pretty;
+}
+.low {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  column-gap: 7%;
+  align-items: start;
+}
+.low h3 {
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 500;
+  letter-spacing: -0.024em;
+  margin: 0 0 14px;
+  border-top: 1px solid #000;
+  padding-top: 12px;
+}
+.low figcaption {
+  font-size: 14px;
+}
+.cast figcaption {
+  max-width: 34em;
+}
+.wait {
+  aspect-ratio: 2;
+}
+.from {
+  margin-top: clamp(30px, 3.4vw, 52px);
+  font:
+    italic 400 clamp(21px, 1.9vw, 29px)/1.25 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.025em;
+  max-width: 30em;
+  text-wrap: balance;
+}
+@media (max-width: 820px) {
+  .net {
+    overflow-x: auto;
+    margin-inline: -6vw;
+    padding-inline: 6vw;
+  }
+  .net > div {
+    min-width: 640px;
+  }
+  .net p {
+    position: sticky;
+    left: 0;
+    max-width: 88vw;
+  }
+  .low {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 34px;
+  }
+}

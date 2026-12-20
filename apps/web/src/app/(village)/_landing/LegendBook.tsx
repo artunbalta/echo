@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLang, type Lang } from "@/lib/lang";
+import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { BEATS } from "./legend";
 import s from "./Book.module.css";
 
@@ -13,7 +14,7 @@ const COPY = {
     next: "Next page",
     open: "Open the book",
     restart: "Start over",
-    play: "Play ECHO",
+    play: "Enter the world",
     page: (p: number) => (p === 0 ? "Cover" : `Page ${p} of ${last}`),
   },
   tr: {
@@ -23,7 +24,7 @@ const COPY = {
     next: "Sonraki sayfa",
     open: "Kitabı aç",
     restart: "Başa dön",
-    play: "ECHO’yu oyna",
+    play: "Dünyaya gir",
     page: (p: number) => (p === 0 ? "Kapak" : `Sayfa ${p} / ${last}`),
   },
 };
@@ -184,7 +185,7 @@ export default function LegendBook({ standalone = false }: { standalone?: boolea
             {arrow}
           </button>
           {end && (
-            <a className={s.play} href="/echo/first#play">
+            <a className={s.play} href={OPEN_VILLAGE_PATH}>
               {copy.play}
               {arrow}
             </a>

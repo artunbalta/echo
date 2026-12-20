@@ -1,0 +1,10 @@
+.wire > p {
+  margin: clamp(22px, 2.4vw, 34px) 0 6px;
+  font-size: 16px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.honest {
+  margin-top: clamp(34px, 4vw, 64px);
+  max-width: 27em;
+}

@@ -11,14 +11,21 @@
  * WHAT IS NOT SECRET about it: nothing in it is sent on to anyone. The room keeps it beside the body,
  * on the server's side of the process, and uses it only to move that body.
  *
+ * VERSION 2 (C119) also vouches for a copy of the person's point, by which the echo plays the body rather than walk
+ * its person's own way back: the shared network the copy belongs to, and its fingerprint. The copy itself goes from
+ * the page to the room beside the brief, and the web app never has it. A brief without one is version 1, word for
+ * word as it was, so a room from before reads it.
+ *
  * Reached by the `@echo/shared/standin` subpath, not the barrel: it imports `node:crypto` (see
  * `identityToken.ts` for why the barrel must not).
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-import { STAND_IN, STAND_IN_LEVELS, type StandInBrief, type StandInCall, type StandInLevel } from "./village.js";
+import { STAND_IN, STAND_IN_LEVELS, readSeal, type CopySeal, type StandInBrief, type StandInCall, type StandInLevel } from "./village.js";
 
 const VERSION = "standin1";
+/** With a copy vouched for (C119). */
+const VERSION_2 = "standin2";
 /** A word of its own in what is signed, so no signature over a brief can ever pass for one over anything else. */
 const DOMAIN = "echo.standin";
 const KIND = /^[a-z-]{1,40}$/;
@@ -26,11 +33,11 @@ const KINDS_MAX = 120;
 
 const signature = (payload: string, secret: string) => createHmac("sha256", secret).update(`${DOMAIN}|${payload}`).digest("base64url");
 
-/** The brief as a token: `standin1.<json, base64url>.<signature>`. */
+/** The brief as a token: `standin1.<json, base64url>.<signature>`, `standin2` with a copy vouched for. */
 export function signBrief(brief: StandInBrief, secret: string): string {
   if (!brief.sub) throw new Error("[standin] refusing to sign a brief for nobody");
   if (!secret) throw new Error("[standin] refusing to sign with an empty secret");
-  const payload = `${VERSION}.${Buffer.from(JSON.stringify(brief), "utf8").toString("base64url")}`;
+  const payload = `${brief.copy ? VERSION_2 : VERSION}.${Buffer.from(JSON.stringify(brief), "utf8").toString("base64url")}`;
   return `${payload}.${signature(payload, secret)}`;
 }
 
@@ -50,7 +57,7 @@ function readCall(raw: unknown): StandInCall | null {
 export function verifyBrief(token: unknown, secrets: readonly string[], now: number): StandInBrief | null {
   if (typeof token !== "string" || token.length > STAND_IN.briefMaxChars) return null;
   const parts = token.split(".");
-  if (parts.length !== 3 || parts[0] !== VERSION) return null;
+  if (parts.length !== 3 || (parts[0] !== VERSION && parts[0] !== VERSION_2)) return null;
   const payload = `${parts[0]}.${parts[1]}`;
   const offered = Buffer.from(parts[2]!, "base64url");
   let matched = false;
@@ -82,7 +89,10 @@ export function verifyBrief(token: unknown, secrets: readonly string[], now: num
   }
   // Talking (C109): one of the three. A brief from before it has no word on it, and the room reads that as silent.
   if (b.talk !== undefined && !STAND_IN_LEVELS.includes(b.talk as StandInLevel)) return null;
-  return { sub: b.sub, exp: b.exp, calls, ...(b.talk !== undefined ? { talk: b.talk as StandInLevel } : {}) };
+  // The copy vouched for (C119): version 2 has one that can be read, and version 1 has none.
+  let copy: CopySeal | null = null;
+  if (parts[0] === VERSION_2 && !(copy = readSeal(b.copy))) return null;
+  return { sub: b.sub, exp: b.exp, calls, ...(b.talk !== undefined ? { talk: b.talk as StandInLevel } : {}), ...(copy ? { copy } : {}) };
 }
 
 // ── a room's report to the web app (DECISIONS C105) ────────────────────────────────
@@ -184,3 +194,15 @@ export const signToldVoice = (v: ToldVoice, secret: string): string => sign(VOIC
 
 /** Whether `token` is the room's for exactly this line, to this person, by any of `secrets`. */
 export const verifyToldVoice = (v: ToldVoice, token: unknown, secrets: readonly string[]): boolean => verify(VOICE, voiceBody(v), token, secrets);
+
+/**
+ * Closed with a key that only its person's own browser has (C119), so that whoever keeps it for them cannot read it: AES-256-GCM,
+ * base64 of twelve bytes drawn for it, the text, and the tag. The page opens it (`apps/web` `lib/recap.ts`). Null when there is no
+ * key, or it is not one.
+ */
+export function closeFor(key: unknown, text: string): string | null {
+  const k = typeof key === "string" && key.length <= 64 ? Buffer.from(key, "base64") : null;
+  if (k?.length !== 32) return null;
+  const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", k, iv);
+  return Buffer.concat([iv, c.update(text, "utf8"), c.final(), c.getAuthTag()]).toString("base64");
+}

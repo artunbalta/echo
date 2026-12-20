@@ -27,7 +27,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const hidden = (u: User): boolean => !!(u.settings.pilot || u.settings.hide_p);
 
 /** The date on the person's own wall, and the moment their day began. */
-function wall(now: number, tz: string): { day: string; weekday: number; midnight: number } {
+export function wall(now: number, tz: string): { day: string; weekday: number; midnight: number } {
   const f = new Intl.DateTimeFormat('en-CA', {
     timeZone: tz || 'UTC',
     year: 'numeric',
@@ -438,7 +438,6 @@ export async function overview(c: Ctx, u: User) {
       },
       game: blind ? null : gameAgreement(ds, kn.choices >= 6 ? kn.person : undefined),
       gameChoices: kn.choices,
-      gamePassed: kn.passed,
       traits: kn.choices >= 6 ? kn.est.traits : null,
       paused: isPaused(u.settings, now) ? u.settings.paused : null,
       devices,
@@ -469,15 +468,25 @@ async function waitingForks(
   t: Tx,
   c: Ctx,
   u: User,
-): Promise<{ took: number; alone: number; waits: number; titles: string[] }> {
-  const open = await openForks(t, c, u, FORKS.waiting);
+): Promise<{
+  took: number;
+  alone: number;
+  waits: number;
+  titles: string[];
+  /** brought to their lent echo by a teammate's agent */ lent: { n: number; titles: string[] };
+}> {
+  const all = await openForks(t, c, u, FORKS.waiting);
+  const open = all.filter((q) => q.kind === 'fork'),
+    lent = all.filter((q) => q.kind === 'lent');
   const took = open.filter((q) => q.data.taken).length,
     alone = open.filter((q) => q.data.alone).length;
+  const titles = (qs: any[]): string[] => qs.slice(0, 3).map((q) => q.data.title as string);
   return {
     took,
     alone,
     waits: open.length - took - alone,
-    titles: open.slice(0, 3).map((q) => q.data.title as string),
+    titles: titles(open),
+    lent: { n: lent.length, titles: titles(lent) },
   };
 }
 

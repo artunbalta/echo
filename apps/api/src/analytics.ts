@@ -41,6 +41,11 @@ export const NAMES = [
   'waitlist_joined',
   'duel_made',
   'duel_played',
+  'learnt_past',
+  'echo_lent',
+  'echo_asked',
+  'echo_ended',
+  'friday_read',
 ] as const;
 export type Name = (typeof NAMES)[number];
 const KEYS = new Set([

@@ -3,7 +3,7 @@
  * it keeps its own frame, its own rules about what a page may load, and its own choice of language.
  */
 export const VILLAGE =
-  'account|api|audit|bench|claim|dashboard|demo|dev|echo|flow1|flow4|flow5|guess|in|island|mobile-test|moderation|onboard|parcel|pilot|playtest|raft|story|town|venue|village|watch|world|you';
+  'account|api|audit|bench|claim|dashboard|demo|dev|echo|flow1|flow4|flow5|guess|in|island|mobile-test|moderation|onboard|parcel|pilot|playtest|raft|story|town|venue|village|walk|watch|which|world|you';
 const at = new RegExp(`^/(?:${VILLAGE})(?:/|$)`);
 /** `/duel` alone is the village's; `/duel/<id>` is the dare of the new ferry. */
 export const parked = (path) => at.test(path) || path === '/duel';

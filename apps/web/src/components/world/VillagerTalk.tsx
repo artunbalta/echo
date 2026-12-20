@@ -64,6 +64,7 @@ import type { PlanetWorld } from "@/game/world/PlanetWorld";
 import type { PlayerLayer } from "@/game/world/playerLayer";
 import { nearestToTalk, type OthersLayer } from "@/game/world/othersLayer";
 import type { NearVillager, VillagersLayer } from "@/game/world/villagersLayer";
+import { doings } from "@/lib/brain/doings";
 import { askGuess, keepSaid, onWordsKept, settleGuess, wordsKept } from "@/lib/echoWords";
 import { ensureIdentity, identityHeaders } from "@/lib/identity";
 import { ANSWER_WAIT_MS, onTold, roomCodeNow, roomOthers, talkInRoom, toldFrom, worldRoom } from "@/lib/villageRoom";
@@ -124,6 +125,8 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
   const [resume,setResume]=useState<string|null>(null);
   const [memoryOn,setMemoryOn]=useState<boolean|null>(null);
   const [forgetting,setForgetting]=useState(false);
+  /** The talk is ending because the other one went, not because the person ended it (C117). */
+  const theyLeft = useRef(false);
   /** Which conversation this is: an answer that comes after the panel was closed, or opened on someone else, is dropped. */
   const epoch = useRef(0);
   /** The echo's sealed guess of your answer to the villager's last line, on its way or come (C108). */
@@ -186,6 +189,8 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     setResume(null);
     setForgetting(false);
     window.dispatchEvent(new CustomEvent("echo:talking", { detail: false }));
+    doings.talkClosed(!theyLeft.current);
+    theyLeft.current = false;
     worldRef.current()?.context()?.layer<PlayerLayer>("player")?.speakFor?.(0);
     layer()?.hold(null);
     others()?.hold(null);
@@ -272,6 +277,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     window.dispatchEvent(new CustomEvent("echo:talking", { detail: true }));
     setAnecdote(false);
     setTalking(who);
+    doings.talkOpened(who);
     // Someone who came in begins where they left off: what they said to you a moment ago (C107).
     setTurns(who.room ? toldFrom(who.id).map((l) => ({ role: "villager" as const, text: l.text })) : []);
     setNote(null);
@@ -285,8 +291,13 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     } else if (consent === "unset") setNote("Answer the card first: talking needs the answer, either way.");
     else if (!who.room) opening.current=begin(who);
     faceThem(who);
-    if(!coarse && !preview)setTimeout(() => input.current?.focus(), 0);
-  }, [layer, others, consent, begin, cell,faceThem,coarse,preview,lang]);
+  }, [layer, others, consent, begin, cell,faceThem,preview,lang]);
+
+  // The line has the keys as soon as it stands there. A timer set where the talk begins could fire before the panel was
+  // drawn, and then whatever was typed after T went to the village's own keys and opened its panels one after the other.
+  useEffect(() => {
+    if (talking && !coarse && !preview) input.current?.focus();
+  }, [talking, coarse, preview]);
 
   // Who is near, four times a second; and whether the one being talked to has walked off.
   useEffect(() => {
@@ -296,6 +307,8 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
       if (talking && v) {
         const d = talking.room ? (others()?.distanceTo(talking.id) ?? null) : v.distanceTo(talking.id);
         if (d === null || d > PARTING_M) {
+          // A villager who is talked to stands still, so whoever walked off is the person; in a room nobody can say.
+          theyLeft.current = d === null || Boolean(talking.room);
           setNote(`${talking.name.split(" ")[0]} has gone on with their day.`);
           setTimeout(end, 1600);
         }
@@ -327,6 +340,15 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [turns, pending]);
+
+  // Whose turn it is, for the sense (C117): from the moment their line stands there until the person begins to
+  // answer it, with the first key, the voice or a ready reply. The words are nobody's business here, only the wait.
+  useEffect(() => {
+    if (draft || recording || pending) doings.answering();
+  }, [draft, recording, pending]);
+  const lastTurn = turns.at(-1);
+  const theirLine = !talking || pending ? null : lastTurn ? (lastTurn.role === "stranger" ? null : `turn ${turns.length}`) : greeting;
+  useEffect(() => doings.waiting(theirLine), [theirLine]);
 
   /** A decision this conversation made, folded into the page's own village at once. */
   const adopt = useCallback((change: LifeChange) => {
@@ -723,6 +745,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
     const guess=visit?.enabled?actionForecast(visit.state,"conversation",menu,resident):undefined;
     function chooseTopic(id:string,delegated=false){
       if(!talking)return;
+      doings.answering();
       if(!delegated)visit?.observe(id,"conversation",guess?.winner?.id,guess?.trial,resident);
       if(canAsk&&id===invitation){
         setAnecdote(true);
@@ -846,6 +869,7 @@ export default function VillagerTalk({ world, cell, consent, coarse, visit, prev
         {visit && !talking.room && talking.age >= 13 &&
           (visit.state.log.length%2===0 || visit.state.log.at(-1)?.speaker===talking.id) &&
           <button className="echo-reply" type="button" data-visit-ask onClick={() => {
+            doings.answering();
             setAnecdote(true);
             layer()?.replyFor?.(talking.id, 3);
           }}>{turkish ? "Yankımla dene" : "Try with Echo"}</button>}

@@ -7651,3 +7651,218 @@ Links this site hands out are tagged `friend`, `parcel` and `mail`.
 **Every parcel has its own picture.** `/parcel/<cell>/card.png` draws the landing's planet from the same atlas and
 the same light, with one spot, the short name and the coordinates. No score and nothing about whoever sent it.
 The lettering is Arimo (SIL Open Font License), two weights cut to the letters it needs.
+
+## C116 — The door opens straight into the world
+
+The first button is "Enter the world", and it goes to Drurnscree. There is no survey, no card and no letter in
+the way: the cards, the sealed envelopes, the rehearsal and the count are one switch in one file, off by default.
+Nothing was deleted. `/echo`, `/echo/first` and `/play` keep their addresses. One card stays, because the law and good
+manners want it: yes or no to being learned from, in two sentences. This changes C113 and C114, where the first
+button led to the four choices.
+
+## C117 — Ten times a second, on the device, with a yes
+
+While somebody has said yes, the browser writes down ten times a second how the body moves, where the eye rests,
+what is near and who it is with, and it goes on while they stand still: a minute of standing is six hundred ticks.
+Without the yes no tick is made. The last twenty hours are kept in the browser and nowhere else. The rule that
+nothing about a place or a path goes into telemetry stands as it was for everything that leaves the browser; the
+record is the exception and it does not leave. There is no name, no place on the planet and no word in a tick, and
+other people are only a distance and a direction. Somebody may save their own record as a file by hand.
+
+## C118 — A person is a point
+
+Nothing about a person has a name here. The network is the same for everybody and does not change while somebody
+plays. What moves is one point, and every guess is the shared network's guess leant by that point. The space has no
+last dimension; what is known of somebody in it is finite, and the page says so. The eight axes and `styleOf` are
+not used by the new model. `services/ml` runs as it did.
+
+The point has two halves. One is made of moments: what happened in moments like this one (a Gaussian kernel, at most
+512 of them, near ones joined). The other is what C122 adds. "It knows you" is said of a question only when it beats
+people in general, a copycat that repeats the last thing done, and the point of somebody else, and only by a bound that
+holds at every moment at once (C124).
+
+## C119 — An echo walks as it has learned, not where somebody walked
+
+"Let it play" (the key O, and a button on a phone) hands the body over, and any key of theirs takes it back in that
+frame. What to do is drawn from the guess about this person, never the likeliest, or every echo would look alike; the
+hands that carry it out are one piece of code on the page, in a room and in the village without a screen. This
+changes C104, where an echo only went where its person had been. It may go wherever they could. What it does teaches the point
+nothing: a fingerprint of the point is the same before and after.
+
+What is drawn is what the body does when the second is over. The network is asked something nearby, how far a body comes in it,
+because that can be read off anybody's record; drawn with as it stood, that made an echo stop a quarter as often as its
+person and run half as much. The eye is drawn given the way, since people look where they go; a turn of it is made
+once; a body that only goes on keeps its way in the world. Found by laying echoes beside their people, not by reading the code.
+That comparison is kept (`packages/sim/scripts/alike.ts`): of two echoes, whose is nearer to somebody's next day? Sixty
+invented walkers, twelve minutes watched: their own, 65 times in 100, where luck gives 50 and their own two days give 81.
+
+It does not stand for ever. Left to play for an hour on the page it stood still for six minutes twice. The network is told how
+long nobody has touched anything, and there only the echo's steps counted as a touch, not the eye it turned; so every stand
+looked like somebody who has gone away, and it stood on. Now what its hand does counts as a hand's doing, as it always has in a
+room and in the village without a screen. In thirty-two hours of echoes there, counted the page's old way, 103 stands were longer
+than a minute and a half and the longest lasted 22 minutes; counted rightly 8, and 4 minutes 23. For those there is an end too: a
+person who touches nothing for ninety seconds is away and is not learned from, so nothing learned of them can mean a longer
+stand. After ninety seconds with nothing to do and not seated it sets off; in a room after a time drawn between forty-five and
+ninety, so that nobody knows it by that either. Over that first hour its person's point stayed the same to the last digit, and it
+was never stuck for longer than 1.4 seconds.
+
+In a room an echo keeps the body by the same rules when its person leaves, if they said yes to that. Their page hands
+the room a copy of the point; the web app vouches for the copy without ever having it. The copy is leanings only,
+at most 64 KB and at most a hundredth of a nat from the point. For another network, or for a copy nobody vouched
+for, the room walks the old way and the page is told. So it does in a third room, when two others of the same server
+have a body of theirs that an echo plays: playing is work at every tick, and a body can be left in any number of
+rooms. C103 (what it may do), C105 (a run is the same byte for byte with and without a watcher), C107 and C109 (no
+name, never denies being an echo) stand.
+
+There is no copy before a minute of somebody has been learned; then a new one every few minutes, and it is wiped when the
+keeping ends. What leaves no mark is free in a room as it is on the page: looking, touching, sitting, a drink at the well.
+Whatever takes, gives, spends or is done at somebody follows C103. A connection that drops is waited for two to nine seconds,
+drawn each time, so that nobody can tell by the wait. Whoever speaks to a body an echo keeps is turned to and looked at for two and a
+half seconds at least, also where it may not answer.
+
+Whoever comes back is told where it went, whom it was with, what it did, and what it left because it may not do it. "Not me"
+beside a line raises the bar (C105) and moves the point in that person's browser, the only place with the key to the moment. A no
+there, or forgetting, ends the keeping at once; from another device it counts when the keeping ends, after forty-five minutes at most.
+
+## C120 — Skill is learned at night, the person is not
+
+While nobody plays, echoes live in villages without a screen, and a small correction is learned that is the same for
+everybody: how to get there without pushing on into things or people. Where they head and which act they begin are drawn
+from the person and no skill is asked. The correction is held to the person by a leash (KL, four lengths),
+begins at nothing, and goes into use only if it passes an exam in villages it was never in: the seconds stood against
+something are halved, and the echo is still taken for its own person no more than ten points less often. Otherwise the
+old one stays and the reason is written down. The point never moves at night. It runs on the owner's machine.
+
+**The first night, 20 December 2026: nothing new.** Forty minutes of practice with 64 invented people, then the exam: 72
+echoes, ten minutes each, in four places none had practised in. Without a skill they stood against something for 7.2 seconds
+an hour; with the four leashes, tightest first, for 5.0, 6.0, 10.2 and 8.7. None is half, so the old one stays, which is
+none. All four came to where they were going a little more often (97 to 99 in 100 against 96), and whose walking it was was
+not seen to be lost. There was little left to win: since the network knows the ways round things by itself (C118), an echo
+hardly gets stuck at all.
+
+The exam itself was too weak, in both halves. Twelve hours count forty to ninety such seconds, too few to tell half from
+luck, and 72 echoes know a fall of ten points only to within eleven. So from the next night on the seconds are counted over
+an hour's walk of each echo, seventy-two hours in all, and whose walking it is is asked of 360 echoes, of their own point and
+nine others drawn, as T3 asks it. What it takes to pass stays as it was: half the seconds, and no more than ten points. This
+was written before any skill sat the new exam.
+
+**The same skill before the longer exam: no again.** What that night had learned sat the new exam the same morning, as had been
+decided before it ran. Without a skill 6.7 seconds an hour; with the leashes, tightest first, 4.7, 8.3, 3.6 and 3.3, where 3.4
+passes. The loosest halves the seconds, and is taken for its own person 44 times in 100 instead of 58. The next one misses by a
+quarter of a second and costs eight points. So likeness pays for the seconds, and there are only seven of them in an hour to be
+won. Nothing was moved to let one through. Another night is not worth running before real people have shown that the point knows
+them (T3): that comes first in the owner's document too.
+
+**What that night did teach is to hurry.** With the loosest leash an echo gets to 390 goals in an hour, with the tightest to 210,
+and without a skill to 166. Nobody asked for it. The reward pays nothing for speed, as the owner's document has it (11.5), but the
+discount next to it does (11.4, γ = 0.99): somewhere reached ten seconds later is worth 18 % less. Before another night there is
+no discount within a goal (γ = 1), which needs none, since every story here ends by itself. Whether the hurry is what cost the
+likeness was not tried. The intervals are in [MATH.md](MATH.md), 11.
+
+## C121 — The villagers live by the same network
+
+Who lives in a village, what they work at and their day stay functions of the seed and the hour (L2). How they walk
+it, where they look, when they stop and whom they greet comes from the network, leant the way of somebody invented for
+good. A day is cut into stretches of about half a minute that begin and end on the plan, each with dice of
+its own, so everybody who opens the village sees the same people in the same places: two browsers, opened twelve seconds
+apart, drew every one of them in the same place to the last bit from the tenth second on. Nobody is more than four metres or
+twenty seconds off the plan. No real player's point is ever given to a villager.
+
+Which network they live by is written in one file with the day it begins on (`public/brain/villagers.json`), so that a new one
+never changes a day that has begun, and whoever cannot run it sees the plans drawn as before. Every visitor fetches the
+network for this, also without a yes to being learned from; nothing about them is recorded by it. Rooms, `/watch` and the small
+previews still walk the plans.
+
+## C122 — A place for each question, and who somebody is apart from how they are today
+
+People are not free to differ in every way at once, and the network was taught the ways they do. So beside the half of
+the point that is made of moments there is a place for each of four questions: the body and the eye, what they do, where
+they head, what happens with people. What is learned of one is never turned into a guess about another.
+
+Anybody is a little different from one day to the next. Each place is the sum of what stays and of today. After four hours
+away, as much of today is kept for good as people lie apart next to how far anybody lies from themselves between
+two days; the rest is let go. That is Bayes' rule for all the days at once, and a test solves them in one go and
+compares.
+
+How fast the half made of moments learns is no longer a setting: it is one step of Bayes' rule for each question.
+It had been twenty-five times that, and took the accidents of one day for the person: on a second day it was worse than
+people in general at where somebody looks, and is now better.
+
+## C123 — When it may say that it knows somebody
+
+The sentence is said of one question at a time, when the point beats people in general, a copycat that repeats
+the last thing done, and somebody else's point, by a bound that holds at every moment at once, so that looking often
+does not make it true; at the earliest after ten minutes, and for what they do after twenty.
+
+The test on ten friends asks the point as the FIRST day left it. One that goes on learning is soon right about
+whoever the second day belongs to: with the days handed round it passed ten times out of ten. Handed-round
+days are kept as the test of the test. What an echo did with somebody's body stands in the same record, and is left out of
+it: it walks as the point says, and the point would know itself again. The thresholds of the owner's document were not touched.
+
+## C124 — The village is the free door; a team pays for its senior's answers
+
+Walking in is free, and so is connecting an agent. A person pays for more of their own (Pro, $15). A team pays by its
+size and not by the seat: up to 10 people $490 a month, 25 $990, 75 $2,500; up to three pay nothing, and past 75 they write to
+us. Thirty days cost $500 once and come off the first month. Two tests are fixed before they begin: ten points better than
+a model that only reads the team's rules, and a fifth fewer questions and returned changes. Before any of that anybody can try it on
+their own past reviews, on their own computer, for nothing.
+
+No page says that play foretells work, that somebody real has been measured, or that a score comes in a minute. What has been
+measured is put on the front page by a script from the runs themselves, with whom it was measured on beside it, and what has not
+been shown stands next to it in the same size.
+
+## C125 — An agent may send the echo out, and a game never lowers a bar
+
+Three tools let somebody's own agent send their echo into the village, hear what it did and call it home. They are off until
+switched on in Settings, need a permission of their own from each connected app, and need the village open in a tab: the
+point lives in that browser, and nothing is queued for later. The recap says where it went, whom it was with by the name
+drawn for them in that room, what was done and what was held back. It never says whether somebody was a person, and nothing
+anybody said to it is kept.
+
+What an agent may do without asking rests on what somebody answered about such actions. A game that had foretold them well
+had been shortening the wait before an offer and leaning on the bar of a permission. Now every bar is put to two readings, with
+the game and without it, and the more careful one counts.
+
+## C126 — Whether play says anything about work is asked in the dark
+
+The whole company leans on one thing nobody knows: that how somebody plays tells how they decide. So it is asked in a way that can
+come out as no. Whoever switches it on lends a signature of their echo, 64 numbers folded out of what the point says at 256 moments
+that are the same for everybody; the point itself stays in the browser. From then on each guess for their agents has two more sealed
+beside it: one that knows what all of these people share, and one that has been moved by what their play says. Nobody sees them, and
+no answer, bar, letter or page knows of them.
+
+It counts as a yes only where the guess out of play is less surprised than BOTH others, by person, with a one-sided 95% lower bound
+above zero and at least ten people with five answers each. Beating today's guess alone proves nothing: on a hundred made-up people
+whose play says nothing it did so in 10 of 12 runs, because people who work with agents may all lie to one side. `npm run shadow` says
+how it stands. Until it says yes, no page claims it and nothing is moved by it. Even then a person decides what follows, and no
+permission is ever made easier by a game (C125).
+
+## C127 — The table where ten friends sit down
+
+Everything that may ever be said of the point hangs on ten real people and two days (C123), and the way there was a list of
+commands: save two files from each, make a folder for everybody, type a line. So it became a page, `/ten`, on one's own computer.
+Add a name, let them sit down, and after the tenth second day press one button. What the plan asks (docs/paper/ANALYSIS-PLAN.md) the
+page holds to by itself: the same two villages, twenty minutes, twelve hours between, no echo on those days, nothing counted
+before ten have both, and how often it was counted written into the result.
+
+It stands at `http://127.0.0.1`, while whoever owns the computer plays at `http://localhost`. To a browser these are two places. That
+is how everybody can begin there as somebody the village has never met, with everything a visitor leaves erased before and after,
+and the owner's own play is never touched.
+
+Nothing is sent: workers in the page read the walks, with the same code as the script (`packages/brain/src/friends.ts`). For ten invented
+walkers both gave the same numbers to the last digit. They are invented, and say nothing about people.
+
+**At the table there are no keys.** The computer it stands on may hold the keys of the live village in `apps/web/.env.local`. With them
+a friend would walk among what other people left there, the second one in another village than the first, and what they say to a
+villager would go to a paid model, while the page says that nothing goes anywhere. The control cannot see it: a changed village is
+handed round with the day. So whatever is asked at `127.0.0.1` on one's own computer is answered as if no key had ever been set
+(`infra/table.mjs`, `apps/web/src/lib/sealed.ts`): no database, no engine, no model, no voice, and the villagers answer with the lines
+they have by themselves. While such a request is answered the server can fetch nothing, whoever wrote the code that tries, and the
+browser is told that the page may speak with this computer alone. Tried on a build whose keys led to places that do not exist, with
+every lookup of a name written down: at the table neither the browser nor the server reached for one; at `localhost`, the same
+minute of play reached for the database and the engine. What was not chosen: a second server without keys (two programs to
+start), and telling the owner to play from a copy without the file (nobody remembers).
+
+**All ten with the same thing in the hand.** Who used a mouse and who a touchpad was asked and written down, and not whether all ten
+used the same. Five and five, and a point that knows only that is right for five or more of ten about three times in a hundred. So
+the table proposes what the first of them used, says when somebody takes the other one, and the result says how many used which.

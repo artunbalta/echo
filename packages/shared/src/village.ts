@@ -105,9 +105,9 @@ export const VILLAGE_C2S = { POSE: "pose", SAY: "say", TALK: "talk", AWAY: "away
  * What the room sends: a line heard; a line said to this page's body alone (C107); which body is a page's
  * own; and, to someone watching their own echo from outside (C105), what it has met so far, each moment as
  * it meets it, what was said to it (C107), a line it would say and may not yet without them (C109), and that
- * the watching is over.
+ * the watching is over. And to a page that handed in its echo's brief, how the echo would keep the body (C119).
  */
-export const VILLAGE_S2C = { SAID: "said", TOLD: "told", YOU: "you", WATCH: "watch", MET: "met", HEARD: "heard", WOULD: "would", WATCH_END: "watchEnd", OFFERED: "offered", SETTLED: "settled" } as const;
+export const VILLAGE_S2C = { SAID: "said", TOLD: "told", YOU: "you", WATCH: "watch", MET: "met", HEARD: "heard", WOULD: "would", WATCH_END: "watchEnd", OFFERED: "offered", SETTLED: "settled", KEEPS: "keeps" } as const;
 
 /**
  * To someone watching their own echo (C109): a line it would say to `to` and has not, because talking is
@@ -164,7 +164,19 @@ export const STAND_IN = {
   briefMs: 2 * 60 * 60 * 1000,
   /** The longest brief the room reads, characters. */
   briefMaxChars: 16000,
+  /** The largest copy of a person's point that may come beside a brief, bytes of its JSON (C119). One is 7 to 30 KB. */
+  copyMaxBytes: 64 * 1024,
+  /** The room takes a new copy from a page no more often than this, ms: a page hands one in every few minutes. */
+  copyEveryMs: 15_000,
+  /** In so many rooms of one server an echo plays a body of its person's at a time (C119). Left in more of them, the rest are walked. */
+  playsMost: 2,
 } as const;
+
+/**
+ * The largest message a room's socket takes, bytes: a brief with its copy beside it, and room to spare. The
+ * transport's own limit is 4 KB, which a copy is far over.
+ */
+export const ROOM_MESSAGE_MAX = 128 * 1024;
 
 /** Where an echo stands in a kind of situation (`apps/web` `lib/knowable/standing.ts`): it may act, it is close, or it is still learning. */
 export type StandInLevel = "act" | "ask" | "watch";
@@ -190,6 +202,50 @@ export interface StandInBrief {
   calls: Record<string, StandInCall>;
   /** Where it stands in talking (C109): `act` it answers for them, `ask` it may with them watching, else silent. */
   talk?: StandInLevel;
+  /** Version 2 (C119): the copy of their point the echo plays by, vouched for here and carried beside the brief. */
+  copy?: CopySeal;
+}
+
+/**
+ * What the web app signs of the copy of a person's point (C119): which shared network it belongs to, and the
+ * fingerprint of its text. THE COPY ITSELF NEVER REACHES THE WEB APP: the page makes it, has its fingerprint signed
+ * where the person's yes is kept, and hands the copy to the room and to nobody else.
+ */
+export interface CopySeal {
+  net: string;
+  /** SHA-256 of the copy's JSON text, hex. */
+  sha256: string;
+}
+/** A network's version, as a file of weights names itself. */
+export const NET_NAME = /^[\w.+:-]{1,80}$/;
+/** A copy's seal as it came, or null when it is not one. */
+export function readSeal(raw: unknown): CopySeal | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { net, sha256 } = raw as Record<string, unknown>;
+  if (typeof net !== "string" || !NET_NAME.test(net)) return null;
+  if (typeof sha256 !== "string" || !/^[0-9a-f]{64}$/.test(sha256)) return null;
+  return { net, sha256 };
+}
+
+/** What a page hands the room for its echo (`VILLAGE_C2S.BRIEF`): the signed brief, and beside a brief of version 2 the copy it vouches for, as JSON text. */
+export interface BriefMsg {
+  token: string | null;
+  copy?: string;
+  /** With a copy: what this browser opens its own records with (`Recap.sealed`), 32 bytes in base64. Kept as long as the copy is. */
+  key?: string;
+}
+
+/**
+ * To the page that handed in a brief (C119), and to nobody else: how its echo would keep the body if they left now.
+ * `plays` as it has learned them; `walks` back along the way they walked, as before. With `walks`, why: there was no
+ * copy, it is for a network this server does not have, it was not one that could be read, or their echo plays in as many
+ * rooms as it may already (`STAND_IN.playsMost`).
+ */
+export interface KeepsMsg {
+  how: "plays" | "walks";
+  why?: "none" | "network" | "unreadable" | "rooms";
+  /** The networks this server has, when the copy was for another. */
+  nets?: string[];
 }
 
 /** One moment the echo met while its person was away, as it is told to them when they come back. */
@@ -209,6 +265,73 @@ export interface AwayEntry {
    * Only its own line: what was said to it is someone else's and is never in the log.
    */
   said?: string;
+}
+
+/**
+ * One line of the short story of what an echo did with its person's body while they were away (C119), told to them alone:
+ * somewhere it went, somebody it was with, something it did, or something it left because it may not do it. What happened,
+ * and never how well.
+ */
+export interface RecapLine {
+  what: "went" | "with" | "did" | "left";
+  /** When, ms. */
+  at: number;
+  /** What it was at, by the world's own name for the kind of thing. Not there for somebody: a person, a villager and a body an echo keeps read the same (C107). */
+  thing?: string;
+  /** Somebody, by the name they go by in this copy. */
+  who?: string;
+  /** They spoke to it, and whether it said anything back. */
+  spoke?: "them" | "both";
+  /** What it did there or would have done: one of that thing's verbs. */
+  act?: string;
+  /** For how long in all, seconds. */
+  s?: number;
+  /** The moment of C104 or the line of C109 this line is about: "not me" of it raises what the echo must show (C105). */
+  e?: AwayEntry;
+  /** What the echo saw when it chose this (`momentText`, @echo/brain), and what it chose: for "not me" to reach the point, which is in their browser. */
+  m?: string;
+  chose?: Chose;
+}
+/** What was chosen at a moment: a way for the body, one of the acts on offer, or one of the places to go. */
+export interface Chose {
+  a?: number;
+  act?: number;
+  goal?: number;
+}
+export interface Recap {
+  /** How far it walked, metres. */
+  metres: number;
+  lines: RecapLine[];
+  /** In a record that is kept (`AwayReport`) the moments are not in the lines but in here, closed with the key of the browser the copy came from: whoever keeps it cannot read them. */
+  sealed?: string;
+}
+/** The most lines of each kind there are in one, and the longest a moment is, characters. */
+export const RECAP = { went: 4, with: 4, did: 6, left: 5, momentMax: 2400 } as const;
+
+/** A recap as it can be kept, built from what is known of one and nothing else; null when it is not one. `entry` reads a line of the log. */
+export function readRecap(raw: unknown, entry: (e: unknown) => AwayEntry | null): Recap | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { metres, lines, sealed } = raw as Record<string, unknown>;
+  const num = (v: unknown, most: number): v is number => typeof v === "number" && v >= 0 && v <= most;
+  const word = (v: unknown): string | undefined => (typeof v === "string" && /^[a-z][a-z-]{0,39}$/.test(v) ? v : undefined);
+  if (!num(metres, 1e6) || !Array.isArray(lines) || lines.length > RECAP.went + RECAP.with + RECAP.did + RECAP.left) return null;
+  const out: RecapLine[] = [];
+  for (const r of lines as (Record<string, unknown> | null)[]) {
+    if (!r || !(r.what === "went" || r.what === "with" || r.what === "did" || r.what === "left") || !num(r.at, 1e15)) return null;
+    const line: RecapLine = { what: r.what, at: r.at }, thing = word(r.thing), act = word(r.act);
+    if (thing) line.thing = thing;
+    if (act) line.act = act;
+    if (typeof r.who === "string" && r.who.trim() && r.who.length <= 80) line.who = r.who;
+    if (r.spoke === "them" || r.spoke === "both") line.spoke = r.spoke;
+    if (num(r.s, 1e6)) line.s = Math.round(r.s);
+    if (r.e !== undefined) {
+      const e = entry(r.e);
+      if (!e) return null;
+      line.e = e;
+    }
+    out.push(line);
+  }
+  return { metres: Math.round(metres), lines: out, ...(typeof sealed === "string" && sealed.length <= out.length * 2 * RECAP.momentMax && /^[A-Za-z0-9+/=]+$/.test(sealed) ? { sealed } : {}) };
 }
 
 /**
@@ -237,7 +360,12 @@ export interface YouMsg {
   id: string;
   /** Where the body stands now: the page takes its place there rather than the body jumping to the page. */
   at?: { x: number; y: number; yaw: number };
-  away?: { since: number; until: number; log: AwayEntry[] };
+  away?: { since: number; until: number; log: AwayEntry[]; recap?: Recap };
+  /**
+   * The shared networks this server has (C119): a page makes a copy of its person's point for one of these and for no
+   * other, and hands none to a server that says nothing here (it could not read it, and would close the connection).
+   */
+  nets?: string[];
 }
 
 // ── watching your echo from outside (DECISIONS C105) ───────────────────────────────
@@ -252,6 +380,8 @@ export interface WatchMsg {
   since: number;
   until: number;
   log: AwayEntry[];
+  /** Where it plays (C119): the short story as far as it has got, without what it saw at each choice. */
+  recap?: Recap;
 }
 
 /** Moments the echo has met since the last word, for whoever watches it. */
@@ -275,12 +405,18 @@ export interface AwayReport {
   since: number;
   until: number;
   log: AwayEntry[];
+  /** Where it was played (C119): the short story of it, its moments sealed. */
+  recap?: Recap;
 }
 
-/** three's yaw for a planet-local heading (radians, from east toward north), as the page's player layer turns its body. */
-export const yawOfHeading = (heading: number): number => Math.PI / 2 - heading;
+/**
+ * three's yaw for a planet-local heading (radians, from east toward north), as the page's player layer turns its
+ * body: east is a quarter turn, north a half one. The page's own `yawFromHeading` takes a heading toward the SOUTH,
+ * and is its mirror.
+ */
+export const yawOfHeading = (heading: number): number => heading + Math.PI / 2;
 /** The planet-local heading a yaw faces. */
-export const headingOfYaw = (yaw: number): number => Math.PI / 2 - yaw;
+export const headingOfYaw = (yaw: number): number => yaw - Math.PI / 2;
 
 /** A code as typed, or null when it is not one: case, spaces and dashes forgiven, nothing else. */
 export function normalizeRoomCode(raw: unknown): string | null {

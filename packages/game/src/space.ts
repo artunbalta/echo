@@ -248,8 +248,7 @@ function gram(pushes: Push[]): Gram {
 /** Where the point stands after these answers. The same answers always give the same point. */
 export const locate = (all: Push[]): Point => settle(kept(all));
 /** `pre` may hold the products of these answers and of later ones as well. */
-function settle(pushes: Push[], pre: Gram = gram(pushes)): Point {
-  const qs = pushes.map((x) => q(x.item));
+function settle(pushes: Push[], pre: Gram = gram(pushes), qs: Q[] = pushes.map((x) => q(x.item))): Point {
   const off: number[] = [],
     cut: number[] = [];
   let N = 0,
@@ -417,6 +416,31 @@ function draws(w: View): number[][] {
 export function chances(pt: Point, s: Item, when?: number): number[] {
   const d = draws(view(pt, s, when));
   return d[0]!.map((_, i) => d.reduce((a, p) => a + p[i]!, 0) / d.length);
+}
+/**
+ * The same, had they started from somewhere else than where people in general stand: `starts` says where on the plain scales, in the measure of
+ * `trait`. Their own answers are weighed anew from there, so the more of them there are the less the start matters. One list for each start.
+ */
+export function chancesFrom(
+  pt: Point,
+  s: Item,
+  starts: readonly Readonly<Record<string, number>>[],
+): number[][] {
+  const pre = gram(pt.pushes);
+  return starts.map((start) => {
+    const on = Object.entries(start).map(
+      ([key, m]) => [key, m / Math.sqrt(WHOLE * dot(only(key), only(key)))] as const,
+    );
+    const moved = (a: Q): number[] =>
+      a.base.map((b, i) => b + on.reduce((t, [key, m]) => t + m * onScale(a.dir[i]!, a.at, key), 0));
+    const from = settle(
+      pt.pushes,
+      pre,
+      pt.qs.map((x) => ({ ...x, base: moved(x) })),
+    );
+    const d = draws({ ...view(from, s), base: moved(q(s)) });
+    return d[0]!.map((_, i) => d.reduce((a, p) => a + p[i]!, 0) / d.length);
+  });
 }
 const h = (p: number[]): number => -p.reduce((a, x) => a + (x > 1e-12 ? x * Math.log(x) : 0), 0);
 /**

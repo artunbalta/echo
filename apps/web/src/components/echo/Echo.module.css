@@ -1,0 +1,160 @@
+/* What a lent echo was asked, and how it is lent. The rows are the settings' own. */
+.asked {
+  border-top: 1px solid #000;
+}
+.asked > li {
+  padding: 18px 0 12px;
+  border-bottom: 1px solid #000;
+}
+.asked h3 {
+  font:
+    italic 400 clamp(22px, 1.9vw, 29px)/1.2 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.026em;
+  text-wrap: pretty;
+}
+.asked h3 + p {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.42;
+  max-width: 44em;
+  text-wrap: pretty;
+}
+.went {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.went b {
+  font-weight: 700;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ways button {
+  border: 1px solid #000;
+  background: #fff;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+}
+.ways button:disabled {
+  opacity: 0.5;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 24px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #555;
+}
+.foot span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.foot button,
+.more {
+  min-height: 44px;
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.yes {
+  counter-reset: yes;
+  border-top: 1px solid #000;
+}
+ol.yes > li {
+  counter-increment: yes;
+  display: grid;
+  align-items: baseline;
+  min-height: 0;
+  grid-template-columns: 34px minmax(0, 1fr);
+  padding: 13px 0;
+  border-bottom: 1px solid #0003;
+  font-size: 17px;
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+ol.yes > li::before {
+  content: counter(yes);
+  color: #555;
+  font-variant-numeric: tabular-nums;
+}
+.name {
+  display: flex;
+  align-items: center;
+  border: 1px solid #000;
+  min-height: 52px;
+  max-width: 420px;
+  padding-left: 14px;
+  font:
+    400 17px/1.2 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+.name input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  min-height: 50px;
+  padding: 0 14px 0 1px;
+  letter-spacing: 0;
+}
+.name:focus-within {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+.name input:focus-visible {
+  outline: 0;
+}
+.kinds {
+  margin-top: 18px;
+}
+.kinds summary {
+  cursor: pointer;
+}
+.end {
+  margin-top: 24px;
+}
+@media (hover: hover) {
+  .ways button:hover:not(:disabled) {
+    background: #000;
+    color: #fff;
+  }
+  .foot button:hover,
+  .more:hover {
+    text-decoration: none;
+  }
+}
+@media (max-width: 700px) {
+  .ways {
+    flex-direction: column;
+  }
+}
+/* a command for their own computer, and what it does */
+.count {
+  border-top: 1px solid #000;
+}
+.count p {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.42;
+  color: #444;
+  max-width: 44em;
+  text-wrap: pretty;
+}

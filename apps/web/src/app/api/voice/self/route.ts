@@ -14,6 +14,7 @@ import { personVoice } from "@/lib/demo";
 import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { subjectOf, subjectRejection } from "@/lib/subject";
 import { villageStore } from "@/lib/villageStore";
+import { keyOf } from "@/lib/sealed";
 import { speakLine } from "@/lib/voices";
 
 export const runtime = "nodejs";
@@ -24,7 +25,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 export async function GET(req: Request) {
   const caller = subjectOf(req);
   if (!caller.ok) return NextResponse.json({ mine: false });
-  return NextResponse.json({ mine: (await personVoice(villageStore(), caller.subject)) !== null && !!process.env.ELEVENLABS_API_KEY });
+  return NextResponse.json({ mine: (await personVoice(villageStore(), caller.subject)) !== null && !!keyOf("ELEVENLABS_API_KEY") });
 }
 
 export async function POST(req: Request) {

@@ -1,0 +1,21 @@
+/**
+ * The worker: `Mind` with a page to talk to. Nothing is decided here (see `mind.ts`); the page stays at sixty frames a
+ * second because none of it happens there.
+ */
+import { Mind, type FromMind, type ToMind } from "./mind";
+import { openStore } from "./store";
+import { loadSkill, loadWeights } from "./weights";
+
+const page = self as unknown as {
+  postMessage(m: FromMind, transfer: Transferable[]): void;
+  onmessage: ((e: MessageEvent<ToMind>) => void) | null;
+};
+
+const mind = new Mind({
+  weights: () => loadWeights(),
+  skill: loadSkill,
+  store: openStore,
+  post: (m, transfer = []) => page.postMessage(m, transfer),
+  later: (fn) => void setTimeout(fn, 0),
+});
+page.onmessage = (e) => mind.hear(e.data);

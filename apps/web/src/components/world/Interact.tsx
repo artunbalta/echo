@@ -24,6 +24,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { verbIndex } from "@echo/brain";
 import { DYES, EGG_KINDS, FATE_VERBS, ITEMS, MOMENT_KINDS, PACK_SIZE, RECIPES, STAGES, bondWith, canBuild, canMake, fateTurn, nextStage, packCount, thingName, timeOfDay, verbOf, worldDayIndex, worldClock, WORLD_EPOCH, type Deed, type Home, type LifeChange, type Look, type Pack, type Recipe, type Verb } from "@echo/planet";
 
 import type { AnimalsLayer } from "@/game/world/animalsLayer";
@@ -43,6 +44,7 @@ import {FocusTarget} from "./FocusTarget";
 import OfferCard from "./OfferCard";
 import type { NearVillager, VillagersLayer } from "@/game/world/villagersLayer";
 import { measurementFor, recipeVerb, touchesTheWorld, verbsInHand } from "@/lib/acts";
+import { doings, kindOf } from "@/lib/brain/doings";
 import { actFor, carriedItem } from "@/lib/actSites";
 import { beatText, nameText, t, useLang, verbLabel } from "@/lib/i18n";
 import { closePanel, usePanel } from "@/lib/panels";
@@ -576,6 +578,7 @@ export default function Interact({
     (abandoned: boolean) => {
       const a = actingRef.current;
       if (!a) return;
+      doings.ended(!abandoned);
       const { interact, player } = layers();
       player?.release();
       setActing(null);
@@ -698,6 +701,7 @@ export default function Interact({
       const to = moments?.aimFor(thing.ref, verb.id) ?? null;
       const aim = to ? { x: ctx.frame.fromLocalM(to.x, to.y)[0], y: ctx.frame.fromLocalM(to.x, to.y)[1], upM: to.upM } : null;
       player.perform(verb.pose, { x: tx, y: ty }, { ...actFor(verb, thing, carryingRef.current, aim), seat: verb.gesture === "sit" ? seatOf(ctx, thing, verb.id) : null });
+      doings.begun(thing, verb, byEcho);
       walkedIn.current = true;
       const decisionMs = seenSince.current?.ref === thing.ref ? performance.now() - seenSince.current.at : 0;
       const frozen=!byEcho&&prediction.current?.ref===thing.ref?prediction.current:null;
@@ -719,6 +723,7 @@ export default function Interact({
       if (!player) return;
       const making = recipeVerb(r);
       player.perform("build", { x: player.position().x, y: player.position().y }, actFor(making, SELF, null));
+      doings.begun(SELF, making, false);
       walkedIn.current = true;
       setActing({ verb: making, thing: SELF, startedAt: performance.now(), decisionMs: 0, recipe: r });
       say(null);
@@ -823,6 +828,7 @@ export default function Interact({
       if (a) {
         // The act's clock is the body's (C98): it starts when the feet have reached the thing.
         if (player?.act?.()?.obstructed) {
+          doings.ended(false);
           player.release();
           setActing(null);
           setProgress(0);
@@ -1027,6 +1033,30 @@ export default function Interact({
   }, []);
 
   const talkHint = talkable && !(near?.kind === "villager") ? talkable.name.split(" ")[0] : null;
+  // What can be done now, as the prompt shows it, for the sense (C117): the thing near with its verbs, and whoever
+  // `T` would talk to beside it. Told after every render and compared there, so a frame never asks React anything.
+  const promptShown = !acting && !talking && !carded;
+  useEffect(() => {
+    doings.offer(promptShown ? (near ?? aboard?.thing ?? null) : null, promptShown ? verbs : []);
+    doings.offerTalk(promptShown && talkHint ? talkable : null);
+    // The echo's hand on the prompt (C119): the same `begin`, for a verb that stands in it now and for nothing else.
+    doings.beginByEcho = (ref, verb) => {
+      const it = promptShown && near && (near.ref === ref || (ref === "water" && near.kind === "water")) ? near : null;
+      const v = it && verbs.find((q) => verbIndex(kindOf(it.ref, it.kind), q.id) === verb);
+      if (!v) return false;
+      begin(v, it, true);
+      return doings.doing !== null;
+    };
+  });
+  useEffect(
+    () => () => {
+      doings.ended(false);
+      doings.offer(null, []);
+      doings.offerTalk(null);
+      doings.beginByEcho = null;
+    },
+    [],
+  );
   // Offers someone in the room made you (C110), whether or not you are in a conversation.
   const inRoom = useRoomView().status === "in";
   const offers = inRoom ? <OfferCard pack={pack} onPack={setPack} nameOf={nameOfOther} say={sayLong} /> : null;
@@ -1041,7 +1071,7 @@ export default function Interact({
         <div data-acting={acting.verb.id} className={`pointer-events-none absolute left-1/2 z-30 w-56 -translate-x-1/2 text-center ${carded ? "bottom-64" : "bottom-32"}`}>
           <p className="hud-shadow text-xs text-parchment/85">
             {acting.byEcho?(lang==="tr"?"Yankın · ":"Your Echo · "):""}{verbLabel(lang, acting.verb.label)}
-            {acting.verb.holdS === 0 ? ` · ${t(lang, "prompt.moveToGetUp")}` : ""}
+            {acting.verb.holdS === 0 && !acting.byEcho ? ` · ${t(lang, "prompt.moveToGetUp")}` : ""}
           </p>
           {acting.verb.holdS > 0 ? (
             <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-black/30">

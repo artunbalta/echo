@@ -130,7 +130,8 @@ export async function POST(req: Request) {
     place = { x: scatter.x, y: scatter.y, sizeM: 1, owners: [], name: `a ${thingName(kind)}` };
   } else if (thing.startsWith("animal:")) {
     // An animal (C55): the village's, where the hour has it — with room for a hen that shied from the
-    // stranger, and none needed for a dog that has taken to them and is at their heel.
+    // stranger, more for a dog whose people are a few seconds before their plan or behind it (C121), and
+    // none needed for one that has taken to the stranger and is at their heel.
     const a = animalsOf(s, village.plan, day).find((x) => x.id === thing.slice(7));
     const kindOf = a?.kind === "hen" ? "hen" : a?.kind === "goat" ? "goat" : a?.kind === "dog" ? "dog" : null;
     if (!a || kindOf !== kind) return bad("no_such_thing", 404);
@@ -148,7 +149,7 @@ export async function POST(req: Request) {
             .map(({ person: p }) => p.id);
     const bond = a.kind === "dog" ? bondWith((await store?.deedsFor(caller.subject, cell)) ?? [], a.id, day) : 0;
     const name = a.name ?? (a.kind === "hen" ? "the hens" : "the goats");
-    place = { x: bond >= ANIMALS.follows ? pos.x : at.x, y: bond >= ANIMALS.follows ? pos.y : at.y, sizeM: 4, owners, name };
+    place = { x: bond >= ANIMALS.follows ? pos.x : at.x, y: bond >= ANIMALS.follows ? pos.y : at.y, sizeM: a.kind === "dog" ? 8 : 4, owners, name };
   } else if (thing.startsWith("villager:")) {
     const p = s.people.find((q) => q.id === thing.slice(9));
     if (!p || !present(s, p, day) || kind !== "villager") return bad("no_such_thing", 404);

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { connect, type Db } from '@forenod/db';
 import { keyPair, shaHex, utf8ToBytes, randomBytes, bytesToHex, type KeyPair } from '@forenod/record';
+import { PRICES, type PriceId } from './prices.ts';
 
 export interface Env {
   app: string;
@@ -16,7 +17,7 @@ export interface Env {
   stripe: {
     key?: string;
     webhook: string;
-    prices: Partial<Record<'pro_month' | 'pro_year' | 'team_month' | 'team_year' | 'founding', string>>;
+    prices: Partial<Record<PriceId, string>>;
   };
   posthog?: { key: string; host: string };
   anthropic?: string;
@@ -55,13 +56,13 @@ export function readEnv(e: Record<string, string | undefined> = process.env): En
     stripe: {
       key: e.STRIPE_SECRET_KEY || undefined,
       webhook: e.STRIPE_WEBHOOK_SECRET || '',
-      prices: {
-        pro_month: e.STRIPE_PRICE_PRO_MONTH,
-        pro_year: e.STRIPE_PRICE_PRO_YEAR,
-        team_month: e.STRIPE_PRICE_TEAM_MONTH,
-        team_year: e.STRIPE_PRICE_TEAM_YEAR,
-        founding: e.STRIPE_PRICE_FOUNDING,
-      },
+      // STRIPE_PRICE_PRO_MONTH, STRIPE_PRICE_TEAM_10 and so on; without them the price is found by its name in Stripe
+      prices: Object.fromEntries(
+        Object.keys(PRICES).flatMap((k) => {
+          const id = e[`STRIPE_PRICE_${k.toUpperCase()}`];
+          return id ? [[k, id]] : [];
+        }),
+      ),
     },
     posthog: e.POSTHOG_KEY
       ? { key: e.POSTHOG_KEY, host: e.POSTHOG_HOST || 'https://eu.i.posthog.com' }

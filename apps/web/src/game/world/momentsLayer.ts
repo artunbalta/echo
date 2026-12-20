@@ -83,6 +83,11 @@ export interface MomentsLayer extends WorldLayer {
   readonly name: "moments";
   /** What can be acted on near a point: the moments going on, the errand's end, and hidden things not yet found. */
   things(mx: number, my: number): Thing[];
+  /**
+   * The same, for the sense (C117), one after another and making nothing: each moment that can be seen where it
+   * goes on (one in the sky has no place on the ground and is left out), the errand's end, what is still hidden.
+   */
+  each(visit: (set: "moment" | "egg", id: string, kind: string, x: number, y: number, sizeM: number) => void): void;
   /** An act on one of them was finished: the moment plays out, a hidden thing is found. A line to say, or null. */
   acted(ref: string, verbId: string): string | null;
   /**
@@ -1697,6 +1702,14 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
 
   const lives = (): Live[] => [lanes.people.live, lanes.passer.live, ...waysides].filter((l): l is Live => l !== null);
 
+  /** One moment shown to whoever is looking (`each`), if it is there to be seen yet. */
+  let visitor: Parameters<MomentsLayer["each"]>[0] | null = null;
+  const show = (l: Live | null) => {
+    if (!l || l.outcome || l.kind === "falling-stars" || l.kind === "dolphins") return;
+    const p = l.lane === "passer" ? l.at : l.spot;
+    if (l.lane === "passer" || nowS - l.t0 >= l.arrive) visitor!("moment", l.id, l.kind, p.x, p.y, sizeOf(l.kind));
+  };
+
   return {
     name: "moments",
 
@@ -1989,6 +2002,19 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         out.push({ ref: `egg:${e.id}`, kind: e.kind, x: e.x, y: e.y, sizeM: e.kind === "lookout-rock" ? 1.6 : e.kind === "still-pool" ? 1.1 : 0.5, owners: [], name: EGG_NAMES[e.kind] });
       }
       return out;
+    },
+
+    each(visit) {
+      visitor = visit;
+      show(lanes.people.live);
+      show(lanes.passer.live);
+      for (let i = 0; i < waysides.length; i++) show(waysides[i] ?? null);
+      if (errand && errand.kind === "carry" && !errand.done) visit("moment", errand.id, MOMENTS[errand.from].errand?.deliver ?? "bread-mother", errand.at.x, errand.at.y, 0.7);
+      for (let i = 0; i < eggs.length; i++) {
+        const e = eggs[i]!;
+        if (!found.has(e.id)) visit("egg", e.id, e.kind, e.x, e.y, e.kind === "lookout-rock" ? 1.6 : e.kind === "still-pool" ? 1.1 : 0.5);
+      }
+      visitor = null;
     },
 
     aimFor(ref, verbId) {

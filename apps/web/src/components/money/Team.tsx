@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { MOST, UNPAID } from '@forenod/api/prices.ts';
 import { ask } from '@/lib/api';
 import { oops } from '@/lib/oops';
 import { sayIn, type Lang } from '@/lib/say';
 import { day, levelText, nameOf, outcomeText, when } from '@/lib/work';
 import { Right } from '@/components/landing/Past';
+import { Copy } from '@/components/Copy';
 import p from '@/components/Paper.module.css';
 import r from '@/components/app/Settings.module.css';
 import s from './Money.module.css';
@@ -133,6 +135,24 @@ interface View {
   log: any[];
   invites: { email: string; role: string }[];
   looked: { at: string; name: string | null; email: string | null }[];
+  echoes: {
+    all: {
+      user: string;
+      handle: string;
+      name: string;
+      everyone: boolean;
+      people: number;
+      paused: boolean;
+      quiet_until: string | null;
+    }[];
+    mine: {
+      handle: string;
+      name: string;
+      projects: string[] | null;
+      paused: boolean;
+      quiet_until: string | null;
+    }[];
+  };
 }
 interface Row {
   at: string;
@@ -147,6 +167,7 @@ interface Row {
 const ACT: Record<string, [string, string]> = {
   'team.created': ['made the team', 'takımı kurdu'],
   'team.invited': ['invited people', 'birilerini davet etti'],
+  'trial.begun': ['began the thirty days', 'otuz günlük denemeyi başlattı'],
   'policy.changed': ['changed the rules', 'kuralları değiştirdi'],
   'member.removed': ['removed someone', 'birini çıkardı'],
   'role.admin': ['made somebody an admin', 'birini yönetici yaptı'],
@@ -177,6 +198,7 @@ export default function Team({
   const [emails, setEmails] = useState('');
   const [links, setLinks] = useState<string[]>([]);
   const [sent, setSent] = useState(0);
+  const [will, setWill] = useState(0);
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState('');
   const me = v.members.find((m) => m.user_id === mine);
@@ -217,8 +239,21 @@ export default function Team({
     });
   };
   const may = (k: string) => !pol.never?.includes(k) && (!pol.types || pol.types.includes(k));
-  const seats = v.plan.seats ?? 3;
-  const left = seats - v.members.length - v.invites.length;
+  const own = v.echoes.all.find((e) => e.user === mine);
+  const first = v.echoes.mine.find((e) => !e.paused);
+  const doing = (e: { paused: boolean; quiet_until: string | null }): string =>
+    e.paused
+      ? t('Resting', 'Dinleniyor')
+      : e.quiet_until
+        ? t(
+            `Keeps score until ${day(e.quiet_until, 'en', tz)}`,
+            `${day(e.quiet_until, 'tr', tz)} gününe kadar puan tutuyor`,
+          )
+        : t('Answers', 'Cevap veriyor');
+  const size = v.plan.size as number | null;
+  const all = v.members.length + v.invites.length;
+  const left = (size ? MOST : UNPAID) - all;
+  const over = size ? v.members.length - size : 0;
   const flip = (on: string, sub: string, val: boolean, go: () => void) => (
     <li>
       <span>
@@ -248,7 +283,15 @@ export default function Team({
           <h2>{t('People', 'Kişiler')}</h2>
           <p>
             {admin
-              ? t(`${v.members.length} of ${seats} seats.`, `${seats} yerin ${v.members.length} tanesi dolu.`)
+              ? size
+                ? t(
+                    `${v.members.length} ${v.members.length === 1 ? 'person' : 'people'}. Your size is for up to ${size}.`,
+                    `${v.members.length} kişi. Büyüklüğün ${size} kişiye kadar.`,
+                  )
+                : t(
+                    `${v.members.length} of the ${UNPAID} a team can be without a plan.`,
+                    `Plansız bir takım ${UNPAID} kişi olabilir, ${v.members.length} kişi var.`,
+                  )
               : t('Who is in the team.', 'Takımda kimler var.')}
           </p>
         </div>
@@ -381,6 +424,15 @@ export default function Team({
               </li>
             ))}
           </ul>
+          {admin && over > 0 && (
+            <p className={p.note} style={{ marginTop: 16 }} role="status">
+              {t(
+                `You are ${over} over. Nobody is cut off.`,
+                `${over} kişi fazlasınız. Kimse dışarıda kalmaz.`,
+              )}{' '}
+              <Link href="/app/billing#sizes">{t('Take the next size', 'Sonraki büyüklüğü al')}</Link>
+            </p>
+          )}
           {admin &&
             (left > 0 ? (
               <form
@@ -393,6 +445,7 @@ export default function Team({
                       const x = await ask('/team/invites', { emails: list });
                       setLinks(x.links ?? []);
                       setSent(x.sent);
+                      setWill(x.over);
                       setEmails('');
                     });
                 }}
@@ -410,8 +463,13 @@ export default function Team({
               </form>
             ) : (
               <p className={p.note} style={{ marginTop: 16 }}>
-                {t('Every seat is taken.', 'Bütün yerler dolu.')}{' '}
-                <Link href="/app/billing#change">{t('Add seats', 'Yer ekle')}</Link>
+                {size
+                  ? t(
+                      `A team is up to ${MOST} people here. For more, write to us.`,
+                      `Burada bir takım en çok ${MOST} kişidir. Daha fazlası için bize yaz.`,
+                    )
+                  : t(`That is all ${UNPAID} without a plan.`, `Plansız ${UNPAID} kişi bu kadar.`)}{' '}
+                {!size && <Link href="/app/billing#sizes">{t('Take a size', 'Bir büyüklük seç')}</Link>}
               </p>
             ))}
           {sent > 0 && (
@@ -423,12 +481,115 @@ export default function Team({
                       'Burada posta servisi yok, bunları sen ilet:',
                     )
                   : t(`${sent} sent.`, `${sent} davet gitti.`)}
+                {will > 0 &&
+                  t(
+                    ` When they are all in you are ${will} over your size. Nobody is cut off for it.`,
+                    ` Hepsi katılınca büyüklüğünden ${will} kişi fazla olursunuz. Bunun için kimse dışarıda kalmaz.`,
+                  )}
               </p>
               {links.map((l) => (
                 <code key={l} style={{ overflowWrap: 'anywhere' }}>
                   {l}
                 </code>
               ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className={r.set} id="echoes">
+        <div>
+          <h2>{t('Lent echoes', 'Ödünç verilen yankılar')}</h2>
+          <p>
+            {t(
+              'Which way would they go? Your agents can ask, before the code is written.',
+              'Onlar hangisini seçerdi? Ajanların, kod yazılmadan önce sorabilir.',
+            )}
+          </p>
+        </div>
+        <div>
+          <ul>
+            {v.echoes.all
+              .filter((e) => e.user !== mine)
+              .map((e) => (
+                <li key={e.handle}>
+                  <span>
+                    {e.name}
+                    <small>
+                      {`@${e.handle}, `}
+                      {e.everyone
+                        ? t('for the whole team', 'bütün takım için')
+                        : t(
+                            e.people === 1 ? 'for one person' : `for ${e.people} people`,
+                            `${e.people} kişi için`,
+                          )}
+                    </small>
+                  </span>
+                  <span>{doing(e)}</span>
+                </li>
+              ))}
+            {v.echoes.mine
+              .filter((e) => !v.echoes.all.some((x) => x.handle === e.handle))
+              .map((e) => (
+                <li key={e.handle}>
+                  <span>
+                    {e.name}
+                    <small>
+                      {`@${e.handle}, `}
+                      {e.projects
+                        ? t(`for ${e.projects.join(', ')}`, `${e.projects.join(', ')} için`)
+                        : t('lent to you', 'sana ödünç verildi')}
+                    </small>
+                  </span>
+                  <span>{doing(e)}</span>
+                </li>
+              ))}
+            <li>
+              <span>
+                {own ? t('Yours', 'Seninki') : t('Yours isn’t lent', 'Seninki ödünç verilmedi')}
+                <small>
+                  {own
+                    ? own.everyone
+                      ? t(`@${own.handle}, for the whole team`, `@${own.handle}, bütün takım için`)
+                      : t(
+                          own.people === 1
+                            ? `@${own.handle}, for one person`
+                            : `@${own.handle}, for ${own.people} people`,
+                          `@${own.handle}, ${own.people} kişi için`,
+                        )
+                    : t('Only you can lend it.', 'Onu yalnız sen ödünç verebilirsin.')}
+                </small>
+              </span>
+              <Link href="/app/echo">{own ? t('Look after it', 'Yönet') : t('Lend it', 'Ödünç ver')}</Link>
+            </li>
+            {(v.echoes.all.length > 0 || v.echoes.mine.length > 0) && (
+              <li>
+                <span>
+                  {t('The Friday page', 'Cuma sayfası')}
+                  <small>
+                    {t(
+                      'How much they were asked, and how often they were right',
+                      'Ne kadar soruldu, ne sıklıkta bildiler',
+                    )}
+                  </small>
+                </span>
+                <Link href="/app/team/friday">{t('Open', 'Aç')}</Link>
+              </li>
+            )}
+          </ul>
+          {first && (
+            <div style={{ marginTop: 24 }}>
+              <p className={p.note} style={{ marginBottom: 10 }}>
+                {t(
+                  'Put this in the project’s CLAUDE.md or AGENTS.md, and your agents will ask by themselves:',
+                  'Bunu projenin CLAUDE.md ya da AGENTS.md dosyasına koy, ajanların kendiliğinden sorar:',
+                )}
+              </p>
+              <Copy
+                lang={lang}
+                quiet
+                text={`When a choice in this project could go two ways and a reviewer would have an opinion, ask forenod_decide with as: "${first.handle}" before you write the code. If it says wait, do not guess for them.`}
+              />
             </div>
           )}
         </div>

@@ -8,5 +8,9 @@ export default defineConfig({
       'apps/{api,mcp,web}/test/**/*.test.ts',
       'infra/test/**/*.test.ts',
     ],
+    // most of them start a database of their own, and on a computer with other work to do that can take more than the five seconds there are by default
+    testTimeout: 30_000,
+    // a test never asks anybody's own account: should GitHub's program be found after all, it has nowhere to go and no key to go with
+    env: { GH_HOST: 'none.invalid', GH_TOKEN: 'none', GITHUB_TOKEN: '', GH_ENTERPRISE_TOKEN: '' },
   },
 });

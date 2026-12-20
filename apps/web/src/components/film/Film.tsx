@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { sayIn, type Lang } from '@/lib/say';
 import { tell } from '@/lib/tell';
 import { frame, LENGTH } from './frames';
@@ -53,7 +54,7 @@ export default function Film({ lang }: { lang: Lang }) {
         <audio preload="none" ref={audio} src="/film/nod.m4a" />
         <div className={s.stage}>
           <button type="button" className={s.picture} onClick={() => api.current?.toggle()} aria-label={label}><canvas ref={art} aria-hidden="true" /></button>
-          {mode === 'ended' && <Link className={s.next} href="/play">{t('Your turn', 'Şimdi sıra sende')} <span aria-hidden="true">→</span></Link>}
+          {mode === 'ended' && <Link className={s.next} href={OPEN_VILLAGE_PATH} prefetch={false}>{t('Your turn', 'Şimdi sıra sende')} <span aria-hidden="true">→</span></Link>}
         </div>
         <div className={s.controls}>
           <button type="button" onClick={() => api.current?.toggle()} aria-label={label} data-film-toggle="">

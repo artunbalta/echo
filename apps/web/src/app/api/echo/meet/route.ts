@@ -22,6 +22,7 @@ import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { subjectOf, subjectRejection } from "@/lib/subject";
 import { villageStore } from "@/lib/villageStore";
 import { personVoice } from "@/lib/demo";
+import { keyOf } from "@/lib/sealed";
 import { speakLine } from "@/lib/voices";
 
 export const runtime = "nodejs";
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
     // The other person's held-back words are theirs: not shown, so not spoken either.
     if (l.who !== side && !l.said) return bad("held_back", 403);
     const voice = await personVoice(store, l.who === "a" ? m.a : m.b, now);
-    if (!voice || !process.env.ELEVENLABS_API_KEY) return new Response(null, { status: 204 });
+    if (!voice || !keyOf("ELEVENLABS_API_KEY")) return new Response(null, { status: 204 });
     const audio = await speakLine(l.text, voice);
     if (!audio) return new Response(null, { status: 204 });
     return new Response(audio, { status: 200, headers: { "content-type": "audio/mpeg", "cache-control": "private, max-age=3600" } });

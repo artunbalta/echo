@@ -704,7 +704,7 @@ export function Conversation({
 }
 
 function Memory({ session, tr }: { session: Session; tr: boolean }) {
-  const { state, set, enabled, failed, returned, show, companion } = session;
+  const { state, set, enabled, failed, returned } = session;
   const [confirm, ask] = useState(false);
   const stats = historyOf(state);
   const context = counts(state);
@@ -828,17 +828,6 @@ function Memory({ session, tr }: { session: Session; tr: boolean }) {
               </span>
             )}
           </p>
-          <button
-            type="button"
-            data-companion-toggle
-            className="min-h-11 w-full border border-black px-2"
-            onClick={() => {
-              show(!companion);
-              closePanel("visit");
-            }}
-          >
-            {companion ? (tr ? "Yalnız yürü" : "Walk alone") : tr ? "Yankımla yürü" : "Walk with my Echo"}
-          </button>
           <p className="mt-1 text-xs text-neutral-600">{nextMove}</p>
           <details className="mt-1" data-manage-memory>
             <summary className="cursor-pointer py-3 underline underline-offset-4">

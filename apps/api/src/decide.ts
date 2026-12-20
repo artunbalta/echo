@@ -2,6 +2,7 @@ import { json, sql, type Tx } from '@forenod/db';
 import {
   WAYS,
   act,
+  askOf,
   becauseText,
   becauseTold,
   byId,
@@ -15,10 +16,13 @@ import {
 } from '@forenod/game';
 import { newId, seal, short, type SealedPayload } from '@forenod/record';
 import { redactText } from '@forenod/taxonomy';
+import { forkOf } from '@forenod/taxonomy/reviews.ts';
 import { z } from 'zod';
 import { Fail, iso, type Ctx } from './env.ts';
 import { write } from './record.ts';
-import { knownOf, type ForkData } from './person.ts';
+import { knownOf, type ForkData, type Known } from './person.ts';
+import { askEcho, handleOf, heard, isOwn } from './lend.ts';
+import * as dark from './shadow.ts';
 import type { Client } from './checks.ts';
 import type { User } from './account.ts';
 
@@ -56,9 +60,15 @@ export const ForkIn = z.object({
     .trim()
     .max(90)
     .optional(),
+  /** whose echo is asked, when a teammate has lent theirs: its name in the team (lend.ts) */ as: z
+    .string()
+    .trim()
+    .max(40)
+    .optional(),
 });
 export type ForkIn = z.infer<typeof ForkIn>;
 export interface Decided {
+  /** the lent echo that answered. Left out when it is their own. */ as?: string;
   /**
    * take: go on with this one, it is what they would do. your_call: nobody knows, and it is too small to stop them for, so the agent
    * chooses. ask: stop and ask them. wait: they are away and it is theirs, so leave it for tonight.
@@ -74,6 +84,7 @@ export interface Decided {
   /** what they have settled themselves since this app last asked */ settled: Settled[];
 }
 export interface Settled {
+  /** whose echo it was, when a teammate has lent theirs: then “they” is that teammate */ as?: string;
   title: string;
   they_chose: string;
   /** what the agent had gone on with, for them or by itself */ you_took?: string;
@@ -88,7 +99,7 @@ export const FORKS = {
   /** how many choices may be made for them before they have looked at any of them, and how many while they are away */ unseen: 7,
   unseenAway: 20,
 } as const;
-const tidy = (s: string, n: number): string =>
+export const tidy = (s: string, n: number): string =>
   redactText(s)
     .replace(/[\u0000-\u001f\u007f<>]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -148,10 +159,12 @@ const THEIRS: Record<Exclude<ForkIn['at_once'], 'nothing'>, [string, string]> = 
     'Geri alınamıyor, buna kendisi karar verir.',
   ],
 };
-/** What the record has to bear before a choice is made for somebody: they have played a little, and the guess stands clear of a coin toss. */
+/** What the record has to bear before a choice is made for somebody: they have played a little or brought their own past along, and the guess stands clear of a coin toss. */
 export const BEARS = { choices: 8, ways: 3 } as const;
+export const bearsOn = (kn: Known): boolean =>
+  kn.choices + kn.past >= BEARS.choices && kn.est.point.ways >= BEARS.ways;
 /** Sure: for a pair of ways on, better than two to one. */
-const clear = (n: number): number => 0.5 + 0.36 / n;
+export const clear = (n: number): number => 0.5 + 0.36 / n;
 /** Leaning: more likely than not by a margin. Enough for a small step that can be taken back, never for a large one. */
 const leaning = (n: number): number => 0.5 + 0.16 / n;
 /** Nothing they have answered bears on it: the best guess is no better than picking any. */
@@ -161,17 +174,34 @@ export const went = (d: ForkData): string | undefined => (d.taken ? d.pick : d.a
 /** How far the guesses about forks have run ahead of what then happened. It raises the bar, and never lowers it. */
 export async function ahead(t: Tx, user: string): Promise<number> {
   const r = (await t.one(
-    sql`select count(*)::int as n, coalesce(sum(p - hit), 0)::float8 as gap from (select (data->>'p')::float8 as p, (data->>'pick' = answer)::int as hit from questions where user_id = ${user} and kind = 'fork' and status = 'answered' order by answered_at desc limit 40) x`,
+    sql`select count(*)::int as n, coalesce(sum(p - hit), 0)::float8 as gap from (select (data->>'p')::float8 as p, (data->>'pick' = answer)::int as hit from questions where user_id = ${user} and kind in ('fork', 'lent') and status = 'answered' order by answered_at desc limit 40) x`,
   ))!;
   return Math.min(0.25, Math.max(0, r.gap / (r.n + 6)));
 }
-/** Where an earlier choice is named by the title of the fork it was. */
+/** Where an earlier choice is named by the title of the fork it was, or by what one of their own old reviews was about. */
 export async function titled(
   t: Tx,
   b: ReturnType<typeof openBecause>,
+  l: Lang,
 ): Promise<(id: string, option: string) => { title: string; chose: string } | undefined> {
   if (!b?.from || byId.has(b.from)) return () => undefined;
-  const q = await t.one(sql`select data from questions where id = ${b.from} and kind = 'fork'`);
+  // what they ask for in reviews more than others do: not one remark but the habit (packages/game, past.ts)
+  if (b.from.startsWith('ask.'))
+    return (id, o) => {
+      const f = forkOf(askOf(id, o) ?? '', l);
+      return f
+        ? {
+            title: l === 'tr' ? 'İncelemelerinde istediğin' : 'What you ask for in reviews',
+            chose: f.options[0]!.label,
+          }
+        : undefined;
+    };
+  if (b.from.startsWith('lrn_')) {
+    // they may have taken it back since: then there is nothing to name
+    const f = forkOf((await t.one(sql`select kind from learnt where id = ${b.from}`))?.kind ?? '', l);
+    return (_, o) => (f ? { title: f.title, chose: f.options[WAYS.indexOf(o)]?.label ?? '' } : undefined);
+  }
+  const q = await t.one(sql`select data from questions where id = ${b.from} and kind in ('fork', 'lent')`);
   const d = q?.data as ForkData | undefined;
   return (_, o) => d && { title: d.title, chose: d.options[WAYS.indexOf(o)]?.label ?? '' };
 }
@@ -182,18 +212,18 @@ export async function reason(
   l: Lang,
 ): Promise<{ line: string; title?: string; chose?: string } | null> {
   const b = openBecause(why);
-  return becauseText(b, l, await titled(t, b));
+  return becauseText(b, l, await titled(t, b, l));
 }
-const plain = (s: string): string =>
+export const plain = (s: string): string =>
   s
     .toLocaleLowerCase('tr')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-const sameWays = (a: Fork['options'], b: Fork['options']): boolean =>
+export const sameWays = (a: Fork['options'], b: Fork['options']): boolean =>
   a.length === b.length && a.every((x) => b.some((y) => y.label === x.label));
 
-export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): Promise<Decided> {
-  const say = (en: string, tr: string): string => (l === 'tr' ? tr : en);
+/** A fork as an agent has put it, cleaned of secrets, names and signs, in the shape the point reads. */
+export function forkFrom(x: ForkIn): Fork {
   const fork: Fork = {
     title: tidy(x.title, 80),
     text: tidy(x.situation, 600),
@@ -207,6 +237,15 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
   const labels = fork.options.map((o) => o.label);
   if (new Set(labels).size < labels.length || labels.some((w) => !w) || !fork.title)
     throw new Fail(400, 'bad_fork', 'It needs a title and at least two different ways on.');
+  return fork;
+}
+
+export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): Promise<Decided> {
+  // somebody else's echo is asked by its name, and never answered by this person's own
+  if (x.as && !(await isOwn(c, u.id, handleOf(x.as)))) return askEcho(c, u, cl, x, l);
+  const say = (en: string, tr: string): string => (l === 'tr' ? tr : en);
+  const fork = forkFrom(x);
+  const labels = fork.options.map((o) => o.label);
   const out = await c.db.as(u.id, async (t) => {
     const hour = await t.one(
       sql`select count(*)::int as n from questions where user_id = ${u.id} and kind = 'fork' and created_at > ${iso(c.now() - 3_600_000)}`,
@@ -252,7 +291,7 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
     const n = ways.length;
     const S = u.settings;
     const shut = !!(S.pilot || S.paused || c.env.hold);
-    const bears = kn.choices >= BEARS.choices && kn.est.point.ways >= BEARS.ways;
+    const bears = bearsOn(kn);
     const over = await ahead(t, u.id);
     const sure = p >= clear(n) + over;
     const tilts = p >= leaning(n) + over;
@@ -285,6 +324,7 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
           sql`update questions set data = data || ${json(take ? { taken: true } : { alone: true, ...(own ? { own } : {}) })} where id = ${id}`,
         );
     } else {
+      const hidden = await dark.guess(t, u, kn.est, item); // sealed beside this one and told to nobody; nothing below reads it
       const payload: SealedPayload = {
         seal_id: newId('seal'),
         request: id,
@@ -295,6 +335,7 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
         baseline_rule_p: Math.round(1e4 / n) / 1e4,
         options: a.probs,
         ...(a.because ? { why: packBecause(a.because) } : {}),
+        ...(hidden ? { shadow: hidden.commitment } : {}),
         created_at: now,
       };
       const s = seal(payload);
@@ -316,6 +357,7 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
       await t.run(
         sql`insert into questions (id, user_id, kind, data, client, created_at) values (${id}, ${u.id}, 'fork', ${json(data)}, ${cl.name}, ${now})`,
       );
+      if (hidden) await dark.keep(t, u.id, id, hidden, now);
       // only so many can wait: the ones that were waiting longest make room
       await t.run(
         sql`update questions set status = 'dropped' where user_id = ${u.id} and kind = 'fork' and status in ('open', 'shown') and id not in (select id from questions where user_id = ${u.id} and kind = 'fork' and status in ('open', 'shown') order by created_at desc limit ${FORKS.waiting})`,
@@ -360,8 +402,8 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
                   )
                 : !bears
                   ? say(
-                      `They have answered ${kn.choices + kn.forks} questions so far, which is too few to choose for them.`,
-                      `Şimdiye kadar ${kn.choices + kn.forks} soru cevapladı, onun yerine seçmek için az.`,
+                      `They have answered ${kn.choices + kn.forks} questions so far${kn.past ? `, and ${kn.past} choices were read out of their past reviews` : ''}, which is too few to choose for them.`,
+                      `Şimdiye kadar ${kn.choices + kn.forks} soru cevapladı${kn.past ? `, geçmiş incelemelerinden de ${kn.past} seçim okundu` : ''}. Onun yerine seçmek için az.`,
                     )
                   : unseen && (sure || leans)
                     ? say(
@@ -402,7 +444,7 @@ export async function decide(c: Ctx, u: User, cl: Client, x: ForkIn, l: Lang): P
       client: cl.name,
       short: r.sealed,
     });
-  return r;
+  return { ...r, settled: [...r.settled, ...(await heard(c, u, cl))] };
 }
 const TONIGHT =
   'It is in their next round of the game, and you will hear here if they would have gone another way.';
@@ -448,8 +490,10 @@ async function settledFor(t: Tx, u: User, cl: Client): Promise<Settled[]> {
     };
   });
 }
-export const settledSince = (c: Ctx, u: User, cl: Client): Promise<Settled[]> =>
-  c.db.as(u.id, (t) => settledFor(t, u, cl));
+export const settledSince = async (c: Ctx, u: User, cl: Client): Promise<Settled[]> => [
+  ...(await c.db.as(u.id, (t) => settledFor(t, u, cl))),
+  ...(await heard(c, u, cl)),
+];
 
 /** They were asked in the conversation itself, and the agent says which way they went. It opens the envelope. */
 export async function chose(

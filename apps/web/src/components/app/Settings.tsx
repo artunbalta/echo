@@ -7,7 +7,7 @@ import { startRegistration } from '@simplewebauthn/browser';
 import { ask } from '@/lib/api';
 import { oops } from '@/lib/oops';
 import { sayIn, type Lang } from '@/lib/say';
-import { agentName, day, nameOf, when } from '@/lib/work';
+import { agentName, clock, day, nameOf, when } from '@/lib/work';
 import Leaves from './Leaves';
 import Wire, { type Sent } from './Wire';
 import s from './App.module.css';
@@ -42,6 +42,20 @@ interface Props {
     removed: string[];
   };
   wire: Sent[];
+  /** where their echo has been in the village, sent there by their agents */ walks: {
+    id: string;
+    out: boolean;
+    place: string;
+    room: string;
+    watch: string;
+    since: string;
+    until: string;
+    seen: {
+      met: { way: string | null; done: boolean }[];
+      said: string[];
+      story?: { metres: number; went: { what: string }[]; with: { what: string }[] };
+    } | null;
+  }[];
 }
 const MODE: Record<string, [string, string]> = {
   default: ['manual mode', 'manuel mod'],
@@ -508,6 +522,101 @@ export default function Settings(x: Props) {
         </div>
       </section>
 
+      <section className={r.set} id="village">
+        <div>
+          <h2>{t('Your echo in the village', 'Köydeki yankın')}</h2>
+          <p>{t('It can walk around there while you are out.', 'Sen dışarıdayken orada gezebilir.')}</p>
+        </div>
+        <div>
+          <ul>
+            {flip(
+              'echo_out',
+              t('My agents may send it for a walk', 'Ajanlarım onu gezmeye yollayabilir'),
+              t(
+                'When you ask for it. Leave the village open in a tab: what it has learned of you is in that browser and not with us.',
+                'Sen istediğinde. Köyü bir sekmede açık bırak: seni öğrendiği her şey o tarayıcıda durur, bizde değil.',
+              ),
+            )}
+            {x.walks.map((w) => {
+              const met = w.seen?.met ?? [];
+              const did = met.filter((m) => m.done).length;
+              const held = met.filter((m) => !m.done && m.way).length;
+              const story = w.seen?.story;
+              const names = (of: { what: string }[]) => of.map((l) => l.what).join(', ');
+              const of = (n: number, en: string, tr: string) => (n ? `, ${t(en, tr)}` : '');
+              const lines = w.seen?.said.length ?? 0;
+              const what = [
+                story && t(`Walked ${story.metres} m.`, `${story.metres} m yürüdü.`),
+                story?.went.length &&
+                  t(`Stopped at: ${names(story.went)}.`, `Uğradığı yerler: ${names(story.went)}.`),
+                story?.with.length && t(`With: ${names(story.with)}.`, `Yanındakiler: ${names(story.with)}.`),
+                met.length
+                  ? t(
+                      `Met ${met.length} thing${met.length === 1 ? '' : 's'}`,
+                      `${met.length} şeyle karşılaştı`,
+                    ) +
+                    of(did, `did something about ${did}`, `${did} tanesinde bir şey yaptı`) +
+                    of(held, `held back at ${held}`, `${held} tanesinde geri durdu`) +
+                    '.'
+                  : !story && t('Met nothing.', 'Hiçbir şeyle karşılaşmadı.'),
+                lines && t(`Said ${lines} line${lines === 1 ? '' : 's'}.`, `${lines} cümle söyledi.`),
+              ]
+                .filter(Boolean)
+                .join(' ');
+              return (
+                <li key={w.id}>
+                  <span>
+                    {w.place}, {day(w.since, lang, x.user.tz)}, {clock(w.since, lang, x.user.tz)}
+                    <small>
+                      {w.out
+                        ? t(
+                            `It is there now. Back by ${clock(w.until, lang, x.user.tz)} at the latest.`,
+                            `Şu an orada. En geç ${clock(w.until, lang, x.user.tz)} gibi döner.`,
+                          )
+                        : !w.seen
+                          ? t('What it did is kept in the village.', 'Ne yaptığı köyde duruyor.')
+                          : what}
+                    </small>
+                  </span>
+                  {w.out && <a href={w.watch}>{t('Watch it', 'İzle')}</a>}
+                </li>
+              );
+            })}
+            {x.walks.some((w) => !w.out) && (
+              <li>
+                <span>{t('These walks', 'Bu yürüyüşler')}</span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(() => ask('/walks', undefined, 'DELETE'))}
+                >
+                  {t('Forget them', 'Unut')}
+                </button>
+              </li>
+            )}
+          </ul>
+          <ul style={{ marginTop: 22 }}>
+            {flip(
+              'shadow',
+              t(
+                'Ask whether my play says anything about my work',
+                'Oyunum işim hakkında bir şey söylüyor mu, bakılsın',
+              ),
+              t(
+                'Nobody knows if it does. With your yes, 64 numbers about how your echo plays leave your browser once a day, and a second guess is sealed beside each real one. Nobody is shown it, not even you, and nothing is done with it. Off deletes all of it.',
+                'Kimse bilmiyor. Evet dersen yankının nasıl oynadığını anlatan 64 sayı günde bir tarayıcından çıkar, her gerçek tahminin yanına da ikinci bir tahmin mühürlenir. Onu kimse görmez, sen de görmezsin, onunla hiçbir şey yapılmaz. Kapatınca hepsi silinir.',
+              ),
+            )}
+          </ul>
+          <p className={r.say} style={{ marginTop: 22 }}>
+            {t(
+              'What it may do there it has earned there, and no agent can change that. Nothing it does there lets an agent do more here.',
+              'Orada ne yapabileceğini orada kazandı, hiçbir ajan bunu değiştiremez. Orada yaptığı hiçbir şey de burada bir ajana daha fazla izin vermez.',
+            )}
+          </p>
+        </div>
+      </section>
+
       <section className={r.set} id="letters">
         <div>
           <h2>{t('Letters', 'Mektuplar')}</h2>
@@ -537,7 +646,7 @@ export default function Settings(x: Props) {
             </li>
             {flip(
               'reminders',
-              t('Remind me of the evening ferry', 'Akşam vapurunu hatırlat'),
+              t('Remind me of the evening minute', 'Akşam dakikasını hatırlat'),
               t('Three scenes, about a minute.', 'Üç sahne, bir dakika kadar.'),
             )}
           </ul>
@@ -651,6 +760,10 @@ export default function Settings(x: Props) {
             <li>
               <span>{t('Team', 'Takım')}</span>
               <Link href="/app/team">{t('Open', 'Aç')}</Link>
+            </li>
+            <li>
+              <span>{t('Your echo at work', 'Yankın takımda')}</span>
+              <Link href="/app/echo">{t('Open', 'Aç')}</Link>
             </li>
           </ul>
           <form

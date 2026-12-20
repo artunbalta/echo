@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { PRICES } from '@forenod/api/prices.ts';
 import { ask } from '@/lib/api';
+import { usd } from '@/lib/money';
 import { oops } from '@/lib/oops';
 import { sayIn, type Lang } from '@/lib/say';
 import { nameOf } from '@/lib/work';
@@ -40,36 +42,19 @@ export function Portal({ lang, text, plain }: { lang: Lang; text: string; plain?
     </>
   );
 }
-const usd = (n: number, lang: Lang): string =>
-  lang === 'tr' ? `${n.toLocaleString('tr-TR')} $` : `$${n.toLocaleString('en-US')}`;
-/** What can be changed without leaving the page: how often to pay and, for a team, for how many. Each one says what it costs before it is pressed. */
-export function Change({
-  lang,
-  cycle,
-  founding,
-  seats,
-  taken,
-}: {
-  lang: Lang;
-  cycle: string | null;
-  founding: boolean;
-  seats: number | null;
-  taken: number | null;
-}) {
+/** How often somebody pays for their own Pro. It says what that costs before it is pressed. A team's size is another matter (Sizes.tsx). */
+export function Change({ lang, cycle, founding }: { lang: Lang; cycle: string | null; founding: boolean }) {
   const t = sayIn(lang);
   const router = useRouter();
   const year = cycle === 'year';
-  const team = seats !== null;
-  const least = Math.max(3, taken ?? 3);
-  const [n, setN] = useState(seats ?? 1);
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState('');
-  const go = async (body: object) => {
+  const go = async (price: string) => {
     setBusy(true);
     setBad('');
     try {
-      await ask('/billing/change', body);
+      await ask('/billing/change', { price });
       setSure(false);
       router.refresh();
     } catch (e: any) {
@@ -80,42 +65,16 @@ export function Change({
       setBusy(false);
     }
   };
-  const a = team ? n : 1;
-  const cost = (y: boolean) =>
-    y
-      ? t(`${usd((team ? 288 : 144) * a, lang)} a year`, `yılda ${usd((team ? 288 : 144) * a, lang)}`)
-      : t(`${usd((team ? 30 : 15) * a, lang)} a month`, `ayda ${usd((team ? 30 : 15) * a, lang)}`);
+  const monthly = t(
+    `${usd(PRICES.pro_month.amount, lang)} a month`,
+    `ayda ${usd(PRICES.pro_month.amount, lang)}`,
+  );
+  const yearly = t(
+    `${usd(PRICES.pro_year.amount, lang)} a year`,
+    `yılda ${usd(PRICES.pro_year.amount, lang)}`,
+  );
   return (
     <div id="change" className={s.change}>
-      {team && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (n !== seats) void go({ seats: n });
-          }}
-        >
-          <label htmlFor="seats">
-            {t('People', 'Kişi')}
-            <small>
-              {n === seats
-                ? t(`${taken} of ${seats} seats are in use.`, `${seats} yerin ${taken} tanesi dolu.`)
-                : `${cost(year)}. ${t('The difference is on the next bill.', 'Fark, sonraki faturada.')}`}
-            </small>
-          </label>
-          <span>
-            <input
-              id="seats"
-              type="number"
-              min={least}
-              max={500}
-              value={n}
-              onChange={(e) => setN(Math.max(1, Math.min(500, Math.floor(Number(e.target.value)) || 1)))}
-              onBlur={() => setN((x) => Math.max(least, x))}
-            />
-            {n !== seats && <button disabled={busy || n < least}>{t(`Change to ${n}`, `${n} yap`)}</button>}
-          </span>
-        </form>
-      )}
       {founding ? (
         <div>
           <p>
@@ -138,12 +97,12 @@ export function Change({
               {sure
                 ? year
                   ? t(
-                      `${cost(false)}, starting today. What is left of the year pays for the months to come.`,
-                      `Bugünden başlayarak ${cost(false)}. Yıldan kalan, gelecek ayları öder.`,
+                      `${monthly}, starting today. What is left of the year pays for the months to come.`,
+                      `Bugünden başlayarak ${monthly}. Yıldan kalan, gelecek ayları öder.`,
                     )
                   : t(
-                      `${cost(true)}, starting today, less what is left of this month.`,
-                      `Bugünden başlayarak ${cost(true)}, bu aydan kalan düşülür.`,
+                      `${yearly}, starting today, less what is left of this month.`,
+                      `Bugünden başlayarak ${yearly}, bu aydan kalan düşülür.`,
                     )
                 : year
                   ? ''
@@ -153,11 +112,7 @@ export function Change({
           <span>
             {sure ? (
               <>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => go({ price: `${team ? 'team' : 'pro'}_${year ? 'month' : 'year'}` })}
-                >
+                <button type="button" disabled={busy} onClick={() => go(year ? 'pro_month' : 'pro_year')}>
                   {year ? t('Yes, monthly', 'Evet, aylık') : t('Yes, yearly', 'Evet, yıllık')}
                 </button>
                 <button type="button" disabled={busy} onClick={() => setSure(false)}>
@@ -381,6 +336,15 @@ export function Acts({
                 t('Cancel at the end of the period', 'Dönem sonunda iptal et'),
                 t('Pro stays until then.', 'O güne kadar Pro sürer.'),
               ))}
+        {!over &&
+          row(
+            'month',
+            t('The next month comes', 'Sonraki ay gelsin'),
+            t(
+              'The next bill is made. If it was cancelled, it ends now.',
+              'Sonraki fatura kesilir. İptal edildiyse şimdi biter.',
+            ),
+          )}
         {!over &&
           (late
             ? row(

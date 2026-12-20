@@ -7,7 +7,7 @@ export type Flags = Record<string, string | boolean>;
 export function readArgs(argv: string[]): { words: string[]; f: Flags } {
   const words: string[] = [];
   const f: Flags = {};
-  const takes = new Set(['server', 'agent', 'lang', 'for', 'out']);
+  const takes = new Set(['server', 'agent', 'lang', 'for', 'out', 'repo', 'since', 'forget']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === '--') {
@@ -20,10 +20,13 @@ export function readArgs(argv: string[]): { words: string[]; f: Flags } {
     else if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split(/=(.*)/s) as [string, string | undefined];
       if (k.startsWith('no-')) f[k.slice(3)] = false;
-      else
-        f[k] =
+      else {
+        const x =
           v ??
           (takes.has(k) && argv[i + 1] !== undefined && !argv[i + 1]!.startsWith('--') ? argv[++i]! : true);
+        // several repositories may be named, one flag each
+        f[k] = k === 'repo' && typeof f.repo === 'string' && typeof x === 'string' ? `${f.repo},${x}` : x;
+      }
     } else words.push(a);
   }
   return { words, f };
@@ -52,6 +55,20 @@ function help(): void {
         'ajanın son zamanda ne yaptı; bu bilgisayarda sayılır',
       ),
     ],
+    [
+      'lookback --team',
+      t(
+        'the same for a team: a line of counts from each, added up into one page',
+        'ekip için: herkesten sayılardan bir satır, hepsi tek sayfada toplanır',
+      ),
+    ],
+    [
+      'lookback github --since <day>',
+      t(
+        'whether fewer changes go back from your reviews than before that day',
+        'incelemelerinden o günden öncesine göre daha az mı değişiklik geri dönüyor',
+      ),
+    ],
   ]);
   part(t('Every day', 'Her gün'), [
     ['status', t('how things stand', 'durum')],
@@ -64,6 +81,21 @@ function help(): void {
     ['statusline', t('a line in Claude Code', 'Claude Code’da bir satır')],
   ]);
   part(t('Yours', 'Senin'), [
+    [
+      'learn github',
+      t(
+        'let your echo learn from your own past reviews; you see what goes before it goes',
+        'yankın geçmiş incelemelerinden öğrensin; ne gideceğini gitmeden görürsün',
+      ),
+    ],
+    [
+      'learn github --test',
+      t(
+        'first try it on your own past: the score, and nothing kept or sent',
+        'önce kendi geçmişinde dene: yalnız puan, saklanan ve giden bir şey yok',
+      ),
+    ],
+    ['learn --list, --forget', t('see it, or delete it', 'gör ya da sil')],
     [
       'profile',
       t(
@@ -149,7 +181,17 @@ export async function command(argv: string[]): Promise<number> {
     case 'watch':
       return (await import('./watch.ts')).watch();
     case 'lookback':
-      return (await import('./lookback.ts')).lookback(f);
+      // the first line may come as the value of --team
+      return f.team
+        ? (await import('./lookteam.ts')).team(
+            [f.team, ...words.slice(1)].filter((x) => typeof x === 'string'),
+            f,
+          )
+        : a1 === 'github'
+          ? (await import('./back.ts')).back(f)
+          : (await import('./lookback.ts')).lookback(f);
+    case 'learn':
+      return (await import('./learn.ts')).learn(f, words.slice(1));
     case 'rehearse':
       return (await import('./rehearse.ts')).rehearse(f, a1);
     case 'profile':

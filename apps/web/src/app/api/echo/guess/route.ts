@@ -22,13 +22,14 @@ import { roomOfRequest, worldKey } from "@echo/shared";
 import { GUESS_LIMITS, LINES_SHOWN, guessLine, mockGuess, readTurns, sealGuess, type SealedGuess } from "@/lib/knowable/talkGuess";
 import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { identitySecrets, subjectOf, subjectRejection } from "@/lib/subject";
+import { keyOf } from "@/lib/sealed";
 import { villageStore } from "@/lib/villageStore";
 import { loadVillage, verifyConversation } from "@/lib/villageTalk";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const KEY = process.env.ANTHROPIC_API_KEY ?? "";
+const key = () => keyOf("ANTHROPIC_API_KEY");
 const CELL = /^[0-9a-f]{15}$/;
 const PERSON = /^[0-9a-f]{16}$/;
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
   if (!secret) return bad("identity_unconfigured", 503);
 
   const deployed = process.env.NODE_ENV === "production" || !!process.env.VERCEL_ENV;
-  if (!KEY && deployed) return bad("no_model", 503);
+  if (!key() && deployed) return bad("no_model", 503);
   const rate = await rateLimit(req, { bucket: "echo-guess", windowMs: 10 * 60 * 1000, max: 100, onUnavailable: deployed ? "deny" : "allow" });
   if (!rate.ok) {
     const { body: error, status } = rateLimitRejection(rate);
@@ -78,12 +79,12 @@ export async function POST(req: Request) {
   const villager = loaded?.village.settlement.people.find((p) => p.id === person)?.given ?? "The villager";
   let made: { say: string; sure: number } | null;
   let source: SealedGuess["source"] = "model";
-  if (!KEY) {
+  if (!key()) {
     made = mockGuess(lines);
     source = "mock";
   } else {
     try {
-      made = await guessLine(KEY, lines, turns, villager);
+      made = await guessLine(key(), lines, turns, villager);
     } catch (err) {
       console.warn("[echo-guess] failed:", (err as Error).message);
       return bad("no_guess", 502);

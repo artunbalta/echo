@@ -5,7 +5,7 @@ import Link from "next/link";
 import { setLang } from "@/lib/lang";
 import { useServedLang } from "@/lib/servedLang";
 import { PrintFooter } from "@/components/site/PrintNav";
-import { MEET_PATH } from "@/lib/openVillage";
+import { MEET_PATH, OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { ReturnEntry } from "@/components/first/ReturnEntry";
 import Join from "./Join";
 import Film from "./Film";
@@ -129,8 +129,8 @@ export default function Landing() {
                 : "Can a friend predict your next three choices better than ECHO?"}
             </p>
             <div className={s.actions}>
-              <Link href="/echo/first#play" data-first-play onClick={chooseLanguage} className={s.play}>
-                {tr ? "Oyna" : "Play"} <Arrow />
+              <Link href={OPEN_VILLAGE_PATH} prefetch={false} data-first-play onClick={chooseLanguage} className={s.play}>
+                {tr ? "Dünyaya gir" : "Enter the world"} <Arrow />
               </Link>
               <Link href="/echo/first#invite" data-first-invite onClick={chooseLanguage} className={s.friend}>
                 {tr ? "Arkadaşını davet et" : "Invite a friend"}
@@ -138,7 +138,7 @@ export default function Landing() {
             </div>
             <ReturnEntry lang={lang} />
             <div className={s.hint}>
-              {tr ? "Dört karar, sonra köy. Üyelik gerekmez." : "Four choices, then the village. No account needed."}
+              {tr ? "Doğrudan içeri girersin. Üyelik gerekmez." : "You walk straight in. No account needed."}
             </div>
           </div>
           <Faces />

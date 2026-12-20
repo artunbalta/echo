@@ -18,6 +18,8 @@ export interface Shown {
   /** a fork of their own project, and whether the agent has already gone one way, for them or by itself */ project?: string;
   taken?: boolean;
   alone?: boolean;
+  /** a teammate's, brought to the echo they have lent: whose it was, and whether it only keeps score */
+  lent?: { by: string | null; quiet?: boolean };
 }
 /** the first crossing, the ferry of the day, five more, what the agent decided, and the questions it never asked */
 export type Kind = 'onboarding' | 'daily' | 'more' | 'turn' | 'back';
@@ -82,9 +84,16 @@ export interface Result {
   streak: number;
   total: number;
   self: Asked[] | null;
-  daily?: { closer: string[]; moved?: number };
+  daily?: { closer: string[] };
   back?: { first: string[]; fine: string[]; guard: { always: string[]; predicted: boolean; budget: number } };
-  turn?: { taken: number; same: number; alone: number; asked: number; left: number };
+  turn?: {
+    taken: number;
+    same: number;
+    alone: number;
+    asked: number;
+    left: number;
+    lent?: { asked: number; said: number; same: number; would: number };
+  };
 }
 export interface Started {
   session: string;

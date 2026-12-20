@@ -5,6 +5,8 @@
  */
 import "server-only";
 
+import { keyOf } from "@/lib/sealed";
+
 /**
  * Read the ML service config at REQUEST time (not module scope). Two reasons:
  *   1. A Vercel env var added/changed in the dashboard takes effect on the next invocation,
@@ -16,8 +18,8 @@ import "server-only";
  */
 function mlConfig(): { url: string; token: string } {
   return {
-    url: (process.env.ML_SERVICE_URL ?? "").trim().replace(/\/+$/, ""),
-    token: (process.env.ML_SERVICE_TOKEN ?? "").trim(),
+    url: keyOf("ML_SERVICE_URL").trim().replace(/\/+$/, ""),
+    token: keyOf("ML_SERVICE_TOKEN").trim(),
   };
 }
 

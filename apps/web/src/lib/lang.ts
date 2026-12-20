@@ -33,7 +33,7 @@ let chosen: Lang | null | undefined;
 const listeners = new Set<() => void>();
 
 /** What the person chose here, or null if they have chosen nothing. */
-function choice(): Lang | null {
+export function choice(): Lang | null {
   if (chosen !== undefined) return chosen;
   let kept: string | null = null;
   try {
@@ -41,6 +41,8 @@ function choice(): Lang | null {
   } catch {
     // nothing kept
   }
+  // a choice made on a page the server built (the site's switch, a link with ?lang=) is in the cookie alone
+  if (kept === null && typeof document !== "undefined") kept = /(?:^|; )(?:echo\.lang|lang)=(en|tr)/.exec(document.cookie)?.[1] ?? null;
   chosen = kept === "tr" || kept === "en" ? kept : null;
   return chosen;
 }

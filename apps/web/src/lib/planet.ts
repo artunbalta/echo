@@ -9,8 +9,8 @@
  * samples. That is the whole product promise and it is kept by there being exactly one copy of it,
  * in @echo/planet, imported by both sides.
  *
- * Server-only. Building the local world measures the land in 284,004 cells, which takes about ten
- * seconds once per process, so it is cached on globalThis and survives Next's dev recompiles.
+ * Server-only. The local world measures the land in 284,004 cells when somebody first asks for some, which takes
+ * about ten seconds once per process, so it is cached on globalThis and survives Next's dev recompiles.
  */
 import "server-only";
 
@@ -37,13 +37,17 @@ export interface Planet {
   landFraction: (cell: string) => number;
   backend: "memory" | "postgres";
   /**
-   * The registry, built on first use.
+   * The registry, built on first use, and its land measured on the first question that needs it.
    *
-   * This is lazy for a reason that only showed up in production. Building it measures the land in
+   * This is lazy for a reason that only showed up in production. The land is measured in
    * 284,004 cells, which is 33 seconds on a cold serverless instance, and the landing page does not
    * need any of it: the planet is drawn from terrain, and terrain plus calibration plus the twelve
    * commons costs about two hundred milliseconds. Making every caller of planet() pay for the
    * registry meant the hero waited half a minute for a number it does not show.
+   *
+   * Nor does a parcel's page: it asks whose the land is, and `parcelOf` answers without measuring. It did not, and on
+   * the first visit to a server just started the village stood there for half a minute with the network's file queued
+   * behind the land (registry-store.ts).
    */
   registry(): ParcelRegistry;
 }
@@ -58,7 +62,7 @@ const SEED = process.env.PLANET_SEED ?? "echo-capacity-1";
  * change, which presents as a route reading a property that the running code adds and the cached
  * object does not have. Versioning the key is cheaper than remembering to restart.
  */
-const PLANET_CACHE_VERSION = 3;
+const PLANET_CACHE_VERSION = 4;
 
 const g = globalThis as unknown as { __echoPlanet?: { version: number; seed: string; planet: Planet } };
 
@@ -98,11 +102,7 @@ export function planet(): Planet {
     landFraction,
     backend: "memory",
     registry: () => {
-      if (!registry) {
-        const t = Date.now();
-        registry = new MemoryRegistry(world, landFraction);
-        console.log(`[planet] seeded the registry in ${((Date.now() - t) / 1000).toFixed(1)}s`);
-      }
+      registry ??= new MemoryRegistry(world, landFraction, undefined, (ms) => console.log(`[planet] seeded the registry in ${(ms / 1000).toFixed(1)}s`));
       return registry;
     },
   };

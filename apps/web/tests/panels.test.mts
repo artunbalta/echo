@@ -4,7 +4,7 @@
  * What people shown the village could not do was find anything: the envelopes, the mirror, the friends'
  * panel and the report each had a frame, a place on the screen and a way of closing of their own, two
  * could be open one over the other, and nothing on one led to another. So what is pinned here is the
- * one answer to "what is open" (`lib/panels.ts`), the one frame with the echo's four pages as tabs
+ * one answer to "what is open" (`lib/panels.ts`), the one frame with the echo's pages as tabs
  * (`components/world/Panel.tsx`), and that every panel asks the first and wears the second.
  *
  * Run:  node --import tsx --test apps/web/tests/panels.test.mts
@@ -18,7 +18,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
-import { closePanel, ECHO_TABS, openPanel, panelNow, togglePanel } from "../src/lib/panels";
+import { closePanel, ECHO_TABS, openPanel, panelNow, setTabs, tabsNow, togglePanel } from "../src/lib/panels";
 
 const PanelModule = await import("../src/components/world/Panel");
 const EchoPanel = ((PanelModule as unknown as { default: { default?: unknown } }).default.default ?? PanelModule.default) as typeof PanelModule.default;
@@ -43,9 +43,16 @@ test("opening one panel is closing the rest, and a panel closes only itself by n
   assert.equal(panelNow(), null);
 });
 
-test("the echo's four pages share one row of tabs and one cross; the report has its title instead", () => {
-  const html = renderToStaticMarkup(createElement(EchoPanel, { tab: "portrait", label: "The mirror", children: createElement("p", null, "inside") }));
-  for (const name of ECHO_TABS) assert.match(html, new RegExp(`data-echo-tab="${name}"`), `no tab for ${name}`);
+test("the echo's pages share one row of tabs and one cross; the report has its title instead", () => {
+  const draw = () => renderToStaticMarkup(createElement(EchoPanel, { tab: "portrait", label: "The mirror", children: createElement("p", null, "inside") }));
+  const tabs = (html: string) => Array.from(html.matchAll(/data-echo-tab="(\w+)"/g), (m) => m[1]);
+  // What a page has is the page's to say (C116, C118): the open village learns, has no guesses and no reading along named lines; a demo the other way round.
+  setTabs({ live: true, guesses: false });
+  assert.deepEqual(tabs(draw()), ["live", "friends", "privacy"]);
+  setTabs({ live: false, guesses: true });
+  const html = draw();
+  assert.deepEqual(tabs(html), ["guesses", "portrait", "friends", "privacy"]);
+  assert.deepEqual([...tabsNow()], ECHO_TABS.filter((name) => name !== "live"));
   assert.equal((html.match(/aria-selected="true"/g) ?? []).length, 1);
   assert.match(html, /data-echo-tab="portrait"[^>]*aria-selected="true"/);
   assert.equal((html.match(/data-panel-close/g) ?? []).length, 1);
@@ -61,7 +68,7 @@ test("the echo's four pages share one row of tabs and one cross; the report has 
 });
 
 test("every panel over the world asks the one answer and wears the one frame", () => {
-  for (const file of ["components/world/Envelopes.tsx", "components/world/Mirror.tsx", "components/world/EchoPairs.tsx", "components/world/ReportPanel.tsx"]) {
+  for (const file of ["components/world/Envelopes.tsx", "components/world/Learning.tsx", "components/world/Mirror.tsx", "components/world/EchoPairs.tsx", "components/world/ReportPanel.tsx"]) {
     const s = src(file);
     assert.match(s, /usePanel\(\)/, `${file} keeps an open of its own`);
     assert.match(s, /<EchoPanel\b/, `${file} draws a frame of its own`);

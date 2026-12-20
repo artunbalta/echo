@@ -13,12 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const [{ lang, t }, who, env] = [await here(), await me(), await site()];
   if (!who.user) redirect('/signin?next=/app/settings');
-  const [over, con, prof, keys, wire] = await Promise.all([
+  const [over, con, prof, keys, wire, walks] = await Promise.all([
     load('/overview'),
     load('/connections'),
     load('/profile'),
     load('/auth/passkeys'),
     load('/record/wire'),
+    load('/walks'),
   ]);
   return (
     <Paper app on="/app/settings">
@@ -37,6 +38,7 @@ export default async function Page() {
           passkeys={keys.data}
           profile={prof.data}
           wire={wire.ok ? wire.data : []}
+          walks={walks.ok ? walks.data : []}
         />
       </div>
     </Paper>

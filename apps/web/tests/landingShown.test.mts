@@ -74,14 +74,14 @@ test("trying one keeps nothing and calls from the one thing it saw", () => {
   for (const lang of ["en", "tr"]) assert.match(src, new RegExp(`${lang}: \\{\\s*title:`));
 });
 
-test("the bilingual film plays locally on demand and ends on the first choice", () => {
+test("the bilingual film plays locally on demand and ends at the world's door", () => {
   const player = code("src/app/(village)/_landing/Film.tsx");
   const art = code("src/app/(village)/_landing/filmFrames.ts");
   assert.match(player, /useServedLang\(\)/);
   assert.match(player, /<audio preload="none"[^>]+src="\/film\/the-dot\.m4a"/);
   assert.ok(statSync(resolve(WEB, "public/film/the-dot.m4a")).size > 10000);
   assert.match(player, /prefers-reduced-motion: reduce/);
-  assert.match(player, /href="\/echo\/first#play"/);
+  assert.match(player, /href=\{OPEN_VILLAGE_PATH\}/);
   assert.match(player, /<summary>/);
   assert.match(art, /Helvetica Neue/);
   assert.doesNotMatch(player + art, /<iframe|https?:|Jersey|Pixelify|navigator\.language/);
@@ -95,6 +95,9 @@ test("both languages have the same story, film, experiment and route to the vill
   assert.match(landing, /<h1>[^]*?Seni en iyi[^]*?Who knows/);
   assert.doesNotMatch(landing, /<img|<video|HeroPlanet|font-display/);
   assert.match(landing, /prefers-reduced-motion: no-preference/);
+  // Every way on from the front page is into the world itself (C116): the main button, the film's end, the scene's, the book's.
+  for (const file of ["Landing", "Film", "TryOne", "LegendBook"]) assert.match(code(`src/app/(village)/_landing/${file}.tsx`), /href=\{OPEN_VILLAGE_PATH\}/, file);
+  for (const file of ["Film", "TryOne", "LegendBook"]) assert.doesNotMatch(code(`src/app/(village)/_landing/${file}.tsx`), /echo\/first/, file);
   assert.match(village, /IntersectionObserver/);
   assert.match(village, /<CharacterSelect/);
   assert.match(code("src/game/planet/PlanetGlobe.ts"), /!this.options.reducedMotion/);
