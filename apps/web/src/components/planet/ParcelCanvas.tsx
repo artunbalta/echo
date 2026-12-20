@@ -84,6 +84,7 @@ import { useWalk } from "@/components/world/useWalk";
 import { useWords } from "@/components/world/useWords";
 import { EnvelopeAsides, EnvelopeChip, EnvelopesPanel, LEAVING_AT, useEnvelopes } from "@/components/world/Envelopes";
 import ReportPanel from "@/components/world/ReportPanel";
+import GamesRail from "@/components/world/GamesRail";
 import Interact from "@/components/world/Interact";
 import Gatherings from "@/components/world/Gatherings";
 import { EchoBar, RoomReadiness } from "@/components/world/Readiness";
@@ -665,6 +666,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         </>
       )}
       <ReportPanel cell={here} />
+      {pilot || preview || demo ? null : <GamesRail />}
 
       {/* Exactly one of these two is ever passed, and which one IS the mode: reactions where there
           are stations to react, the walk tally where there are none. Not in a pilot visit (C75), nor
