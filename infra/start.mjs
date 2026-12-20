@@ -1,4 +1,5 @@
-// `npm start`: the whole of Forenod on this computer, at http://localhost:4747.
+// `npm start`: the whole of Forenod on this computer, at http://localhost:4747, and the rooms of its village at
+// ws://localhost:2567, where people meet (infra/rooms.mjs).
 // The website, the API and the MCP server are one program here, and the database is a folder (.data).
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -6,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { openRooms, roomsAddress } from './rooms.mjs';
 import { closeTheTable, withTheTable } from './table.mjs';
 
 const root = resolve(import.meta.dirname, '..'),
@@ -161,13 +163,41 @@ if (!own) {
 
 // On somebody's own computer, what is asked at the table ten friends sit at reaches nobody (infra/table.mjs).
 if (!process.env.APP_URL) closeTheTable();
+// There the rooms open beside the site too, unless they are open already; they close with it.
+const rooms = process.env.APP_URL ? null : roomsAddress(root);
+const roomsOpen = rooms?.here
+  ? openRooms({
+      root,
+      port: rooms.port,
+      web: app,
+      loud: args.includes('--loud'),
+      onClose: (said) => console.error(`\n  The rooms closed. Their last words:\n    ${said.join('\n    ')}\n`),
+    })
+  : null;
+let open = [],
+  stopping = false;
+const stop = async () => {
+  if (stopping) return;
+  stopping = true;
+  // the rooms first: what happened in them goes to the site as they close
+  await (await roomsOpen)?.stop();
+  for (const s of open) s?.close();
+  for (const s of open) s?.closeAllConnections?.();
+  const G = globalThis;
+  Promise.resolve(G.__forenod)
+    .then((c) => c?.db?.close?.())
+    .catch(() => {})
+    .finally(() => process.exit(0));
+  setTimeout(() => process.exit(0), 3000).unref();
+};
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, stop);
 const next = createRequire(join(web, 'package.json'))('next');
 const server = next({ dev: false, dir: web, hostname: 'localhost', port });
 await server.prepare();
 const handle = process.env.APP_URL ? server.getRequestHandler() : withTheTable(server.getRequestHandler());
 // Only this computer can reach it: signing in is easy here on purpose, so nobody else on the network may try.
 const hosts = process.env.HOST ? [process.env.HOST] : ['127.0.0.1', '::1'];
-const open = await Promise.all(
+open = await Promise.all(
   hosts.map(
     (h) =>
       new Promise((ok) => {
@@ -189,19 +219,12 @@ if (!open.some(Boolean)) {
   process.exit(1);
 }
 const on = (v) => (v ? 'live' : 'practice');
+const met = await roomsOpen;
+const roomsLine = !rooms
+  ? ''
+  : `  Rooms           ${rooms.url}${{ taken: ' is taken by another program', failed: ' did not open' }[met?.state] ?? ''}\n`;
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 console.log(
-  `\n  Forenod ${version}  It nods before you do.\n\n  Open            ${app}\n  Letters         ${process.env.RESEND_API_KEY && process.env.FORENOD_SEND === '1' ? 'sent with Resend' : `http://localhost:${port}/outbox (nothing is sent from this computer)`}\n  Payments        ${on(process.env.STRIPE_SECRET_KEY)}\n  MCP             ${process.env.MCP_URL || `${app}/mcp`}\n  Data            ${process.env.DATABASE_URL ? 'your Postgres' : process.env.FORENOD_DATA}\n\n  Connect your agents from another window:\n    npm i -g ${join(root, 'release/forenod-0.1.0.tgz')}\n    forenod init --server ${app}\n\n  Ctrl+C stops it.\n`,
+  `\n  Forenod ${version}  It nods before you do.\n\n  Open            ${app}\n${roomsLine}  Letters         ${process.env.RESEND_API_KEY && process.env.FORENOD_SEND === '1' ? 'sent with Resend' : `http://localhost:${port}/outbox (nothing is sent from this computer)`}\n  Payments        ${on(process.env.STRIPE_SECRET_KEY)}\n  MCP             ${process.env.MCP_URL || `${app}/mcp`}\n  Data            ${process.env.DATABASE_URL ? 'your Postgres' : process.env.FORENOD_DATA}\n\n  Connect your agents from another window:\n    npm i -g ${join(root, 'release/forenod-0.1.0.tgz')}\n    forenod init --server ${app}\n\n  Ctrl+C stops it.\n`,
 );
-const stop = () => {
-  for (const s of open) s?.close();
-  for (const s of open) s?.closeAllConnections?.();
-  const G = globalThis;
-  Promise.resolve(G.__forenod)
-    .then((c) => c?.db?.close?.())
-    .catch(() => {})
-    .finally(() => process.exit(0));
-  setTimeout(() => process.exit(0), 3000).unref();
-};
-process.on('SIGINT', stop);
-process.on('SIGTERM', stop);
+if (met?.state === 'failed') console.error(`  ${met.said.join('\n  ')}\n`);
