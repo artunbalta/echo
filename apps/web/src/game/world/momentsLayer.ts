@@ -73,6 +73,7 @@ import type { DirectorLayer } from "./directorLayer";
 import type { InteriorLayer } from "./interiorLayer";
 import type { LayerContext, WorldFrame, WorldLayer } from "./PlanetWorld";
 import type { ActNow, PlayerLayer } from "./playerLayer";
+import { holdBetween, onShoulder } from "./carry";
 import { BODY_M, spaceFor } from "./personalSpace";
 import { benchSeatAt, takenOn, type SeatAt } from "./seats";
 import type { SkyLayer } from "./skyLayer";
@@ -233,6 +234,13 @@ interface Figure {
   lantern?: boolean;
   load?: "jugs" | "sacks" | "staff" | "bucket";
   bucket?: number;
+  /**
+   * Held in both hands (C132): in front walking, held out to the stranger standing. It is put between the palms
+   * the body was drawn with, `drop` (rig metres) below them; nothing carried is put beside a body by a formula.
+   */
+  carry?: { thing: THREE.Object3D; how: "front" | "offer"; drop: number };
+  /** Something worn put at the figure's own place (a pack, a yoke): others make room, they are not moved. */
+  worn?: boolean;
   /** What they are working at, while they work (C98, `crowd.ts`). */
   task?: Task;
   /** Sitting on something: its top, metres above the ground (`Pose.seatM`). */
@@ -241,6 +249,8 @@ interface Figure {
 
 const WALK_MPS = 1.4;
 const RUN_MPS = 2.6;
+/** A little slower under a weight carried in both hands (C132): a basket of apples, of fish. */
+const LADEN: Partial<Record<MomentKind, number>> = { "spilled-basket": 0.82, "wrong-basket": 0.86 };
 /** Seen (C87): within this far, within this angle either side of the way the view looks, for this long. */
 const SEEN_M = 12;
 const SEEN_HALF_ANGLE = Math.PI / 3;
@@ -838,7 +848,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     if (walkIn) {
       const marks = spots(l);
       const far = Math.max(0, ...marks.map((s,i) => dist(along(entry, l.facing+Math.PI/2, (i-(marks.length-1)/2)*.8),s)));
-      l.arrive = far / (def.children ? RUN_MPS : WALK_MPS);
+      l.arrive = far / (def.children ? RUN_MPS : WALK_MPS * (LADEN[next.kind] ?? 1));
     } else l.arrive = lane === "people" ? 0.5 : 0;
     if (lane === "wayside") {
       waysides.push(l);
@@ -927,18 +937,19 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     const sinceDone = done ? t - (done.at - l.t0) : 0;
     const leaving = done ? sinceDone > 3.5 : t > MOMENTS[l.kind].lifeS;
     const leaveAt = done ? done.at - l.t0 + 3.5 : MOMENTS[l.kind].lifeS;
-    const mps = MOMENTS[l.kind].children ? RUN_MPS : WALK_MPS;
+    const laden = LADEN[l.kind] ?? 1;
+    const mps = MOMENTS[l.kind].children ? RUN_MPS : WALK_MPS * laden;
     const out: Figure[] = [];
     const arriveOrLeave = (i: number, at: P): Figure | null => {
       const from = along(l.entry, l.facing + Math.PI / 2, (i - (where.length - 1) / 2) * 0.8);
       if (t < l.arrive) {
         const w = walking(from, at, 0, mps, t);
-        return { x: w.p.x, y: w.p.y, heading: w.heading, activity: w.moving ? (MOMENTS[l.kind].children ? "play" : "walk") : "stand", speed: w.moving ? 1 : 0 };
+        return { x: w.p.x, y: w.p.y, heading: w.heading, activity: w.moving ? (MOMENTS[l.kind].children ? "play" : "walk") : "stand", speed: w.moving ? laden : 0 };
       }
       if (leaving) {
         const to = along(l.exit, l.facing + Math.PI / 2, (i - (where.length - 1) / 2) * 0.8);
         const w = walking(at, to, leaveAt + i * 0.4, mps * 0.85, t);
-        return { x: w.p.x, y: w.p.y, heading: w.heading, activity: w.moving ? (MOMENTS[l.kind].children ? "play" : "walk") : "stand", speed: w.moving ? 1 : 0 };
+        return { x: w.p.x, y: w.p.y, heading: w.heading, activity: w.moving ? (MOMENTS[l.kind].children ? "play" : "walk") : "stand", speed: w.moving ? laden * 0.85 : 0 };
       }
       return null;
     };
@@ -961,9 +972,8 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
           place(apples[i]!, { x: lerp(l.spot.x, rest.x, k), y: lerp(l.spot.y, rest.y, k) }, 0.08 + Math.sin(Math.PI * k) * 0.35);
         }
         if (f) {
-          // Carried in, and carried off again.
-          out.push(f);
-          place(basket!, along({ x: f.x, y: f.y }, f.heading + 0.6, 0.4), 0.75, yawOf(f.heading));
+          // Carried in, and carried off again, in both hands.
+          out.push({ ...f, carry: { thing: basket!, how: "front", drop: 0.1 } });
         } else {
           place(basket!, along(l.spot, l.facing + 0.4, 0.5), 0.12, yawOf(l.facing));
           if (done && sinceDone < 3.5) out.push({ x: l.spot.x, y: l.spot.y, heading: toward(l.spot, me), activity: "stand", speed: 0, wave: sinceDone > 0.6 && sinceDone < 2.6 ? Math.sin((Math.PI * (sinceDone - 0.6)) / 2) : 0, talk: 0.6 });
@@ -1215,7 +1225,8 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
     const linger = l.kind === "tea-invite" || l.kind === "campfire" || l.kind === "musician" ? 6 : 3.5;
     const leaving = done ? sinceDone > linger : t > def.lifeS;
     const leaveAt = done ? done.at - l.t0 + linger : def.lifeS;
-    const mps = def.children ? RUN_MPS : WALK_MPS;
+    const laden = LADEN[l.kind] ?? 1;
+    const mps = def.children ? RUN_MPS : WALK_MPS * laden;
     const out: Figure[] = [];
     const s = S();
     const at = (a: number, r: number) => along(l.spot, l.facing + a, r);
@@ -1228,7 +1239,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       const from = along(l.entry, l.facing + Math.PI / 2, (i - (n - 1) / 2) * 0.8);
       if (t < l.arrive) {
         const w = walking(from, to, 0, mps, t);
-        return { x: w.p.x, y: w.p.y, heading: w.heading, activity: w.moving ? (def.children ? "play" : "walk") : "stand", speed: w.moving ? 1 : 0 };
+        return { x: w.p.x, y: w.p.y, heading: w.heading, activity: w.moving ? (def.children ? "play" : "walk") : "stand", speed: w.moving ? laden : 0 };
       }
       if (leaving) {
         const away = along(l.exit, l.facing + Math.PI / 2, (i - (n - 1) / 2) * 0.8);
@@ -1236,7 +1247,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         // Still in their place a moment, the last to go after the first.
         if (t < t0) return { x: to.x, y: to.y, heading: toward(to, away), activity: "stand", speed: 0 };
         const w = walking(to, away, t0, mps * 0.85, t);
-        return w.moving ? { x: w.p.x, y: w.p.y, heading: w.heading, activity: def.children ? "play" : "walk", speed: 1 } : null;
+        return w.moving ? { x: w.p.x, y: w.p.y, heading: w.heading, activity: def.children ? "play" : "walk", speed: laden * 0.85 } : null;
       }
       return null;
     };
@@ -1381,11 +1392,12 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         const kept = answered("take-it");
         const f = comeOrGo(0, r.at);
         if (f) {
-          out.push(f);
-          if (!(kept && leaving)) place(P.fishBasket, along({ x: f.x, y: f.y }, f.heading + 0.6, 0.4), 0.75 * s, yawOf(f.heading));
+          // Carried in both hands; once the stranger has kept it, she goes empty-handed.
+          out.push(kept && leaving ? f : { ...f, carry: { thing: P.fishBasket, how: "front", drop: 0.1 } });
         } else if (!leaving) {
-          out.push({ x: r.at.x, y: r.at.y, heading: face(r.at), activity: "stand", speed: 0, talk: done ? 0.7 : 0.5, wave: !done ? 0.3 : 0 });
-          if (!(kept && sinceDone > 0.4)) place(P.fishBasket, along(r.at, face(r.at), 0.45), 0.9 * s, yawOf(face(r.at)));
+          // Held out to the stranger in both hands, not waved about: no wave while the hands are full.
+          const holding = !(kept && sinceDone > 0.4);
+          out.push({ x: r.at.x, y: r.at.y, heading: face(r.at), activity: "stand", speed: 0, talk: done ? 0.7 : 0.5, wave: !done && !holding ? 0.3 : 0, carry: holding ? { thing: P.fishBasket, how: "offer", drop: 0.06 } : undefined });
         }
         break;
       }
@@ -1408,10 +1420,10 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         const r = cast[0]!;
         // At her door with a loaf; once the stranger takes it, she points the way and goes in.
         const taken = answered("take");
-        if (!taken && !leaving) place(P.loaf, along(r.at, face(r.at), 0.4), 1.0 * s, yawOf(face(r.at)));
-        // Pointing the way to her mother's, then back in at her own door.
+        // Pointing the way to her mother's, then back in at her own door. Until it is taken, the loaf is in her
+        // two hands, held out (C132).
         if (taken && errand && !leaving) out.push({ x: r.at.x, y: r.at.y, heading: toward(r.at, errand.to), activity: "stand", speed: 0, wave: 0.8, talk: 0.5 });
-        else there(0, { heading: face(r.at), activity: "stand", talk: done ? 0.4 : 0.2 });
+        else there(0, { heading: face(r.at), activity: "stand", talk: done ? 0.4 : 0.2, carry: !taken && !leaving ? { thing: P.loaf, how: "offer", drop: -0.05 } : undefined });
         break;
       }
       case "drunk-or-ill": {
@@ -1492,9 +1504,14 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         if (l.kind === "rude-bump") fig.load = "sacks";
         else if (l.kind === "narrow-way" && l.arm?.id === "elder") fig.load = "staff";
         else if (l.kind === "narrow-way" || l.kind === "heavy-jugs") fig.load = "jugs";
-        else if (l.kind === "ask-way") place(P.pack, along(l.at, heading + Math.PI, 0.25), 1.15 * s, yawOf(heading));
-        else if (l.kind === "greeting" && l.arm?.id === "high") fig.load = "staff";
-        else if (l.kind === "greeting" && l.arm?.id === "low") place(P.yoke, l.at, 0, yawOf(heading));
+        else if (l.kind === "ask-way") {
+          place(P.pack, along(l.at, heading + Math.PI, 0.25), 1.15 * s, yawOf(heading));
+          fig.worn = true;
+        } else if (l.kind === "greeting" && l.arm?.id === "high") fig.load = "staff";
+        else if (l.kind === "greeting" && l.arm?.id === "low") {
+          place(P.yoke, l.at, 0, yawOf(heading));
+          fig.worn = true;
+        }
         break;
       }
       // ── things by the way: nobody about ──
@@ -1931,7 +1948,7 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
           // body, and each other's, closer than strangers would; whoever sits or works stays where the moment put them.
           {
             const moving = f.activity === "walk" || f.activity === "play" || f.speed > 0.05;
-            const fixed = f.activity === "sit" || f.activity === "work" || f.activity === "stoop";
+            const fixed = f.activity === "sit" || f.activity === "work" || f.activity === "stoop" || !!f.worn;
             const r = BODY_M * (l.looks[i] ?? l.looks[0]!).scale;
             space.keep(`moment:${l.id}:${i}`, f.x, f.y, r, f.heading, moving, fixed, dt, roomNow, kept, `moment:${l.id}`);
             f.x = kept.x;
@@ -1955,16 +1972,23 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
               lantern,
               lookUp: f.lookUp,
               task: f.task,
-              load: f.load === "staff" ? "staff" : f.load === "bucket" ? (f.activity === "work" ? undefined : "right") : f.load ? "both" : undefined,
+              load: f.carry ? f.carry.how : f.load === "staff" ? "staff" : f.load === "bucket" ? (f.activity === "work" ? undefined : "right") : f.load === "sacks" ? "shoulder" : f.load ? "both" : undefined,
               seatM: f.seatM,
             },
             l.looks[i] ?? l.looks[0]!,
           );
+          if (f.carry) {
+            // In the two hands the body was just drawn with (C132).
+            crowd.hands(grip, palmA, palmB);
+            holdBetween(f.carry.thing, palmA, palmB, f.carry.drop * S(), yawOf(f.heading));
+          }
           if (f.load) {
             crowd.hands(grip, palmA, palmB);
             const yaw = yawOf(f.heading);
             if (f.load === "bucket") hang(buckets[f.bucket!]!, palmA, .23, yaw);
             else if (f.load === "staff") hang(props.staff, palmB, .33, yaw);
+            // One sack, on the shoulder, held there by the hand (C132); two hung from the hands swung like jugs.
+            else if (f.load === "sacks") onShoulder(props.sacks[0]!, palmA, yaw, 1, (l.looks[i] ?? l.looks[0]!).scale * S());
             else {
               const drop = f.load === "jugs" ? .263 : .26;
               hang(props[f.load][0]!, palmA, drop, yaw);

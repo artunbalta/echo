@@ -294,8 +294,12 @@ export interface Pose {
   wave?: number;
   /** A lantern in the other hand (C84): that arm held out a little and steadier, and the hand's place kept for the light. */
   lantern?: boolean;
-  /** Occupied hands in the sign convention of the procedural rig. */
-  load?: "both" | "left" | "right" | "staff";
+  /**
+   * Occupied hands in the sign convention of the procedural rig: a load hanging from one hand or both, a staff,
+   * a basket held in front in both hands (`front`), something held out in both (`offer`), a sack on the right
+   * shoulder with the right hand up holding it (`shoulder`, C132).
+   */
+  load?: "both" | "left" | "right" | "staff" | "front" | "offer" | "shoulder";
   /** The head tipped back to look up, radians (C87: people stopped in the way, looking up at a roof). */
   lookUp?: number;
   /** What they are working at, while `activity` is "work" or "stoop" (C98). */
@@ -494,8 +498,9 @@ export class Crowd {
       headX -= p.lookUp;
       torsoX -= p.lookUp * 0.15;
     }
-    const loadSide = p.load === "left" ? -1 : p.load === "right" ? 1 : 0;
-    torsoX += .041 * Math.abs(accent) + (p.load === "both" ? .033 : 0);
+    const loadSide = p.load === "left" ? -1 : p.load === "right" ? 1 : p.load === "shoulder" ? -0.6 : 0;
+    // A weight held in front leans the body back over the hips; hanging from both hands, a little forward.
+    torsoX += .041 * Math.abs(accent) + (p.load === "both" ? .033 : p.load === "front" ? -.05 : p.load === "offer" ? -.02 : 0);
     this.at(this.body, 0, 0.43, 0, torsoX,
       -Math.sin(phase) * .065 * amount + (job ? job.twist : -.095 * accent),
       loadSide * .053 - accent * .028, this.spine);
@@ -623,6 +628,19 @@ export class Crowd {
         arm = -0.19 - 0.15 * amount * Math.sin(phase);
         elbow = -1.19;
         spread = 0.16;
+      } else if (p.load === "front" || p.load === "offer") {
+        // Both hands under it (C132): the upper arms down and a little forward, the forearms out level, held
+        // still but for the step; held out to somebody, the arms go further forward and straighter.
+        const out = p.load === "offer";
+        arm = (out ? -0.92 : -0.34) + 0.025 * Math.sin(phase * 2) * amount;
+        elbow = out ? -0.62 : -1.28;
+        spread = 0.03;
+        sweep = -side * (out ? 0.2 : 0.14);
+      } else if (p.load === "shoulder" && side > 0) {
+        // A sack on the shoulder: the elbow up and out, the hand up beside the head holding it there.
+        arm = -1.0;
+        elbow = -2.2;
+        spread = 0.8;
       }
       // A lantern (C84): carried out from the body, swinging less than an empty hand would.
       const lantern = p.lantern === true && side < 0 && !sitting;

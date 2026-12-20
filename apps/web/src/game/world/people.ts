@@ -468,9 +468,11 @@ class PersonMesh {
     const beat = (side: number) => p.phrase === undefined || p.load || p.task ? 0 :
       (p.talk ?? 0) * phraseBeat(p.phrase - .115, p.phase0, side);
     const left = beat(1), right = p.lantern ? 0 : beat(-1);
+    // Both hands: a load in each, or one thing held in both (C132). The procedural right is this body's Left.
+    const twoHands = p.load === "both" || p.load === "front" || p.load === "offer";
     this.grip(
-      p.task || p.load === "both" || p.load === "right" ? .83 : idle * (1 - left),
-      p.task || p.lantern || (p.load && p.load !== "right") ? .83 : idle * (1 - right),
+      p.task || twoHands || p.load === "right" || p.load === "shoulder" ? .83 : idle * (1 - left),
+      p.task || p.lantern || twoHands || p.load === "left" || p.load === "staff" ? .83 : idle * (1 - right),
       fresh ? 1 : elapsed,
     );
     this.walk(p.time, moving ? p.speed : 0, p.phase0 / (Math.PI * 2));
@@ -490,9 +492,9 @@ class PersonMesh {
     if (!moving || p.lantern || p.wave || p.talk || p.load)
       for (let i = 0; i < 4; i++) {
         if (moving && i < 2) continue;
-        if (moving && !p.talk && !p.wave && p.load !== "both") {
+        if (moving && !p.talk && !p.wave && !twoHands) {
           if (i === 2 && !p.lantern && p.load !== "left" && p.load !== "staff") continue;
-          if (i === 3 && p.load !== "right") continue;
+          if (i === 3 && p.load !== "right" && p.load !== "shoulder") continue;
         }
         const side = i % 2 ? "Left" : "Right";
         put(side + (i < 2 ? "UpLeg" : "Arm"), i < 2 ? hip : spine, joints[i * 2]);

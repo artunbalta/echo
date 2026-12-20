@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
+import { holdBetween, onShoulder } from "@/game/world/carry";
 import { Crowd, distinctLooks, lookFor, type Look, type Pose } from "@/game/world/crowd";
 import { dressVillage, type Kin } from "@/game/world/dress";
 import { People } from "@/game/world/people";
@@ -61,6 +62,9 @@ function rowFor(who: string): Row {
   if (who === "carry")
     return (
       [
+        ["c/1", "fisher", 40, "f", "front"],
+        ["c/2", "farmer", 35, "f", "offer"],
+        ["c/3", "labourer", 44, "m", "shoulder"],
         ["c/4", "farmer", 30, "f", "right"],
         ["c/5", "potter", 50, "m", "both"],
       ] as const
@@ -144,10 +148,13 @@ export default function PeoplePage() {
           );
           const thing = things[i]!;
           thing.visible = false;
-          if (pose?.load) {
-            crowd!.hands(grip, right, left);
+          crowd!.hands(grip, right, left);
+          if (pose?.load === "front" || pose?.load === "offer") holdBetween(thing, right, left, pose.load === "front" ? 0.1 : 0.04, yaw);
+          else if (pose?.load === "shoulder") onShoulder(thing, right, yaw, 1, look.scale);
+          else if (pose?.load === "right" || pose?.load === "both") {
             thing.visible = true;
-            thing.position.copy(right).add(left).multiplyScalar(0.5);
+            thing.position.copy(right);
+            thing.position.y -= 0.15;
           }
         });
         crowd!.end();
