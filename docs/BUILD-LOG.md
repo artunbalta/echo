@@ -69,6 +69,7 @@ Until that night the village was something to walk about in, and what Forenod kn
 | 22:10 | One price story. The landing's team table and the Team card of /pricing show the same three sizes, from the list the bills come from, and the landing says what one person pays: nothing, or Pro at $15. Every command on the site is the one anybody runs on their own computer (`npm i -g forenod`, `forenod init`, `https://mcp.forenod.com/mcp`, `npx forenod …`), even when the site is served from a laptop; they work once the program is on npm and the site is live. The four agent tabs share one height, so nothing under them moves, and the italic line sits under the lead. |
 | 22:30 | Ten people on Team cost $49 each where Pro costs $15, so the pricing page now says what each is for: on Pro your agent asks your echo, on Team everybody's agent asks your senior's echo. The prices and the $500 trial stay as the business plan has them. |
 | 22:55 | The way through is said instead of left to be found. The landing says it in four steps: play, thirty seconds, connect your agent, keep playing. In the world, thirty seconds of play bring one card, it knows you a little, connect your agent, which can be put away, comes once more at five minutes and waits while another card is up. `/app` is one page in that order: the echo drawn as the landing draws it, then the agent, with no bar at the top and the record, the settings and the bill at its foot. The chart of how wrong it was stood empty once somebody took the walker on the landing; it is drawn at once now. The team band has no price table any more: the sizes are on /pricing. |
+| 23:20 | Twenty small games beside the village, on `/games` and behind a tab at the left edge of the world. Each asks one of the village's questions, and its answer is learned as the act begun there, the guess sealed before it (C134). Seen in a real browser at two sizes and in both languages; it found that an answer given by a key had taught nothing, and that is mended. |
 
 ## What the move changed in ECHO
 
@@ -134,6 +135,8 @@ How many clean yeses in a row it takes, measured with the model as it is: 30 for
 | How a choice moves a person's point | `K` and `place` in `packages/game/src/space.ts` |
 | When an agent may go on at a fork, for somebody or by its own choice | `BEARS`, `FORKS`, `clear`, `leaning`, `small` in `apps/api/src/decide.ts` |
 | Where a plan stops | `stopHere`, `ownWord` in `apps/api/src/checks.ts` |
+| The twenty small games, and which question of the village each asks | `GAMES` in `apps/web/src/components/games/rules.ts` |
+| How a game's answer moves the point | `gameMoment`, `teachChoice` in `packages/brain/src/game.ts`, `chose` in `live.ts` |
 
 ## What was measured
 
@@ -175,6 +178,7 @@ The description reader decides how carefully the MCP server answers about an act
 - The terms, the privacy page, the DPIA and the study plan are drafts. A lawyer has not read them.
 - The checks for GitHub (`.github/workflows`) are written and have never run there.
 - The room server's container was built by hand, step by step, not with Docker.
+- Nobody real has played the twenty games, and whether what they teach carries to the village has not been measured.
 - No real person has walked in the village with the network learning them. Every number about it is about walkers we invented, and the test with ten people ([paper/ANALYSIS-PLAN.md](paper/ANALYSIS-PLAN.md)) has not begun.
 - Nobody knows whether play says anything about work. It is asked in the dark, and so far nobody is in it.
 - The village has been walked in Chrome's engine, and shortly in Safari's. Nobody has played it for long on a real phone or in Safari itself.

@@ -7957,3 +7957,32 @@ can say and nothing is noted. Whatever goes wrong with any of this, an answer of
 
 What it would be good for is open: how long an agent should wait for somebody before it goes on with something else. Nobody has used
 it yet, so no agent is told.
+
+## C134 — Twenty small games beside the village
+
+Beside the open world there are now twenty small games, for whoever is tired of it for a minute: on `/games`, one sheet of them, and
+behind a slim tab at the left edge of the world, "Another game", which comes back to the same place after. Each is a classic decision
+task drawn in black ink on white, under a minute and a half, the same every time under the same seed, played by keys or by thumb. The
+world stays where somebody is learned best, and the page says so.
+
+Each game asks one of the questions the village already asks, and nothing else. The balloon, the coin and the insurance ask the fisher's
+bet; the two doors the lookout; now or later, hold on and draw or stop the seed offered; the two jars and the two roads the dark cleft;
+the split the bump; give the hungry stranger; trust the raft; the common pot the wall; Stop! the queue; the crowd the boats; the dice the
+knucklebones; the plank the narrow way; the ball the ball game; the change the wrong basket; the honey the stall. Four of the games first
+thought of (how sure, a tower, pairs, an auction) have no such question, and gave way to the plank, the ball, the change and the honey.
+
+A question in a game is a moment as the village sees one (`packages/brain/src/game.ts`): that one thing, a step and a half away, looked at
+for three seconds, at this hour of the day. An answer is learned as the act begun at that moment, under the same chances the guess was
+sealed with. Where every answer is an act, what is learned is which one, and how soon anything is begun stays as it was; where letting it
+pass is an answer too (give, the pot), whether anything is begun within three seconds. On average, under the network's own chances, an
+answer moves nothing: only what somebody does otherwise than it expected moves their point, and only in the part that says what they do.
+Among invented players, one who always pumps went from a half to nine in ten in twenty answers, and one who pumps seven times in ten was
+called 33 times in 50. Nothing is scored, and no trait is shown: what a game shows is its points, and the guess beside the answer.
+
+Before each question the guess is sealed, its digest shown, and it is opened beside the answer in one line. In the dice, where an answer
+can be a lie, only whether it called it is said. It is the same yes as the village's, the same worker and the same record, in a session
+of its own that no visit counts; `/walk` says how many answers it keeps. Without a yes, after a stop, or at the table of the ten friends,
+a game is only a game. Nothing a game is made of can send anything anywhere, and a test reads every file of it to keep it so.
+
+Open: the games' moments hold one thing and nobody else, and whether what is learned there carries to a crowded square depends on how
+alike the network finds the two. That has not been measured, and nobody real has played them.
