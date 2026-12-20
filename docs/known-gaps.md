@@ -2533,6 +2533,9 @@ not the class:
   test says so and shows each one; whoever it is about can strike it out.
 - **It was never run against a real model**, real Stripe, real email or a real GitHub account's history. Every one of
   them was played by a stand-in.
+- **The times of somebody's work with their agent are only shown to them (C130).** Nothing is decided by them, and they are not
+  in the point. Cursor has no such record, only Claude Code and Codex. There is nothing yet to compare one person with: what
+  people in general do here nobody has recorded.
 
 **Status:** OPEN, all of it.
 

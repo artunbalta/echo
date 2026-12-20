@@ -63,6 +63,7 @@ import {
   type AgentId,
   type Config,
 } from './store.ts';
+import { beat, changed, type What, type Wrote } from './rhythm.ts';
 import { fetchGrants, grantsAge } from './sync.ts';
 import { codexAttended, decidedIn } from './transcript.ts';
 
@@ -193,6 +194,8 @@ export async function hook(agentArg: string, name: string, raw: string, s: Surro
     case 'UserPromptSubmit':
       settleOld(h);
       undone(h);
+      byHand(h);
+      clock(h, 'said');
       return corrections(h);
     case 'PreToolUse':
       undone(h);
@@ -200,16 +203,20 @@ export async function hook(agentArg: string, name: string, raw: string, s: Surro
     case 'PermissionRequest':
       return asked(h);
     case 'PostToolUse':
+      wrote(h);
       return after(h, false);
     case 'PostToolUseFailure':
       return after(h, true);
     case 'PermissionDenied':
       return refused(h);
     case 'Interrupt':
+      clock(h, 'stop');
       return interrupted(h);
     case 'Stop':
     case 'SessionEnd':
       undone(h);
+      byHand(h);
+      if (name === 'Stop') clock(h, 'done');
       return stopped(h);
     default:
       return;
@@ -366,6 +373,8 @@ async function current(h: Here, c: Classified | null): Promise<boolean> {
 async function before(h: Here): Promise<void> {
   const c = look(h);
   await current(h, c);
+  const file = c?.types.every((t) => t.startsWith('edit.')) ? fileOf(h) : null;
+  if (file) byHand(h, file);
   const { i } = h;
   const line: Pre = {
     k: 'pre',
@@ -376,7 +385,7 @@ async function before(h: Here): Promise<void> {
     key: c?.key ?? '',
     type: c?.type ?? '',
     ...(helper(i) ? { helper: true } : {}),
-    ...(c?.types.every((t) => t.startsWith('edit.')) && fileOf(h) ? { file: fileOf(h)! } : {}),
+    ...(file ? { file, ...(h.c.rhythm ? { was: fileSha(file) } : {}) } : {}),
   };
   settleOld(h, line.h);
   if (c && h.agent === 'claude_code' && !h.rehearsal) {
@@ -650,6 +659,11 @@ const version = (h: Here): string | undefined => h.c.agents[h.agent]?.version;
 function finish(h: Here, a: AskLine, outcome: string, by: string, rt: number | null): void {
   note(h.session, { k: 'done', t: h.s.now, r: a.r, outcome });
   if (a.auto) return;
+  const yes = outcome === 'approved' || outcome === 'approved_always',
+    no = outcome === 'rejected';
+  // the moment of a yes is before the work it let through
+  if (yes || no) clock(h, yes ? 'yes' : 'no', rt, rt === null ? h.s.now : a.t + rt);
+  else clock(h, 'left', rt ?? h.s.now - a.t);
   const k = readJson<LocalSeal>(sealFile(a.r));
   enqueue([
     event(
@@ -791,6 +805,47 @@ function refused(h: Here): void {
   tally('refused', h.s.now);
 }
 
+// ── the times of their work with it (rhythm.ts) ──
+/** Noted only with their own yes, with somebody at the keyboard, and never while paused or in the practice folder. */
+function clock(h: Here, k: What, w?: number | null, t = h.s.now): void {
+  if (h.c.rhythm === true && !h.paused && !h.rehearsal && attended(h.agent, h.i, h.s.env))
+    beat(k, t, h.sh, w);
+}
+/** The agent wrote one file: what it was before and after is remembered as two digests, so that another hand in it can be noticed. */
+function wrote(h: Here): void {
+  if (h.c.rhythm !== true || h.paused || h.rehearsal) return;
+  const hash = requestHash(h.agent, h.i.tool_name ?? '', h.i.tool_input);
+  const pre = [...h.lines].reverse().find((l): l is Pre => l.k === 'pre' && l.h === hash);
+  if (!pre?.file) return;
+  note(h.session, {
+    k: 'wrote',
+    t: h.s.now,
+    file: pre.file,
+    was: pre.was ?? null,
+    sha: fileSha(pre.file),
+  });
+  clock(h, 'wrote');
+}
+/** What the agent may do without any file of somebody's changing under it. */
+const HARMLESS = /^(edit\.|read\.|web\.|mcp\..*\.read$|shell\.(test|build)$|git\.commit$)/;
+function byHand(h: Here, only?: string): void {
+  if (h.c.rhythm !== true) return;
+  const seen = new Set(h.lines.flatMap((l) => (l.k === 'seen' ? [l.of] : [])));
+  const last = new Map<string, Wrote>();
+  for (const l of h.lines) if (l.k === 'wrote') last.set(l.file, l);
+  for (const w of last.values()) {
+    if (seen.has(w.t) || (only !== undefined && w.file !== only)) continue;
+    const c = changed(w, (until) =>
+      h.lines.some(
+        (l) => l.k === 'pre' && l.t > w.t && l.t <= until && (l.file === w.file || !HARMLESS.test(l.type)),
+      ),
+    );
+    if (!c) continue;
+    note(h.session, { k: 'seen', t: h.s.now, of: w.t });
+    clock(h, c.k, c.at - w.t, c.at);
+  }
+}
+
 const HALF_HOUR = 1_800_000;
 const fileOf = (h: Here): string | null => {
   const p = h.i.tool_input?.file_path ?? h.i.tool_input?.notebook_path;
@@ -812,11 +867,7 @@ function undone(h: Here): void {
     const ran = h.lines.find((l): l is Done => l.k === 'done' && l.r === e.r);
     if (!ran) continue; // the agent going over the same file again, or running any command, could have put it back itself
     const since = h.lines.filter((l): l is Pre => l.k === 'pre' && l.t > ran.t);
-    const agent = since.some(
-      (l) =>
-        l.file === e.file ||
-        !/^(edit\.|read\.|web\.|mcp\..*\.read$|shell\.(test|build)$|git\.commit$)/.test(l.type),
-    );
+    const agent = since.some((l) => l.file === e.file || !HARMLESS.test(l.type));
     if (agent) {
       note(h.session, { k: 'undone', t: h.s.now, r: e.r, by: 'agent' });
       continue;

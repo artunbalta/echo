@@ -103,6 +103,13 @@ function help(): void {
         'ajanların senin hakkında okuduğu; --write onu CLAUDE.md’ye koyar',
       ),
     ],
+    [
+      'rhythm',
+      t(
+        'how long before you answer, when you stop it: from times alone, off until you say yes',
+        'ne kadar sonra cevap verdiğin, nerede durdurduğun: yalnız zamanlardan, evet diyene kadar kapalı',
+      ),
+    ],
     ['export', t('take the whole record and check it', 'bütün kaydı al ve denetle')],
     ['verify <file>', t('check a record somebody gave you', 'birinin verdiği kaydı denetle')],
     ['doctor', t('find out what is wrong', 'neyin yanlış gittiğini bul')],
@@ -180,6 +187,8 @@ export async function command(argv: string[]): Promise<number> {
       return (await import('./doctor.ts')).doctor();
     case 'watch':
       return (await import('./watch.ts')).watch();
+    case 'rhythm':
+      return (await import('./rhythm.ts')).rhythm(a1);
     case 'lookback':
       // the first line may come as the value of --team
       return f.team

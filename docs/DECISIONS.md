@@ -7917,3 +7917,26 @@ in that count looks at it.
 Taken back in the panel, it is gone from the point's side, from the record and from the next copy. Seen in a real browser: asked under
 the first line, nothing kept before the yes, one line of 24 letters kept as 4.8 seconds before it began, 2.6 of typing and one stop of
 2.7, and nothing of it left after it was taken back. None of the 24 requests of that visit had any of it.
+
+## C130 — The times of somebody's work with their agent
+
+The plan speaks of a second stream beside play: how long before somebody answers their agent, where they stop it, what they take back,
+what they change by hand, with a yes of its own, and only when and which of these. `forenod rhythm on` is that yes. Without it
+nothing is written. With it the hook adds a line for nine things (`packages/cli/src/rhythm.ts`): a yes, a no, a question left
+unanswered, a message of theirs, the agent done, the agent stopped, a file it wrote, one put back, one changed by another hand. A line
+holds when, which, how long after what it answers, and a number for the session that says nothing. No code, no command, no file name,
+no word.
+
+It stays in one file on their own computer, and nothing is decided by it. How long an answer took was already part of each answer that
+goes to the record; stopping and changing by hand are new, and do not go.
+
+What is learned is what the village learns of an act that is not begun: a rate that changes with how long it has been. A wait that
+nobody ended counts for as long as it lasted. Leave those out, and whoever stops a slow agent looks quick; on invented waits the
+middle came out more than 15 % too short that way. `forenod rhythm` shows it: within how long they answer half of the time and nine times in
+ten, and, when none has come by then, how likely one still is in the next minute. Under twenty answers it says that it is too little.
+
+Another hand in a file is told by a digest of what the agent left there. What changed within two seconds is taken for a formatter, and
+where the agent ran anything in between that could have done it, nobody can say and nothing is noted.
+
+What it would be good for is open: how long an agent should wait for somebody before it goes on with something else. Nobody has used
+it yet, so no agent is told.

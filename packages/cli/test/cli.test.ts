@@ -11,6 +11,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import type { AddressInfo } from 'node:net';
@@ -29,6 +30,7 @@ import { tell } from '../src/commands/watch.ts';
 import { ALLOW, hook } from '../src/hook.ts';
 import { savedBundle } from '../src/net.ts';
 import { waitingFiles } from '../src/queue.ts';
+import { beats, rhythmFile } from '../src/rhythm.ts';
 import { at, config, counts, recentFeed, setConfig } from '../src/store.ts';
 import { sync } from '../src/sync.ts';
 import { question } from '../src/ui.ts';
@@ -107,7 +109,7 @@ async function fire(
     }),
     {
       env: { ...ATT, ...o.env },
-      now: Date.now(),
+      now: Date.now() + offset,
       out: (s) => {
         out += s;
       },
@@ -745,6 +747,109 @@ describe('the other agents', () => {
         'utf8',
       ),
     ).not.toContain('secret');
+  });
+});
+
+describe('the times of their work with it', () => {
+  const file = join(proj, 'src/rhythm.ts');
+  /** The agent writes the file, whole, and it is over. */
+  const agentWrites = async (s: string, id: string, text: string) => {
+    const input = { file_path: file, content: text };
+    await fire('PreToolUse', 'Write', input, { session: s, id });
+    write644(file, text);
+    await fire('PostToolUse', 'Write', input, { session: s, id });
+  };
+  /** Somebody saves it so many seconds later. */
+  const saved = (text: string, after: number) => {
+    write644(file, text);
+    utimesSync(file, new Date(), new Date(Date.now() + after * 1000));
+  };
+  afterEach(() => {
+    offset = 0;
+  });
+  test('nothing is noted before a yes', async () => {
+    const s = sid();
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'make it blue' } });
+    await agentWrites(s, 'r1', 'one');
+    await fire('Stop', null, null, { session: s });
+    expect(existsSync(rhythmFile())).toBe(false);
+    const r = await run('rhythm');
+    expect(r.text).toContain('not a word you write');
+    expect(config()!.rhythm).toBeUndefined();
+  });
+  test('after one: when, and which of nine things, and nothing else of it', async () => {
+    expect((await run('rhythm', 'on')).text).toContain(rhythmFile());
+    const s = sid();
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'make it blue' } });
+    await fire('PreToolUse', 'Bash', { command: 'npm install left-pad' }, { session: s, id: 'r2' });
+    await fire('PermissionRequest', 'Bash', { command: 'npm install left-pad' }, { session: s });
+    offset = 7000;
+    await fire(
+      'PostToolUse',
+      'Bash',
+      { command: 'npm install left-pad' },
+      { session: s, id: 'r2', more: { duration_ms: 3000 } },
+    );
+    await fire('Stop', null, null, { session: s });
+    const b = beats();
+    expect(b.map((x) => x.k)).toEqual(['said', 'yes', 'done']);
+    // seven seconds, of which the work itself took three
+    expect(b[1]!.w! / 1000).toBeGreaterThan(3.9);
+    expect(b[1]!.w! / 1000).toBeLessThan(5);
+    for (const x of b) expect(Object.keys(x).every((k) => ['t', 'k', 's', 'w'].includes(k))).toBe(true);
+    const raw = readFileSync(rhythmFile(), 'utf8');
+    for (const secret of ['blue', 'left-pad', 'npm', s, proj]) expect(raw).not.toContain(secret);
+    expect(statSync(rhythmFile()).mode & 0o077).toBe(0);
+  });
+  test('another hand in a file it wrote, and one that puts it back; not its own, and not where nobody can tell', async () => {
+    const hands = () => beats().filter((x) => x.k === 'hand' || x.k === 'back');
+    let s = sid();
+    write644(file, 'before');
+    await agentWrites(s, 'h1', 'its version');
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+    expect(hands()).toEqual([]);
+    saved('my version', 30);
+    offset = 40_000;
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+    expect(hands().map((x) => [x.k, Math.round(x.w! / 1000)])).toEqual([['hand', 30]]);
+
+    offset = 0;
+    s = sid();
+    write644(file, 'before');
+    await agentWrites(s, 'h2', 'its version');
+    saved('before', 60);
+    offset = 70_000;
+    await fire('Stop', null, null, { session: s });
+    expect(hands().map((x) => x.k)).toEqual(['hand', 'back']);
+
+    // a formatter right after it, and a command of the agent's that could have done it, are nobody's hand
+    offset = 0;
+    s = sid();
+    await agentWrites(s, 'h3', 'a');
+    saved('a;', 1);
+    offset = 10_000;
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+    offset = 0;
+    s = sid();
+    await agentWrites(s, 'h4', 'b');
+    offset = 5000;
+    await fire('PreToolUse', 'Bash', { command: 'python tidy.py' }, { session: s, id: 'h5' });
+    saved('b;', 20);
+    offset = 30_000;
+    await fire('UserPromptSubmit', null, null, { session: s, more: { prompt: 'x' } });
+    expect(hands()).toHaveLength(2);
+  });
+  test('it is shown to them, stopped and deleted', async () => {
+    const r = await run('rhythm');
+    expect(r.text).toContain('too few to say: 1 of 20');
+    expect(r.text).toMatch(/You changed by hand\s+1 of them/);
+    expect((await run('rhythm', 'off')).code).toBe(0);
+    const before = beats().length;
+    await fire('UserPromptSubmit', null, null, { session: sid(), more: { prompt: 'x' } });
+    expect(beats()).toHaveLength(before);
+    await run('rhythm', 'forget');
+    expect(existsSync(rhythmFile())).toBe(false);
   });
 });
 

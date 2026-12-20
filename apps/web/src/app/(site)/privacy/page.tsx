@@ -166,6 +166,12 @@ export default async function Page() {
               <li>{t('Your code and your files', 'Kodun ve dosyaların')}</li>
               <li>{t('What you and your agent say to each other', 'Ajanınla konuştukların')}</li>
               <li>{t('Keys, passwords and secrets', 'Anahtarlar, parolalar, sırlar')}</li>
+              <li>
+                {t(
+                  'When you stop your agent and what you change by hand. Noted only if you say yes, in one file on your computer',
+                  'Ajanını ne zaman durdurduğun, neyi elle düzelttiğin. Ancak evet dersen yazılır, bilgisayarındaki tek bir dosyaya',
+                )}
+              </li>
               <li>{t('Anything outside the project', 'Projenin dışındaki hiçbir şey')}</li>
             </ul>
           </section>

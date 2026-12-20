@@ -482,6 +482,15 @@ sent, against four lines of forty letters that had none. An answer of L letters 
 
 twice `back` because a letter taken back is a key to write it and a key to take it away. m₀, s₀ and κ were chosen and not measured.
 
+How long somebody leaves their agent waiting (C130) is written as the acts of section 1 are, by a rate λ(w) of an answer coming now when
+none has come for w seconds: the chance of none by w is S(w) = exp(−∫₀ʷ λ). λ is taken as one number in each of eleven stretches from
+0 to two hours. In stretch b there were d_b answers in e_b seconds of waiting, and with the rate over all stretches λ̄ = Σd / Σe
+
+    λ_b = (d_b + 1) / (e_b + 1/λ̄).
+
+A wait that ended with no answer adds to every e_b it went through and to no d_b. The chance of an answer in the next v seconds after w
+without one is 1 − S(w + v) / S(w).
+
 ## 13. Invented villagers
 
 A villager leans by a table of random numbers over 256 waves, and, where the network knows how people differ, by a place drawn from N(0, S).

@@ -1,4 +1,5 @@
 import { shaText } from '@forenod/record';
+import type { Wrote } from './rhythm.ts';
 import { append, at, join, lines, tail } from './store.ts';
 
 // What happened in one session, one line at a time. Several hooks may write at once, so lines are only ever added.
@@ -13,6 +14,7 @@ export interface Pre {
   helper?: boolean;
   guard?: string;
   /** the one file an edit is about; it stays in this journal */ file?: string;
+  /** what that file was, as a digest, where their rhythm is noted */ was?: string | null;
 }
 export interface AskLine {
   k: 'ask';
@@ -58,7 +60,15 @@ export interface Undone {
   by: 'person' | 'agent';
 }
 export type Line =
-  Pre | AskLine | Done | Start | EditLine | Undone | { k: 'post'; t: number; id?: string; h: string };
+  | Pre
+  | AskLine
+  | Done
+  | Start
+  | EditLine
+  | Undone
+  | Wrote
+  | { k: 'seen'; t: number; of: number }
+  | { k: 'post'; t: number; id?: string; h: string };
 const file = (session: string): string => join(at.state(), `${shaText(session).slice(0, 24)}.jsonl`);
 export const note = (session: string, l: Line): void => append(file(session), JSON.stringify(l));
 export const recall = (session: string): Line[] => lines<Line>(tail(file(session), 262_144));

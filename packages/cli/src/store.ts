@@ -72,6 +72,8 @@ export interface Config {
   statusline?: boolean;
   lastMode?: Partial<Record<AgentId, { mode: string; at: string }>>;
   told?: Record<string, string>;
+  /** their own yes to the times of their work with the agent being noted, on this computer only (rhythm.ts) */
+  rhythm?: boolean;
 }
 export const DEFAULT_SERVER = 'https://api.forenod.com';
 const fresh = (): Config => ({

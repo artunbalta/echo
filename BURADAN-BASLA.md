@@ -16,7 +16,7 @@ Mac "açılamıyor" derse dosyaya sağ tıkla, Aç de. Terminalden istersen: `cd
 |---|---|---|
 | 1 | **Dünyaya gir**'e bas | Deniz kıyısında bir köy açılır. Köylüler kendi işinde |
 | 2 | Çıkan kartta **İzlesin**'e bas | Köşede küçük bir işaret belirir. Sen evet demeden hiçbir şey kaydedilmez |
-| 3 | Kendin gibi dolaş: yürü, koş (Shift), dur, bak, birine yaklaşıp konuş (T), bir şeyle uğraş (E) | İşaretin siyah yaprakları gideceğini sandığı yer, halka gittiğin yer |
+| 3 | Kendin gibi dolaş: yürü, koş (Shift), dur, bak, birine yaklaşıp konuş (T), bir şeyle uğraş (E) | İşaretin siyah yaprakları gideceğini sandığı yer, halka gittiğin yer. Birine ilk kez yazınca bir şey sorar: nasıl yazdığını da öğrensin mi (hızın ve duraklamaların, kelimelerin değil) |
 | 4 | İşarete bas | Ağın kendisi, canlı loss, "Kime karşı" tablosu, noktanın nerede olduğu. Hepsi o anda senin hareketinle oynar |
 | 5 | On dakika kadar gez | "Seni tanıyor" demek için en az on dakika ister ve şansla olamayacak kadar fark arar. Erken iddia etmez |
 | 6 | **`O`** tuşuna bas | Yankın bedenini alır, senin gibi yürür. Herhangi bir hareket tuşu geri alır |
@@ -52,6 +52,8 @@ Sonra VS Code'da boş bir klasör aç, **yeni** bir Claude Code konuşması baş
 
 Claude Code komutu tanımazsa http://localhost:4747/connect sayfasında işi yaz, **Ajanın için kopyala** de.
 
+**Ajanınla nasıl çalıştığın.** `forenod rhythm on` dersen yalnız zamanları yazar: ne kadar sonra cevap verdiğin, nerede durdurduğun, neyi geri aldığın, neyi elle düzelttiğin. Kod yok, kelime yok, bu bilgisayardan çıkmaz. Birkaç gün sonra `forenod rhythm` ne gördüğünü söyler.
+
 **Sen çalışırken yankın köyde.** http://localhost:4747/app/settings sayfasında "köy" bölümünden aç, köyü bir sekmede açık bırak ve ajanına "yankımı köye gönder" de. Sonra "ne yapmış?" diye sor: kısa bir liste getirir. "Eve dönsün" dersen döner.
 
 ## 4. Ajanın sana soruyor mu?
@@ -86,7 +88,7 @@ Siz oynamazken yankılar ekransız köylerde dolaşıp takılmadan gitmeyi öğr
 |---|---|
 | Matematik, düz Türkçe | [docs/MATEMATIK.md](docs/MATEMATIK.md), tamamı ve ispatlar [docs/MATH.md](docs/MATH.md) |
 | Makale: literatür, analiz planı, taslak | [docs/paper/](docs/paper/) |
-| İş planı, ayda 50 bin dolara giden yol | `~/Desktop/forenod deneme/` |
+| İş planı, ayda 50 bin dolara giden yol | `~/Desktop/forenod deneme/is-plani-2026-12-20/` |
 | Neye neden karar verildi, ne eksik | [docs/DECISIONS.md](docs/DECISIONS.md) C116'dan sonrası, [docs/known-gaps.md](docs/known-gaps.md) sonu |
 | Paylaşmak için 24 saniyelik film, Türkçe ve İngilizce, yatay ve dikey | `film/` klasöründe `walk-…` ile başlayan dört dosya. `npm run film:walk` yeniden yapar |
 | Üç haftalık uydurma bir iş geçmişiyle dolu pano | `npm run demo`, http://localhost:4749 |
