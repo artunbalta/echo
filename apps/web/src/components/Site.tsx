@@ -50,6 +50,7 @@ export async function Header({
       {!app && (
         <nav aria-label={t('Main', 'Ana menü')}>
           {to(OPEN_VILLAGE_PATH, t('World', 'Dünya'))}
+          {to('/games', t('Games', 'Oyunlar'))}
           {/* somebody who has played has a page about them, also before they sign in */}
           {!who.user && played && to('/me', t('You', 'Sen'))}
           {to('/pricing', t('Pricing', 'Fiyat'))}

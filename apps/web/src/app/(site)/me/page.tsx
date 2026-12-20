@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { here } from '@/server/lang';
 import { load } from '@/server/api';
 import { agreed } from '@/lib/work';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { Arrow, me, Paper } from '@/components/Site';
 import { Directions, Whens, waysText } from '@/components/game/Known';
 import Point from '@/components/game/Point';
@@ -53,9 +54,12 @@ export default async function Page() {
             <p className={`${p.says} ${s.lines}`}>{is.lines.join(' ')}</p>
             <p className={p.note}>{t(`From ${seen} choices.`, `${seen} seçimden.`)}</p>
             <div className={p.actions}>
-              <a className="btn" href="/play?more=1">
-                {t('Five more', 'Beş seçim daha')} <Arrow />
-              </a>
+              <Link className="btn" href={OPEN_VILLAGE_PATH} prefetch={false}>
+                {t('Keep playing', 'Oynamaya devam et')} <Arrow />
+              </Link>
+              <Link className="link" href="/games" prefetch={false}>
+                {t('Or a game', 'Ya da bir oyun')}
+              </Link>
               {who.user && a.left > 0 && (
                 <a className="link" href="/play?turn=1">
                   {t(

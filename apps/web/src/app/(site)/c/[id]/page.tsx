@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { here } from '@/server/lang';
 import { load } from '@/server/api';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { Arrow, Paper } from '@/components/Site';
 import { Envelope } from '@/components/ink/Head';
 import p from '@/components/Paper.module.css';
@@ -46,8 +47,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </h1>
           <p className={s.ask}>{t('Can it call yours?', 'Seninkileri bilebilir mi?')}</p>
           <div className={p.actions}>
-            <Link className="btn" href="/play" prefetch={false}>
-              {t('Play The Last Ferry', 'Son Vapur’u oyna')} <Arrow />
+            <Link className="btn" href={OPEN_VILLAGE_PATH} prefetch={false}>
+              {t('Enter the world', 'Dünyaya gir')} <Arrow />
+            </Link>
+            <Link className="link" href="/games" prefetch={false}>
+              {t('Or a game', 'Ya da bir oyun')}
             </Link>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -127,5 +127,36 @@ describe('/app', () => {
       expect(html).toMatch(/class="btn" href="\/parcel\//);
       expect(html).toContain('href="/games"');
     }
+  });
+});
+
+describe('play', () => {
+  it('leads into the world or to a game, and never into the sixteen questions', () => {
+    const root = new URL('../src/', import.meta.url);
+    const ferry = /["'`]\/play(\?more=1)?["'`]/;
+    const found = (readdirSync(root, { recursive: true }) as string[])
+      .filter((f) => /\.tsx?$/.test(f) && !f.startsWith('app/(site)/play/'))
+      .filter((f) => ferry.test(readFileSync(new URL(f, root), 'utf8')));
+    // only from inside the ferry itself, and for the owner of a duel crossing it again
+    expect(found.sort()).toEqual(['components/game/Duel.tsx', 'components/game/Result.tsx']);
+    expect(src('components/game/Duel.tsx')).toContain("d.mine ? '/play' : OPEN_VILLAGE_PATH");
+    for (const f of [
+      'components/landing/Hero.tsx',
+      'app/(site)/c/[id]/page.tsx',
+      'app/(site)/me/page.tsx',
+      'components/world/VillageLoad.tsx',
+    ])
+      expect(src(f), f).not.toMatch(/Last Ferry|Son Vapur/);
+  });
+  it('has the games one press away: in the bar after the world, on the page about you, under a shared number, and when the village will not open', () => {
+    expect(src('components/Site.tsx')).toMatch(
+      /to\(OPEN_VILLAGE_PATH, t\('World', 'Dünya'\)\)\}\s*\{to\('\/games', t\('Games', 'Oyunlar'\)\)/,
+    );
+    for (const f of [
+      'app/(site)/me/page.tsx',
+      'app/(site)/c/[id]/page.tsx',
+      'components/world/VillageLoad.tsx',
+    ])
+      expect(src(f), f).toContain('href="/games"');
   });
 });

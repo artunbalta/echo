@@ -50,8 +50,8 @@ export default function VillageLoad({ error, leaving = false }: { error?: string
         {name}
         <p className="mt-5 text-[17px] tracking-tight">{words}</p>
         {error && (
-          <a href="/play" className="mt-6 inline-block bg-black px-6 py-3 text-white">
-            {tr ? "Son Vapur’u oyna" : "Play The Last Ferry"}
+          <a href="/games" className="mt-6 inline-block bg-black px-6 py-3 text-white">
+            {tr ? "Bir oyun oyna" : "Play a game"}
           </a>
         )}
       </div>

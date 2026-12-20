@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ask, Refused } from '@/lib/api';
 import { oops } from '@/lib/oops';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { sayIn, type Lang } from '@/lib/say';
 import { Head } from '../ink/Head';
 import Plate from '../ink/Plate';
@@ -124,7 +125,7 @@ export default function Duel({
                 </div>
               </div>
               <div className={s.onward}>
-                <Link className="btn" href="/play" prefetch={false}>
+                <Link className="btn" href={d.mine ? '/play' : OPEN_VILLAGE_PATH} prefetch={false}>
                   {d.mine ? t('Cross again', 'Yeniden geç') : t('Can it call yours?', 'Seninkini bilir mi?')}{' '}
                   <Icon />
                 </Link>

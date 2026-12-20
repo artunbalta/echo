@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { sayIn, type Lang } from '@/lib/say';
 import { ASKS } from './asks';
 import { Envelope, PROFILE } from '../ink/Head';
@@ -156,8 +157,8 @@ export default function Hero({ lang }: { lang: Lang }) {
       </div>
       <div className={s.pair} data-demo={done ? 'done' : a.id}>
         {done ? (
-          <Link data-all="" href="/play">
-            {t('Play The Last Ferry', 'Son Vapur’u oyna')} <Arrow />
+          <Link data-all="" href={OPEN_VILLAGE_PATH} prefetch={false}>
+            {t('Enter the world', 'Dünyaya gir')} <Arrow />
           </Link>
         ) : (
           <>
