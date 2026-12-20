@@ -73,6 +73,7 @@ import type { DirectorLayer } from "./directorLayer";
 import type { InteriorLayer } from "./interiorLayer";
 import type { LayerContext, WorldFrame, WorldLayer } from "./PlanetWorld";
 import type { ActNow, PlayerLayer } from "./playerLayer";
+import { BODY_M, spaceFor } from "./personalSpace";
 import { benchSeatAt, takenOn, type SeatAt } from "./seats";
 import type { SkyLayer } from "./skyLayer";
 import type { VillagersLayer } from "./villagersLayer";
@@ -913,6 +914,9 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       L.nextAt = now + g0 * .5;
     }
   };
+
+  /** Where a body of a moment may be drawn this frame (C132, `personalSpace.ts`). */
+  const kept = { x: 0, y: 0 };
 
   // ── C86's choreography, as it was ─────────────────────────────────────────────────────────
 
@@ -1808,6 +1812,9 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
       const at = player.position();
       const [mx, my] = frame.toLocalM(at.x, at.y);
       me = { x: mx, y: my };
+      const space = spaceFor(frame);
+      const roomNow = performance.now() / 1000;
+      space.stranger(mx, my, roomNow);
       const body = ctx.layer<WorldLayer & Partial<Pick<PlayerLayer, "act" | "inFlight">>>("player");
       doing = body?.act?.() ?? null;
       inAir = body?.inFlight?.() ?? 0;
@@ -1920,6 +1927,17 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         }
         if (!l.outcome && l.lane === "people" && t > def.lifeS) l.outcome = { verb: "expired", at: now };
         for (const [i, f] of play(l, t).entries()) {
+          // Room around every body (C132): the moment's people keep out of the villagers' way and the stranger's
+          // body, and each other's, closer than strangers would; whoever sits or works stays where the moment put them.
+          {
+            const moving = f.activity === "walk" || f.activity === "play" || f.speed > 0.05;
+            const fixed = f.activity === "sit" || f.activity === "work" || f.activity === "stoop";
+            const r = BODY_M * (l.looks[i] ?? l.looks[0]!).scale;
+            space.keep(`moment:${l.id}:${i}`, f.x, f.y, r, f.heading, moving, fixed, dt, roomNow, kept, `moment:${l.id}`);
+            f.x = kept.x;
+            f.y = kept.y;
+            space.put(`moment:${l.id}:${i}`, f.x, f.y, r, f.heading, moving, fixed, roomNow, `moment:${l.id}`);
+          }
           const [tx, ty] = frame.fromLocalM(f.x, f.y);
           const lantern = !!f.lantern && !f.load;
           crowd.pose(
@@ -1970,6 +1988,14 @@ export function momentsLayer(options: { clock: WorldClock }): MomentsLayer {
         if (errand.done) reportErrand(errand, now);
         const f = stepErrand(errand, dt, now);
         if (f) {
+          {
+            const moving = f.activity === "walk" || f.speed > 0.05;
+            const fixed = f.activity === "sit" || f.activity === "work";
+            space.keep(`errand:${errand.ref}`, f.x, f.y, BODY_M * errand.look.scale, f.heading, moving, fixed, dt, roomNow, kept);
+            f.x = kept.x;
+            f.y = kept.y;
+            space.put(`errand:${errand.ref}`, f.x, f.y, BODY_M * errand.look.scale, f.heading, moving, fixed, roomNow);
+          }
           const [tx, ty] = frame.fromLocalM(f.x, f.y);
           crowd.pose({ x: tx * frame.tileM, y: Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity), z: ty * frame.tileM, yaw: f.heading + Math.PI / 2, activity: f.activity, speed: f.speed, time: now, phase0: 1.3, talk: f.talk, wave: f.wave, load: errand.from === "heavy-jugs" ? "right" : undefined, lantern: !!f.lantern, task: f.task }, errand.look);
           if (errand.kind === "escort" && errand.from === "heavy-jugs" && props) {

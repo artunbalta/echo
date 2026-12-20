@@ -81,6 +81,7 @@ import { earshotOf } from "@/lib/soundscape";
 import { worldRoom } from "@/lib/villageRoom";
 import type { LivesAt, VillageLives } from "@/lib/villagers/lives";
 import { CLEAR_M, RoundYou } from "@echo/sim/roundYou";
+import { BODY_M as ROOM_BODY_M, spaceFor } from "./personalSpace";
 import { newStance, type Stance } from "@echo/sim/stance";
 
 import { Crowd, TASK_OF_TRADE, hashUnit, lookFor, type Look, type Task } from "./crowd";
@@ -395,6 +396,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
   let previousHour = -1;
   /** The player's last position (local metres) and the sky's last hour, for the calls between frames. */
   const playerAt = { x: Infinity, y: Infinity };
+  const drawnAt = { x: 0, y: 0 };
   // Presentation only (C84), for this viewer: who waved at the stranger and when, who is near them
   // now, who is saying a line (their hands move with it) and who is standing with someone (the talk
   // goes back and forth there; nobody alone talks to the air).
@@ -573,6 +575,9 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
       playerAt.x = mx;
       playerAt.y = my;
       lastHour = hour;
+      // Room around every body (C132): the stranger's, for whoever is drawn near them.
+      const space = spaceFor(frame);
+      if (Number.isFinite(mx)) space.stranger(mx, my, seconds);
       let nearest: { id: string; d: number; x: number; y: number; z: number } | null = null;
 
       crowd.begin();
@@ -641,6 +646,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         if (!w.visible) {
           lastAt.delete(d.person);
           round.forget(d.person);
+          space.forget(d.person);
           continue;
         }
         // Nobody walks through the stranger (C46): a villager whose way crosses where you stand goes
@@ -669,6 +675,17 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           if (!moved && (!b || w.activity === "stand")) round.give(d.person, w, w.activity === "walk" || w.activity === "play" ? SCHEDULE.walkMps * w.speed : 0, mx, my, _dt);
           else round.forget(d.person);
         } else round.forget(d.person);
+        const look = looks.get(d.person)!;
+        // Nobody walks through anybody else (C132): walkers keep to one side of whoever is in their way, two the
+        // day puts on one spot each give way. Whoever sits, works or is talking to the stranger stays put.
+        if (w.boat === null) {
+          const moving = w.activity === "walk" || w.activity === "play";
+          const fixed = w.activity === "sit" || w.activity === "work" || w.activity === "stoop" || w.activity === "fish" || w.activity === "row" || held?.id === d.person;
+          space.keep(d.person, w.x, w.y, ROOM_BODY_M * look.scale, w.heading, moving, fixed, _dt, seconds, drawnAt);
+          w.x = drawnAt.x;
+          w.y = drawnAt.y;
+          space.put(d.person, w.x, w.y, ROOM_BODY_M * look.scale, w.heading, moving, fixed, seconds);
+        } else space.forget(d.person);
         const [tx, ty] = frame.fromLocalM(w.x, w.y);
         const y = w.boat !== null ? 0.22 + Math.sin(seconds * 1.3 + w.boat) * 0.03 : Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity);
         const seen = lastAt.get(d.person);
@@ -682,7 +699,6 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           seen.sy = y;
           seen.sz = ty * frame.tileM;
         } else lastAt.set(d.person, { x: w.x, y: w.y, activity: w.activity, sx: tx * frame.tileM, sy: y, sz: ty * frame.tileM, heading: w.heading, speed: 0 });
-        const look = looks.get(d.person)!;
         const gait = w.activity === "walk" || w.activity === "play" ? (SCHEDULE.walkMps * w.speed) / PLAYER_WALK_MPS : 0;
         // Alive to the stranger and to each other (C84). Anyone standing, sitting or at work within a few
         // metres turns their head to the stranger; someone standing or sitting waves the first time
