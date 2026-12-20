@@ -34,6 +34,7 @@ import { lifeLineTR, tradeWord } from "../../lib/residentLanguage";
  */
 
 import * as THREE from "three";
+import { REST_S, lineAt, timed, turnToward, type TimedLine } from "./exchange";
 import {
   BENCH,
   alongBench,
@@ -41,7 +42,7 @@ import {
   benchSeat,
   ageYears,
   boatAt,
-  chatter,
+  conversation,
   weatherAt,
   dayPlans,
   comingOn,
@@ -407,6 +408,18 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
   const speakingNext = new Set<string>();
   const companyNext = new Set<string>();
   /**
+   * The exchanges going on near the stranger (C132), by pair: each line, whose it is and when it is said,
+   * from when this stranger began to hear it. A pair who part ends theirs.
+   */
+  const talks = new Map<string, { lines: TimedLine[]; end: number }>();
+  /** What this stranger has already heard a pair open with, today: nobody opens with it again. */
+  const heard = new Set<string>();
+  let heardDay = -1;
+  /** Whom each of a talking pair faces, and the way a body has been turned to them, eased. */
+  let facing = new Map<string, string>();
+  const facingNext = new Map<string, string>();
+  const turned = new Map<string, number>();
+  /**
    * Lanterns after dark (C84): the night watch carries one on the round, anyone walking in the dark
    * carries one, and whoever sits out late has theirs on the ground beside them. A glow each, and one
    * warm light, always in the scene so that turning it up never recompiles a material, on whichever
@@ -647,6 +660,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           lastAt.delete(d.person);
           round.forget(d.person);
           space.forget(d.person);
+          turned.delete(d.person);
           continue;
         }
         // Nobody walks through the stranger (C46): a villager whose way crosses where you stand goes
@@ -686,6 +700,18 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           w.y = drawnAt.y;
           space.put(d.person, w.x, w.y, ROOM_BODY_M * look.scale, w.heading, moving, fixed, seconds);
         } else space.forget(d.person);
+        // Two talking face each other (C132): whoever stands turns to the other, unhurried, and back to their
+        // own way after; whoever sits keeps their seat and turns their head (below).
+        const partner = held?.id === d.person || w.boat !== null ? undefined : lastAt.get(facing.get(d.person) ?? "");
+        const goal = partner && w.activity === "stand" ? Math.atan2(partner.y - w.y, partner.x - w.x) : null;
+        const was = turned.get(d.person);
+        if (held?.id === d.person || w.boat !== null) turned.delete(d.person);
+        else if (goal !== null || was !== undefined) {
+          const now = turnToward(was ?? w.heading, goal ?? w.heading, _dt);
+          if (goal === null && Math.abs(Math.atan2(Math.sin(w.heading - now), Math.cos(w.heading - now))) < 0.02) turned.delete(d.person);
+          else turned.set(d.person, now);
+          w.heading = now;
+        }
         const [tx, ty] = frame.fromLocalM(w.x, w.y);
         const y = w.boat !== null ? 0.22 + Math.sin(seconds * 1.3 + w.boat) * 0.03 : Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity);
         const seen = lastAt.get(d.person);
@@ -721,6 +747,11 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         }
         // Where they would be looking if nobody were there; the stranger takes over as they come near.
         if (own) lookYaw = lookYaw === undefined ? -own.look : lookYaw + THREE.MathUtils.smoothstep(dp, 4, 6) * (-own.look - lookYaw);
+        // In a conversation they look at each other; only a stranger right beside them draws the eye (C132).
+        if (partner && dp >= 3) {
+          const rel = Math.atan2(partner.y - w.y, partner.x - w.x) - w.heading;
+          lookYaw = THREE.MathUtils.clamp(Math.atan2(Math.sin(rel), Math.cos(rel)), -1.2, 1.2);
+        }
         if (still && w.activity !== "work" && dp < 4.5 && !nearMe.has(d.person)) {
           nearMe.add(d.person);
           const last = waved.get(d.person);
@@ -739,7 +770,8 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           talk = phrase === undefined ? 0 : THREE.MathUtils.smoothstep(phrase, 0, .16) *
             (1 - THREE.MathUtils.smoothstep(seconds, replyUntil - .32, replyUntil));
         }
-        if (!talk && held?.id !== d.person && w.activity === "stand" && company.has(d.person)) {
+        // Whoever is listening in an exchange keeps still while the other speaks.
+        if (!talk && held?.id !== d.person && w.activity === "stand" && company.has(d.person) && !facing.has(d.person)) {
           const slot = (seconds + hashUnit(`${d.person}/talk`) * 7) / 3.4;
           const k = Math.floor(slot);
           if (hashUnit(`${d.person}/${k}`) < 0.3) talk = Math.sin(Math.PI * (slot - k));
@@ -922,6 +954,18 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         const idle = [...lastAt].filter(([id, at]) => (at.activity === "stand" || at.activity === "sit" || at.activity === "work") && id !== held?.id && Math.hypot(at.x - mx, at.y - my) < 28);
         const lang = typeof document !== "undefined" && document.documentElement?.lang === "tr" ? "tr" : "en";
         const said: { key: string; at: THREE.Vector3; text: string; d: number }[] = [];
+        if (day !== heardDay) {
+          heard.clear();
+          heardDay = day;
+        }
+        // Two people standing together talk to each other (C132): one opens, the other answers, a line at a
+        // time over whoever says it, and they face each other while it lasts. Nobody is in two at once.
+        const inTalk = new Set<string>();
+        for (const [k, t] of talks) {
+          if (seconds > t.end + REST_S) talks.delete(k);
+          else if (seconds <= t.end) for (const l of t.lines) inTalk.add(l.id);
+        }
+        const together = new Set<string>();
         for (let i = 0; i < idle.length; i++) {
           for (let j = i + 1; j < idle.length; j++) {
             const [ia, a] = idle[i];
@@ -931,21 +975,39 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
             const pa = people.get(ia);
             const pb = people.get(ib);
             if (!pa || !pb || ageYears(pa, day) < 6 || ageYears(pb, day) < 6) continue;
-            const first = hashUnit(`${ia}+${ib}/${day}/${Math.floor(hour * 48)}`) < 0.5;
-            const [speaker, listener, at] = first ? [pa, pb, a] : [pb, pa, b];
-            if (spoken && (speaker.id === spoken.id || listener.id === spoken.id)) continue;
-            const text = chatter(s, speaker, listener, day, hour, { lang, weather, deeds, changes: village.changes, plan: village.plan, needs });
-            if (text) {
-              said.push({ key: `${speaker.id}:${text}`, at: new THREE.Vector3(at.sx, at.sy + overHead(speaker.id), at.sz), text: `${speaker.given}: ${text}`, d: Math.hypot(at.x - mx, at.y - my) });
-              speakingNext.add(speaker.id);
+            const pair = ia < ib ? `${ia}+${ib}` : `${ib}+${ia}`;
+            together.add(pair);
+            let t = talks.get(pair);
+            if (!t) {
+              if (inTalk.has(ia) || inTalk.has(ib)) continue;
+              const first = hashUnit(`${ia}+${ib}/${day}/${Math.floor(hour * 48)}`) < 0.5;
+              const [speaker, listener] = first ? [pa, pb] : [pb, pa];
+              if (spoken && (speaker.id === spoken.id || listener.id === spoken.id)) continue;
+              const turns = conversation(s, speaker, listener, day, hour, { lang, weather, deeds, changes: village.changes, plan: village.plan, needs, heard });
+              if (!turns) continue;
+              heard.add(turns[0].text);
+              t = timed(turns, seconds);
+              talks.set(pair, t);
+              for (const l of t.lines) inTalk.add(l.id);
             }
+            if (seconds > t.end) continue; // said; quiet a while
+            facingNext.set(ia, ib).set(ib, ia);
+            const now = lineAt(t.lines, seconds);
+            if (!now) continue;
+            const by = now.id === ia ? a : b;
+            said.push({ key: `${now.id}:${now.text}`, at: new THREE.Vector3(by.sx, by.sy + overHead(now.id), by.sz), text: `${now.given}: ${now.text}`, d: Math.hypot(by.x - mx, by.y - my) });
+            speakingNext.add(now.id);
           }
         }
+        // A pair who have parted, or gone out of hearing, have ended what they were saying.
+        for (const k of talks.keys()) if (!together.has(k)) talks.delete(k);
         if (spoken) speakingNext.add(spoken.id);
         speaking = new Set(speakingNext);
         company = new Set(companyNext);
+        facing = new Map(facingNext);
         speakingNext.clear();
         companyNext.clear();
+        facingNext.clear();
         said.sort((p, q) => p.d - q.d);
         // The same sentence twice on one screen reads as a machine; keep the nearer of the two.
         const shown = new Set<string>();

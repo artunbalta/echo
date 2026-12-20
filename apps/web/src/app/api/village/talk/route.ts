@@ -36,7 +36,7 @@ import {rememberLine,topicContext,helpedThisWeek} from "@/lib/villagerRecall";
 import { localReply } from "@/lib/villageDialogue";
 import { NextResponse } from "next/server";
 import { roomOfRequest, worldKey } from "@echo/shared";
-import { ageYears, checkChange, doorOf, homeChanges, metOn, moveChanges, needOf, portable, present, residentsOn, visitChanges, weddingDays, type LifeChange, type SettledParcel } from "@echo/planet";
+import { ageYears, checkChange, doorOf, homeChanges, knownDeeds, metOn, moveChanges, needOf, portable, present, residentsOn, visitChanges, weddingDays, type LifeChange, type SettledParcel } from "@echo/planet";
 
 import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { subjectOf, subjectRejection } from "@/lib/subject";
@@ -145,7 +145,10 @@ export async function POST(req: Request) {
   const meetings = memory?.meetings ?? 1;
   const save = (note?: string) => rememberLine(store, caller.subject, cell, person, memory, message, note);
   const fromFacts = async (need: ReturnType<typeof needOf>, source: string) => {
-    const priorDeeds = store && !need ? await store.deedsFor(caller.subject, cell) : null;
+    const priorDeeds = (store ? await store.deedsFor(caller.subject, cell) : null) ?? [];
+    // What they remember of this stranger besides words (C132): the last thing given them, the last thing done here.
+    const gave = priorDeeds.filter((d) => d.verb === "give" && (d.owners.includes(person) || d.met?.includes(person))).at(-1)?.item ?? null;
+    const did = knownDeeds(s, me, priorDeeds, day, village.plan).at(-1)?.deed ?? null;
     const reply = localReply(
       s,
       me,
@@ -156,7 +159,8 @@ export async function POST(req: Request) {
       history,
       need,
       memory,
-      helpedThisWeek(priorDeeds ?? [], person, day),
+      !need && helpedThisWeek(priorDeeds, person, day),
+      { gave, did },
     );
     return answer({ reply, source, remembered: await save() });
   };

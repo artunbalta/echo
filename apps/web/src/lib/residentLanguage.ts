@@ -77,6 +77,9 @@ const items: Record<string, string> = {
   bread: "bir somun ekmek",
 };
 
+/** A thing, by item id, as a Turkish villager names it ("içi pembe bir deniz kabuğu"), or null. */
+export const itemWordTR = (item: string): string | null => items[item] ?? null;
+
 export function tradeLineTR(reply: { why?: string; gives?: string; words?: string }) {
   const gift = (reply.gives && items[reply.gives]) || "bunu";
   const lines: Record<string, string> = {
