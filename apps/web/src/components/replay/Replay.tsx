@@ -24,6 +24,7 @@ import { thingName, verbsOf, type ThingKind } from "@echo/planet";
 import { thing } from "@/components/live/things";
 import { landingConsent } from "@/game/world/measure";
 import type { SenseEvent } from "@/game/world/senseLayer";
+import { GAMES } from "@/lib/brain/games";
 import { tickAt, walkOf, worthALine, type Walk } from "@/lib/brain/replay";
 import { dayFile, daysOf, handOver, type Day } from "@/lib/brain/save";
 import { openStore, type KeptSession } from "@/lib/brain/store";
@@ -86,6 +87,8 @@ function told(lang: Lang, e: SenseEvent): string {
 export default function Replay() {
   const lang = useLang(), t = sayIn(lang);
   const [sessions, setSessions] = useState<KeptSession[] | null>(null);
+  // the answers given in the games (C134): kept beside the walks, in sessions of their own without a tick
+  const [played, setPlayed] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [walk, setWalk] = useState<Walk | null>(null);
   const [events, setEvents] = useState<SenseEvent[]>([]);
@@ -101,8 +104,10 @@ export default function Replay() {
     // Opening would make an empty one: somebody who has never said yes is left with nothing on this device.
     const there = landingConsent() === "accepted" && typeof indexedDB !== "undefined" && (!indexedDB.databases || (await indexedDB.databases()).some((d) => d.name === "echo.brain"));
     const store = there ? await openStore() : null;
-    const list = ((await store?.sessions()) ?? []).filter((x) => x.ticks > 0).sort((a, b) => b.id - a.id);
+    const all = (await store?.sessions()) ?? [], list = all.filter((x) => x.ticks > 0).sort((a, b) => b.id - a.id);
+    const games = store ? await Promise.all(all.filter((x) => x.cell === GAMES).map((x) => store.events(x.id))) : [];
     store?.close();
+    setPlayed(games.flat().reduce((n, k) => n + k.list.filter((e) => e.what === "chose").length, 0));
     setSessions(list);
     const asked = Number(new URLSearchParams(location.search).get("session"));
     setChosen((had) => (list.some((x) => x.id === had) ? had : (list.find((x) => x.id === asked)?.id ?? list[0]?.id ?? null)));
@@ -190,10 +195,11 @@ export default function Replay() {
         <header className={s.head}>
           <h1>{t("The walk it learned from", "Öğrendiği yürüyüş")}</h1>
           <p className={s.quiet}>{t("From this browser’s record. Sent nowhere.", "Bu tarayıcının kaydından. Hiçbir yere gitmez.")}</p>
+          {played ? <p className={s.quiet} data-played={played}>{t(`And ${played === 1 ? "one answer" : `${played} answers`} from the games, kept the same way.`, `Oyunlardan ${played} cevap da aynı biçimde burada.`)}</p> : null}
         </header>
         {!sessions.length ? (
           <p>
-            {t("Nothing is recorded here yet. ", "Burada henüz kayıt yok. ")}
+            {played ? t("No walk is recorded here yet. ", "Burada henüz bir yürüyüş kaydı yok. ") : t("Nothing is recorded here yet. ", "Burada henüz kayıt yok. ")}
             <a href={OPEN_VILLAGE_PATH}>{t("Enter the world", "Dünyaya gir")}</a>
             {t(", say yes, walk about, and come back.", ", evet de, biraz dolaş, sonra buraya dön.")}
           </p>
