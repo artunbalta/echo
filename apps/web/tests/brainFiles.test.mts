@@ -8,6 +8,9 @@
  */
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { openStore } from "../src/lib/brain/store";
 import { itsWeights, load } from "../src/lib/brain/weights";
@@ -103,4 +106,35 @@ test("a browser whose store does not answer keeps nothing, instead of holding ev
   assert.ok(r.after >= 4900 && r.after <= 5200, `${r.after} ms`);
   open.onsuccess!();
   assert.equal(closed, 1);
+});
+
+const SRC = fileURLToPath(new URL("../src/", import.meta.url));
+/** Every file of this app that comes with one, whatever brings it along. */
+function broughtBy(entry: string): Set<string> {
+  const all = new Set<string>();
+  const go = (path: string): void => {
+    const file = [path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`].find((x) => /\.tsx?$/.test(x) && existsSync(x));
+    assert.ok(file, path);
+    if (all.has(file)) return;
+    all.add(file);
+    for (const [, , from] of readFileSync(file, "utf8").matchAll(/^(import|export)\b(?! type\b)[^;]*?["']([^"';]+)["'];/gm)) {
+      if (from!.startsWith(".")) go(resolve(dirname(file), from!));
+      else if (from!.startsWith("@/")) go(join(SRC, from!.slice(2)));
+    }
+  };
+  go(entry);
+  return all;
+}
+test("nothing that a worker brings along speaks of a window or a document: it has neither, though the bundler says it has", () => {
+  const workers = new Set<string>();
+  for (const name of readdirSync(SRC, { recursive: true, encoding: "utf8" })) {
+    if (!/\.tsx?$/.test(name)) continue;
+    for (const [, at] of readFileSync(join(SRC, name), "utf8").matchAll(/new Worker\(new URL\(["']([^"']+)["']/g)) workers.add(resolve(dirname(join(SRC, name)), at!));
+  }
+  assert.ok([...workers].some((w) => w.endsWith("lib/brain/worker.ts")) && workers.size >= 6, `${workers.size} workers`);
+  for (const worker of workers)
+    for (const file of broughtBy(worker)) {
+      const said = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/ .*$/gm, "");
+      assert.doesNotMatch(said, /\b(window|document)\s*[.)[!=]|typeof (window|document)\b/, `${worker} brings ${file}`);
+    }
 });

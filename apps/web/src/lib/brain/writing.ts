@@ -25,8 +25,9 @@ const STOP_S = 1;
 const AT_ONCE = 24;
 
 const heard = new Set<() => void>();
-// said in another window: it holds in this one too, at once
-if (typeof window !== "undefined") window.addEventListener?.("storage", (e: StorageEvent) => e.key === WRITING_KEY && heard.forEach((fn) => fn()));
+// Said in another window: it holds in this one too, at once. The worker loads this file as well (`store.ts`). It has no window,
+// though the bundler answers `typeof window` there as if it had, so whoever is here is asked by the name that all of them have.
+globalThis.addEventListener?.("storage", (e) => (e as StorageEvent).key === WRITING_KEY && heard.forEach((fn) => fn()));
 /** What they said to it: yes, no, or nothing yet. */
 export function writing(): boolean | null {
   try {

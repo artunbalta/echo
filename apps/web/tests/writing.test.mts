@@ -7,6 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 import { Line, WRITING_KEY, onWriting, setWriting, writing } from "../src/lib/brain/writing";
@@ -90,6 +91,21 @@ test("asked once: not asked, yes, no; and no page that cannot keep the answer br
   setWriting(true);
   assert.equal(heard, 2);
   delete g.localStorage;
+});
+
+test("said in another window it holds in this one at once, and whatever else is kept there says nothing of it", async (t) => {
+  const on = new Map<string, (e: { key: string | null }) => void>(), here = globalThis as { addEventListener?: unknown };
+  here.addEventListener = (what: string, fn: (e: { key: string | null }) => void) => void on.set(what, fn);
+  t.after(() => delete here.addEventListener);
+  // opened now, as the page opens it: with something there that can be listened to
+  const require = createRequire(import.meta.url), file = require.resolve("../src/lib/brain/writing.ts");
+  delete require.cache[file];
+  let told = 0;
+  (require(file) as { onWriting: typeof onWriting }).onWriting(() => told++);
+  on.get("storage")!({ key: "something.else" });
+  assert.equal(told, 0);
+  on.get("storage")!({ key: WRITING_KEY });
+  assert.equal(told, 1);
 });
 
 test("the talk box hands over a length and never a letter, and only after a yes", () => {
