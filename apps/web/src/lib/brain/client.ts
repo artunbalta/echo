@@ -41,7 +41,7 @@ import type { Cast } from "./cast";
 import type { Did, Made } from "./copy";
 import type { FromMind, ToMind } from "./mind";
 import { seat } from "../ten/seat";
-import { brainGoing, eraseBrain, holdsBrain, PAUSED_KEY } from "./store";
+import { brainGoing, eraseBrain, holdsBrain, PAUSED_KEY, type Networks } from "./store";
 
 /**
  * off       a no, or stopped, or erased on this page, or a page where nobody is learned from
@@ -91,6 +91,8 @@ export class Brain implements SenseSink {
   cast: Cast | null = null;
   /** Whether this browser keeps the record from one visit to the next. */
   keeps = true;
+  /** There has been a new shared network, and what became of it here (across.ts). */
+  networks: Networks | null = null;
   hands: Hands | null = null;
   /** Why the last "let it play" came to nothing, or null. */
   notNow: NotNow | null = null;
@@ -310,7 +312,7 @@ export class Brain implements SenseSink {
     this.erased = true;
     this.stopped = false;
     this.takeBack();
-    this.report = this.cast = null;
+    this.report = this.cast = this.networks = null;
     this.keeps = true;
     this.broken = "";
     this.lent = null;
@@ -458,6 +460,9 @@ export class Brain implements SenseSink {
         return;
       case "kept":
         this.keeps = m.ok;
+        return this.tell();
+      case "networks":
+        this.networks = m.said;
         return this.tell();
       case "hash":
         return this.hashes.shift()?.(m);

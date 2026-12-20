@@ -9,7 +9,8 @@
  *   ticks      a minute to an entry, 600 ticks of 400 bytes; the last twenty hours, the newest kept
  *   events     what happened in that minute with its exact time: an act begun, an answer, somebody passed
  *   sessions   when somebody played and where, so that a gap is a gap
- *   kept       the point, and how well it has guessed: what learning goes on from after a reload
+ *   kept       the point, and how well it has guessed: what learning goes on from after a reload; and, when there has been a
+ *              new shared network, which of the two this device uses (across.ts)
  *
  * A PAGE THAT DIES LOSES TWENTY SECONDS. The minute being played is written again every twenty seconds as it grows,
  * with the point in the same transaction: both, or neither.
@@ -33,6 +34,7 @@ const EVENTS = "events";
 const SESSIONS = "sessions";
 const KEPT = "kept";
 const POINT = "point";
+const NETWORKS = "networks";
 const ALL = [TICKS, EVENTS, SESSIONS, KEPT];
 
 export interface KeptMinute {
@@ -60,6 +62,19 @@ export interface KeptPoint {
   ticks: number;
   data: ArrayBuffer;
 }
+/** Which of two shared networks this device goes on with, and what that rests on (across.ts). */
+export interface Networks {
+  /** When it was asked. */
+  at: number;
+  from: string;
+  to: string;
+  /** The new one is in use here. If not, it is not asked about again. */
+  taken: boolean;
+  /** Bits of surprise at the visit both were asked about, all of it: under the one there was, and under the new one. */
+  bits: [number, number];
+  /** Changes in that visit. */
+  changes: number;
+}
 export interface Writing {
   session: KeptSession;
   minutes: KeptMinute[];
@@ -79,6 +94,11 @@ export interface Store {
   events(session: number): Promise<KeptEvents[]>;
   /** The newest minutes there are, the oldest of them first. */
   newest(most: number): Promise<KeptMinute[]>;
+  /** Which minutes there are, the oldest first, and one of them. */
+  keys(): Promise<[session: number, minute: number][]>;
+  minute(session: number, minute: number): Promise<KeptMinute | null>;
+  networks(): Promise<Networks | null>;
+  decided(n: Networks): Promise<void>;
   count(): Promise<{ ticks: number; events: number; sessions: number; point: number }>;
   clear(): Promise<void>;
   close(): void;
@@ -176,6 +196,14 @@ export async function openStore(gone?: () => void): Promise<Store | null> {
       const keys = await read<IDBValidKey[]>(TICKS, (s) => s.getAllKeys());
       const from = keys.at(-most) ?? keys[0];
       return from === undefined ? [] : read<KeptMinute[]>(TICKS, (s) => s.getAll(IDBKeyRange.lowerBound(from)));
+    },
+    keys: () => read<IDBValidKey[]>(TICKS, (s) => s.getAllKeys()) as Promise<[number, number][]>,
+    minute: (session, minute) => read<KeptMinute | undefined>(TICKS, (s) => s.get([session, minute])).then((m) => m ?? null),
+    networks: () => read<Networks | undefined>(KEPT, (s) => s.get(NETWORKS)).then((n) => n ?? null),
+    async decided(n) {
+      const t = db.transaction(KEPT, "readwrite"), done = through(t);
+      t.objectStore(KEPT).put(n, NETWORKS);
+      await done;
     },
     async count() {
       const [ticks, events, sessions, point] = await Promise.all(ALL.map((name) => read<number>(name, (s) => s.count())));

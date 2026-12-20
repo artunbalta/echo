@@ -172,7 +172,7 @@ export function LearningPanel({ chain, alone = true }: { chain: MeasureChain; /*
   return (
     <EchoPanel tab="live" label={t(lang, "hub.live")} wide attrs={{ "data-learning-panel": state }}>
       <div className="min-h-0 overflow-y-auto overscroll-contain">
-        <LivePanel dark report={report} cast={brain.cast} lang={lang} said={why && sayIdle(why, lang)} />
+        <LivePanel dark report={report} cast={brain.cast} networks={brain.networks} lang={lang} said={why && sayIdle(why, lang)} />
       </div>
       {/* Outside what scrolls, so that what may be said to it is never below the fold. */}
       <div className={s.live} data-dark>

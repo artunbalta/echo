@@ -9,6 +9,7 @@ import { ASKED, type LiveReport } from "@echo/brain";
 import type { ReactNode } from "react";
 
 import type { Cast } from "@/lib/brain/cast";
+import type { Networks } from "@/lib/brain/store";
 import { sayIn, type Lang } from "@/lib/say";
 import Brain from "./Brain";
 import Held from "./Held";
@@ -20,7 +21,7 @@ import s from "./live.module.css";
 
 const num = (v: number, lang: Lang, d = 2) => (Number.isFinite(v) ? v.toLocaleString(lang === "tr" ? "tr-TR" : "en", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–");
 
-export default function LivePanel({ report: r, cast = null, lang, dark = false, said, children }: { report: LiveReport | null; /** The shadow of the point, where there is one to draw. */ cast?: Cast | null; lang: Lang; dark?: boolean; /** Said in place of the report, when it is not learning now (`sayIdle`). */ said?: Said; /** The buttons, which belong to whoever shows this. */ children?: ReactNode }) {
+export default function LivePanel({ report: r, cast = null, networks: n = null, lang, dark = false, said, children }: { report: LiveReport | null; /** The shadow of the point, where there is one to draw. */ cast?: Cast | null; /** What became here of a new shared network, when there has been one. */ networks?: Networks | null; lang: Lang; dark?: boolean; /** Said in place of the report, when it is not learning now (`sayIdle`). */ said?: Said; /** The buttons, which belong to whoever shows this. */ children?: ReactNode }) {
   const t = sayIn(lang), words: Said = said ?? say(read(r), lang);
   if (!r || !r.ticks)
     return (
@@ -135,6 +136,19 @@ export default function LivePanel({ report: r, cast = null, lang, dark = false, 
             `"Genel olarak insanlar" ortak ağın kendisi (${r.net.version}). Eğitildiği şey: ${from}. Burada ${clock(r.curve.me.length)} oyunla öğrendi. Ham kayıt bu tarayıcıda kalır.`,
           )}
         </p>
+        {n && (
+          <p className={s.small} data-networks={n.taken ? "taken" : "stays"}>
+            {n.taken
+              ? t(
+                  `There is a newer shared network (${n.to}). It was tried on your last visit here and guessed it no worse than ${n.from}, so your point was built again for it, from the record in this browser.`,
+                  `Daha yeni bir ortak ağ var (${n.to}). Buradaki son ziyaretinle denendi ve onu ${n.from} ağından daha kötü tahmin etmedi; noktan, bu tarayıcıdaki kayıttan onun için yeniden kuruldu.`,
+                )
+              : t(
+                  `There is a newer shared network (${n.to}). It was tried on your last visit here and guessed it worse than ${n.from}, so this browser goes on with ${n.from}.`,
+                  `Daha yeni bir ortak ağ var (${n.to}). Buradaki son ziyaretinle denendi ve onu ${n.from} ağından daha kötü tahmin etti; bu yüzden bu tarayıcı ${n.from} ile devam ediyor.`,
+                )}
+          </p>
+        )}
         {children && <div className={s.foot}>{children}</div>}
       </div>
     </div>

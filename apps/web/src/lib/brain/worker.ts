@@ -12,10 +12,10 @@ const page = self as unknown as {
 };
 
 const mind = new Mind({
-  weights: () => loadWeights(),
+  weights: (net) => loadWeights(net === undefined ? undefined : 3, net),
   skill: loadSkill,
   store: openStore,
   post: (m, transfer = []) => page.postMessage(m, transfer),
-  later: (fn) => void setTimeout(fn, 0),
+  later: (fn, ms = 0) => void setTimeout(fn, ms),
 });
 page.onmessage = (e) => mind.hear(e.data);

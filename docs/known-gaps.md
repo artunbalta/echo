@@ -2486,7 +2486,7 @@ not the class:
 
 **Status:** OPEN, all of it, written down rather than discovered.
 
-## ⚑ 68. What C116–C123 do not do yet (2026-12-20)
+## ⚑ 68. What C116–C123 and C128 do not do yet (2026-12-20)
 
 - **Nobody real has been learned.** Every number so far comes from walkers invented by hand-written rules, who differ
   in the ways those rules let them differ. "People in general" today is a network that has only ever seen them, and
@@ -2495,6 +2495,9 @@ not the class:
   with people, the skill of C120 is worth nothing and the sense has to be put right first.
 - **The first real visitors teach the shared network nothing.** It does not change while somebody plays, and no record leaves
   a browser unless its owner saves it and hands it over. The next network needs such files and a yes for that use.
+- **A change of the shared network has only been tried with made-up ones (C128).** The newest two hours of the record are
+  played to the new one and not all twenty. What somebody said was "not me" is in no record, so it is not carried over. And a page
+  that is closed before the trial is done begins it again on the next visit.
 - **What an echo has in common with every other echo is not its person's.** It stops a little less often and turns less
   than the walkers it learned from, and looks further off its way. Of nine plain facts of a walk each is nearer to its own
   person than to others by a little; the next network should be asked what a body does at the END of the second, so that nothing

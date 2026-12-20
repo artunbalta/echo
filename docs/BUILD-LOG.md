@@ -32,7 +32,7 @@ For whoever picks this up next: what was built on 19 and 20 December 2026, what 
 
 ## The night of 20 December: the village learns whoever plays in it
 
-Until that night the village was something to walk about in, and what Forenod knew of somebody came from choices in a game of scenes. Now nobody is asked anything. The decisions are C116 to C127 in [DECISIONS.md](DECISIONS.md), the mathematics is in [MATH.md](MATH.md).
+Until that night the village was something to walk about in, and what Forenod knew of somebody came from choices in a game of scenes. Now nobody is asked anything. The decisions are C116 to C128 in [DECISIONS.md](DECISIONS.md), the mathematics is in [MATH.md](MATH.md).
 
 | Time | What |
 |---|---|
@@ -60,6 +60,7 @@ Until that night the village was something to walk about in, and what Forenod kn
 | 07:30 | Left to play for an hour, an echo moved its person's point by nothing and was never stuck, but stood still for six minutes twice: turning its eye did not count as touching anything, so the network took it for somebody who had left. Mended, with an end to long stands on the page and in a room (C119). |
 | 07:40 | The page about somebody (`/me`) knows what the village has learned of them. It reads it in their own browser. The last buttons that still led to the old question game lead into the world. |
 | 08:00 | The table for ten friends has no keys. On a computer that holds those of the live village they would have met what others left there, and their words would have gone out. Now nothing is asked or sent from there, checked with every lookup of a name written down. The privacy page says what the village's own server is told, which it did not. |
+| 08:45 | When a new shared network comes, nobody is moved over blindly. They play on with the one they have while both are tried on their own last visit, and the new one takes over only if it did no worse there (C128). Seen in a browser both ways, with a network of random numbers as the bad one. |
 
 ## What the move changed in ECHO
 

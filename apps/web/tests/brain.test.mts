@@ -11,12 +11,15 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { HEAD, Live, O, OUT, PACKED, SIZE, SOURCE, T, TICK, Z, blankWeights, encodeF32, kindNo, pack, type Weights } from "@echo/brain";
+import { recordDay } from "@echo/sim";
 
 import { Brain, type Talks } from "../src/lib/brain/client";
 import { Mind, type FromMind, type ToMind } from "../src/lib/brain/mind";
-import { RING_MINUTES, type KeptEvents, type KeptMinute, type KeptPoint, type KeptSession, type Store } from "../src/lib/brain/store";
+import { Across, between } from "../src/lib/brain/across";
+import { RING_MINUTES, type KeptEvents, type KeptMinute, type KeptPoint, type KeptSession, type Networks, type Store } from "../src/lib/brain/store";
 
 const weights = blankWeights(1);
 /** The same, with three ways in which people would differ: one place along them, the same for every question. */
@@ -41,8 +44,8 @@ function device() {
   const ticks = new Map<string, KeptMinute>();
   const events = new Map<string, KeptEvents>();
   const sessions = new Map<number, KeptSession>();
-  let point: KeptPoint | null = null;
-  let full = 0, taken = 0, open = 0, thinned = 0;
+  let point: KeptPoint | null = null, networks: Networks | null = null;
+  let full = 0, taken = 0, open = 0, thinned = 0, asked = 0;
   const byKey = <V extends { session: number; minute: number }>(m: Map<string, V>) => [...m.values()].sort((a, b) => a.session - b.session || a.minute - b.minute);
   const opened = async (mine = taken, closed = false): Promise<Store> => (open++, {
     point: async () => point && structuredClone(point),
@@ -64,8 +67,12 @@ function device() {
     minutes: async (s) => byKey(ticks).filter((m) => m.session === s),
     events: async (s) => byKey(events).filter((m) => m.session === s),
     newest: async (n) => byKey(ticks).slice(-n),
+    keys: async () => byKey(ticks).map((m) => [m.session, m.minute]),
+    minute: async (s, m) => (asked++, structuredClone(ticks.get(`${s}:${m}`) ?? null)),
+    networks: async () => networks && structuredClone(networks),
+    decided: async (n) => void (networks = structuredClone(n)),
     count: async () => ({ ticks: ticks.size, events: events.size, sessions: sessions.size, point: point ? 1 : 0 }),
-    clear: async () => (ticks.clear(), events.clear(), sessions.clear(), void (point = null)),
+    clear: async () => (ticks.clear(), events.clear(), sessions.clear(), void (point = networks = null)),
     close: () => void (closed || ((closed = true), open--)),
   });
   return {
@@ -79,13 +86,21 @@ function device() {
     sessions: () => [...sessions.values()],
     point: () => point,
     put: (p: KeptPoint | null) => void (point = p),
+    /** A visit that is in the record already. */
+    visit(s: KeptSession, data: Uint8Array): void {
+      sessions.set(s.id, s);
+      for (let m = 0, o = 0; o < data.byteLength; m++, o += 600 * PACKED) ticks.set(`${s.id}:${m}`, { session: s.id, minute: m, n: Math.min(600, (data.byteLength - o) / PACKED), data: data.slice(o, o + 600 * PACKED).buffer as ArrayBuffer });
+    },
+    networks: () => networks,
+    /** How many minutes were read again one at a time. */
+    asked: () => asked,
     full: (times: number) => void (full = times),
     thinned: () => thinned,
   };
 }
 
 /** A worker that is not one: messages are copied, buffers taken away, and nothing is answered at once. */
-function worker(d: ReturnType<typeof device> | null, opts: { slow?: number; wrong?: string; deaf?: boolean; now?: () => number; weights?: Weights; /** So many of them never come: their code does not arrive. */ lost?: number } = {}) {
+function worker(d: ReturnType<typeof device> | null, opts: { slow?: number; wrong?: string; deaf?: boolean; now?: () => number; weights?: Weights; /** Earlier networks whose files are still there. */ older?: Weights[]; /** So many of them never come: their code does not arrive. */ lost?: number } = {}) {
   const made: { mind: Mind | null; posted: FromMind[]; ended: boolean }[] = [];
   const spawn = (): Talks => {
     const me: (typeof made)[number] = { mind: null, posted: [], ended: false };
@@ -103,10 +118,12 @@ function worker(d: ReturnType<typeof device> | null, opts: { slow?: number; wron
       terminate: () => void (me.ended = true),
     };
     me.mind = new Mind({
-      weights: async () => {
+      weights: async (net) => {
         await breathe(opts.slow ?? 0);
         if (opts.wrong) throw new Error(opts.wrong);
-        return opts.weights ?? weights;
+        const now = opts.weights ?? weights, found = net === undefined ? now : [now, ...(opts.older ?? [])].find((w) => w.version === net);
+        if (!found) throw new Error(`${net}.json: 404`);
+        return found;
       },
       skill: async () => null,
       store: async () => (d ? d.open() : null),
@@ -858,4 +875,185 @@ test("it cannot run here: said once, no tick is made, and the village is none th
   } finally {
     console.warn = quiet;
   }
+});
+
+// ── a new shared network (section 9.3, C128) ─────────────────────────────────────────────
+
+const v1 = JSON.parse(readFileSync(new URL("../public/brain/v1.json", import.meta.url), "utf8")) as Weights;
+const DAY_MS = 86_400_000, BEGAN = 1_700_000_000_000;
+/** Two visits of one invented walker, two minutes and four, a day apart; and the third begins a day after that. */
+const VISITS = [2, 4].map((minutes, day) => ({ at: BEGAN + day * DAY_MS, ms: minutes * 60_000, bytes: recordDay(90001, day, minutes).bytes }));
+const THIRD = BEGAN + 2 * DAY_MS;
+const hear = (live: Live, bytes: Uint8Array) => {
+  const d = new DataView(bytes.buffer, bytes.byteOffset);
+  for (let o = 0; o < bytes.byteLength; o += PACKED) live.tick(d, o);
+};
+/** The point their record leaves under a network, as it stands when the third visit begins. */
+const learnedUnder = (w: Weights): Live => {
+  const live = new Live({ weights: w, raw: true });
+  VISITS.forEach((v, i) => {
+    if (i) between(live, (v.at - VISITS[i - 1]!.at - VISITS[i - 1]!.ms) / 1000);
+    hear(live, v.bytes);
+  });
+  return live;
+};
+/** Their device, on which they were learned from under this network. */
+const known = (w: Weights) => {
+  const d = device(), live = learnedUnder(w), until = VISITS[1]!.at + VISITS[1]!.ms;
+  VISITS.forEach((v, i) => d.visit({ id: i + 1, at: v.at, cell: "84dcee5ffffffff", ticks: v.bytes.byteLength / PACKED, until: v.at + v.ms, net: w.version }, v.bytes));
+  d.put({ at: until, net: w.version, ticks: live.point.seen, data: live.save() });
+  return { d, live, until };
+};
+/** Their third visit: they play until `enough`, and a little more. */
+async function third(d: ReturnType<typeof device>, opts: Parameters<typeof worker>[1], enough: (m: Mind, b: Brain) => boolean) {
+  const w = worker(d, { now: () => THIRD, ...opts }), b = new Brain(w.spawn), p = somebody(b);
+  b.said("accepted");
+  b.open({ id: 3, at: THIRD, cell: "84dcee5ffffffff" });
+  const first: string[] = [];
+  for (let i = 0; i < 4000 && !(w.made[0]!.mind!.live && enough(w.made[0]!.mind!, b)); i++) {
+    if (i % 4 === 0 && p.k < 1200) p.play(3);
+    await breathe();
+    if (b.report && !first.length) first.push(b.report.net.version);
+  }
+  p.play(30);
+  b.rest();
+  await settled(w, b);
+  return { b, w, mind: w.made[0]!.mind!, first: first[0] };
+}
+
+test("a new shared network is tried on their last visit while they play on under the old one, and takes over in the middle of the walk", async () => {
+  const blank = { ...blankWeights(3), version: "v0" }, { d } = known(blank);
+  const { b, mind, first } = await third(d, { weights: v1, older: [blank] }, (m) => m.live!.net.version === "v1");
+  assert.equal(first, "v0", "nobody is to wait for the new one");
+  assert.equal(mind.live!.net.version, "v1");
+  const said = d.networks()!;
+  assert.deepEqual([said.from, said.to, said.taken], ["v0", "v1", true]);
+  assert.ok(said.bits[1] < said.bits[0] && said.changes > 50, JSON.stringify(said));
+  assert.deepEqual(b.networks, said);
+  // the point there is now is the one the new network would have made of it all: no tick missing, none heard twice
+  const other = learnedUnder(v1), now = d.ticks().filter((m) => m.session === 3);
+  between(other, (THIRD - VISITS[1]!.at - VISITS[1]!.ms) / 1000);
+  assert.ok(now.length);
+  for (const m of now) hear(other, new Uint8Array(m.data));
+  assert.equal(mind.live!.point.hash(), other.point.hash());
+  assert.equal(d.point()!.net, "v1");
+  assert.equal(d.point()!.ticks, other.point.seen);
+  assert.equal(d.sessions().at(-1)!.net, "v1");
+  // and from then on it is the one in use: nothing is asked again
+  const asked = d.asked(), next = worker(d, { weights: v1, older: [blank], now: () => THIRD + 60_000 }), c = new Brain(next.spawn);
+  c.said("accepted");
+  c.open(session(4));
+  await settled(next, c);
+  const later = next.made[0]!.mind!.live!;
+  assert.deepEqual([later.net.version, later.point.seen, later.point.n], ["v1", other.point.seen, other.point.n]);
+  assert.equal(d.asked(), asked);
+  assert.equal(c.networks, null);
+});
+
+test("one that guesses their last visit worse is not taken: this device goes on as if it had never come, and does not ask again", async () => {
+  const worse = { ...blankWeights(3), version: "v9" }, { d } = known(v1), { d: same } = known(v1);
+  const { b, mind } = await third(d, { weights: worse, older: [v1] }, (_m, b) => !!b.networks);
+  const said = d.networks()!;
+  assert.deepEqual([said.from, said.to, said.taken], ["v1", "v9", false]);
+  assert.ok(said.bits[1] > said.bits[0]);
+  assert.deepEqual(b.networks, said);
+  assert.equal(mind.live!.net.version, "v1");
+  assert.equal(d.point()!.net, "v1");
+  // the same visit on a device nothing new ever came to
+  const plain = new Live({ weights: v1, raw: true, saved: same.point()!.data });
+  between(plain, (THIRD - same.point()!.at) / 1000);
+  for (const m of d.ticks().filter((m) => m.session === 3)) hear(plain, new Uint8Array(m.data));
+  assert.equal(mind.live!.point.hash(), plain.point.hash());
+  const asked = d.asked(), next = worker(d, { weights: worse, older: [v1], now: () => THIRD + 60_000 }), c = new Brain(next.spawn);
+  c.said("accepted");
+  c.open(session(4));
+  await settled(next, c);
+  assert.equal(next.made[0]!.mind!.live!.net.version, "v1");
+  assert.deepEqual(c.networks, said, "it is said at every visit why there is a newer one and it is not used");
+  assert.equal(d.asked(), asked, "it was asked again");
+  // a third one is another question
+  const third_ = worker(d, { weights: { ...worse, version: "v10" }, older: [v1], now: () => THIRD + 120_000 }), e = new Brain(third_.spawn);
+  e.said("accepted");
+  e.open(session(5));
+  await settled(third_, e);
+  for (let i = 0; i < 4000 && !e.networks; i++) await breathe();
+  assert.equal(e.networks?.to, "v10");
+});
+
+test("a new network that cannot be opened, and an old one that is no longer there", async () => {
+  const { d, live } = known(v1);
+  const { mind, b } = await third(d, { weights: { ...v1, version: "v9", mats: {} }, older: [v1] }, (m) => m.live!.point.seen > live.point.seen + 100);
+  assert.equal(b.state, "learning", b.trouble);
+  assert.equal(mind.live!.net.version, "v1");
+  assert.equal(d.networks(), null);
+  // without its file there is nothing to compare with: the moments that were kept are read again through the new one
+  const gone = known(v1), blank = { ...blankWeights(3), version: "v9" };
+  const after = await third(gone.d, { weights: blank }, (m) => m.live!.point.seen > gone.live.point.seen + 100);
+  assert.equal(after.mind.live!.net.version, "v9");
+  assert.ok(after.mind.live!.point.seen > gone.live.point.seen);
+  assert.equal(gone.d.networks(), null);
+});
+
+test("forgotten while a new network was being tried: both are gone, and nothing of it is written", async () => {
+  const blank = { ...blankWeights(3), version: "v0" }, { d } = known(blank), w = worker(d, { weights: v1, older: [blank], now: () => THIRD }), b = new Brain(w.spawn), p = somebody(b);
+  b.said("accepted");
+  b.open({ id: 3, at: THIRD, cell: "84dcee5ffffffff" });
+  for (let i = 0; i < 400 && d.asked() < 2; i++) p.play(3), await breathe();
+  const mind = w.made[0]!.mind! as unknown as { across: unknown; live: unknown };
+  assert.ok(mind.across, "it was not being tried");
+  const was = d.point();
+  await b.forget();
+  const asked = d.asked();
+  for (let i = 0; i < 50; i++) await breathe();
+  assert.equal(mind.across, null);
+  assert.equal(mind.live, null);
+  assert.equal(d.asked(), asked);
+  assert.equal(d.networks(), null);
+  assert.deepEqual(d.point(), was);
+  assert.equal(d.held(), 0);
+});
+
+test("another window went over to the new network meanwhile: this one goes on from its point, and stops trying", async () => {
+  const blank = { ...blankWeights(3), version: "v0" }, { d, until } = known(blank), w = worker(d, { weights: v1, older: [blank], now: () => THIRD }), b = new Brain(w.spawn), p = somebody(b);
+  b.said("accepted");
+  b.open({ id: 3, at: THIRD, cell: "84dcee5ffffffff" });
+  for (let i = 0; i < 400 && d.asked() < 2; i++) p.play(3), await breathe();
+  const mind = w.made[0]!.mind!, inside = mind as unknown as { across: unknown };
+  assert.equal(mind.live!.net.version, "v0");
+  assert.ok(inside.across);
+  const other = new Live({ weights: v1, raw: true });
+  hear(other, VISITS[0]!.bytes);
+  assert.ok(until < THIRD);
+  d.put({ at: THIRD + 1, net: "v1", ticks: other.point.seen, data: other.save() });
+  p.at(p.k + 100);
+  p.play(1);
+  await settled(w, b);
+  assert.equal(mind.live!.net.version, "v1");
+  assert.equal(inside.across, null);
+  assert.equal(mind.live!.point.seen, other.point.seen);
+  p.play(20);
+  await settled(w, b);
+  assert.equal(mind.live!.point.seen, other.point.seen + 20);
+  assert.equal(b.state, "learning", b.trouble);
+});
+
+test("they are compared on the last visits with ten minutes in them, and what came before is learned from first", async () => {
+  // a minute here is six seconds: five of them, four, and eight
+  const all = recordDay(90002, 0, 2).bytes, N = 60, sizes = [5, 4, 8], blank = { ...blankWeights(3), version: "v0" };
+  let o = 0;
+  const visits = sizes.map((n, i) => ({ id: i + 1, at: BEGAN + i * DAY_MS, cell: "", ticks: n * N, until: BEGAN + i * DAY_MS + 1000, net: "v0", parts: Array.from({ length: n }, () => all.slice(o, (o += N * PACKED))) }));
+  const minute = async (s: number, m: number): Promise<KeptMinute | null> => ({ session: s, minute: m, n: N, data: visits[s - 1]!.parts[m]!.buffer as ArrayBuffer });
+  const a = new Across({ keys: async () => visits.flatMap((v) => v.parts.map((_, m): [number, number] => [v.id, m])), minute }, visits, blank, v1, null, THIRD, () => breathe());
+  const said = (await a.weigh())!;
+  const by = [blank, v1].map((w) => {
+    let bits = 0, on = false;
+    const live = new Live({ weights: w, onScore: (_q, each) => void (on && (bits += each[0]!)) });
+    visits.forEach((v, i) => {
+      if (i) between(live, (v.at - visits[i - 1]!.until) / 1000);
+      on = i >= 1;
+      for (const p of v.parts) hear(live, p);
+    });
+    return bits;
+  });
+  assert.deepEqual(said.bits, by);
 });

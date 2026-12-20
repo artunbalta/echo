@@ -642,6 +642,7 @@ So the pace may be off by five either way and hardly anything changes: this half
 | 7.2, 8.3 | a tick without a change counts 0.6, e = w(1[y] − p) | Then the chances come to rest wrong (4.1). With the weight inside the guess they are right, and the weight changes next to nothing (4.2, 4.3) |
 | 8.1, 8.3 | the gain is asked at moments of change | Asked plainly, that rewards whoever cries change. *Which* change it was, given one, is proper (9) |
 | 8.4 | the loss need not fall every minute | Right, and to be kept |
+| 9.3 | stay with the old network where the new one does worse on somebody's last visit | Right, if the old one is asked afresh as well. The point it has made already has been through that visit and would win by remembering it (C128) |
 | 11.4, 11.5 | γ = 0.99, and no reward for speed or for how many things are done | The two do not go together: a discount pays for speed. The echo learned to hurry, and reached up to 2.3 times as many goals in an hour. Where one goal is one story, γ = 1 is right (11) |
 | 12.1 | a villager is a random draw from H | It is a random function as smooth as H's, and not in H (13.1). Nobody could tell |
 | 14 | KL at most 0.01 on 1,000 moments | The code promises it on average. At each of them it held on the six walkers measured, and nothing makes it hold (12) |

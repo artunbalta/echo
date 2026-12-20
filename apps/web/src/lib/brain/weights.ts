@@ -1,6 +1,8 @@
 /**
  * Which shared network runs in the browser (C117, section 6): ONE line. A new one is a new file in `public/brain`
- * beside the old, and its name here; whoever has a point keeps it (`Live` reads its moments again through the new one).
+ * beside the old, under its own version's name, and that name here. THE OLD FILE STAYS: whoever has a point goes on with the
+ * network it was learned through until the new one has been tried on their own last visit, and for good if it did worse
+ * there (across.ts).
  *
  * Where it came from is written in the file itself (`from`) and travels with every report, so that no number is ever
  * shown without saying what it was trained on.
@@ -56,5 +58,7 @@ export async function load<T>(path: string, tries = Infinity, cache: RequestCach
     }
   }
 }
-export const loadWeights = (tries?: number): Promise<Weights> => load<Weights>(WEIGHTS, tries);
+/** The network in use, or an earlier one by its name: the file beside it. */
+export const loadWeights = (tries?: number, net?: string): Promise<Weights> =>
+  net === undefined ? load<Weights>(WEIGHTS, tries) : /^[\w-]{1,32}$/.test(net) ? load<Weights>(WEIGHTS.replace(/[^/]+(?=\.json$)/, net), tries) : Promise.reject(new Error("no such network"));
 export const loadSkill = (): Promise<SkillWeights | null> => (SKILL ? load<SkillWeights>(SKILL, 3).catch(() => null) : Promise.resolve(null));

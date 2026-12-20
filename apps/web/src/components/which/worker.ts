@@ -5,6 +5,7 @@
  */
 import { Copy, Live } from "@echo/brain";
 
+import { fits } from "@/lib/brain/across";
 import { openStore } from "@/lib/brain/store";
 import { loadSkill, loadWeights } from "@/lib/brain/weights";
 import { pack } from "@/lib/which/link";
@@ -21,7 +22,8 @@ async function echoes(): Promise<{ me: Who; invented: Who | null } | null> {
   const store = await openStore(), kept = await store?.point();
   store?.close();
   if (!kept) return null;
-  const [weights, skill] = await Promise.all([loadWeights(3), loadSkill()]), live = new Live({ weights, skill, saved: kept.data }), { net, point } = live, own = live.player.skill;
+  // the network their point was learned through, which need not be the newest (across.ts)
+  const [weights, any] = await Promise.all([loadWeights(3, kept.net).catch(() => loadWeights(3)), loadSkill()]), live = new Live({ weights, skill: fits(any, weights.version), saved: kept.data }), { net, point } = live, own = live.player.skill;
   // as they are after so long away, which is how their echo would set out now
   point.leave(Math.max(0, (Date.now() - kept.at) / 1000));
   const other = weights.other && new Copy(weights.other, net);

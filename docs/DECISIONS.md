@@ -7866,3 +7866,28 @@ start), and telling the owner to play from a copy without the file (nobody remem
 **All ten with the same thing in the hand.** Who used a mouse and who a touchpad was asked and written down, and not whether all ten
 used the same. Five and five, and a point that knows only that is right for five or more of ten about three times in a hundred. So
 the table proposes what the first of them used, says when somebody takes the other one, and the result says how many used which.
+
+## C128 — A new shared network has to earn its place with each person
+
+A point is written in the moments of the network it was learned through. Under another network the same numbers stand for other
+moments. Until now the moments a point holds were read again through the new one, and what had been learned under the old one was
+laid over them, for everybody and from the first minute. Whether that made it better or worse for somebody, nothing would have said.
+
+Now whoever has a point goes on with the network they have, at once. Meanwhile the record this browser keeps is played to both
+networks, each beginning with nobody, between the ticks of whoever is playing: eight milliseconds of work, eight of rest
+(`apps/web/src/lib/brain/across.ts`). The two are compared on that person's last visit, or on the last few until there are ten
+minutes. Every moment of it is guessed first and learned from after, under the one as under the other. The new network is taken
+unless that visit surprised it more. Then it hears what was done in the meantime and goes on in the middle of the walk, with exactly
+the point that the record and those minutes make under it: no tick missing, none heard twice. If it was surprised more, this browser stays with the old one
+and does not ask again until there is another, and the panel says so.
+
+So an old network's file stays in `apps/web/public/brain` as long as anybody may still be on it. The room server plays by every
+network whose file it finds there, so an echo of either is at home in a room.
+
+What was not chosen. Asking the point that is there about that visit: it has been through it already and would win by remembering.
+Comparing at changes only: a network is trained on the quiet too. A margin: one that is as good may come in, and one that is worse
+by however little may not.
+
+Tried in a browser with a store of its own, with a network of random numbers as the old one and v1 as the new one, and the other way
+round. At 0.6 milliseconds a tick, an hour of record is about a minute and a half of work in the background. No second network has
+come yet: v1 does not change before the ten friends have been counted (C123, C127).

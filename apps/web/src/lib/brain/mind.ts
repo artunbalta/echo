@@ -24,14 +24,18 @@
  *
  * A RECORD WITH NO POINT THAT CAN BE READ (a save from a version that wrote it otherwise) is not a person lost: the
  * last minutes of the ring are played to the network again and the point is built from them (section 9.3).
+ *
+ * A NEW SHARED NETWORK is not put under a point that was learned through another: they go on with the old one, and the new
+ * one is tried meanwhile on their own last visit (across.ts). It takes over if it did no worse there, and only then.
  */
 import { HZ, Live, PACKED, SOURCE, STANDS_S, T, standing, type Command, type GoalNow, type LiveReport, type Net, type SkillWeights, type Weights } from "@echo/brain";
 
 import type { SenseEvent, SenseSession } from "../../game/world/senseLayer";
+import { Across, NOBODY_S, between, fits, within } from "./across";
 import { Aside, type Question } from "./aside";
 import { Caster, type Cast } from "./cast";
 import { Lately, awayFrom, type Did, type Made } from "./copy";
-import type { KeptPoint, KeptSession, Store } from "./store";
+import type { KeptPoint, KeptSession, Networks, Store } from "./store";
 
 export type ToMind =
   | { kind: "open"; session: SenseSession }
@@ -64,6 +68,8 @@ export type FromMind =
   | { kind: "aside"; buf: ArrayBuffer; command: Command | null }
   /** Whether this browser keeps the record. */
   | { kind: "kept"; ok: boolean }
+  /** There has been a new shared network: it took over just now, or this device goes on without it. */
+  | { kind: "networks"; said: Networks }
   | { kind: "hash"; hash: string; ticks: number }
   | { kind: "copy"; made: Made | null }
   | { kind: "notMe"; moved: boolean }
@@ -71,12 +77,13 @@ export type FromMind =
   | { kind: "failed"; why: string };
 
 export interface MindPorts {
-  weights(): Promise<Weights>;
+  /** The shared network in use, or the one of this name. */
+  weights(net?: string): Promise<Weights>;
   skill(): Promise<SkillWeights | null>;
   store(gone: () => void): Promise<Store | null>;
   post(m: FromMind, transfer?: Transferable[]): void;
-  /** Once what is waiting has been heard. */
-  later(fn: () => void): void;
+  /** Once what is waiting has been heard, and so many milliseconds after that. */
+  later(fn: () => void, ms?: number): void;
   now?: () => number;
 }
 
@@ -88,23 +95,18 @@ const KEEP = 200;
 /** The idle work (how sure it is) grows with the point: every few seconds, and never more than a hundredth of the time. */
 const SETTLE_MS = 3000;
 const SETTLE_SHARE = 100;
-/** Longer than this with nobody there, seconds, and today is over. */
-const LEFT_S = 30 * 60;
-/** Nobody for so long in a window that stood open: they may have played in another one, and time has gone by. */
-const NOBODY_S = 5;
 /** So much more by the clock on the wall than by the page's is a computer that slept; less may be this worker, which is late. */
 const SLEPT_S = 60;
-/** Between two pages, less than this is no time at all: a reload is not a goodbye. */
-const AWAY_S = 5 * 60;
-/** And less than this is nothing to a point that takes months to fade. */
-const SHORT_S = 3600;
 /** How much of the ring the point is built again from, when there is no other way. */
 const AGAIN_MINUTES = 30;
 
 export class Mind {
   live: Live | null = null;
+  private skill: SkillWeights | null = null;
   private aside: Aside | null = null;
   private caster: Caster | null = null;
+  /** A new network being tried on the record. */
+  private across: Across | null = null;
   private store: Store | null = null;
   /** What came before there was anyone to hear it; null once everything is heard as it comes. */
   private waiting: ToMind[] | null = [];
@@ -157,13 +159,18 @@ export class Mind {
     if (this.over) return store?.close();
     this.store = store;
     if (!store) this.kept(false);
-    const had = await store?.point().catch(() => null);
+    const had = await store?.point().catch(() => null), at = this.now();
+    // learned through another network than the one in use: it goes on with that one, if it is still to be had
+    const was = had && had.net !== weights.version ? await ports.weights(had.net).catch(() => null) : null;
+    const before = was && (await store!.sessions().catch(() => null));
     if (this.over) return;
     this.written = !!had;
-    this.live = this.goOn(weights, skill, had ?? null);
+    this.skill = skill;
+    this.live = this.goOn(was ?? weights, had ?? null);
     if (store && !this.live.point.n) await this.again(store);
     if (this.over) return;
     ports.post({ kind: "ready" });
+    if (before) void this.change(store!, before, weights, at).catch(() => this.stay());
     const list = this.waiting ?? [];
     for (let i = 0; i < list.length && !this.over; i++) await this.take(list[i]!);
     this.waiting = null;
@@ -174,8 +181,9 @@ export class Mind {
   }
 
   /** Learning goes on from what was kept, the time since then having gone by; from nobody, when nothing was. */
-  private goOn(weights: Weights | Net, skill: SkillWeights | null, had: KeptPoint | null): Live {
+  private goOn(weights: Weights | Net, had: KeptPoint | null): Live {
     let live: Live;
+    const skill = fits(this.skill, weights.version);
     try {
       live = new Live({ weights, skill, saved: had?.data ?? null, raw: true });
     } catch (e) {
@@ -185,9 +193,7 @@ export class Mind {
     }
     if (had) {
       this.keptAt = had.at;
-      const away = (this.now() - had.at) / 1000;
-      if (away > AWAY_S) live.point.leave(away);
-      if (away > SHORT_S) live.point.fade(away);
+      between(live, (this.now() - had.at) / 1000);
     }
     this.keptSeen = had ? live.point.seen : -1;
     this.there = { t: Infinity, at: this.now() };
@@ -212,6 +218,35 @@ export class Mind {
     }
     const until = sessions.reduce((t, s) => Math.max(t, s.until), 0);
     this.live!.point.leave(until ? Math.max(0, this.now() - until) / 1000 : 0);
+  }
+
+  /** There is a new shared network: whether it takes over here (across.ts). Asked once for each, and answered while they play. */
+  private async change(store: Store, before: readonly KeptSession[], to: Weights, at: number): Promise<void> {
+    const { net } = this.live!;
+    const across = (this.across = new Across(store, before, net, to, this.skill, at, (ms) => new Promise((on) => this.ports.later(on, ms))));
+    const had = await store.networks();
+    if (this.across !== across) return;
+    if (had && !had.taken && had.from === net.version && had.to === to.version) return this.stay(), this.ports.post({ kind: "networks", said: had });
+    const said = await across.weigh();
+    if (!said || this.across !== across) return;
+    if (said.taken)
+      await across.catchUp(() => !!this.waiting || this.live?.now.row[T.source] === SOURCE.echo, (live) => {
+        this.live = live;
+        this.aside = this.caster = null;
+        this.lately = new Lately();
+        if (this.session) this.session.net = live.net.version;
+        this.keptSeen = -1;
+        this.keep(true);
+      });
+    if (this.across !== across) return;
+    this.across = null;
+    this.writing = this.writing.then(() => (this.over ? undefined : this.store?.decided(said))).catch(() => undefined);
+    this.ports.post({ kind: "networks", said });
+  }
+  /** Nothing more is asked about a new network on this page: it goes on with the one it has. */
+  private stay(): void {
+    this.across?.stop();
+    this.across = null;
   }
 
   hear(m: ToMind): void {
@@ -287,6 +322,7 @@ export class Mind {
           return;
         case "notMe": {
           const moved = awayFrom(live, m.moment, m.did);
+          this.across?.too((other) => void awayFrom(other, m.moment, m.did));
           if (moved) (this.keptSeen = -1), this.keep(true);
           this.ports.post({ kind: "notMe", moved });
         }
@@ -300,6 +336,7 @@ export class Mind {
     const live = this.live!;
     live.tick(new DataView(buf), 0);
     this.lately.saw(live);
+    this.across?.tick(buf);
     const { row } = live.now, t = row[T.t]!;
     if (this.session) {
       const minute = Math.floor(t / 60 + 1e-6);
@@ -346,14 +383,19 @@ export class Mind {
   /** Somebody is there again after `away` seconds: today may be over, and another tab may have learned meanwhile. */
   private returned(away: number): Promise<void> | void {
     const live = this.live!;
-    if (away > LEFT_S) live.point.leave(away);
-    if (away > 1) live.point.fade(away);
+    within(live, away);
+    this.across?.too((other) => within(other, away));
     const { store } = this;
     if (!store) return;
     return this.writing.then(async () => {
       const there = await store.point().catch(() => null);
       if (!there || there.at <= this.keptAt || this.over) return;
-      this.live = this.goOn(live.net, live.player.skill?.weights ?? null, there);
+      // the other window may have gone over to a new network, or not yet; what it learned has not been heard by one that is being tried here
+      const net = there.net === live.net.version ? live.net : await this.ports.weights(there.net).catch(() => null);
+      if (!net || this.over) return;
+      this.stay();
+      this.live = this.goOn(net, there);
+      if (net !== live.net) (this.aside = this.caster = null), (this.lately = new Lately());
     });
   }
 
@@ -411,6 +453,7 @@ export class Mind {
     const first = !this.over;
     this.over = true;
     this.live = this.aside = null;
+    this.stay();
     this.lately = new Lately();
     this.session = null;
     this.bytes.fill(0);
