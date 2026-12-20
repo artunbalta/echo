@@ -100,6 +100,25 @@ export function tradeLineTR(reply: { why?: string; gives?: string; words?: strin
   return lines[reply.why ?? ""] ?? reply.words ?? "";
 }
 
+/**
+ * How somebody begins to ask the stranger for something (C132), as who they are: a child calls out, someone
+ * old calls the stranger near. Said before {@link needWords}, so the ask does not come out of nowhere.
+ */
+export function needAddress(age: number, turkish: boolean): string {
+  if (age < 13) return turkish ? "Hey! Yabancı!" : "Hey! Stranger!";
+  if (age < 18) return turkish ? "Baksana." : "Hey, you.";
+  if (age >= 65) return turkish ? "Evlat, bir dakika." : "You there. A moment.";
+  return turkish ? "Bakar mısın?" : "Excuse me.";
+}
+
+/** What they say when the stranger comes by again before it is done (C132): they remember asking. */
+export function needAgain(need: import("@echo/planet").Need, age: number, turkish: boolean): string {
+  if (need.verb === "tend") return turkish ? "Tarlaya bakabildin mi?" : "Did you get to the field?";
+  if (need.verb === "tidy") return turkish ? "Mezara uğrayabildin mi?" : "Did you get up to the grave?";
+  if (age < 13) return turkish ? "Bulabildin mi?" : "Did you find any?";
+  return turkish ? "Bir şey çıktı mı?" : "Any luck?";
+}
+
 export function needWords(need: import("@echo/planet").Need, turkish: boolean) {
   if (!turkish) return need.text.replace(/([^.!?])$/, "$1.");
   if (need.goal?.kind === "own-house") return "Evin duvarını örüyorum. Yassı bir taş bulursan getirir misin?";

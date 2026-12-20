@@ -1,4 +1,4 @@
-import {needWords} from "../../lib/residentLanguage";
+import {needAddress,needAgain,needWords} from "../../lib/residentLanguage";
 import { lifeLineTR, tradeWord } from "../../lib/residentLanguage";
 /**
  * The villagers layer (DECISIONS C41): the people of the anchor cell's village going about their day
@@ -110,6 +110,13 @@ const SEAT_CLEAR_M = 0.7;
 const ASK_M = 5;
 /** How long a villager's own line to the stranger stays over them, seconds. */
 const SAY_S = 7;
+/**
+ * Asking the stranger for something (C132): first they call out, for this long, then they ask. Once the
+ * stranger has gone further off than this and come back, at least this long after, they ask how it went.
+ */
+const ADDRESS_S = 1.6;
+const AWAY_M = 12;
+const AGAIN_S = 30;
 /** Lanterns drawn at once after dark (C84), and the warm light's strength, candela. */
 const LANTERNS = 32;
 const LAMP_CD = 5;
@@ -378,6 +385,10 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
   const asked = new Set<string>();
   /** A villager's own line to the stranger, held over them for a few seconds. */
   let spoken: { id: string; text: string; until: number } | null = null;
+  /** What they say next, once they have called out (C132). */
+  let nextSay: { id: string; text: string; at: number } | null = null;
+  /** Who asked the stranger for what and when, by need, whether the stranger has been away since, and whether they have asked how it went. */
+  const askedAt = new Map<string, { id: string; at: number; away: boolean; again: boolean }>();
   let near: NearVillager | null = null;
   let replyStart = 0, replyUntil = 0;
   let pointing: { heading:number; start:number } | null = null;
@@ -933,20 +944,49 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         // Someone near the stranger with a need says it, once (C50). Not while a conversation holds anyone,
         // and not from inside a burial, a wedding or a new child's callers (C52): nobody asks a stranger
         // for berries at a graveside.
+        // They call out first, as who they are, then ask; and whoever asked asks how it went when the stranger
+        // comes by again before it is done (C132).
+        const turkish = typeof document !== "undefined" && document.documentElement?.lang === "tr";
+        for (const a of askedAt.values()) {
+          const at = lastAt.get(a.id);
+          if (!a.away && (!at || Math.hypot(at.x - mx, at.y - my) > AWAY_M)) a.away = true;
+        }
         if (!held && (!spoken || spoken.until < seconds)) {
           const busy = new Set<string>();
           for (const g of gatheringsOn(s, village.plan, day)) if (hour >= g.t0 - 0.02 && hour <= g.t1 + 0.02) for (const id of g.places.keys()) busy.add(id);
-          let asker: { id: string; d: number } | null = null;
-          for (const [id, at] of lastAt) {
-            const n = needs.get(id);
-            if (!n || asked.has(n.id) || at.activity === "row" || busy.has(id)) continue;
-            const d = Math.hypot(at.x - mx, at.y - my);
-            if (d < ASK_M && (!asker || d < asker.d)) asker = { id, d };
-          }
-          if (asker) {
-            const n = needs.get(asker.id)!;
-            asked.add(n.id);
-            spoken = { id: asker.id, text: needWords(n,typeof document!=="undefined"&&document.documentElement?.lang==="tr"), until: seconds + SAY_S };
+          // Nobody breaks off talking with a neighbour to ask the stranger for something.
+          for (const t of talks.values()) if (seconds <= t.end) for (const l of t.lines) busy.add(l.id);
+          if (nextSay && seconds >= nextSay.at) {
+            if (lastAt.has(nextSay.id)) spoken = { id: nextSay.id, text: nextSay.text, until: seconds + SAY_S };
+            nextSay = null;
+          } else if (!nextSay) {
+            let asker: { id: string; d: number } | null = null;
+            for (const [id, at] of lastAt) {
+              const n = needs.get(id);
+              if (!n || asked.has(n.id) || at.activity === "row" || busy.has(id)) continue;
+              const d = Math.hypot(at.x - mx, at.y - my);
+              if (d < ASK_M && (!asker || d < asker.d)) asker = { id, d };
+            }
+            const who = asker ? people.get(asker.id) : undefined;
+            if (asker && who) {
+              const n = needs.get(asker.id)!;
+              asked.add(n.id);
+              askedAt.set(n.id, { id: asker.id, at: seconds, away: false, again: false });
+              spoken = { id: asker.id, text: needAddress(ageYears(who, day), turkish), until: seconds + ADDRESS_S };
+              nextSay = { id: asker.id, text: needWords(n, turkish), at: seconds + ADDRESS_S };
+            } else {
+              for (const [nid, a] of askedAt) {
+                const n = needs.get(a.id);
+                const at = lastAt.get(a.id);
+                const p = people.get(a.id);
+                // Met, or a new week: nothing to ask after.
+                if (a.again || !a.away || seconds - a.at < AGAIN_S || !n || n.id !== nid || !at || !p || busy.has(a.id)) continue;
+                if (Math.hypot(at.x - mx, at.y - my) >= ASK_M) continue;
+                a.again = true;
+                spoken = { id: a.id, text: needAgain(n, ageYears(p, day), turkish), until: seconds + SAY_S };
+                break;
+              }
+            }
           }
         }
         if (spoken && (spoken.until < seconds || !lastAt.has(spoken.id))) spoken = null;
@@ -966,6 +1006,8 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           else if (seconds <= t.end) for (const l of t.lines) inTalk.add(l.id);
         }
         const together = new Set<string>();
+        // Whoever has asked the stranger for something does not ask a neighbour for it again in the stranger's hearing.
+        const minds = asked.size ? new Map([...needs].filter(([, n]) => !asked.has(n.id))) : needs;
         for (let i = 0; i < idle.length; i++) {
           for (let j = i + 1; j < idle.length; j++) {
             const [ia, a] = idle[i];
@@ -983,7 +1025,8 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
               const first = hashUnit(`${ia}+${ib}/${day}/${Math.floor(hour * 48)}`) < 0.5;
               const [speaker, listener] = first ? [pa, pb] : [pb, pa];
               if (spoken && (speaker.id === spoken.id || listener.id === spoken.id)) continue;
-              const turns = conversation(s, speaker, listener, day, hour, { lang, weather, deeds, changes: village.changes, plan: village.plan, needs, heard });
+              if (nextSay && (speaker.id === nextSay.id || listener.id === nextSay.id)) continue;
+              const turns = conversation(s, speaker, listener, day, hour, { lang, weather, deeds, changes: village.changes, plan: village.plan, needs: minds, heard });
               if (!turns) continue;
               heard.add(turns[0].text);
               t = timed(turns, seconds);

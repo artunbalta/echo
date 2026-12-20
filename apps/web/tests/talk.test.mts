@@ -251,3 +251,22 @@ test("C132: a villager remembers the stranger: what they gave, what they did, ho
   const other = here.find((p) => p.id !== me.id && p.id !== partner.id && P.ageYears(p, DAY) >= 16 && !(p.parents ?? ([] as number[])).includes(me.index) && !(me.parents ?? ([] as number[])).includes(p.index) && !(me.parents && p.parents && (me.parents[0] === p.parents[0] || me.parents[1] === p.parents[1])))!;
   assert.match(ask(`Do you know ${other.given}?`), new RegExp(`^${other.given}\\? An? ${P.occupationOn(other, DAY)}\\.$`));
 });
+
+test("C132: asking the stranger for something does not come out of nowhere: they call out as who they are, and ask after it when the stranger comes back", async () => {
+  const { needAddress, needAgain, needWords } = await import("../src/lib/residentLanguage");
+  const shell = { id: "n1", person: "p", item: "shell", text: "Have you got a shell? A good one, with the pink inside", since: 0, until: 7 };
+  const field = { id: "n2", person: "p", verb: "tend", thing: "field:1", text: "Somebody trampled our field. I could use a hand putting it right", since: 0, until: 7 };
+  // A child calls out, someone old calls the stranger near, anyone else asks politely: four ways, in both languages.
+  const ages = [7, 15, 40, 70];
+  for (const tr of [false, true]) {
+    const said = ages.map((a) => needAddress(a, tr));
+    assert.equal(new Set(said).size, ages.length, said.join(" / "));
+    for (const a of ages) assert.notEqual(needAddress(a, tr), needWords(shell as never, tr), "the call is the ask itself");
+  }
+  assert.equal(needAddress(7, false), "Hey! Stranger!");
+  assert.equal(needAddress(7, true), "Hey! Yabancı!");
+  // Coming back: what they asked for, remembered.
+  assert.equal(needAgain(field as never, 40, false), "Did you get to the field?");
+  assert.equal(needAgain(shell as never, 7, false), "Did you find any?");
+  assert.equal(needAgain(shell as never, 40, true), "Bir şey çıktı mı?");
+});
