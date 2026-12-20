@@ -78,7 +78,7 @@ const WIDE: Record<number, number> = { [G.tree]: 1.4, [G.plant]: 0.8, [G.rock]: 
 /** Something that happened, with its exact time in the session, and a number instead of a name. */
 export interface SenseEvent {
   t: number;
-  what: "begun" | "done" | "left" | "talk" | "over" | "line" | "answer" | "wrote" | "sat" | "rose" | "in" | "out" | "aboard" | "ashore" | "passed" | "echo" | "mine" | "hidden" | "back";
+  what: "begun" | "done" | "left" | "talk" | "over" | "line" | "answer" | "wrote" | "sat" | "rose" | "in" | "out" | "aboard" | "ashore" | "passed" | "echo" | "mine" | "hidden" | "back" | "chose";
   slot: number;
   kind: number;
   verb: number;
@@ -86,6 +86,8 @@ export interface SenseEvent {
   echo: boolean;
   /** For `wrote` (C129): how a line was written, never a letter of it. */
   pen?: Written;
+  /** For `chose` (C134): the moment a game asked about (`@echo/brain` game.ts); `n` is how long there was to begin something. */
+  moment?: string;
 }
 
 export interface SenseSession {

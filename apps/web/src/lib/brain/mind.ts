@@ -37,7 +37,8 @@ import { Across, NOBODY_S, between, fits, within } from "./across";
 import { Aside, type Question } from "./aside";
 import { Caster, type Cast } from "./cast";
 import { Lately, awayFrom, type Did, type Made } from "./copy";
-import type { KeptPoint, KeptSession, Networks, Store } from "./store";
+import { GAMES, actOf, choseGame, weighGame, type Weighed } from "./games";
+import type { KeptEvents, KeptPoint, KeptSession, Networks, Store } from "./store";
 
 export type ToMind =
   /** `writes`: their yes to how they write stands. Where it does not, what there still is of that goes (writing.ts). */
@@ -58,6 +59,13 @@ export type ToMind =
   | { kind: "copy" }
   /** "That is not me", of what an echo did at a moment elsewhere (copy.ts). */
   | { kind: "notMe"; moment: string; did: Did }
+  /** A game's question (games.ts, C134): how fast each act on offer would begin there. Teaches nothing. */
+  | { kind: "weigh"; moment: string }
+  /**
+   * What was chosen at it: a kind (`thing`) and one of its verbs, or -1 for nothing begun within `within` seconds. `t`:
+   * seconds since the game's session was opened.
+   */
+  | { kind: "chose"; moment: string; thing: number; verb: number; within: number; t: number }
   /** They take back the yes to how they write (writing.ts). */
   | { kind: "unwrite" }
   | { kind: "forget" };
@@ -78,6 +86,8 @@ export type FromMind =
   | { kind: "hash"; hash: string; ticks: number }
   | { kind: "copy"; made: Made | null }
   | { kind: "notMe"; moved: boolean }
+  | { kind: "weighed"; weighed: Weighed | null }
+  | { kind: "chosen"; taught: boolean }
   | { kind: "gone"; why: "asked" | "elsewhere" }
   | { kind: "failed"; why: string };
 
@@ -228,6 +238,13 @@ export class Mind {
       for (let i = 0; i < m.n; i++) this.live!.tick(d, i * PACKED);
       await new Promise<void>((on) => this.ports.later(on));
     }
+    // and what was chosen in the games beside it, in the same hours (C134); after the walking, as near as matters
+    const from = minutes[0]?.session ?? 0;
+    for (const s of [...sessions].sort((a, b) => a.id - b.id)) {
+      if (s.cell !== GAMES || s.id < from || this.over) continue;
+      const kept: KeptEvents[] = await store.events(s.id).catch(() => []);
+      for (const e of kept.flatMap((k) => k.list)) if (e.what === "chose" && e.moment) choseGame(this.live!, e.moment, actOf(e), e.n);
+    }
     const until = sessions.reduce((t, s) => Math.max(t, s.until), 0);
     this.live!.point.leave(until ? Math.max(0, this.now() - until) / 1000 : 0);
   }
@@ -350,6 +367,20 @@ export class Mind {
           this.across?.too((other) => void awayFrom(other, m.moment, m.did));
           if (moved) (this.keptSeen = -1), this.keep(true);
           this.ports.post({ kind: "notMe", moved });
+          return;
+        }
+        case "weigh":
+          this.ports.post({ kind: "weighed", weighed: weighGame(live, m.moment) });
+          return;
+        case "chose": {
+          const act = actOf({ kind: m.thing, verb: m.verb }), taught = choseGame(live, m.moment, act, m.within);
+          this.across?.too((other) => void choseGame(other, m.moment, act, m.within));
+          // what happened, as the record keeps what happened: a point built again from it learns it again (`again`)
+          if (taught) {
+            this.event({ t: m.t, what: "chose", slot: 0, kind: m.thing, verb: m.verb, n: m.within, echo: false, moment: m.moment });
+            (this.keptSeen = -1), this.keep(true);
+          }
+          this.ports.post({ kind: "chosen", taught });
         }
       }
     } catch (e) {

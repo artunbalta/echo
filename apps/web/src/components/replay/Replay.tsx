@@ -74,6 +74,7 @@ function told(lang: Lang, e: SenseEvent): string {
     case "mine": return t("your own hand again", "yine senin elin");
     case "hidden": return t("left the page", "sayfadan ayrıldı");
     case "back": return t("came back", "geri döndü");
+    case "chose": return e.verb < 0 ? t("in a game: let it pass", "bir oyunda: geçti") : t(`in a game: ${act}`, `bir oyunda: ${act}`);
     case "line": return t("something was said to you", "sana bir söz söylendi");
     case "wrote": {
       const [begins, typing, stopped, letters, back] = e.pen ?? [0, 0, 0, e.n, 0];

@@ -19,6 +19,8 @@
  *   brain.again()                      that new yes, or going on after a stop, pressed on this page
  *   brain.copy()                       a copy of the point to lend to a room (copy.ts; only `lib/lend.ts` asks), or null
  *   brain.notMe(moment, did)           "that is not me", of what the echo did at a moment elsewhere
+ *   brain.weigh(moment)                a game's question (C134): how fast each act on offer would begin, by the point
+ *   brain.chose(moment, ...)           what was chosen at it, learned as the village learns an act
  *
  * ONE TO A PAGE, because there is one world to a page, and it is nothing at all until the first tick: no worker is
  * started and no network is fetched for somebody who has not said yes.
@@ -39,6 +41,7 @@ import type { SenseEvent, SenseSession, SenseSink } from "../../game/world/sense
 import type { Question } from "./aside";
 import type { Cast } from "./cast";
 import type { Did, Made } from "./copy";
+import type { Weighed } from "./games";
 import type { FromMind, ToMind } from "./mind";
 import { seat } from "../ten/seat";
 import { brainGoing, eraseBrain, holdsBrain, openStore, PAUSED_KEY, type Networks } from "./store";
@@ -129,6 +132,8 @@ export class Brain implements SenseSink {
   private hashes: ((h: { hash: string; ticks: number } | null) => void)[] = [];
   private copies: ((made: Made | null) => void)[] = [];
   private moves: ((moved: boolean) => void)[] = [];
+  private weighs: ((w: Weighed | null) => void)[] = [];
+  private choices: ((taught: boolean) => void)[] = [];
   private forgotten: (() => void) | null = null;
   // the same two objects for every tick
   private message = { kind: "tick" as const, buf: null as unknown as ArrayBuffer };
@@ -366,6 +371,28 @@ export class Brain implements SenseSink {
       this.send({ kind: "notMe", moment, did });
     });
   }
+  // ── the games beside the village (C134) ─────────────────────────────────────────────
+
+  /** A game's question (`gameMoment`): how fast each act on offer would begin there, by the point. Null where nobody is learned from here. */
+  weigh(moment: string): Promise<Weighed | null> {
+    if (!this.worker || this.state !== "learning") return Promise.resolve(null);
+    return new Promise((ok) => {
+      this.weighs.push(ok);
+      this.send({ kind: "weigh", moment });
+    });
+  }
+  /**
+   * What was chosen at it: a kind (`thing`) and one of its verbs, or -1 for nothing begun within `within` seconds; `t`
+   * since the game's session was opened. Whether it was learned. Never at the table ten friends sit at (C127).
+   */
+  chose(moment: string, thing: number, verb: number, within: number, t: number): Promise<boolean> {
+    if (!this.worker || this.state !== "learning" || seat()) return Promise.resolve(false);
+    return new Promise((ok) => {
+      this.choices.push(ok);
+      this.send({ kind: "chose", moment, thing, verb, within, t });
+    });
+  }
+
   /** They took back the yes to how they write: what was kept of it goes. */
   private unwrite(): void {
     if (this.worker || this.outbox) return this.send({ kind: "unwrite" });
@@ -383,6 +410,8 @@ export class Brain implements SenseSink {
     this.free.length = this.spare.length = this.away = 0;
     for (const ok of this.copies.splice(0)) ok(null);
     for (const ok of this.moves.splice(0)) ok(false);
+    for (const ok of this.weighs.splice(0)) ok(null);
+    for (const ok of this.choices.splice(0)) ok(false);
     for (const ok of this.hashes.splice(0)) ok(null);
   }
 
@@ -482,6 +511,10 @@ export class Brain implements SenseSink {
         return this.copies.shift()?.(m.made);
       case "notMe":
         return this.moves.shift()?.(m.moved);
+      case "weighed":
+        return this.weighs.shift()?.(m.weighed);
+      case "chosen":
+        return this.choices.shift()?.(m.taught);
       case "gone":
         // erased in another tab: here too, and nothing more is learned on this page
         this.gone();
