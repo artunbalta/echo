@@ -99,10 +99,7 @@ export default function Past({ lang }: { lang: Lang }) {
       <div className={s.top}>
         <h2 id="past-title">{t('Try to get past it.', 'Geçmeyi dene.')}</h2>
         <p>
-          {t(
-            'Forenod reads every part of a command, not only the first word. Type one.',
-            'Forenod bir komutun yalnız ilk sözünü değil, her parçasını okur. Bir tane yaz.',
-          )}
+          {t('It reads every part of a command. Type one.', 'Bir komutun her parçasını okur. Bir tane yaz.')}
         </p>
       </div>
       <div className={s.term}>

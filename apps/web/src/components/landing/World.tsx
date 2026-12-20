@@ -36,8 +36,8 @@ export default function World({ lang }: { lang: Lang }) {
           </h3>
           <p>
             {t(
-              'Your echo takes the body and goes on the way you would: your pace, your detours, your stops. Any key takes it back.',
-              'Yankın bedeni alır, senin gideceğin gibi devam eder: senin hızın, senin dolanman, senin durman. Herhangi bir tuş geri alır.',
+              'It walks the way you would. Any key takes it back.',
+              'Senin yürüyeceğin gibi yürür. Herhangi bir tuş geri alır.',
             )}
           </p>
         </div>
@@ -45,8 +45,8 @@ export default function World({ lang }: { lang: Lang }) {
           <h3>{t('Leave. It stays.', 'Sen git. O kalsın.')}</h3>
           <p>
             {t(
-              'In a room with friends it can keep your place, if you say yes once. The room gets a copy for as long as that lasts. The door tells everybody that some inside may be echoes, and nobody which.',
-              'Arkadaşlarınla bir odadaysan, bir kez evet dersen yerini tutar. Oda bunun için bir kopya alır, iş bitince siler. Kapıda içeridekilerden bazılarının yankı olabileceği söylenir, hangisi olduğu söylenmez.',
+              'In a room with friends, it keeps your place if you say yes.',
+              'Arkadaşlarınla bir odada, evet dersen yerini tutar.',
             )}
           </p>
         </div>
@@ -54,8 +54,8 @@ export default function World({ lang }: { lang: Lang }) {
           <h3>{t('“Not me.”', '“Ben değilim.”')}</h3>
           <p>
             {t(
-              'You come back to a short list of what it did. Press “not me” beside a line and it moves away from that. Nothing it does on its own teaches it who you are.',
-              'Dönünce ne yaptığını kısa bir listede görürsün. Bir satırın yanındaki “ben değilim”e bas, oradan uzaklaşır. Kendi yaptıkları ona senin kim olduğunu öğretmez.',
+              'Press it beside anything it did, and it moves away from that.',
+              'Yaptığı bir şeyin yanında bas, oradan uzaklaşır.',
             )}
           </p>
         </div>

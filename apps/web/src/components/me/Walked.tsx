@@ -33,13 +33,10 @@ export default function Walked({ lang, arrow, part }: { lang: Lang; arrow: React
     <p className={p.note}>
       {minutes
         ? t(
-            `From ${minutes === 1 ? 'one minute' : `${minutes} minutes`} in the village${is.days > 1 ? `, on ${is.days} days` : ''}. The record of it is in this browser and nowhere else.`,
-            `Köyde${is.days > 1 ? ` ${is.days} günde` : ''} geçen ${minutes} dakikadan. Kaydı yalnız bu tarayıcıda.`,
+            `From ${minutes === 1 ? 'one minute' : `${minutes} minutes`} in the village${is.days > 1 ? `, on ${is.days} days` : ''}.`,
+            `Köyde${is.days > 1 ? ` ${is.days} günde` : ''} geçen ${minutes} dakikadan.`,
           )
-        : t(
-            'From less than a minute in the village. The record of it is in this browser and nowhere else.',
-            'Köyde geçen bir dakikadan azından. Kaydı yalnız bu tarayıcıda.',
-          )}
+        : t('From less than a minute in the village.', 'Köyde geçen bir dakikadan azından.')}
     </p>
   );
   const doors = (

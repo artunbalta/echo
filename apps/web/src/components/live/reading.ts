@@ -107,7 +107,7 @@ export function sayMyself(r: Reading, lang: Lang): { head: string; long: string 
   const t = sayIn(lang);
   switch (r.stage) {
     case "off":
-      return { head: t("I don’t know you yet.", "Seni daha tanımıyorum."), long: t("Walk about in the village, the way you really would. I learn you from that, and it shows here.", "Köyde biraz dolaş, gerçekte nasılsan öyle. Seni oradan öğrenirim, burada görünür.") };
+      return { head: t("I don’t know you yet.", "Seni daha tanımıyorum."), long: t("Walk in the village as you would. It shows here.", "Köyde nasılsan öyle dolaş. Burada görünür.") };
     case "new":
       return { head: t("I’m getting used to you.", "Sana alışıyorum."), long: t("Give me five minutes of you before you believe a number.", "Bir sayıya inanmadan önce bana beş dakikanı ver.") };
     case "same":
@@ -125,9 +125,9 @@ export function sayPlays(seconds: number, lang: Lang): string {
   const t = sayIn(lang), min = Math.floor(seconds / 60);
   const of =
     seconds >= ENOUGH * 10
-      ? t(`It plays from ${min} minutes of you.`, `Senin ${min} dakikandan oynuyor.`)
+      ? t(`From ${min} minutes of you.`, `Senin ${min} dakikandan oynuyor.`)
       : min
-        ? t(`It has ${min === 1 ? "one minute" : `${min} minutes`} of you. Do not expect yourself yet.`, `Elinde senden ${min} dakika var. Henüz kendini bekleme.`)
-        : t("It has less than a minute of you. Do not expect yourself yet.", "Elinde senden bir dakika bile yok. Henüz kendini bekleme.");
-  return `${of} ${t("Move, and you have it back.", "Hareket ettiğin an yine sen oynarsın.")}`;
+        ? t(`${min === 1 ? "One minute" : `${min} minutes`} of you so far.`, `Şimdilik senden ${min} dakika.`)
+        : t("Less than a minute of you so far.", "Şimdilik senden bir dakika bile yok.");
+  return of;
 }

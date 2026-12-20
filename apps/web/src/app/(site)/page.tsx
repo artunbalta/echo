@@ -49,8 +49,8 @@ export default async function Home() {
             </h1>
             <p>
               {t(
-                'Walk into a living village. Nobody asks you anything. A small neural network in your browser watches how you walk, look, stop and talk, and learns you ten times a second.',
-                'Yaşayan bir köye gir. Kimse sana bir şey sormaz. Tarayıcındaki küçük bir sinir ağı nasıl yürüdüğüne, baktığına, durduğuna ve konuştuğuna bakar, seni saniyede on kez öğrenir.',
+                'Walk into a village. A small network in your browser learns you as you play.',
+                'Bir köye gir. Tarayıcındaki küçük bir ağ, sen oynarken seni öğrenir.',
               )}
             </p>
             <div className={s.actions}>
@@ -62,10 +62,7 @@ export default async function Home() {
               </Link>
             </div>
             <div className={s.hint}>
-              {t(
-                'No account. The record of how you move stays in your browser.',
-                'Üyelik yok. Nasıl hareket ettiğinin kaydı tarayıcında kalır.',
-              )}
+              {t('No account. Your record stays in your browser.', 'Üyelik yok. Kaydın tarayıcında kalır.')}
             </div>
           </div>
           <div className={o.map}>

@@ -307,7 +307,7 @@ function Maker({ lang, broken }: { lang: Lang; broken: boolean }) {
       <div className={s.sheet}>
         <header className={s.head}>
           <h1>{t("Which one is you?", "Hangisi sensin?")}</h1>
-          <p className={s.quiet}>{t("Your echo walks forty seconds in the village, and so does the echo of somebody invented. Can a friend tell yours from the invented one's?", "Yankın köyde kırk saniye yürür, uydurulmuş birinin yankısı da. Arkadaşın seninkini ötekinden ayırabilir mi?")}</p>
+          <p className={s.quiet}>{t("Your echo and an invented one each walk forty seconds. Can a friend tell which is you?", "Yankın ve uydurma biri kırk saniye yürür. Arkadaşın hangisinin sen olduğunu bilebilir mi?")}</p>
         </header>
 
         {broken ? <p data-which-broken>{t("That link is not whole. Ask for it again: it is long, and some messengers cut it.", "Bu bağlantı eksik. Yeniden iste: uzun, bazı uygulamalar kesiyor.")}</p> : null}

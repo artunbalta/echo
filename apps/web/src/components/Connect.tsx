@@ -70,8 +70,8 @@ export default function Connect({
         {on === 'claude' && (
           <p>
             {t(
-              'It shows you every change before it makes one: a few lines in one settings file. It watches, seals and approves nothing until you say so here.',
-              'Her değişikliği yapmadan önce gösterir: tek bir ayar dosyasında birkaç satır. İzler, mühürler; sen burada izin verene kadar hiçbir şeye evet demez.',
+              'It shows every change first, and approves nothing until you say so.',
+              'Her değişikliği önce gösterir; sen demeden hiçbir şeye evet demez.',
             )}
           </p>
         )}
@@ -107,8 +107,8 @@ export default function Connect({
             </p>
             <p>
               {t(
-                'It can then read how you decide, and ask which way you would go before it acts. It never approves anything.',
-                'Sonrasında nasıl karar verdiğini okuyabilir ve bir şey yapmadan önce sen olsan ne yapardın diye sorabilir. Hiçbir şeye onay vermez.',
+                'Then it can ask which way you would go. It never approves anything.',
+                'Sonra sen olsan ne yapardın diye sorabilir. Hiçbir şeye onay vermez.',
               )}
             </p>
           </>

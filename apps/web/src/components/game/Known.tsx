@@ -74,9 +74,7 @@ export function Directions({ known, lang }: { known: Portrait['known']; lang: La
 export const waysText = (n: number, lang: Lang): string => {
   const k = Math.round(n);
   return sayIn(lang)(
-    k < 1
-      ? 'I hardly know you yet.'
-      : `I know you in ${k} ${k === 1 ? 'direction' : 'directions'} so far. There is no last one.`,
-    k < 1 ? 'Seni daha tanımıyorum.' : `Seni şimdilik ${k} yönden tanıyorum. Sonu yok.`,
+    k < 1 ? 'I hardly know you yet.' : `I know you in ${k} ${k === 1 ? 'direction' : 'directions'}.`,
+    k < 1 ? 'Seni daha tanımıyorum.' : `Seni ${k} yönden tanıyorum.`,
   );
 };

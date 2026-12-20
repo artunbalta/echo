@@ -42,8 +42,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
                 {t('A team tries it first', 'Takım önce dener')}
                 <small>
                   {t(
-                    'Thirty days for $500, once. It comes off your first month. Two tests are fixed before it starts; if it misses either, do not go on.',
-                    'Otuz gün, bir kez 500 dolar. Kalırsan ilk ayından düşülür. İki sınav baştan bellidir; birini bile tutturamazsa devam etme.',
+                    'Thirty days for $500, once. It comes off your first month. Two tests are fixed before it starts: at least 10 points better than a model that reads only your rules, and at least 20% fewer questions and changes sent back. If it misses either, do not go on.',
+                    'Otuz gün, bir kez 500 dolar. Kalırsan ilk ayından düşülür. İki sınav baştan bellidir: yalnız kurallarını okuyan bir modelden en az 10 puan iyi, sorular ve geri dönen değişiklikler en az %20 az. Birini bile tutturamazsa devam etme.',
                   )}
                 </small>
               </span>

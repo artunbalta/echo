@@ -49,8 +49,8 @@ export default async function Page() {
                   <p className={p.says}>{t('Nobody has knocked yet.', 'Kapıyı henüz çalan yok.')}</p>
                   <p className={p.note}>
                     {t(
-                      'The second command opens a page here, where you sign in and let this computer in.',
-                      'İkinci komut burada bir sayfa açar; orada giriş yapar ve bu bilgisayarı içeri alırsın.',
+                      'The second command opens a page here to sign in.',
+                      'İkinci komut burada giriş yapacağın bir sayfa açar.',
                     )}
                   </p>
                 </div>
@@ -113,8 +113,8 @@ export default async function Page() {
             <h2>{t('It need not start from nothing.', 'Sıfırdan başlamak zorunda değil.')}</h2>
             <p className={p.lead}>
               {t(
-                'You have said how you choose for years, in your reviews. One command reads your own, on this computer.',
-                'Nasıl seçtiğini yıllardır incelemelerinde söylüyorsun. Tek komut seninkileri bu bilgisayarda okur.',
+                'Your reviews already say how you choose. One command reads them, here.',
+                'İncelemelerin nasıl seçtiğini zaten söylüyor. Tek komut onları burada okur.',
               )}
             </p>
             <div style={{ borderTop: '1px solid #000', marginTop: 24 }}>
@@ -138,8 +138,8 @@ export default async function Page() {
                 {t('Only what you wrote yourself', 'Yalnız kendi yazdıkların')}
                 <small>
                   {t(
-                    'Your remarks, approvals and change requests, with the title of what they were on. No code, no diff, nobody else’s words.',
-                    'Notların, onayların ve değişiklik isteklerin, bir de neyin üstünde olduklarının başlığı. Kod yok, fark yok, başkasının sözü yok.',
+                    'Your remarks and approvals. No code, nobody else’s words.',
+                    'Yorumların ve onayların. Kod yok, başkasının sözü yok.',
                   )}
                 </small>
               </span>
@@ -149,8 +149,8 @@ export default async function Page() {
                 {t('You see what goes before it goes', 'Ne gideceğini gitmeden görürsün')}
                 <small>
                   {t(
-                    'Choices like “asked for a test first”. Your own sentences stay on your computer unless you say yes to exactly them.',
-                    '“Önce test istedi” gibi seçimler. Kendi cümlelerin, yalnız onlara ayrıca evet dersen gider.',
+                    'Only choices like “asked for a test first”. Your sentences stay here.',
+                    'Yalnız “önce test istedi” gibi seçimler. Cümlelerin burada kalır.',
                   )}
                 </small>
               </span>
@@ -160,8 +160,8 @@ export default async function Page() {
                 {t('It says how little it understood', 'Ne kadar azını anladığını söyler')}
                 <small>
                   {t(
-                    'Plain rules, no model. Of public remarks they understand about one in five, and count the rest as left out.',
-                    'Düz kurallar, model yok. Herkese açık notların yaklaşık beşte birini anlıyorlar, kalanını dışarıda bırakılan diye sayıyorlar.',
+                    'Plain rules, no model. It understands about one remark in five.',
+                    'Düz kurallar, model yok. Beş yorumdan aşağı yukarı birini anlar.',
                   )}
                 </small>
               </span>
@@ -171,8 +171,8 @@ export default async function Page() {
                 {t('You can try it first', 'Önce deneyebilirsin')}
                 <small>
                   {t(
-                    'With --test it learns from your older reviews, guesses the newer ones and shows the score. Nothing is kept or sent.',
-                    '--test eklersen eski incelemelerinden öğrenir, yenilerini tahmin eder ve sonucu gösterir. Hiçbir şey saklanmaz, gönderilmez.',
+                    'With --test it guesses your newer reviews from the older ones. Nothing is kept.',
+                    '--test ile eski incelemelerinden yenilerini tahmin eder. Hiçbir şey saklanmaz.',
                   )}
                 </small>
               </span>
@@ -185,8 +185,8 @@ export default async function Page() {
             <h2>{t('Does it ever ask you?', 'Sana hiç soruyor mu?')}</h2>
             <p className={p.lead}>
               {t(
-                'Claude Code now starts in auto mode. It decides by itself and hardly ever asks, so there is nothing for me to guess.',
-                'Claude Code artık otomatik modda başlıyor. Kendi karar veriyor ve neredeyse hiç sormuyor; o zaman tahmin edecek bir şeyim olmuyor.',
+                'In auto mode Claude Code hardly ever asks, so there is nothing to guess.',
+                'Otomatik modda Claude Code neredeyse hiç sormaz; tahmin edecek bir şey kalmaz.',
               )}
             </p>
           </div>
@@ -198,10 +198,7 @@ export default async function Page() {
                   '“Manual mode” yazana kadar Shift + Tab’a bas.',
                 )}
                 <small>
-                  {t(
-                    'It asks, you answer, I learn. That is how it gets handed over.',
-                    'O sorar, sen cevaplarsın, ben öğrenirim. İş böyle devredilir.',
-                  )}
+                  {t('It asks, you answer, I learn.', 'O sorar, sen cevaplarsın, ben öğrenirim.')}
                 </small>
               </span>
             </div>
@@ -225,8 +222,8 @@ export default async function Page() {
                 <code>/sandbox</code>
                 <small>
                   {t(
-                    'Type it in Claude Code. Commands can then write only inside your project, and can run without asking. I guess what is left.',
-                    'Bunu Claude Code’a yaz. Komutlar o zaman yalnız projenin içine yazabilir ve sormadan çalışabilir. Kalanını ben tahmin ederim.',
+                    'Commands then stay inside your project and run without asking. I guess the rest.',
+                    'Komutlar projenin içinde kalır ve sormadan çalışır. Gerisini ben tahmin ederim.',
                   )}
                 </small>
               </span>
@@ -239,8 +236,8 @@ export default async function Page() {
             <h2>{t('Let it ask me first.', 'Önce bana sorsun.')}</h2>
             <p className={p.lead}>
               {t(
-                'Any agent that speaks MCP can read how you work and ask “would they approve this?” before it acts. I never approve anything for it.',
-                'MCP konuşan her ajan nasıl çalıştığını okuyabilir ve bir şey yapmadan önce “buna evet der miydi?” diye sorabilir. Onun adına hiçbir şeye onay vermem.',
+                'Any MCP agent can ask “would they approve this?” before it acts. I never approve for it.',
+                'MCP konuşan her ajan, bir şey yapmadan önce “buna evet der mi?” diye sorabilir. Onun yerine hiçbir şeye evet demem.',
               )}
             </p>
             <Card lang={lang} {...example(lang)} />
@@ -312,8 +309,8 @@ export default async function Page() {
                 <code>~/.claude/settings.json</code>
                 <small>
                   {t(
-                    'A hook line for each thing it listens to: a session starting, your prompt, a tool about to run, a question, its result, a stop. The file you had is kept.',
-                    'Dinlediği her şey için bir kanca satırı: oturumun başlaması, isteğin, çalışmak üzere olan bir araç, bir soru, sonucu, duruş. Eski dosyan saklanır.',
+                    'A hook line for each thing it listens to. Your file is kept.',
+                    'Dinlediği her şey için bir hook satırı. Eski dosyan saklanır.',
                   )}
                 </small>
               </span>
@@ -345,8 +342,8 @@ export default async function Page() {
                 {t('Nothing else', 'Başka hiçbir şey')}
                 <small>
                   {t(
-                    'No permission rules. Nothing that keeps running. Nothing I send can ever be run on your computer.',
-                    'İzin kuralı yok. Sürekli çalışan bir şey yok. Sana gönderdiğim hiçbir şey bilgisayarında çalıştırılamaz.',
+                    'No permission rules, nothing running, nothing I send can run here.',
+                    'İzin kuralı yok, arkada çalışan bir şey yok, gönderdiğim hiçbir şey burada çalışamaz.',
                   )}
                 </small>
               </span>
@@ -400,8 +397,8 @@ export default async function Page() {
                 {t('Sent', 'Gönderilir')}
                 <small>
                   {t(
-                    'The type of action, its size and place in the work, and a command with everything private taken out: ',
-                    'İşin türü, boyu, işteki yeri ve özel her şeyi çıkarılmış bir komut: ',
+                    'The kind of action and its size, and a command with everything private taken out: ',
+                    'İşin türü ve büyüklüğü, bir de özel her şeyi çıkarılmış komut: ',
                   )}
                   <code>git commit -m &lt;str&gt;</code>
                 </small>

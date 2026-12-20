@@ -30,20 +30,19 @@ export default function Earn({ lang }: { lang: Lang }) {
           <h2 id="earn-title">{t('One thing at a time.', 'Her seferinde tek bir iş.')}</h2>
           <p className={s.lead}>
             {t(
-              'It watches for at least a week. When it keeps guessing you right, it asks for one kind of action. You say yes here, on the web, and take it back whenever you like.',
-              'En az bir hafta izler. Seni doğru bilmeyi sürdürünce tek bir iş türü için izin ister. Evet’i burada, sitede verirsin; istediğin an geri alırsın.',
+              'When it keeps guessing you right, it asks for one thing. Take it back anytime.',
+              'Seni hep doğru bilince tek bir iş için izin ister. İstediğin an geri al.',
             )}
           </p>
         </div>
         <div className={s.card} ref={box} tabIndex={-1} aria-live="polite" data-stage={stage}>
-          <p className={s.small}>{t('An example', 'Bir örnek')}</p>
           {stage === 'offer' && (
             <div className="rise" key="offer">
               <h3>{t('Run tests without asking?', 'Testler sormadan çalışsın mı?')}</h3>
               <p>
                 {t(
-                  'You approved 22 of 22 over 9 days. I predicted 22 of them. I’d let your agent do this on its own and list every time it does. If one is ever wrong, I go back to asking.',
-                  '9 günde 22 sorunun 22’sine evet dedin. 22’sini de bildim. Ajanın bunu kendi yapsın, ben her seferini listeleyeyim. Bir kez bile yanlış olursa sormaya geri dönerim.',
+                  'You said yes 22 times in 9 days. I called all 22.',
+                  '9 günde 22 kez evet dedin. 22’sini de bildim.',
                 )}
               </p>
               <div className={s.rows}>
@@ -96,8 +95,8 @@ export default function Earn({ lang }: { lang: Lang }) {
               <h3>{t('Got it.', 'Anlaşıldı.')}</h3>
               <p>
                 {t(
-                  'I’ve gone back to asking about running tests. I’ll offer again after 15 approvals in a row.',
-                  'Testleri çalıştırmayı yine sormaya başladım. Üst üste 15 onaydan sonra yeniden öneririm.',
+                  'Back to asking. I’ll offer again after 15 yeses in a row.',
+                  'Yine soruyorum. Üst üste 15 evetten sonra yeniden öneririm.',
                 )}
               </p>
               <button type="button" className={s.under} onClick={() => go('offer')}>

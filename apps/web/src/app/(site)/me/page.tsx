@@ -51,12 +51,7 @@ export default async function Page() {
           <div>
             <h1>{waysText(is.ways, lang)}</h1>
             <p className={`${p.says} ${s.lines}`}>{is.lines.join(' ')}</p>
-            <p className={p.note}>
-              {t(
-                `From ${seen} choices${y.counts.days > 1 ? ` on ${y.counts.days} days` : ''}${y.counts.forks ? `, ${y.counts.forks} of them in your own projects` : ''}${y.counts.past ? `, and ${y.counts.past} read out of your past reviews` : ''}. Every one you make moves the point.`,
-                `${y.counts.days > 1 ? `${y.counts.days} günde ` : ''}${seen} seçimden${y.counts.forks ? `, ${y.counts.forks} tanesi kendi projelerinde` : ''}${y.counts.past ? `, bir de geçmiş incelemelerinden okunan ${y.counts.past} seçimden` : ''}. Yaptığın her seçim noktayı kaydırır.`,
-              )}
-            </p>
+            <p className={p.note}>{t(`From ${seen} choices.`, `${seen} seçimden.`)}</p>
             <div className={p.actions}>
               <a className="btn" href="/play?more=1">
                 {t('Five more', 'Beş seçim daha')} <Arrow />

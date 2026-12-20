@@ -16,7 +16,7 @@ export default function LiveGauge({ report, lang, quiet = false, dark = false, p
         <Rose due={said ? null : (report?.due ?? null)} />
         <span className={s.words}>
           <b>{playing ? t("Your echo is playing", "Yankın oynuyor") : words.head}</b>
-          <span>{playing ? t("it learns nothing from itself", "kendinden bir şey öğrenmez") : words.under}</span>
+          <span>{playing ? null : words.under}</span>
         </span>
       </button>
     </div>

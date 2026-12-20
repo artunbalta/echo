@@ -7,7 +7,7 @@ import { oops } from '@/lib/oops';
 import { sayIn, type Lang } from '@/lib/say';
 import { word } from '@/lib/work';
 import { Icon } from './Shell';
-import { Directions, Whens, waysText } from './Known';
+import { Directions, Whens } from './Known';
 import Point from './Point';
 import { Send } from './Send';
 import type { Asked, Mark, Result as R, Who } from './types';
@@ -294,19 +294,18 @@ export default function Result({
   const plain =
     k > b
       ? t(
-          `Naming what I expect most people to choose would have called ${b}.`,
-          `Çoğu insanın seçeceğini düşündüğüm şeyi söyleseydim ${b} tane bilirdim.`,
+          `Guessing like most people would have called ${b}.`,
+          `Çoğu insan gibi tahmin etseydim ${b} bilirdim.`,
         )
       : t(
-          `Naming what I expect most people to choose would have called ${b}${k === b ? ' too' : ''}. The more you play, the better I do.`,
-          `Çoğu insanın seçeceğini düşündüğüm şeyi söyleseydim ${k === b ? 'de ' : ''}${b} tane bilirdim. Oynadıkça daha iyi bilirim.`,
+          `Guessing like most people would have called ${b}${k === b ? ' too' : ''}.`,
+          `Çoğu insan gibi tahmin etseydim ${k === b ? 'de ' : ''}${b} bilirdim.`,
         );
   const brag = t(
     `Forenod called ${k} of ${n} of my choices. Can it call yours?`,
     `Forenod ${n} seçimimin ${k} tanesini bildi. Seninkileri bilebilir mi?`,
   );
   const share = async () => (await ask<{ url: string }>('/game/share', { session: r.session })).url;
-  const [was, now] = r.ways;
   const more = (
     <a className="btn" href="/play?more=1">
       {t('Five more', 'Beş seçim daha')} <Icon />
@@ -418,20 +417,6 @@ export default function Result({
           {r.trail && p && (
             <div className={s.map}>
               <Point way={r.trail} lang={lang} />
-              <p className={s.says}>{waysText(p.ways, lang)}</p>
-              <p className={s.small}>
-                {first
-                  ? t(
-                      'Your point began where everybody stands, and each choice pushed it a little. Paper has room for two directions at a time, so turn it.',
-                      'Noktan herkesin durduğu yerden başladı, her seçimin onu biraz itti. Kâğıda aynı anda iki yön sığıyor. Çevir, ötekiler çıksın.',
-                    )
-                  : now > was
-                    ? t(
-                        `It was ${was} before this. The ring is where you stood then.`,
-                        `Bundan önce ${was} idi. Halka, o zaman durduğun yer.`,
-                      )
-                    : t('The ring is where you stood before this.', 'Halka, bundan önce durduğun yer.')}
-              </p>
             </div>
           )}
           <div className={s.score}>

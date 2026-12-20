@@ -60,8 +60,8 @@ export default function Sealed({ lang }: { lang: Lang }) {
           <h2 id="seal-title">{t('Change one letter.', 'Tek bir harfi değiştir.')}</h2>
           <p className={s.lead}>
             {t(
-              'Every guess is sealed before you answer. Nobody can go back and improve it, not even us.',
-              'Her tahmin sen cevap vermeden mühürlenir. Sonradan kimse düzeltemez, biz bile.',
+              'Every guess is sealed before you answer. Not even we can change it.',
+              'Her tahmin sen cevaplamadan mühürlenir. Biz bile değiştiremeyiz.',
             )}
           </p>
           <label className={s.slip}>

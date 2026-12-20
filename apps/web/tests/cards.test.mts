@@ -45,15 +45,15 @@ test("nothing that asks or counts is drawn, sealed or opened with them off", () 
   }
 });
 
-test("one card stays, the consent, and it says the owner's words", () => {
+test("one card stays, the consent, and it says in few words what it learns from and where it stays", () => {
   const all = (lang: "en" | "tr") => `${t(lang, "consent.title")} ${t(lang, "consent.body")}`;
   assert.equal(
     all("tr"),
-    "Yankın seni nasıl oynadığından öğrenir: nasıl yürüdüğün, nerede durduğun, neye baktığın, kiminle ne yaptığın. Ham kayıt bu tarayıcıdan çıkmaz. İstediğin an kapatıp silebilirsin.",
+    "Yankın nasıl yürüdüğünden, durduğundan, baktığından ve kiminle ne yaptığından öğrenir. Kayıt bu tarayıcıda kalır. İstediğin an kapatır ya da silersin.",
   );
   assert.equal(
     all("en"),
-    "Your echo learns you from how you play: how you walk, where you stop, what you look at, what you do and with whom. The raw record never leaves this browser. You can turn it off and delete it whenever you like.",
+    "Your echo learns from how you walk, stop and look, and what you do with whom. The record stays in this browser. Turn it off or delete it anytime.",
   );
 });
 
@@ -105,10 +105,10 @@ test("let it play: one press, `O` where the cards have not got it, and it says h
   assert.match(hud, /\{live && !cards && !seat\(\) \? <Row keys=\{\["O"\]\} what=\{t\(lang, "help\.play"\)\} \/> : null\}/);
   assert.equal([t("en", "play.let"), t("tr", "play.let")].join(" / "), "Let it play / Bırak, o oynasın");
   // no number it does not have, and no promise before there is enough to keep it
-  assert.match(sayPlays(0, "en"), /less than a minute of you\. Do not expect yourself yet\./);
+  assert.equal(sayPlays(0, "en"), "Less than a minute of you so far.");
   assert.match(sayPlays(59, "tr"), /bir dakika bile yok/);
-  assert.match(sayPlays(65, "en"), /one minute of you\. Do not expect yourself yet\./);
-  assert.match(sayPlays(299, "en"), /4 minutes of you\. Do not/);
-  assert.equal(sayPlays(12 * 60 + 5, "en"), "It plays from 12 minutes of you. Move, and you have it back.");
-  assert.equal(sayPlays(12 * 60 + 5, "tr"), "Senin 12 dakikandan oynuyor. Hareket ettiğin an yine sen oynarsın.");
+  assert.equal(sayPlays(65, "en"), "One minute of you so far.");
+  assert.equal(sayPlays(299, "en"), "4 minutes of you so far.");
+  assert.equal(sayPlays(12 * 60 + 5, "en"), "From 12 minutes of you.");
+  assert.equal(sayPlays(12 * 60 + 5, "tr"), "Senin 12 dakikandan oynuyor.");
 });

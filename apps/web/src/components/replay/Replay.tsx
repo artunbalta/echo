@@ -188,7 +188,7 @@ export default function Replay() {
       <div className={s.sheet}>
         <header className={s.head}>
           <h1>{t("The walk it learned from", "Öğrendiği yürüyüş")}</h1>
-          <p className={s.quiet}>{t("Drawn from the record this browser keeps. It is sent nowhere.", "Bu tarayıcının tuttuğu kayıttan çizildi. Hiçbir yere gönderilmez.")}</p>
+          <p className={s.quiet}>{t("From this browser’s record. Sent nowhere.", "Bu tarayıcının kaydından. Hiçbir yere gitmez.")}</p>
         </header>
         {!sessions.length ? (
           <p>

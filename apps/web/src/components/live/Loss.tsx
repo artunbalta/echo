@@ -91,7 +91,7 @@ export default function Loss({ curve, lang, tall = 0.4, names }: { curve: LossCu
         {p ? (
           <><b>{clock(p.i)}</b> {t("that stretch", "o aralık")}: <b>{num(p.raw)}</b> · {general}: <b>{num(p.rawGeneral)}</b> {t("bits", "bit")}</>
         ) : (
-          t("Surprise at the next second, in bits. A dot is ten seconds, a line is the last five minutes. Lower is better.", "Bir sonraki saniyeye ne kadar şaşırdığı, bit olarak. Bir nokta on saniye, bir çizgi son beş dakika. Düşük iyidir.")
+          t("Surprise, in bits. Lower is better.", "Şaşkınlık, bit olarak. Düşük iyidir.")
         )}
       </figcaption>
     </figure>

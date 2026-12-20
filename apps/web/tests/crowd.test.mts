@@ -297,12 +297,12 @@ test("the consent card names the count only where it is on", async () => {
   // What the card promises, with the count and without it: what it learns from, what it never reads, where the record
   // stays, and that it can be ended. And a no is as easy as a yes.
   for (const html of [draw(false), draw(true)]) {
-    assert.match(html, /how you walk, where you stop, what you look at, what you do and with whom/);
+    assert.match(html, /how you walk, stop and look, and what you do with whom/);
     assert.match(html, /It never reads what you type/);
-    assert.match(html, /The raw record never leaves this browser/);
-    assert.match(html, /turn it off and delete it whenever you like/);
+    assert.match(html, /The record stays in this browser/);
+    assert.match(html, /Turn it off or delete it anytime/);
     // and what does go: the older measuring tells the village's server what was chosen and how somebody walked
-    assert.match(html, /data-consent-server[^>]*> The village&#x27;s server is told only what you choose and a few numbers about how you walk, without your name\./);
+    assert.match(html, /data-consent-server[^>]*> The village gets your choices and a few numbers, never your name\./);
     assert.match(html, /data-consent-no/);
   }
   assert.equal(renderToStaticMarkup(createElement(Card, { consent: "accepted", onAccept: () => undefined, onDecline: () => undefined, crowd: true })), "");

@@ -30,8 +30,8 @@ export default function Shadow({ cast, name, lang }: { cast: Cast | null; /** Wh
       </svg>
       <figcaption>
         {t(
-          "This is a shadow. A person is one point in a space with no last dimension; two of its directions fall on this square. Grey: people who do not exist.",
-          "Bu bir gölge. İnsan, son boyutu olmayan bir uzayda tek bir nokta; bu kareye yönlerinden ikisi düşüyor. Griler: var olmayan insanlar.",
+          "Two of its endless directions. Grey: invented people.",
+          "Sonsuz yönlerinden ikisi. Griler: uydurma insanlar.",
         )}
       </figcaption>
     </figure>

@@ -43,8 +43,8 @@ export default function Founding({
         <div>
           <p className={s.lead}>
             {t(
-              'Forenod is free to play and free to connect. The first 500 people on the list can have Pro for $9 a month instead of $15, for as long as they stay.',
-              'Forenod’u oynamak da bağlamak da ücretsiz. Listedeki ilk 500 kişi Pro’yu ayda 15 yerine 9 dolara alır, kaldıkları sürece.',
+              'Free to play. The first 500 on the list keep Pro at $9 a month instead of $15.',
+              'Oynamak ücretsiz. Listedeki ilk 500 kişi Pro’yu hep 15 yerine 9 dolara alır.',
             )}
           </p>
           {got ? (
