@@ -8261,9 +8261,12 @@ What keeps a game a game:
   in split. Each play is a new game; `?seed=` fixes one.
 - What is shown is what is paid: the orchard pays in quarters of an apple and writes them so; the points under a game are
   its own.
-- Every press counts once. A second press that comes before the page has drawn the first now answers what comes next;
-  it used to answer the same question again, so that on a busy computer a tower lost its moves and a moment could be
-  learned twice.
+- Every press counts once, and where it was meant. A key, or the balloon's held pump, that comes before the page has
+  drawn the last answer goes to what comes next; it used to answer the same question again, so that on a busy
+  computer a tower lost its moves and a moment could be learned twice. A click belongs to the question its button was
+  drawn for, and a tap on a box to the boxes as they were drawn: one made on a picture already answered is let go.
+- A digit key gives the button that says it. Where the buttons are amounts (0, 2, 4, 6, 8 and 10 in trust and the
+  field), "4" sends four; it used to send the fourth button's six, and teach the echo a lend for a keep.
 
 What stays as C134 made it. There is one pot with the world, the same yes, worker and record, and the guess is sealed
 before an answer and opened beside it. Nothing a game is made of can send anything anywhere. Without a yes, a game is only

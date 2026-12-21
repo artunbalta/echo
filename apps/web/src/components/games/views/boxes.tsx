@@ -173,7 +173,7 @@ export default function BoxesView({ st, ask, live, give, lang, thumb }: ViewProp
                 h={B}
                 r={5}
                 label={t(`Open box ${j + 1}`, `${j + 1}. kutuyu aç`)}
-                on={can ? () => give(2 + k) : undefined}
+                on={can ? () => give(2 + k, st) : undefined}
               />
             );
           })}

@@ -178,7 +178,10 @@ export const rules: Rules<State> = {
       if (s.phase === 'send')
         return {
           // six or more of the ten is lending the raft; less is keeping it home
-          answers: SENDS.map((n) => a(String(n), String(n), n >= 6 ? 'lend' : 'keep')),
+          // a digit key sends what it says (ten only by its button)
+          answers: SENDS.map((n) =>
+            a(String(n), String(n), n >= 6 ? 'lend' : 'keep', n < 10 ? String(n) : undefined),
+          ),
           asks: true,
           moment: 0,
         };

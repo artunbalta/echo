@@ -153,7 +153,8 @@ export default function Play({
     }
     setSt(next);
     setStep(step + 1);
-    // a second press that comes before the page has drawn this one answers what comes next, not this again
+    // a key or a held pump that comes before the page has drawn this answer goes to what comes next, not to this
+    // again; a button belongs to the question it was drawn for, so a click on one already answered is let go
     now.current = { ...now.current, st: next, ask: g.ask(next), step: step + 1 };
     askedAt.current = performance.now();
   };
@@ -222,7 +223,15 @@ export default function Play({
       <div className={s.board}>
         <div className={s.frame}>
           {st !== null ? (
-            <View st={st} ask={ask} live={live} give={(i: number) => give(i, now.current.step)} lang={lang} />
+            <View
+              st={st}
+              ask={ask}
+              live={live}
+              give={(i: number, on?: unknown) =>
+                on === undefined || on === now.current.st ? give(i, now.current.step) : undefined
+              }
+              lang={lang}
+            />
           ) : (
             <svg viewBox="0 0 480 300" className={s.stage} aria-hidden="true" />
           )}
@@ -293,7 +302,7 @@ export default function Play({
                     data-answer=""
                     className={s.answer}
                     disabled={!live}
-                    onClick={() => give(i, now.current.step)}
+                    onClick={() => give(i, step)}
                   >
                     {x.say[tr]}
                     <kbd>{x.key ? keyName(x.key) : k + 1}</kbd>

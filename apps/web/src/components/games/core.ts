@@ -152,13 +152,18 @@ export const a = (en: string, tr: string, verb?: string | null, key?: string): A
   key,
 });
 
-/** The answer a key gives, or -1. */
+/**
+ * The answer a key gives, or -1. A key an answer names for itself comes first. Otherwise the digits are places in the
+ * row of buttons, 1 the first, unless an answer names a digit for itself: where the buttons say 0, 2, 4, 6, 8 and 10,
+ * "4" is the one that says 4, and a digit no button says gives nothing.
+ */
 export function answerOf(ask: Ask, key: string): number {
   const shown = ask.answers.map((x, i) => [x, i] as const).filter(([x]) => !x.hide);
-  const n = Number(key);
-  if (!ask.board && Number.isInteger(n) && n >= 1 && n <= shown.length) return shown[n - 1]![1];
   const by = shown.find(([x]) => x.key === key);
   if (by) return by[1];
+  const named = shown.some(([x]) => x.key !== undefined && /^\d$/.test(x.key)),
+    n = Number(key);
+  if (!ask.board && !named && /^\d$/.test(key) && n >= 1 && n <= shown.length) return shown[n - 1]![1];
   if (!ask.board && shown.length === 2 && key === 'ArrowLeft') return shown[0]![1];
   if (!ask.board && shown.length === 2 && key === 'ArrowRight') return shown[1]![1];
   return -1;

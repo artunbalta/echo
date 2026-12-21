@@ -182,7 +182,10 @@ export const rules: Rules<State> = {
     if (s.phase === 'put')
       return {
         // half the seeds or more is lending a hand to the wall; less is keeping back
-        answers: PUTS.map((n) => a(String(n), String(n), n >= SEEDS / 2 ? 'lend-hand' : '')),
+        // a digit key puts in what it says (ten only by its button)
+        answers: PUTS.map((n) =>
+          a(String(n), String(n), n >= SEEDS / 2 ? 'lend-hand' : '', n < 10 ? String(n) : undefined),
+        ),
         asks: true,
       };
     if (s.phase === 'fine')

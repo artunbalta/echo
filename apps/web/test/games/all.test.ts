@@ -156,4 +156,25 @@ describe('the games, all of them', () => {
     const clock: Ask = { answers: [{ say: ['', ''], hide: true, key: 'x' }] };
     expect(answerOf(clock, 'x')).toBe(-1);
   });
+
+  it('sends what a digit says where the buttons are amounts: "4" is the button that says 4, never the fourth', () => {
+    for (const id of ['trust', 'field'] as const) {
+      const g = GAMES[id];
+      const ask = g.ask(g.start(3))!;
+      const said = (i: number) => ask.answers[i]?.say[0];
+      expect(said(answerOf(ask, '4')), id).toBe('4');
+      expect(said(answerOf(ask, '0')), id).toBe('0');
+      expect(said(answerOf(ask, '8')), id).toBe('8');
+      // a digit no button says gives nothing, rather than the button in its place
+      expect(answerOf(ask, '1'), id).toBe(-1);
+      expect(answerOf(ask, '3'), id).toBe(-1);
+    }
+    // where the buttons are not amounts, the digits are still their places
+    const race = GAMES.race;
+    let s = race.start(5);
+    for (let k = 0; k < 50 && !(race.ask(s)?.answers.length ?? 0); k++)
+      s = race.answer(s, race.ask(s)?.timeout ?? -1);
+    const sums = race.ask(s);
+    if (sums && sums.answers.length === 4 && !sums.board) expect(answerOf(sums, '2')).toBe(1);
+  });
 });

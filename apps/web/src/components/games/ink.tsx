@@ -18,8 +18,12 @@ export interface ViewProps<S = any> {
   ask: Ask | null;
   /** Whether an answer can be given now. */
   live: boolean;
-  /** Give answer `i` to the question now. */
-  give(i: number): void;
+  /**
+   * Give answer `i` to the question now. `on`, the state the picture was drawn from, for a picture whose answers are
+   * places in a list that changes as it is answered (the boxes still covered): a tap made on a picture that has since
+   * been answered is let go, where it would otherwise land on another place in the new list.
+   */
+  give(i: number, on?: unknown): void;
   lang: Lang;
   /** Drawn small on the sheet of all games: nothing to press, nothing moving. */
   thumb?: boolean;
