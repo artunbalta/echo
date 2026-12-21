@@ -8009,6 +8009,11 @@ people want this again, paying? The plan calls this C122; C116–C130 were taken
   and an account's erasure (`night_guests.subject`) take a guest out of everyone's lists.
 - **No payment system.** With `ECHO_NIGHT_PAY_URL` set, those who said they would come again see a link to it;
   unset, no button.
+- **In Turkish.** A host who reads the site in Turkish hands out links that open in Turkish (`?lang=tr`).
+- **On one's own computer.** `npm start`, and so `Forenod.command`, opens the rooms beside the site
+  (`infra/rooms.mjs`), at ws://localhost:2567 or wherever the pages look for them, unless something serves them
+  already, and closes them before the site. Until then nobody could meet anybody on this computer, at a night or
+  anywhere.
 - **Not in a night**, as the plan says: matching, prediction, a neural network, reinforcement learning, an echo,
   a personality question, a score, a payment system, sending email.
 
@@ -8029,5 +8034,33 @@ people want this again, paying? The plan calls this C122; C116–C130 were taken
   second). The night was made on `echo/main` first and brought here, and keeps clear of all of it: nothing
   learns in a night, no copy of anyone goes into its room, and a walk is sampled ten times a second by the clock,
   not by the room's step.
+
+**Checked** (20–21 December, on this branch).
+- The plan's twelve points, each by a test that failed on the code without what it checks: 1–4, 10, and the
+  room's half of 6 and 7 in `apps/realtime/src/night.test.mts` (`npm run test:night -w @echo/realtime`), 1 also in
+  `packages/shared/tests/night.test.ts`; 5–9 in `apps/web/tests/night.test.mts`, by number. 11: the old room tests
+  pass unchanged, with `test:copresence` and `test:race`.
+- 0045 on a local Postgres 16 after 0001–0044, through `scripts/migrate.mjs`: RLS on in all five tables, no
+  policies, nothing granted to `anon` or `authenticated`, every reference cascades. Erasing a guest by `subject`
+  took them out of the others' pairs, votes and walks; deleting the night took everything.
+- 12, the rehearsal: eleven bots and one Chromium (in Turkish, drawing in software at 1280×720) in one night's
+  room for forty minutes, on the built site started with `npm start`, twice. The second time nobody was cut off:
+  all twelve stayed the forty minutes, everyone was told at thirty-five and closed at forty to the second, the
+  browser showed no error, and at the end its world page took it to the night's page by itself. Frames: 2.6 a
+  second in the middle (0.3 to 3.0), without a graphics card on a computer busy with four other jobs. The site
+  used 67–149 MB, the rooms 64–180 MB. The first time the bots were cut off once, all eleven together thirty minutes in,
+  and were back within a second: the rehearsal's own program had stopped for eight seconds to read memory and
+  missed the room's pings, which the browser, a process of its own, answered. It reads memory without stopping
+  now.
+- 10, by hand as well: the rooms were stopped in the middle of a night with all twelve in. They told everyone and
+  closed in 5.9 s; new rooms were open 1.1 s later, all twelve were back in their own bodies within 1.2 s, and
+  the meetings went on where they were (39 pairs before, 41 after, none lost).
+- `npm start`: the first start built the site and opened it with the rooms; a start that made way for the newest
+  opened no rooms; a build ahead went to the other place and the next start opened it in two seconds; Ctrl+C or
+  SIGTERM closed the rooms with the site. A closed window would have cut them off at once; they are out of its
+  reach now, and the start stops them as on Ctrl+C (`infra/test/rooms.test.ts`).
+- Every night page photographed on a phone and a desktop, in both languages, and looked at. That is how one fault
+  was found: the village's frame holds the window still for the world, so a guest who met seven people could not
+  reach the questions under them. The pages scroll by themselves now, with a test.
 
 **Not yet.** ⚑72.

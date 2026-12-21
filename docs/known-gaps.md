@@ -2563,10 +2563,13 @@ in principle read off the length of the steps that something had changed. It is 
 measured it, and no page shows it. Reading the frame off the person's own poses, as the gaps are read, would close it.
 
 **Status:** OPEN.
+
 ## ⚑ 72. What C131 does not do yet (2026-12-20)
 
-- **No real person has played a night.** Eleven bots and one headless browser have (C131). The plan's three or
-  four people for fifteen minutes are the owner's, before twelve.
+- **No real person has played a night.** Eleven bots and one headless browser have, for forty minutes, and
+  through a restart of the rooms (C131). The browser drew the world without a graphics card on a computer busy
+  with other work: its two or three frames a second say nothing about a guest's. The plan's three or four people for
+  fifteen minutes are the owner's, before twelve.
 - **Rooms are not live.** The room server on Render is suspended; `ECHO_IDENTITY_SECRET` must be the same on
   both sides, with `ECHO_WEB_URL`, `NEXT_PUBLIC_REALTIME_URL` and `ECHO_MODERATORS` set, and 0045 applied,
   before any link is sent.
@@ -2577,3 +2580,8 @@ measured it, and no page shows it. Reading the frame off the person's own poses,
   to be inside to see it.
 - **A guest who loses their link** needs a new one from the host; the old link opens nothing from then.
 - **Payment is read by hand** from the payment account; the page only links to it.
+- **Nothing gives guests a reason to look for each other.** The plan's pockets (at 21:00 everyone gets a thing,
+  and the one they look for is in another guest's pocket) come after everything else, real people included, and
+  are not built.
+
+**Status:** OPEN, all of it.
