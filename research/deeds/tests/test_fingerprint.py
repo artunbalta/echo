@@ -57,3 +57,26 @@ def test_the_tail_curve_falls_with_the_gallery_and_crosses_half_once():
     assert all(x >= y for x, y in zip(a, a[1:]))
     m = n50(lambda n: tail_curve(own, rivals, n))
     assert abs(tail_curve(own, rivals, m) - 0.5) < 0.01
+
+
+def test_more_tasks_draws_every_set_when_few_and_different_ones_when_many():
+    from explore_more_tasks import subsets
+
+    rng = np.random.default_rng(5)
+    names = [f"t{j}" for j in range(8)]
+    assert len(subsets(names, 2, 300, rng)) == 28
+    many = subsets(names * 1 + [f"u{j}" for j in range(30)], 5, 300, rng)
+    assert len(many) == 300 and len(set(many)) == 300
+    assert all(len(set(s)) == 5 and list(s) == sorted(s) for s in many)
+
+
+def test_more_tasks_finds_everyone_when_the_second_time_is_the_first():
+    from explore_more_tasks import found
+
+    rng = np.random.default_rng(6)
+    a1 = rng.normal(size=(40, 12))
+    probes = np.arange(0, 40, 2)
+    a150, a_all = found(a1, a1[probes], probes, list(range(12)))
+    assert a150 == 1.0 and a_all == 1.0
+    noise, _ = found(a1, rng.normal(size=(20, 12)), probes, list(range(12)))
+    assert noise < 0.5

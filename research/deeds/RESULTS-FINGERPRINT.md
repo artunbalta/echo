@@ -115,6 +115,28 @@ and 14. It under-predicts what was seen, so these are not used.
   in the combination, not in any one task.
 - Leaving out any one task costs at most 4 points (the attention network task).
 
+**More tasks, found more often.** Chosen after these results. For k tasks drawn at random from the 37 (300
+different sets at each k, or every set when there are fewer), how often each of the 150 is found again; the brackets
+hold the middle 90% of the sets. The words are drawn the same way from their 22 questionnaires
+(`explore_more_tasks.py`, `runs/fingerprint-more-tasks.json`).
+
+| Tasks | 1 | 2 | 5 | 10 | 20 | 30 | 37 |
+|---|---|---|---|---|---|---|---|
+| deeds, among 150 | 1.5 | 4.5 | 11.3 [6.0, 18.0] | 22.2 [14.7, 30.7] | 38.4 [32.0, 46.7] | 49.6 [43.3, 55.3] | 55.3 |
+| deeds, among 522 | 0.5 | 1.6 | 5.3 | 12.7 | 25.5 | 35.4 | 40.0 |
+
+| Questionnaires | 1 | 2 | 4 | 8 | 15 | 22 |
+|---|---|---|---|---|---|---|
+| words, among 150 | 6.4 | 23.0 | 53.6 | 80.0 | 89.1 | 90.7 |
+
+- On average each task adds about a point and a half. The gain falls, from about two points a task over the first
+  ten to under one past thirty, but the curve has not flattened at 37. The words flatten near 90% after about
+  fifteen questionnaires.
+- The ten tasks the games are made from find 28.7%; ten of the 37 drawn at random find
+  22.2% on average (14.7 to 30.7). They are no worse than the others.
+- More of what somebody does finds them more often, as far as 37 tasks go. Where it would stop is not known: nothing
+  past 37 is observed.
+
 ## What it means, and what it does not
 
 - What people do carries a personal signature that lasts for months. It is far more than five traits carry, and
@@ -122,7 +144,7 @@ and 14. It under-predicts what was seen, so these are not used.
   people.
 - What people say about themselves on long questionnaires carries more: 66 scales built from hundreds of items. The
   case for deeds is not that they beat words here. Deeds can be gathered while people play, without asking, and
-  they keep adding up.
+  they keep adding up: here every task added found more people, to the last of the 37.
 - The games are two-minute versions of these tasks. Nothing here measures the games themselves. A game's
   fingerprint has to be measured on the games, with people who play them twice.
 - No task of the "other people" family is in these data.

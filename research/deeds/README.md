@@ -29,6 +29,7 @@ research/deeds/
   run_sro.py             Study 2b, all of it → out/sro/results.json
   run_fingerprint.py     Study 2d, as registered → out/fingerprint/results.json (18 s); read RESULTS-FINGERPRINT.md
   explore_fingerprint.py Study 2d, the checks chosen after its results (not registered) → out/fingerprint/explore.json
+  explore_more_tasks.py  Study 2d, after its results (not registered): found again by how many tasks → out/fingerprint/more_tasks.json
   mm_extract.py          Study 2c: the Moral Machine's 3.2 GB of responses streamed down to data/mm/*.parquet
   run_mm.py              Study 2c, as registered → out/mm/results.json (≈ 25 min); --k K --m1-only: the
                          exploratory looks-curve panels → out/mm/exploratory_kK.json
@@ -62,7 +63,7 @@ $PY research/deeds/exploratory_twin2k.py && $PY research/deeds/robust_hgb_twin2k
 $PY research/deeds/analyze_twin2k.py && $PY research/deeds/fair_llm_twin2k.py
 $PY research/deeds/ceiling_twin2k.py && $PY research/deeds/ceiling_boot_twin2k.py && $PY research/deeds/exchange_twin2k.py
 $PY research/deeds/run_bbrs.py && $PY research/deeds/run_sro.py
-$PY research/deeds/run_fingerprint.py && $PY research/deeds/explore_fingerprint.py
+$PY research/deeds/run_fingerprint.py && $PY research/deeds/explore_fingerprint.py && $PY research/deeds/explore_more_tasks.py
 $PY research/deeds/fetch.py --mm && $PY research/deeds/mm_extract.py
 caffeinate -i -s $PY research/deeds/run_mm.py && for k in 3 6 10; do $PY research/deeds/run_mm.py --k $k --m1-only; done
 $PY research/deeds/exploratory_mm_people.py && $PY research/deeds/exploratory_mm_elsewhere.py
