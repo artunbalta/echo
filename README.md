@@ -27,7 +27,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:4747 and press **Enter the world**. The first start builds the site, which takes a few minutes.
+Open http://localhost:4747 and press **Enter the world**. The rooms where people meet open beside it, at ws://localhost:2567. The first start builds the site, which takes a few minutes.
 
 | In the village | |
 |---|---|

@@ -21,7 +21,8 @@
  */
 import { createCipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-import { STAND_IN, STAND_IN_LEVELS, readSeal, type CopySeal, type StandInBrief, type StandInCall, type StandInLevel } from "./village.js";
+import { NIGHT, type NightTicket } from "./night.js";
+import { ROOM_VILLAGES, STAND_IN, STAND_IN_LEVELS, normalizeRoomCode, readSeal, type CopySeal, type StandInBrief, type StandInCall, type StandInLevel } from "./village.js";
 
 const VERSION = "standin1";
 /** With a copy vouched for (C119). */
@@ -206,3 +207,55 @@ export function closeFor(key: unknown, text: string): string | null {
   const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", k, iv);
   return Buffer.concat([iv, c.update(text, "utf8"), c.final(), c.getAuthTag()]).toString("base64");
 }
+// ── a night: the ticket in, and what its room tells the web app (DECISIONS C131) ─────────
+
+/** Its own word: a ticket into a night, which no other signature passes for and which passes for none. */
+const NIGHT_WORD = "echo.night";
+const NIGHT_VERSION = "night1";
+/** A ticket is small: a handful of numbers and a code. */
+const NIGHT_MAX_CHARS = 600;
+
+/** The ticket as a token: `night1.<json, base64url>.<signature>`. */
+export function signNight(ticket: NightTicket, secret: string): string {
+  if (!secret) throw new Error("[night] refusing to sign with an empty secret");
+  const payload = `${NIGHT_VERSION}.${Buffer.from(JSON.stringify(ticket), "utf8").toString("base64url")}`;
+  return `${payload}.${sign(NIGHT_WORD, payload, secret)}`;
+}
+
+/**
+ * The ticket a token carries, or null: not one, not signed by any of `secrets`, past its `exp` at `now`, or not
+ * in the shape a room reads. Null is the only failure.
+ */
+export function verifyNight(token: unknown, secrets: readonly string[], now: number): NightTicket | null {
+  if (typeof token !== "string" || token.length > NIGHT_MAX_CHARS) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== NIGHT_VERSION) return null;
+  const payload = `${parts[0]}.${parts[1]}`;
+  if (!verify(NIGHT_WORD, payload, parts[2], secrets)) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (!raw || typeof raw !== "object") return null;
+  const t = raw as Record<string, unknown>;
+  const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+  if (typeof t.night !== "string" || !t.night || t.night.length > 64) return null;
+  if (!Number.isInteger(t.n) || (t.n as number) < 0 || (t.n as number) > NIGHT.guests) return null;
+  const code = normalizeRoomCode(t.code);
+  if (!code || code !== t.code || typeof t.cell !== "string" || !ROOM_VILLAGES.includes(t.cell)) return null;
+  if (!num(t.start) || !num(t.end) || !num(t.exp) || !((t.end as number) > (t.start as number))) return null;
+  if ((t.exp as number) <= now) return null;
+  if (typeof t.track !== "boolean" || !num(t.iat)) return null;
+  return { night: t.night, n: t.n as number, code, cell: t.cell, start: t.start as number, end: t.end as number, exp: t.exp as number, track: t.track, iat: t.iat as number };
+}
+
+/** Its own word: what a night's room tells the web app (`NightSync`, `NightTrackPart`). */
+const NIGHT_ROOM_WORD = "echo.nightroom";
+
+/** The signature a night's room sends beside what it tells the web app, as `x-echo-room`. */
+export const signNightRoom = (body: string, secret: string): string => sign(NIGHT_ROOM_WORD, body, secret);
+
+/** Whether `signature` is a night room's over exactly `body`, by any of `secrets`. */
+export const verifyNightRoom = (body: string, signature: unknown, secrets: readonly string[]): boolean => verify(NIGHT_ROOM_WORD, body, signature, secrets);

@@ -28,11 +28,20 @@
  * goes through the room to them alone (`offerTo`); an offer made to this body comes in (`onOffered`) and is
  * answered by `answerOffer`; how each ended, with this page's pack as it now is, comes to both (`onSettled`).
  *
+ * A NIGHT (C131) is a room of its own (`NIGHT_ROOM`), entered with the ticket the night's door handed this
+ * page (`joinNight`), never with a code alone. In it every body is a person, nobody's echo stands in, and the
+ * room keeps the clock: what it says of the night (its hours by the server's clock, "five minutes left", the
+ * end, another page having taken this guest's body) is kept here for the page to show (`useNightView`). A
+ * guest may stop seeing another (`blockInNight`) or tell the host about them (`tellHost`).
+ *
  * WHO IS WATCHING is not something this module can tell anyone: it has no such notion.
  */
 import { Client, type Room } from "colyseus.js";
 import { useSyncExternalStore } from "react";
 import {
+  NIGHT_C2S,
+  NIGHT_ROOM,
+  NIGHT_S2C,
   ROOM,
   ROOM_VILLAGES,
   STAND_IN,
@@ -45,6 +54,9 @@ import {
   type AwayEntry,
   type BriefMsg,
   type KeepsMsg,
+  type NightClockMsg,
+  type NightEndMsg,
+  type NightToldMsg,
   type OfferKind,
   type OfferMsg,
   type OfferedMsg,
@@ -137,6 +149,41 @@ const subscribe = (fn: () => void) => {
   return () => void subs.delete(fn);
 };
 
+// ── a night (C131) ────────────────────────────────────────────────────────────────
+
+/** What this page knows of the night it is in. */
+export interface NightView {
+  /** The night's hours, by the room's clock, and how far that clock is ahead of this one, ms. */
+  start: number;
+  end: number;
+  offset: number;
+  /** "Five minutes left" was said. */
+  warned: boolean;
+  /** The night ended for this page: at its hour, put off, or this guest taken out. */
+  ended: NightEndMsg["reason"] | null;
+  /** This guest came in from somewhere else; this page is not in the night any more. */
+  replaced: boolean;
+  /** To the host: what guests told them, as numbers. */
+  told: NightToldMsg[];
+}
+
+/** The ticket this page came into a night with, while it is in one. */
+let night: { ticket: string } | null = null;
+let nightNow: NightView | null = null;
+const nightSubs = new Set<() => void>();
+const setNight = (next: Partial<NightView>) => {
+  nightNow = { start: 0, end: 0, offset: 0, warned: false, ended: null, replaced: false, told: [], ...nightNow, ...next };
+  nightSubs.forEach((fn) => fn());
+};
+const subscribeNight = (fn: () => void) => {
+  nightSubs.add(fn);
+  return () => void nightSubs.delete(fn);
+};
+export const nightView = (): NightView | null => nightNow;
+export const useNightView = (): NightView | null => useSyncExternalStore(subscribeNight, nightView, () => null);
+/** Whether this page is in a night's room: every body in it is a person (the layers ring them). */
+export const roomNight = (): boolean => night !== null && view.status === "in";
+
 export const roomView = (): RoomView => view;
 export const useRoomView = (): RoomView => useSyncExternalStore(subscribe, roomView, () => SOLO);
 
@@ -222,6 +269,9 @@ export const roomSelfLook = (): { seed: string; sex: "f" | "m"; age: number; tra
 
 function errorOf(e: unknown): string {
   const text = e instanceof Error ? e.message : String(e ?? "");
+  // A night's door says why, and the page acts on it: the end, taken out, another page in, the ticket.
+  const n = /night_(over|removed|replaced|not_yet|refused|ticket|other)/.exec(text);
+  if (n) return `night_${n[1]}`;
   if (/full|maxClients|locked/i.test(text)) return "full";
   if (/refused|bad_name|identity_/i.test(text)) return "refused";
   return "offline";
@@ -267,6 +317,8 @@ function absorb(state: any): void {
  * network for it. A server that names no network could not read one, so it is sent the brief alone.
  */
 function hand(r: Room): void {
+  // A night has no echo (C131): nothing of one goes into it.
+  if (night) return;
   const copy = brief && lent && view.nets.includes(lent.net) ? lent : null;
   const key = copy && recapKey();
   r.send(VILLAGE_C2S.BRIEF, (copy ? { token: copy.token, copy: copy.text, ...(key ? { key } : {}) } : { token: brief }) satisfies BriefMsg);
@@ -313,6 +365,17 @@ function bind(r: Room, cell: string, code: string): void {
   r.onMessage(VILLAGE_S2C.KEEPS, (m: KeepsMsg) => {
     if (room === r && (m?.how === "plays" || m?.how === "walks") && m.how !== view.keeps) set({ keeps: m.how });
   });
+  if (night) {
+    r.onMessage(NIGHT_S2C.CLOCK, (m: NightClockMsg) => {
+      if (room === r && typeof m?.now === "number") setNight({ start: m.start, end: m.end, offset: m.now - Date.now() });
+    });
+    r.onMessage(NIGHT_S2C.WARN, () => room === r && setNight({ warned: true }));
+    r.onMessage(NIGHT_S2C.END, (m: NightEndMsg) => room === r && setNight({ ended: m?.reason ?? "over" }));
+    r.onMessage(NIGHT_S2C.REPLACED, () => room === r && setNight({ replaced: true }));
+    r.onMessage(NIGHT_S2C.TOLD, (m: NightToldMsg) => {
+      if (room === r && typeof m?.from === "number") setNight({ told: [...(nightNow?.told ?? []), m] });
+    });
+  }
   // Which server this is comes with the answer to this, and the copy goes to it then, if it can be read there.
   set({ nets: [], keeps: null });
   r.send(VILLAGE_C2S.WHO);
@@ -322,8 +385,9 @@ function bind(r: Room, cell: string, code: string): void {
     if (room !== r) return;
     room = null;
     others.clear();
-    // 1000 is a leave this page asked for; anything else is a connection that dropped.
-    if (code_ === 1000) set({ ...SOLO });
+    // 1000 is a leave this page asked for; anything else is a connection that dropped. A night that ended,
+    // or a guest who came in from somewhere else, is not come back to.
+    if (code_ === 1000 || nightNow?.ended || nightNow?.replaced) set({ ...SOLO });
     else void comeBack(r.reconnectionToken, cell, code);
   });
   set({ status: "in", cell, code, error: null });
@@ -347,7 +411,9 @@ async function comeBack(token: string, cell: string, code: string): Promise<void
       r = await new Client(config.realtimeUrl).reconnect(token);
     } catch {
       try {
-        r = await new Client(config.realtimeUrl).joinOrCreate(VILLAGE_ROOM, { cell, code, userId: await ensureIdentity(), token: identityToken() });
+        r = night
+          ? await new Client(config.realtimeUrl).joinOrCreate(NIGHT_ROOM, { cell, code, ticket: night.ticket })
+          : await new Client(config.realtimeUrl).joinOrCreate(VILLAGE_ROOM, { cell, code, userId: await ensureIdentity(), token: identityToken() });
       } catch (e) {
         // A server that is up and says no (a full room, an identity it will not take) is an answer.
         if (errorOf(e) !== "offline") {
@@ -400,6 +466,52 @@ export async function joinRoom(cell: string, code: string): Promise<boolean> {
     if (mine === attempt) set({ ...SOLO, error: errorOf(e) });
     return false;
   }
+}
+
+/**
+ * Come into a night (C131) with the ticket its door handed this page. Resolves to whether it worked; why not
+ * is the view's `error` (`night_over`, `night_removed`, `night_replaced`, …).
+ */
+export async function joinNight(cell: string, code: string, ticket: string): Promise<boolean> {
+  const c = normalizeRoomCode(code);
+  if (!roomable(cell) || !c || !ticket) {
+    set({ error: "refused" });
+    return false;
+  }
+  if (room && night?.ticket === ticket && view.code === c) return true;
+  leaveRoom();
+  night = { ticket };
+  nightNow = null;
+  const mine = ++attempt;
+  set({ status: "joining", cell, code: c, people: 0, error: null });
+  try {
+    const r = await new Client(config.realtimeUrl).joinOrCreate(NIGHT_ROOM, { cell, code: c, ticket });
+    if (mine !== attempt) {
+      void r.leave(true);
+      return false;
+    }
+    bind(r, cell, c);
+    return true;
+  } catch (e) {
+    if (mine === attempt) set({ ...SOLO, error: errorOf(e) });
+    return false;
+  }
+}
+
+/** Stop seeing someone in a night, and stop being seen by them (C131). False outside a night. */
+export function blockInNight(id: string): boolean {
+  if (!room || !night || view.status !== "in" || !others.has(id)) return false;
+  room.send(NIGHT_C2S.BLOCK, { who: id });
+  others.delete(id);
+  toldBy.delete(id);
+  return true;
+}
+
+/** Tell the host about someone in a night, by their number and nothing else (C131). False outside a night. */
+export function tellHost(id: string): boolean {
+  if (!room || !night || view.status !== "in") return false;
+  room.send(NIGHT_C2S.TELL, { about: id });
+  return true;
 }
 
 /** The room your echo keeps your place in, if it may still be: left with a brief, within the keeping's time. */
@@ -469,6 +581,7 @@ export function leaveRoom(): void {
   selfId = null;
   selfLook = null;
   place = null;
+  night = null;
   others.clear();
   toldBy.clear();
   if (r) void r.leave(true).catch(() => {});

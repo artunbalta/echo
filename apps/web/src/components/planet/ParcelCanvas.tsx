@@ -78,6 +78,7 @@ import EchoAway from "@/components/world/EchoAway";
 import EchoMeeting from "@/components/world/EchoMeeting";
 import EchoPairs from "@/components/world/EchoPairs";
 import RoomPanel from "@/components/world/RoomPanel";
+import NightPanel, { nightHome, type NightProp } from "@/components/world/NightPanel";
 import { useStandIn } from "@/components/world/useStandIn";
 import { useSignature } from "@/components/world/useSignature";
 import { useWalk } from "@/components/world/useWalk";
@@ -154,6 +155,11 @@ export interface ParcelCanvasProps {
     /** Something stands over the village: the count waits. */
     held?: boolean;
   } | null;
+  /**
+   * A night (C131): a guest of it, come in through its door. The world and the people in it, and nothing of
+   * the echo: no question about watching, no meter, no envelopes, no mirror, no lanterns, nobody standing in.
+   */
+  night?: NightProp | null;
 }
 
 /** The look's two lines, in both languages: how long is left, and how to move. */
@@ -166,8 +172,8 @@ const LOOK: Record<Lang, { left: (s: number) => string; keys: string; thumb: str
 const SENTENCE_READ_MS = 2000;
 const MeetYourEcho = lazy(() => import("@/components/world/MeetYourEcho"));
 
-export default function ParcelCanvas({ stations = null, demo = null, pilot = null, preview = null, ...manifest }: ParcelCanvasProps) {
-  const lanterns=!demo&&!pilot&&!preview&&!stations;
+export default function ParcelCanvas({ stations = null, demo = null, pilot = null, preview = null, night = null, ...manifest }: ParcelCanvasProps) {
+  const lanterns=!demo&&!pilot&&!preview&&!stations&&!night;
   // Cards in front of the person (C116): off, but for a demo, which was built round them.
   const cards = CARDS || !!demo;
   // One chain for the life of the page. It arms itself if this browser has already consented.
@@ -177,9 +183,13 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
   // keeps the same instance, so a cleanup that disposed would leave every development mount
   // holding a dead chain. What is left running is the collector's 2 s interval, which flushes an
   // empty buffer and sends nothing.
-  const guest = !!preview;
+  // A night's guest is never measured (C131): the chain is a look's, which never arms, and the world's
+  // panels are told the question was answered no, so talking and acting need nothing more.
+  const guest = !!preview || !!night;
   const chain = useMemo<MeasureChain>(() => createMeasureChain({ preview: guest }), [guest]);
-  const { posterior, log, consent } = useMeasureChain(chain);
+  const measured = useMeasureChain(chain);
+  const { posterior, log } = measured;
+  const consent = night ? "declined" : measured.consent;
 
   // What the person here does and leaves undone, ten times a second, and whoever learns from it (C117, C118): in the
   // open village and in a room, never in a demo, a study's visit or a look. One for the life of the page, so a raft
@@ -541,7 +551,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         if (first) w?.context().layer<InteractLayer>("interact")?.setMarks(marks.current);
         if (first && w) setHereName(w.region.village?.settlement.name ?? null);
         // How far people come (C92): the open world, arrived in. A study's visit and a demo's are not counted.
-        if (first && w && !pilot && !demo) step("arrived");
+        if (first && w && !pilot && !demo && !night) step("arrived");
         applyHome(w);
       }}
       className="relative h-full w-full"
@@ -558,7 +568,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       <WorldHud
         cards={cards}
         live={!!sense}
-        readiness={!CARDS||shownAt===null||demo||pilot?null:privateVisit?
+        readiness={!CARDS||shownAt===null||demo||pilot||night?null:privateVisit?
           <EchoBar session={visit} talking={talking}/>:
           standIn.on&&standIn.standing&&worldRoom(here)?
             <RoomReadiness records={standIn.standing} moment={envelopes.book.chain.at(-1)?.kind} talking={talking} words={words.on}/>:null}
@@ -572,12 +582,18 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         consent={consent}
         inspecting={inspecting}
         onToggleInspector={() => setInspecting((v) => !v)}
-        study={!!pilot}
+        study={!!pilot || !!night}
         mayMeet={mayMeet}
         preview={canRehearse}
-        rooms={!pilot && !demo && !preview && roomable(here)}
+        rooms={!pilot && !demo && !preview && !night && roomable(here)}
         under={!cards || pilot || preview ? null : <>{mayMeet&&!panelOpen&&<VisitButton session={visit}/>}<EnvelopeChip env={envelopes} /></>}
         onBack={(e) => {
+          // Out of a night is its own page, where its question is (C131).
+          if (night) {
+            e.preventDefault();
+            window.location.assign(nightHome(night));
+            return;
+          }
           // Leaving with envelopes never opened: asked once, and the second press goes.
           if (!cards || pilot || asked.current || envelopes.ready < LEAVING_AT) return;
           asked.current = true;
@@ -588,7 +604,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           // Handed the same chain state the inspector gets, so the glance and the panel cannot
           // disagree; what it may say about it is decided in recognitionReading.ts. None in a pilot visit.
           // Where they are learned from as they play (C118) it is that learning's corner instead.
-          canRehearse && mayMeet && !panelOpen ? <VisitButton session={visit} /> : pilot || preview ? null : sense ? <LearningGauge coarse={coarse} keyed={!cards} /> : <RecognitionMeter posterior={posterior} log={log} consent={consent} sealing={!envelopes.stopped} onInspect={() => setInspecting((v) => !v)} />
+          canRehearse && mayMeet && !panelOpen ? <VisitButton session={visit} /> : pilot || preview || night ? null : sense ? <LearningGauge coarse={coarse} keyed={!cards} /> : <RecognitionMeter posterior={posterior} log={log} consent={consent} sealing={!envelopes.stopped} onInspect={() => setInspecting((v) => !v)} />
         }
       />
 
@@ -612,7 +628,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       {/* Never asked on a look: unanswered is off (see the header), so a look by someone who has never
           said yes measures nothing. A guest never inherits consent from an earlier visit. */}
       <ConsentCard
-        consent={preview ? "declined" : consent}
+        consent={preview || night ? "declined" : consent}
         crowd={envelopes.count.on}
         onAccept={() => {
           chain.accept();
@@ -636,10 +652,12 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           the village told. It opens the conversation above with `T`. */}
       <Interact memory={privateVisit&&visit.enabled?visit:undefined} world={() => world.current} cell={here} consent={consent} chain={chain} coarse={coarse} look={!!preview} />
       <Gatherings observe={privateVisit?visit.observe:undefined} world={() => world.current} cell={here} consent={consent} chain={chain} />
-      {/* Now and then, the one encounter that would teach the echo most (C63), only with consent. */}
-      <Director world={() => world.current} cell={here} consent={consent} chain={chain} pace={pilot ? "pilot" : demo ? "demo" : "world"} />
-      <Moments world={() => world.current} chain={chain} pilot={pilot ? { n: pilot.n } : null} />
-      {pilot ? (
+      {/* Now and then, the one encounter that would teach the echo most (C63), only with consent. Never in a night. */}
+      {night ? null : <Director world={() => world.current} cell={here} consent={consent} chain={chain} pace={pilot ? "pilot" : demo ? "demo" : "world"} />}
+      {night ? null : <Moments world={() => world.current} chain={chain} pilot={pilot ? { n: pilot.n } : null} />}
+      {night ? (
+        <NightPanel cell={manifest.cell} night={night} />
+      ) : pilot ? (
         <PilotOverlay pilot={pilot} />
       ) : (
         <>
@@ -671,7 +689,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       {/* Exactly one of these two is ever passed, and which one IS the mode: reactions where there
           are stations to react, the walk tally where there are none. Not in a pilot visit (C75), nor
           where the live network learns, but for whoever works on it: it tells of somebody along named lines. */}
-      {pilot || (sense && process.env.NODE_ENV === "production") ? null : (
+      {pilot || night || (sense && process.env.NODE_ENV === "production") ? null : (
         <Inspector
           posterior={posterior}
           log={log}
@@ -688,7 +706,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
           use it. The consent card is answered first: see the header. */}
       {/* Not while the envelopes are open (C89), or what it is learning: the panel fills a phone's screen, and a
           thumbstick painted over its last lines would take the taps meant for them. */}
-      {coarse && !talking && (consent !== "unset" || preview) && !envelopes.open && panel !== "live" && !meeting ? (
+      {coarse && !talking && (consent !== "unset" || preview || night) && !envelopes.open && panel !== "live" && !meeting ? (
         <TouchControls handle={touch} />
       ) : null}
     </WorldCanvas>

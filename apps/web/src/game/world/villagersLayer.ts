@@ -296,6 +296,8 @@ interface PlateRival {
   nearestM(): number | null;
   /** One of them is being talked to: their plate stays. */
   holding(): boolean;
+  /** In a night (C131), one of them within speaking distance comes before any villager. */
+  prefers?(): boolean;
 }
 
 /** One line of a life, for the nameplate: the most telling thing that has happened to them. */
@@ -904,7 +906,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         // Someone who came into a village room stands nearer, or is being talked to (C107): the plate is
         // theirs, drawn by their layer, and this one stands down. Never while a villager is held.
         const rival = held ? null : ctx.layer<WorldLayer & PlateRival>("others");
-        const plated = held ? null : rival && (rival.holding() || (rival.nearestM() ?? Infinity) < (nearest?.d ?? Infinity)) ? null : nearest;
+        const plated = held ? null : rival && (rival.holding() || rival.prefers?.() || (rival.nearestM() ?? Infinity) < (nearest?.d ?? Infinity)) ? null : nearest;
         if (plated && plated.id !== labelled?.id) {
           const p = people.get(plated.id)!;
           const age = Math.floor(ageYears(p, day));

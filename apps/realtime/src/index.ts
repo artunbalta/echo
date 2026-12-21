@@ -9,9 +9,10 @@ import { createServer } from "node:http";
 import { Server } from "@colyseus/core";
 import { Encoder } from "@colyseus/schema";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { ROOM_MESSAGE_MAX, ROOM_VILLAGES, VILLAGE_ROOM } from "@echo/shared";
+import { NIGHT_ROOM, ROOM_MESSAGE_MAX, ROOM_VILLAGES, VILLAGE_ROOM } from "@echo/shared";
 
 import { networks } from "./mind.js";
+import { NightRoom } from "./NightRoom.js";
 import { warm } from "./played.js";
 import { VillageRoom } from "./VillageRoom.js";
 import { WorldRoom } from "./WorldRoom.js";
@@ -48,6 +49,8 @@ gameServer.define("world", WorldRoom);
 // Copies of the reference village, one per code (DECISIONS C101): a join with a cell and a code finds
 // the room made with them, or makes it.
 gameServer.define(VILLAGE_ROOM, VillageRoom).filterBy(["cell", "code"]);
+// A night (DECISIONS C131): twelve invited guests and their host in one copy, entered only with a ticket.
+gameServer.define(NIGHT_ROOM, NightRoom).filterBy(["cell", "code"]);
 
 httpServer.listen(PORT, HOST, () => {
   console.log(`[echo-realtime] listening on ${HOST}:${PORT} (ws + /health)`);

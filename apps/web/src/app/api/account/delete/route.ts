@@ -30,6 +30,7 @@ import { deleteIslandState } from "@/lib/island-state";
 import { forgetLedger } from "@/lib/ledger";
 import { forgetDemoVoice } from "@/lib/demo";
 import { villageStore } from "@/lib/villageStore";
+import { nightStore } from "@/lib/nightStore";
 import { erasureVerdict, type MlDeleteResult } from "@/lib/erasureResult";
 
 export const runtime = "nodejs";
@@ -99,6 +100,9 @@ const USER_KEYED: [string, string][] = [
   ["pilot_ratings", "ratee"],
   // C87. Every moment they met in their visits, and what became of it.
   ["pilot_moments", "subject"],
+  // C131. Their place in a night: deleting it takes whom they met, what they said and what was said of them,
+  // and their walk, on both sides (0045's cascades), so they are gone from everyone else's lists too.
+  ["night_guests", "subject"],
 ];
 
 // table → column to NULL rather than delete: rows that are the shared world's history now, and point
@@ -114,8 +118,10 @@ const USER_NAMED: [string, string][] = [
   ["pilot_circles", "created_by"],
 ];
 // Tables that are not there until their migration is applied (0037 for circles, 0039 for moments, 0042 for the
-// echo's stand-in, 0043 for its words): absent, nothing of the person's can be in them, so a 404 is not a failure.
+// echo's stand-in, 0043 for its words, 0045 for nights): absent, nothing of the person's can be in them, so a 404 is
+// not a failure, in either list.
 const NOT_YET: ReadonlySet<string> = new Set([
+  "night_guests",
   "pilot_circles",
   "pilot_moments",
   "echo_stand_in",
@@ -162,6 +168,7 @@ async function supabaseDelete(uid: string, later: ReadonlySet<string> = new Set(
         headers: { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}`, prefer: "return=minimal" },
       });
       if (res.ok) wiped.push(table);
+      else if (res.status === 404 && NOT_YET.has(table)) wiped.push(`${table} (not there)`);
       else failed.push(`${table} ${res.status}`);
     } catch (err) {
       // Keep erasing the rest, but never let a table that refused pass for a table that is clean.
@@ -220,6 +227,9 @@ export async function POST(req: Request) {
   // What the in-process store holds of them, when there is one: against Supabase this does nothing, and
   // the tables below are wiped by REST.
   if (store) await store.forgetSubject(uid);
+  // Their nights, where they are kept in this process (C131); against Supabase, the REST delete below.
+  const nights = nightStore();
+  if (nights?.kind === "memory") await nights.forgetSubject(uid);
   const [ml, supabase, island] = await Promise.all([
     deleteUser(uid),
     supabaseDelete(uid, new Set(["demo_visits"])),
