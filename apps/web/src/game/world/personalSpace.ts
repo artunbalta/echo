@@ -33,6 +33,12 @@ const SHIFT_MPS = 1.1;
 const BACK_MPS = 0.35;
 /** Nobody is drawn further than this from where their day has them. */
 const MOST_M = 1.4;
+/**
+ * The fastest anybody is moved out of somebody else, metres a second: a quick shuffle aside, never a leap. Two who
+ * find themselves inside each other at once (one comes into sight there, or the day sets both on one spot) part
+ * within a few frames.
+ */
+export const OUT_MPS = 2.5;
 /** A body not put for this long has gone. */
 const STALE_S = 0.4;
 
@@ -99,7 +105,7 @@ export class PersonalSpace {
           if (Math.abs(need) > Math.abs(want)) want = need;
         }
       }
-      // Already inside each other: out at once, half each, all of it for whoever is fixed.
+      // Already inside each other: out, half each, all of it for whoever is fixed; no faster than `OUT_MPS`.
       const d = Math.hypot(ex, ey);
       if (d < room) {
         if (d < 1e-4) {
@@ -130,6 +136,11 @@ export class PersonalSpace {
           o.y = ny;
         }
       }
+    }
+    const pushed = Math.hypot(pushX, pushY), most = OUT_MPS * dt;
+    if (pushed > most) {
+      pushX *= most / pushed;
+      pushY *= most / pushed;
     }
     o.x += pushX;
     o.y += pushY;

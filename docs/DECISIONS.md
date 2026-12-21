@@ -7993,6 +7993,14 @@ is heard, never said back or kept. The model's way is as it was.
 Not done: a backpack is part of the hoodie's mesh, so it is dyed, not taken off. The people of a moment (C87) still walk
 up to the stranger as the moment has them.
 
+**For the eye only (2026-12-21).** The room kept and the turn to the one talked with move and turn the body as it is
+drawn, and nothing else. Where somebody is and the way they face, which the nameplate, who could see, the record an echo
+learns from and the village without a screen go by, stay as their day and roundYou (C46) have them. As first made, the
+room had moved those too: five tests of the village without a screen failed, a page left open over midnight drew
+somebody 0.27 m from where a page opened in the morning did, and a tick written here differed from the page's in 816 of
+237,600 looks. Two who find themselves inside each other part at 2.5 m/s at most; out at once, it had been a leap of
+0.55 m in a tenth of a second.
+
 ## C134 — Twenty small games beside the village
 
 Beside the open world there are now twenty small games, for whoever is tired of it for a minute: on `/games`, one sheet of them, and

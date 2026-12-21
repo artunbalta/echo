@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { BODY_M, GAP_M, GROUP_GAP_M, PersonalSpace, STRANGER_M } from "../src/game/world/personalSpace";
+import { BODY_M, GAP_M, GROUP_GAP_M, OUT_MPS, PersonalSpace, STRANGER_M } from "../src/game/world/personalSpace";
 
 const DT = 1 / 60;
 const ROOM = BODY_M * 2 + GAP_M;
@@ -87,4 +87,25 @@ test("C132: two the day puts on one spot both give way, and a moment's own peopl
   for (const p of [a!, b!]) assert.ok(gap(p, { x: 1, y: 1 }) > ROOM * 0.2, `one of them did not give way: ${gap(p, { x: 1, y: 1 }).toFixed(2)} m`);
   const [c, d] = run(new PersonalSpace(), [{ id: "p", ...still, group: "g" }, { id: "q", ...still, group: "g" }], 1).at(-1)!;
   assert.ok(gap(c!, d!) < ROOM - 0.05 && gap(c!, d!) >= BODY_M * 2 + GROUP_GAP_M - 0.02);
+});
+
+test("C132: two who find themselves inside each other part at a quick shuffle, never in a leap", () => {
+  // the second comes into sight on the very spot where the first stands
+  const space = new PersonalSpace(), out = { x: 0, y: 0 }, DT10 = 0.1;
+  const at = { p: { x: 2, y: 2 }, q: { x: 2, y: 2 } }, was = new Map<string, { x: number; y: number }>();
+  let most = 0, apartAt = -1;
+  for (let k = 0; k < 20; k++) {
+    const t = k * DT10;
+    for (const id of k < 3 ? (["p"] as const) : (["p", "q"] as const)) {
+      space.keep(id, at[id].x, at[id].y, BODY_M, 0, false, false, DT10, t, out);
+      space.put(id, out.x, out.y, BODY_M, 0, false, false, t);
+      const before = was.get(id);
+      if (before) most = Math.max(most, gap(before, out));
+      was.set(id, { ...out });
+    }
+    if (k >= 3 && apartAt < 0 && gap(was.get("p")!, was.get("q")!) >= ROOM - 0.02) apartAt = t;
+  }
+  // a leap is more than a brisk 2.6 m/s: out at once, it was 0.31 m in one tenth of a second
+  assert.ok(most <= 0.26 && OUT_MPS * DT10 <= 0.26, `one of them moved ${most.toFixed(2)} m in a tenth of a second`);
+  assert.ok(apartAt > 0 && apartAt - 0.3 <= 0.5, `apart only at ${apartAt.toFixed(1)} s`);
 });

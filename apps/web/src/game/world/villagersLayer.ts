@@ -701,29 +701,33 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           else round.forget(d.person);
         } else round.forget(d.person);
         const look = looks.get(d.person)!;
+        // Where the body is drawn, and the way it is turned (vx, vy, vh): the two mendings of C132 below are for the
+        // eye only. Where somebody is and the way they face (w), which the nameplate, who could see, the record an
+        // echo learns from and the village without a screen go by, stay as their day and roundYou have them.
+        let vx = w.x, vy = w.y, vh = w.heading;
         // Nobody walks through anybody else (C132): walkers keep to one side of whoever is in their way, two the
         // day puts on one spot each give way. Whoever sits, works or is talking to the stranger stays put.
         if (w.boat === null) {
           const moving = w.activity === "walk" || w.activity === "play";
           const fixed = w.activity === "sit" || w.activity === "work" || w.activity === "stoop" || w.activity === "fish" || w.activity === "row" || held?.id === d.person;
           space.keep(d.person, w.x, w.y, ROOM_BODY_M * look.scale, w.heading, moving, fixed, _dt, seconds, drawnAt);
-          w.x = drawnAt.x;
-          w.y = drawnAt.y;
-          space.put(d.person, w.x, w.y, ROOM_BODY_M * look.scale, w.heading, moving, fixed, seconds);
+          vx = drawnAt.x;
+          vy = drawnAt.y;
+          space.put(d.person, vx, vy, ROOM_BODY_M * look.scale, w.heading, moving, fixed, seconds);
         } else space.forget(d.person);
         // Two talking face each other (C132): whoever stands turns to the other, unhurried, and back to their
         // own way after; whoever sits keeps their seat and turns their head (below).
         const partner = held?.id === d.person || w.boat !== null ? undefined : lastAt.get(facing.get(d.person) ?? "");
-        const goal = partner && w.activity === "stand" ? Math.atan2(partner.y - w.y, partner.x - w.x) : null;
+        const goal = partner && w.activity === "stand" ? Math.atan2(partner.y - vy, partner.x - vx) : null;
         const was = turned.get(d.person);
         if (held?.id === d.person || w.boat !== null) turned.delete(d.person);
         else if (goal !== null || was !== undefined) {
           const now = turnToward(was ?? w.heading, goal ?? w.heading, _dt);
           if (goal === null && Math.abs(Math.atan2(Math.sin(w.heading - now), Math.cos(w.heading - now))) < 0.02) turned.delete(d.person);
           else turned.set(d.person, now);
-          w.heading = now;
+          vh = now;
         }
-        const [tx, ty] = frame.fromLocalM(w.x, w.y);
+        const [tx, ty] = frame.fromLocalM(vx, vy);
         const y = w.boat !== null ? 0.22 + Math.sin(seconds * 1.3 + w.boat) * 0.03 : Math.max(0, frame.heightAtTile(tx, ty), player?.deckAt?.(tx,ty) ?? -Infinity);
         const seen = lastAt.get(d.person);
         if (seen) {
@@ -742,17 +746,17 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         // the stranger comes close (and not again for a minute); and in a circle on the green the
         // talk goes round, so the hands move with it even where no line is shown.
         const still = w.activity === "stand" || w.activity === "sit" || w.activity === "work";
-        const dxp = mx - w.x;
-        const dyp = my - w.y;
+        const dxp = mx - vx;
+        const dyp = my - vy;
         const dp = Math.hypot(dxp, dyp);
         let lookYaw: number | undefined;
         if (still && dp < 6) {
-          const rel = Math.atan2(dyp, dxp) - w.heading;
+          const rel = Math.atan2(dyp, dxp) - vh;
           lookYaw = Math.atan2(Math.sin(rel), Math.cos(rel));
           if (held?.id === d.person && pointing) {
             const age = seconds - pointing.start;
             const weight = THREE.MathUtils.smoothstep(age,0,.4)*(1-THREE.MathUtils.smoothstep(age,2.1,2.7));
-            const to = pointing.heading-w.heading;
+            const to = pointing.heading-vh;
             lookYaw += weight * (Math.atan2(Math.sin(to),Math.cos(to))-lookYaw);
           }
         }
@@ -760,7 +764,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         if (own) lookYaw = lookYaw === undefined ? -own.look : lookYaw + THREE.MathUtils.smoothstep(dp, 4, 6) * (-own.look - lookYaw);
         // In a conversation they look at each other; only a stranger right beside them draws the eye (C132).
         if (partner && dp >= 3) {
-          const rel = Math.atan2(partner.y - w.y, partner.x - w.x) - w.heading;
+          const rel = Math.atan2(partner.y - vy, partner.x - vx) - vh;
           lookYaw = THREE.MathUtils.clamp(Math.atan2(Math.sin(rel), Math.cos(rel)), -1.2, 1.2);
         }
         if (still && w.activity !== "work" && dp < 4.5 && !nearMe.has(d.person)) {
@@ -800,7 +804,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
             y,
             z: ty * frame.tileM,
             // The rig faces +z; a local heading h points along (cos h, -sin h) in three's x-z.
-            yaw: w.heading + Math.PI / 2,
+            yaw: vh + Math.PI / 2,
             activity: w.activity,
             speed: gait,
             time: seconds,
@@ -820,14 +824,14 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         // At work, the thing worked on and the tool (C98), for whoever is near enough to be seen at it.
         if (task && work) {
           crowd.hands(gripM, palmR, palmL);
-          const at = { task, x: tx * frame.tileM, y, z: ty * frame.tileM, yaw: w.heading + Math.PI / 2, scale: (look.scale * frame.tileM) / 1.6, lx: w.x, ly: w.y, seen: seconds };
+          const at = { task, x: tx * frame.tileM, y, z: ty * frame.tileM, yaw: vh + Math.PI / 2, scale: (look.scale * frame.tileM) / 1.6, lx: w.x, ly: w.y, seen: seconds };
           work.put(task, at, at.yaw, at.scale, seconds + hashUnit(d.person) * Math.PI * 2, gripM, palmR, palmL);
           workAt.set(d.person, at);
         }
         if (lantern && crowd.lanternAt(lanternAt)) putLantern(lanternAt.x, lanternAt.y, lanternAt.z);
         else if (dark && late && grown && w.activity === "sit" && w.boat === null) {
-          const side = w.heading + Math.PI / 2;
-          const [gx, gy] = frame.fromLocalM(w.x + Math.cos(side) * 0.45 + Math.cos(w.heading) * 0.2, w.y + Math.sin(side) * 0.45 + Math.sin(w.heading) * 0.2);
+          const side = vh + Math.PI / 2;
+          const [gx, gy] = frame.fromLocalM(vx + Math.cos(side) * 0.45 + Math.cos(vh) * 0.2, vy + Math.sin(side) * 0.45 + Math.sin(vh) * 0.2);
           putLantern(gx * frame.tileM, Math.max(0, frame.heightAtTile(gx, gy)) + 0.14, gy * frame.tileM);
         }
         const dist = Math.hypot(w.x - mx, w.y - my);
