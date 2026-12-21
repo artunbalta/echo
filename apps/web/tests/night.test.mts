@@ -405,6 +405,13 @@ test("the room's word is signed with its own word over exactly what it sent, and
   void key;
 });
 
+test("the night's pages scroll by themselves: the village's frame holds the window still", () => {
+  const frame = readFileSync(new URL("../src/app/(village)/globals.css", import.meta.url), "utf8");
+  assert.match(frame, /html,\s*body\s*\{[^}]*overflow: hidden/, "the frame does not scroll");
+  const page = /\.page\s*\{([^}]*)\}/.exec(readFileSync(new URL("../src/app/(village)/night/Night.module.css", import.meta.url), "utf8"))![1]!;
+  for (const rule of [/position: fixed/, /inset: 0/, /overflow-y: auto/]) assert.match(page, rule);
+});
+
 // ── the host ──────────────────────────────────────────────────────────────────────
 
 test("the host's page: moderators only; twelve links shown once; a lost one replaced; a guest taken out; the night moved", async () => {

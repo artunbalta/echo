@@ -4,8 +4,12 @@
   color-scheme: light;
   background: #fff;
   color: #000;
-  min-height: 100vh;
-  min-height: 100svh;
+  /* The village's frame holds the window still for the world (html and body do not scroll): this page scrolls itself. */
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.018em;
