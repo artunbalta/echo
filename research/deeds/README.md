@@ -11,6 +11,7 @@ were opened):
 | 2 | Basel–Berlin Risk Study: incentivised risk tasks, six-month retest | `PREREG-BBRS.md` (dfc8349) |
 | 2b | Self-Regulation Ontology: 138 behavioural and 66 survey measures, four-month retest | `PREREG-SRO.md` (2c23f3b) |
 | 2c | Moral Machine: 31.5 million dilemmas from 2.09 million browsers, many seen in many visits | `PREREG-MM.md` (3748247) |
+| 2d | Self-Regulation Ontology, retest: is a person told apart by what they do? | `PREREG-FINGERPRINT.md` (022aa0d) |
 
 ```
 research/deeds/
@@ -26,6 +27,8 @@ research/deeds/
   exploratory_twin2k.py  exploratory: the one-look echo from the crowd's own transitions
   run_bbrs.py            Study 2, all of it → out/bbrs/results.json
   run_sro.py             Study 2b, all of it → out/sro/results.json
+  run_fingerprint.py     Study 2d, as registered → out/fingerprint/results.json (18 s); read RESULTS-FINGERPRINT.md
+  explore_fingerprint.py Study 2d, the checks chosen after its results (not registered) → out/fingerprint/explore.json
   mm_extract.py          Study 2c: the Moral Machine's 3.2 GB of responses streamed down to data/mm/*.parquet
   run_mm.py              Study 2c, as registered → out/mm/results.json (≈ 25 min); --k K --m1-only: the
                          exploratory looks-curve panels → out/mm/exploratory_kK.json
@@ -59,6 +62,7 @@ $PY research/deeds/exploratory_twin2k.py && $PY research/deeds/robust_hgb_twin2k
 $PY research/deeds/analyze_twin2k.py && $PY research/deeds/fair_llm_twin2k.py
 $PY research/deeds/ceiling_twin2k.py && $PY research/deeds/ceiling_boot_twin2k.py && $PY research/deeds/exchange_twin2k.py
 $PY research/deeds/run_bbrs.py && $PY research/deeds/run_sro.py
+$PY research/deeds/run_fingerprint.py && $PY research/deeds/explore_fingerprint.py
 $PY research/deeds/fetch.py --mm && $PY research/deeds/mm_extract.py
 caffeinate -i -s $PY research/deeds/run_mm.py && for k in 3 6 10; do $PY research/deeds/run_mm.py --k $k --m1-only; done
 $PY research/deeds/exploratory_mm_people.py && $PY research/deeds/exploratory_mm_elsewhere.py
