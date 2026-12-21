@@ -684,7 +684,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         </>
       )}
       <ReportPanel cell={here} />
-      {pilot || preview || demo ? null : <GamesRail />}
+      {pilot || preview || demo || night ? null : <GamesRail />}
 
       {/* Exactly one of these two is ever passed, and which one IS the mode: reactions where there
           are stations to react, the walk tally where there are none. Not in a pilot visit (C75), nor

@@ -160,3 +160,13 @@ describe('play', () => {
       expect(src(f), f).toContain('href="/games"');
   });
 });
+
+describe('the games tab in the world', () => {
+  it('is never there in a night, a study, a preview or a demo: a guest of a night stays in the night, and nothing there is learned', () => {
+    const page = src('components/planet/ParcelCanvas.tsx');
+    expect(page.match(/<GamesRail\b/g)).toHaveLength(1);
+    const mounted = page.slice(page.lastIndexOf('{', page.indexOf('<GamesRail')), page.indexOf('<GamesRail'));
+    for (const not of ['pilot', 'preview', 'demo', 'night'])
+      expect(mounted, not).toMatch(new RegExp(`\\b${not}\\b`));
+  });
+});
