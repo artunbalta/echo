@@ -54,6 +54,9 @@ export async function openRooms({ root, port, web, loud = false, wait = 30_000, 
     cwd: join(root, 'apps/realtime'),
     env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', ECHO_WEB_URL: web },
     stdio: ['ignore', loud ? 'inherit' : 'pipe', loud ? 'inherit' : 'pipe'],
+    // Out of the window's reach: a closed window hangs up on everything it started, and a hang-up would end the
+    // rooms at once. The start hears it alone and stops them as it does on Ctrl+C, so they hand over what happened.
+    detached: true,
   });
   for (const s of [child.stdout, child.stderr])
     s?.on('data', (b) => {

@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -58,6 +58,49 @@ describe('the rooms beside the site', () => {
     } finally {
       if (before === undefined) delete process.env.PORT;
       else process.env.PORT = before;
+    }
+  });
+
+  it('are stopped by their start when its window closes, not cut off by it', { timeout: 90_000 }, async () => {
+    // A start in a process group of its own, as a window's: it stops its rooms when it is hung up on.
+    const dir = scratch(),
+      port = await free();
+    const start = join(dir, 'start.mjs');
+    writeFileSync(
+      start,
+      `import { openRooms } from ${JSON.stringify(join(root, 'infra/rooms.mjs'))};
+const r = await openRooms({ root: ${JSON.stringify(root)}, port: ${port}, web: 'http://localhost:1' });
+process.on('SIGHUP', async () => {
+  await r.stop();
+  console.log(JSON.stringify({ said: r.said }));
+  process.exit(0);
+});
+console.log(JSON.stringify({ state: r.state, pid: r.pid }));
+setInterval(() => {}, 1000);
+`,
+    );
+    const window = spawn(process.execPath, [start], { cwd: dir, detached: true, stdio: ['ignore', 'pipe', 'inherit'] });
+    const lines: Record<string, unknown>[] = [];
+    let got = () => {};
+    window.stdout.on('data', (b) => {
+      for (const l of String(b).split('\n').filter(Boolean)) lines.push(JSON.parse(l));
+      got();
+    });
+    const next = (n: number) => new Promise<void>((ok) => (got = () => lines.length >= n && ok()) && got());
+    const gone = new Promise((ok) => window.once('exit', ok));
+    try {
+      await next(1);
+      expect(lines[0]!.state).toBe('opened');
+      process.kill(-window.pid!, 'SIGHUP'); // the whole group, as a closed window does
+      await next(2);
+      await gone;
+      expect((lines[1]!.said as string[]).join('\n')).toMatch(/SIGTERM — shutting down/);
+      expect(alive(lines[0]!.pid as number)).toBe(false);
+      expect(await whoIsAt(port)).toBe(null);
+    } finally {
+      if (window.exitCode === null) process.kill(-window.pid!, 'SIGKILL');
+      const pid = lines[0]?.pid as number | undefined;
+      if (pid && alive(pid)) process.kill(pid, 'SIGKILL');
     }
   });
 
