@@ -22,27 +22,30 @@ const { langOf } = await import("../src/lib/langOf");
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
 const read = (path: string) => readFileSync(resolve(SRC, path), "utf8");
 
-test("the village opens in turns where it is built for visitors, and is open where it is built for work", () => {
-  assert.equal(inTurns({ NODE_ENV: "production" }), true);
+test("the village is open to everyone, on the live site too, and opens in turns only where it is asked to (C137)", () => {
+  assert.equal(inTurns({ NODE_ENV: "production" }), false);
   assert.equal(inTurns({ NODE_ENV: "development" }), false);
   assert.equal(inTurns({ NODE_ENV: "test" }), false);
-  // The two settings: one opens a production build to everyone, one gives a developer a visitor's look.
-  assert.equal(inTurns({ NODE_ENV: "production", ECHO_OPEN: "1" }), false);
+  // The two settings: one gives looks and turns again on any build, the other opens it whatever else is set.
+  assert.equal(inTurns({ NODE_ENV: "production", ECHO_GATE: "1" }), true);
   assert.equal(inTurns({ NODE_ENV: "development", ECHO_GATE: "1" }), true);
   assert.equal(inTurns({ NODE_ENV: "production", ECHO_OPEN: "1", ECHO_GATE: "1" }), false);
-  assert.equal(inTurns({ NODE_ENV: "production", ECHO_OPEN: "true" }), true);
+  assert.equal(inTurns({ NODE_ENV: "production", ECHO_GATE: "true" }), false);
 });
 
-test("a look is thirty seconds, and the page says the number it is", () => {
+test("a look is thirty seconds where one is asked for, and no way into the village promises a limit", () => {
   assert.equal(PREVIEW_SECONDS, 30);
   assert.equal(PREVIEW_MS, 30_000);
-  // Said from the one number, never typed: the landing's link and the footer's.
-  assert.match(read("app/(village)/_landing/Village.tsx"), /copy\.peek\(PREVIEW_SECONDS\)/);
-  assert.match(read("components/site/SiteFooter.tsx"), /copy\.peek\(PREVIEW_SECONDS\)/);
+  // The village is open (C137): the landing's link and the footer's only say "walk the village".
+  for (const file of ["app/(village)/_landing/Village.tsx", "components/site/SiteFooter.tsx", "components/site/SiteHeader.tsx"]) {
+    assert.doesNotMatch(read(file), /PREVIEW_SECONDS|seconds|saniye/, file);
+  }
+  assert.match(read("app/(village)/_landing/Village.tsx"), /"Köyü gez":"Walk the village"/);
+  assert.match(read("components/site/SiteFooter.tsx"), /\{copy\.walk\}/);
 });
 
 test("a turn is a code on the list: its cookie holds a digest, and taking the code off the list ends it", () => {
-  const env = { NODE_ENV: "production", ECHO_PASS: "first-friends, demo-day-2026 ,short" };
+  const env = { NODE_ENV: "production", ECHO_GATE: "1", ECHO_PASS: "first-friends, demo-day-2026 ,short" };
   const pass = passFor("first-friends", env);
   assert.ok(pass);
   assert.equal(pass, passDigest("first-friends"));
@@ -63,12 +66,16 @@ test("a turn is a code on the list: its cookie holds a digest, and taking the co
   assert.equal(isPreview(pass, env), false);
   assert.equal(isPreview(undefined, { NODE_ENV: "development", ECHO_PASS: "first-friends" }), false);
   assert.equal(isPreview(undefined, { NODE_ENV: "production", ECHO_OPEN: "1" }), false);
+  // open to everyone unless turns are asked for (C137): nobody is given a look, with a code or without
+  assert.equal(isPreview(undefined, { NODE_ENV: "production", ECHO_PASS: "first-friends" }), false);
 });
 
 test("the link a friend is sent: a turn that names a room walks into that room's copy, and only a turn does", async () => {
   const IN = await import("../src/app/in/[code]/route");
   const saved = process.env.ECHO_PASS;
+  const gate = process.env.ECHO_GATE;
   process.env.ECHO_PASS = "first-friends";
+  process.env.ECHO_GATE = "1";
   try {
     const go = async (path: string) => {
       const [code, query] = path.split("?");
@@ -84,9 +91,16 @@ test("the link a friend is sent: a turn that names a room walks into that room's
     const stranger = await go("someone-else?room=SHAPE");
     assert.equal(stranger.to, "/echo", "a room named without a turn leads to the waitlist");
     assert.equal(stranger.cookie, "", "and gives nothing");
+    // while the village is open to everyone (C137) the same link walks into the room, and still gives no turn
+    delete process.env.ECHO_GATE;
+    const open = await go("someone-else?room=SHAPE");
+    assert.equal(open.to, "/parcel/84dcee5ffffffff?room=SHAPE");
+    assert.equal(open.cookie, "");
   } finally {
     if (saved === undefined) delete process.env.ECHO_PASS;
     else process.env.ECHO_PASS = saved;
+    if (gate === undefined) delete process.env.ECHO_GATE;
+    else process.env.ECHO_GATE = gate;
   }
 });
 

@@ -71,8 +71,9 @@ It is behind the one button of the front page, and it runs in the visitor's own 
 
 | Name | What it does | Without it |
 |---|---|---|
-| `ECHO_OPEN=1` | Everybody walks the whole village | A stranger gets a look of thirty seconds and then the waitlist |
-| `ECHO_PASS` | A list of codes, commas between, at least eight characters each. `forenod.com/in/<code>` lets its holder in. Taking a code out ends it for everybody who came by it | Nobody gets in by a link |
+| `ECHO_GATE=1` | The village opens in turns again: a stranger gets a look of thirty seconds and then the waitlist, and only a code in `ECHO_PASS` walks the whole village | Everybody walks the whole village (C137) |
+| `ECHO_OPEN=1` | Everybody walks the whole village, whatever else is set | As above |
+| `ECHO_PASS` | With `ECHO_GATE=1`: a list of codes, commas between, at least eight characters each. `forenod.com/in/<code>` lets its holder in. Taking a code out ends it for everybody who came by it | In turns, nobody gets in by a link; open, every link walks in |
 | `ECHO_IDENTITY_SECRET` | Signs who walks. The same long random value here and in the room server | No rooms, and nothing is kept of anybody |
 | `ANTHROPIC_API_KEY` | The villagers' words come from a model, about half a cent a line. Set a monthly limit on the key before you open the doors | They answer from what they know of their day |
 | `NEXT_PUBLIC_REALTIME_URL` | Where the rooms are, `wss://...`. Read when the site is built | No rooms with friends. Everything else works |

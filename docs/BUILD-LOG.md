@@ -80,6 +80,7 @@ Until that night the village was something to walk about in, and what Forenod kn
 | 04:30 | Live at echovirtualworld.com: `echo/main` is this branch, Forenod at `/`, ECHO at `/echo`, the village and the games as here. What the live site ran before was already inside this branch, and is recorded as merged. Forenod's keys are not set there yet (RUNBOOK §2), so signing in and an agent's connection say they are not set up. |
 | 06:15 | Nobody is asked the ferry's sixteen any more (C136). On the live site the world is a look of thirty seconds, and the card after it still had ECHO's bar and "Play the story". It now has the site's bar and "Play a game". `/play` and `/first` go on to the games, five more go there too, and the world never leads to the old ferry. Every suite again, and the card played to its end at two sizes on a production build. |
 | 07:00 | Letters, sign-in links and the village's waitlist go from info@echovirtualworld.com for now, and the privacy and terms pages give that address: forenod.com has no mail of its own yet. The two faces turned to each other, ECHO's mark, are the whole site's icon again, `/favicon.ico` too; the envelope is gone. Every part of the site names it, on a production build. |
+| 08:45 | The village is open to everyone, on the live site too (C137). A look never asks for the yes that lets the echo watch, so there it said "Your echo is not watching you yet" and learned nothing, and every stranger was given a look. Turns come back only with `ECHO_GATE=1`, and while it is open every invitation link walks in, into its room if it names one. On a production build with nothing set: no look, the card asks, and after a yes the echo watches. |
 
 ## What the move changed in ECHO
 
@@ -192,4 +193,4 @@ The description reader decides how carefully the MCP server answers about an act
 - No real person has walked in the village with the network learning them. Every number about it is about walkers we invented, and the test with ten people ([paper/ANALYSIS-PLAN.md](paper/ANALYSIS-PLAN.md)) has not begun.
 - Nobody knows whether play says anything about work. It is asked in the dark, and so far nobody is in it.
 - The village has been walked in Chrome's engine, and shortly in Safari's. Nobody has played it for long on a real phone or in Safari itself.
-- Nobody has signed in on the live site. It runs since 21 December, 04:30 GMT, without Forenod's keys (RUNBOOK §2), and in it the village is a look of thirty seconds until the turns are opened.
+- Nobody has signed in on the live site. It runs since 21 December, 04:30 GMT, without Forenod's keys (RUNBOOK §2).

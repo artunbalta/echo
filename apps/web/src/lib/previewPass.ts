@@ -6,13 +6,12 @@ import { createHash, timingSafeEqual } from "node:crypto";
  * Who walks the whole village and who is given a look (DECISIONS C97, `lib/preview.ts`). The server's
  * half: it reads the deployment's settings and never reaches a browser.
  *
- * THE VILLAGE OPENS IN TURNS wherever the site is built for visitors (a production build), and is
- * open as it always was on a developer's machine, where the tests and the day's work are. Two
- * settings move that, and neither is needed for the default:
+ * THE VILLAGE IS OPEN TO EVERYONE (C137). It opened in turns on a production build from C97 on, but a look
+ * never asks for the yes that lets the echo watch, so on the live site nobody could see the one thing
+ * Forenod is: a network that learns whoever plays. Two settings still move it:
  *
- *   ECHO_OPEN=1   everyone walks the whole village: the day the turns end, or a production build
- *                 that a browser test is to play right through.
- *   ECHO_GATE=1   a development server gives looks too, to see what a visitor sees.
+ *   ECHO_GATE=1   looks and turns again, on any build: a short look, then the waitlist.
+ *   ECHO_OPEN=1   the whole village whatever else is set; it wins over ECHO_GATE.
  *
  * A TURN is a link: `/in/<code>`, where the code is one of `ECHO_PASS` (a list, commas between). The
  * link leaves a cookie holding a digest of the code, never the code, and walks into the open village.
@@ -28,8 +27,7 @@ type Env = Record<string, string | undefined>;
 
 export function inTurns(env: Env = process.env): boolean {
   if (env.ECHO_OPEN === "1") return false;
-  if (env.ECHO_GATE === "1") return true;
-  return env.NODE_ENV === "production";
+  return env.ECHO_GATE === "1";
 }
 
 /** The codes that are turns. Short ones are not counted: a code that can be guessed is not a turn. */

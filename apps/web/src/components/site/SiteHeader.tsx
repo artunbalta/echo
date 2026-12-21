@@ -27,14 +27,14 @@ import { useEffect, useState } from "react";
 
 import { LANG_NAME, LANGS, setLang, useLang, type Lang } from "@/lib/lang";
 
-export const SITE_COPY: Record<Lang, { how: string; story: string; evidence: string; audit: string; join: string; peek: (seconds: number) => string; character: string; menu: string; close: string; data: string; tagline: string; echo: string; learn: string; you: string; language: string }> = {
+export const SITE_COPY: Record<Lang, { how: string; story: string; evidence: string; audit: string; join: string; walk: string; character: string; menu: string; close: string; data: string; tagline: string; echo: string; learn: string; you: string; language: string }> = {
   en: {
     how: "How it works",
     story: "The story",
     evidence: "Evidence",
     audit: "Twin audit",
     join: "Join the waitlist",
-    peek: (seconds) => `A ${seconds}-second look`,
+    walk: "Walk the village",
     character: "Choose your character",
     menu: "Menu",
     close: "Close",
@@ -51,7 +51,7 @@ export const SITE_COPY: Record<Lang, { how: string; story: string; evidence: str
     evidence: "Kanıt",
     audit: "İkiz denetimi",
     join: "Sıraya gir",
-    peek: (seconds) => `${seconds} saniye göz at`,
+    walk: "Köyü gez",
     character: "Karakterini seç",
     menu: "Menü",
     close: "Kapat",

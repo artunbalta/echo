@@ -7,13 +7,11 @@ import { PrintPage } from "@/components/site/PrintNav";
 import WaitlistForm from "@/components/site/WaitlistForm";
 import { useLang } from "@/lib/lang";
 import { MEET_PATH, OPEN_VILLAGE_PATH } from "@/lib/openVillage";
-import { PREVIEW_SECONDS } from "@/lib/preview";
 import { step } from "@/lib/steps";
 import s from "./Village.module.css";
 
 const HeroPlanet = dynamic(() => import("@/components/planet/HeroPlanet"), { ssr: false });
 const CharacterSelect = dynamic(() => import("./CharacterSelect"), {ssr:false});
-const copy = { peek:(seconds:number) => `Explore for ${seconds} seconds` };
 
 export function GlobeSection({ full = false }: { full?: boolean }) {
   const tr = useLang()==="tr";
@@ -36,7 +34,7 @@ export function GlobeSection({ full = false }: { full?: boolean }) {
       <p>{tr ? "Kıyıya in, bir komşunla konuş ya da kendi yankınla yüz yüze gel. Deneme sırasında köyün saati durur." : "Walk down to the shore, talk to a neighbour or meet your Echo face to face. The clock stops while you try it."}</p>
       <div className={s.links}>
         <a href={MEET_PATH} data-village-echo className={s.primary}>{tr?"Yankınla tanış":"Meet your Echo"}</a>
-        <a href={OPEN_VILLAGE_PATH} data-walk-in onClick={()=>step("walk_in")}>{tr?`Köyü ${PREVIEW_SECONDS} saniye gez`:copy.peek(PREVIEW_SECONDS)}</a>
+        <a href={OPEN_VILLAGE_PATH} data-walk-in onClick={()=>step("walk_in")}>{tr?"Köyü gez":"Walk the village"}</a>
       </div>
       <Link prefetch={false} className={s.access} href={full?"#waitlist":"/village#waitlist"}>{tr?"Tam erişim için sıraya gir":"Join the village waitlist"}</Link>
     </div>

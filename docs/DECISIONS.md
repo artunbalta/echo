@@ -8195,3 +8195,17 @@ world is a look of thirty seconds (C97), and the card after it still had ECHO's 
 - What stays: an agent's own questions (`/play?turn=1`, `?back=1`) and the day's three (`?daily=1`), which are asked of somebody
   signed in, about their own agent or week. What an agent is told once, "Forenod learns them from a short game", still names
   `/play`, which now opens the games, so nothing an agent reads has changed.
+
+## C137 — The village is open to everyone again
+
+On the live site every stranger was given a look of thirty seconds (C97), as no turns had been given out. A look never asks for
+the yes that lets the echo watch, so in it "How your echo sees you" said that it was not watching, and nothing was learned: on
+the live site nobody could see the one thing Forenod is, a network in the browser that learns whoever plays. So the village is
+open to everyone, as it was before C97 and as it always was on one's own computer. The card asks, and with a yes the echo
+watches; without one nothing is learned, as before.
+
+- `inTurns` is false unless `ECHO_GATE=1`; `ECHO_OPEN=1` still opens it whatever else is set. `ECHO_PASS` counts only in turns.
+- While it is open, `/in/<code>` walks in whatever the code, into the room it names if any, and gives no cookie; in turns it
+  behaves as before.
+- The look, its gate and the waitlist stay as they were, for the day turns are wanted again. No link into the village names
+  seconds any more: ECHO's parked front page and its footer say "Walk the village" / "Köyü gez".

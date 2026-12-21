@@ -14,7 +14,6 @@ import type { ReactNode } from "react";
 
 import { useLang } from "@/lib/lang";
 import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
-import { PREVIEW_SECONDS } from "@/lib/preview";
 import { JOIN_HREF, LangToggle, onLanding, SITE_COPY } from "./SiteHeader";
 
 /** `note`: a page's own last words (the evidence names its code and whom to write to), set above the lists. */
@@ -43,7 +42,7 @@ export default function SiteFooter({ note = null }: { note?: ReactNode }) {
             <ul className="space-y-2.5">
               <li><Link href={to(JOIN_HREF)} className={item}>{copy.join}</Link></li>
               <li><Link href={to("/echo#character")} className={item}>{copy.character}</Link></li>
-              <li><Link href={OPEN_VILLAGE_PATH} className={item}>{copy.peek(PREVIEW_SECONDS)}</Link></li>
+              <li><Link href={OPEN_VILLAGE_PATH} className={item}>{copy.walk}</Link></li>
             </ul>
           </nav>
           <nav aria-label={copy.learn}>
