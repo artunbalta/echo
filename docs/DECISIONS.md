@@ -8139,3 +8139,42 @@ a game is only a game. Nothing a game is made of can send anything anywhere, and
 
 Open: the games' moments hold one thing and nobody else, and whether what is learned there carries to a crowded square depends on how
 alike the network finds the two. That has not been measured, and nobody real has played them.
+
+## C135 — Every game is a task from a published study, and says which
+
+Some of the twenty did not say what they were for. Two doors paid at random, and nothing in the game said why anybody would
+change doors. So every game is now a task taken from a published study, and says so: one short line, above its own line on its
+page and under it on `/games`, names the task and who made it. Twelve stay as they were, with their source named. Eight give way to
+tasks with more behind them. Each still asks one of the village's moments with that moment's verbs (C134): no new kind and no new
+verb, as the shared network stays as it is until the ten are counted.
+
+The hiring games were looked at first. McKinsey's Solve measures problem solving, an ability, and no study of its validity was found
+in print. Pymetrics's twelve games are taken from published studies, as its own paper says, but how well they predict is not
+published (Wilson et al., 2021). So the twenty are taken from the studies themselves.
+
+What stays, with its source: the balloon (Balloon Analogue Risk Task, Lejuez et al., 2002), now or later (delay discounting with
+delays really waited, Reynolds & Schiffbauer, 2004), the coin (mixed gambles, Tom et al., 2007), the two jars (Ellsberg, 1961),
+the split (ultimatum game, Güth, Schmittberger & Schwarze, 1982), give (dictator game, Forsythe et al., 1994), trust (Berg,
+Dickhaut & McCabe, 1995), the common pot (public goods game, Fischbacher, Gächter & Fehr, 2001), Stop! (go/no-go, Donders,
+1868), the crowd (Asch, 1956), the dice (Fischbacher & Föllmi-Heusi, 2013) and the ball (Prosocial Cyberball, Riem et al., 2013),
+whose line now says what is seen in it: two play together and leave one out.
+
+What gave way, and to what:
+
+| Was | Now | Taken from | Why |
+|---|---|---|---|
+| Two doors | Which jar? Beads come from one of two jars, 85 to 15 or 60 to 40; the first is free, each more costs a point | The beads task (Huq, Garety & Hemsley, 1988) | A two-armed bandit says little about one person (SIGNALS §7). How many beads somebody wants before saying goes with delusional ideation in the general population (r = −0.10 over 23 samples, Ross et al., 2015), and people with psychosis want fewer (g = −0.53, Dudley et al., 2016). It asks the lookout: look again, or sit |
+| Hold on | Hard or easy: easy pays one, hard two to five, either only by the chance shown (88, 50 or 12 in a hundred); 12 presses in 5 s, or 40 in 10 s | Effort-Expenditure for Rewards Task (Treadway et al., 2009) | For persisting, behaviour and questionnaires did not agree. Fewer hard choices went with more anhedonia (Treadway et al., 2009), and of five effort tasks this one had the best reliability (Reddy et al., 2015). It asks the net: pull, or not |
+| Draw or stop | One for three: pay one and a stranger gets three; they can do the same for you, at the same time | Prisoner's dilemma (Rapoport & Chammah, 1965), in its pay-to-give form (T 4 > R 3 > P 1 > S 0) | No study ties when somebody stops searching to who they are. Cooperating in one game goes with cooperating in others and over months (Peysakhovich, Nowak & Rand, 2014). It asks the wall: a hand, or not |
+| Insurance | A favour: press to work for a stranger, 10 to 40 presses for 2 to 8, or rest and they get one | Prosocial effort (Lockwood et al., 2017) | It was the fisher's bet a third time. People choose effort for others less than for themselves, and the least willing had more psychopathic traits and social apathy (Lockwood et al., 2017). It asks the stuck cart: push, or not |
+| Two roads | Share: nine stops of what is yours and what goes to a stranger | Social Value Orientation slider (Murphy, Ackermann & Handgraaf, 2011) | It was a fourth risk game. The slider's six items are as published, and its angle is the measure's own. Each stop asks the hungry stranger, by the measure's own lines: altruistic all three loaves, prosocial two or one, the rest none |
+| The plank | Onlooker: A splits ten with B as A likes; your coin can fine A three, or give B three | Third-party punishment (Fehr & Fischbacher, 2004) and help (Zhao, Ferguson & Smillie, 2017) | Who steps aside had no task behind it. Helping the one wronged, and less so punishing, went with compassion (Zhao et al., 2017). Fair splits come too. It asks the teasing: tell them to stop, or stand by the small one |
+| Change | Sent back: what a stranger sends arrives tripled; keep it, send back as much as they sent, or half | The trust game's second player (Berg, Dickhaut & McCabe, 1995) | The change was one question of honesty with no source; returning what was trusted is the other half of the trust game. It asks the lost purse |
+| Honey | Two scores: earn a point, or take one of theirs for nothing; six times they take one of yours | Point Subtraction Aggression Paradigm (Cherek, 1981) | The honey stall had no task behind it. Taking for nothing went with past aggression, impulsivity and anger (Timmins et al., 2024) and with state anger online (Ellis et al., 2021), though in another study questionnaires barely related to it (Schlüter et al., 2017). It asks the stray ball, and only right after they took: laugh it off, or scold |
+
+A favour keeps no score of yours: what it earns is the stranger's, and its picture counts it. Share keeps the angle of what was chosen
+(`svoAngle`) but shows no type, as no game shows a trait. In Hard or easy and A favour the pressing is never a question: only the
+choice before it is, and the clock is the page's, as in Stop!.
+
+Open: which moment each task asks is ours, not the studies'. Whether wanting another bead is learned well as climbing to look out,
+or a fine as telling teasers to stop, has not been measured, and nobody real has played the eight new games.

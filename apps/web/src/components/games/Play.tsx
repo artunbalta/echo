@@ -185,7 +185,7 @@ export default function Play({
         <div
           className={s.frame}
           onPointerDown={(e) => {
-            // one thing to do, as in Stop! and Hold on: anywhere on the picture does it
+            // one thing to do, as in Stop! and the presses of Hard or easy: anywhere on the picture does it
             if (live && buttons.length === 1 && e.isPrimary) give(buttons[0]![1], now.current.step);
           }}
         >
@@ -232,6 +232,7 @@ export default function Play({
           </div>
         ) : (
           <>
+            <p className={s.from}>{g.from[lang === 'tr' ? 1 : 0]}</p>
             <p className={s.lead}>{g.line[lang === 'tr' ? 1 : 0]}</p>
             <div className={s.answers} data-n={buttons.length}>
               {buttons.map(([x, i], k) => (

@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('Games', 'Oyunlar'),
     description: t(
-      'Twenty small games beside the village. Each asks what the village asks, and your echo learns from your answers.',
-      'Köyün yanında yirmi küçük oyun. Her biri köyün sorduğunu sorar, yankın da cevaplarından öğrenir.',
+      'Twenty small games from published studies, beside the village. Each asks what the village asks, and your echo learns from your answers.',
+      'Köyün yanında, yayımlanmış çalışmalardan yirmi küçük oyun. Her biri köyün sorduğunu sorar, yankın da cevaplarından öğrenir.',
     ),
   };
 }
@@ -35,11 +35,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
       <div className={s.all}>
         <div className={s.top}>
           <div>
-            <h1>{t('Twenty small games.', 'Yirmi küçük oyun.')}</h1>
+            <h1>{t('Twenty small games from research.', 'Araştırmalardan yirmi küçük oyun.')}</h1>
             <p>
               {t(
-                'Each asks what the village asks, and your echo learns from it. It learns you best in the village.',
-                'Her biri köyün sorduğunu sorar, yankın da ondan öğrenir. Seni en iyi köyde öğrenir.',
+                'Each is a task from a published study, named under it. Your echo learns from each, and learns you best in the village.',
+                'Her biri yayımlanmış bir çalışmadan, adı altında. Yankın her birinden öğrenir, seni en iyi köyde öğrenir.',
               )}
             </p>
           </div>
@@ -59,6 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
                 <Stage id={id} st={first(id)} label="" />
                 <b>{g.name[tr]}</b>
                 <span>{g.line[tr]}</span>
+                <small>{g.from[tr]}</small>
               </a>
             );
           })}

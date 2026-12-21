@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { gameMoment } from '@echo/brain';
 import {
+  BEADS_MOST,
   GAMES,
-  HOLD_MS,
   IDS,
+  SVO_ITEMS,
   answerOf,
+  backs,
   dice,
   isGame,
+  shareVerb,
+  svoAngle,
   type Ask,
   type GameId,
   type Rules,
@@ -65,6 +69,8 @@ describe('twenty games beside the village', () => {
       for (const s of [g.name, g.line]) for (const w of s) expect(w.length).toBeGreaterThan(1);
       // one line of words at most
       expect(g.line[0].length).toBeLessThan(80);
+      // and the study it is taken from: a task, who made it, and when
+      for (const w of g.from) expect(w, id).toMatch(/^.+ · .+\b(18|19|20)\d\d$/);
     }
     expect(isGame('chess')).toBe(false);
   });
@@ -96,7 +102,7 @@ describe('twenty games beside the village', () => {
         c = play(g, 43, anyOf(7));
       expect(JSON.stringify(a.s), id).toBe(JSON.stringify(b.s));
       expect(a.steps.map((x) => x.i)).toEqual(b.steps.map((x) => x.i));
-      if (!['give', 'honey'].includes(id)) expect(JSON.stringify(c.s), id).not.toBe(JSON.stringify(a.s));
+      if (id !== 'give') expect(JSON.stringify(c.s), id).not.toBe(JSON.stringify(a.s));
     }
   });
 
@@ -157,14 +163,48 @@ describe('twenty games beside the village', () => {
     }
   });
 
-  it('hold on: a minute, whatever is done; a coin that comes is ten', () => {
-    const g = GAMES.hold;
-    const held = play(g, 5, () => -1),
-      quick = play(g, 5, () => 0);
-    for (const r of [held, quick]) expect(r.s.t).toBeGreaterThanOrEqual(HOLD_MS);
-    expect(held.s.pts % 10).toBe(0);
-    expect(held.s.pts).toBeGreaterThan(0);
-    expect(quick.s.pts).toBe(0);
+  /** Quick hands: whatever is asked is answered `choice`, and every press comes a tenth of a second after the last. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const quick = (g: Any, seed: number, choice: number): any => {
+    let s = g.start(seed);
+    for (let k = 0; k < 2000; k++) {
+      const ask = g.ask(s);
+      if (!ask) return s;
+      s = g.answer(s, ask.asks ? choice : ask.answers.length ? 0 : -1, 100);
+    }
+    throw new Error('it never ended');
+  };
+
+  it("hard or easy: the study's chances; done in time it pays by its chance, too slow nothing", () => {
+    const g = GAMES.effort;
+    for (const seed of [1, 2, 3]) {
+      const trials = g.start(seed).trials as { p: number; pay: number; paid: boolean }[];
+      expect(trials.map((t) => t.p).sort()).toEqual([0.12, 0.12, 0.5, 0.5, 0.5, 0.88, 0.88]);
+      expect(quick(g, seed, 1).pts).toBe(trials.reduce((t, x) => t + (x.paid ? x.pay : 0), 0));
+      expect(quick(g, seed, 0).pts).toBe(trials.filter((x) => x.paid).length);
+      // never pressed, the clock ends each try: nothing
+      expect(play(g, seed, (ask) => (ask.asks ? 1 : -1)).s.pts).toBe(0);
+      // the choice is the question, never the pressing
+      expect(play(g, seed, () => 0).steps.filter((x) => x.ask.asks).length).toBe(7);
+      const hard = g.answer(g.start(seed), 1);
+      expect([hard.phase, hard.left]).toEqual(['work', 10_000]);
+      expect(g.answer(hard, 0, hard.left).ok).toBe(false);
+      expect(g.answer(hard, 0, 100).presses).toBe(1);
+    }
+  });
+
+  it('a favour: resting gives them one, work done in time gives them its pay; none of it is yours', () => {
+    const g = GAMES.favour,
+      trials = g.start(4).trials as { presses: number; pay: number }[];
+    expect(trials.map((t) => `${t.presses}:${t.pay}`).sort()).toEqual(
+      ['10:2', '20:4', '20:8', '30:2', '30:6', '40:4', '40:8'].sort(),
+    );
+    expect(play(g, 4, () => 0).s.theirs).toBe(7);
+    const worked = quick(g, 4, 1);
+    expect(worked.theirs).toBe(trials.reduce((t, x) => t + x.pay, 0));
+    expect(g.points(worked)).toBeNull();
+    // too slow, and they get nothing for it
+    expect(play(g, 4, (ask) => (ask.asks ? 1 : -1)).s.theirs).toBe(0);
   });
 
   it('the crowd is right twice, then wrong six times of eight; only those are asked', () => {
@@ -200,15 +240,110 @@ describe('twenty games beside the village', () => {
     expect(GAMES.dice.quiet).toBe(true);
   });
 
-  it('two doors: the first pick asks nothing; after it, the same door is staying and the other is looking further', () => {
-    const { steps } = play(GAMES.doors, 2, (_, k) => (k % 3 === 0 ? 1 : 0));
-    const picks = steps.filter((x) => x.ask.answers.length);
-    expect(picks[0]!.ask.asks).toBe(false);
-    expect(picks.slice(1).every((x) => x.ask.asks)).toBe(true);
-    for (let k = 1; k < picks.length; k++) {
-      const last = picks[k - 1]!.i;
-      expect(picks[k]!.ask.answers[last]!.verb).toBe('sit');
-      expect(picks[k]!.ask.answers[1 - last]!.verb).toBe('look-out');
+  it('which jar: the first bead is free, each more costs one, and at the last a jar has to be said', () => {
+    const g = GAMES.beads;
+    for (const seed of [1, 2, 3]) {
+      const rounds = g.start(seed).rounds as { p: number; black: boolean }[];
+      expect(rounds.map((r) => r.p).sort()).toEqual([0.6, 0.6, 0.6, 0.85, 0.85, 0.85]);
+      const right = rounds.filter((r) => r.black).length;
+      // looking to the end, then the black jar
+      const looked = play(g, seed, () => 0);
+      expect(looked.steps.filter((x) => x.ask.asks).length).toBe(6 * (BEADS_MOST - 1));
+      const last = looked.steps.filter((x) => x.ask.answers.length && !x.ask.asks);
+      expect(last.map((x) => x.ask.answers.length)).toEqual([2, 2, 2, 2, 2, 2]);
+      expect(looked.s.pts).toBe(-6 * (BEADS_MOST - 1) + 10 * right - 10 * (6 - right));
+      // the white jar at once: one question a round
+      const at = play(g, seed, () => 2);
+      expect(at.steps.filter((x) => x.ask.asks).length).toBe(6);
+      expect(at.s.pts).toBe(10 * (6 - right) - 10 * right);
+    }
+  });
+
+  it("which jar: a bead is of its jar's colour as often as the jar holds it", () => {
+    const of = new Map<number, [number, number]>();
+    for (let seed = 1; seed <= 400; seed++)
+      for (const r of GAMES.beads.start(seed).rounds as { p: number; black: boolean; seq: boolean[] }[]) {
+        const t = of.get(r.p) ?? [0, 0];
+        of.set(r.p, [t[0] + r.seq.filter((b) => b === r.black).length, t[1] + r.seq.length]);
+      }
+    for (const [p, [same, all]] of of) expect(Math.abs(same / all - p), String(p)).toBeLessThan(0.02);
+  });
+
+  it("share: the six items as published, each kind of chooser where the measure's lines put them", () => {
+    expect(SVO_ITEMS.map(([you, them]) => [you.length, them.length])).toEqual(Array(6).fill([9, 9]));
+    // at each item the stop that is best for one way of choosing; ties to the most even
+    const by = (f: (y: number, t: number) => number) =>
+      svoAngle(
+        SVO_ITEMS.map(([you, them]) => {
+          let best = 0;
+          for (let j = 1; j < 9; j++) {
+            const d = f(you[j]!, them[j]!) - f(you[best]!, them[best]!);
+            if (d > 0 || (d === 0 && Math.abs(you[j]! - them[j]!) < Math.abs(you[best]! - them[best]!)))
+              best = j;
+          }
+          return [you[best]!, them[best]!] as const;
+        }),
+      );
+    const self = by((y) => y),
+      joint = by((y, t) => y + t),
+      other = by((_, t) => t),
+      beat = by((y, t) => y - t);
+    expect(self > -12.04 && self < 22.45, `individualistic ${self}`).toBe(true);
+    expect(joint > 22.45 && joint < 57.15, `prosocial ${joint}`).toBe(true);
+    expect(other).toBeGreaterThan(57.15);
+    expect(beat).toBeLessThan(-12.04);
+    expect([
+      shareVerb(85, 85),
+      shareVerb(50, 100),
+      shareVerb(100, 50),
+      shareVerb(85, 76),
+      shareVerb(85, 15),
+    ]).toEqual(['give-two', 'give-all', null, 'give-one', null]);
+    // the second item gives nothing to guess between: every stop there is for oneself
+    expect(play(GAMES.share, 3, () => 0).steps.filter((x) => x.ask.asks).length).toBe(5);
+  });
+
+  it('one for three: to keep is better whatever they do, and both paying is better than both keeping', () => {
+    const g = GAMES.dilemma,
+      them = g.start(6).them as boolean[];
+    const once = (me: number, other: boolean) => g.answer({ ...g.start(1), them: [other] }, me).pts;
+    expect([once(0, true), once(1, true), once(0, false), once(1, false)]).toEqual([4, 3, 1, 0]);
+    expect(play(g, 6, () => 0).s.pts).toBe(them.reduce((t, x) => t + 1 + (x ? 3 : 0), 0));
+    expect(play(g, 6, () => 1).s.pts).toBe(them.reduce((t, x) => t + (x ? 3 : 0), 0));
+  });
+
+  it('onlooker: fair splits among the unfair, every round asked, and only the coin kept is yours', () => {
+    const g = GAMES.unfair;
+    expect([...(g.start(2).keeps as number[])].sort((x, y) => x - y)).toEqual([5, 6, 7, 8, 8, 9, 10, 10]);
+    expect(play(g, 2, () => 0).s.pts).toBe(8);
+    expect(play(g, 2, () => 1).s.pts).toBe(0);
+    expect(play(g, 2, () => 2).steps.filter((x) => x.ask.asks).length).toBe(8);
+  });
+
+  it('sent back: nothing, as much as they sent, or half of what came; what is kept is yours', () => {
+    expect([1, 2, 3, 4, 5].map(backs)).toEqual([
+      [0, 1, 2],
+      [0, 2, 3],
+      [0, 3, 5],
+      [0, 4, 6],
+      [0, 5, 8],
+    ]);
+    const g = GAMES.return,
+      sent = g.start(5).sent as number[];
+    expect(play(g, 5, () => 0).s.pts).toBe(sent.reduce((t, x) => t + 3 * x, 0));
+    expect(play(g, 5, () => 2).s.pts).toBe(sent.reduce((t, x) => t + 3 * x - backs(x)[2], 0));
+  });
+
+  it('two scores: six times they take one, never first; only right after is asked; taking gains nothing', () => {
+    const g = GAMES.payback;
+    for (const seed of [1, 2, 3]) {
+      const hit = g.start(seed).hit as boolean[];
+      expect([hit.length, hit.filter(Boolean).length, hit[0]]).toEqual([16, 6, false]);
+      const earn = play(g, seed, () => 0),
+        take = play(g, seed, () => 1);
+      const asked = earn.steps.filter((x) => x.ask.asks);
+      expect(asked.length).toBe(6);
+      expect([earn.s.pts, take.s.pts, take.s.theirs]).toEqual([10 + 16 - 6, 10 - 6, 10 - 16]);
     }
   });
 
@@ -261,5 +396,6 @@ describe('twenty games beside the village', () => {
       expect(pts === null || typeof pts === 'number').toBe(true);
     }
     expect(GAMES.ball.points(GAMES.ball.start(1))).toBeNull();
+    expect(GAMES.favour.points(GAMES.favour.start(1))).toBeNull();
   });
 });

@@ -53,11 +53,6 @@
   stroke: #000;
   stroke-width: 7;
 }
-.road {
-  fill: none;
-  stroke: #000;
-  stroke-width: 3;
-}
 /* a clock: it fills, at the pace of the time it stands for */
 .fill {
   fill: none;
@@ -77,9 +72,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .grow {
     transition: transform 0.14s ease-out;
-  }
-  .walk {
-    transition: transform 0.7s ease-in-out;
   }
   .fly {
     transition: transform 0.42s cubic-bezier(0.3, 0.1, 0.3, 1);
@@ -150,6 +142,13 @@
   gap: 18px;
   align-content: start;
 }
+/* the study a game is taken from */
+.from {
+  font-size: 13px;
+  line-height: 1.38;
+  letter-spacing: 0;
+  color: #555;
+}
 .lead {
   font:
     400 clamp(19px, 1.6vw, 24px) / 1.25 'Times New Roman',
@@ -173,6 +172,15 @@
 }
 .answers[data-n='6'] {
   grid-template-columns: repeat(3, 1fr);
+}
+/* the nine stops of the slider */
+.answers[data-n='9'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.answers[data-n='9'] .answer {
+  min-height: 48px;
+  padding: 8px 10px;
+  font-size: 16px;
 }
 .answer {
   min-height: 56px;
@@ -368,6 +376,11 @@
   line-height: 1.38;
   color: #444;
 }
+.card small {
+  font-size: 12px;
+  line-height: 1.38;
+  color: #666;
+}
 @media (hover: hover) {
   .card:hover {
     background: #000;
@@ -376,11 +389,13 @@
   .card:hover span {
     color: #ccc;
   }
+  .card:hover small {
+    color: #aaa;
+  }
   .card:hover .ink,
   .card:hover .paper,
   .card:hover .thin,
   .card:hover .line,
-  .card:hover .road,
   .card:hover .bar,
   .card:hover .dash {
     stroke: #fff;
@@ -411,7 +426,8 @@
   .card {
     padding: 10px 10px 14px;
   }
-  .card span {
+  .card span,
+  .card small {
     display: none;
   }
 }

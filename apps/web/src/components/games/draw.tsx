@@ -2,10 +2,10 @@
  * What each game looks like: black ink on white, drawn shapes and nothing else. Pure: the same state draws the same
  * picture, on the page while it is played and small in the list of all twenty.
  *
- * Motion only where it is the game: the balloon grows, the ball flies, a clock fills while somebody waits.
+ * Motion only where it is the game: the balloon grows, the ball flies, a clock fills while somebody waits or presses.
  */
 import type { ReactElement } from 'react';
-import type { GameId } from './rules';
+import { EFFORT, FAVOUR_MS, SVO_ITEMS, type GameId } from './rules';
 import s from './Games.module.css';
 
 export const W = 480;
@@ -116,35 +116,6 @@ function balloon(st: St) {
       <Num x={240} y={130} white={st.phase !== 'banked'} size={Math.min(40, 16 + n * 2)}>
         {st.phase === 'banked' ? `+${n}` : n}
       </Num>
-    </g>
-  );
-}
-
-function doors(st: St) {
-  const shown = st.shown as boolean,
-    opened = st.opened as number,
-    paid = shown && st.pays[st.i][opened];
-  return (
-    <g>
-      {[0, 1].map((d) => {
-        const x = d ? 280 : 110,
-          open = shown && d === opened;
-        return (
-          <g key={d}>
-            <rect x={x} y="50" width="90" height="190" className={open ? s.paper : s.ink} />
-            {open ? (
-              paid ? (
-                <Coin x={x + 45} y={150} r={18} />
-              ) : (
-                <line x1={x + 25} y1="150" x2={x + 65} y2="150" className={s.thin} />
-              )
-            ) : (
-              <circle cx={d ? x + 16 : x + 74} cy="150" r="5" className={s.paper} />
-            )}
-          </g>
-        );
-      })}
-      <line x1="60" y1="240" x2="420" y2="240" className={s.thin} />
     </g>
   );
 }
@@ -338,25 +309,6 @@ function stop(st: St) {
   );
 }
 
-function hold(st: St, ms?: number) {
-  const got = st.got as boolean | null;
-  return (
-    <g>
-      {got === null && ms ? (
-        <Ring x={240} y={140} r={86} ms={20_000} k={st.k} />
-      ) : (
-        <circle cx="240" cy="140" r="86" className={s.hair} />
-      )}
-      <circle cx="240" cy="140" r="58" className={got ? s.ink : s.dash} />
-      {got ? (
-        <Num x={240} y={140} size={40} white>
-          10
-        </Num>
-      ) : null}
-    </g>
-  );
-}
-
 function crowd(st: St) {
   const r = st.rounds[st.i] ?? st.rounds[st.rounds.length - 1],
     heard = st.heard as number,
@@ -440,100 +392,6 @@ function diceDraw(st: St) {
   );
 }
 
-function draw(st: St) {
-  const row = st.cards[st.row] ?? st.cards[st.cards.length - 1],
-    k = st.k as number,
-    kept = st.kept as number;
-  return (
-    <g>
-      {row.slice(0, k).map((v: number, j: number) => (
-        <g key={j} opacity="0.45">
-          <rect x={40 + j * 34} y="196" width="30" height="44" className={s.paper} />
-          <Num x={55 + j * 34} y={218} size={13}>
-            {v}
-          </Num>
-        </g>
-      ))}
-      <rect x="185" y="40" width="110" height="160" className={kept >= 0 ? s.ink : s.paper} />
-      <Num x={240} y={120} size={48} white={kept >= 0}>
-        {row[k]}
-      </Num>
-      {Array.from({ length: Math.max(0, row.length - k - 1) }, (_, j) => (
-        <rect key={j} x={330 + j * 6} y={72 - j * 4} width="70" height="100" className={s.paper} />
-      ))}
-    </g>
-  );
-}
-
-function insurance(st: St) {
-  const r = st.rounds[st.i] ?? st.rounds[st.rounds.length - 1],
-    bought = st.bought as boolean | null;
-  const hit = bought === false && r.storm;
-  return (
-    <g>
-      {Array.from({ length: 10 }, (_, k) => (
-        <circle key={k} cx={150 + k * 20} cy="34" r="6" className={k < r.tenths ? s.ink : s.paper} />
-      ))}
-      <path d="M170 150 L240 96 L310 150 L310 250 L170 250 Z" className={hit ? s.paper : s.ink} />
-      {hit ? <path d="M232 100 L250 150 L228 190 L246 250" className={s.thin} /> : null}
-      {bought !== null && r.storm ? (
-        <path d="M120 60 L105 100 M150 60 L135 100 M350 60 L335 100 M380 60 L365 100" className={s.thin} />
-      ) : null}
-      <Num x={92} y={200} size={26}>
-        −{bought === true ? r.price : r.loss}
-      </Num>
-      {bought === null ? (
-        <Num x={392} y={200} size={26}>
-          {r.price}
-        </Num>
-      ) : null}
-    </g>
-  );
-}
-
-function roads(st: St) {
-  const t = st.trips[st.i] ?? st.trips[st.trips.length - 1],
-    went = st.went as number;
-  return (
-    <g>
-      <path d="M50 150 C120 40 180 40 240 70 S360 40 430 150" className={s.road} />
-      <path d="M50 150 L430 150" className={s.road} transform="translate(0 70)" />
-      {Array.from({ length: t.holes }, (_, k) => (
-        <circle key={k} cx={110 + k * (260 / Math.max(1, t.holes - 1))} cy="220" r="7" className={s.ink} />
-      ))}
-      <Num x={240} y={36} size={20}>
-        +2
-      </Num>
-      <Num x={240} y={262} size={20}>
-        +5
-      </Num>
-      {went === 0 ? <Figure x={430} y={140} k={0.6} /> : null}
-      {went === 1 ? t.fall ? <Figure x={240} y={250} k={0.6} /> : <Figure x={430} y={210} k={0.6} /> : null}
-    </g>
-  );
-}
-
-function plank(st: St) {
-  const went = st.went as number,
-    them = st.them[st.i] ?? false;
-  const me = went < 0 ? 110 : went === 1 ? (them ? 220 : 330) : 110,
-    other = went < 0 ? 370 : them ? (went === 1 ? 260 : 150) : 370;
-  return (
-    <g>
-      <rect x="20" y="200" width="70" height="100" className={s.ink} />
-      <rect x="390" y="200" width="70" height="100" className={s.ink} />
-      <rect x="80" y="196" width="320" height="6" className={s.ink} />
-      <g className={s.walk} style={{ transform: `translateX(${me}px)` }}>
-        <Figure x={0} y={196} k={0.8} />
-      </g>
-      <g className={s.walk} style={{ transform: `translateX(${other}px)` }}>
-        <Figure x={0} y={196} k={0.8} flip />
-      </g>
-      {went === 0 ? <line x1="96" y1="230" x2="124" y2="230" className={s.thin} /> : null}
-    </g>
-  );
-}
-
 const SPOTS: [number, number][] = [
   [80, 170],
   [240, 90],
@@ -554,59 +412,296 @@ function ball(st: St) {
   );
 }
 
-function change(st: St) {
+function beads(st: St) {
   const r = st.rounds[st.i] ?? st.rounds[st.rounds.length - 1],
-    kept = st.kept as boolean | null;
-  const given = 10 - r.price + r.extra;
+    said = st.said as number,
+    seen = (r.seq as boolean[]).slice(0, st.n as number);
+  // twenty beads to a jar, of its own colour 17 or, in the harder pair, 12
+  const most = Math.round(r.p * 20);
+  const holder = (x: number, k: number) => {
+    const black = k === 0;
+    return (
+      <g opacity={said >= 0 && black !== r.black ? 0.25 : 1}>
+        <path d={`M${x - 64} 36 L${x - 64} 152 L${x + 64} 152 L${x + 64} 36`} className={s.line} />
+        {Array.from({ length: 20 }, (_, j) => (
+          <Coin
+            key={j}
+            x={x - 48 + (j % 5) * 24}
+            y={138 - Math.floor(j / 5) * 24}
+            r={8}
+            on={black ? j < most : j >= most}
+          />
+        ))}
+        {said === k ? <line x1={x - 34} y1="170" x2={x + 34} y2="170" className={s.thin} /> : null}
+      </g>
+    );
+  };
   return (
     <g>
-      <rect x="60" y="60" width="90" height="56" className={s.paper} />
-      <Num x={105} y={88} size={26}>
-        {r.price}
-      </Num>
-      <rect x="330" y="60" width="90" height="56" className={s.ink} />
-      <Num x={375} y={88} size={26} white>
-        10
-      </Num>
-      <g opacity={kept === false ? 0.3 : 1}>
-        <Coins x={240} y={200} n={given} gap={24} />
-      </g>
-      <line
-        x1={240 - ((given - 1) / 2) * 24 - 12}
-        y1="226"
-        x2={240 + ((given - 1) / 2) * 24 + 12}
-        y2="226"
-        className={s.thin}
-      />
+      {holder(120, 0)}
+      {holder(360, 1)}
+      {seen.map((b, j) => (
+        <Coin key={j} x={240 + (j - (seen.length - 1) / 2) * 30} y={234} r={11} on={b} />
+      ))}
     </g>
   );
 }
 
-function honey(st: St) {
-  const took = st.took as number;
+/** A task as a column, as tall as its presses, filling as they are made. */
+function column(x: number, need: number, made: number, pay: number, faded: boolean) {
+  const h = need * 4,
+    full = Math.min(h, (h * made) / need);
+  return (
+    <g opacity={faded ? 0.25 : 1}>
+      <rect x={x - 28} y={250 - h} width="56" height={h} className={s.paper} />
+      {full ? <rect x={x - 28} y={250 - full} width="56" height={full} className={s.ink} /> : null}
+      <Num x={x} y={250 - h - 20} size={24}>
+        {pay}
+      </Num>
+    </g>
+  );
+}
+function effortDraw(st: St) {
+  const t = st.trials[st.i] ?? st.trials[st.trials.length - 1],
+    phase = st.phase as 'choose' | 'work' | 'done',
+    hard = st.hard as boolean,
+    [need, time] = hard ? EFFORT.hard : EFFORT.easy;
+  const made = (mine: boolean) =>
+    phase === 'choose' || !mine ? 0 : st.ok ? Infinity : (st.presses as number);
   return (
     <g>
-      <rect x="70" y="170" width="340" height="10" className={s.ink} />
-      {Array.from({ length: 6 }, (_, k) =>
-        k < took ? null : (
-          <g key={k}>
-            <rect x={100 + k * 46} y="124" width="32" height="44" className={s.ink} />
-            <rect x={98 + k * 46} y="116" width="36" height="8" className={s.paper} />
+      {column(110, EFFORT.easy[0], made(!hard), 1, phase !== 'choose' && hard)}
+      {column(370, EFFORT.hard[0], made(hard), t.pay, phase !== 'choose' && !hard)}
+      <line x1="40" y1="250" x2="440" y2="250" className={s.thin} />
+      <Num x={240} y={44} size={30}>
+        {Math.round(t.p * 100)}%
+      </Num>
+      {phase === 'work' ? (
+        <g>
+          <Ring x={240} y={140} r={34} ms={time} k={st.i} />
+          <Num x={240} y={140} size={22}>
+            {need - st.presses}
+          </Num>
+        </g>
+      ) : null}
+      {phase === 'done' ? (
+        st.ok && t.paid ? (
+          <g>
+            <Coin x={240} y={140} r={34} />
+            <Num x={240} y={140} size={24} white>
+              +{hard ? t.pay : 1}
+            </Num>
           </g>
-        ),
+        ) : (
+          <circle cx="240" cy="140" r="34" className={s.dash} />
+        )
+      ) : null}
+    </g>
+  );
+}
+
+function dilemma(st: St) {
+  const paid = st.paid as boolean | null,
+    them = (st.them[st.i] ?? false) as boolean;
+  const mine = (paid ? 0 : 1) + (them ? 3 : 0),
+    theirs = (them ? 0 : 1) + (paid ? 3 : 0);
+  return (
+    <g>
+      <Figure x={70} y={250} />
+      <Figure x={410} y={250} flip />
+      {paid === null ? (
+        <g>
+          <Coin x={150} y={160} r={12} />
+          <Coin x={330} y={160} r={12} />
+          <path d="M180 146 L300 146 M290 138 L300 146 L290 154" className={s.thin} />
+          <path d="M300 176 L180 176 M190 168 L180 176 L190 184" className={s.thin} />
+          <Num x={240} y={124} size={20}>
+            ×3
+          </Num>
+        </g>
+      ) : (
+        <g>
+          {/* before each, what they kept and three for every one paid to them */}
+          <Coins x={150} y={200} n={mine} gap={20} />
+          <Coins x={330} y={200} n={theirs} gap={20} />
+          <Num x={150} y={160} size={24}>
+            {mine}
+          </Num>
+          <Num x={330} y={160} size={24}>
+            {theirs}
+          </Num>
+        </g>
       )}
-      <rect x="380" y="120" width="40" height="48" className={s.paper} />
-      <line x1="390" y1="128" x2="410" y2="128" className={s.thin} />
-      {Array.from({ length: took }, (_, k) => (
-        <rect key={k} x={170 + k * 46} y="234" width="32" height="44" className={s.ink} />
-      ))}
+    </g>
+  );
+}
+
+function favour(st: St) {
+  const t = st.trials[st.i] ?? st.trials[st.trials.length - 1],
+    phase = st.phase as 'choose' | 'work' | 'done',
+    work = st.work as boolean;
+  const made = phase === 'choose' || !work ? 0 : st.ok ? Infinity : (st.presses as number);
+  return (
+    <g>
+      <Figure x={420} y={250} k={0.85} flip />
+      <Num x={420} y={164} size={26}>
+        {st.theirs}
+      </Num>
+      <g opacity={phase !== 'choose' && work ? 0.25 : 1}>
+        <rect x="82" y="244" width="56" height="6" className={s.paper} />
+        <Num x={110} y={222} size={24}>
+          1
+        </Num>
+      </g>
+      {column(250, t.presses, made, t.pay, phase !== 'choose' && !work)}
+      <line x1="40" y1="250" x2="460" y2="250" className={s.thin} />
+      {phase === 'work' ? (
+        <g>
+          <Ring x={110} y={110} r={30} ms={FAVOUR_MS} k={st.i} />
+          <Num x={110} y={110} size={20}>
+            {t.presses - st.presses}
+          </Num>
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+function share(st: St) {
+  const [you, them] = SVO_ITEMS[st.order[st.i] ?? st.order[st.order.length - 1]]!,
+    at = st.at as number;
+  // nine stops: what is yours rises in black, what is theirs hangs below
+  return (
+    <g>
+      <line x1="20" y1="150" x2="460" y2="150" className={s.hair} />
+      {you.map((y, j) => {
+        const x = 48 + j * 48,
+          up = y * 1.1,
+          down = them[j]! * 1.1;
+        return (
+          <g key={j} opacity={at >= 0 && at !== j ? 0.2 : 1}>
+            <rect x={x - 9} y={150 - up} width="18" height={up} className={s.ink} />
+            <rect x={x - 9} y={150} width="18" height={down} className={s.paper} />
+            <Num x={x} y={150 - up - 12} size={13}>
+              {y}
+            </Num>
+            <Num x={x} y={150 + down + 12} size={13}>
+              {them[j]}
+            </Num>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function unfair(st: St) {
+  const keep = (st.keeps[st.i] ?? st.keeps[st.keeps.length - 1]) as number,
+    did = st.did as number;
+  const b = 10 - keep + (did === 2 ? 3 : 0);
+  const stack = (x: number, n: number, gone: number) =>
+    Array.from({ length: n }, (_, k) => (
+      <ellipse key={k} cx={x} cy={238 - k * 9} rx="24" ry="6" className={k >= n - gone ? s.dash : s.ink} />
+    ));
+  return (
+    <g>
+      <Figure x={60} y={250} />
+      <Figure x={420} y={250} flip />
+      <Num x={60} y={276} size={18}>
+        A
+      </Num>
+      <Num x={420} y={276} size={18}>
+        B
+      </Num>
+      {stack(140, keep, did === 1 ? 3 : 0)}
+      {stack(340, b, 0)}
+      <Num x={140} y={238 - keep * 9 - 16} size={20}>
+        {did === 1 ? keep - 3 : keep}
+      </Num>
+      <Num x={340} y={238 - b * 9 - 16} size={20}>
+        {b}
+      </Num>
+      {/* you, between them, with the one coin in your hand */}
+      <Figure x={240} y={250} k={0.7} />
+      <Coin x={259} y={240} r={5} on={did <= 0} />
+    </g>
+  );
+}
+
+function sentBack(st: St) {
+  const x = (st.sent[st.i] ?? st.sent[st.sent.length - 1]) as number,
+    back = st.back as number,
+    came = 3 * x;
+  const rows = (cx: number, n: number) =>
+    Array.from({ length: Math.ceil(n / 5) }, (_, k) => (
+      <Coins key={k} x={cx} y={120 + k * 26} n={Math.min(5, n - k * 5)} gap={20} />
+    ));
+  return (
+    <g>
+      <Figure x={60} y={250} />
+      <Figure x={420} y={250} flip />
+      {back < 0 ? (
+        <g>
+          <Num x={150} y={146} size={30}>
+            {x}
+          </Num>
+          <path d="M178 146 L262 146 M252 138 L262 146 L252 154" className={s.thin} />
+          <Num x={220} y={124} size={18}>
+            ×3
+          </Num>
+          {rows(330, came)}
+        </g>
+      ) : (
+        <g>
+          {back ? rows(150, back) : <line x1="130" y1="146" x2="170" y2="146" className={s.thin} />}
+          {rows(330, came - back)}
+        </g>
+      )}
+    </g>
+  );
+}
+
+function payback(st: St) {
+  const phase = st.phase as 'hit' | 'ask' | 'done',
+    did = st.did as number;
+  return (
+    <g>
+      <Figure x={110} y={250} />
+      <Figure x={370} y={250} flip />
+      <Num x={110} y={150} size={40}>
+        {st.pts}
+      </Num>
+      <Num x={370} y={150} size={40}>
+        {st.theirs}
+      </Num>
+      {phase === 'hit' ? (
+        <g>
+          <path d="M320 70 L160 70 M170 62 L160 70 L170 78" className={s.thin} />
+          <Num x={110} y={102} size={22}>
+            −1
+          </Num>
+        </g>
+      ) : null}
+      {phase === 'done' && did === 0 ? (
+        <Num x={110} y={102} size={22}>
+          +1
+        </Num>
+      ) : null}
+      {phase === 'done' && did === 1 ? (
+        <g>
+          <path d="M160 70 L320 70 M310 62 L320 70 L310 78" className={s.thin} />
+          <Num x={370} y={102} size={22}>
+            −1
+          </Num>
+        </g>
+      ) : null}
     </g>
   );
 }
 
 const DRAWN: Record<GameId, (st: St, ms?: number) => ReactElement> = {
   balloon,
-  doors,
+  beads,
   later,
   coin,
   urns,
@@ -615,16 +710,16 @@ const DRAWN: Record<GameId, (st: St, ms?: number) => ReactElement> = {
   trust,
   pot,
   stop,
-  hold,
+  effort: effortDraw,
   crowd,
   dice: diceDraw,
-  draw,
-  insurance,
-  roads,
-  plank,
+  dilemma,
+  favour,
+  share,
+  unfair,
   ball,
-  change,
-  honey,
+  return: sentBack,
+  payback,
 };
 
 /** A game as it stands. `ms`: a clock is running, and how long. */

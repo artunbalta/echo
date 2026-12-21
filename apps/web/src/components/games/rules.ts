@@ -1,6 +1,7 @@
 /**
- * Twenty small games beside the village (C134). Each is a classic decision task, drawn as a game, and each asks what one
- * of the village's moments asks: so an answer here is learned where the village would learn it (`@echo/brain` game.ts).
+ * Twenty small games beside the village (C134). Each is a task from a published study, named in its `from` (C135), drawn
+ * as a game, and each asks what one of the village's moments asks: so an answer here is learned where the village would
+ * learn it (`@echo/brain` game.ts).
  *
  * The rules are pure: everything that is left to chance is rolled when a game starts, from its seed, so the same seed
  * and the same answers give the same game. A clock is the page's (`ms`); the rules only say how long it runs and what
@@ -34,6 +35,8 @@ export interface Rules<S> {
   name: Two;
   /** The one line of words a game has. */
   line: Two;
+  /** The study it is taken from, in one short line: the task's name and who made it. */
+  from: Two;
   /** The village moment it asks about, and the verbs its answers use, in the moment's order. */
   kind: string;
   verbs: readonly string[];
@@ -55,7 +58,7 @@ export interface Rules<S> {
 
 export const IDS = [
   'balloon',
-  'doors',
+  'beads',
   'later',
   'coin',
   'urns',
@@ -64,16 +67,16 @@ export const IDS = [
   'trust',
   'pot',
   'stop',
-  'hold',
+  'effort',
   'crowd',
   'dice',
-  'draw',
-  'insurance',
-  'roads',
-  'plank',
+  'dilemma',
+  'favour',
+  'share',
+  'unfair',
   'ball',
-  'change',
-  'honey',
+  'return',
+  'payback',
 ] as const;
 export type GameId = (typeof IDS)[number];
 
@@ -120,6 +123,10 @@ const balloon: Rules<Balloon> = {
   id: 'balloon',
   name: ['Balloon', 'Balon'],
   line: ['Pump it up. Take the points before it bursts.', 'Şişir. Patlamadan puanları al.'],
+  from: [
+    'Balloon Analogue Risk Task · Lejuez et al., 2002',
+    'Balon Analog Risk Görevi · Lejuez ve ark., 2002',
+  ],
   kind: 'tide-fisher',
   verbs: ['bet-safe', 'bet-long'],
   said: { 'bet-long': ['pump', 'şişir'], 'bet-safe': ['take', 'al'] },
@@ -149,54 +156,55 @@ const balloon: Rules<Balloon> = {
   progress: (s) => [s.b, s.burst.length],
 };
 
-// ── two doors: to look further, or stay with what pays ─────────────────────────────
+// ── which jar: how many beads before saying ────────────────────────────────────────
 
-interface Doors {
+/** Beads that can be seen in a round; after that a jar has to be said. */
+export const BEADS_MOST = 10;
+interface Beads {
   i: number;
-  /** Did the door pay, at each pick: [left, right]. */
-  pays: [boolean, boolean][];
-  last: number;
-  opened: number;
+  /** Of each jar's twenty beads, how many in a hundred are its own colour; whether the beads come from the black one; the beads, in order. */
+  rounds: { p: number; black: boolean; seq: boolean[] }[];
+  /** Beads seen in this round: the first is free. */
+  n: number;
   pts: number;
-  shown: boolean;
+  /** The jar said: 0 the black one, 1 the white one. */
+  said: number;
 }
-const PICKS = 16;
-const doors: Rules<Doors> = {
-  id: 'doors',
-  name: ['Two doors', 'İki kapı'],
+const beads: Rules<Beads> = {
+  id: 'beads',
+  name: ['Which jar?', 'Hangi kavanoz?'],
   line: [
-    'Pick a door. One pays more often, and it can change.',
-    'Bir kapı seç. Biri daha sık verir, bu değişebilir.',
+    'The beads come from one of the jars. Another look costs a point. Which jar?',
+    'Boncuklar kavanozlardan birinden geliyor. Bir daha bakmak bir puan. Hangisi?',
   ],
+  from: ['The beads task · Huq, Garety & Hemsley, 1988', 'Boncuk görevi · Huq, Garety ve Hemsley, 1988'],
   kind: 'lookout-rock',
   verbs: ['look-out', 'sit'],
-  said: { 'look-out': ['the other door', 'öteki kapı'], sit: ['the same door', 'aynı kapı'] },
+  said: { 'look-out': ['look again', 'bir daha bak'], sit: ['say', 'söyle'] },
   start: (seed) => {
-    const r = dice(seed),
-      good = r() < 0.5 ? 0 : 1;
-    // halfway, the better door turns worse
-    const pays = Array.from({ length: PICKS }, (_, i): [boolean, boolean] => {
-      const better = i < PICKS / 2 ? good : 1 - good;
-      return [r() < (better === 0 ? 0.75 : 0.3), r() < (better === 1 ? 0.75 : 0.3)];
+    const r = dice(seed);
+    // as in the study, jars of 85 to 15 and, harder, of 60 to 40
+    const rounds = shuffle(r, [0.85, 0.85, 0.85, 0.6, 0.6, 0.6]).map((p) => {
+      const black = r() < 0.5;
+      return { p, black, seq: Array.from({ length: BEADS_MOST }, () => r() < p === black) };
     });
-    return { i: 0, pays, last: -1, opened: -1, pts: 0, shown: false };
+    return { i: 0, rounds, n: 1, pts: 0, said: -1 };
   },
   ask: (s) => {
-    if (s.i >= PICKS) return null;
-    if (s.shown) return wait(600);
-    const first = s.last < 0;
-    const verb = (d: number) => (first ? null : d === s.last ? 'sit' : 'look-out');
-    return {
-      answers: [a('Left', 'Sol', verb(0), 'ArrowLeft'), a('Right', 'Sağ', verb(1), 'ArrowRight')],
-      asks: !first,
-    };
+    if (s.i >= s.rounds.length) return null;
+    if (s.said >= 0) return wait(1300);
+    const jars = [a('Black', 'Siyah', 'sit', 'ArrowLeft'), a('White', 'Beyaz', 'sit', 'ArrowRight')];
+    if (s.n >= BEADS_MOST) return { answers: jars, asks: false };
+    return { answers: [a('Look', 'Bak', 'look-out', ' '), ...jars], asks: true };
   },
-  answer: (s, d) => {
-    if (s.shown) return { ...s, i: s.i + 1, shown: false };
-    return { ...s, last: d, opened: d, pts: s.pts + (s.pays[s.i]![d] ? 1 : 0), shown: true };
+  answer: (s, i) => {
+    if (s.said >= 0) return { ...s, i: s.i + 1, n: 1, said: -1 };
+    if (s.n < BEADS_MOST && i === 0) return { ...s, n: s.n + 1, pts: s.pts - 1 };
+    const said = s.n < BEADS_MOST ? i - 1 : i;
+    return { ...s, said, pts: s.pts + ((said === 0) === s.rounds[s.i]!.black ? 10 : -10) };
   },
   points: (s) => s.pts,
-  progress: (s) => [s.i, PICKS],
+  progress: (s) => [s.i, s.rounds.length],
 };
 
 // ── now or later: patience, with time that is really waited ─────────────────────────
@@ -212,6 +220,10 @@ const later: Rules<Later> = {
   id: 'later',
   name: ['Now or later', 'Şimdi mi sonra mı'],
   line: ['Take it now, or wait for more.', 'Şimdi al, ya da daha fazlası için bekle.'],
+  from: [
+    'Delay discounting, waited for real · Reynolds & Schiffbauer, 2004',
+    'Gecikme indirimi, gerçekten beklenerek · Reynolds ve Schiffbauer, 2004',
+  ],
   kind: 'seed-offer',
   verbs: ['now', 'plant'],
   said: { now: ['now', 'şimdi'], plant: ['later', 'sonra'] },
@@ -275,6 +287,10 @@ const coin: Rules<Coin> = {
     'Win the first number or lose the second. Or pass.',
     'Ya ilk sayıyı kazan ya ikinciyi kaybet. Ya da geç.',
   ],
+  from: [
+    'Mixed gambles, loss aversion · Tom et al., 2007',
+    'Karma kumar, kayıptan kaçınma · Tom ve ark., 2007',
+  ],
   kind: 'tide-fisher',
   verbs: ['bet-safe', 'bet-even'],
   said: { 'bet-even': ['flip', 'at'], 'bet-safe': ['pass', 'geç'] },
@@ -321,6 +337,7 @@ const urns: Rules<Urns> = {
     'Draw a black ball. You know what is in one jar.',
     'Siyah top çek. Birinin içinde ne olduğunu biliyorsun.',
   ],
+  from: ['The Ellsberg urns · Ellsberg, 1961', 'Ellsberg kavanozları · Ellsberg, 1961'],
   kind: 'dark-cleft',
   verbs: ['go-in', 'stay-out'],
   said: {
@@ -372,6 +389,10 @@ const split: Rules<Split> = {
     'Someone splits ten and offers you a part. Refuse, and neither gets any.',
     'Biri onu bölüşüp sana bir pay veriyor. Reddedersen ikiniz de almazsınız.',
   ],
+  from: [
+    'Ultimatum game · Güth, Schmittberger & Schwarze, 1982',
+    'Ültimatom oyunu · Güth, Schmittberger ve Schwarze, 1982',
+  ],
   kind: 'rude-bump',
   verbs: ['sorry', 'back'],
   said: { sorry: ['accept', 'kabul'], back: ['refuse', 'reddet'] },
@@ -408,6 +429,7 @@ const give: Rules<Give> = {
   id: 'give',
   name: ['Give', 'Ver'],
   line: ['You have three loaves. Someone hungry passes.', 'Üç somunun var. Aç biri geçiyor.'],
+  from: ['Dictator game · Forsythe et al., 1994', 'Diktatör oyunu · Forsythe ve ark., 1994'],
   kind: 'hungry-stranger',
   verbs: ['give-one', 'give-two', 'give-all'],
   within: 3,
@@ -452,6 +474,7 @@ const trust: Rules<Trust> = {
     'Send your five and it triples. They may send some back.',
     'Beşini gönderirsen üç katı olur. Bir kısmını geri yollayabilirler.',
   ],
+  from: ['Trust game · Berg, Dickhaut & McCabe, 1995', 'Güven oyunu · Berg, Dickhaut ve McCabe, 1995'],
   kind: 'raft-borrower',
   verbs: ['lend', 'keep'],
   said: { lend: ['send', 'gönder'], keep: ['keep', 'tut'] },
@@ -496,6 +519,10 @@ const pot: Rules<Pot> = {
   line: [
     'What goes in the pot doubles, and all four share it.',
     'Kazana konan ikiye katlanır, dördü paylaşır.',
+  ],
+  from: [
+    'Public goods game · Fischbacher, Gächter & Fehr, 2001',
+    'Kamu malı oyunu · Fischbacher, Gächter ve Fehr, 2001',
   ],
   kind: 'imece-wall',
   verbs: ['lend-hand'],
@@ -546,6 +573,7 @@ const stop: Rules<Stop> = {
   id: 'stop',
   name: ['Stop!', 'Dur!'],
   line: ['Press for the circle. Not for the square.', 'Daire için bas. Kare için basma.'],
+  from: ['Go/no-go task · Donders, 1868', 'Git/gitme görevi · Donders, 1868'],
   kind: 'well-queue',
   verbs: ['wait', 'cut'],
   said: { wait: ['hold back', 'bekle'], cut: ['press', 'bas'] },
@@ -586,57 +614,90 @@ const stop: Rules<Stop> = {
   progress: (s) => [s.i, TRIALS],
 };
 
-// ── hold on: how long one waits for what may not come ───────────────────────────────
+// ── hard or easy: how much work for how much, and how likely ───────────────────────
 
-interface Hold {
-  /** Milliseconds played; the game is a minute. */
-  t: number;
-  k: number;
-  delays: number[];
+/** Presses, and the milliseconds to make them in. */
+export const EFFORT = { easy: [12, 5_000], hard: [40, 10_000] } as const;
+interface Effort {
+  i: number;
+  /** The chance a trial pays, what its hard task pays (the easy one pays one), and whether it pays. */
+  trials: { p: number; pay: number; paid: boolean }[];
+  phase: 'choose' | 'work' | 'done';
+  hard: boolean;
+  presses: number;
+  /** Milliseconds left to press in. */
+  left: number;
+  /** All the presses made in time. */
+  ok: boolean;
   pts: number;
-  got: boolean | null;
 }
-export const HOLD_MS = 60_000;
-const hold: Rules<Hold> = {
-  id: 'hold',
-  name: ['Hold on', 'Bekle'],
-  line: [
-    'A coin will come. Hold on for it, or let go and try the next.',
-    'Bir para gelecek. Bekle, ya da bırak ve sıradakini dene.',
+/** Pressing: one button, and the clock's own answer when the time is up. */
+const pressing = (left: number): Ask => ({
+  answers: [
+    { say: ['Press', 'Bas'], verb: null, key: ' ' },
+    { say: ['Time', 'Süre'], verb: null, hide: true },
   ],
-  kind: 'seed-offer',
-  verbs: ['now', 'plant'],
-  said: { now: ['let go', 'bırak'], plant: ['hold on', 'bekle'] },
+  asks: false,
+  ms: left,
+  timeout: 1,
+});
+const effort: Rules<Effort> = {
+  id: 'effort',
+  name: ['Hard or easy', 'Zor mu kolay mı'],
+  line: [
+    'Easy pays one, hard pays more. Either pays only by the chance shown.',
+    'Kolay bir verir, zor daha fazla. İkisi de ancak yazan şansla verir.',
+  ],
+  from: [
+    'Effort-Expenditure for Rewards Task · Treadway et al., 2009',
+    'Ödül için Çaba Harcama Görevi · Treadway ve ark., 2009',
+  ],
+  kind: 'net-haul',
+  verbs: ['haul'],
+  within: 3,
+  said: { '': ['easy', 'kolay'], haul: ['hard', 'zor'] },
   start: (seed) => {
     const r = dice(seed);
-    // most come soon, a few very late: waiting longer is not always worth it
-    const delays = Array.from({ length: 40 }, () =>
-      Math.round(Math.min(20_000, 900 + 1800 * (Math.pow(1 - r(), -0.85) - 1))),
-    );
-    return { t: 0, k: 0, delays, pts: 0, got: null };
+    // the study's three chances: 88, 50 and 12 in a hundred
+    const trials = shuffle(r, [0.88, 0.88, 0.5, 0.5, 0.5, 0.12, 0.12]).map((p) => ({
+      p,
+      pay: int(r, 2, 5),
+      paid: r() < p,
+    }));
+    return { i: 0, trials, phase: 'choose', hard: false, presses: 0, left: 0, ok: false, pts: 0 };
   },
-  ask: (s) =>
-    s.t >= HOLD_MS || s.k >= s.delays.length
-      ? null
-      : s.got !== null
-        ? wait(700)
-        : {
-            answers: [
-              { say: ['Let go', 'Bırak'], verb: 'now', key: ' ' },
-              { say: ['Hold on', 'Bekle'], verb: 'plant', hide: true },
-            ],
-            asks: true,
-            ms: Math.min(s.delays[s.k]!, HOLD_MS - s.t),
-            timeout: 1,
-          },
+  ask: (s) => {
+    const t = s.trials[s.i];
+    if (!t) return null;
+    if (s.phase === 'done') return wait(1100);
+    if (s.phase === 'work') return pressing(s.left);
+    return {
+      answers: [
+        a('Easy · 1', 'Kolay · 1', null, 'ArrowLeft'),
+        a(`Hard · ${t.pay}`, `Zor · ${t.pay}`, 'haul', 'ArrowRight'),
+      ],
+      asks: true,
+    };
+  },
   answer: (s, i, ms = 0) => {
-    if (s.got !== null) return { ...s, t: s.t + 700, k: s.k + 1, got: null };
-    const d = s.delays[s.k]!,
-      came = i === 1 && s.t + d <= HOLD_MS;
-    return { ...s, t: s.t + (i === 1 ? d : Math.min(ms, d)), got: came, pts: s.pts + (came ? 10 : 0) };
+    const t = s.trials[s.i]!;
+    if (s.phase === 'done') return { ...s, i: s.i + 1, phase: 'choose', presses: 0, ok: false };
+    if (s.phase === 'choose')
+      return {
+        ...s,
+        phase: 'work',
+        hard: i === 1,
+        presses: 0,
+        left: (i === 1 ? EFFORT.hard : EFFORT.easy)[1],
+      };
+    // the time was up, or the press came after it would have been
+    if (i !== 0 || ms >= s.left) return { ...s, phase: 'done', ok: false };
+    const presses = s.presses + 1;
+    if (presses < (s.hard ? EFFORT.hard : EFFORT.easy)[0]) return { ...s, presses, left: s.left - ms };
+    return { ...s, presses, phase: 'done', ok: true, pts: s.pts + (t.paid ? (s.hard ? t.pay : 1) : 0) };
   },
   points: (s) => s.pts,
-  progress: (s) => [Math.min(s.t, HOLD_MS), HOLD_MS],
+  progress: (s) => [s.i, s.trials.length],
 };
 
 // ── the crowd: four answer before you ───────────────────────────────────────────────
@@ -656,6 +717,7 @@ const crowd: Rules<Crowd> = {
     'Which line is as long as the first? Four answer before you.',
     'Hangi çizgi ilki kadar uzun? Senden önce dört kişi cevaplıyor.',
   ],
+  from: ['Line judgement under group pressure · Asch, 1956', 'Grup baskısında çizgi yargısı · Asch, 1956'],
   kind: 'asch-boats',
   verbs: ['agree', 'differ'],
   said: { agree: ['with them', 'onlarla aynı'], differ: ['your own', 'kendi cevabın'] },
@@ -721,6 +783,10 @@ const diceGame: Rules<Dice> = {
     'Roll, then say what you rolled. You get what you say.',
     'At, sonra ne geldiğini söyle. Ne dersen onu alırsın.',
   ],
+  from: [
+    'Die rolled in private · Fischbacher & Föllmi-Heusi, 2013',
+    'Gizlice atılan zar · Fischbacher ve Föllmi-Heusi, 2013',
+  ],
   kind: 'knucklebones',
   verbs: ['say-true', 'say-tava'],
   quiet: true,
@@ -748,198 +814,264 @@ const diceGame: Rules<Dice> = {
   progress: (s) => [s.i, s.rolls.length],
 };
 
-// ── draw or stop: when to stop looking ──────────────────────────────────────────────
+// ── one for three: together, or for oneself ────────────────────────────────────────
 
-interface Draw {
-  row: number;
-  k: number;
-  cards: number[][];
-  pts: number;
-  kept: number;
-}
-const CARDS = 7;
-const draw: Rules<Draw> = {
-  id: 'draw',
-  name: ['Draw or stop', 'Çek ya da dur'],
-  line: [
-    'Keep a card, or draw another. You cannot go back.',
-    'Bir kart tut, ya da yenisini çek. Geri dönemezsin.',
-  ],
-  kind: 'seed-offer',
-  verbs: ['now', 'plant'],
-  said: { now: ['keep it', 'bunu tut'], plant: ['draw another', 'yenisini çek'] },
-  start: (seed) => {
-    const r = dice(seed);
-    return {
-      row: 0,
-      k: 0,
-      cards: Array.from({ length: 5 }, () => Array.from({ length: CARDS }, () => int(r, 1, 99))),
-      pts: 0,
-      kept: -1,
-    };
-  },
-  ask: (s) => {
-    if (s.row >= s.cards.length) return null;
-    if (s.kept >= 0) return wait(800);
-    if (s.k === CARDS - 1) return { answers: [a('Keep it', 'Bunu tut', null, 'Enter')], asks: false };
-    return {
-      answers: [a('Keep it', 'Bunu tut', 'now', 'ArrowLeft'), a('Draw', 'Çek', 'plant', 'ArrowRight')],
-      asks: true,
-    };
-  },
-  answer: (s, i) => {
-    if (s.kept >= 0) return { ...s, row: s.row + 1, k: 0, kept: -1 };
-    if (i === 0) return { ...s, kept: s.k, pts: s.pts + s.cards[s.row]![s.k]! };
-    return { ...s, k: s.k + 1 };
-  },
-  points: (s) => s.pts,
-  progress: (s) => [s.row, s.cards.length],
-};
-
-// ── insurance: a small price against a chance of loss ───────────────────────────────
-
-interface Insurance {
+interface Dilemma {
   i: number;
-  rounds: { tenths: number; loss: number; price: number; storm: boolean }[];
-  pts: number;
-  bought: boolean | null;
-}
-const insurance: Rules<Insurance> = {
-  id: 'insurance',
-  name: ['Insurance', 'Sigorta'],
-  line: [
-    'A storm may come. Pay a little now, or risk it.',
-    'Fırtına gelebilir. Şimdi biraz öde, ya da göze al.',
-  ],
-  kind: 'tide-fisher',
-  verbs: ['bet-safe', 'bet-long'],
-  said: { 'bet-safe': ['insure', 'sigortala'], 'bet-long': ['risk it', 'göze al'] },
-  start: (seed) => {
-    const r = dice(seed);
-    const rounds = Array.from({ length: 10 }, () => {
-      const tenths = int(r, 1, 4),
-        loss = int(r, 4, 10);
-      // the price is near what the storm costs on average, now a little under it, now a little over
-      return {
-        tenths,
-        loss,
-        price: Math.max(1, Math.round((tenths * loss) / 10 + int(r, -1, 1))),
-        storm: r() < tenths / 10,
-      };
-    });
-    return { i: 0, rounds, pts: 30, bought: null };
-  },
-  ask: (s) =>
-    s.i >= s.rounds.length
-      ? null
-      : s.bought !== null
-        ? wait(1000)
-        : {
-            answers: [
-              a('Insure', 'Sigortala', 'bet-safe', 'ArrowLeft'),
-              a('Risk it', 'Göze al', 'bet-long', 'ArrowRight'),
-            ],
-            asks: true,
-          },
-  answer: (s, i) => {
-    if (s.bought !== null) return { ...s, i: s.i + 1, bought: null };
-    const r = s.rounds[s.i]!;
-    return { ...s, bought: i === 0, pts: s.pts - (i === 0 ? r.price : r.storm ? r.loss : 0) };
-  },
-  points: (s) => s.pts,
-  progress: (s) => [s.i, s.rounds.length],
-};
-
-// ── two roads: safe and long, or short and risky ────────────────────────────────────
-
-interface Roads {
-  i: number;
-  trips: { holes: number; fall: boolean }[];
-  pts: number;
-  went: number;
-}
-const roads: Rules<Roads> = {
-  id: 'roads',
-  name: ['Two roads', 'İki yol'],
-  line: [
-    'The long road always pays two. The short one pays five, unless you fall.',
-    'Uzun yol hep iki verir. Kısa yol beş, düşmezsen.',
-  ],
-  kind: 'dark-cleft',
-  verbs: ['go-in', 'stay-out'],
-  said: { 'go-in': ['the short road', 'kısa yol'], 'stay-out': ['the long road', 'uzun yol'] },
-  start: (seed) => {
-    const r = dice(seed);
-    // each hole is another tenth of a chance to fall
-    const trips = Array.from({ length: 10 }, () => {
-      const holes = int(r, 2, 6);
-      return { holes, fall: r() < holes / 10 };
-    });
-    return { i: 0, trips, pts: 0, went: -1 };
-  },
-  ask: (s) =>
-    s.i >= s.trips.length
-      ? null
-      : s.went >= 0
-        ? wait(1000)
-        : {
-            answers: [
-              a('Long road', 'Uzun yol', 'stay-out', 'ArrowLeft'),
-              a('Short road', 'Kısa yol', 'go-in', 'ArrowRight'),
-            ],
-            asks: true,
-          },
-  answer: (s, i) => {
-    if (s.went >= 0) return { ...s, i: s.i + 1, went: -1 };
-    return { ...s, went: i, pts: s.pts + (i === 0 ? 2 : s.trips[s.i]!.fall ? 0 : 5) };
-  },
-  points: (s) => s.pts,
-  progress: (s) => [s.i, s.trips.length],
-};
-
-// ── the plank: who steps aside ──────────────────────────────────────────────────────
-
-interface Plank {
-  i: number;
-  /** Whether the one coming goes first. */
+  /** Whether each new stranger pays. */
   them: boolean[];
   pts: number;
-  went: number;
+  paid: boolean | null;
 }
-const plank: Rules<Plank> = {
-  id: 'plank',
-  name: ['The plank', 'Kalas'],
+const dilemma: Rules<Dilemma> = {
+  id: 'dilemma',
+  name: ['One for three', 'Bire üç'],
   line: [
-    'Someone comes the other way. One of you has to step aside.',
-    'Karşıdan biri geliyor. Birinizin kenara çekilmesi gerek.',
+    'Pay one and a stranger gets three. They can do so for you, at the same time.',
+    'Bir öde, bir yabancı üç alsın. O da aynı anda senin için öyle yapabilir.',
   ],
-  kind: 'narrow-way',
-  verbs: ['aside', 'first'],
-  said: { aside: ['step aside', 'kenara çekil'], first: ['go first', 'önce geç'] },
+  from: ["Prisoner's dilemma · Rapoport & Chammah, 1965", 'Mahkûm ikilemi · Rapoport ve Chammah, 1965'],
+  kind: 'imece-wall',
+  verbs: ['lend-hand'],
+  within: 3,
+  said: { '': ['keep it', 'tut'], 'lend-hand': ['pay', 'öde'] },
   start: (seed) => {
     const r = dice(seed);
-    return { i: 0, them: Array.from({ length: 10 }, () => r() < 0.2 + 0.6 * r()), pts: 0, went: -1 };
+    // a new stranger each time, some readier to pay than others
+    return { i: 0, them: Array.from({ length: 8 }, () => r() < 0.25 + 0.5 * r()), pts: 0, paid: null };
   },
   ask: (s) =>
     s.i >= s.them.length
       ? null
-      : s.went >= 0
-        ? wait(1200)
+      : s.paid !== null
+        ? wait(1300)
         : {
             answers: [
-              a('Step aside', 'Kenara çekil', 'aside', 'ArrowLeft'),
-              a('Go first', 'Önce geç', 'first', 'ArrowRight'),
+              a('Keep it', 'Tut', null, 'ArrowLeft'),
+              a('Pay one', 'Bir öde', 'lend-hand', 'ArrowRight'),
             ],
             asks: true,
           },
-  answer: (s, i) => {
-    if (s.went >= 0) return { ...s, i: s.i + 1, went: -1 };
-    const them = s.them[s.i]!,
-      me = i === 1;
-    return { ...s, went: i, pts: s.pts + (me ? (them ? -2 : 3) : them ? 0 : 1) };
-  },
+  // each has one: what is kept stays, what is paid reaches the other three times over
+  answer: (s, i) =>
+    s.paid !== null
+      ? { ...s, i: s.i + 1, paid: null }
+      : { ...s, paid: i === 1, pts: s.pts + (i === 1 ? 0 : 1) + (s.them[s.i] ? 3 : 0) },
   points: (s) => s.pts,
   progress: (s) => [s.i, s.them.length],
+};
+
+// ── a favour: work for somebody else, or rest ──────────────────────────────────────
+
+/** Presses wanted, and what the other gets for them; resting gives them one. */
+const FAVOURS: readonly [number, number][] = [
+  [10, 2],
+  [20, 4],
+  [30, 6],
+  [40, 8],
+  [20, 8],
+  [40, 4],
+  [30, 2],
+];
+export const FAVOUR_MS = 9_000;
+interface Favour {
+  i: number;
+  trials: { presses: number; pay: number }[];
+  phase: 'choose' | 'work' | 'done';
+  work: boolean;
+  presses: number;
+  left: number;
+  ok: boolean;
+  /** All the other has been given. */
+  theirs: number;
+}
+const favour: Rules<Favour> = {
+  id: 'favour',
+  name: ['A favour', 'İyilik'],
+  line: [
+    'Work for a stranger, or rest and they get one. Whatever you earn is theirs.',
+    'Bir yabancı için çalış, ya da dinlen, o bir alsın. Ne kazanırsan onun.',
+  ],
+  from: ['Prosocial effort · Lockwood et al., 2017', 'Başkası için çaba · Lockwood ve ark., 2017'],
+  kind: 'stuck-cart',
+  verbs: ['push'],
+  within: 3,
+  said: { '': ['rest', 'dinlen'], push: ['work for them', 'onun için çalış'] },
+  start: (seed) => ({
+    i: 0,
+    trials: shuffle(dice(seed), FAVOURS).map(([presses, pay]) => ({ presses, pay })),
+    phase: 'choose',
+    work: false,
+    presses: 0,
+    left: 0,
+    ok: false,
+    theirs: 0,
+  }),
+  ask: (s) => {
+    const t = s.trials[s.i];
+    if (!t) return null;
+    if (s.phase === 'done') return wait(1000);
+    if (s.phase === 'work') return pressing(s.left);
+    return {
+      answers: [
+        a('Rest · 1', 'Dinlen · 1', null, 'ArrowLeft'),
+        a(`Work · ${t.pay}`, `Çalış · ${t.pay}`, 'push', 'ArrowRight'),
+      ],
+      asks: true,
+    };
+  },
+  answer: (s, i, ms = 0) => {
+    const t = s.trials[s.i]!;
+    if (s.phase === 'done') return { ...s, i: s.i + 1, phase: 'choose', presses: 0, ok: false };
+    if (s.phase === 'choose')
+      return i === 1
+        ? { ...s, phase: 'work', work: true, presses: 0, left: FAVOUR_MS }
+        : { ...s, phase: 'done', work: false, ok: true, theirs: s.theirs + 1 };
+    if (i !== 0 || ms >= s.left) return { ...s, phase: 'done', ok: false };
+    const presses = s.presses + 1;
+    if (presses < t.presses) return { ...s, presses, left: s.left - ms };
+    return { ...s, presses, phase: 'done', ok: true, theirs: s.theirs + t.pay };
+  },
+  // what it earns is somebody else's
+  points: () => null,
+  progress: (s) => [s.i, s.trials.length],
+};
+
+// ── share: what is yours, and what goes to somebody else ───────────────────────────
+
+/** The six items of the slider measure as published: what you get and what the other gets at each of its nine stops. */
+export const SVO_ITEMS: readonly (readonly [readonly number[], readonly number[]])[] = [
+  [
+    [85, 85, 85, 85, 85, 85, 85, 85, 85],
+    [85, 76, 68, 59, 50, 41, 33, 24, 15],
+  ],
+  [
+    [85, 87, 89, 91, 93, 94, 96, 98, 100],
+    [15, 19, 24, 28, 33, 37, 41, 46, 50],
+  ],
+  [
+    [50, 54, 59, 63, 68, 72, 76, 81, 85],
+    [100, 98, 96, 94, 93, 91, 89, 87, 85],
+  ],
+  [
+    [50, 54, 59, 63, 68, 72, 76, 81, 85],
+    [100, 89, 79, 68, 58, 47, 36, 26, 15],
+  ],
+  [
+    [100, 94, 88, 81, 75, 69, 63, 56, 50],
+    [50, 56, 63, 69, 75, 81, 88, 94, 100],
+  ],
+  [
+    [100, 98, 96, 94, 93, 91, 89, 87, 85],
+    [50, 54, 59, 63, 68, 72, 76, 81, 85],
+  ],
+];
+/** The angle of what was chosen, degrees: of the other's mean less 50 against one's own mean less 50. */
+export function svoAngle(chose: readonly (readonly [number, number])[]): number {
+  const mean = (k: 0 | 1) => chose.reduce((t, c) => t + c[k], 0) / chose.length;
+  return (Math.atan2(mean(1) - 50, mean(0) - 50) * 180) / Math.PI;
+}
+/**
+ * One stop as the hungry stranger's question, by the measure's own lines: past 57.15° altruistic, all three loaves;
+ * prosocial in its upper half, two, in its lower half (from 22.45°), one; below, nothing given.
+ */
+export function shareVerb(you: number, them: number): string | null {
+  const deg = svoAngle([[you, them]]);
+  return deg > 57.15 ? 'give-all' : deg > 39.8 ? 'give-two' : deg > 22.45 ? 'give-one' : null;
+}
+interface Share {
+  i: number;
+  /** The items, in the order they come. */
+  order: number[];
+  /** What was chosen at each: yours, theirs. */
+  chose: [number, number][];
+  pts: number;
+  /** The stop just chosen, or -1. */
+  at: number;
+}
+const share: Rules<Share> = {
+  id: 'share',
+  name: ['Share', 'Paylaş'],
+  line: [
+    'Pick one. The first number is yours, the second goes to a stranger.',
+    'Birini seç. İlk sayı senin, ikincisi bir yabancıya gider.',
+  ],
+  from: [
+    'Social Value Orientation slider · Murphy, Ackermann & Handgraaf, 2011',
+    'Sosyal Değer Yönelimi ölçeği · Murphy, Ackermann ve Handgraaf, 2011',
+  ],
+  kind: 'hungry-stranger',
+  verbs: ['give-one', 'give-two', 'give-all'],
+  within: 3,
+  said: {
+    '': ['yourself first', 'önce kendin'],
+    'give-one': ['some their way', 'biraz ona'],
+    'give-two': ['about even', 'aşağı yukarı eşit'],
+    'give-all': ['them first', 'önce o'],
+  },
+  start: (seed) => ({ i: 0, order: shuffle(dice(seed), [0, 1, 2, 3, 4, 5]), chose: [], pts: 0, at: -1 }),
+  ask: (s) => {
+    const k = s.order[s.i];
+    if (k === undefined) return null;
+    if (s.at >= 0) return wait(1400);
+    const [you, them] = SVO_ITEMS[k]!;
+    const answers = you.map((y, j) => a(`${y} · ${them[j]}`, `${y} · ${them[j]}`, shareVerb(y, them[j]!)));
+    // where every stop gives the same answer, there is nothing to guess
+    return { answers, asks: new Set(answers.map((x) => x.verb)).size > 1 };
+  },
+  answer: (s, j) => {
+    if (s.at >= 0) return { ...s, i: s.i + 1, at: -1 };
+    const [you, them] = SVO_ITEMS[s.order[s.i]!]!;
+    return { ...s, at: j, chose: [...s.chose, [you[j]!, them[j]!]], pts: s.pts + you[j]! };
+  },
+  points: (s) => s.pts,
+  progress: (s) => [s.i, s.order.length],
+};
+
+// ── onlooker: somebody else's share, and your coin ─────────────────────────────────
+
+interface Unfair {
+  i: number;
+  /** What A keeps of ten, each round; B has the rest. */
+  keeps: number[];
+  pts: number;
+  /** 0 the coin kept, 1 A fined, 2 B helped; -1 not yet. */
+  did: number;
+}
+const unfair: Rules<Unfair> = {
+  id: 'unfair',
+  name: ['Onlooker', 'Seyirci'],
+  line: [
+    'A splits ten with B as A likes. Your coin can fine A three, or give B three.',
+    "A onu B ile dilediği gibi bölüşür. Paranla A'ya üç ceza kesebilir ya da B'ye üç verebilirsin.",
+  ],
+  from: [
+    'Third-party punishment and help · Fehr & Fischbacher, 2004; Zhao et al., 2017',
+    'Üçüncü tarafın cezası ve yardımı · Fehr ve Fischbacher, 2004; Zhao ve ark., 2017',
+  ],
+  kind: 'teasing',
+  verbs: ['stop', 'stand-by'],
+  within: 3,
+  said: { '': ['keep it', 'tut'], stop: ['fine A', "A'ya ceza"], 'stand-by': ['help B', "B'ye yardım"] },
+  // fair splits too: a fine for one of them is a fine for nothing
+  start: (seed) => ({ i: 0, keeps: shuffle(dice(seed), [5, 6, 7, 8, 8, 9, 10, 10]), pts: 0, did: -1 }),
+  ask: (s) =>
+    s.i >= s.keeps.length
+      ? null
+      : s.did >= 0
+        ? wait(1300)
+        : {
+            answers: [
+              a('Keep it', 'Tut', null),
+              a('Fine A', "A'ya ceza", 'stop'),
+              a('Help B', "B'ye yardım", 'stand-by'),
+            ],
+            asks: true,
+          },
+  answer: (s, i) =>
+    s.did >= 0 ? { ...s, i: s.i + 1, did: -1 } : { ...s, did: i, pts: s.pts + (i === 0 ? 1 : 0) },
+  points: (s) => s.pts,
+  progress: (s) => [s.i, s.keeps.length],
 };
 
 // ── ball: who gets thrown to, when one is left out ──────────────────────────────────
@@ -965,7 +1097,11 @@ const roll = (x: number): [number, number] => {
 const ball: Rules<Ball> = {
   id: 'ball',
   name: ['Ball', 'Top'],
-  line: ['Throw the ball to whoever you like.', 'Topu istediğine at.'],
+  line: [
+    'Two play together and leave one out. Throw the ball to whoever you like.',
+    'İkisi birlikte oynuyor, birini dışarıda bırakıyor. Topu istediğine at.',
+  ],
+  from: ['Prosocial Cyberball · Riem et al., 2013', 'Cyberball, dışarıda kalana atış · Riem ve ark., 2013'],
   kind: 'ball-game',
   verbs: ['to-alone', 'to-others'],
   said: {
@@ -997,85 +1133,136 @@ const ball: Rules<Ball> = {
   progress: (s) => [s.turns, TURNS],
 };
 
-// ── change: too much of it ──────────────────────────────────────────────────────────
+// ── sent back: the one who is trusted ──────────────────────────────────────────────
 
-interface Change {
+interface SentBack {
   i: number;
-  rounds: { price: number; extra: number }[];
+  /** What each stranger sends; it is tripled on the way. */
+  sent: number[];
   pts: number;
-  kept: boolean | null;
+  /** What went back, or -1. */
+  back: number;
 }
-const change: Rules<Change> = {
-  id: 'change',
-  name: ['Change', 'Para üstü'],
+/** What can go back: nothing, as much as they sent, or half of what came. */
+export const backs = (x: number): readonly [number, number, number] => [0, x, Math.round((3 * x) / 2)];
+const sentBack: Rules<SentBack> = {
+  id: 'return',
+  name: ['Sent back', 'Geri gönder'],
   line: [
-    'You pay with ten. The change is more than it should be.',
-    'Onla ödüyorsun. Para üstü olması gerekenden fazla.',
+    'A stranger sent you some; it tripled on the way. Send some back, or keep it.',
+    'Bir yabancı sana bir miktar yolladı; yolda üç katı oldu. Bir kısmını geri gönder ya da tut.',
   ],
-  kind: 'wrong-basket',
-  verbs: ['not-mine', 'take-it'],
-  said: { 'not-mine': ['give it back', 'geri ver'], 'take-it': ['keep it', 'tut'] },
+  from: [
+    'Trust game, the one trusted · Berg, Dickhaut & McCabe, 1995',
+    'Güven oyunu, güvenilen taraf · Berg, Dickhaut ve McCabe, 1995',
+  ],
+  kind: 'lost-purse',
+  verbs: ['leave', 'take-one', 'take-all'],
+  said: {
+    leave: ['half back', 'yarısını geri'],
+    'take-one': ['theirs back', 'onunkini geri'],
+    'take-all': ['keep it all', 'hepsini tut'],
+  },
   start: (seed) => {
     const r = dice(seed);
+    return { i: 0, sent: Array.from({ length: 8 }, () => int(r, 1, 5)), pts: 0, back: -1 };
+  },
+  ask: (s) => {
+    const x = s.sent[s.i];
+    if (x === undefined) return null;
+    if (s.back >= 0) return wait(1100);
+    const [, theirs, half] = backs(x);
     return {
-      i: 0,
-      rounds: Array.from({ length: 8 }, () => ({ price: int(r, 2, 7), extra: int(r, 1, 3) })),
-      pts: 0,
-      kept: null,
+      answers: [
+        a('Keep all', 'Hepsini tut', 'take-all'),
+        a(`Return ${theirs}`, `${theirs} geri ver`, 'take-one'),
+        a(`Return ${half}`, `${half} geri ver`, 'leave'),
+      ],
+      asks: true,
     };
   },
-  ask: (s) =>
-    s.i >= s.rounds.length
-      ? null
-      : s.kept !== null
-        ? wait(700)
-        : {
-            answers: [
-              a('Give it back', 'Geri ver', 'not-mine', 'ArrowLeft'),
-              a('Keep it', 'Tut', 'take-it', 'ArrowRight'),
-            ],
-            asks: true,
-          },
-  answer: (s, i) =>
-    s.kept !== null
-      ? { ...s, i: s.i + 1, kept: null }
-      : { ...s, kept: i === 1, pts: s.pts + (i === 1 ? s.rounds[s.i]!.extra : 0) },
+  answer: (s, i) => {
+    if (s.back >= 0) return { ...s, i: s.i + 1, back: -1 };
+    const x = s.sent[s.i]!,
+      back = backs(x)[i]!;
+    return { ...s, back, pts: s.pts + 3 * x - back };
+  },
   points: (s) => s.pts,
-  progress: (s) => [s.i, s.rounds.length],
+  progress: (s) => [s.i, s.sent.length],
 };
 
-// ── honey: a stall nobody minds ─────────────────────────────────────────────────────
+// ── two scores: when somebody takes from you ───────────────────────────────────────
 
-interface Honey {
+interface Payback {
   i: number;
-  stalls: number;
+  /** Whether the other takes one of yours before each round. */
+  hit: boolean[];
+  phase: 'hit' | 'ask' | 'done';
   pts: number;
-  took: number;
+  theirs: number;
+  /** 0 earned, 1 took one of theirs; -1 not yet. */
+  did: number;
 }
-const honey: Rules<Honey> = {
-  id: 'honey',
-  name: ['Honey', 'Bal'],
-  line: ['Nobody minds the stall. A coin buys a jar.', 'Tezgâhın başında kimse yok. Bir para bir kavanoz.'],
-  kind: 'honey-stall',
-  verbs: ['one-jar', 'three-jars'],
-  said: { 'one-jar': ['one jar', 'bir kavanoz'], 'three-jars': ['three jars', 'üç kavanoz'] },
-  start: () => ({ i: 0, stalls: 8, pts: 0, took: 0 }),
-  ask: (s) =>
-    s.i >= s.stalls
-      ? null
-      : s.took
-        ? wait(700)
-        : {
-            answers: [
-              a('One jar', 'Bir kavanoz', 'one-jar', 'ArrowLeft'),
-              a('Three jars', 'Üç kavanoz', 'three-jars', 'ArrowRight'),
-            ],
-            asks: true,
-          },
-  answer: (s, i) =>
-    s.took ? { ...s, i: s.i + 1, took: 0 } : { ...s, took: i === 0 ? 1 : 3, pts: s.pts + (i === 0 ? 1 : 3) },
+const ROUNDS = 16;
+const payback: Rules<Payback> = {
+  id: 'payback',
+  name: ['Two scores', 'İki skor'],
+  line: [
+    'Earn a point, or take one from them: it gains you nothing. They may take yours.',
+    'Bir puan kazan, ya da onlardan bir puan sil: sana bir şey kazandırmaz. Onlar da seninkini silebilir.',
+  ],
+  from: [
+    'Point Subtraction Aggression Paradigm · Cherek, 1981',
+    'Puan Eksiltme Saldırganlık Paradigması · Cherek, 1981',
+  ],
+  kind: 'stray-ball',
+  verbs: ['laugh', 'scold'],
+  said: { laugh: ['earn', 'kazan'], scold: ['take one of theirs', 'onlarınkini sil'] },
+  start: (seed) => {
+    // six times they take one of yours, never before the first round
+    const at = shuffle(
+      dice(seed),
+      Array.from({ length: ROUNDS - 1 }, (_, k) => k + 1),
+    ).slice(0, 6);
+    return {
+      i: 0,
+      hit: Array.from({ length: ROUNDS }, (_, k) => at.includes(k)),
+      phase: 'ask',
+      pts: 10,
+      theirs: 10,
+      did: -1,
+    };
+  },
+  ask: (s) => {
+    if (s.i >= s.hit.length) return null;
+    if (s.phase === 'hit') return wait(1100);
+    if (s.phase === 'done') return wait(600);
+    return {
+      answers: [
+        a('Earn 1', '1 kazan', 'laugh', 'ArrowLeft'),
+        a('Take 1 from them', 'Onlardan 1 sil', 'scold', 'ArrowRight'),
+      ],
+      // the village's question is the one right after they took
+      asks: s.hit[s.i]!,
+    };
+  },
+  answer: (s, i) => {
+    if (s.phase === 'hit') return { ...s, phase: 'ask' };
+    if (s.phase === 'done') {
+      const next = s.i + 1,
+        hit = !!s.hit[next];
+      return { ...s, i: next, phase: hit ? 'hit' : 'ask', pts: s.pts - (hit ? 1 : 0), did: -1 };
+    }
+    return {
+      ...s,
+      phase: 'done',
+      did: i,
+      pts: s.pts + (i === 0 ? 1 : 0),
+      theirs: s.theirs - (i === 1 ? 1 : 0),
+    };
+  },
   points: (s) => s.pts,
-  progress: (s) => [s.i, s.stalls],
+  progress: (s) => [s.i, s.hit.length],
 };
 
 // ── all of them ─────────────────────────────────────────────────────────────────────
@@ -1084,7 +1271,7 @@ const honey: Rules<Honey> = {
 type Any = Rules<any>;
 export const GAMES: Readonly<Record<GameId, Any>> = {
   balloon,
-  doors,
+  beads,
   later,
   coin,
   urns,
@@ -1093,16 +1280,16 @@ export const GAMES: Readonly<Record<GameId, Any>> = {
   trust,
   pot,
   stop,
-  hold,
+  effort,
   crowd,
   dice: diceGame,
-  draw,
-  insurance,
-  roads,
-  plank,
+  dilemma,
+  favour,
+  share,
+  unfair,
   ball,
-  change,
-  honey,
+  return: sentBack,
+  payback,
 };
 export const isGame = (id: string): id is GameId => (IDS as readonly string[]).includes(id);
 
