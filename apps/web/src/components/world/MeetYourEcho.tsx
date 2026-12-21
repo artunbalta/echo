@@ -463,9 +463,10 @@ function Encounter({ world, env, consent, visit, memory }: Props) {
             </button>
           )}
         </div>
+        {/* the way on from the world is a game, never the old ferry's questions (C136) */}
         {!count && (
-          <a href="/echo/first" className={css.first}>
-            {choose("Arkadaşınla ayrı bir tur oyna", "Start a separate round with a friend")}
+          <a href="/games" className={css.first}>
+            {choose("Ya da bir oyun oyna", "Or play a game")}
           </a>
         )}
       </>

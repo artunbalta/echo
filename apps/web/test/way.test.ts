@@ -8,6 +8,7 @@ import Teams from '../src/components/landing/Teams';
 import Loss, { type LossCurve } from '../src/components/live/Loss';
 import Inside from '../src/components/street/Inside';
 import KnowsYou, { KNOWS_AT, knowsStep } from '../src/components/world/KnowsYou';
+import PreviewGate from '../src/components/world/PreviewGate';
 import type { Where } from '../src/components/Connect';
 
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
@@ -137,16 +138,35 @@ describe('play', () => {
     const found = (readdirSync(root, { recursive: true }) as string[])
       .filter((f) => /\.tsx?$/.test(f) && !f.startsWith('app/(site)/play/'))
       .filter((f) => ferry.test(readFileSync(new URL(f, root), 'utf8')));
-    // only from inside the ferry itself, and for the owner of a duel crossing it again
-    expect(found.sort()).toEqual(['components/game/Duel.tsx', 'components/game/Result.tsx']);
-    expect(src('components/game/Duel.tsx')).toContain("d.mine ? '/play' : OPEN_VILLAGE_PATH");
+    // nothing leads there any more, not the ferry's own result and not the owner of a duel (2026-12-21)
+    expect(found).toEqual([]);
+    expect(src('components/game/Duel.tsx')).toContain('href={OPEN_VILLAGE_PATH}');
     for (const f of [
       'components/landing/Hero.tsx',
       'app/(site)/c/[id]/page.tsx',
       'app/(site)/me/page.tsx',
       'components/world/VillageLoad.tsx',
+      'components/world/PreviewGate.tsx',
     ])
       expect(src(f), f).not.toMatch(/Last Ferry|Son Vapur/);
+  });
+  it('asks nobody the sixteen: the address goes on to the games, five more go there too, a friend’s old link to where it was written', () => {
+    const page = src('app/(site)/play/page.tsx');
+    expect(page).toContain("if (kind === 'more') redirect('/games');");
+    expect(page).toContain("if (kind === 'onboarding' && !past?.ok) return <Away />;");
+    expect(page).toContain("'/echo/first'+location.hash:'/games'");
+  });
+  it('never sends the world to the old ferry: not the card after a look, not meeting your echo, not leaving', () => {
+    const gate = draw(PreviewGate, { why: 'ended', cell: '84dcee5ffffffff', onEnter: () => {} });
+    expect(gate).toContain('href="/games"');
+    expect(gate).toContain('>Forenod</a>');
+    expect(gate).not.toMatch(/href="\/echo/);
+    expect(gate).toContain('data-try-echo');
+    expect(draw(PreviewGate, { why: 'unavailable', cell: '84dcee5ffffffff', onEnter: () => {} })).toContain(
+      'data-gate-games',
+    );
+    expect(src('components/world/MeetYourEcho.tsx')).not.toContain('/echo/first');
+    expect(src('components/planet/ParcelCanvas.tsx')).not.toMatch(/assign\("\/echo"\)/);
   });
   it('has the games one press away: in the bar after the world, on the page about you, under a shared number, and when the village will not open', () => {
     expect(src('components/Site.tsx')).toMatch(

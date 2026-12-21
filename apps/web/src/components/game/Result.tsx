@@ -306,9 +306,10 @@ export default function Result({
     `Forenod ${n} seçimimin ${k} tanesini bildi. Seninkileri bilebilir mi?`,
   );
   const share = async () => (await ask<{ url: string }>('/game/share', { session: r.session })).url;
+  // what comes after is a game, never five more of the ferry's questions (C136)
   const more = (
-    <a className="btn" href="/play?more=1">
-      {t('Five more', 'Beş seçim daha')} <Icon />
+    <a className="btn" href="/games">
+      {t('Play a game', 'Bir oyun oyna')} <Icon />
     </a>
   );
   return (
@@ -366,8 +367,8 @@ export default function Result({
                 )}
                 <p className={s.links}>
                   {(turn || first || r.kind === 'daily') && (
-                    <a className="link" href="/play?more=1">
-                      {t('Five more', 'Beş seçim daha')}
+                    <a className="link" href="/games">
+                      {t('Play a game', 'Bir oyun oyna')}
                     </a>
                   )}
                   <Link className="link" href="/me" prefetch={false}>
@@ -379,8 +380,8 @@ export default function Result({
               <>
                 <Save lang={lang} github={github} />
                 <p className={s.links}>
-                  <a className="link" href="/play?more=1">
-                    {t('Five more first', 'Önce beş seçim daha')}
+                  <a className="link" href="/games">
+                    {t('A game first', 'Önce bir oyun')}
                   </a>
                   <Link className="link" href="/me" prefetch={false}>
                     {t('See all of you', 'Hepsini gör')}

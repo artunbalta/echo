@@ -680,7 +680,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
               <MeetYourEcho memory={visit.enabled?visit.state:undefined} visit={visit.result} key={here} world={world.current} env={envelopes} consent={preview ? "declined" : consent} />
             </Suspense>
           ) : null}
-          {cards ? <EnvelopeAsides env={envelopes} coarse={coarse} leaving={leaving} onStay={() => setLeaving(false)} onLeave={() => window.location.assign("/echo")} /> : null}
+          {cards ? <EnvelopeAsides env={envelopes} coarse={coarse} leaving={leaving} onStay={() => setLeaving(false)} onLeave={() => window.location.assign("/")} /> : null}
         </>
       )}
       <ReportPanel cell={here} />

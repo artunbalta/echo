@@ -1,12 +1,34 @@
 "use client";
 
+import Link from "next/link";
 import { LetterLink, useCrossing } from "@/components/first/Crossing";
 import { useEffect } from "react";
 import KeepParcel from "@/components/site/KeepParcel";
-import { PrintHeader } from "@/components/site/PrintNav";
+import site from "@/components/Site.module.css";
 import { useLang } from "@/lib/lang";
+import { OPEN_VILLAGE_PATH } from "@/lib/openVillage";
 import { step } from "@/lib/steps";
 import { PREVIEW_SECONDS } from "@/lib/preview";
+
+/**
+ * The site's own bar, as on every Forenod page. Where the world stood is still the site, so the way on from here is the
+ * world or a game, never the old ferry's questions (C136).
+ */
+function Bar({ tr }: { tr: boolean }) {
+  return (
+    <header className={site.header}>
+      <Link className={site.logo} href="/">
+        Forenod
+      </Link>
+      <nav aria-label={tr ? "Ana menü" : "Main"}>
+        <Link href={OPEN_VILLAGE_PATH} prefetch={false}>{tr ? "Dünya" : "World"}</Link>
+        <Link href="/games" prefetch={false}>{tr ? "Oyunlar" : "Games"}</Link>
+        <Link href="/pricing" prefetch={false}>{tr ? "Fiyat" : "Pricing"}</Link>
+        <Link href="/signin" prefetch={false}>{tr ? "Giriş" : "Sign in"}</Link>
+      </nav>
+    </header>
+  );
+}
 
 type Props = {
   /** Why the village is not what they are looking at: the look is over, it will not open here, or it is slow. */
@@ -32,7 +54,7 @@ export default function PreviewGate({ why, cell, onEnter, ready }: Props) {
   }[why];
   return (
     <div data-preview-gate={why} className="absolute inset-0 overflow-y-auto bg-white text-black">
-      <PrintHeader/>
+      <Bar tr={tr} />
       <div className="mx-auto my-[4dvh] w-[88vw] max-w-[680px] pb-10">
         {why === "ended" && (
           <p className="mb-4 text-base tracking-tight">{tr ? PREVIEW_SECONDS + " saniyelik köy turu bitti." : "Your " + PREVIEW_SECONDS + "-second village visit has ended."}</p>
@@ -67,7 +89,7 @@ export default function PreviewGate({ why, cell, onEnter, ready }: Props) {
           ) : round ? (
             <LetterLink className={link} />
           ) : (
-            <a href="/echo/first#play" className={link}>{tr ? "Hikâyeyi oyna" : "Play the story"}</a>
+            <a data-gate-games href="/games" className={link}>{tr ? "Bir oyun oyna" : "Play a game"}</a>
           )}
         </div>
         )}

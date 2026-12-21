@@ -125,8 +125,10 @@ export default function Duel({
                 </div>
               </div>
               <div className={s.onward}>
-                <Link className="btn" href={d.mine ? '/play' : OPEN_VILLAGE_PATH} prefetch={false}>
-                  {d.mine ? t('Cross again', 'Yeniden geç') : t('Can it call yours?', 'Seninkini bilir mi?')}{' '}
+                <Link className="btn" href={OPEN_VILLAGE_PATH} prefetch={false}>
+                  {d.mine
+                    ? t('Enter the world', 'Dünyaya gir')
+                    : t('Can it call yours?', 'Seninkini bilir mi?')}{' '}
                   <Icon />
                 </Link>
               </div>

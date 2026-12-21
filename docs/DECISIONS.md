@@ -8178,3 +8178,20 @@ choice before it is, and the clock is the page's, as in Stop!.
 
 Open: which moment each task asks is ours, not the studies'. Whether wanting another bead is learned well as climbing to look out,
 or a fine as telling teasers to stop, has not been measured, and nobody real has played the eight new games.
+
+## C136 — Nobody is asked the ferry's sixteen
+
+On the live site the ferry's questions could still be met (2026-12-21), and they are not wanted. The way there: on the live site the
+world is a look of thirty seconds (C97), and the card after it still had ECHO's bar and "Play the story", both into the old ferry.
+
+- The card after a look, and the one for a village that will not open, have the site's own bar and "Play a game", to `/games`.
+  "Try my Echo" stays.
+- `/play` with nothing after it asks nothing. It goes on to the games, or, for a link from the first Last Ferry (`#reply`,
+  `#ticket`, `#letters`, `#compare`, `#invite`), to where that was written, as before; the fragment never reaches a server, so the
+  page says it. `/first` comes the same way. `/play?more=1` is sent to the games by the server. A result already had still opens.
+- After a result, "Five more" is "Play a game". The owner of a duel goes into the world, as everybody else does.
+- In the world, meeting your echo with nothing in it yet offers a game, not a round of the old ferry with a friend. Leaving with
+  letters still sealed goes to the front page, as Exit does, not to ECHO's.
+- What stays: an agent's own questions (`/play?turn=1`, `?back=1`) and the day's three (`?daily=1`), which are asked of somebody
+  signed in, about their own agent or week. What an agent is told once, "Forenod learns them from a short game", still names
+  `/play`, which now opens the games, so nothing an agent reads has changed.
