@@ -6,6 +6,8 @@ How each was read is marked. **[text]**: the full text was open and the passages
 
 Under each: what it shows, with the number and where it stands; then how the work here differs.
 
+Which behaviours research ties to personality, channel by channel, with 166 checked sources and what the village records against them: [SIGNALS.md](SIGNALS.md).
+
 ## 1. One person out of many, from what they do
 
 **Omi, Caccia, Sarkar, Ash, Sen (2025). Generative Modeling of Individual Behavior at Scale. arXiv:2502.14998.** [text]
