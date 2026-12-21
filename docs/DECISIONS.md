@@ -7999,7 +7999,9 @@ learns from and the village without a screen go by, stay as their day and roundY
 room had moved those too: five tests of the village without a screen failed, a page left open over midnight drew
 somebody 0.27 m from where a page opened in the morning did, and a tick written here differed from the page's in 816 of
 237,600 looks. Two who find themselves inside each other part at 2.5 m/s at most; out at once, it had been a leap of
-0.55 m in a tenth of a second.
+0.55 m in a tenth of a second. Out of the stranger's way they still go at once, at the stranger's own pace, as in
+roundYou. A test of the page itself (`lives.test.ts`) stands at the well on four evenings, when the day puts people on
+one another's way home: 26 times two were closer than half a metre where their days had them, and none as drawn.
 
 ## C134 — Twenty small games beside the village
 

@@ -36,7 +36,7 @@ const MOST_M = 1.4;
 /**
  * The fastest anybody is moved out of somebody else, metres a second: a quick shuffle aside, never a leap. Two who
  * find themselves inside each other at once (one comes into sight there, or the day sets both on one spot) part
- * within a few frames.
+ * within a few frames. Out of the stranger's way they go at once, at the stranger's own pace, as in `roundYou`.
  */
 export const OUT_MPS = 2.5;
 /** A body not put for this long has gone. */
@@ -85,7 +85,7 @@ export class PersonalSpace {
     const px = x + o.x, py = y + o.y;
     // Seen in good time: the most this walker has to step aside for anybody in their way.
     let want = 0;
-    let pushX = 0, pushY = 0;
+    let pushX = 0, pushY = 0, awayX = 0, awayY = 0;
     for (const [other, b] of this.bodies) {
       if (other === id) continue;
       if (now - b.at > STALE_S) {
@@ -117,15 +117,20 @@ export class PersonalSpace {
           ey /= d;
         }
         const share = b.fixed ? 1 : 0.5;
-        pushX += ex * (room - d) * share;
-        pushY += ey * (room - d) * share;
+        if (b.stranger) {
+          awayX += ex * (room - d);
+          awayY += ey * (room - d);
+        } else {
+          pushX += ex * (room - d) * share;
+          pushY += ey * (room - d) * share;
+        }
       }
     }
     if (want !== 0) {
       const step = Math.sign(want) * Math.min(Math.abs(want), SHIFT_MPS * dt);
       o.x += lx * step;
       o.y += ly * step;
-    } else if (pushX === 0 && pushY === 0) {
+    } else if (pushX === 0 && pushY === 0 && awayX === 0 && awayY === 0) {
       // Room again: back towards their own way, unhurried, but not into anybody.
       const len = Math.hypot(o.x, o.y);
       if (len > 0) {
@@ -142,8 +147,8 @@ export class PersonalSpace {
       pushX *= most / pushed;
       pushY *= most / pushed;
     }
-    o.x += pushX;
-    o.y += pushY;
+    o.x += pushX + awayX;
+    o.y += pushY + awayY;
     const len = Math.hypot(o.x, o.y);
     if (len > MOST_M) {
       o.x *= MOST_M / len;

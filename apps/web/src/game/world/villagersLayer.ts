@@ -215,6 +215,11 @@ export interface VillagersLayer extends WorldLayer {
    */
   each(visit: (id: string, x: number, y: number, heading: number, speedMps: number) => void): void;
   /**
+   * The same people as the eye sees them (C132): where each body was drawn last frame, which keeps a little room from
+   * everybody else's. Planet-local metres. `each` says where they are; this is only where they are drawn.
+   */
+  eachDrawn(visit: (id: string, x: number, y: number, activity: string) => void): void;
+  /**
    * A household's boat is out with the stranger (C45): its mooring is drawn empty, in this view only,
    * until `lend(null)`. The schedule — the family's fisher rowing out at dawn — is untouched.
    */
@@ -1165,6 +1170,10 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
       visitor = visit;
       lastAt.forEach(show);
       visitor = null;
+    },
+    eachDrawn(visit) {
+      // scene x is local x, scene z is local y turned south (`frame.fromLocalM`)
+      lastAt.forEach((at, id) => void (at.activity !== "sleep" && visit(id, at.sx, -at.sz, at.activity)));
     },
     host(id, plot) {
       hosting = id !== null && plot !== null ? { id, plot } : null;

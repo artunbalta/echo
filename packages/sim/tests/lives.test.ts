@@ -331,6 +331,42 @@ test("a day keeps its network to its end, and a page left open over midnight is 
   leave(a, b);
 });
 
+test("C132: the people of the village are drawn with room between them, and are where their day has them", async (t) => {
+  withWorker(null);
+  const FIXED = new Set(["sit", "work", "stoop", "fish", "row"]);
+  let close = 0, seenClose = 0, pairs = 0, stranger = Infinity, most = 0;
+  // evenings, when the day puts people on one another's way home
+  for (const [hour01, dx, dy] of [[0.73, 2, 2], [0.75, -3, 1], [0.79, 0, -3], [0.8, 2, 2]] as const) {
+    const p = await mountPage({ hour01 });
+    stand(p, dx, dy);
+    await run([p], 12, (k) => {
+      if (k < 20) return; // two seconds to come into sight and settle
+      const where = drawn(p), eye: { id: string; x: number; y: number; fixed: boolean }[] = [];
+      p.people.eachDrawn((id, x, y, activity) => eye.push({ id, x, y, fixed: FIXED.has(activity) }));
+      for (let i = 0; i < eye.length; i++)
+        for (let j = i + 1; j < eye.length; j++) {
+          const a = eye[i]!, b = eye[j]!, u = where.get(a.id), v = where.get(b.id);
+          if ((a.fixed && b.fixed) || !u || !v) continue;
+          pairs++;
+          if (Math.hypot(u.x - v.x, u.y - v.y) < 0.5) close++;
+          if (Math.hypot(a.x - b.x, a.y - b.y) < 0.5) seenClose++;
+        }
+      const me = { x: p.me.x * TILE_M, y: -p.me.y * TILE_M };
+      for (const a of eye) {
+        stranger = Math.min(stranger, Math.hypot(a.x - me.x, a.y - me.y));
+        const u = where.get(a.id);
+        if (u) most = Math.max(most, Math.hypot(a.x - u.x, a.y - u.y));
+      }
+    });
+    leave(p);
+  }
+  t.diagnostic(`${pairs} pairs looked at: ${close} closer than 0.5 m where their days have them, ${seenClose} as they are drawn; the stranger ${stranger.toFixed(2)} m from the nearest body; drawn at most ${most.toFixed(2)} m from where they are`);
+  assert.ok(close >= 15, `the day put only ${close} pairs inside each other: nothing was tried`);
+  assert.ok(seenClose * 10 <= close, `${seenClose} of ${close} still drawn inside each other`);
+  assert.ok(stranger >= 0.5, `somebody was drawn ${stranger.toFixed(2)} m from the stranger`);
+  assert.ok(most <= 1.4 + 1e-9, `somebody was drawn ${most.toFixed(2)} m from where they are`);
+});
+
 test("T2: a frame of the villagers takes at most 0.3 ms longer at the 95th percentile", async (t) => {
   withWorker(), says.set(LIST, [{ from: 0, net: NET }]);
   const at = { cell: CELLS[7], hour01: 0.7 }, a = await mountPage(at), thread = Thread.last;

@@ -109,3 +109,17 @@ test("C132: two who find themselves inside each other part at a quick shuffle, n
   assert.ok(most <= 0.26 && OUT_MPS * DT10 <= 0.26, `one of them moved ${most.toFixed(2)} m in a tenth of a second`);
   assert.ok(apartAt > 0 && apartAt - 0.3 <= 0.5, `apart only at ${apartAt.toFixed(1)} s`);
 });
+
+test("C132: the stranger who runs up to somebody standing is never inside them: out of the stranger's way they go at once", () => {
+  // the stranger runs at five metres a second and stops where the other's day has them standing
+  const space = new PersonalSpace(), out = { x: 0, y: 0 };
+  let least = Infinity;
+  for (let k = 0; k <= 90; k++) {
+    const t = k * DT, sx = Math.min(0, -2 + 5 * t);
+    space.stranger(sx, 0.02, t);
+    space.keep("stander", 0, 0, BODY_M, Math.PI / 2, false, false, DT, t, out);
+    space.put("stander", out.x, out.y, BODY_M, Math.PI / 2, false, false, t);
+    least = Math.min(least, gap(out, { x: sx, y: 0.02 }));
+  }
+  assert.ok(least >= BODY_M + STRANGER_M + GROUP_GAP_M - 1e-9, `the stranger was ${least.toFixed(2)} m from somebody's middle`);
+});
