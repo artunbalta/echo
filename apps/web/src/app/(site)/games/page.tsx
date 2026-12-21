@@ -2,28 +2,36 @@ import type { Metadata } from 'next';
 import { here } from '@/server/lang';
 import { Arrow, Paper } from '@/components/Site';
 import { backOf } from '@/components/games/back';
-import { Stage } from '@/components/games/draw';
-import { GAMES, IDS, type GameId } from '@/components/games/rules';
+import Evidence from '@/components/games/Evidence';
+import Thumb from '@/components/games/Thumb';
+import { FAMILIES, GAMES, IDS } from '@/components/games/list';
 import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import s from '@/components/games/Games.module.css';
-
-/** What a game first shows that is something: past a first moment of nothing, as Stop!'s blank before its first shape. */
-function first(id: GameId) {
-  const g = GAMES[id],
-    st = g.start(1),
-    ask = g.ask(st);
-  return ask && !ask.answers.length ? g.answer(st, -1) : st;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await here();
   return {
     title: t('Games', 'Oyunlar'),
     description: t(
-      'Twenty small games from published studies, beside the village. Each asks what the village asks, and your echo learns from your answers.',
-      'Köyün yanında, yayımlanmış çalışmalardan yirmi küçük oyun. Her biri köyün sorduğunu sorar, yankın da cevaplarından öğrenir.',
+      'Thirteen games made from the tasks research uses to see how people decide. Ten of them teach your echo.',
+      'Araştırmanın insanların nasıl karar verdiğini görmek için kullandığı görevlerden yapılmış on üç oyun. On tanesi yankına öğretir.',
     ),
   };
+}
+
+/** Empty cells that close a family's last row, one set for each width the grid has (4, 3 or 2 across). */
+function fill(n: number, family: string) {
+  return ([4, 3, 2] as const)
+    .map((across) => [across, (across - (n % across)) % across] as const)
+    .filter(([, span]) => span > 0)
+    .map(([across, span]) => (
+      <i
+        key={`${family}-gap-${across}`}
+        aria-hidden
+        className={`${s.gap} ${s[`gap${across}`]}`}
+        style={{ gridColumn: `span ${span}` }}
+      />
+    ));
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ back?: string }> }) {
@@ -35,11 +43,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
       <div className={s.all}>
         <div className={s.top}>
           <div>
-            <h1>{t('Twenty small games from research.', 'Araştırmalardan yirmi küçük oyun.')}</h1>
+            <h1>{t('Games from research.', 'Araştırmadan oyunlar.')}</h1>
             <p>
               {t(
-                'Each is a task from a published study, named under it. Your echo learns from each, and learns you best in the village.',
-                'Her biri yayımlanmış bir çalışmadan, adı altında. Yankın her birinden öğrenir, seni en iyi köyde öğrenir.',
+                'Each is a task researchers use to see how people decide, made into a game. Ten of them teach your echo, which learns you best in the village.',
+                'Her biri araştırmacıların insanların nasıl karar verdiğini görmek için kullandığı bir görev, oyun olarak. On tanesi yankına öğretir; yankın seni en iyi köyde öğrenir.',
               )}
             </p>
           </div>
@@ -48,23 +56,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
           </a>
         </div>
         <div className={s.grid}>
-          {IDS.map((id) => {
-            const g = GAMES[id];
-            return (
-              <a
-                key={id}
-                className={s.card}
-                href={`/games/${id}${back ? `?back=${encodeURIComponent(back)}` : ''}`}
-              >
-                <Stage id={id} st={first(id)} label="" />
-                <b>{g.name[tr]}</b>
-                <span>{g.line[tr]}</span>
-                <small>{g.from[tr]}</small>
-              </a>
-            );
-          })}
+          {FAMILIES.map((f) => [
+            <div key={f.id} className={s.family} data-family={f.id}>
+              <h2>{f.name[tr]}</h2>
+              <p>{f.line[tr]}</p>
+            </div>,
+            ...IDS.filter((id) => GAMES[id].family === f.id).map((id) => {
+              const g = GAMES[id];
+              return (
+                <a
+                  key={id}
+                  className={s.card}
+                  data-card={id}
+                  href={`/games/${id}${back ? `?back=${encodeURIComponent(back)}` : ''}`}
+                >
+                  <Thumb id={id} lang={lang} />
+                  <b>{g.name[tr]}</b>
+                  <span>{g.line[tr]}</span>
+                  <small>{g.from[tr]}</small>
+                </a>
+              );
+            }),
+            ...fill(IDS.filter((id) => GAMES[id].family === f.id).length, f.id),
+          ])}
         </div>
       </div>
+      <Evidence lang={lang} />
     </Paper>
   );
 }

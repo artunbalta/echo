@@ -2,14 +2,14 @@
 
 /**
  * "Another game" (C134): a slim tab at the left edge of the open world, for whoever is tired of it for a minute. It opens
- * the twenty small games; each is played on a page of its own, and comes back here after. The world stays where somebody
+ * the games (C138); each is played on a page of its own, and comes back here after. The world stays where somebody
  * is learned best: a game teaches the same point, one answer at a time, and only with the same yes.
  *
  * Black ink on white, as the site is, whatever the world is painted in around it.
  */
 import { useEffect, useState } from "react";
 
-import { GAMES, IDS } from "@/components/games/rules";
+import { GAMES, IDS } from "@/components/games/list";
 import { useLang } from "@/lib/lang";
 
 const FACE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -36,7 +36,7 @@ export default function GamesRail() {
             </a>
           ))}
           <a href={`/games?back=${back}`} className="block px-4 py-[10px] text-[14px] text-black underline underline-offset-4 hover:no-underline md:py-[7px]">
-            {tr ? "Yirmisi bir arada" : "All twenty"}
+            {tr ? "Hepsi bir arada" : "All of them"}
           </a>
         </nav>
       ) : null}

@@ -1,5 +1,5 @@
 /**
- * The games beside the village (C134), from the page's side and the worker's: a game's answer reaches the network and the
+ * The games beside the village (C134, C138), from the page's side and the worker's: a game's answer reaches the network and the
  * record as the village's acts do, under a session of its own that nothing which counts visits counts; nothing is weighed,
  * taught or kept without a yes, or after a "stop"; a point built again from the record learns the games' answers again; and
  * nothing a game is made of can send anything anywhere.
@@ -20,7 +20,7 @@ import { Brain, type Talks } from "../src/lib/brain/client";
 import { GAMES } from "../src/lib/brain/games";
 import { Mind, type FromMind, type ToMind } from "../src/lib/brain/mind";
 import type { KeptEvents, KeptMinute, KeptPoint, KeptSession, Store } from "../src/lib/brain/store";
-import { GAMES as RULES, IDS } from "../src/components/games/rules";
+import { GAMES as RULES, IDS } from "../src/components/games/list";
 
 const weights = JSON.parse(readFileSync(resolve(import.meta.dirname, "../public/brain/v1.json"), "utf8")) as Weights;
 const breathe = (ms = 0) => new Promise<void>((on) => setTimeout(on, ms));
@@ -185,11 +185,13 @@ test("without a yes, after a stop, or once it cannot run: nothing is weighed, ta
 });
 
 test("nothing a game is made of can send anything anywhere: no request, no beacon, no socket", () => {
-  const files = [resolve(import.meta.dirname, "../src/lib/brain/games.ts"), ...readdirSync(resolve(import.meta.dirname, "../src/components/games")).map((f) => resolve(import.meta.dirname, "../src/components/games", f)), resolve(import.meta.dirname, "../src/components/world/GamesRail.tsx")];
+  const root = resolve(import.meta.dirname, "../src/components/games");
+  const files = [resolve(import.meta.dirname, "../src/lib/brain/games.ts"), ...readdirSync(root, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => resolve(f.parentPath, f.name)), resolve(import.meta.dirname, "../src/components/world/GamesRail.tsx")];
   for (const f of files) {
     const text = readFileSync(f, "utf8");
     for (const way of ["fetch(", "sendBeacon", "XMLHttpRequest", "WebSocket", "EventSource", "/api/"]) assert.ok(!text.includes(way), `${f} has ${way}`);
   }
-  assert.equal(IDS.length, 20);
-  for (const id of IDS) assert.doesNotThrow(() => gameMoment(RULES[id].kind, RULES[id].verbs), id);
+  assert.ok(files.length > 20, "the games' files were not all read");
+  assert.equal(IDS.length, 13);
+  for (const id of IDS) for (const m of RULES[id].moments) assert.doesNotThrow(() => gameMoment(m.kind, m.verbs), `${id} ${m.kind}`);
 });

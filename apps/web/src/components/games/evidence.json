@@ -1,0 +1,11 @@
+{
+  "source": "research/deeds/runs/fingerprint-results.json",
+  "people": 150,
+  "among": 522,
+  "days": 111,
+  "rows": [
+    { "set": "deeds", "tasks": 37, "found": 83, "foundAmongAll": 60 },
+    { "set": "game tasks", "tasks": 10, "found": 43, "foundAmongAll": 23 },
+    { "set": "five traits", "tasks": 1, "found": 40, "foundAmongAll": 17 }
+  ]
+}

@@ -8209,3 +8209,72 @@ watches; without one nothing is learned, as before.
   behaves as before.
 - The look, its gate and the waitlist stay as they were, for the day turns are wanted again. No link into the village names
   seconds any more: ECHO's parked front page and its footer say "Walk the village" / "Köyü gez".
+
+## C138 — Thirteen games from research, played as games
+
+The twenty games of C134 and C135 read as a form: two buttons, the same question eight or ten times, and points with no
+reason to give or to wait. The cause was C134's rule that every game ask one of the village's moments. Each game that had
+none (a tower, pairs) gave way, and only single decisions were left. So the games are made again from the tasks research
+uses most, and they are played as games: one goal in a line, choices that cost something either way, neighbours and odds
+that answer back, many short rounds that are never quite the same, a picture that moves where the game moves, and at the
+end two or three plain facts of what was done, in the study's own measures.
+
+The hiring games were looked at first. They are lab tasks in costume, as these are. Pymetrics's twelve are the balloon
+(BART), the trust game, the dictator game, go/no-go, a flanker task, digit span, the effort task, the tower of London and
+others; Arctic Shores has a balloon, faces to read and the Iowa gambling task; McKinsey's Solve is a data case and a
+puzzle of an ecosystem. What they publish of their validity is little and mostly their own. What is not taken from them
+is a score fitted to an employer's best people: no trait is shown here, and nothing is said about work.
+
+Thirteen, in three families:
+
+| Family | Game | Taken from | What is played | The village's moment |
+|---|---|---|---|---|
+| Chance and time | The balloon | Balloon analogue risk task (Lejuez et al., 2002) | Eighteen balloons, a coin a pump, banked before they burst; the striped ones burst by the twelfth pump | the fisher's bet, once a balloon |
+| | Two lakes | Horizon task (Wilson et al., 2014) | Ten days of two new lakes: four casts are made for you, then you cast once or six times | the dark cleft, on the first cast of a day whose lakes are known unequally |
+| | Black or white | Information sampling task (Clark et al., 2006) | Boxes of a five by five grid opened until you say which colour is more; in the costly rounds each box takes ten from the prize | the lookout rock, at every box while both are open |
+| | The orchard | Experiential discounting task (Reynolds & Schiffbauer, 2004) | Some apples now, or ten from the tree after 3, 7 or 14 seconds, really waited | the seed offered, at every choice |
+| Other people | Trust | Trust game (Berg, Dickhaut & McCabe, 1995) | Twelve sendings to four neighbours who send back in four ways, then four rounds of sending back | the raft, at each sending; the lost purse, at each sending back |
+| | The common field | Public goods game (Fehr & Gächter, 2000), with the kinds of people of Fischbacher, Gächter & Fehr (2001) | Ten seasons with three neighbours; a seed put in comes back as 1.6, shared by the four; fines from the sixth | the wall, each season |
+| | Split | Ultimatum game (Güth, Schmittberger & Schwarze, 1982), with neighbours as in Oosterbeek et al. (2004) | Six splits of ten fish made and six answered | the rude bump, where you are offered |
+| | The boats | Asch's lines (1956) | Twelve turns; on seven, the four who answer first choose the same wrong boat | the boats, on those seven |
+| | The race | Willingness to compete (Niederle & Vesterlund, 2007) | Sums against a clock of 25 seconds: paid by the sum, then a race of four, then your choice | the narrow way, at that choice |
+| The mind at work | Towers | Tower of London (Shallice, 1982) | Twelve problems of two to six moves: three balls on three pegs made to look like a small picture, the fewest moves beside the moves made | none |
+| | Lanterns | Corsi's blocks (Corsi, 1972), where Kessels et al. (2000) measured them | A row of lanterns lights up and is lit again in order; it grows by one while it is held | none |
+| | Sorting | Wisconsin card sorting (Grant & Berg, 1948) | Each card put with one of four by a rule that is never said, and changes after six right | none |
+| | Stop! | Stop-signal task (Logan & Cowan, 1984), run as Verbruggen et al. (2019) say | Tap the side a fish jumps on within a second; on a quarter of the turns a bell rings, and the hand holds | the well's queue, on the bell turns only |
+
+Ten of the thirteen teach the echo, and `/games` says so. Towers, lanterns and sorting ask nothing of the village: planning,
+holding a row in mind and finding a rule are not among its moments, and v1 has no new kinds or verbs. They are there for
+the player, and their facts are the tasks' own measures: problems solved in the fewest moves, the longest row held, the
+rules found and the cards that still went by an old one. Stop! asks the queue as C134's did, but only when the bell is
+drawn, since a guess sealed at the start of a turn would say which turns have one, and it says only whether it was called.
+
+What keeps a game a game:
+
+- Nobody wins by pressing at random. In the race a wrong sum costs three seconds of the round, since a sum guessed among
+  four is right one time in four; in the boats every wrong boat is at least 15% off; in Stop! waiting for the bell lets
+  the second run out.
+- A seal never tells. The boats seal a guess on every turn, though only the seven wrong ones are learned from, so a seal
+  does not say when the four are about to be wrong; Stop! seals only once its bell is drawn.
+- The neighbours are people as the studies found them, rolled again each game: four ways of sending back in trust, the
+  followers, free riders and the rest in the field, offers and refusals drawn one from each sixth of the published spread
+  in split. Each play is a new game; `?seed=` fixes one.
+- What is shown is what is paid: the orchard pays in quarters of an apple and writes them so; the points under a game are
+  its own.
+- Every press counts once. A second press that comes before the page has drawn the first now answers what comes next;
+  it used to answer the same question again, so that on a busy computer a tower lost its moves and a moment could be
+  learned twice.
+
+What stays as C134 made it. There is one pot with the world, the same yes, worker and record, and the guess is sealed
+before an answer and opened beside it. Nothing a game is made of can send anything anywhere. Without a yes, a game is only
+a game, and a game keeps nothing in the browser of its own. The old addresses lead to the game that took their place, or
+to `/games`; the tab at the world's left edge lists the thirteen.
+
+Under the games, `/games` says why tasks. On 150 real people who did the lab versions twice, about four months apart (the
+Self-Regulation Ontology), what they did found 83 of them again among all 150. The ten tasks these games are made from
+found 43, five personality traits 40, and luck finds 1. The analysis was written down before it was run
+(`research/deeds/PREREG-FINGERPRINT.md`, 022aa0d; `RESULTS-FINGERPRINT.md`). Questionnaires found more (136), and the
+results file says so; the band says that it has not been shown that the two-minute games do the same.
+
+Open: nobody real has played the thirteen. Whether a two-minute game keeps a person's order from one day to the next, as
+the lab task does over months, is the next thing to measure, with people who play twice.
