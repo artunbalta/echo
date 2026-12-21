@@ -7,7 +7,7 @@ import b from './Sections.module.css';
 import s from './Agent.module.css';
 
 /**
- * The way through, in four steps one can do: play, it knows you a little, connect your agent, keep playing. What the
+ * The way through, in four steps one can do: play, it starts learning you, connect your agent, keep playing. What the
  * village can and cannot teach the agent is said here, not in small print.
  */
 export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
@@ -33,7 +33,7 @@ export default function Agent({ lang, where }: { lang: Lang; where: Where }) {
             </li>
             <li>
               <b>{t('Thirty seconds.', 'Otuz saniye.')}</b>
-              <span>{t('It knows you a little.', 'Seni biraz tanır.')}</span>
+              <span>{t('It starts learning you.', 'Seni öğrenmeye başlar.')}</span>
             </li>
             <li>
               <b>{t('Connect your agent.', 'Ajanını bağla.')}</b>

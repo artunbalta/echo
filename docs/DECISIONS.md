@@ -8281,3 +8281,16 @@ results file says so; the band says that it has not been shown that the two-minu
 
 Open: nobody real has played the thirteen. Whether a two-minute game keeps a person's order from one day to the next, as
 the lab task does over months, is the next thing to measure, with people who play twice.
+
+## C139 — The card says only what the corner may say
+
+The card in the world (`components/world/KnowsYou.tsx`) said "It knows you a little" after thirty seconds of play and
+"It knows you better now" after five minutes, by the clock alone. The corner beside it goes by the rule
+(`components/live/reading.ts`, `Score.knows`), and at that same moment it could say that it guesses the person no better
+than anybody. The two could not both be true.
+
+Now the first card says "It is learning you", which is what happens from the first step. The second comes after five
+minutes only if the corner may say more, and then it says what the corner says: how much less surprised it is by them
+than by people in general, or what it knows of them by the rule. If the corner never may, the second card never comes.
+The landing's second step and `/app` say "it starts learning you". Connecting the agent is asked for as before.
+`test/way.test.ts` holds the card to the corner's words, and keeps the old sentences out of all three files.

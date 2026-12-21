@@ -88,7 +88,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
         : !connected
           ? [
               t('Play, then connect your agent.', 'Oyna, sonra ajanını bağla.'),
-              t('Thirty seconds of play and it knows you a little.', 'Otuz saniye oyna, seni biraz tanısın.'),
+              t(
+                'Thirty seconds of play and it starts learning you.',
+                'Otuz saniye oyna, seni öğrenmeye başlasın.',
+              ),
             ]
           : who.settings?.pilot
             ? [

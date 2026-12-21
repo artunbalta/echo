@@ -7,7 +7,8 @@ import Agent from '../src/components/landing/Agent';
 import Teams from '../src/components/landing/Teams';
 import Loss, { type LossCurve } from '../src/components/live/Loss';
 import Inside from '../src/components/street/Inside';
-import KnowsYou, { KNOWS_AT, knowsStep } from '../src/components/world/KnowsYou';
+import KnowsYou, { KNOWS_AT, knowsLine, knowsStep } from '../src/components/world/KnowsYou';
+import type { Reading } from '../src/components/live/reading';
 import PreviewGate from '../src/components/world/PreviewGate';
 import type { Where } from '../src/components/Connect';
 
@@ -56,16 +57,44 @@ describe('the landing leads', () => {
 });
 
 describe('the card in the world', () => {
-  it('comes after thirty seconds of play, again at five minutes, and never once put away', () => {
+  it('comes after thirty seconds of play, again after five minutes only if the corner may say more, never once put away', () => {
     expect(KNOWS_AT).toEqual([30, 300]);
     expect(knowsStep(0, 0)).toBe(0);
     expect(knowsStep(29.9, 0)).toBe(0);
-    expect(knowsStep(30, 0)).toBe(1);
-    expect(knowsStep(299, 0)).toBe(1);
-    expect(knowsStep(300, 0)).toBe(2);
-    expect(knowsStep(120, 1)).toBe(0);
-    expect(knowsStep(300, 1)).toBe(2);
-    expect(knowsStep(900, 2)).toBe(0);
+    expect(knowsStep(30, 0, 'new')).toBe(1);
+    expect(knowsStep(299, 0, 'better')).toBe(1);
+    // five minutes are not enough by themselves: the clock never says it knows anybody
+    expect(knowsStep(300, 0, 'new')).toBe(1);
+    expect(knowsStep(300, 0, 'same')).toBe(1);
+    expect(knowsStep(900, 1, 'same')).toBe(0);
+    expect(knowsStep(300, 0, 'better')).toBe(2);
+    expect(knowsStep(300, 1, 'knows')).toBe(2);
+    expect(knowsStep(120, 1, 'better')).toBe(0);
+    expect(knowsStep(900, 2, 'knows')).toBe(0);
+  });
+  it('says no more than the corner: learning at first, then the measured share or what it knows by the rule', () => {
+    const r = (stage: Reading['stage'], share = 0, knows: Reading['knows'] = []): Reading => ({
+      stage,
+      share,
+      knows,
+      seconds: 400,
+    });
+    expect(knowsLine(1, r('new'), 'en')).toBe('It is learning you.');
+    expect(knowsLine(1, r('new'), 'tr')).toBe('Seni öğreniyor.');
+    expect(knowsLine(2, r('better', 0.12), 'en')).toBe(
+      'It is 12% less surprised by you than by people in general.',
+    );
+    expect(knowsLine(2, r('better', 0.12), 'tr')).toBe(
+      'Sana, genel olarak insanlara göre %12 daha az şaşırıyor.',
+    );
+    expect(knowsLine(2, r('knows', 0.2, ['body']), 'en')).toBe('Knows how you walk.');
+    expect(knowsLine(2, r('knows', 0.2, ['body']), 'tr')).toBe('Nasıl yürüdüğünü biliyor.');
+    for (const f of [
+      'components/world/KnowsYou.tsx',
+      'components/landing/Agent.tsx',
+      'app/(site)/app/page.tsx',
+    ])
+      expect(src(f)).not.toMatch(/knows you (a little|better now)|biraz tanı|daha iyi tanıyor/i);
   });
   it('shows nothing before this browser is read, so a card put away never flashes', () => {
     expect(draw(KnowsYou, { lang: 'en', report: { seconds: 400 } })).toBe('');
