@@ -46,7 +46,8 @@ export function readEnv(e: Record<string, string | undefined> = process.env): En
     local,
     data: e.FORENOD_DATA || join(process.cwd(), '.data'),
     databaseUrl: e.DATABASE_URL || undefined,
-    emailFrom: e.EMAIL_FROM || 'Forenod <hello@forenod.com>',
+    // for now letters go from the village's domain: it receives mail and Resend knows it, forenod.com does neither yet
+    emailFrom: e.EMAIL_FROM || 'Forenod <info@echovirtualworld.com>',
     // on somebody's own computer nothing is posted unless they say so: the village's keys may well be lying in the same folder
     resend: !local || e.FORENOD_SEND === '1' ? e.RESEND_API_KEY || undefined : undefined,
     github:
@@ -79,7 +80,7 @@ export function readEnv(e: Record<string, string | undefined> = process.env): En
       e.TRANSPARENCY_REPO && e.TRANSPARENCY_TOKEN
         ? { repo: e.TRANSPARENCY_REPO, token: e.TRANSPARENCY_TOKEN }
         : undefined,
-    support: e.SUPPORT_EMAIL || 'hello@forenod.com',
+    support: e.SUPPORT_EMAIL || 'info@echovirtualworld.com',
     open: e.FORENOD_OPEN === '1',
     hold: e.FORENOD_HOLD === '1',
     inviteOnly: !local && e.FORENOD_INVITE_ONLY === '1',

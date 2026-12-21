@@ -24,7 +24,7 @@ Only the first five are needed to open the doors. Each of the others switches on
 | `DATABASE_URL` | Postgres in the UK or the EU. It may be the village's Supabase: Forenod keeps its tables in a schema of its own, `forenod` | Nothing that needs a record works |
 | `SIGNING_KEY` | From `npm run key`. It signs grants and daily roots | The same |
 | `CRON_SECRET` | Any long random text | No letters, no daily root, no clean-up |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Sign-in links and letters. The village has its own sender in `RESEND_FROM`, and uses the same key | Nobody can sign in by email |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sign-in links and letters, sent as `Forenod <info@echovirtualworld.com>` unless `EMAIL_FROM` says otherwise: for now forenod.com has no mail of its own. The village has its own sender in `RESEND_FROM`, and uses the same key | Nobody can sign in by email |
 | `FORENOD_SEND` | `1`: letters go out from your own computer too, which they otherwise never do | The letters wait at `/outbox` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Selling | Nobody is charged; buying answers that it is not open |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | "Continue with GitHub" | The button is not shown |
@@ -33,7 +33,7 @@ Only the first five are needed to open the doors. Each of the others switches on
 | `ANTHROPIC_API_KEY`, `LLM_BASELINE=on` | The language-model guess beside ours in a pilot. Also needs the person's own setting | Off |
 | `FORENOD_INVITE_ONLY` | `1`: a new account needs a code from you (section 8) | Anybody can make an account |
 | `ADMIN_EMAILS` | Who may see `/app/health`, let people in, and gets the alarm letters | Nobody |
-| `SUPPORT_EMAIL` | The address on the site | `hello@forenod.com` |
+| `SUPPORT_EMAIL` | The address on the site | `info@echovirtualworld.com`, for now |
 | `MCP_URL` | `https://mcp.forenod.com/mcp`, the address in the plugin. Point that name at the same program | The site's address with `/mcp` |
 | `FORENOD_HOLD` | `1` stops every automatic answer for everybody, in an emergency | Nothing is stopped |
 

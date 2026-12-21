@@ -30,7 +30,7 @@ import { shortId } from "./heldParcel";
 const RESEND_URL = "https://api.resend.com/emails";
 
 /** The From address. Must be on a domain verified in Resend or every send 403s. */
-const FROM = process.env.RESEND_FROM || "echo <hello@echovirtualworld.com>";
+const FROM = process.env.RESEND_FROM || "echo <info@echovirtualworld.com>";
 
 export const hasResend = () => Boolean(process.env.RESEND_API_KEY);
 
