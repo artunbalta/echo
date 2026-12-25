@@ -23,7 +23,7 @@
  * server run this file. Ground frame throughout: metres, x east, y south.
  */
 import {
-  WORLD_DAY_S, animalAt, animalsOf, dayPlans, hash01, isMarketDay, villageThings, weatherAt, whereabouts,
+  WORLD_DAY_S, animalAt, animalsOf, dayPlans, isMarketDay, laneOf, villageThings, weatherAt, whereabouts,
   type Activity, type Animal, type BoatDay, type DayPlan, type LifeChange, type Mooring, type Whereabouts,
 } from "@echo/planet";
 import {
@@ -202,7 +202,7 @@ export class Lives {
       for (let q = 1; q < x.length; q++) s.push(s[q - 1] + Math.hypot(x[q] - x[q - 1], y[q] - y[q - 1]));
       const long = s[s.length - 1], secs = (l.t1 - l.t0) * WORLD_DAY_S;
       // the side of the lane `whereabouts` gives them, turned with the rest of the frame
-      items.push({ t0: l.t0 * k, t1: l.t1 * k, what: "walk", wander: 0, way: { x, y, s, long, mps: secs > 0 ? long / secs : 0, lane: -(hash01(`${d.person}/lane`) - 0.5) * 0.8, shut: new Uint8Array(0) } });
+      items.push({ t0: l.t0 * k, t1: l.t1 * k, what: "walk", wander: 0, way: { x, y, s, long, mps: secs > 0 ? long / secs : 0, lane: -laneOf(d.person, long), shut: new Uint8Array(0) } });
     }
     for (const s of d.stays) items.push({ t0: s.t0 * k, t1: s.t1 * k, what: s.activity, wander: s.wander, way: null });
     items.sort((a, b) => a.t0 - b.t0 || a.t1 - b.t1);

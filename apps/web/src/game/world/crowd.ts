@@ -153,7 +153,7 @@ export interface Look {
  * hand that holds the piece, a pick goes up over the shoulder and down, a stone is stooped for, lifted
  * and set. A body with no task keeps the old motion, so nothing is undrawn.
  */
-export type Task = "haul" | "hammer" | "saw" | "pick" | "hoe" | "weed" | "knead" | "weave" | "mend" | "lay" | "draw" | "push" | "sweep" | "turn" | "grind" | "serve";
+export type Task = "haul" | "hammer" | "saw" | "pick" | "hoe" | "weed" | "knead" | "weave" | "mend" | "lay" | "draw" | "push" | "sweep" | "turn" | "grind" | "serve" | "wash";
 
 /** One arm at a moment of a task: the shoulder forward (negative is up and out in front), the elbow, and how far it is held out from the side. */
 type ArmPose = [arm: number, elbow: number, spread: number];
@@ -207,6 +207,11 @@ export function taskPose(task: Task, t: number): TaskPose {
     case "knead": {
       const s = Math.sin(t * 5);
       return { torso: 0.22 + 0.05 * Math.abs(s), head: 0.25, twist: 0, knee: 0.05, R: [-0.75 + 0.18 * s, -0.95 - 0.25 * s, 0.08], L: [-0.75 - 0.18 * s, -0.95 + 0.25 * s, 0.08] };
+    }
+    case "wash": {
+      // Over the tub: one hand holds the cloth, the other rubs it; every so often it is wrung out between the two.
+      const u = (t * 0.22) % 1, wring = smooth((u - 0.68) / 0.08) * (1 - smooth((u - 0.92) / 0.08)), s = Math.sin(t * 7) * (1 - wring), w = Math.sin(t * 5) * wring;
+      return { torso: 0.2 - 0.12 * wring, head: 0.25, twist: 0.12 * w, knee: 0.12, R: [-0.72 + 0.16 * s - 0.3 * wring, -0.75 - 0.22 * s - 0.35 * wring, 0.02 - 0.08 * wring], L: [-0.78 - 0.3 * wring, -0.7 - 0.35 * wring, 0.02 - 0.08 * wring] };
     }
     case "weave": {
       // The shuttle from one hand to the other, across.
@@ -479,7 +484,15 @@ export class Crowd {
       ? Math.sin(p.time * 0.9 + p.phase0) * 0.004 // breathing
       : (speed > 0 ? Math.cos(phase * 2) * 0.009 * amount : Math.sin(p.time * 1.7 + p.phase0) * 0.002) - 0.035 * amount - 0.055 * run - (sitting ? (p.seatM !== undefined ? HIP - THIGH - p.seatM / s : floor ? FLOOR_DROP : SIT_DROP) : 0);
     const sway = p.activity === "stand" ? idle * Math.sin(p.time * 0.55 + p.phase0) * 0.028 : 0;
-    this.at(this.root, 0, bobY, 0, 0, 0, Math.sin(phase) * 0.022 * amount + sway, this.body);
+    // Knees bent for the work lower the body by as much as they lift the feet (C141): they bent, and it was the feet
+    // that came up, a hand's breadth off the ground.
+    let sunk = 0;
+    if (speed === 0 && (p.activity === "stoop" || (p.activity === "work" && job))) {
+      const leg = solveLeg(0, -0.397 - bobY), stoop = p.activity === "stoop" ? 1 : 0, bend = job?.knee ?? 0;
+      const hip = leg.hip - 0.35 * stoop - 0.8 * bend, knee = leg.knee + 0.45 * stoop + 1.2 * bend;
+      sunk = Math.max(0, 0.205 * (Math.cos(leg.hip) + Math.cos(leg.hip + leg.knee) - Math.cos(hip) - Math.cos(hip + knee)));
+    }
+    this.at(this.root, 0, bobY - sunk, 0, 0, 0, Math.sin(phase) * 0.022 * amount + sway, this.body);
     this.at(this.body, 0, 0.455, 0, 0, Math.sin(phase) * 0.055 * amount, 0, this.hips);
     if (look.skirt) this.put("pelvis", this.k.multiplyMatrices(this.hips, Crowd.SKIRT), look.cloth);
     else this.put("pelvis", this.hips, look.trousers);
@@ -662,7 +675,7 @@ export class Crowd {
       }
     }
     if(this.close){
-      this.close.actor(p,look,this.hips,this.spine,this.neck,this.joints,this.unitM);
+      this.close.actor(p,look,this.hips,this.spine,this.neck,this.joints,this.unitM,sunk/0.41);
       this.close.palm("Left",this.palmR);
       this.close.palm("Right",this.palmL);
       if (job) {

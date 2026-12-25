@@ -223,14 +223,23 @@ test("what somebody does about the stranger is on that page only, and comes on t
   const [id, u] = [...drawn(a)].find(([, v]) => v.mps > 0.9 && Math.hypot(v.x - a.me.x * TILE_M, v.y + a.me.y * TILE_M) < 50)!, sa = stepsOf(a);
   (a.me.x = (u.x + 1.5) / TILE_M), (a.me.y = -(u.y + 1.2) / TILE_M);
   a.people.hold(id);
-  const others = (p: Page) => new Map([...drawn(p)].filter(([q, v]) => q !== id && Math.hypot(v.x - u.x, v.y - u.y) > 4));
+  // whoever comes up to the stranger meanwhile goes round them, on this page only (`RoundYou`), and is a while getting back to their way;
+  // and the two strangers are not in one place now, so somebody at the edge of what lives is near one of them and not the other
+  const rounded = new Set<string>();
+  let compared = 0;
+  const others = (p: Page) => new Map([...drawn(p)].filter(([q, v]) => {
+    const from = [a, b].map((z) => Math.hypot(v.x - z.me.x * TILE_M, v.y + z.me.y * TILE_M));
+    if (from[0] < SEEN_M + 0.3 || Math.max(...from) > NEAR_M - 1) rounded.add(q);
+    return q !== id && !rounded.has(q) && Math.hypot(v.x - u.x, v.y - u.y) > 4;
+  }));
   await run([a, b], 9, () => {
     sa.look();
     const now = drawn(a).get(id)!;
     assert.ok(Math.hypot(now.x - u.x, now.y - u.y) < 1e-9 && now.mps === 0, "whoever is talked to stays where they were drawn");
     const there = others(b);
-    for (const [q, v] of others(a)) if (there.has(q)) assert.deepEqual(v, there.get(q), "and nobody else is any different for it");
+    for (const [q, v] of others(a)) if (there.has(q)) compared++, assert.deepEqual(v, there.get(q), "and nobody else is any different for it");
   });
+  assert.ok(compared > 100, `${compared} looked at`);
   a.people.hold(null);
   stand(a, 16, 9);
   await run([a, b], 1, () => sa.look());
@@ -267,7 +276,7 @@ test("whoever stands by somebody as they are drawn is not told by the server tha
   const L = new Lives(sceneOf(groundOf(CELLS[7], DAY), p.ctx.seed, DAY), new Net((await load(NET)) as Weights)), at = newStance();
   let n = 0, far = 0, most = 0;
   for (const d of p.people.plans())
-    for (let tick = 2000; tick < 6400; tick += 431) {
+    for (let tick = 2000; tick < 6400; tick += 211) {
       const a = L.stretch(d.person, tick);
       if (!a || !poseAt(a, tick, at)) continue;
       const w = planned(p, d.person, tick), me = s.people.find((q) => q.id === d.person)!;
@@ -327,7 +336,8 @@ test("a day keeps its network to its end, and a page left open over midnight is 
     for (const [id, u] of p) if (q.has(id)) n++, assert.ok(Math.hypot(u.x - q.get(id)!.x, u.y - q.get(id)!.y) <= 1e-6, `${id}, ${a.at.hour01}`);
   });
   t.diagnostic(`${n} poses from ${((a.at.hour01 - 40 / 720) * 24).toFixed(1)} h on`);
-  assert.ok(n > 1500, `${n}`);
+  // they get up one after another since C141, so there are fewer of them out in this first light than there were
+  assert.ok(n > 600, `${n}`);
   leave(a, b);
 });
 
@@ -335,8 +345,8 @@ test("C132: the people of the village are drawn with room between them, and are 
   withWorker(null);
   const FIXED = new Set(["sit", "work", "stoop", "fish", "row"]);
   let close = 0, seenClose = 0, pairs = 0, stranger = Infinity, most = 0;
-  // evenings, when the day puts people on one another's way home
-  for (const [hour01, dx, dy] of [[0.73, 2, 2], [0.75, -3, 1], [0.79, 0, -3], [0.8, 2, 2]] as const) {
+  // when the day has people on one another's way: home from work, and over to their friends after supper
+  for (const [hour01, dx, dy] of [[0.69, 2, 2], [0.7067, -3, 1], [0.7233, 0, -3], [0.54, 2, 2]] as const) {
     const p = await mountPage({ hour01 });
     stand(p, dx, dy);
     await run([p], 12, (k) => {

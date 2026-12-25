@@ -11,7 +11,7 @@
  * the computer's clock, so a village opened twice with the same seed lives the same day twice.
  */
 import {
-  BENCH, SCHEDULE, WORLD_DAY_S, ageYears, alongBench, animalAt, animalsOf, benchPlace, benchSeat, dayPlans, isMarketDay, villageThings, weatherAt, whereabouts,
+  BENCH, SCHEDULE, WORLD_DAY_S, ageYears, alongBench, animalAt, animalsOf, benchAt, benchPlace, benchSeat, dayPlans, isMarketDay, villageThings, weatherAt, whereabouts,
   type Activity, type Animal, type Person, type WeatherKind,
 } from "@echo/planet";
 import { WEATHERS, fnv, kindNo, rng, type Net, type Skill } from "@echo/brain";
@@ -151,17 +151,12 @@ export class Village {
     const was = this.byId;
     this.byId = new Map();
     this.villagers = this.plans.plans.map((d) => {
-      let bench = -1;
       for (const s of d.stays) {
-        if (s.activity !== "sit") continue;
-        const i = plan.benches.findIndex((b) => {
-          const a = alongBench(b, s.at);
-          return a.off < 0.05 && Math.abs(a.along) <= BENCH.lengthM / 2;
-        });
-        if (i >= 0) (bench = i), this.kept.add(i);
+        const i = s.activity === "sit" ? benchAt(plan, s.at) : -1;
+        if (i >= 0) this.kept.add(i);
       }
       const person = people.get(d.person)!, old = was.get(d.person);
-      const v: Villager = { id: d.person, ref: `villager:${d.person}`, person, grown: ageYears(person, day) >= 8, bench, x: old?.x ?? 0, y: old?.y ?? 0, heading: old?.heading ?? 0, speed: 0, activity: "stand", out: old?.out ?? false, atSea: false, late: 0, held: old?.held ?? null, roundOf: null, roundAt: 0 };
+      const v: Villager = { id: d.person, ref: `villager:${d.person}`, person, grown: ageYears(person, day) >= 8, bench: -1, x: old?.x ?? 0, y: old?.y ?? 0, heading: old?.heading ?? 0, speed: 0, activity: "stand", out: old?.out ?? false, atSea: false, late: 0, held: old?.held ?? null, roundOf: null, roundAt: 0 };
       this.byId.set(d.person, v);
       return v;
     });
@@ -231,7 +226,7 @@ export class Village {
       }
       const p = this.pose;
       if (this.lives && !v.atSea && this.lives.at(v.id, (hour01 - v.late) * DAY_TICKS, p)) (v.x = p.x), (v.y = p.y), (v.heading = p.heading), (v.activity = p.doing), (v.speed = p.mps * (v.late && p.doing === "walk" ? 1.18 : 1));
-      const on = v.activity === "sit" && v.bench >= 0 && alongBench(plan.benches[v.bench], w).off < 0.3 ? v.bench : -1;
+      const on = (v.bench = v.activity === "sit" ? benchAt(plan, w) : -1);
       if (bodies.length && !v.atSea) this.aside(v, on, dt);
       else this.round.forget(v.id);
       if (on >= 0 && v.activity === "sit") this.seated.push({ v, bench: on, along: alongBench(plan.benches[on], { x: v.x, y: flip(v.y) }).along });

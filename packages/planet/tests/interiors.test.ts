@@ -125,9 +125,10 @@ test("C54: home, asleep, out or away, from the day plan", () => {
       // Before dawn and after the last of them goes in, everyone of the house is asleep at home.
       assert.equal(homeState(d, 0.08, door), watch.has(person.id) ? "out" : "asleep", `${person.given} is not asleep at night`);
       if (homeState(d, 0.97, door) === "asleep") asleep++;
-      // Out at mid-morning: out of doors, or away beyond the village — never asleep at home.
+      // At mid-morning: out of doors, about the house, or away beyond the village — never asleep at home,
+      // but for whoever was round the houses all night (C141: they were said to be up, and nobody saw them).
       const mid = homeState(d, 0.45, door);
-      if (d) assert.notEqual(mid, "asleep", `${person.given} is asleep at mid-morning`);
+      if (d) assert.equal(mid === "asleep", watch.has(person.id), `${person.given} is ${mid} at mid-morning`);
       if (mid === "away") away++;
       if (mid === "away" && homeState(d, 0.08, door) === "asleep") awayHome++;
     }

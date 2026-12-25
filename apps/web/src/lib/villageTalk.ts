@@ -55,6 +55,12 @@ export function verifyConversation(token: unknown, subject: string, cell: string
   });
 }
 
+/** The hour of world day `day` a conversation began at, from its token once that is verified; null if it began on another day. */
+export function conversationHour(token: unknown, day: number): number | null {
+  const at = typeof token === "string" ? Number(token.slice(0, token.indexOf("."))) : NaN, clock = worldClock(WORLD_EPOCH);
+  return Number.isFinite(at) && worldDayIndex(clock, at) === day ? timeOfDay(clock, at) : null;
+}
+
 /** How long a villager's line may be spoken after it was said, real milliseconds (C60). */
 export const LINE_MS = 10 * 60 * 1000;
 const LINE_DOMAIN = "echo-villager-line/v1";

@@ -38,6 +38,7 @@ import { REST_S, lineAt, timed, turnToward, type TimedLine } from "./exchange";
 import {
   BENCH,
   alongBench,
+  benchAt,
   benchPlace,
   benchSeat,
   ageYears,
@@ -85,6 +86,7 @@ import { CLEAR_M, RoundYou } from "@echo/sim/roundYou";
 import { BODY_M as ROOM_BODY_M, spaceFor } from "./personalSpace";
 import { newStance, type Stance } from "@echo/sim/stance";
 
+import { HOLD, carriedThings, type Carried } from "./carried";
 import { Crowd, TASK_OF_TRADE, hashUnit, lookFor, type Look, type Task } from "./crowd";
 import { dressVillage, type Dress } from "./dress";
 import { workThings, type WorkThings } from "./workThings";
@@ -400,7 +402,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
   let replyStart = 0, replyUntil = 0;
   let pointing: { heading:number; start:number } | null = null;
   let held: { id: string; x: number; y: number; activity: string; heading: number } | null = null;
-  /** Who has a seat on which bench today (the schedule's own seats, read back off the plans). */
+  /** Who is on which bench at this moment (people also sit on their step and the grass, C141), and every bench somebody uses today. */
   const benchOf = new Map<string, number>();
   const kept = new Set<number>();
   let indoors: { plot: Plot; room: Room; floor: number; forced: boolean } | null = null;
@@ -450,10 +452,12 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
   const lanternAt = new THREE.Vector3();
   /** What people at work are working at (C98), and the hands of whoever was drawn last. */
   let work: WorkThings | null = null;
+  /** The bucket, the basket and the wood they carry on their way (C141). */
+  let loads: Carried | null = null;
   const gripM = new THREE.Matrix4();
   const palmR = new THREE.Vector3();
   const palmL = new THREE.Vector3();
-  /** Where each person was last seen at work, and at what: their things are left standing there. */
+  /** Where each person was last seen at each of their jobs: the things of it are left standing there. */
   const workAt = new Map<string, { task: Task; x: number; y: number; z: number; yaw: number; scale: number; lx: number; ly: number; seen: number }>();
   let lastHour = 0.5;
   let lent: number | null = null;
@@ -480,17 +484,12 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
     watch = new Set([...watchOn(v.settlement, v.plan, day), ...watchOn(v.settlement, v.plan, day - 1)]);
     benchOf.clear();
     kept.clear();
+    // A new day: what was put out by a door for a job of yesterday's has been taken in.
+    workAt.clear();
     for (const d of next.plans) {
       for (const s of d.stays) {
-        if (s.activity !== "sit") continue;
-        const i = v.plan.benches.findIndex((b) => {
-          const a = alongBench(b, s.at);
-          return a.off < 0.05 && Math.abs(a.along) <= BENCH.lengthM / 2;
-        });
-        if (i >= 0) {
-          benchOf.set(d.person, i);
-          kept.add(i);
-        }
+        const i = s.activity === "sit" ? benchAt(v.plan, s.at) : -1;
+        if (i >= 0) kept.add(i);
       }
     }
     for (const d of next.plans) {
@@ -545,6 +544,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         new THREE.PointsMaterial({ map: lanternGlow(), color: 0xffc27a, size: 0.95 * ctx.frame.tileM / 1.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
       );
       work = workThings(ctx.scene);
+      loads = carriedThings(ctx.scene);
       glow.name = "villagers:lanterns";
       glow.frustumCulled = false;
       ctx.scene.add(glow);
@@ -613,6 +613,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
 
       crowd.begin();
       work?.begin();
+      loads?.begin();
       const dark = sky ? sky.state().sun.y < 0.05 : hour > 0.78 || hour < 0.22;
       const late = hour > SCHEDULE.gatherEnd || hour < SCHEDULE.wake;
       let lanterns = 0;
@@ -686,7 +687,10 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         // Someone ON A BENCH is not stepped aside off it (they were: sat in the air behind the plank). They
         // keep their seat unless the stranger is sat down beside them nearer than two bodies sit, or is stood
         // where they sit; then they move ALONG the plank to the nearest room, and only with none left get up.
-        const bench = w.activity === "sit" ? benchOf.get(d.person) : undefined;
+        const seat = w.activity === "sit" ? benchAt(village.plan, w) : -1;
+        const bench = seat >= 0 ? seat : undefined;
+        if (bench === undefined) benchOf.delete(d.person);
+        else benchOf.set(d.person, bench);
         if (!(held && held.id === d.person) && w.boat === null) {
           const gap = Math.hypot(w.x - mx, w.y - my);
           const beside = !!player?.seat?.();
@@ -801,8 +805,10 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
         // After dark the watch on its round and anyone walking carry a lantern; whoever sits out late
         // has it on the ground beside them. Not the children, and not at sea.
         const grown = look.scale > 0.86;
-        const lantern = dark && grown && w.boat === null && (w.activity === "walk" || (late && watch.has(d.person) && w.activity === "stand"));
-        const trade = tasks.get(d.person);
+        // What their day has in their hands (C141), on the way and while they stand with it.
+        const carry = w.boat === null && dp < WORK_SEEN_M && (w.activity === "walk" || w.activity === "stand") ? w.carry : undefined;
+        const lantern = dark && grown && w.boat === null && carry !== "basket" && (w.activity === "walk" || (late && watch.has(d.person) && w.activity === "stand"));
+        const trade = w.task ?? tasks.get(d.person);
         const task = trade && work?.available(trade) && w.boat === null && (w.activity === "work" || w.activity === "stoop") &&
           dp < WORK_SEEN_M && held?.id !== d.person ? trade : undefined;
         crowd.pose(
@@ -823,6 +829,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
             wave,
             lantern,
             task,
+            load: carry && HOLD[carry],
             // On a bench, the hips are on the plank whatever the body's size.
             seatM: bench !== undefined && w.activity === "sit" ? BENCH.seatTopM : undefined,
           },
@@ -833,7 +840,11 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
           crowd.hands(gripM, palmR, palmL);
           const at = { task, x: tx * frame.tileM, y, z: ty * frame.tileM, yaw: vh + Math.PI / 2, scale: (look.scale * frame.tileM) / 1.6, lx: w.x, ly: w.y, seen: seconds };
           work.put(task, at, at.yaw, at.scale, seconds + hashUnit(d.person) * Math.PI * 2, gripM, palmR, palmL);
-          workAt.set(d.person, at);
+          workAt.set(`${d.person}/${task}`, at);
+        }
+        if (carry && loads) {
+          crowd.hands(gripM, palmR, palmL);
+          loads.put(d.person, carry, palmR, palmL, vh + Math.PI / 2, (look.scale * frame.tileM) / 1.6, seconds);
         }
         if (lantern && crowd.lanternAt(lanternAt)) putLantern(lanternAt.x, lanternAt.y, lanternAt.z);
         else if (dark && late && grown && w.activity === "sit" && w.boat === null) {
@@ -890,6 +901,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
       if (work) for (const at of workAt.values()) if (at.seen !== seconds && at.task !== "weed" && Math.hypot(at.lx - mx, at.ly - my) < WORK_SEEN_M) work.rest(at.task, at, at.yaw, at.scale);
       crowd.end();
       work?.end();
+      loads?.end();
       drawn = crowd.placed();
       if (glow) {
         glow.geometry.setDrawRange(0, lanterns);
@@ -1267,6 +1279,8 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
       crowd?.dispose();
       work?.dispose();
       work = null;
+      loads?.dispose();
+      loads = null;
       workAt.clear();
       boatMesh?.geometry.dispose();
       boatMaterial?.dispose();

@@ -23,6 +23,7 @@
  * Pure: no I/O and no secrets, so the tests import it directly. The route is the only caller that spends.
  */
 
+import { dayLines, ownDay } from "./villagerDay";
 import {
   CHANGE_LIMITS,
   GOALS,
@@ -249,10 +250,14 @@ export function metresFrom(s: Settlement, plan: VillagePlan, me: Person, day: nu
   return m;
 }
 
-/** What a person is doing at an hour, in words: the mid-conversation system message. */
-export function nowLine(s: Settlement, plan: VillagePlan, me: Person, day: number, hour: number, changes: readonly LifeChange[] = []): string {
-  const w = whereNow(s, plan, me, day, hour, changes);
+/**
+ * What a person is doing at an hour, in words, and the day it is part of (C141): the mid-conversation system message.
+ * `stopped` is the hour the stranger stopped them, when that was before now: whoever is talking has not gone on to the next thing.
+ */
+export function nowLine(s: Settlement, plan: VillagePlan, me: Person, day: number, hour: number, changes: readonly LifeChange[] = [], stopped = hour): string {
+  const w = whereNow(s, plan, me, day, stopped, changes);
   const part = partOfDay(hour);
+  const own = ownDay(s, plan, me, day, stopped, changes), told = own && dayLines(own, s, me, day);
   let doing = "at home";
   if (w) {
     const onGreen = Math.hypot(w.x - plan.centre.x, w.y - plan.centre.y) < plan.greenRadiusM * 1.3;
@@ -260,13 +265,14 @@ export function nowLine(s: Settlement, plan: VillagePlan, me: Person, day: numbe
     // At today's burial, wedding or new child's door (C52), in their place in it.
     const at = gatheringsOn(s, plan, day).find((g) => {
       const place = g.places.get(me.id);
-      return place && hour >= g.t0 && hour <= g.t1 + 0.02 && Math.hypot(w.x - place.at.x, w.y - place.at.y) < 1.5;
+      return place && stopped >= g.t0 && stopped <= g.t1 + 0.02 && Math.hypot(w.x - place.at.x, w.y - place.at.y) < 1.5;
     });
     const name = (id: string) => s.people.find((p) => p.id === id)?.given ?? "them";
     if (!w.visible) doing = "at home";
     else if (at && at.kind === "funeral") doing = `standing at ${name(at.about[0])}'s grave with the mourners — this is the burial`;
     else if (at && at.kind === "wedding") doing = at.centre.includes(me.id) ? `being married on the green, in front of everyone, to ${name(at.about.find((id) => id !== me.id)!)}` : `at ${gatheringName(s, at)}, on the green`;
     else if (at && at.kind === "naming") doing = at.centre.includes(me.id) ? "on your step with the callers, who have come to see the baby" : `at ${at.centre.map(name).join(" and ")}'s door with the callers, come to see the new baby`;
+    else if (told) doing = told.now;
     else if (w.activity === "row") doing = "rowing your family's boat";
     else if (w.activity === "fish") doing = "out at sea in your family's boat, fishing";
     else if (w.activity === "stoop") doing = "working in the field";
@@ -280,7 +286,7 @@ export function nowLine(s: Settlement, plan: VillagePlan, me: Person, day: numbe
   }
   // The weather is everybody's (C48): the same sky the stranger is standing under.
   const sky = weatherWords(weatherAt(s.seed, s.cell, s.geography, day, hour, s));
-  return `It is ${part} in ${s.name}. ${sky}. Right now you are ${doing}, and the stranger has stopped to talk to you. Keep to that.`;
+  return `It is ${part} in ${s.name}. ${sky}. Right now you are ${doing}, and the stranger has stopped to talk to you. Keep to that.${told ? `\n\n${told.rest}` : ""}`;
 }
 
 // ── everything a villager knows ─────────────────────────────────────────────────

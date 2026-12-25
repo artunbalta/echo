@@ -157,7 +157,9 @@ test("C49: a thing nobody forgets goes round the whole village in days; a thing 
 test("C49: friends stand together on the green in the evening", () => {
   let pairs = 0;
   let close = 0;
-  for (let i = 0; i < 40 && pairs < 30; i++) {
+  // Over a hundred pairs and more: with thirty, the share below swings by eight in a hundred either way (C141), and the
+  // hour is one at which some of them are still on their way over.
+  for (let i = 0; i < 160 && pairs < 120; i++) {
     const s = settlementAt(SEED, `circle-${i}`, COAST, 0);
     const plan = s && villagePlan(s, SHORE, SHORE_SITE);
     if (!s || !plan) continue;
@@ -181,7 +183,7 @@ test("C49: friends stand together on the green in the evening", () => {
       }
     }
   }
-  assert.ok(pairs >= 8, `only ${pairs} friend pairs out on the green`);
+  assert.ok(pairs >= 100, `only ${pairs} friend pairs out on the green`);
   assert.ok(close / pairs > 0.6, `${close} of ${pairs} friends out in the evening are standing together`);
   void friendCircles;
 });

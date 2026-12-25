@@ -8294,3 +8294,56 @@ minutes only if the corner may say more, and then it says what the corner says: 
 than by people in general, or what it knows of them by the rule. If the corner never may, the second card never comes.
 The landing's second step and `/app` say "it starts learning you". Connecting the agent is asked for as before.
 `test/way.test.ts` holds the card to the corner's words, and keeps the old sentences out of all three files.
+
+## C141 — Everybody lives their own day
+
+The villagers all woke, set off, ate and came home within a few seconds of each other, because one timetable stood behind all of
+them (`SCHEDULE`, with a small jitter). Asked where they were going, they did not know. They are meant to be people, so each now
+has a day of their own, and can tell it.
+
+**How a day is made** (`packages/planet/lib/living.ts`, `day.ts`, `company.ts`). Everybody has hours of their own (an early riser is
+one every day), so much work they owe, and four wants that grow and are met: food, rest, company and a change. From one thing to
+the next they do what is worth most to them then and there: their work, water, wood, washing, hens, the step swept, a bed weeded,
+the midday meal at the house's hour, a bench, a look at the sea, a grave, a call on somebody they know. Two who pass may stop for
+a word, and both have it in their day. What is done has its things: a rope at the well and a bucket home, a tub, a basket, wood on
+the shoulder. Work comes before the house when there is not time for both, and whoever starts late is late home.
+
+**It is still one village for everybody.** A day is a function of the seed, the day and what strangers changed (C27, C41): no clock, no
+chance and nothing remembered between two looks. What a stranger changes for one person changes nothing for another house. The
+ideas (needs, a score for each thing, days that differ by temperament) are well known in games; the code is all ours.
+
+**They know their day** (`apps/web/src/lib/villagerDay.ts`). What they are doing, where from, where to, why, what they have done and
+what is next is read off the same plan they are seen walking, in Turkish and English, by the written answers and by the model
+alike. While they talk they are still at what they were stopped at. Nobody says beforehand whom they will run into.
+
+**What it came to**, 20 villages over 4 days, before and after:
+
+| | before | after |
+|---|---|---|
+| walking at the busiest moment of a day, of everybody | 82% | 60% |
+| walking in the busiest hour, on average | 69% | 46% |
+| setting off within the same ten seconds, at most | 49% | 28% |
+| leaving the house in the morning, the middle 80% | within 21 s | within 81 s |
+| no work done on a dry day, of those with a trade | not measured | 2% |
+
+In Drurnscree, days 3000 to 3004, the busiest moment went from 67–78% to 50–61%. The aim was under 30% and it was not reached: a day
+is twelve minutes, a walk is half a minute and people take four of them, so many are on their way at any time. Less than this
+needs a longer day, a smaller village or people who go out less, and none of those was wanted.
+
+**Found on the way.** People stood in doorways and inside each other: everybody has a place of their own by the door and on the dock
+now. Whoever bent to their work had their feet a hand's breadth off the ground, the field workers since C98: the body comes down
+now, and the feet stay. Turkish typed without its own letters was answered in English.
+
+**What it costs.** More people are about at any hour, so there are fewer places nobody sees: by the green 56% of askings find one,
+where it was 86%. The pouch and the netted gull are set out less often for it, and the two that need no hiding more.
+
+**Tests that changed, and why.** `living.test.ts` and `villagerDay.test.mts` are new. The older ones that changed say so where they
+did. Asking more: the friends on the green are counted over a hundred pairs where it was thirty, and whoever is asleep at
+mid-morning has to be the night watch. Asking at another hour: the lost pouch, and people going round the stranger. Asking less:
+
+- `lives.test.ts` wants 600 looks at first light where it wanted 1,500, because fewer are up by then, and leaves out of the
+  comparison whoever had to step round the stranger or stands at the edge of what lives.
+- `villagers.test.ts` takes a spell at one thing from 180 ticks where it was 400, because spells are shorter.
+- `sense.test.ts` forgives how long a thing has been looked at when the look was on the sea, or on one of two things in one spot.
+- `which.test.mts` no longer looks for names under six letters in the link's own letters, where chance spells them now and then; in
+  what the link says it still looks for every name.

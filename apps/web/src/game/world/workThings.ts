@@ -53,10 +53,10 @@ interface Kit {
 /** How many bodies at one task are given its things at once: the nearest handful is all anyone sees. */
 const EACH = 4;
 
-/** Tasks a moment's own people do, with the moment's own props (the cart, the wall, the well's rope). */
-const NOTHING: ReadonlySet<Task> = new Set<Task>(["hoe", "knead", "lay", "draw", "push"]);
-/** Tasks whose only thing is in the hand: nothing of them stands about when the hand has gone. */
-const HAND_ONLY: ReadonlySet<Task> = new Set<Task>(["sweep"]);
+/** Tasks only a moment's own people do, with the moment's own props (the cart). */
+const NOTHING: ReadonlySet<Task> = new Set<Task>(["hoe", "push"]);
+/** Tasks whose things go with whoever does them: nothing of them stands about when the hands have gone (a bucket goes home with the water in it). */
+const HAND_ONLY: ReadonlySet<Task> = new Set<Task>(["sweep", "draw"]);
 
 export function workThings(scene: THREE.Scene): WorkThings {
   const group = new THREE.Group();
@@ -78,6 +78,9 @@ export function workThings(scene: THREE.Scene): WorkThings {
     sack: lambert(0xb39c6c),
     straw: lambert(0xc9a84c),
     green: lambert(0x5d8a3c),
+    water: lambert(0x4f7f93),
+    linen: lambert(0xe6dfcf),
+    dough: lambert(0xe3cfa2),
     hot: lambert(0xff8a3a, { emissive: 0xc24a12 }),
   };
   const thread = new THREE.LineBasicMaterial({ color: 0xe2d8b8 });
@@ -214,6 +217,43 @@ export function workThings(scene: THREE.Scene): WorkThings {
         cyl(piece, 0.05, 0.05, 0.3, M.cloth, 0.4, 0.935, 0.76, 8).rotation.z = Math.PI / 2;
         break;
       }
+      case "draw": {
+        // At the well: the rope from the hands over the ring and down, and the bucket stood by, waiting for it.
+        cyl(piece, 0.14, 0.11, 0.24, M.dark, 0.46, 0.12, 0.3, 12);
+        cyl(piece, 0.125, 0.125, 0.01, M.water, 0.46, 0.215, 0.3, 12);
+        held = new THREE.Group();
+        for (let i = 0; i < 2; i++) cyl(held, 0.012, 0.012, 1, M.straw, 0, 0, 0, 6);
+        piece.add(held);
+        break;
+      }
+      case "wash": {
+        // A tub of water and a cloth in it, half over the side.
+        cyl(piece, 0.33, 0.27, 0.3, M.wood, 0, 0.15, 0.62, 14);
+        cyl(piece, 0.3, 0.3, 0.012, M.water, 0, 0.3, 0.62, 14);
+        box(piece, 0.2, 0.05, 0.3, M.linen, 0.02, 0.31, 0.5).rotation.set(0.5, 0.2, 0);
+        // The cloth in the two hands, stretched between them; and the basket they brought, which goes home with them.
+        held = new THREE.Group();
+        box(held, 1, 0.07, 0.05, M.linen, 0, 0, 0);
+        cyl(held, 0.21, 0.16, 0.2, M.straw, 0.66, 0.1, 0.4, 9);
+        box(held, 0.24, 0.08, 0.2, M.linen, 0.66, 0.22, 0.4).rotation.y = 0.5;
+        piece.add(held);
+        break;
+      }
+      case "knead": {
+        // A board on trestles, and the dough on it under the hands.
+        box(piece, 0.95, 0.045, 0.46, M.wood, 0, 0.75, 0.56);
+        for (const x of [-0.38, 0.38]) box(piece, 0.05, 0.73, 0.36, M.dark, x, 0.365, 0.56);
+        add(piece, new THREE.SphereGeometry(0.15, 9, 6), M.dough, 0, 0.785, 0.55).scale.set(1.5, 0.42, 0.8);
+        cyl(piece, 0.07, 0.05, 0.09, M.clay, -0.36, 0.815, 0.66, 8);
+        break;
+      }
+      case "lay": {
+        // A low wall by the house with a course of it to do again, and the stones for it to one side.
+        const stone = (x: number, y: number, z: number, w: number, k: number) => (box(piece, w, 0.19, 0.27, k % 3 === 0 ? M.iron : M.stone, x, y, z).rotation.y = ((k * 7) % 5) * 0.03 - 0.06);
+        for (let row = 0; row < 3; row++) for (let i = 0; i < 5 - (row === 2 ? 2 : 0); i++) stone(-0.62 + i * 0.32 + (row % 2) * 0.12, 0.1 + row * 0.195, 0.66, 0.29, i + row * 5);
+        for (const [x, z, k] of [[0.62, 0.16, 1], [0.86, 0.3, 2], [0.72, -0.12, 4]] as const) stone(x, 0.095, z, 0.25, k);
+        break;
+      }
       case "weed": {
         // The basket the weeds go into, at the side they are thrown to.
         cyl(piece, 0.2, 0.15, 0.2, M.straw, 0.62, 0.1, 0.25, 9);
@@ -282,13 +322,22 @@ export function workThings(scene: THREE.Scene): WorkThings {
     put(task, feet, yaw, scale, time, grip, right, left) {
       const kit = take(task, feet, yaw, scale, true);
       if (!kit) return;
-      if (task === "haul" && kit.held && kit.piece) {
+      if (task === "wash" && kit.held && kit.piece) {
+        kit.piece.updateWorldMatrix(true, false);
+        kit.piece.worldToLocal(at.copy(right));
+        kit.piece.worldToLocal(to.copy(left)).sub(at);
+        const cloth = kit.held.children[0];
+        cloth.position.copy(at).addScaledVector(to, 0.5);
+        cloth.scale.x = to.length();
+        cloth.quaternion.setFromUnitVectors(xA.set(1, 0, 0), to.normalize());
+      } else if ((task === "haul" || task === "draw") && kit.held && kit.piece) {
         kit.piece.updateWorldMatrix(true, false);
         for (let i = 0; i < 2; i++) {
           const span = kit.held.children[i];
           at.copy(i === 0 ? right : left);
           kit.piece.worldToLocal(at);
-          to.set(0, .4, 2.05).sub(at);
+          if (task === "haul") to.set(0, .4, 2.05).sub(at);
+          else to.set(0, 0.7, 1.45).sub(at);
           span.position.copy(at).addScaledVector(to, .5);
           span.scale.y = to.length();
           span.quaternion.setFromUnitVectors(UP, to.normalize());

@@ -178,6 +178,21 @@ test("the village's work is each trade's own: no two tasks are the same motion, 
   }
 });
 
+test("C141: whoever bends to their work keeps their feet on the ground", () => {
+  const crowd = new Crowd(1, 1.6), m = new THREE.Matrix4(), v = new THREE.Vector3();
+  const low = (activity: "stand" | "work" | "stoop", task: Task | undefined, t: number) => {
+    crowd.begin();
+    crowd.pose({ x: 0, y: 0, z: 0, yaw: 0, activity, speed: 0, time: t, phase0: 0, task }, { ...lookFor("t", "farmer", 30, "m"), scale: 1 });
+    crowd.end();
+    const feet = crowd.meshes.get("foot")!;
+    return [0, 1].map((i) => (feet.getMatrixAt(i, m), v.setFromMatrixPosition(m).y));
+  };
+  const stand = Math.min(...low("stand", undefined, 0));
+  for (const [activity, tasks] of [["stoop", ["weed", "wash", "mend", undefined]], ["work", ["haul", "hammer", "saw", "hoe", "knead", "lay", "draw", "push", "sweep", "turn"]]] as const)
+    for (const task of tasks) for (let i = 0; i < 12; i++)
+      for (const y of low(activity, task, i * 0.23)) assert.ok(Math.abs(y - stand) < 0.03, `${activity} ${task}: a foot ${((y - stand) * 100).toFixed(1)} cm off the ground`);
+});
+
 test("someone at work has the thing they work at under their hands, and the tool in the hand", () => {
   const scene = new THREE.Scene();
   const work = workThings(scene);

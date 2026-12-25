@@ -208,6 +208,14 @@ export function alongBench(b: Bench, p: Point): { along: number; off: number } {
   return { along: dx * Math.cos(b.heading) + dy * Math.sin(b.heading), off: Math.abs(-dx * Math.sin(b.heading) + dy * Math.cos(b.heading)) };
 }
 
+/** The bench somebody sitting at `p` is on, by its number, or -1: people also sit on their step and on the grass (C141). */
+export function benchAt(plan: Pick<VillagePlan, "benches">, p: Point): number {
+  return plan.benches.findIndex((b) => {
+    const a = alongBench(b, p);
+    return a.off < 0.3 && Math.abs(a.along) <= BENCH.lengthM / 2;
+  });
+}
+
 /**
  * The free place on a bench nearest `want` (metres along it), given where people already sit on it:
  * on the plank, and at least `apartM` from every one of them. Null when the bench is full.

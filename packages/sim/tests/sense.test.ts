@@ -51,8 +51,11 @@ test("a tick of a body here is the tick the page would have written", { skip: he
       layers.set("market", { name: "market", blockedTile: (x: number, y: number, m: number) => v.stallUp && inBox(v.ground.stall, x * TILE_M, y * TILE_M, m) } as never);
       layers.set("interact", { name: "interact", marks: () => new Map([...v.taken].map((ref) => [ref, { kind: "taken" }])) } as never);
       layers.set("weather", { name: "weather", weather: () => ({ kind: v.weather }) } as never);
-      const layer = senseLayer({ sense, clock });
+      const layer = senseLayer({ sense, clock }), owed = new Map<number, number>();
       let was = { act: "", talk: "", awaited: false, line: 0 };
+      // whoever was kept talking in the run before is not late in this one: a day goes by on the page between them
+      people.hold(null);
+      for (const h of [0, 0.5, 0.99]) (page.at.hour01 = h), people.update!(0.1, ctx);
       const told = () => {
         const a = b.acting, t = b.talk;
         if (a && `${a.ref}|${a.verb.id}` !== was.act) doings.begun({ ref: a.ref, kind: VERBS[a.kind].id }, a.verb, false);
@@ -91,18 +94,29 @@ test("a tick of a body here is the tick the page would have written", { skip: he
           say(name, row[T[name]], theirs[T[name]], name === "idleS" || name === "stillS" || name === "goingS" ? 0.051 : 2e-3);
         for (let i = 0; i < 8; i++) say(`free ${i}`, row[T.free + i], theirs[T.free + i], 0);
         if (n > 40) for (const name of ["edgeM", "waterM"] as const) say(name, row[T[name]], theirs[T[name]], 3 + 0.2 * row[T[name]]);
-        // what is in view: the same things in the same order, the sea apart, whose spot is only near
+        // what is in view: the same things in the same order, the sea apart, whose spot is only near; which moves the end of
+        // the list too, so what stands there may come onto it some ticks sooner on one side (`seenS`)
         const things = (r: Float32Array) => Array.from({ length: r[T.n] }, (_, i) => HEAD + i * SIZE).filter((q) => groupOf(r[q + O.kind]) !== G.water);
         const mine = things(row), page2 = things(theirs);
+        const lookAt = (r: Float32Array) => { for (let i = 0; i < r[T.n]; i++) if (r[HEAD + i * SIZE + O.slot] === r[T.look]) return r[HEAD + i * SIZE + O.distM]; return 0; };
+        // The spot of the sea is only near, so whether the eye is on it is too; and of two things on one spot (the well and what is
+        // done at it) the eye may be on either. How long a thing has been looked at runs on from there: what the two differ by
+        // after such a tick is owed to it, and only what is not is a difference.
+        const lookedKind = (r: Float32Array) => { for (let i = 0; i < r[T.n]; i++) if (r[HEAD + i * SIZE + O.slot] === r[T.look]) return groupOf(r[HEAD + i * SIZE + O.kind]); return -1; };
+        const sea = lookedKind(row) === G.water || lookedKind(theirs) === G.water;
+        const either = row[T.look] !== theirs[T.look] && Math.abs(lookAt(row) - lookAt(theirs)) < 0.01;
+        if (sea || either) for (const p of mine) {
+          const q = page2.find((z) => theirs[z + O.kind] === row[p + O.kind] && Math.abs(theirs[z + O.distM] - row[p + O.distM]) < 0.01 && Math.abs(wrap(theirs[z + O.bearing] - row[p + O.bearing])) < 0.01);
+          if (q !== undefined) owed.set(row[p + O.slot], row[p + O.lookedS] - theirs[q + O.lookedS]);
+        }
         for (let i = 0; i < Math.min(mine.length, page2.length, 22); i++) {
           const p = mine[i], q = page2[i];
           seen++;
           kinds.add(kindName(row[p + O.kind]));
           if (row[p + O.verbs]) offers++;
-          for (const name of ["kind", "bearing", "screen", "distM", "closing", "faces", "seenS", "lookedS", "verbs", "met", "speed"] as const) say(`a thing's ${name}`, row[p + O[name]], theirs[q + O[name]], name === "closing" ? 0.02 : name === "seenS" || name === "lookedS" ? 0.051 : 2e-3);
+          for (const name of ["kind", "bearing", "screen", "distM", "closing", "faces", "seenS", "lookedS", "verbs", "met", "speed"] as const) say(`a thing's ${name}`, row[p + O[name]], theirs[q + O[name]] + (name === "lookedS" ? owed.get(row[p + O.slot]) ?? 0 : 0), name === "closing" ? 0.02 : name === "seenS" ? 1 : name === "lookedS" ? 0.051 : 2e-3);
         }
-        const lookAt = (r: Float32Array) => { for (let i = 0; i < r[T.n]; i++) if (r[HEAD + i * SIZE + O.slot] === r[T.look]) return r[HEAD + i * SIZE + O.distM]; return 0; };
-        if (row[T.look]) looked++, Math.abs(lookAt(row) - lookAt(theirs)) < 0.01 && sameLook++;
+        if (row[T.look] && !sea) looked++, Math.abs(lookAt(row) - lookAt(theirs)) < 0.01 && sameLook++;
         if (row[T.begunVerb]) (VERBS[row[T.begunKind]].verbs[row[T.begunVerb] - 1].id === "talk" ? talks++ : acts++);
         o.sense(orow);
         w.tick(row);

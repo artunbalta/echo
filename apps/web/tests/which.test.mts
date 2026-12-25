@@ -112,13 +112,14 @@ test("a whole test: both go somewhere, which side theirs is on is drawn, and the
 });
 
 test("what is in the link is two walks, a name, an hour and a number: nobody who lives there, and no tick of the record", () => {
-  const w = make(mine, other, "Deniz", drawn(3)), text = pack(w), bytes = Buffer.from(text, "base64url"), said = bytes.toString("latin1").toLowerCase() + text.toLowerCase();
+  const w = make(mine, other, "Deniz", drawn(3)), text = pack(w), bytes = Buffer.from(text, "base64url"), said = bytes.toString("latin1").toLowerCase();
   const n = POSES;
   assert.equal(bytes.length, 11 + 5 + 2 * (2 + 4 * n + Math.ceil((n + 1) / 4)) + 2, "there is something else in it");
   const { settlement, plan } = village.ground, names = [plan.name, ...settlement.people.flatMap((p) => [p.given, p.family, p.id])].filter((s) => s.length > 3);
   assert.ok(names.length > 10);
-  for (const s of names) assert.ok(!said.includes(s.toLowerCase()), `${s} is in the link`);
-  assert.ok(!said.includes("84dcee5ffffffff"));
+  // in what it says, any name; in the two thousand letters it is written in, any but the shortest, which chance spells there now and then
+  for (const s of names) assert.ok(!said.includes(s.toLowerCase()) && (s.length < 6 || !text.toLowerCase().includes(s.toLowerCase())), `${s} is in the link`);
+  assert.ok(!said.includes("84dcee5ffffffff") && !text.includes("84dcee5ffffffff"));
   nothingOf(record, bytes);
 });
 

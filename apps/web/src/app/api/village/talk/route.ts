@@ -34,6 +34,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import {rememberLine,topicContext,helpedThisWeek} from "@/lib/villagerRecall";
 import { localReply } from "@/lib/villageDialogue";
+import { ownDay } from "@/lib/villagerDay";
 import { NextResponse } from "next/server";
 import { roomOfRequest, worldKey } from "@echo/shared";
 import { ageYears, checkChange, doorOf, homeChanges, knownDeeds, metOn, moveChanges, needOf, portable, present, residentsOn, visitChanges, weddingDays, type LifeChange, type SettledParcel } from "@echo/planet";
@@ -61,7 +62,7 @@ import {
 
 } from "@/lib/villager";
 import { destinationFor, singlesMet, villageNamed, writeMove } from "@/lib/moves";
-import { loadVillage, signLine, verifyConversation } from "@/lib/villageTalk";
+import { conversationHour, loadVillage, signLine, verifyConversation } from "@/lib/villageTalk";
 import { strangerNotes } from "@/lib/strangerNotes";
 
 export const runtime = "nodejs";
@@ -139,6 +140,9 @@ export async function POST(req: Request) {
   if (!me || !present(s, me, day)) return bad("no_such_villager", 404);
   if (ageYears(me, day) < 4) return bad("too_young", 422);
 
+  // The hour they were stopped at: while they talk they have not gone on to the next thing of their day (C141).
+  const stopped = conversationHour(body.conv, day) ?? hour;
+
   // What this villager remembers of this stranger. `begin` has already counted this meeting.
   const known = store ? await store.memoryOf(caller.subject, cell, person) : null;
   const memory = known && known !== "none" ? known : null;
@@ -161,6 +165,7 @@ export async function POST(req: Request) {
       memory,
       !need && helpedThisWeek(priorDeeds, person, day),
       { gave, did },
+      ownDay(s, village.plan, me, day, stopped, changes),
     );
     return answer({ reply, source, remembered: await save() });
   };
@@ -277,7 +282,7 @@ export async function POST(req: Request) {
   // What they would ask for this week (C50), which a stranger may already have met.
   const effects = store ? ((await store.effectsFor(cell, day)) ?? []) : [];
   const wanting = needLine(s, village.plan, me, day, changes, effects, deeds);
-  const late = [nowLine(s, village.plan, me, day, hour, changes), strangerLine(memory, day), topicContext(memory), doings, came, homeLine, seenTalking, wanting, decisionsLine(offers, meetings)].filter(Boolean).join("\n\n");
+  const late = [nowLine(s, village.plan, me, day, hour, changes, stopped), strangerLine(memory, day), topicContext(memory), doings, came, homeLine, seenTalking, wanting, decisionsLine(offers, meetings)].filter(Boolean).join("\n\n");
   // Constructed per request, with fetch looked up at call time, so a test's recorder sees the call.
   const client = new Anthropic({ apiKey: key(), timeout: 25_000, maxRetries: 1, fetch: (url, init) => globalThis.fetch(url, init) });
 

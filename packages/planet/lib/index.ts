@@ -34,6 +34,8 @@ export * from "./village.js";
 export * from "./villageAt.js";
 // Everyone's day, as a closed form of the hour (C41).
 export * from "./schedule.js";
+export type { Aim, Doing, Load, Where } from "./living.js";
+export type { Handwork } from "./day.js";
 // What conversations change about a life, and what a villager wants (C44).
 export * from "./changes.js";
 export * from "./goals.js";

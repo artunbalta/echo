@@ -1,5 +1,6 @@
 import { itemWordTR, needWords, tradeWord } from "./residentLanguage";
 import type { VillagerMemory } from "./villageStore";
+import { dayAnswer, dayAsk, type OwnDay } from "./villagerDay";
 import { recall, topicOf } from "./villagerRecall";
 import {
   ITEMS,
@@ -118,7 +119,7 @@ const ASKED = {
 type Asked = keyof typeof ASKED;
 
 const trWords =
-  /[ğışçüö]|\b(selam|merhaba|naber|kimsin|neresi|nerede|ne|hangi|var|kuyu|fener|aile|evli|sana|sen|bana|beni|neden|peki|evet|hayir|yardim|kolay gelsin|nasilsin|adin|meslek|hava|iskele|bu|burası|saat|gunaydin|tesekkur)\b/i;
+  /[ğışçüö]|\b(selam|merhaba|naber|kimsin|neresi|nerede|ne|hangi|var|kuyu|fener|aile|evli|sana|sen|bana|beni|neden|peki|evet|hayir|yardim|kolay gelsin|nasilsin|adin|meslek|hava|iskele|bu|burası|saat|gunaydin|tesekkur|nereye|nereden|nerden|nereli|niye|nicin|nasil|bugun|sonra|birazdan|neler|yaptin|yapacaksin|napi\w*|\w*[iu]yor\w*)\b/i;
 
 const fold = (x: string) =>
   x
@@ -154,6 +155,8 @@ export function localReply(
   memory: VillagerMemory | null = null,
   helped = false,
   known: StrangerKnown = {},
+  /** Their own day as it stood when the stranger stopped them (C141): what they answer about it from. */
+  own: OwnDay | null = null,
 ) {
   const q = message.trim().toLowerCase().normalize("NFC");
   const prev = history.at(-1)?.text ?? "";
@@ -222,6 +225,12 @@ export function localReply(
     if (asked && !q.includes("?")) {
       const back = answered(asked);
       if (back) return back;
+    }
+    // Their own day: what they are at, where they come from and are going, what they have done, and why (C141).
+    const about = own && (follow && prev && /^(why|neden|niye)/.test(t) && dayAsk(fold(earlier)) ? "why" : dayAsk(t));
+    if (own && about) {
+      const mine = dayAnswer(about, own, s, me, day, turkish);
+      if (mine) return mine;
     }
     if (age < 13 && /oynuyor|play here/.test(t))
       return say("Meydanda top oynuyoruz. Sen de gelir misin?", "We play ball on the green. Want to join in?");

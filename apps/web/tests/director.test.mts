@@ -138,6 +138,9 @@ test("C63: the engine picks from what this place allows, and it is set out near 
 });
 
 test("C63: a pouch is a villager's; taking from it fills the pack, and then the world waits before setting out another", async () => {
+  // Early, before there is anybody by the dock: a pouch is only ever dropped where nobody sees it, and since people keep
+  // their own hours (C141) somebody is about there for much of the day.
+  now = Math.round(CLOCK.epochMs + (DAY + 0.3) * WORLD_DAY_S * 1000);
   prefer = ["lost_pouch"];
   const at = atDock();
   const s = (await ask(at)).staging!;

@@ -442,6 +442,8 @@ class PersonMesh {
     head: THREE.Matrix4,
     joints: THREE.Matrix4[],
     unit: number,
+    /** How much of the leg's length its bent knees take off it: the hips come down by that, and the feet stay on the ground (C141). */
+    sunk = 0,
   ) {
     this.root.position.set(p.x, p.y, p.z);
     const elapsed = p.time - this.last;
@@ -503,6 +505,7 @@ class PersonMesh {
       }
     if (!moving) {
       this.bones.Hips.position.copy(this.hip);
+      if (sunk > 0) this.bones.Hips.position.y -= sunk * (this.hip.y - 9);
       if (p.activity === "stand" || (p.activity === "work" && !p.task)) {
         const t = p.time, phase = p.phase0;
         // Move the pelvis over the supporting leg, then counter-rotate

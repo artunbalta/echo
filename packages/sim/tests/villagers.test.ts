@@ -166,8 +166,8 @@ test("the day itself stays as it was: who sits, works or stoops does it where th
   let n = 0;
   for (const d of sc.plans)
     for (const s of d.stays) {
-      if (!["sit", "work", "stoop"].includes(s.activity) || (s.t1 - s.t0) * DAY_TICKS < 400) continue;
-      for (let t = Math.ceil(s.t0 * DAY_TICKS) + 100; t < s.t1 * DAY_TICKS - 60; t += 37) {
+      if (!["sit", "work", "stoop"].includes(s.activity) || (s.t1 - s.t0) * DAY_TICKS < 180) continue; // a spell at one thing is half a minute or so since C141
+      for (let t = Math.ceil(s.t0 * DAY_TICKS) + 100; t < s.t1 * DAY_TICKS - 60; t += 11) {
         const w = whereabouts(d, t / DAY_TICKS, sc.boats, sc.moorings), at = L.stretch(d.person, t)!;
         assert.ok(poseAt(at, t, p));
         assert.equal(p.doing, s.activity);
@@ -175,7 +175,7 @@ test("the day itself stays as it was: who sits, works or stoops does it where th
         n++;
       }
     }
-  assert.ok(n > 200 && DOING.length === 6);
+  assert.ok(n > 200 && DOING.length === 6, `${n} moments looked at`);
 });
 
 test("the village without a screen can live by it, and walks its plans when it is not asked to", () => {
