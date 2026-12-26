@@ -6,7 +6,7 @@ import { graphItems } from './memory';
 import { Now } from './Now';
 import { useAhead } from './useAhead';
 import { KEY as key, read as keptAt } from './stored';
-import { useEffect, useState, useRef, type ComponentProps, type FormEvent } from 'react';
+import { useEffect, useState, useRef, type ComponentProps, type ComponentType, type FormEvent, type JSXElementConstructor } from 'react';
 import dynamic from 'next/dynamic';
 import brand from '@/components/Site.module.css';
 import {
@@ -59,7 +59,6 @@ import {
   X,
   type LucideIcon,
   Film,
-  Signpost,
 } from 'lucide-react';
 import {
   addBatch,
@@ -84,13 +83,20 @@ import { Graph } from './Graph';
 import { paths } from './forecast';
 import { Connect } from './Connect';
 
-const PersonalWorld = dynamic<ComponentProps<typeof import('./PersonalWorld').default>>(
+/** next's own type for this has no React types to stand on here, and lets any prop through. */
+type Lazy<T extends JSXElementConstructor<any>> = ComponentType<ComponentProps<T>>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const PersonalWorld: Lazy<typeof import('./PersonalWorld').default> = dynamic(
   () => import('./PersonalWorld'),
   {
     ssr: false,
     loading: () => <div className="vLoading">Köy açılıyor…</div>,
   },
 );
+const Parallel: Lazy<typeof import('./Parallel').default> = dynamic(() => import('./Parallel'), {
+  ssr: false,
+  loading: () => <div className="vLoading">Dünyalar kuruluyor…</div>,
+});
+const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
 type Page = Kind | 'graph' | 'game' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
 type Side = 'now' | 'notices' | 'detail' | 'ask' | 'saved' | 'history';
 const labels: Record<Page, string> = {
@@ -373,7 +379,10 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     [future, next] = useState<Page[]>([]);
   const [side, sidebar] = useState<Side>('now'),
     [selected, mark] = useState(''),
-    [scene, choose] = useState('');
+    [scene, choose] = useState(''),
+    [walking, walk] = useState(false),
+    [wish, want] = useState<string>(),
+    [numbers, showNumbers] = useState(false);
   const [source, pick] = useState<Source>(),
     [modal, dialog] = useState<'' | 'search' | 'edit' | 'new' | 'tabs' | 'remove' | 'reset'>(''),
     [query, search] = useState('');
@@ -388,7 +397,10 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     [ask, question] = useState(''),
     [answer, send] = useState('');
   const el = useRef<HTMLDivElement>(null),
-    noticeTimer = useRef(0);
+    noticeTimer = useRef(0),
+    lent = useRef(false);
+  const { seed, k, seaLevel, peakElevation, radiusKm, commons } = village,
+    place = useRef({ seed, k, seaLevel, peakElevation, radiusKm, commons }).current;
   const items = p.items,
     nodes = [owner(p), ...items],
     active = nodes.find((n) => n.id === selected);
@@ -422,6 +434,10 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     } catch {
       alertUser('Yerel hafıza okunamadı. Örnek açık.');
     }
+    if (location.hash === '#dunyam') {
+      view('game');
+      lent.current = true;
+    }
     loaded(true);
     const fit = () => {
       const width = window.innerWidth;
@@ -432,7 +448,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       );
       narrow(small);
       leftOpen(!small);
-      expand(!small);
+      expand(!small && !lent.current);
     };
     fit();
     window.addEventListener('resize', fit);
@@ -478,12 +494,23 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     leftOpen(!compact);
   }
   function open(id: Page, history = true) {
-    if (id !== 'game' && page === 'game') choose('');
+    if (id !== 'game' && page === 'game') {
+      choose('');
+      walk(false);
+    }
     if (id !== page && history) {
       trail([...past, page]);
       next([]);
     }
     if (id === 'sources') pick(undefined);
+    // The worlds get the room of the panel beside them, and give it back.
+    if (id === 'game' && page !== 'game' && rightOpen) {
+      lent.current = true;
+      expand(false);
+    } else if (id !== 'game' && page === 'game' && lent.current) {
+      lent.current = false;
+      expand(true);
+    }
     view(id);
     if (!tabs.includes(id)) tab([...tabs, id]);
     dialog('');
@@ -981,15 +1008,38 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           />
         )
       );
+    // Nobody in it: twenty of its futures go on by themselves.
+    if (page === 'game' && !scene && !walking)
+      return (
+        ready && (
+          <Parallel
+            key={String(sample)}
+            profile={p}
+            sample={sample}
+            place={place}
+            wish={wish}
+            more={() => showNumbers(true)}
+            village={() => walk(true)}
+            save={(i: Item) => persist(addBatch(p, [i]))}
+            forget={(id: string) => persist(withoutItem(p, id))}
+          />
+        )
+      );
     if (page === 'game')
       return (
         <PersonalWorld
           village={village}
-          exit={() => open('graph')}
+          exit={() => {
+            choose('');
+            walk(false);
+          }}
           sample={sample}
           profile={p}
           scene={scene}
-          select={choose}
+          select={(id: string) => {
+            choose(id);
+            walk(true);
+          }}
           report={(i: Item) => {
             detail(i);
             start('edit');
@@ -1146,10 +1196,6 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               <a className="navItem" href="/dashboard/life">
                 <Film />
                 <span>Bir hayat, beş yıl</span>
-              </a>
-              <a className="navItem" href="/dashboard/yol">
-                <Signpost />
-                <span>Önündeki yollar</span>
               </a>
               {groups.map(([label, ids]) => (
                 <section key={label}>
@@ -1326,6 +1372,12 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                   moved={mind.moved}
                   profile={p}
                   show={detail}
+                  watch={(w) => {
+                    want(w);
+                    choose('');
+                    walk(false);
+                    open('game');
+                  }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
                     alertUser('Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
@@ -1454,6 +1506,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           </div>
         </div>
       )}
+      {numbers && <Numbers profile={p} close={() => showNumbers(false)} />}
       {toast && (
         <div className="deskToast" role="status">
           {toast}

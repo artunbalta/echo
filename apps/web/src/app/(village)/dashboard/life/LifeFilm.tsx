@@ -1,8 +1,11 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Pause, Play, X } from 'lucide-react';
-import type { Film, LifeWorld } from './world';
-import { chapters, dateAt, longDate } from './story';
+import { villagesOf } from '../land';
+import type { Shot } from '../scenes';
+import type { Stage, Village } from '../stage';
+import { above, best, citiesOf, named, scene } from './scene';
+import { chapters, dateAt, longDate, type Film } from './story';
 import { Verdict, type Result } from './Verdict';
 
 const PACES = [
@@ -11,13 +14,14 @@ const PACES = [
   { id: 'bir', label: '1 dakikada', s: 0 },
 ] as const;
 const DAYS = 1826;
+/** However fast the years go by, a picture stays this long. */
+const LOOK = 2.7;
 
-/** Five years of somebody's life as the desk came to know it, played back (C142). */
-export default function LifeFilm() {
-  const host = useRef<HTMLDivElement>(null), world = useRef<LifeWorld | null>(null);
+/** Five years of somebody's life as the desk came to know it, played back in the village (C142, C145). */
+export default function LifeFilm({ place }: { place: Village }) {
+  const host = useRef<HTMLDivElement>(null), view = useRef<HTMLDivElement>(null), tags = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), now = useRef({ i: 0, at: 0, long: LOOK, above: true });
   const [film, setFilm] = useState<Film | null>(null), [result, setResult] = useState<Result | null>(null), [failed, fail] = useState(false), [ready, drawn] = useState(false);
   const [i, go] = useState(0), [playing, play] = useState(false), [pace, setPace] = useState<(typeof PACES)[number]['id']>('uc'), [verdict, showVerdict] = useState(false), [met, meet] = useState(false);
-  const jump = useRef(true);
   const n = film?.frames.length ?? 0, seconds = pace === 'oku' ? 8 : (pace === 'uc' ? 180 : 60) / Math.max(1, n), reading = pace === 'oku' || !playing;
   const marks = useMemo(() => (film ? chapters(film) : []), [film]);
 
@@ -29,18 +33,25 @@ export default function LifeFilm() {
     return () => stop.abort();
   }, []);
   useEffect(() => {
-    if (!film || !host.current) return;
-    let gone = false, w: LifeWorld | null = null;
-    void import('./world').then(({ LifeWorld }) => {
-      if (gone || !host.current) return;
-      try { w = world.current = new LifeWorld(host.current, film); } catch { fail(true); return; }
-      w.onFirst = () => drawn(true); w.shift(innerWidth > 860 ? 190 : 0, innerWidth > 860 ? 0 : -90, true); w.show(0, 1, true);
-      if (process.env.NODE_ENV !== 'production' || location.hash === '#test') (window as unknown as { __life?: unknown }).__life = w;
-    });
-    return () => { gone = true; w?.dispose(); world.current = null; };
-  }, [film]);
-  useEffect(() => { world.current?.show(i, playing ? seconds : 3, jump.current); jump.current = false; }, [i, ready]);
-  useEffect(() => { if (met) world.current?.shift(0, innerWidth > 860 ? -20 : 0); }, [met]);
+    if (!film || !host.current || !view.current) return;
+    let gone = false, m: Stage | null = null; const who = named(film), cities = citiesOf(film), cells = villagesOf(cities[0], cities[1] ?? '');
+    void import('../stage').then(({ Stage }) => {
+      if (gone || !host.current) return; let shot: Shot | null = null;
+      try { m = new Stage(host.current, place, cells, who.map((name) => ({ name, sex: film.looks[name]?.[0] ?? 'm', age: film.looks[name]?.[2] === 'bebek' ? 3 : (film.looks[name]?.[1] ?? 28) }))); } catch { fail(true); return; }
+      m.onFirst = () => drawn(true); m.onFail = () => fail(true);
+      m.show([{ el: view.current!, main: true, read: () => { if (!m!.ready) return null; const c = now.current; return (shot = c.above ? above(film, who, m!.time, m!.lands, cities) : scene(film, who, c.i, Math.min(c.long + 1.5, m!.time - c.at), c.long, m!.lands, cities)); } }]);
+      // A name over everybody who can be seen, the nearest first, and over every place they go.
+      m.onMain = (put) => {
+        const box = tags.current, el = view.current; if (!box || !el || !shot) return; const W = el.clientWidth, H = el.clientHeight, used: [number, number, number][] = [], e = shot.eye.from, all = [...shot.cast.filter((a) => a.tag).map((a) => ({ text: a.who === 'me' ? film.name : who[Number(a.who.slice(1))], at: a.at, up: (a.seat !== undefined ? 1.55 : 2.05) + (a.on ?? 0), kind: a.who === 'me' ? 'personTag me' : 'personTag' })), ...shot.signs.map((x) => ({ ...x, kind: 'placeTag' }))].sort((a, b) => Number(b.kind.endsWith('me')) - Number(a.kind.endsWith('me')) || Math.hypot(a.at.x - e.x, a.at.y - e.y) - Math.hypot(b.at.x - e.x, b.at.y - e.y));
+        while (box.children.length < all.length) box.append(document.createElement('div')); [...box.children].forEach((c, k) => { const t = c as HTMLElement, a = all[k]; if (!a) { t.style.opacity = '0'; return; } const p = put(a.at, a.up), half = 6 + a.text.length * 3.6, on = p.ahead && p.x > half && p.x < W - half && p.y > 60 && p.y < H - 100 && !used.some(([x, y, h]) => Math.abs(x - p.x) < h + half && Math.abs(y - p.y) < 20); if (on) used.push([p.x, p.y, half]); if (t.textContent !== a.text) t.textContent = a.text; if (t.className !== a.kind) t.className = a.kind; t.style.opacity = on ? '1' : '0'; t.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; });
+      };
+      stage.current = m; if (process.env.NODE_ENV !== 'production' || location.hash === '#test') Object.assign(window, { __life: { stage: m, now, go, shot: () => shot } });
+    }).catch(() => { if (!gone) fail(true); });
+    return () => { gone = true; m?.dispose(); stage.current = null; };
+  }, [film]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reading, every entry is its own picture; running, a few of them share the one that says most.
+  const run = Math.max(1, Math.round(LOOK / seconds)), pick = film ? (playing && run > 1 ? best(film, Math.floor(i / run) * run, (Math.floor(i / run) + 1) * run) : i) : 0, long = playing ? run * seconds : 9;
+  useEffect(() => { now.current = { i: pick, at: stage.current?.time ?? 0, long, above: !met }; }, [pick, met, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!playing || !n) return;
     if (i >= n - 1) { play(false); showVerdict(true); return; }
@@ -63,14 +74,15 @@ export default function LifeFilm() {
   const asking = film && !reading ? film.frames.slice(Math.max(0, i - hold + 1), i + 1).findLast((x) => x.q)?.q : f?.q;
   const span = film ? film.frames.slice(Math.max(0, i - 29), i + 1).filter((x) => x.g) : [], told = span.reduce((s, x) => s + x.g![1], 0) / Math.max(1, span.reduce((s, x) => s + x.g![2], 0));
   const past = film ? film.frames.slice(Math.max(0, i - 29), i + 1).filter((x) => x.o) : [], fits = past.filter((x) => x.o!.fit).length;
-  const seek = (x: number, soft = false) => { jump.current = !soft || Math.abs(x - i) > 2; go(x); };
+  const seek = (x: number) => go(x);
   const atDay = (d: number) => { let k = 0; film!.frames.forEach((x, j) => { if (x.d <= d) k = j; }); return k; };
   const curve = film ? film.frames.map((x, j) => { const near = film.frames.slice(Math.max(0, j - 5), j + 6), m = near.reduce((s, y) => s + y.m, 0) / near.length; return `${((x.d / DAYS) * 1000).toFixed(1)},${(46 - ((m - 1.6) / 3.2) * 42).toFixed(1)}`; }).join(' ') : '';
 
   return (
     <main className={'lifeFilm' + (reading ? ' slow' : '')}>
       <div className="lifeStage" ref={host} aria-hidden="true" />
-      {!ready && <p className="lifeWait">Dünya kuruluyor…</p>}
+      <div className="lifeView" ref={view} aria-hidden="true"><div className="lifeLabels" ref={tags} /></div>
+      {!ready && <p className="lifeWait">Köy açılıyor…</p>}
       <header className="lifeTop">
         <a href="/dashboard"><ArrowLeft /> Panel</a>
         <strong>{film ? film.name + '’in beş yılı' : ' '}</strong>
@@ -126,7 +138,7 @@ export default function LifeFilm() {
               <line x1={(day / DAYS) * 1000} x2={(day / DAYS) * 1000} y1="0" y2="50" />
             </svg>
             {marks.filter((m) => m.big).map((m) => <i key={m.i + m.text} title={m.text} style={{ left: (m.day / DAYS) * 100 + '%' }} />)}
-            <input type="range" min={0} max={DAYS} value={day} aria-label="Zaman" aria-valuetext={longDate(dateAt(film, day))} onChange={(e) => { meet(true); play(false); seek(atDay(Number(e.target.value)), true); }} />
+            <input type="range" min={0} max={DAYS} value={day} aria-label="Zaman" aria-valuetext={longDate(dateAt(film, day))} onChange={(e) => { meet(true); play(false); seek(atDay(Number(e.target.value))); }} />
             <div className="lifeYears">{[1, 2, 3, 4, 5].map((y) => <span key={y}>{y}. yıl</span>)}</div>
           </div>
           <div className="lifePace" role="group" aria-label="Hız">{PACES.map((x) => <button key={x.id} className={pace === x.id ? 'on' : ''} aria-pressed={pace === x.id} onClick={() => { setPace(x.id); meet(true); play(true); }}>{x.label}</button>)}</div>

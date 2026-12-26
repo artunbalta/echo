@@ -81,9 +81,9 @@ export interface RendererHandle {
  * extra pass. Nothing about WHAT is drawn changes — no instance moves, no density is second-guessed
  * — which is the line scatterLayer's header draws and this stays on the safe side of.
  */
-export function createRendererHandle(host: HTMLElement): RendererHandle {
+export function createRendererHandle(host: HTMLElement, options: { /** What was drawn stays until it is drawn over: for windows painted by turns (C145). */ keep?: boolean } = {}): RendererHandle {
   const lean = coarsePointer();
-  const renderer = new THREE.WebGLRenderer({ antialias: !lean, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: !lean, powerPreference: "high-performance", preserveDrawingBuffer: options.keep === true });
   renderer.setPixelRatio(Math.min(lean ? 1.5 : 2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -420,6 +420,11 @@ export class PlanetWorld {
   private readonly bufferSize = new THREE.Vector2();
   /** Opt-in, sampled just after the real scene draw, never a separate RAF. */
   onPresented?: (renderer: THREE.WebGLRenderer) => void;
+  /**
+   * Several windows onto the world (C145). Set, it draws in place of the one picture this host draws, after every layer
+   * has settled the frame: whoever sets it divides the canvas, and draws into each part of it with `seen`.
+   */
+  present: ((dt: number) => void) | null = null;
   phase: BuildPhase = "idle";
   info: RenderInfo | null = null;
   /** How long each layer's build ran, milliseconds, for the last build (C57: what a crossing costs the frame). */
@@ -683,17 +688,13 @@ export class PlanetWorld {
     this.follow = getTarget;
   }
 
-  private loop = () => {
+  /**
+   * One frame of everything but the picture. The loop runs it; a second village on the same canvas, which has no loop of
+   * its own while it is asleep, is kept going with it (C145).
+   */
+  live(dt: number): void {
     if (this.disposed || this.phase !== "ready") return;
-    this.raf = requestAnimationFrame(this.loop);
-    if (this.handle.owner !== this.owner) return; // someone else is drawing with this context
-    const now = performance.now();
-    const dt = this.lastT === 0 ? 1 / 60 : Math.min(0.1, (now - this.lastT) / 1000);
-    this.lastT = now;
-    if (this.portrait) {
-      if (!document.hidden) this.portrait.draw(dt);
-      return;
-    }
+    if (this.sleeping) this.lastT = performance.now();
     const ctx = this.context();
     // The layer's name is set around its own code, not only around its build: the meadow adds a
     // patch from inside `update` for the life of the page, and an attribution that stopped at build
@@ -715,8 +716,41 @@ export class PlanetWorld {
       layer.beforeRender?.(ctx);
     }
     this.attributing = null;
+  }
+
+  /**
+   * This world from another eye, into whatever part of the canvas is set (C145). What each layer packed for the last eye is
+   * packed again for this one; the shadows stay as the world's own camera left them, unless they are asked for.
+   */
+  seen(camera: THREE.PerspectiveCamera, shade = false): void {
+    if (this.disposed || this.phase !== "ready") return;
+    camera.updateMatrixWorld();
+    const ctx = { ...this.context(), camera };
+    this.mobileView?.update(camera, null);
+    // The near forms borrow from the scatter's own arrays: given back first, then dealt out again.
+    this.byName.get("detail")?.update?.(0, ctx);
+    for (const name of ["terrain", "settlement", "scatter", "detail"]) this.byName.get(name)?.beforeRender?.(ctx);
+    const shadows = this.handle.renderer.shadowMap, auto = shadows.autoUpdate;
+    shadows.autoUpdate = shade;
+    this.handle.renderer.render(this.scene, camera);
+    shadows.autoUpdate = auto;
+  }
+
+  private loop = () => {
+    if (this.disposed || this.phase !== "ready") return;
+    this.raf = requestAnimationFrame(this.loop);
+    if (this.handle.owner !== this.owner) return; // someone else is drawing with this context
+    const now = performance.now();
+    const dt = this.lastT === 0 ? 1 / 60 : Math.min(0.1, (now - this.lastT) / 1000);
+    this.lastT = now;
+    if (this.portrait) {
+      if (!document.hidden) this.portrait.draw(dt);
+      return;
+    }
+    this.live(dt);
     if (this.reporting) this.beginFrame();
-    this.handle.renderer.render(this.scene, this.camera);
+    if (this.present) this.present(dt);
+    else this.handle.renderer.render(this.scene, this.camera);
     this.onPresented?.(this.handle.renderer);
     if (this.reporting) this.sampleInfo(now);
     if(!document.hidden)this.adapt(dt);

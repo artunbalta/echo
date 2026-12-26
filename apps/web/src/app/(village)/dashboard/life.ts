@@ -105,7 +105,7 @@ const DID: Record<Act, string> = {
 const WAIT: Partial<Record<About, number>> = { kustuk: 9, ayrildik: 9, oldu: 10, hastalandi: 5, sakatlandim: 20, ise_basladim: 16, tasindim: 16, tasindi: 24, dogdu: 14, teklif: 8 };
 const MATTERS: Record<About, number> = { hastalandi: 1, oldu: 0.95, ayrildik: 0.9, kustuk: 0.9, keyif: 0.8, sessiz: 0.75, dogdu: 0.55, sakatlandim: 0.6, ise_basladim: 0.6, teklif: 0.55, tasindim: 0.5, tasindi: 0.45 };
 export const from = (w: string) => nm(w) + tick(w) + ('çfhkpsşt'.includes(nm(w).at(-1)!) ? 't' : 'd') + (back(w) ? 'an' : 'en');
-const toward = (w: string) => nm(w) + tick(w) + (open(w) ? 'y' : '') + (back(w) ? 'a' : 'e');
+export const toward = (w: string) => nm(w) + tick(w) + (open(w) ? 'y' : '') + (back(w) ? 'a' : 'e');
 
 type Row = { day: number; mood: number; acts: Act[]; who: string[]; ill: boolean; felt: Partial<Record<Act, number>> };
 /** Months of memory, and how much the unknown is worth trying. Chosen on practice lives; anything near these does as well. */

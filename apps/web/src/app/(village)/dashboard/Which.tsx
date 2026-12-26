@@ -1,6 +1,6 @@
-import type { Ahead } from '../ahead';
-import { ACTS } from '../life';
-import { LANDS, paceOf, ROAD_NAMES, times, type Advice, type Bundle, type Crowd, type Weighed } from '../weigh';
+import type { Ahead } from './ahead';
+import { ACTS } from './life';
+import { LANDS, paceOf, ROAD_NAMES, times, type Advice, type Bundle, type Crowd, type Weighed } from './weigh';
 
 const pc = (x: number) => '%' + Math.round(x * 100), one = (x: number) => x.toFixed(1).replace('.', ','), day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 /** %21'i, %26'sı, %40'ı: how a number is read out loud decides its ending. */

@@ -1,0 +1,52 @@
+/* The numbers under the worlds (C143). */
+.numbers { z-index: 90; }
+.numbers .lifeVerdict { inset: 0; }
+.numbers .lifeClose { top: 18px; }
+.which .whichWhy { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; max-width: 44em; }
+.which h2 + .whichWhy { margin-top: 14px; }
+.which .whichWhy li { padding-left: 15px; position: relative; color: #dcdcdc; }
+.which .whichWhy li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; background: var(--warm); }
+.which .fans { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-top: 14px; }
+.which .fan { margin: 0; max-width: 340px; }
+.which h3 { font: 500 16px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0 0 8px; }
+.which .fan line { stroke: #2f2f2f; }
+.which .fan line.today { stroke: #8a8a8a; stroke-dasharray: 3 3; }
+.which .fan polygon { fill: #e49b77; opacity: 0.22; }
+.which .fan polyline { fill: none; stroke: #e49b77; stroke-width: 2.4; }
+.which .fan text { font-size: 11px; }
+.which .fan b { font: 500 19px/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.which .fan p { margin-top: 6px; color: #cfcfcf; }
+.which .whichNote { margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 44em; }
+.which .whichTable { overflow-x: auto; margin-top: 10px; }
+.which table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.which th, .which td { text-align: right; padding: 9px 0 9px 14px; border-bottom: 1px solid var(--edge); font-weight: 400; white-space: nowrap; }
+.which tbody th { text-align: left; padding-left: 0; color: #cfcfcf; white-space: normal; }
+.which thead th { color: #fff; font-weight: 500; }
+.which .whichSteps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; max-width: 44em; }
+.which .whichSteps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; }
+.which .whichSteps li::before { content: counter(s); font: 500 19px/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--warm); grid-row: span 2; }
+.which .whichSteps b { font-weight: 500; font-size: 17px; }
+.which .whichSteps span { grid-column: 2; color: #cfcfcf; margin-top: 3px; }
+.which .whichDo { font-size: 17px; max-width: 40em; color: #dcdcdc; }
+.which .whichDo b { font-weight: 600; color: #fff; }
+.which .whichCards { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px 26px; }
+.which .whichCards li { border-top: 1px solid var(--edge); padding-top: 12px; }
+.which .whichCards small, .which .whichNews small { font-size: 13px; color: var(--muted); }
+.which .whichCards p { margin-bottom: 5px; }
+.which a { color: inherit; text-underline-offset: 3px; }
+.which .whichNews { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 11px; }
+.which .whichNews small { white-space: nowrap; }
+.which .whichExam { display: grid; grid-template-columns: 1fr; gap: 9px; }
+.which .whichExam .row { display: grid; grid-template-columns: 190px 1fr 110px; align-items: center; gap: 14px; }
+.which .whichExam .row i { min-width: 2px; }
+.which .whichExam .row b { font-weight: 400; text-align: right; }
+.which .whichIf { display: grid; grid-template-columns: 92px 1fr; gap: 9px 14px; margin: 12px 0 0; max-width: 44em; }
+.which .whichIf dt { color: var(--muted); }
+.which .whichIf dd { margin: 0; color: #dcdcdc; }
+@media (max-width: 860px) {
+  .which .fans { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .which .fan text { font-size: 19px; }
+  .which .whichExam .row { grid-template-columns: 1fr auto; gap: 4px 10px; }
+  .which .whichExam .row i { grid-column: 1 / -1; grid-row: 2; }
+  .which th, .which td { padding-left: 10px; font-size: 14px; }
+}

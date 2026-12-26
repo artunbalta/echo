@@ -1,9 +1,6 @@
-import Roads from './Roads';
-import '../life/life.css';
-import './yol.css';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Forenod · Önündeki yollar', robots: { index: false, follow: false } };
-
+/** The roads are lived in the village now (C145): old links open there. */
 export default function Page() {
-  return <Roads />;
+  redirect('/dashboard#dunyam');
 }

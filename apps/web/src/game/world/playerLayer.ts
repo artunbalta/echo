@@ -429,6 +429,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
       };
       cameraObstacles = (anchor, direction, wanted) => {
         wanted=wallBoomLimit(anchor,direction,wanted,buildings);
+        wanted=ctx.layer<WorldLayer & { boom?: BoomObstacleLimit }>("home")?.boom?.(anchor,direction,wanted)??wanted;
         if(!colliderIndex)return wanted;
         const endX = anchor[0] + direction[0] * wanted, endZ = anchor[2] + direction[2] * wanted;
         const nearby = colliderIndex.querySegment([anchor[0], -anchor[2]], [endX, -endZ], .18).filter((c) => !(ctx.layer<ObstacleSource & { clears(x: number, y: number): boolean }>("home")?.clears(c.x, c.y) ?? false));

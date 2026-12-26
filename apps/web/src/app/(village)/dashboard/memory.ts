@@ -28,6 +28,8 @@ export const sources = [
 ] as const;
 /** `Ses`: spoken in the browser itself, with no program beside it. */
 export type Source = (typeof sources)[number] | 'Ses';
+/** One choice made by the person, and how likely their echo had held it beforehand. */
+export type Choice = { d: string; yes: boolean; p: number; at: number };
 export type Item = {
   id: string;
   title: string;
@@ -45,6 +47,8 @@ export type Item = {
   derived?: boolean;
   ties?: { a: string; b: string; quote: string }[];
   axis?: 'katki' | 'risk';
+  /** What was chosen inside one of the parallel worlds (C145). */
+  picks?: Choice[];
   result?: string;
   external?: string;
 };

@@ -8487,3 +8487,34 @@ difference that could be measured, and the page says that rather than something 
 plan heard there once opens nothing by itself. **Not done:** Granola still works only on one's own computer.
 
 The example on the desk is an invented student, Efe Demir. The head one asks things of is drawn as a drifting cloud of stars.
+
+## C145 — Twenty of one's futures, in the one village there is
+
+C143 and the film of C142 drew small islands of their own. They are gone. There is one world, the village, and everything the desk
+shows happens there: the futures, the friends, the houses a life builds, and the five years of the film. Nothing is to be drawn in a
+world made up for the occasion again.
+
+**What a person sees** (`/dashboard`, "Dünyam"). While nobody plays, twenty lives go on at once, the likeliest twenty of
+twenty-four thousand lived from the diary and from real people's data (C143). One is large and twenty are small, each at its own hour of
+its own year. Their echo walks in every one: weighs a choice on the green, goes to the door it chose, works, comes home, sits with
+friends. Whoever lives in a city by the sea is in a village by the sea, and whoever moves leaves by the dock and arrives in another
+village. The share of each is printed on it, and so is how much of everything the twenty are.
+
+**Going in.** Anybody can take over a life where it stands: six decisions, each one walked to. The echo holds its own answer before
+theirs. What they choose is kept in the diary as a game, moves how the echo leans (a small regression refitted from nothing every
+time), and the twenty are lived again with it. A game that is deleted is forgotten.
+
+**How it is drawn** (`land.ts`, `scenes.ts`, `stage.ts`, `worlds.ts`, `Parallel.tsx`). One renderer, at most two villages, and as many
+windows as are on the page. What a life builds stands on the old foundations of the village, where nobody lives and nobody walks.
+Roads, walls, trees and the dock are the village's own. `PlanetWorld` can now be drawn into windows, share a renderer with a second
+village, and take a layer that builds; nothing changes for the village elsewhere.
+
+**Also.** `/dashboard/yol` opens "Dünyam"; its numbers are behind "Ne olur?" there. The head one asks things of is a turning ball of
+stars. The desk has one typeface.
+
+**What it does not show.** The lives are American and the first leanings (three in ten for whoever is only weighing a thing) are a
+guess that the person's own choices move. Six decisions are few: the echo does not know anybody after one game, and how well it comes
+to know a real person has not been measured. It has been seen on one Mac and in a phone's window, not on a real phone.
+
+**Checked by** `apps/web/tests/worlds.test.mts`: the twenty and the rest make a whole; the leaning moves and is undone; and in more
+than nine thousand pictures of these lives and in the whole film, nobody stands in a wall or in the water.

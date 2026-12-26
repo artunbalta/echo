@@ -19,16 +19,16 @@
 .lifeFilm :focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
 .lifeFilm svg { width: 16px; height: 16px; stroke-width: 1.6; }
 .lifeFilm small { font-size: 12px; color: var(--muted); }
-.lifeStage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
-.lifeStage:active { cursor: grabbing; }
-.lifeStage canvas { display: block; }
+.lifeStage, .lifeView { position: absolute; inset: 0; }
+.lifeStage canvas { display: block; width: 100%; height: 100%; }
+.lifeStage [data-villager-label], .lifeStage [data-villager-chatter] { display: none !important; }
+.lifeView { pointer-events: none; }
 .lifeWait { position: absolute; inset: 0; display: grid; place-content: center; }
 .lifeLabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.lifeLabels > div { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 0.18s; font-size: 12px; line-height: 1; }
+.lifeLabels > div { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; font-size: 12px; line-height: 1; }
 .personTag { padding: 3px 5px; background: rgba(255, 255, 255, 0.86); color: #111; }
-.personTag.me { background: #111; color: #fff; font-weight: 600; }
-.placeTag { padding: 2px 4px; background: rgba(255, 255, 255, 0.45); color: #14222a; }
-.lifeLabels > .cityTag { font: 400 22px/1 'Times New Roman', Times, serif; color: #10222b; text-shadow: 0 0 5px rgba(255, 255, 255, 0.75); }
+.personTag.me { background: #e0713a; color: #1c0f07; font-weight: 600; }
+.placeTag { padding: 3px 6px; background: rgba(18, 18, 18, 0.8); color: #fff; }
 .lifeTop { position: absolute; inset: 0 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--edge); }
 .lifeTop > * { flex: 1; }
 .lifeTop strong { text-align: center; font-weight: 500; }
@@ -38,7 +38,7 @@
 .lifeTop button { border: 0; background: none; padding: 8px 0; justify-content: flex-end; text-decoration: underline; text-underline-offset: 3px; }
 .lifeSay, .lifeTip { position: absolute; width: min(340px, 27vw); background: var(--panel); padding: 18px 20px; }
 .lifeSay { left: 18px; top: 70px; max-height: calc(100% - 220px); overflow: auto; }
-.lifeSay h1 { font: 400 27px/1.1 'Times New Roman', Times, serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.lifeSay h1 { font: 500 20px/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .lifeSay > small { display: block; margin-top: 5px; }
 .lifeSay ul { list-style: none; margin-top: 10px; }
 .lifeSay li { font-size: 17px; line-height: 1.3; font-weight: 500; color: var(--warm); }
@@ -58,13 +58,13 @@
 .lifeGuess span { color: #8f8f8f; }
 .lifeGuess .came { color: #fff; text-decoration: underline; text-decoration-color: var(--warm); text-underline-offset: 4px; }
 .lifeFilm .lifeKnow { display: flex; align-items: baseline; gap: 7px; margin-bottom: 10px; }
-.lifeTip .lifeKnow b { margin: 0; font: 400 27px/1 'Times New Roman', Times, serif; font-variant-numeric: tabular-nums; }
+.lifeTip .lifeKnow b { margin: 0; font: 500 20px/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .lifeDots { display: flex; gap: 3px; margin-bottom: 7px; height: 12px; }
 .lifeDots i { flex: 1; max-width: 12px; border: 1px solid #8a8a8a; }
 .lifeDots i.fit { background: #f2f2f2; border-color: #f2f2f2; }
 .lifeDots i.bad { border-color: var(--warm); background: linear-gradient(135deg, transparent 44%, var(--warm) 44% 56%, transparent 56%); }
 .lifeOpen { position: absolute; left: 18px; top: 70px; width: min(400px, calc(100% - 36px)); max-height: calc(100% - 200px); overflow: auto; background: rgba(18, 18, 18, 0.93); padding: 24px 26px; }
-.lifeOpen h1 { font: 400 32px/1.1 'Times New Roman', Times, serif; letter-spacing: 0; margin-bottom: 10px; }
+.lifeOpen h1 { font: 500 24px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; margin-bottom: 10px; }
 .lifeOpen button { margin: 18px 0 14px; padding: 12px 18px; border: 0; background: #f2f2f2; color: #111; font-weight: 500; }
 .lifeOpen button:hover { background: var(--warm); }
 .lifeOpen summary { cursor: pointer; color: var(--muted); }
@@ -88,9 +88,9 @@
 .lifeVerdict { position: absolute; inset: 52px 0 0; background: #121212; overflow: auto; padding: 40px 24px 60px; z-index: 5; }
 .lifeClose { position: fixed; right: 18px; top: 66px; width: 40px; height: 40px; justify-content: center; border: 1px solid #555; background: #121212; z-index: 1; }
 .verdict { max-width: 860px; margin: 0 auto; font-size: 16px; }
-.verdict h1 { font: 400 clamp(32px, 5vw, 50px)/1.06 'Times New Roman', Times, serif; letter-spacing: -0.01em; margin-bottom: 14px; max-width: 17em; padding-right: 40px; text-wrap: balance; }
+.verdict h1 { font: 500 clamp(26px, 3.6vw, 38px)/1.14 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -0.01em; margin-bottom: 14px; max-width: 17em; padding-right: 40px; text-wrap: balance; }
 .verdict > p { max-width: 38em; color: #cfcfcf; }
-.verdict h2 { font: 400 25px/1.2 'Times New Roman', Times, serif; margin: 46px 0 6px; letter-spacing: 0; }
+.verdict h2 { font: 500 19px/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 46px 0 6px; letter-spacing: 0; }
 .verdict figure { margin: 18px 0 0; }
 .verdict figure svg { width: 100%; height: auto; overflow: visible; display: block; }
 .verdict svg text { font: 400 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #b5b5b5; }
@@ -129,4 +129,4 @@
   .lifeClose { top: 58px; right: 12px; }
   .verdict svg text { font-size: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .lifeLabels > div { transition: none; } }
+

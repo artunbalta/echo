@@ -27,7 +27,7 @@ function Two({ a, b, name }: { a: Sum; b: Sum; name: string }) {
     </figure>
   );
 }
-function One({ c, sums, moved, now, open, deaf }: { c: Card; sums: Sum[]; moved?: Moved[Wish]; now: number; open: () => void; deaf: () => void }) {
+function One({ c, sums, moved, now, open, watch, deaf }: { c: Card; sums: Sum[]; moved?: Moved[Wish]; now: number; open: () => void; watch: () => void; deaf: () => void }) {
   const a = sums.find((s) => s.road === c.road), is = sums.find((s) => s.road === 'is');
   return (
     <article className="thought">
@@ -37,12 +37,12 @@ function One({ c, sums, moved, now, open, deaf }: { c: Card; sums: Sum[]; moved?
       {moved && <small className="moved">{moved.since[0].toLocaleUpperCase('tr-TR') + moved.since.slice(1)} öğrenince {pc(moved.from)} → {pc(moved.to)}</small>}
       {a && is && a !== is && <Two a={a} b={is} name={c.name} />}
       <dl><dt>Yaparsan</dt><dd>{c.if}</dd><dt>Yapmazsan</dt><dd>{c.not}</dd><dt>Önce</dt><dd>{c.first}</dd></dl>
-      {c.road && <a className="nLink" href={'/dashboard/yol#' + c.wish}><Play /> İzle</a>}
+      {c.road && <button className="nLink" onClick={watch}><Play /> Dünyanda izle</button>}
     </article>
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ said, lives, busy, moved, profile, show, deaf }: { said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; deaf: (w: Wish) => void }) {
+export function Now({ said, lives, busy, moved, profile, show, watch, deaf }: { said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: Wish) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Yazdıklarını okuyorum…</p></section>;
   const now = Date.now(), { state } = said, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
@@ -55,9 +55,9 @@ export function Now({ said, lives, busy, moved, profile, show, deaf }: { said: A
       {said.hint && <div className="nowDo"><b>{said.hint.line}</b><span>{said.hint.why}</span></div>}
       {said.undone?.text && <div className="nowDo"><b>{said.undone.text[0].toLocaleUpperCase('tr-TR') + said.undone.text.slice(1)}</b><span>{said.undone.why.replace('.', '')}, hâlâ bekliyor.</span></div>}
       <h3 className="nowHead">Aklındakiler</h3>
-      {said.cards.map((c) => <One key={c.wish} c={c} sums={said.sums} moved={moved[c.wish]} now={now} open={() => { const n = profile.items.find((x) => x.id === c.id); if (n) show(n); }} deaf={() => deaf(c.wish)} />)}
+      {said.cards.map((c) => <One key={c.wish} c={c} sums={said.sums} moved={moved[c.wish]} now={now} open={() => { const n = profile.items.find((x) => x.id === c.id); if (n) show(n); }} watch={() => watch(c.wish)} deaf={() => deaf(c.wish)} />)}
       {!said.cards.length && <p>Günlüğünde bir niyet geçince burada iki yolunu da yaşatacağım. Sormana gerek yok.</p>}
-      {said.stay && (said.cards.length > 0 || said.missing.length < 2) && <article className="thought"><header><h3>Böyle devam edersen</h3></header><p>{said.stay.line}</p><a className="nLink" href="/dashboard/yol"><Play /> İzle</a></article>}
+      {said.stay && (said.cards.length > 0 || said.missing.length < 2) && <article className="thought"><header><h3>Böyle devam edersen</h3></header><p>{said.stay.line}</p><button className="nLink" onClick={() => watch()}><Play /> Dünyanda izle</button></article>}
       {said.missing.length > 0 && said.cards.some((c) => c.road) && <p className="nowNote">{nameOf(said.missing)} henüz yazılarında geçmedi. O yüzden bu hayatlar farklı {said.missing.length > 1 ? 'yaş ve alanlardan' : said.missing[0] === 'yaşın' ? 'yaşlardan' : 'alanlardan'} karışık.</p>}
       {(said.cards.length > 0 || said.missing.length < 2) && <p className="nowNote" aria-live="off">{busy ? 'Arkada yaşatılıyor: ' : 'Arkada yaşatıldı: '}<b>{lives.toLocaleString('tr-TR')}</b> hayat.</p>}
     </section>

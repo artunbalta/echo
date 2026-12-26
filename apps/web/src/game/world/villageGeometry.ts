@@ -301,7 +301,7 @@ function windowBox(m:Mesher,x:number,y:number,z:number,face:number,r:()=>number)
  * One house in its own frame: +x is the way the door faces (the plot's depth), z is across (its
  * width), the floor is y = 0. Lit windows go to `glow`, which only a lived-in house gets.
  */
-function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch, pitch: number, skirt: number, seed: string): { door: number; hearth: number } {
+function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch, pitch: number, skirt: number, seed: string, doorAt?: number): { door: number; hearth: number } {
   const d = plot.depthM;
   const w = plot.widthM;
   const r = variation(`${seed}/plot/${plot.index}`);
@@ -403,7 +403,7 @@ function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch
 
   m.finish=0;
   // The door, on the front, and the windows: both faces, every storey.
-  const doorZ = (r() - 0.5) * (w * 0.4);
+  const drawn = (r() - 0.5) * (w * 0.4), doorZ = doorAt ?? drawn;
   m.box(d / 2 + 0.04, 0.95, doorZ, 0.1, 1.9, 0.95, DOOR);
   const lit = state === "lived";
   const roofDetail=variation(seed+"/roof/"+plot.index);
@@ -537,6 +537,58 @@ function house(m: Mesher, glow: Mesher, plot: Plot, state: PlotState, sw: Swatch
     }
   }
   return { door: doorZ, hearth: cz };
+}
+
+/** A house of the village's own make, somewhere the village has none today (C145): its size, and how it is told from the rest. */
+export interface Addition {
+  key: string;
+  /** Its paint and its roof, out of the village's own. */
+  tone: number;
+  depthM: number;
+  widthM: number;
+  storeys: 1 | 2;
+  /** Across, from its middle to its door, to the left as one comes out. */
+  door: number;
+  style?: Partial<VillageStyle>;
+  /** How far the stone it stands on goes down, metres. */
+  skirtM: number;
+  more?: "sign" | "bell" | "stage";
+}
+
+/** The house in its own frame, standing on y = 0 with its door toward +x: the walls, and the lit windows. */
+export function additionForms(style: VillageStyle, a: Addition): { built: THREE.BufferGeometry; glow: THREE.BufferGeometry } {
+  const as = { ...style, ...a.style }, sw = swatch(as), m = new Mesher(true), glow = new Mesher(), d = a.depthM, w = a.widthM;
+  if (a.more === "stage") {
+    // Boards on posts, with cloths over them: where something is held for a day.
+    m.finish = 4;
+    m.box(0, 0.32, 0, d, 0.16, w, DECK);
+    m.finish = 2;
+    for (const x of [-d / 2 + 0.2, d / 2 - 0.2]) for (const z of [-w / 2 + 0.2, w / 2 - 0.2]) m.box(x, -a.skirtM / 2 + 0.2, z, 0.22, a.skirtM + 0.4, 0.22, POST);
+    m.box(d / 2 + 0.25, 0.12, 0, 0.5, 0.16, 1.6, DECK_ALT);
+    for (const z of [-w / 2 + 0.2, 0, w / 2 - 0.2]) m.box(-d / 2 + 0.2, 1.9, z, 0.13, 3.2, 0.13, POST);
+    m.finish = 0;
+    m.box(-d / 2 + 0.2, 3.44, 0, 0.12, 0.12, w - 0.2, POST);
+    [0xc4512f, 0xe7c46a, 0x3f7f86, 0xe7dcc2].forEach((hex, i) => m.box(-d / 2 + 0.28, 2.62, (i - 1.5) * ((w - 0.6) / 4), 0.04, 1.5, (w - 0.6) / 4 - 0.12, rgb(hex)));
+    return { built: m.geometry(), glow: glow.geometry() };
+  }
+  const at = house(m, glow, { index: a.tone, x: 0, y: 0, facing: 0, depthM: d, widthM: w, storeys: a.storeys, households: [] }, "lived", sw, as.pitch, a.skirtM, a.key, -a.door), H = STOREY_M * a.storeys;
+  if (a.more === "sign") {
+    m.finish = 2;
+    m.box(d / 2 + 0.12, STOREY_M + 0.18, at.door, 0.08, 0.62, 2.5, POST);
+    m.finish = 0;
+    m.box(d / 2 + 0.17, STOREY_M + 0.18, at.door, 0.05, 0.44, 2.28, rgb(0xe7c46a));
+  } else if (a.more === "bell") {
+    const ridge = H + (d / 2) * as.pitch;
+    m.finish = 1;
+    m.box(0, ridge + 0.5, 0, 1.5, 2.4, 1.5, sw.wall);
+    m.finish = 0;
+    for (const x of [-0.62, 0.62]) for (const z of [-0.62, 0.62]) m.box(x, ridge + 2.3, z, 0.2, 1.3, 0.2, POST);
+    m.box(0, ridge + 2.2, 0, 0.5, 0.6, 0.5, rgb(0xc79a3d));
+    m.finish = 3;
+    const e = ridge + 2.92, top: [number, number, number] = [0, ridge + 4.5, 0], c = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => [x * 1.02, e, z * 1.02] as [number, number, number]);
+    for (let i = 0; i < 4; i++) m.tri(c[i]!, c[(i + 1) % 4]!, top, sw.roof);
+  }
+  return { built: m.geometry(), glow: glow.geometry() };
 }
 
 /** The well on the green: a stone ring, two posts, a little roof. */

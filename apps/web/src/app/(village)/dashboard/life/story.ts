@@ -1,4 +1,19 @@
-import type { Film, Frame } from './world';
+/** A life as the film of it was written down (`public/life/kerem.json`). */
+export type Frame = {
+  d: number; t: string; m: number; a: [string, string[], string][]; n: { kim: string; ne: string; yer?: string }[];
+  o?: { k: string; a?: string; w?: string; l: string; y: string; fit: number; bad?: string; did: number } | null;
+  h?: { l: string; y: string; did: number; open: number };
+  /** What was asked after, and what came back. */
+  q?: { l: string; y: string; a?: string; ok: number };
+  /** What it expected of this entry, and how well it told what came from what did not. */
+  g?: [[string, boolean][], number, number, number];
+  w?: { c: string; p: [string, string, string, string][]; y: [string, string, number][] };
+};
+export type Film = {
+  name: string; age: number; start: string; intro: string; done: boolean; frames: Frame[]; looks: Record<string, ['f' | 'm', number, string]>;
+  know: { city: string; people: { name: string; role: string; city?: string }[]; places: { name: string; kind: string }[] };
+  mood?: { with: number[]; without: number[]; all: [number, number] };
+};
 
 export const dateAt = (film: Film, day: number) => new Date(Date.parse(film.start) + day * 864e5);
 export const longDate = (d: Date) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

@@ -1,7 +1,6 @@
 import { graphItems } from './memory';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { PROFILE } from '@/components/ink/Head';
-import { glow } from './face';
+import { glow } from './ball';
 import { Minus, Plus, Scan, Settings2, SlidersHorizontal, UserRoundPlus } from 'lucide-react';
 import { type Item, type Kind, type Profile, kinds, me, owner } from './memory';
 
@@ -139,7 +138,7 @@ function Nucleus({ rad = 15 }: { rad?: number }) {
 }
 function AskForenod({ ask }: { ask: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => glow(ref.current!, PROFILE), []);
+  useEffect(() => glow(ref.current!), []);
   return (
     <button className="askForenod" onClick={ask} aria-label="Forenod’a sor">
       <canvas ref={ref} aria-hidden="true" />

@@ -410,6 +410,8 @@ export class Crowd {
   }
 
   /** Start a frame: every instance hidden until `pose` places it. */
+  /** The picture has changed to another place: whoever is in it was there already, so nobody fades in. */
+  cut(): void { this.frames = 0; }
   begin(): void {
     this.frames++;
     this.count = 0;
