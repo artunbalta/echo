@@ -120,6 +120,9 @@ import type { WalkLayer } from "@/game/world/walkLayer";
 import type { StationSet } from "@/lib/stationSet";
 
 export interface ParcelCanvasProps {
+  /** A browser-only layer of private characters, supplied by the personal dashboard. */
+  localLayer?: () => WorldLayer;
+  exitWorld?: () => void;
   cell: string;
   seed: string;
   seaLevel: number;
@@ -172,7 +175,7 @@ const LOOK: Record<Lang, { left: (s: number) => string; keys: string; thumb: str
 const SENTENCE_READ_MS = 2000;
 const MeetYourEcho = lazy(() => import("@/components/world/MeetYourEcho"));
 
-export default function ParcelCanvas({ stations = null, demo = null, pilot = null, preview = null, night = null, ...manifest }: ParcelCanvasProps) {
+export default function ParcelCanvas({ localLayer, exitWorld, stations = null, demo = null, pilot = null, preview = null, night = null, ...manifest }: ParcelCanvasProps) {
   const lanterns=!demo&&!pilot&&!preview&&!stations&&!night;
   // Cards in front of the person (C116): off, but for a demo, which was built round them.
   const cards = CARDS || !!demo;
@@ -259,6 +262,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       const list = parcelLayers({ chain, lanterns, touch, sense, slice: sliceOptionsFor(stations, { onReaction, onBeat: setBeat }) });
       // Their own figure beside them, when they ask for it (C119): after the sense, whose ground it looks at too.
       if (sense) list.push(companionLayer());
+      if (localLayer && !guest) list.push(localLayer());
       // A handle for the browser tests, and for anyone debugging in a console. Never in a
       // production bundle: the demo must not carry a way to move the player it did not earn.
       // The two layers are read out of the world's own registry, so this cannot go on naming
@@ -290,7 +294,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
       }
       return list;
     },
-    [chain, lanterns, touch, sense, stations, onReaction],
+    [chain, lanterns, touch, sense, stations, onReaction, localLayer, guest],
   );
 
   // The village's changes (C44), fetched BEFORE the world is built so the browser generates the same
@@ -588,6 +592,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         rooms={!pilot && !demo && !preview && !night && roomable(here)}
         under={!cards || pilot || preview ? null : <>{mayMeet&&!panelOpen&&<VisitButton session={visit}/>}<EnvelopeChip env={envelopes} /></>}
         onBack={(e) => {
+          if (exitWorld) { e.preventDefault(); exitWorld(); return; }
           // Out of a night is its own page, where its question is (C131).
           if (night) {
             e.preventDefault();
@@ -684,7 +689,7 @@ export default function ParcelCanvas({ stations = null, demo = null, pilot = nul
         </>
       )}
       <ReportPanel cell={here} />
-      {pilot || preview || demo || night ? null : <GamesRail />}
+      {localLayer || pilot || preview || demo || night ? null : <GamesRail />}
 
       {/* Exactly one of these two is ever passed, and which one IS the mode: reactions where there
           are stations to react, the walk tally where there are none. Not in a pilot visit (C75), nor

@@ -1,0 +1,1511 @@
+.forenodDesk {
+  --panel: #121212;
+  --edge: #242424;
+  --muted: #969696;
+  --bright: #f2f2f2;
+  --warm: #e49b77;
+  --canvas: #080808;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: #d0d0d0;
+  font:
+    400 12px/1.4 'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.018em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  zoom: var(--deskScale, 1);
+  color-scheme: dark;
+}
+.forenodDesk * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+.forenodDesk button:not(:where(.villageHolder *)),
+.forenodDesk input,
+.forenodDesk textarea,
+.forenodDesk select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.forenodDesk button:not(:where(.villageHolder *)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.forenodDesk button:not(:where(.villageHolder *)):hover {
+  color: #fff;
+}
+.forenodDesk button:not(:where(.villageHolder *)):disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+.forenodDesk button:not(:where(.villageHolder *)):focus-visible,
+.forenodDesk select:focus-visible,
+.forenodDesk textarea:focus-visible,
+.forenodDesk input:focus-visible {
+  outline: 1px solid var(--warm);
+  outline-offset: 1px;
+}
+.forenodDesk svg:not(.graphSvg):not(:where(.villageHolder *)) {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.35;
+  flex-shrink: 0;
+}
+.forenodDesk h1,
+.forenodDesk h2,
+.forenodDesk h3,
+.forenodDesk p {
+  margin: 0;
+}
+.forenodDesk .spacer {
+  flex: 1;
+}
+.forenodDesk .end {
+  margin-left: auto !important;
+}
+.forenodDesk .flexLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.forenodDesk .warm {
+  color: var(--warm) !important;
+}
+.forenodDesk small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.forenodDesk .deskBody {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+}
+.forenodDesk .deskLeft,
+.forenodDesk .deskRight,
+.forenodDesk .deskMain,
+.forenodDesk .rail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.forenodDesk .rail {
+  padding: 0 4px 5px;
+  width: 41px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  border-right: 1px solid var(--edge);
+  color: #a5a5a5;
+}
+.forenodDesk .rail button {
+  width: 31px;
+  height: 32px;
+  position: relative;
+  border-radius: 5px;
+}
+.forenodDesk .rail button:hover,
+.forenodDesk .folderBar button:hover,
+.forenodDesk .rightControls button:hover,
+.forenodDesk .crumb div button:not(:disabled):hover,
+.forenodDesk .soloTab:hover {
+  background: #252525;
+}
+.forenodDesk .rail button.highlight {
+  color: #f6a47c;
+  background: #291d19;
+}
+.forenodDesk .rail svg {
+  width: 17px;
+  height: 17px;
+}
+.forenodDesk .rail em {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  font-size: 9px;
+  line-height: 13px;
+  min-width: 13px;
+  text-align: center;
+  font-style: normal;
+  border-radius: 10px;
+  background: #df8d62;
+  font-weight: 600;
+  color: #141414;
+}
+.forenodDesk .deskLeft {
+  width: 224px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  border-right: 1px solid #191919;
+}
+
+.forenodDesk .brandBar {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  height: 38px;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 0 7px;
+  border-bottom: 1px solid #252525;
+}
+.forenodDesk .brandBar a {
+  min-height: 35px;
+  color: #fff;
+  font-size: 24px;
+}
+.forenodDesk .brandBar > button {
+  flex: 1;
+  overflow: hidden;
+}
+.forenodDesk .brandBar i {
+  height: 16px;
+  width: 1px;
+  background: #333;
+}
+.forenodDesk .brandBar button span {
+  color: #b2b2b2;
+  font-size: 11.7px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.forenodDesk .brandBar svg {
+  margin-left: auto;
+  color: #777;
+  width: 12px;
+}
+.forenodDesk .searchBox {
+  margin: 12px 0 9px;
+  flex-shrink: 0;
+  height: 29px;
+  justify-content: flex-start;
+  background: #1c1c1c;
+  color: #a6a6a6;
+  border-radius: 6px;
+  padding: 0 10px;
+}
+.forenodDesk .searchBox:hover {
+  background: #232323;
+}
+.forenodDesk .searchBox svg {
+  height: 14px;
+  width: 14px;
+}
+.forenodDesk .searchBox span {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: #818181;
+  font-size: 10.5px;
+}
+.forenodDesk .searchBox span svg {
+  height: 11px;
+  width: 11px;
+}
+.forenodDesk .folderBar {
+  display: flex;
+  align-items: center;
+  margin: 0 3px 5px;
+  gap: 2px;
+  color: #bcbcbc;
+}
+.forenodDesk .folderBar button,
+.forenodDesk .rightControls button {
+  height: 27px;
+  width: 27px;
+  border-radius: 5px;
+}
+.forenodDesk .folderBar button:first-child {
+  background: #252525;
+}
+.forenodDesk .folderBar svg {
+  width: 16px;
+  height: 16px;
+}
+.forenodDesk .leftScroll {
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 16px;
+}
+.forenodDesk .navItem,
+.forenodDesk .sectionLabel {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 5px;
+  height: 29px;
+  white-space: nowrap;
+  font-weight: 425;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.forenodDesk .navItem svg {
+  color: #a9a9a9;
+}
+.forenodDesk .navItem small {
+  margin-left: auto;
+  font-size: 10.75px;
+  font-variant-numeric: tabular-nums;
+}
+.forenodDesk .navItem span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.forenodDesk .navItem:hover,
+.forenodDesk .sectionLabel:hover {
+  background: #1e1e1e;
+}
+.forenodDesk .navItem.current {
+  background: #282828;
+  color: #f6f6f6;
+}
+.forenodDesk .navItem.current svg {
+  color: var(--warm);
+}
+.forenodDesk .leftScroll section {
+  margin-top: 8px;
+}
+.forenodDesk .leftScroll section .navItem {
+  padding-left: 31px;
+  height: 28px;
+  color: #c4c4c4;
+}
+.forenodDesk .leftScroll section:last-child .navItem {
+  padding-left: 10px;
+}
+.forenodDesk .leftScroll section:first-of-type .sectionLabel {
+  background: #212121;
+}
+.forenodDesk .sectionLabel {
+  color: var(--bright);
+  font-weight: 540;
+  gap: 5px;
+}
+.forenodDesk .sectionLabel svg {
+  width: 12px;
+  color: #aaa;
+}
+.forenodDesk .deskMain {
+  background: var(--canvas);
+  min-width: 0;
+  flex: 1;
+  position: relative;
+}
+.forenodDesk .tabs {
+  height: 38px;
+  min-height: 38px;
+  display: flex;
+  gap: 3px;
+  background: #151515;
+  border-bottom: 1px solid #242424;
+  align-items: center;
+  padding: 3px 6px 0 5px;
+}
+.forenodDesk .tabScroll {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.forenodDesk .oneTab {
+  display: flex;
+  align-items: center;
+  color: #a2a2a2;
+  width: 177px;
+  flex-shrink: 0;
+  padding: 0 8px 0 10px;
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  gap: 5px;
+}
+.forenodDesk .oneTab:not(:last-child):after {
+  content: '';
+  height: 15px;
+  position: absolute;
+  top: 10px;
+  right: 0;
+  border-right: 1px solid #2b2b2b;
+}
+.forenodDesk .oneTab > button:first-child {
+  height: 100%;
+  flex: 1;
+  gap: 10px;
+  justify-content: flex-start;
+}
+.forenodDesk .oneTab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forenodDesk .closeTab,
+.forenodDesk .soloTab {
+  width: 23px;
+  height: 24px;
+  color: #9b9b9b;
+  border-radius: 4px;
+  flex: none;
+}
+.forenodDesk .closeTab {
+  opacity: 0;
+}
+.forenodDesk .closeTab svg {
+  width: 12px;
+  height: 12px;
+}
+.forenodDesk .oneTab:hover .closeTab,
+.forenodDesk .oneTab:focus-within .closeTab,
+.forenodDesk .chosenTab .closeTab {
+  opacity: 1;
+}
+.forenodDesk .chosenTab {
+  background: var(--canvas);
+  color: #f5f5f5;
+  border: 1px solid #282828;
+  border-bottom: 0;
+}
+.forenodDesk .chosenTab > button:first-child svg,
+.forenodDesk .graphAdd svg {
+  color: var(--warm);
+}
+.forenodDesk .oneTab:hover:not(.chosenTab) {
+  background: #1e1e1e;
+}
+.forenodDesk .crumb,
+.forenodDesk .crumb div,
+.forenodDesk .crumb span {
+  display: flex;
+  align-items: center;
+}
+.forenodDesk .crumb {
+  height: 38px;
+  flex: none;
+  justify-content: space-between;
+  padding: 0 9px;
+  z-index: 2;
+  color: #bdbdbd;
+}
+.forenodDesk .crumb div button {
+  color: #aaa;
+  width: 27px;
+  height: 26px;
+  border-radius: 4px;
+}
+.forenodDesk .crumb button {
+  color: #898989;
+}
+.forenodDesk .crumb span {
+  gap: 11px;
+  font-size: 11.5px;
+}
+.forenodDesk .crumb i {
+  font-style: normal;
+  color: #656565;
+}
+.forenodDesk .deskView {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+.forenodDesk .view-graph {
+  overflow: hidden;
+  position: absolute;
+  inset: 38px 0 0;
+}
+
+.forenodDesk .graphArea {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 48% 54%, #090909, #060606);
+}
+.forenodDesk .graphSvg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.forenodDesk .graphSvg:active {
+  cursor: grabbing;
+}
+.forenodDesk .mapNode {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.forenodDesk .mapNode text {
+  font-family: 'Helvetica Neue', sans-serif;
+  letter-spacing: -0.015em;
+  paint-order: stroke;
+  stroke: #080808;
+  stroke-width: 2.7;
+  stroke-linejoin: round;
+}
+.forenodDesk .toolBar,
+.forenodDesk .pop,
+.forenodDesk .deskToast {
+  background: #141414;
+  border: 1px solid #282828;
+  box-shadow: 0 4px 16px #0007;
+  border-radius: 6px;
+}
+.forenodDesk .toolBar {
+  position: absolute;
+  display: flex;
+  color: #d1d1d1;
+  align-items: center;
+  height: 34px;
+  padding: 2px 4px;
+}
+.forenodDesk .toolBar button {
+  height: 28px;
+  min-width: 28px;
+  font-size: 11.5px;
+  border-radius: 4px;
+}
+.forenodDesk .toolBar button:hover {
+  background: #242424;
+}
+.forenodDesk .graphTools {
+  top: 50px;
+  right: 17px;
+}
+.forenodDesk .graphTools button {
+  color: #b5b5b5;
+}
+.forenodDesk .graphZoom {
+  bottom: 17px;
+  left: 16px;
+}
+.forenodDesk .graphZoom button:nth-child(2) {
+  padding: 0 5px;
+  min-width: 47px;
+  font-variant-numeric: tabular-nums;
+}
+.forenodDesk .graphZoom button:last-child {
+  margin-left: 3px;
+  border-left: 1px solid var(--edge);
+  width: 34px;
+}
+.forenodDesk .graphAdd {
+  padding: 0 13px;
+  right: 111px;
+  bottom: 17px;
+  gap: 8px;
+}
+.forenodDesk .graphAdd:hover {
+  background: #222;
+}
+.forenodDesk .graphPop {
+  position: absolute;
+  right: 17px;
+  top: 91px;
+  padding: 12px;
+  z-index: 2;
+  min-width: 149px;
+}
+.forenodDesk .graphPop label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 3px;
+}
+.forenodDesk .clearGraph {
+  right: 90px;
+  top: 50px;
+  padding: 0 9px;
+}
+.forenodDesk .askForenod {
+  position: absolute;
+  bottom: 17px;
+  right: 13px;
+  width: 89px;
+  flex-direction: column;
+  isolation: isolate;
+}
+/* Let the spaces between the dots stay clear even when the graph is panned. */
+.forenodDesk .askForenod::before {
+  content: '';
+  position: absolute;
+  inset: -16px -12px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #070707 80%, transparent);
+}
+.forenodDesk .askForenod svg {
+  height: 72px;
+  width: 40px;
+  color: #f7b489;
+  transition:
+    transform 0.3s ease,
+    color 0.3s ease;
+}
+.forenodDesk .askForenod:hover svg {
+  color: #ffd4ae;
+  transform: scale(1.06);
+}
+.forenodDesk .askForenod span {
+  white-space: nowrap;
+  font-size: 12px;
+  color: #f5ebe2;
+  font-weight: 540;
+  text-shadow: 0 0 4px #080808;
+}
+@keyframes deskTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.forenodDesk .deskRight {
+  width: 322px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--edge);
+  background: var(--panel);
+}
+.forenodDesk .rightControls {
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: #a4a4a4;
+  border-bottom: 1px solid var(--edge);
+  padding: 0 9px;
+  gap: 1px;
+}
+.forenodDesk .rightControls button {
+  position: relative;
+}
+.forenodDesk .rightControls button.on {
+  border: 1px solid #786150;
+  color: #eee;
+  background: #292524;
+}
+.forenodDesk .rightControls button i {
+  width: 5px;
+  height: 5px;
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  border-radius: 50%;
+  background: var(--warm);
+}
+.forenodDesk .deskRight > h2 {
+  font-size: 15px;
+  font-weight: 570;
+  letter-spacing: -0.04em;
+  color: #f3f3f3;
+  padding: 19px 17px 16px;
+}
+.forenodDesk .segments {
+  margin: 0 15px 12px;
+  display: flex;
+  height: 31px;
+  flex: none;
+  align-items: stretch;
+  padding: 3px;
+  border-radius: 6px;
+  background: #0c0c0c;
+  border: 1px solid #282828;
+}
+.forenodDesk .segments button {
+  flex: 1;
+  border-radius: 4px;
+  color: #aaa;
+  font-size: 11.5px;
+}
+.forenodDesk .segments .chosen {
+  background: #2b2b2b;
+  color: #f1f1f1;
+}
+.forenodDesk .noticeList,
+.forenodDesk .sideInner {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 0 14px 8px 16px;
+  flex: 1;
+}
+.forenodDesk .notice {
+  position: relative;
+  padding: 13px 0 14px;
+  border-bottom: 1px solid #242424;
+  min-height: 85px;
+}
+.forenodDesk .nBody {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 100%;
+  width: 100%;
+  padding-right: 21px;
+  line-height: 1.42;
+}
+.forenodDesk .nBody small {
+  color: var(--warm);
+  font-size: 10.7px;
+  max-width: calc(100% - 20px);
+}
+.forenodDesk .nBody strong,
+.forenodDesk .rowItem strong {
+  font-weight: 510;
+  color: #eee;
+  font-size: 12.35px;
+  line-height: 1.34;
+}
+.forenodDesk .nBody span {
+  color: #a9a9a9;
+  font-size: 11.9px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.forenodDesk .nBody:hover strong {
+  color: #ffbd97;
+}
+.forenodDesk .nLink {
+  color: #e59b77;
+  margin-top: 4px;
+  font-size: 11.6px;
+}
+.forenodDesk .nActions {
+  position: absolute;
+  top: 11px;
+  right: 0;
+  display: flex;
+}
+.forenodDesk .nActions button {
+  width: 21px;
+  height: 21px;
+  color: #777;
+}
+.forenodDesk .nActions svg {
+  width: 13px;
+  height: 13px;
+}
+.forenodDesk .nActions button:hover {
+  color: #ffbf9a;
+}
+.forenodDesk footer {
+  height: 23px;
+  border-top: 1px solid #252525;
+  color: #929292;
+  flex: none;
+  font-size: 10.75px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0 13px;
+  background: #131313;
+  font-variant-numeric: tabular-nums;
+}
+.forenodDesk footer i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #83b7a2;
+}
+.forenodDesk .inside {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.forenodDesk .wrapText {
+  white-space: pre-wrap;
+}
+.forenodDesk .sheet,
+.forenodDesk .gamePane {
+  margin: auto;
+  width: min(92%, 720px);
+  padding: 33px 6px 60px;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+}
+.forenodDesk .sheet h1 {
+  font-weight: 580;
+  color: var(--bright);
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.forenodDesk .sheet h1 svg {
+  width: 26px;
+  height: 26px;
+  color: var(--warm);
+}
+.forenodDesk .sheet h2,
+.forenodDesk .storyText h2,
+.forenodDesk .modal h2,
+.forenodDesk .inside h2 {
+  letter-spacing: -0.04em;
+  font-weight: 550;
+  color: var(--bright);
+  font-size: 18px;
+}
+.forenodDesk .sheet h2 {
+  margin-top: 28px;
+  margin-bottom: 14px;
+}
+.forenodDesk .sheet p,
+.forenodDesk .modal p,
+.forenodDesk .storyText p,
+.forenodDesk .inside p,
+.forenodDesk .blank {
+  color: #b4b4b4;
+  line-height: 1.62;
+  margin: 8px 0 16px;
+}
+.forenodDesk .rowItem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 13px 6px;
+  border-bottom: 1px solid var(--edge);
+  justify-content: flex-start;
+  color: #d4d4d4;
+}
+.forenodDesk .rowItem > span {
+  flex: 1;
+  min-width: 0;
+}
+.forenodDesk .rowItem span small,
+.forenodDesk .rowItem span strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forenodDesk .rowItem span small {
+  margin-top: 4px;
+}
+.forenodDesk .rowItem:hover {
+  background: #181818;
+}
+.forenodDesk .rowItem > svg:first-child {
+  color: var(--warm);
+  width: 18px;
+  height: 18px;
+}
+.forenodDesk .inside .rowItem {
+  gap: 7px;
+  padding: 8px 0 11px;
+}
+.forenodDesk .inside .rowItem > small {
+  display: none;
+}
+.forenodDesk .solid,
+.forenodDesk .subtle,
+.forenodDesk .filePick {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 13px;
+  gap: 7px;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #1d1d1d;
+  font-size: 12.25px;
+  color: #eee;
+}
+.forenodDesk .solid {
+  background: #efd0b9;
+  color: #241810;
+  border-color: transparent;
+  font-weight: 550;
+}
+.forenodDesk .solid:hover:not(:disabled) {
+  color: #100c08;
+  background: #ffe4cb;
+}
+.forenodDesk .subtle:hover,
+.forenodDesk .filePick:hover {
+  background: #282828;
+}
+.forenodDesk .sheet .subtle,
+.forenodDesk .importBox .solid,
+.forenodDesk .storyText .subtle,
+.forenodDesk .inside .solid {
+  margin: 6px 0;
+}
+.forenodDesk .sheet form button {
+  margin-top: 12px;
+}
+.forenodDesk .sheet .segments {
+  margin: 0 0 15px;
+}
+.forenodDesk .sheet .noticeList {
+  padding: 0;
+}
+.forenodDesk .meter {
+  height: 3px;
+  display: block;
+  background: #292929;
+  border-radius: 3px;
+  margin-top: 6px;
+}
+.forenodDesk .meter i {
+  display: block;
+  background: #d99976;
+  height: 100%;
+}
+.forenodDesk .shade {
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  z-index: 8;
+  width: 100%;
+  margin: 0;
+}
+.forenodDesk .modalBg {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8vh 12px 0;
+  z-index: 30;
+}
+.forenodDesk .modal {
+  position: relative;
+  padding: 22px;
+  width: min(100%, 500px);
+  max-height: 82vh;
+  overflow: auto;
+  border-radius: 12px;
+  box-shadow: 0 12px 56px #0009;
+}
+.forenodDesk .modal h2 {
+  margin-bottom: 14px;
+}
+.forenodDesk .cross {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 30px;
+  height: 30px;
+}
+.forenodDesk .itemEdit,
+.forenodDesk .importBox,
+.forenodDesk label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.forenodDesk label {
+  gap: 5px;
+  font-size: 12px;
+  color: #bebebe;
+}
+.forenodDesk .formPair {
+  display: flex;
+  gap: 10px;
+}
+.forenodDesk .formPair label {
+  flex: 1;
+}
+.forenodDesk input:not([type='checkbox']),
+.forenodDesk textarea,
+.forenodDesk select {
+  border: 1px solid #303030;
+  border-radius: 6px;
+  background: #0c0c0c;
+  padding: 9px;
+  color: #e0e0e0;
+  width: 100%;
+  font-size: 13px;
+  min-width: 0;
+}
+.forenodDesk textarea {
+  resize: vertical;
+}
+.forenodDesk input[type='checkbox'] {
+  accent-color: #e59875;
+  width: 13px;
+  height: 13px;
+}
+.forenodDesk .checkList {
+  max-height: 163px;
+  overflow: auto;
+}
+.forenodDesk .checkList label {
+  flex-direction: row;
+  padding: 7px;
+  gap: 11px;
+  align-items: center;
+  cursor: pointer;
+}
+.forenodDesk .checkList label:hover {
+  background: #232323;
+}
+.forenodDesk .checkList small {
+  display: block;
+}
+.forenodDesk label.filePick {
+  cursor: pointer;
+  flex-direction: row;
+  gap: 8px;
+}
+.forenodDesk .filePick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px !important;
+}
+.forenodDesk .spinner {
+  animation: deskTurn 1s linear infinite;
+  display: inline-block;
+}
+.forenodDesk .deskToast {
+  position: fixed;
+  bottom: 41px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 11px 17px;
+  font-size: 12px;
+}
+.forenodDesk .gameBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.forenodDesk .storyText {
+  margin-top: 20px;
+}
+.forenodDesk .storyText h2 {
+  margin: 13px 0;
+}
+.forenodDesk .storyText label {
+  margin: 12px 0;
+}
+.forenodDesk .villageHolder {
+  position: absolute;
+  inset: 0;
+  background: white;
+  color: #111;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+}
+.forenodDesk .vLoading {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #0a0a0a;
+  color: #ddd;
+}
+@media (prefers-reduced-motion: reduce) {
+  .forenodDesk .askForenod svg {
+    transition: none;
+  }
+}
+@media (max-width: 929px) {
+  .forenodDesk .deskLeft,
+  .forenodDesk .deskRight {
+    position: absolute;
+    inset: 0 auto 23px 0;
+    z-index: 10;
+    background: #131313;
+    width: min(90vw, 325px);
+  }
+  .forenodDesk .deskRight {
+    left: auto;
+    right: 0;
+  }
+  .forenodDesk .rail {
+    display: none;
+  }
+  .forenodDesk .oneTab {
+    width: 152px;
+  }
+  .forenodDesk .tabs {
+    height: 43px;
+    min-height: 43px;
+  }
+  .forenodDesk .view-graph {
+    top: 43px;
+  }
+  .forenodDesk .leftScroll .navItem,
+  .forenodDesk .leftScroll section .navItem {
+    height: 35px;
+  }
+  .forenodDesk .crumb {
+    padding: 0 4px;
+  }
+  .forenodDesk .graphZoom {
+    left: 9px;
+  }
+  .forenodDesk .graphAdd {
+    right: 99px;
+  }
+  .forenodDesk .askForenod {
+    right: 3px;
+  }
+  .forenodDesk input:not([type='checkbox']),
+  .forenodDesk textarea,
+  .forenodDesk select {
+    font-size: 16px;
+  }
+  .forenodDesk .formPair {
+    flex-direction: column;
+  }
+  .forenodDesk footer {
+    font-size: 10px;
+    padding: 0 7px;
+    gap: 8px;
+  }
+}
+@media (max-width: 510px) {
+  .forenodDesk .graphAdd span {
+    display: none;
+  }
+  .forenodDesk .graphAdd {
+    padding: 0 9px;
+  }
+  .forenodDesk .crumb span {
+    font-size: 11px;
+  }
+  .forenodDesk .mapNode text {
+    font-size: 10px;
+  }
+  .forenodDesk .gameBar .subtle {
+    padding: 7px;
+  }
+  .forenodDesk .gamePane {
+    padding-top: 8px;
+  }
+}
+.forenodDesk .brandBar a {
+  font-weight: 750;
+  letter-spacing: -0.077em;
+  line-height: 1;
+}
+.forenodDesk .navItem,
+.forenodDesk .sectionLabel {
+  font-size: 12.35px;
+}
+.forenodDesk .nBody strong {
+  font-weight: 500;
+}
+
+.forenodDesk .importList {
+  max-height: min(40vh, 345px);
+}
+.forenodDesk .importList > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.forenodDesk .importList > div.reviewing {
+  background: #191817;
+}
+.forenodDesk .importList > div > button {
+  padding: 10px;
+  flex-shrink: 0;
+  color: #b5b5b5;
+}
+.forenodDesk .importList label {
+  flex: 1;
+  padding: 10px;
+}
+.forenodDesk .importList label > span {
+  min-width: 0;
+}
+.forenodDesk .importList label small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.forenodDesk .importList input {
+  flex-shrink: 0;
+}
+
+.forenodDesk .mindInfo {
+  border-top: 1px solid var(--edge);
+  margin-top: 18px;
+  padding: 12px 0;
+  font-size: 12.5px;
+  color: #b2b2b2;
+}
+.forenodDesk .mindInfo > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.forenodDesk .mindInfo > summary:after {
+  content: '⌄';
+  margin-left: auto;
+}
+.forenodDesk .mindInfo[open] > summary:after {
+  content: '⌃';
+}
+.forenodDesk .mindInfo summary svg,
+.forenodDesk .mindInfo[open] > summary {
+  color: var(--warm);
+}
+.forenodDesk .mindInfo details {
+  margin: 8px 0;
+}
+.forenodDesk .mindInfo p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.forenodDesk .mindInfo details summary {
+  cursor: pointer;
+}
+.forenodDesk .mindScore {
+  display: grid;
+  grid-template-columns: 120px auto 38px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.forenodDesk .mindScore .meter {
+  margin: 0;
+}
+.forenodDesk .storyText .round {
+  margin: 12px 0;
+  padding: 4px 0 4px 15px;
+  border-left: 1px solid #74513c;
+}
+.forenodDesk .storyText .round p {
+  margin: 5px 0;
+}
+.forenodDesk .storyText .round strong {
+  color: #f4d6bc;
+  font-weight: 500;
+}
+.forenodDesk .storyText .round .subtle {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.forenodDesk .storyText [role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.forenodDesk .storyText > .flexLine {
+  margin-top: 12px;
+}
+@media (max-width: 520px) {
+  .forenodDesk .mindInfo > summary {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+.forenodDesk .diaryDock {
+  position: absolute;
+  bottom: 42px;
+  right: 20px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 26;
+}
+.forenodDesk .diaryDock .diaryMic {
+  background: #f1c09e;
+  color: #221710;
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  border: 1px solid #ffdec6;
+  box-shadow:
+    0 0 0 4px #151310a8,
+    0 4px 24px #000a;
+  flex-shrink: 0;
+}
+.forenodDesk .diaryDock .diaryMic:hover {
+  background: #ffdbc2;
+  color: black;
+}
+.forenodDesk .diaryDock .diaryMic:disabled {
+  opacity: 1;
+}
+.forenodDesk .diaryMic svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 1.7 !important;
+}
+.forenodDesk .diaryDock.recording .diaryMic {
+  background: #fc775c;
+  border-color: #ffad98;
+  box-shadow: 0 0 0 5px #fc775c30;
+}
+.forenodDesk .diaryMessage {
+  width: min(320px, calc(100vw - 92px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #191817;
+  border: 1px solid #403a36;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px #0007;
+  overflow-wrap: anywhere;
+}
+.forenodDesk .diaryMessage strong {
+  display: block;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+}
+.forenodDesk .diaryMessage button {
+  color: #edb48d;
+  padding-top: 5px;
+}
+.forenodDesk .diaryMessage > button {
+  margin-left: auto;
+}
+.forenodDesk .journalTie {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  border-left: 1px solid var(--warm);
+  padding-left: 10px;
+}
+.forenodDesk .journalTie button {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.forenodDesk .journalTie strong {
+  padding-right: 22px;
+}
+.forenodDesk .deskRight .noticeList,
+.forenodDesk .sideInner {
+  padding-bottom: 75px;
+}
+.forenodDesk .deskBody:not(:has(.deskRight)) .askForenod {
+  right: 79px;
+}
+.forenodDesk .deskBody:not(:has(.deskRight)) .graphAdd {
+  right: 177px;
+}
+@media (max-width: 929px) {
+  .forenodDesk .diaryDock {
+    bottom: 37px;
+    right: 12px;
+  }
+  .forenodDesk .deskBody:not(:has(.deskRight)) .askForenod {
+    right: 65px;
+  }
+}
+
+.forenodDesk .personalWorld {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+.forenodDesk .worldActions {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  z-index: 5;
+  gap: 6px;
+}
+.forenodDesk .worldActions .subtle {
+  background: #121312ed;
+  color: #faf7f1;
+  padding: 0 12px;
+  height: 34px;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 3px 12px #1c120d26;
+}
+.forenodDesk .worldSheet {
+  position: absolute;
+  left: 16px;
+  bottom: 60px;
+  width: min(405px, calc(100% - 32px));
+  max-height: 43%;
+  display: flex;
+  flex-direction: column;
+  z-index: 6;
+  color: #e9e6e4;
+  background: rgba(15, 15, 15, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #0a07052e;
+}
+.forenodDesk .worldSheet header {
+  display: flex;
+  align-items: center;
+  padding: 11px 14px;
+  gap: 9px;
+  border-bottom: 1px solid #ffffff17;
+  font-size: 13px;
+}
+.forenodDesk .worldSheet header strong,
+.forenodDesk .worldSheet header small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.forenodDesk .worldSheet header small {
+  color: #c3b6ad;
+  max-width: 43%;
+}
+.forenodDesk .worldSheet header svg {
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.forenodDesk .worldInner {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 12px 16px;
+  overscroll-behavior: contain;
+}
+.forenodDesk .worldInner > p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+  color: #bcb8b2;
+}
+.forenodDesk .worldSheet .gamePane {
+  width: 100%;
+  padding: 0;
+  font-size: 13px;
+}
+.forenodDesk .worldSheet .storyText {
+  margin-top: 5px;
+}
+.forenodDesk .worldSheet .storyText p {
+  margin: 9px 0;
+  line-height: 1.5;
+}
+.forenodDesk .worldSheet .storyText h2 {
+  font-size: 14px;
+}
+.forenodDesk .worldSheet .mindInfo {
+  margin-top: 10px;
+}
+.forenodDesk .worldSheet .rowItem span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.forenodDesk .personalWorld:has([data-consent-yes]) :is(.worldActions, .worldSheet) {
+  display: none;
+}
+.forenodDesk .villageHolder :is(.friendTag, .memoryBubble) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  pointer-events: auto;
+  background: #191715ec;
+  border: 1px solid #ffe7d966;
+  box-shadow: 0 2px 9px #2f180a33;
+  color: #ffe6d1;
+  font:
+    500 12px/1.4 var(--font-body, system-ui),
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 14px;
+  max-width: 155px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.forenodDesk .villageHolder .friendTag:hover {
+  background: #402b20;
+  color: white;
+  border-color: #fad0b3;
+}
+.forenodDesk .villageHolder .memoryBubble {
+  white-space: normal;
+  width: max-content;
+  max-width: min(270px, 84%);
+  padding: 10px 13px;
+  pointer-events: none;
+  text-align: center;
+  color: #fff;
+  border-radius: 11px;
+  z-index: 11;
+  font-size: 13px;
+}
+.forenodDesk .villageHolder :is(.friendTag, .memoryBubble)[hidden] {
+  display: none !important;
+}
+@media (max-width: 660px) {
+  .forenodDesk .worldActions {
+    left: 8px;
+    bottom: 12px;
+  }
+  .forenodDesk .worldActions .subtle {
+    padding: 0 8px;
+  }
+  .forenodDesk .worldSheet {
+    left: 8px;
+    bottom: 56px;
+    width: calc(100% - 16px);
+    max-height: 46%;
+  }
+}
+
+.forenodDesk .personalWorld:has(.worldSheet) :is(.echo-action-bar, [data-touch-controls]) {
+  visibility: hidden;
+}
+.forenodDesk .personalWorld:has([data-consent-yes]) :is(.friendTag, .memoryBubble) {
+  visibility: hidden;
+}
+.forenodDesk .personalWorld .echo-action-bar {
+  max-width: 92%;
+}
+@media (max-width: 929px), (pointer: coarse) {
+  .forenodDesk .personalWorld {
+    background: #121212;
+  }
+  .forenodDesk .personalWorld .villageHolder {
+    bottom: 70px;
+  }
+  .forenodDesk .personalWorld .worldActions {
+    bottom: 18px;
+  }
+  .forenodDesk .personalWorld .worldSheet {
+    bottom: 76px;
+    max-height: 40%;
+  }
+}
+@media (max-width: 360px) {
+  .forenodDesk .worldActions .subtle {
+    font-size: 11px;
+  }
+}

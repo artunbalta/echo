@@ -1,0 +1,239 @@
+import { type Source, type Item, type Kind, uid } from './memory';
+import { askNearby } from './nearby';
+export type Draft = {
+  kind?: Kind;
+  self?: boolean;
+  title: string;
+  text: string;
+  external?: string;
+  at?: string;
+  place?: string;
+  people?: string[];
+};
+export const when = (value?: string) =>
+  value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : new Date().toISOString();
+export function records(src: Source, drafts: Draft[], existing: Item[]): Item[] {
+  const refs = new Map(existing.map((n) => [n.kind + '-' + n.title.toLocaleLowerCase('tr'), n.id]));
+  const additions: Item[] = [];
+  const ref = (title: string, kind: 'people' | 'places', at: string) => {
+    const key = kind + '-' + title.toLocaleLowerCase('tr');
+    let id = refs.get(key);
+    if (!id) {
+      id = 'u-' + uid();
+      refs.set(key, id);
+      additions.push({
+        id,
+        title: title.slice(0, 120),
+        kind,
+        at,
+        src,
+        links: ['me'],
+        text: kind === 'places' ? 'Etkinlik konumu' : 'Etkinlik katılımcısı',
+      });
+    }
+    return id;
+  };
+  for (const draft of drafts) {
+    const at = when(draft.at),
+      links = ['me'];
+    if (draft.place) links.push(ref(draft.place, 'places', at));
+    for (const person of (draft.people ?? []).slice(0, 50))
+      if (person.trim()) links.push(ref(person.trim(), 'people', at));
+    const old = draft.external
+      ? existing.find((x) => x.src === src && x.external === draft.external)
+      : undefined;
+    additions.push({
+      id: old?.id || 'u-' + uid(),
+      kind:
+        draft.kind ??
+        (src === 'Takvim'
+          ? 'events'
+          : src === 'Granola'
+            ? 'meetings'
+            : src === 'Whisper'
+              ? 'journal'
+              : 'notes'),
+      src,
+      title: draft.self ? 'LinkedIn profili' : draft.title.slice(0, 120),
+      text: (draft.self ? draft.title + ' · ' + draft.text : draft.text).slice(0, 16000),
+      external: draft.external,
+      at,
+      links,
+    });
+  }
+  return additions;
+}
+export async function parseFile(src: Source, file: File): Promise<Draft[]> {
+  if (file.size > 40 * 1024 * 1024) throw Error('40 MB’tan küçük bir dosya seç.');
+  if (src === 'LinkedIn' || src === 'Dosyalar') {
+    const { profileFile } = await import('./profileFiles');
+    return profileFile(file);
+  }
+  const title = file.name.replace(/\.[^.]+$/, '');
+  if (src === 'Whisper' && !/\.(txt|md)$/i.test(file.name)) {
+    const text = await transcribe(file);
+    return [{ title, text }];
+  }
+  const body = await file.text();
+  if (src === 'Takvim') {
+    const { default: ICAL } = await import('ical.js');
+    const root = new ICAL.Component(ICAL.parse(body));
+    return root
+      .getAllSubcomponents('vevent')
+      .filter((c) => c.getFirstPropertyValue('status') !== 'CANCELLED')
+      .slice(0, 250)
+      .map((c) => {
+        const e = new ICAL.Event(c);
+        return {
+          title: e.summary || 'Etkinlik',
+          at: e.startDate.toJSDate().toISOString(),
+          external: e.uid,
+          place: e.location,
+          text: e.description || e.location || 'Takvim kaydı',
+          people: e.attendees.map((a) => String(a.getParameter('cn') || '')).filter(Boolean),
+        };
+      });
+  }
+  if (src === 'ChatGPT' && file.name.toLowerCase().endsWith('.json')) {
+    type Turn = {
+      parent?: string;
+      message?: { author?: { role?: string }; content?: { parts?: unknown[] } };
+    };
+    type Thread = {
+      id: string;
+      title: string;
+      create_time?: number;
+      mapping: Record<string, Turn>;
+      current_node: string;
+    };
+    const rows: Thread[] = JSON.parse(body);
+    return rows
+      .slice(0, 250)
+      .map((c) => {
+        const prompts: string[] = [],
+          seen = new Set<string>();
+        let id: string | undefined = c.current_node;
+        while (id && !seen.has(id)) {
+          seen.add(id);
+          const t: Turn = c.mapping[id];
+          if (!t) break;
+          if (t.message?.author?.role === 'user')
+            prompts.unshift((t.message.content?.parts || []).filter((x) => typeof x === 'string').join(' '));
+          id = t.parent;
+        }
+        return {
+          title: c.title || 'Sohbet',
+          text: prompts.join('\n\n').slice(0, 16000),
+          external: c.id,
+          at: c.create_time ? new Date(c.create_time * 1000).toISOString() : undefined,
+        };
+      })
+      .filter((c) => c.text);
+  }
+  return [{ title, text: body.slice(0, 16000) }];
+}
+async function local(url: string, init: RequestInit) {
+  const res = await askNearby(url, {
+    ...init,
+    headers: { 'x-forenod': 'local', ...init.headers },
+  });
+  const data = await res.json();
+  if (!res.ok) throw Error(data.error || 'İşlem tamamlanamadı.');
+  return data;
+}
+export function granola(token: string, id?: string) {
+  return local('granola' + (id ? '&note=' + encodeURIComponent(id) : ''), {
+    headers: { Authorization: 'Bearer ' + token.trim() },
+  });
+}
+export async function transcribe(blob: Blob, turkish = false): Promise<string> {
+  const context = new AudioContext({ sampleRate: 16000 });
+  try {
+    const audio = await context.decodeAudioData(await blob.arrayBuffer());
+    if (audio.duration > 300) throw Error('En fazla 5 dakikalık bir kayıt seç.');
+    const pcm = new Int16Array(audio.length);
+    for (let j = 0; j < audio.numberOfChannels; j++) {
+      const channel = audio.getChannelData(j);
+      for (let i = 0; i < pcm.length; i++)
+        pcm[i] += (Math.min(1, Math.max(-1, channel[i])) * 32767) / audio.numberOfChannels;
+    }
+    const { text } = await local(turkish ? 'whisper&lang=tr' : 'whisper', {
+      body: pcm,
+      headers: { 'Content-Type': 'audio/pcm' },
+    });
+    if (!text) throw Error('Kayıtta konuşma algılanmadı.');
+    return text;
+  } finally {
+    await context.close();
+  }
+}
+
+interface GIS {
+  accounts: {
+    oauth2: {
+      initTokenClient: (options: {
+        client_id: string;
+        scope: string;
+        callback: (res: { access_token?: string }) => void;
+        error_callback: () => void;
+      }) => { requestAccessToken: () => void };
+    };
+  };
+}
+export async function calendar(clientId: string): Promise<Draft[]> {
+  const get = () => (window as Window & { google?: GIS }).google;
+  if (!get()) {
+    await new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.onload = () => resolve();
+      script.onerror = () => reject(Error('Google oturum penceresi açılamadı.'));
+      document.head.append(script);
+    });
+  }
+  const token = await new Promise<string>((resolve, reject) => {
+    const fail = () => reject(Error('Takvime izin verilmedi veya oturum kapandı.'));
+    get()!
+      .accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/calendar.events.readonly',
+        callback: (r) => (r.access_token ? resolve(r.access_token) : fail()),
+        error_callback: fail,
+      })
+      .requestAccessToken();
+  });
+  const now = Date.now();
+  const params = new URLSearchParams({
+    singleEvents: 'true',
+    maxResults: '100',
+    orderBy: 'startTime',
+    timeMin: new Date(now - 7 * 86400000).toISOString(),
+    timeMax: new Date(now + 30 * 86400000).toISOString(),
+  });
+  const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params, {
+    headers: { Authorization: 'Bearer ' + token },
+    cache: 'no-store',
+  });
+  if (!response.ok) throw Error('Google Takvim okunamadı. Uygulama iznini kontrol et.');
+  const data = await response.json();
+  return data.items.map(
+    (e: {
+      summary?: string;
+      location?: string;
+      id: string;
+      start: { dateTime?: string; date?: string };
+      description?: string;
+      attendees?: { displayName?: string; self?: boolean }[];
+    }) => ({
+      title: e.summary || 'Etkinlik',
+      text: e.description || e.location || 'Takvim kaydı',
+      place: e.location,
+      at: e.start.dateTime || e.start.date,
+      external: e.id,
+      people: e.attendees
+        ?.filter((p) => !p.self)
+        .map((p) => p.displayName || '')
+        .filter(Boolean),
+    }),
+  );
+}
