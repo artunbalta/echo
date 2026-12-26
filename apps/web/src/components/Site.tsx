@@ -36,8 +36,8 @@ export async function Header({
   /** the page already has its own margins */ wide?: boolean;
 }) {
   const [{ t }, who, played] = [await here(), await me(), (await cookies()).has('forenod')];
-  const to = (href: string, text: string) => (
-    <Link href={href} prefetch={false} aria-current={on === href ? 'page' : undefined}>
+  const to = (href: string, text: string, className?: string) => (
+    <Link className={className} href={href} prefetch={false} aria-current={on === href ? 'page' : undefined}>
       {text}
     </Link>
   );
@@ -54,9 +54,11 @@ export async function Header({
           {/* somebody who has played has a page about them, also before they sign in */}
           {!who.user && played && to('/me', t('You', 'Sen'))}
           {to('/pricing', t('Pricing', 'Fiyat'))}
-          {who.user ? to('/app', t('Dashboard', 'Panel')) : to('/signin', t('Sign in', 'Giriş'))}
+          {who.user ? to('/app', t('Account', 'Hesap')) : to('/signin', t('Sign in', 'Giriş'))}
         </nav>
       )}
+      {/* a person's own desk: it lives in the browser, so it is there before anybody signs in */}
+      {!app && to('/dashboard', t('Dashboard', 'Panel'), s.desk)}
     </header>
   );
 }

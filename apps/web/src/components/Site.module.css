@@ -52,6 +52,11 @@
   line-height: 1;
   letter-spacing: -0.077em;
 }
+.header .desk {
+  border: 1px solid;
+  padding: 0 18px;
+  white-space: nowrap;
+}
 .footer {
   border-top: 1px solid;
   padding: 20px 0 32px;
@@ -99,6 +104,23 @@
   }
   .header {
     height: 74px;
+  }
+  /* the name and the desk on the first line, the other pages under them */
+  .header:has(.desk) {
+    height: auto;
+    padding-top: 14px;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .header .desk {
+    margin-left: auto;
+    padding: 0 14px;
+  }
+  .header nav:has(~ .desk) {
+    order: 1;
+    width: 100%;
+    margin: 0;
+    justify-content: flex-start;
   }
   .header .logo {
     font-size: 24px;
