@@ -285,6 +285,11 @@
 .forenodDesk .navItem.current svg {
   color: var(--warm);
 }
+.forenodDesk a.navItem {
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
 .forenodDesk .leftScroll section {
   margin-top: 8px;
 }
@@ -559,17 +564,14 @@
   pointer-events: none;
   background: radial-gradient(ellipse closest-side, #070707 80%, transparent);
 }
-.forenodDesk .askForenod svg {
-  height: 72px;
-  width: 40px;
-  color: #f7b489;
-  transition:
-    transform 0.3s ease,
-    color 0.3s ease;
+.forenodDesk .askForenod canvas {
+  width: 92px;
+  height: 130px;
+  margin: -14px 0 -8px -8px;
+  transition: transform 0.6s ease;
 }
-.forenodDesk .askForenod:hover svg {
-  color: #ffd4ae;
-  transform: scale(1.06);
+.forenodDesk .askForenod:hover canvas {
+  transform: scale(1.07);
 }
 .forenodDesk .askForenod span {
   white-space: nowrap;
@@ -1028,7 +1030,7 @@
   color: #ddd;
 }
 @media (prefers-reduced-motion: reduce) {
-  .forenodDesk .askForenod svg {
+  .forenodDesk .askForenod canvas {
     transition: none;
   }
 }
@@ -1509,3 +1511,92 @@
     font-size: 11px;
   }
 }
+
+/* What was worked out while they were writing (C144). */
+.forenodDesk .nowPanel { padding: 4px 18px 20px; border-bottom: 1px solid var(--edge); font-size: 13px; line-height: 1.45; color: #d6d6d6; }
+.forenodDesk .nowPanel p { margin: 0 0 8px; }
+.forenodDesk .nowHead { margin: 18px 0 6px; font-size: 12px; font-weight: 500; color: var(--warm); }
+.forenodDesk .nowHead:first-child { margin-top: 6px; }
+.forenodDesk .nowPanel .nowLine { font: 400 25px/1.12 'Times New Roman', Times, serif; color: #fff; margin: 0 0 8px; letter-spacing: 0; }
+.forenodDesk svg.nowCurve { display: block; width: 100%; height: auto; margin: 2px 0 10px; }
+.forenodDesk .nowCurve circle { fill: #6a6a6a; }
+.forenodDesk .nowCurve polyline { fill: none; stroke: var(--warm); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.forenodDesk .nowCurve .end { fill: var(--warm); }
+.forenodDesk .nowDo { display: grid; gap: 1px; margin: 10px 0 0; padding: 0 0 0 11px; position: relative; }
+.forenodDesk .nowDo::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 5px; height: 5px; background: var(--warm); }
+.forenodDesk .nowDo b { font-weight: 500; color: #fff; }
+.forenodDesk .nowDo span { color: #a6a6a6; }
+.forenodDesk .thought { padding: 10px 0 14px; border-top: 1px solid var(--edge); }
+.forenodDesk .nowHead + .thought { border-top: 0; padding-top: 0; }
+.forenodDesk .thought header { display: flex; align-items: center; justify-content: space-between; }
+.forenodDesk .thought h3 { margin: 0; font-size: 16px; font-weight: 500; color: #fff; }
+.forenodDesk .thought header button { padding: 5px; margin-right: -5px; color: #7c7c7c; }
+.forenodDesk .thought header button:hover { color: #fff; }
+.forenodDesk .thought header svg { width: 13px; height: 13px; }
+.forenodDesk .thought .heard { padding: 0; color: var(--muted); font-size: 12px; text-align: left; }
+.forenodDesk .thought .heard:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.forenodDesk .thought > strong { display: block; margin: 7px 0 6px; font-weight: 500; font-size: 14px; color: #fff; }
+.forenodDesk .thought .moved { display: block; margin: -2px 0 7px; color: var(--warm); }
+.forenodDesk .thought dl { margin: 6px 0 0; display: grid; grid-template-columns: 68px 1fr; gap: 7px 8px; }
+.forenodDesk .thought dt { color: var(--muted); }
+.forenodDesk .thought dd { margin: 0; }
+.forenodDesk .thought .nLink { display: inline-flex; align-items: center; gap: 6px; margin: 11px 0 0; color: var(--warm); text-decoration: none; }
+.forenodDesk .thought .nLink:hover { color: #fff; }
+.forenodDesk .thought .nLink svg { width: 12px; height: 12px; fill: currentColor; }
+.forenodDesk .nowTwo { margin: 8px 0 4px; }
+.forenodDesk .nowTwo svg { display: block; width: 100%; height: auto; }
+.forenodDesk .nowTwo line { stroke: #4a4a4a; stroke-dasharray: 2 3; }
+.forenodDesk .nowTwo polygon { fill: var(--warm); opacity: 0.17; }
+.forenodDesk .nowTwo polyline { fill: none; stroke: var(--warm); stroke-width: 1.9; }
+.forenodDesk .nowTwo .stay { stroke: #c9c9c9; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.forenodDesk .nowTwo figcaption { display: flex; gap: 12px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.forenodDesk .nowTwo figcaption b { font-weight: 400; color: var(--warm); }
+.forenodDesk .nowTwo figcaption i { font-style: normal; color: #d6d6d6; }
+.forenodDesk .nowTwo figcaption span { margin-left: auto; }
+.forenodDesk .nowPanel .nowNote { margin: 12px 0 0; font-size: 12px; color: #8b8b8b; }
+.forenodDesk .nowNote b { font-weight: 500; color: #d6d6d6; font-variant-numeric: tabular-nums; }
+.forenodDesk .deskRight .nowPanel + .segments { margin-top: 12px; }
+.forenodDesk .deskView:has(> .nowStrip) { display: flex; flex-direction: column; }
+.forenodDesk .deskView:has(> .nowStrip) > .graphArea { flex: 1; min-height: 0; position: relative; inset: auto; }
+.forenodDesk .nowStrip + .graphArea .graphTools { top: 12px; }
+.forenodDesk .nowStrip { flex: none; margin: 40px 8px 0; display: grid; gap: 2px; padding: 11px 14px; background: #161616; border: 1px solid #333; text-align: left; justify-items: start; justify-content: start; }
+.forenodDesk .nowStrip b { font: 400 20px/1.1 'Times New Roman', Times, serif; color: #fff; }
+.forenodDesk .nowStrip span { color: #bdbdbd; font-size: 13px; }
+
+.forenodDesk .sideInner.nowInner { padding: 0 0 75px; }
+.forenodDesk .diaryMessage p { margin: 5px 0 0; color: #d6d6d6; }
+.forenodDesk .diaryMessage p b { font-weight: 500; color: #fff; }
+.forenodDesk .diaryWrite { flex-direction: column; align-items: stretch; }
+.forenodDesk .diaryWrite textarea { width: 100%; resize: none; background: none; border: 0; padding: 0; font-size: 16px; line-height: 1.4; color: #fff; outline: none; }
+.forenodDesk .diaryWrite .flexLine { width: 100%; }
+.forenodDesk .diaryWrite .flexLine button { margin: 0; padding: 7px 12px; }
+.forenodDesk .diaryWrite .flexLine .solid { margin-left: auto; color: #111; }
+.forenodDesk .diaryPen { width: 34px; height: 34px; border-radius: 50%; justify-content: center; background: #191817; border: 1px solid #403a36; color: #edb48d; }
+/* The diary is written from the middle of the map; elsewhere it stays in the corner. */
+.forenodDesk .deskMain .diaryDock { bottom: 16px; right: 18px; align-items: center; }
+.forenodDesk .diaryMic span { display: none; font-size: 14px; }
+@media (min-width: 1180px) {
+  .forenodDesk .deskMain > .view-graph ~ .diaryDock { right: auto; left: 50%; transform: translateX(-50%); bottom: 15px; flex-direction: column; }
+  .forenodDesk .view-graph ~ .diaryDock .diaryMic:has(span) { width: auto; border-radius: 25px; padding: 0 20px 0 17px; gap: 9px; height: 44px; }
+  .forenodDesk .view-graph ~ .diaryDock .diaryMic span { display: inline; }
+  .forenodDesk .view-graph ~ .diaryDock .diaryPen { position: absolute; left: calc(100% + 10px); bottom: 5px; }
+}
+@media (min-width: 1180px) {
+  .forenodDesk .deskBody:not(:has(.deskRight)) .askForenod { right: 16px; }
+  .forenodDesk .deskBody:not(:has(.deskRight)) .graphAdd { right: 111px; }
+}
+@media (min-width: 930px) and (max-width: 1179px) {
+  .forenodDesk .deskBody .askForenod { right: 79px; }
+  .forenodDesk .deskBody .graphAdd { right: 177px; }
+}
+/* Spoken first, written if they would rather. */
+.forenodDesk .diaryMessage .hearing { display: flex; flex-direction: column-reverse; max-height: 7em; overflow: hidden; font-size: 15px; line-height: 1.4; color: #fff; }
+.forenodDesk .diaryMessage > div { min-width: 0; flex: 1; }
+@media (max-width: 1179px) { .forenodDesk .diaryDock .diaryPen { position: absolute; right: 8px; bottom: calc(100% + 9px); } }
+.forenodDesk .askForm { display: flex; flex-wrap: wrap; gap: 8px; }
+.forenodDesk .askForm input { flex: 1; min-width: 0; }
+.forenodDesk .sayMic { width: 40px; height: 40px; flex: none; justify-content: center; border-radius: 50%; background: #f1c09e; color: #221710; }
+.forenodDesk .sayMic.on { background: #fc775c; }
+.forenodDesk .sayNote { width: 100%; order: 3; color: #bdbdbd; }
+.forenodDesk .sayNote button { display: inline; color: #edb48d; text-decoration: underline; }
+.forenodDesk .askForm > .solid { order: 2; width: 100%; }

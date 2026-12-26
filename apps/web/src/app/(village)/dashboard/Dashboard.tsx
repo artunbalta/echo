@@ -1,7 +1,11 @@
 'use client';
 import { Diary } from './Diary';
+import { Say } from './Say';
 import { organize, understand, withoutItem } from './journal';
 import { graphItems } from './memory';
+import { Now } from './Now';
+import { useAhead } from './useAhead';
+import { KEY as key, read as keptAt } from './stored';
 import { useEffect, useState, useRef, type ComponentProps, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
 import brand from '@/components/Site.module.css';
@@ -20,6 +24,7 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Clock3,
+  Compass,
   Command,
   ContactRound,
   Database,
@@ -53,6 +58,8 @@ import {
   Waypoints,
   X,
   type LucideIcon,
+  Film,
+  Signpost,
 } from 'lucide-react';
 import {
   addBatch,
@@ -85,7 +92,7 @@ const PersonalWorld = dynamic<ComponentProps<typeof import('./PersonalWorld').de
   },
 );
 type Page = Kind | 'graph' | 'game' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
-type Side = 'notices' | 'detail' | 'ask' | 'saved' | 'history';
+type Side = 'now' | 'notices' | 'detail' | 'ask' | 'saved' | 'history';
 const labels: Record<Page, string> = {
   ...kinds,
   graph: 'Grafik görünümü',
@@ -129,13 +136,13 @@ const groups: [string, Page[]][] = [
   ['Geçmişim', ['career', 'education', 'skills']],
 ];
 const right: [Side, string, LucideIcon][] = [
+  ['now', 'Şu an', Compass],
   ['notices', 'Bildirimler', Bell],
   ['saved', 'Kaydedilenler', Bookmark],
   ['history', 'Son kayıtlar', History],
   ['ask', 'Forenod’a sor', MessageSquareText],
 ];
 const initial: Page[] = ['graph', 'game', 'meetings'];
-const key = 'forenod.desk.1.';
 function Icon({ page }: { page: Page }) {
   const C = icons[page];
   return <C />;
@@ -364,7 +371,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     [page, view] = useState<Page>('graph'),
     [past, trail] = useState<Page[]>([]),
     [future, next] = useState<Page[]>([]);
-  const [side, sidebar] = useState<Side>('notices'),
+  const [side, sidebar] = useState<Side>('now'),
     [selected, mark] = useState(''),
     [scene, choose] = useState('');
   const [source, pick] = useState<Source>(),
@@ -404,8 +411,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     noticeTimer.current = window.setTimeout(() => msg(''), 3500);
   }
   function read(demo: boolean) {
-    const json = localStorage.getItem(key + (demo ? 'example' : 'self'));
-    return json ? (JSON.parse(json) as Profile) : demo ? example() : empty('Ben');
+    return keptAt(demo) ?? (demo ? example() : empty('Ben'));
   }
   useEffect(() => {
     try {
@@ -462,7 +468,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     tab(initial);
     trail([]);
     next([]);
-    sidebar('notices');
+    sidebar('now');
     send('');
     question('');
     search('');
@@ -542,6 +548,8 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     persist({ ...p, saved: p.saved.includes(id) ? p.saved.filter((x) => x !== id) : [...p.saved, id] });
   }
   const [recentDiary, rememberDiary] = useState('');
+  // Read and lived again behind every change; nobody asks for it.
+  const mind = useAhead(p, ready, sample);
   const pending = sample ? undefined : items.findLast((n) => n.analysis === 'pending');
   useEffect(() => {
     if (!pending) return;
@@ -549,7 +557,11 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     const target = pending;
     async function index() {
       try {
-        const records = await understand(target.text, ctl.signal);
+        const records = await understand(
+          target.text,
+          ctl.signal,
+          personal.current.items.filter((n) => n.kind === 'people').map((n) => n.title),
+        );
         const now = personal.current,
           entry = now.items.find((n) => n.id === target.id);
         if (entry && !ctl.signal.aborted && entry.text === target.text)
@@ -567,13 +579,13 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     void index();
     return () => ctl.abort();
   }, [pending?.id, pending?.text]);
-  function saveDiary(text: string) {
+  function saveDiary(text: string, src: Item['src'] = 'El ile') {
     const entry: Item = {
       id: 'u-' + uid(),
-      title: 'Sesli günlük · ' + new Date().toLocaleDateString('tr-TR'),
+      title: (src === 'El ile' ? 'Günlük · ' : 'Sesli günlük · ') + new Date().toLocaleDateString('tr-TR'),
       kind: 'journal',
       text,
-      src: 'Whisper',
+      src,
       at: new Date().toISOString(),
       links: [me],
       analysis: 'pending',
@@ -593,7 +605,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
   function remove(n: Item) {
     if (persist(withoutItem(p, n.id))) {
       mark('');
-      sidebar('notices');
+      sidebar('now');
       dialog('');
     }
   }
@@ -642,7 +654,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           leftOpen(false);
           expand(false);
         } else if (side === 'detail') {
-          sidebar('notices');
+          sidebar('now');
           mark('');
         }
         return;
@@ -753,6 +765,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       <div className="inside">
         <p>Kişisel hafızanda ara veya oyun seçimlerini incele. Bu yanıtlar yerel kayıtlardan derlenir.</p>
         <form
+          className="askForm"
           onSubmit={(e) => {
             e.preventDefault();
             send(ask.trim());
@@ -763,6 +776,12 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             value={ask}
             onChange={(e) => question(e.target.value)}
             placeholder="Kişi, karar veya konu…"
+          />
+          <Say
+            done={(text) => {
+              question(text);
+              send(text);
+            }}
           />
           <button className="solid">Hafızada ara</button>
         </form>
@@ -1124,6 +1143,14 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               {nav('graph')}
               {nav('game')}
               {nav('inbox', true)}
+              <a className="navItem" href="/dashboard/life">
+                <Film />
+                <span>Bir hayat, beş yıl</span>
+              </a>
+              <a className="navItem" href="/dashboard/yol">
+                <Signpost />
+                <span>Önündeki yollar</span>
+              </a>
               {groups.map(([label, ids]) => (
                 <section key={label}>
                   <button
@@ -1201,7 +1228,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               <Plus />
             </button>
             {!rightOpen && (
-              <button className="soloTab end" title="Bildirim panelini aç" onClick={() => panel('notices')}>
+              <button className="soloTab end" title="Sağ paneli aç" onClick={() => panel('now')}>
                 <PanelRight />
               </button>
             )}
@@ -1230,8 +1257,33 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             </div>
           </div>
           <div key={page} className={'deskView view-' + page}>
+            {compact && page === 'graph' && mind.ahead && !rightOpen && !left && (
+              <button className="nowStrip" onClick={() => panel('now')}>
+                <b>{mind.ahead.state.line}</b>
+                <span>
+                  {mind.ahead.cards[0]
+                    ? mind.ahead.cards[0].name + ': ' + mind.ahead.cards[0].head
+                    : mind.ahead.state.why[0]}
+                </span>
+              </button>
+            )}
             {center()}
           </div>
+          {ready && (
+            <Diary
+              save={saveDiary}
+              undo={() => {
+                const n = items.find((x) => x.id === recentDiary);
+                if (n) remove(n);
+                rememberDiary('');
+              }}
+              show={detail}
+              entry={sample ? undefined : items.find((n) => n.id === recentDiary)}
+              cards={mind.ahead?.cards.filter((c) => c.id === recentDiary) ?? []}
+              more={() => panel('now')}
+              visible={!modal && !(compact && (left || rightOpen))}
+            />
+          )}
         </main>
         {rightOpen && (
           <aside className="deskRight">
@@ -1255,7 +1307,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                 <button
                   onClick={() => {
                     mark('');
-                    panel('notices');
+                    panel('now');
                   }}
                 >
                   <ArrowLeft />
@@ -1265,7 +1317,22 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                 right.find((r) => r[0] === side)?.[1]
               )}
             </h2>
-            {side === 'notices' ? (
+            {side === 'now' ? (
+              <div className="sideInner nowInner">
+                <Now
+                  said={mind.ahead}
+                  lives={mind.lives}
+                  busy={mind.busy}
+                  moved={mind.moved}
+                  profile={p}
+                  show={detail}
+                  deaf={(w) => {
+                    persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
+                    alertUser('Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                  }}
+                />
+              </div>
+            ) : side === 'notices' ? (
               activity()
             ) : (
               <div key={selected + side} className="sideInner">
@@ -1386,19 +1453,6 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             )}
           </div>
         </div>
-      )}
-      {ready && (
-        <Diary
-          save={saveDiary}
-          undo={() => {
-            const n = items.find((x) => x.id === recentDiary);
-            if (n) remove(n);
-            rememberDiary('');
-          }}
-          show={detail}
-          entry={sample ? undefined : items.find((n) => n.id === recentDiary)}
-          visible={!modal && !(compact && (left || rightOpen))}
-        />
       )}
       {toast && (
         <div className="deskToast" role="status">

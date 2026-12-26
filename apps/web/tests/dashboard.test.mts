@@ -306,9 +306,9 @@ test('Away from one\'s own computer nothing said and no key leaves the browser',
   try {
     for (const hostname of ['forenod.com', 'echovirtualworld.com', 'localhost.example.com', '192.168.1.5']) {
       g.location = { hostname };
-      await assert.rejects(understand('Bugün Ayşe ile buluştum.', new AbortController().signal), {
-        message: LOCAL_ONLY,
-      });
+      // The rules read the names in the page itself.
+      const [read] = await understand('Bugün Ayşe ile buluştum.', new AbortController().signal);
+      assert.deepEqual([read.kisiler, read.yerler], [['Ayşe'], []]);
       await assert.rejects(granola('grn_x'), { message: LOCAL_ONLY });
     }
     assert.deepEqual(sent, []);

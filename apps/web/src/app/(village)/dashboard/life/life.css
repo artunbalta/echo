@@ -1,0 +1,132 @@
+.lifeFilm {
+  --panel: rgba(18, 18, 18, 0.9);
+  --edge: #333;
+  --muted: #a8a8a8;
+  --warm: #e49b77;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #121212;
+  color: #e6e6e6;
+  font: 400 14px/1.45 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  color-scheme: dark;
+}
+.lifeFilm * { box-sizing: border-box; }
+.lifeFilm h1, .lifeFilm h2, .lifeFilm p, .lifeFilm ul { margin: 0; padding: 0; }
+.lifeFilm button { font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.lifeFilm button:disabled { opacity: 0.4; cursor: default; }
+.lifeFilm :focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+.lifeFilm svg { width: 16px; height: 16px; stroke-width: 1.6; }
+.lifeFilm small { font-size: 12px; color: var(--muted); }
+.lifeStage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.lifeStage:active { cursor: grabbing; }
+.lifeStage canvas { display: block; }
+.lifeWait { position: absolute; inset: 0; display: grid; place-content: center; }
+.lifeLabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lifeLabels > div { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 0.18s; font-size: 12px; line-height: 1; }
+.personTag { padding: 3px 5px; background: rgba(255, 255, 255, 0.86); color: #111; }
+.personTag.me { background: #111; color: #fff; font-weight: 600; }
+.placeTag { padding: 2px 4px; background: rgba(255, 255, 255, 0.45); color: #14222a; }
+.lifeLabels > .cityTag { font: 400 22px/1 'Times New Roman', Times, serif; color: #10222b; text-shadow: 0 0 5px rgba(255, 255, 255, 0.75); }
+.lifeTop { position: absolute; inset: 0 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--edge); }
+.lifeTop > * { flex: 1; }
+.lifeTop strong { text-align: center; font-weight: 500; }
+.lifeTop a, .lifeVerdict a { color: inherit; }
+.lifeTop a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.lifeTop a:hover { text-decoration: underline; }
+.lifeTop button { border: 0; background: none; padding: 8px 0; justify-content: flex-end; text-decoration: underline; text-underline-offset: 3px; }
+.lifeSay, .lifeTip { position: absolute; width: min(340px, 27vw); background: var(--panel); padding: 18px 20px; }
+.lifeSay { left: 18px; top: 70px; max-height: calc(100% - 220px); overflow: auto; }
+.lifeSay h1 { font: 400 27px/1.1 'Times New Roman', Times, serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.lifeSay > small { display: block; margin-top: 5px; }
+.lifeSay ul { list-style: none; margin-top: 10px; }
+.lifeSay li { font-size: 17px; line-height: 1.3; font-weight: 500; color: var(--warm); }
+.lifeSay p { margin-top: 12px; }
+.lifeTip { right: 18px; top: 70px; }
+.lifeTip h2 { font-size: 17px; line-height: 1.3; font-weight: 500; margin: 5px 0 6px; }
+.lifeTip p { color: #c9c9c9; }
+.lifeTip b { display: block; margin: 10px 0 14px; font-weight: 500; }
+.lifeTip b.good { color: var(--warm); }
+.lifeTip .lifeAsk { margin: 0 0 14px; padding-top: 12px; border-top: 1px solid var(--edge); font-size: 13px; }
+.lifeAsk i { font-style: normal; color: var(--muted); }
+.lifeAsked { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--edge); }
+.lifeAsked h2 { color: var(--warm); }
+.lifeAsked q { display: block; margin-top: 8px; quotes: '“' '”'; }
+.lifeGuess { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 12px !important; }
+.lifeGuess small { flex-basis: 100%; }
+.lifeGuess span { color: #8f8f8f; }
+.lifeGuess .came { color: #fff; text-decoration: underline; text-decoration-color: var(--warm); text-underline-offset: 4px; }
+.lifeFilm .lifeKnow { display: flex; align-items: baseline; gap: 7px; margin-bottom: 10px; }
+.lifeTip .lifeKnow b { margin: 0; font: 400 27px/1 'Times New Roman', Times, serif; font-variant-numeric: tabular-nums; }
+.lifeDots { display: flex; gap: 3px; margin-bottom: 7px; height: 12px; }
+.lifeDots i { flex: 1; max-width: 12px; border: 1px solid #8a8a8a; }
+.lifeDots i.fit { background: #f2f2f2; border-color: #f2f2f2; }
+.lifeDots i.bad { border-color: var(--warm); background: linear-gradient(135deg, transparent 44%, var(--warm) 44% 56%, transparent 56%); }
+.lifeOpen { position: absolute; left: 18px; top: 70px; width: min(400px, calc(100% - 36px)); max-height: calc(100% - 200px); overflow: auto; background: rgba(18, 18, 18, 0.93); padding: 24px 26px; }
+.lifeOpen h1 { font: 400 32px/1.1 'Times New Roman', Times, serif; letter-spacing: 0; margin-bottom: 10px; }
+.lifeOpen button { margin: 18px 0 14px; padding: 12px 18px; border: 0; background: #f2f2f2; color: #111; font-weight: 500; }
+.lifeOpen button:hover { background: var(--warm); }
+.lifeOpen summary { cursor: pointer; color: var(--muted); }
+.lifeOpen details p { margin-top: 10px; color: #c9c9c9; }
+.lifeTime { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 14px 18px 12px; background: var(--panel); border-top: 1px solid var(--edge); }
+.lifeGo { width: 46px; height: 46px; justify-content: center; border: 0; background: #f2f2f2; color: #111 !important; }
+.lifeGo:hover { background: var(--warm); }
+.lifeTrack { position: relative; height: 70px; min-width: 0; }
+.lifeFilm .lifeTrack svg { position: absolute; inset: 0 0 auto; width: 100%; height: 50px; overflow: visible; }
+.lifeTrack polyline { fill: none; stroke: #9a9a9a; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.lifeTrack line { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lifeTrack > i { position: absolute; top: 45px; width: 7px; height: 7px; margin-left: -3.5px; background: var(--warm); transform: rotate(45deg); }
+.lifeTrack input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lifeTrack:focus-within { outline: 1px solid var(--warm); outline-offset: 5px; }
+.lifeYears { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); font-size: 11px; color: var(--muted); pointer-events: none; }
+.lifeYears span { border-left: 1px solid #555; padding-left: 5px; line-height: 1; }
+.lifePace { display: flex; border: 1px solid #555; }
+.lifePace button { border: 0; background: none; padding: 9px 12px; }
+.lifePace button + button { border-left: 1px solid #555; }
+.lifePace button.on { background: #f2f2f2; color: #111; }
+.lifeVerdict { position: absolute; inset: 52px 0 0; background: #121212; overflow: auto; padding: 40px 24px 60px; z-index: 5; }
+.lifeClose { position: fixed; right: 18px; top: 66px; width: 40px; height: 40px; justify-content: center; border: 1px solid #555; background: #121212; z-index: 1; }
+.verdict { max-width: 860px; margin: 0 auto; font-size: 16px; }
+.verdict h1 { font: 400 clamp(32px, 5vw, 50px)/1.06 'Times New Roman', Times, serif; letter-spacing: -0.01em; margin-bottom: 14px; max-width: 17em; padding-right: 40px; text-wrap: balance; }
+.verdict > p { max-width: 38em; color: #cfcfcf; }
+.verdict h2 { font: 400 25px/1.2 'Times New Roman', Times, serif; margin: 46px 0 6px; letter-spacing: 0; }
+.verdict figure { margin: 18px 0 0; }
+.verdict figure svg { width: 100%; height: auto; overflow: visible; display: block; }
+.verdict svg text { font: 400 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #b5b5b5; }
+.verdict svg text.lead { fill: #fff; font-weight: 600; }
+.verdict figcaption { display: grid; gap: 7px; margin-top: 12px; font-size: 14px; color: #cfcfcf; }
+.verdict figcaption span { display: flex; align-items: center; gap: 10px; }
+.verdict figcaption .lead { color: #fff; font-weight: 600; }
+.verdict figcaption svg { width: 34px; height: 8px; flex: none; }
+.verdict .wrongs { display: grid; grid-template-columns: max-content 1fr max-content; gap: 10px 14px; margin-top: 16px; align-items: center; }
+.verdict .wrongs i { display: block; height: 14px; background: #777; }
+.verdict .wrongs i.lead { background: var(--warm); }
+.verdict .limit { margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--edge); }
+@media (max-width: 860px) {
+  .lifeTop { height: 48px; padding: 0 14px; }
+  .lifeSay, .lifeTip { width: auto; left: 0; right: 0; padding: 12px 16px; }
+  .lifeSay { top: 48px; max-height: 38%; }
+  .lifeSay h1 { font-size: 22px; }
+  .lifeSay li { font-size: 15px; }
+  .lifeSay p { margin-top: 7px; font-size: 14px; }
+  .lifeTip { top: auto; bottom: 132px; padding-bottom: 8px; }
+  .lifeTip h2 { font-size: 15px; margin: 2px 0; }
+  .lifeTip p { font-size: 13px; }
+  .lifeTip b { margin: 5px 0 9px; }
+  .lifeTip .lifeAsk, .lifeTip .lifeGuess, .lifeAsked p { display: none; }
+  .lifeAsked { margin-bottom: 6px; padding-bottom: 6px; }
+  .lifeAsked ~ :not(.lifeKnow, .lifeDots, :last-child) { display: none; }
+  .lifeAsked q { margin-top: 2px; }
+  .lifeTip .lifeKnow b { font-size: 21px; margin: 0; }
+  .lifeKnow { margin-bottom: 5px !important; }
+  .lifeTime { grid-template-columns: auto 1fr; gap: 10px 14px; padding: 10px 14px 12px; }
+  .lifePace { grid-column: 1 / -1; }
+  .lifePace button { flex: 1; justify-content: center; padding: 8px 4px; }
+  .lifeOpen { left: 0; right: 0; top: auto; bottom: 126px; width: auto; max-height: 56%; padding: 16px; }
+  .lifeOpen h1 { font-size: 26px; }
+  .lifeVerdict { inset: 48px 0 0; padding: 26px 18px 50px; }
+  .lifeClose { top: 58px; right: 12px; }
+  .verdict svg text { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .lifeLabels > div { transition: none; } }

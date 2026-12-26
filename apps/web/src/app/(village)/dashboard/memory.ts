@@ -26,7 +26,8 @@ export const sources = [
   'El ile',
   'Oyun',
 ] as const;
-export type Source = (typeof sources)[number];
+/** `Ses`: spoken in the browser itself, with no program beside it. */
+export type Source = (typeof sources)[number] | 'Ses';
 export type Item = {
   id: string;
   title: string;
@@ -63,6 +64,8 @@ export type Profile = {
   snooze: Record<string, number>;
   saved: string[];
   updated: number;
+  /** What was misheard, and when they said so: nothing before that moment counts for it. */
+  deaf?: Partial<Record<string, number>>;
 };
 export const me = 'me';
 export function empty(name: string): Profile {
@@ -97,12 +100,17 @@ export const sourceOf = (kind: Kind): Source =>
             : kind === 'plays'
               ? 'Oyun'
               : 'El ile';
-const date = (day: number) => '2026-12-' + String(day).padStart(2, '0') + 'T10:00:00+03:00';
+/** The example's December never grows old: its 25th is always today. */
+const date = (day: number) => {
+  const d = new Date();
+  d.setHours(10, 0, 0, 0);
+  return new Date(+d - (25 - day) * 864e5).toISOString();
+};
 
 // A self-contained fictional workspace. Relationships are authored by subject,
 // never inferred from proximity on the canvas.
 export function example(): Profile {
-  const profile = empty('Artun Balta');
+  const profile = empty('Efe Demir');
   function add(
     id: string,
     title: string,
@@ -304,10 +312,27 @@ export function example(): Profile {
   branch('coffee', [
     ['people', 'Ada Karaca|Ozan Avcı|Ceren Soylu|Alara Koç|Berk Arı|Naz Eren'],
     ['places', 'Ankara|Tunalı|Seğmenler|Kuğulu Park'],
-    ['journal', 'Sabah yürüyüşü|Uzun bir gün|Ekip yemeği|Hafta sonu|Dönüm noktası'],
+    ['notes', 'Sabah yürüyüşü|Uzun bir gün|Ekip yemeği|Hafta sonu|Dönüm noktası'],
     ['events', 'Akşam kahvesi|Kitap buluşması|Ankara gezisi'],
     ['goals', 'Koşu rutini|Daha çok okumak|Birlikte üretmek'],
   ]);
+  // Its diary, in its own words. What it is turning over is only ever said in passing.
+  const pages: [number, string, string][] = [
+    [-13, 'Plan günü', 'Ders, lab, yine ders. Ece’yle bitirme projesinin planını yaptık, iyi geldi. Bilgisayar mühendisliği son sınıf böyle bir şeymiş.'],
+    [-9, 'Tunalı', 'Deniz’le Tunalı’da kahve içtik, çok güldük. Eve yürüyerek döndüm.'],
+    [-6, 'Hocayla', 'Danışman hocamla konuştum. Doktora yapmayı hiç düşündün mü dedi. Güldüm geçtim ama aklımda kaldı.'],
+    [-2, 'Yetişmedi', 'Gece geç saate kadar çalıştım, sunum yine yetişmedi. Yorgunum, keyfim yok.'],
+    [1, 'Kuğulu', 'Ece’yle kütüphanede çalıştık, sonra Kuğulu Park’ta yürüdük. İyi geldi.'],
+    [5, 'Doğum günü', 'Artık 23 yaşındayım. Deniz’le Ece sürpriz yapmış, çok mutlu oldum.'],
+    [8, 'Bozulan demo', 'Demo bozuldu, gece geç saate kadar çalıştık. Moralim bozuk.'],
+    [12, 'Selin', 'Selin Hollanda’da doktoraya başvurmuş. Ben de doktoraya başvursam mı diye düşündüm bütün gün.'],
+    [15, 'Koşu', 'Uzun zaman sonra ilk kez koştum. Çok iyi geldi, keyfim yerinde.'],
+    [18, 'Uykusuz', 'Yine gece geç saate kadar çalıştım. Uykusuzum, kimseyle konuşmak istemedim.'],
+    [20, 'Yeni fikir', 'Deniz’le uzun uzun konuştuk, güzeldi. Belki ocaktaki hackathona gireriz.'],
+    [22, 'Sahil lafı', 'Ece’yle yürüdük, keyifliydi. Mezun olunca İzmir’e taşınsam mı diye konuştum onunla.'],
+    [24, 'Dört yıl', 'Sabah koştum. Doktora yine aklımda. Araştırma güzel ama dört yıl uzun geliyor.'],
+  ];
+  pages.forEach(([day, title, text], i) => add('g' + (i + 1), title, 'journal', [me, ...(/Ece/.test(text) ? ['ece'] : []), ...(/Deniz/.test(text) ? ['deniz'] : [])], text, day));
   profile.saved = ['world', 'plan', 'test'];
   profile.items.sort((a, b) => b.at.localeCompare(a.at));
   return profile;

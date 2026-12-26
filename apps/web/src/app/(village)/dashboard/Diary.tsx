@@ -1,127 +1,98 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Square, LoaderCircle, X, Undo2 } from 'lucide-react';
-import { transcribe } from './imports';
+import { Mic, Square, LoaderCircle, PenLine, X, Undo2 } from 'lucide-react';
 import type { Item } from './memory';
-import { LOCAL_ONLY, nearby } from './nearby';
+import { useVoice } from './useVoice';
+import { whose } from './voice';
+import type { Card } from './ahead';
 
 export function Diary({
   save,
   undo,
   show,
   entry,
+  cards,
+  more,
   visible,
 }: {
-  save: (s: string) => boolean;
+  save: (s: string, by: Item['src']) => boolean;
   undo: () => void;
   show: (n: Item) => void;
   entry?: Item;
+  /** What was heard in this entry and already lived: it is said here, not asked about. */
+  cards: Card[];
+  more: () => void;
   visible: boolean;
 }) {
-  const [state, set] = useState<'idle' | 'waiting' | 'recording' | 'working' | 'error'>('idle'),
-    [seconds, time] = useState(0),
-    [error, fail] = useState(''),
+  const [writing, pen] = useState(false),
+    [words, write] = useState(''),
+    [failed, fail] = useState(''),
     [dismissed, hide] = useState('');
-  const mic = useRef<MediaRecorder | null>(null),
-    live = useRef(false),
-    payload = useRef<Blob | null>(null),
-    current = useRef(save);
+  const current = useRef(save);
   current.current = save;
-  const clock = useRef(0);
-  const saved = entry?.analysis === 'done' ? entry.id : '';
+  const voice = useVoice((text, by) => {
+    if (!current.current(text, by)) return false;
+    hide('');
+    return true;
+  });
+  const { state, seconds, active, busy } = voice;
+  const saved = entry && entry.analysis !== 'pending' && !cards.length ? entry.id : '';
   useEffect(() => {
     if (!saved) return;
     const timeout = window.setTimeout(() => hide(saved), 20000);
     return () => clearTimeout(timeout);
   }, [saved]);
-  function cancel() {
-    clearInterval(clock.current);
-    const r = mic.current;
-    if (r) {
-      r.onstop = null;
-      r.stream.getTracks().forEach((t) => t.stop());
-      mic.current = null;
-    }
-    payload.current = null;
-    if (live.current) set('idle');
+  function type() {
+    voice.cancel();
+    fail('');
+    pen(true);
   }
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-      cancel();
-    };
-  }, []);
-  async function listen(blob: Blob) {
-    payload.current = blob;
-    set('working');
-    try {
-      const s = await transcribe(blob, true);
-      if (!live.current) return;
-      if (!current.current(s)) throw Error('Günlük kaydedilemedi. Depolama alanını kontrol et.');
-      payload.current = null;
-      set('idle');
-      hide('');
-    } catch (e) {
-      if (live.current) {
-        fail(e instanceof Error ? e.message : 'Ses çözülemedi.');
-        set('error');
-      }
-    }
+  function keep() {
+    const s = words.trim();
+    if (!s) return;
+    if (!current.current(s, 'El ile')) return fail('Kaydedilemedi. Depolama alanını kontrol et.');
+    write('');
+    fail('');
+    pen(false);
+    hide('');
   }
-  async function begin() {
-    if (state === 'recording') {
-      if (mic.current?.state === 'recording') mic.current.stop();
-      return;
-    }
-    if (state === 'error' && payload.current) return listen(payload.current);
-    if (!nearby()) {
-      fail(LOCAL_ONLY);
-      set('error');
-      return;
-    }
-    set('waiting');
-    time(0);
-    let input: MediaStream | undefined;
-    try {
-      const stream = (input = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
-      }));
-      if (!live.current) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      const r = (mic.current = new MediaRecorder(stream)),
-        parts: Blob[] = [];
-      r.ondataavailable = (e) => {
-        if (e.data.size) parts.push(e.data);
-      };
-      r.onstop = () => {
-        clearInterval(clock.current);
-        stream.getTracks().forEach((t) => t.stop());
-        mic.current = null;
-        if (live.current) void listen(new Blob(parts, { type: r.mimeType }));
-      };
-      r.start(1000);
-      set('recording');
-      const at = Date.now();
-      clock.current = window.setInterval(() => {
-        const elapsed = Math.floor((Date.now() - at) / 1000);
-        time(elapsed);
-        if (elapsed >= 295 && r.state === 'recording') r.stop();
-      }, 300);
-    } catch {
-      input?.getTracks().forEach((t) => t.stop());
-      fail('Mikrofon açılamadı. Tarayıcıdan mikrofon izni ver.');
-      set('error');
-    }
-  }
-  const active = state === 'recording',
-    busy = state === 'waiting' || state === 'working';
-  const title = active ? 'Bitir ve günlüğe kaydet' : state === 'error' ? 'Tekrar dene' : 'Sesli günlük';
-  if (!visible && state === 'idle') return null;
+  // A browser that cannot hear still has the keyboard, and a phone's keyboard has a microphone of its own.
+  const mute = voice.way === 'none';
+  const title = active ? 'Bitir ve günlüğe kaydet' : state === 'error' ? 'Tekrar dene' : mute ? 'Günlüğü yaz' : 'Günlüğünü anlat';
+  if (!visible && state === 'idle' && !writing) return null;
   return (
     <div className={'diaryDock ' + (active ? 'recording' : '')}>
-      {state !== 'idle' ? (
+      {writing ? (
+        <form
+          className="diaryMessage diaryWrite"
+          onSubmit={(e) => {
+            e.preventDefault();
+            keep();
+          }}
+        >
+          <textarea
+            autoFocus
+            rows={4}
+            maxLength={16000}
+            value={words}
+            onChange={(e) => write(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) keep();
+              if (e.key === 'Escape') pen(false);
+            }}
+            aria-label="Günlüğün"
+            placeholder="Bugün ne oldu?"
+          />
+          {failed && <p>{failed}</p>}
+          <div className="flexLine">
+            <button type="button" className="subtle" onClick={() => pen(false)}>
+              Vazgeç
+            </button>
+            <button className="solid end" disabled={!words.trim()}>
+              Kaydet
+            </button>
+          </div>
+        </form>
+      ) : state !== 'idle' ? (
         <div className="diaryMessage" role="status">
           <div>
             <strong>
@@ -130,20 +101,45 @@ export function Diary({
                 : state === 'working'
                   ? 'Sesin yazıya çevriliyor…'
                   : state === 'waiting'
-                    ? 'Mikrofon açılıyor…'
-                    : error}
+                    ? voice.way === 'pack'
+                      ? 'Türkçe ses paketi iniyor. Bir kez gerekiyor.'
+                      : 'Mikrofon açılıyor…'
+                    : state === 'asking'
+                      ? 'Sesini ' + whose() + ' yazıya çevirecek'
+                      : voice.error}
             </strong>
             {active && (
               <small>
-                {seconds >= 265
+                {voice.way === 'near' && seconds >= 265
                   ? 'Son ' + (295 - seconds) + ' saniye. Süre dolunca kaydedeceğim.'
-                  : 'Bitirince metni bu tarayıcıda saklayacağım. Ses dosyası silinir.'}
+                  : voice.way === 'browser'
+                    ? 'Sesini ' + whose() + ' yazıya çeviriyor. Yazısı bu tarayıcıda kalıyor.'
+                    : 'Sesin bu cihazdan çıkmıyor.'}
               </small>
             )}
-            {state === 'error' && <button onClick={begin}>Tekrar dene</button>}
+            {active && voice.said && (
+              <p className="hearing">
+                <span>{voice.said}</span>
+              </p>
+            )}
+            {state === 'asking' && (
+              <>
+                <small>Bu tarayıcı bunu cihazın içinde yapamıyor. Yazısı yalnız bu tarayıcıda kalır. Bir kez soruyorum.</small>
+                <div className="flexLine">
+                  <button onClick={voice.agree}>Konuş</button>
+                  <button onClick={type}>Yaz</button>
+                </div>
+              </>
+            )}
+            {(state === 'error' || (state === 'waiting' && voice.way === 'pack')) && (
+              <div className="flexLine">
+                {state === 'error' && <button onClick={voice.start}>Tekrar dene</button>}
+                <button onClick={type}>Yaz</button>
+              </div>
+            )}
           </div>
           {!busy && (
-            <button aria-label="Vazgeç" onClick={cancel}>
+            <button aria-label="Vazgeç" onClick={voice.cancel}>
               <X />
             </button>
           )}
@@ -165,7 +161,13 @@ export function Diary({
                   Günlüğüne eklendi{entry.ties?.length ? ' · ' + entry.ties.length + ' kişi bağlantısı' : ''}
                 </small>
               )}
+              {cards.slice(0, 2).map((c) => (
+                <p key={c.wish}>
+                  <b>{c.name}.</b> {c.head}
+                </p>
+              ))}
               <div className="flexLine">
+                {cards.length > 0 && <button onClick={more}>Ne olur?</button>}
                 <button onClick={() => show(entry)}>Günlüğü aç</button>
                 <button onClick={undo}>
                   <Undo2 />
@@ -179,17 +181,23 @@ export function Diary({
           </div>
         )
       )}
-      <button
+      {state === 'idle' && !writing && !mute && (
+        <button type="button" className="diaryPen" title="Yaz" aria-label="Günlüğü yaz" onClick={type}>
+          <PenLine />
+        </button>
+      )}
+      {!writing && state !== 'asking' && <button
         type="button"
         className="diaryMic"
-        onClick={begin}
+        onClick={mute ? type : voice.start}
         title={title}
         aria-label={title}
         aria-pressed={active}
         disabled={busy}
       >
-        {active ? <Square fill="currentColor" /> : busy ? <LoaderCircle className="spinner" /> : <Mic />}
-      </button>
+        {active ? <Square fill="currentColor" /> : busy ? <LoaderCircle className="spinner" /> : mute ? <PenLine /> : <Mic />}
+        {state === 'idle' && <span>Bugün ne oldu?</span>}
+      </button>}
     </div>
   );
 }

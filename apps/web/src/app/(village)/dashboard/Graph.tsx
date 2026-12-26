@@ -1,6 +1,7 @@
 import { graphItems } from './memory';
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { PROFILE } from '@/components/ink/Head';
+import { glow } from './face';
 import { Minus, Plus, Scan, Settings2, SlidersHorizontal, UserRoundPlus } from 'lucide-react';
 import { type Item, type Kind, type Profile, kinds, me, owner } from './memory';
 
@@ -137,53 +138,11 @@ function Nucleus({ rad = 15 }: { rad?: number }) {
   );
 }
 function AskForenod({ ask }: { ask: () => void }) {
-  const id = useId();
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => glow(ref.current!, PROFILE), []);
   return (
     <button className="askForenod" onClick={ask} aria-label="Forenod’a sor">
-      <svg viewBox="-6 -2 220 404" aria-hidden="true">
-        <defs>
-          <pattern id={id + '-dots'} width="60" height="52" patternUnits="userSpaceOnUse">
-            <g fill="currentColor">
-              <circle cx="7" cy="6" r="4.8" />
-              <circle cx="22" cy="6" r="3.6" opacity=".67" />
-              <circle cx="38" cy="6" r="4.4" />
-              <circle cx="53" cy="6" r="4.2" opacity=".8" />
-              <circle cx="14" cy="19" r="3.9" opacity=".82" />
-              <circle cx="30" cy="19" r="4.9" />
-              <circle cx="45" cy="19" r="3.5" opacity=".7" />
-              <circle cx="60" cy="19" r="4.7" />
-              <circle cx="0" cy="19" r="4.7" />
-              <circle cx="7" cy="32" r="4.3" opacity=".7" />
-              <circle cx="22" cy="32" r="5" />
-              <circle cx="37" cy="32" r="3.8" opacity=".83" />
-              <circle cx="52" cy="32" r="4.6" />
-              <circle cx="15" cy="45" r="4.8" />
-              <circle cx="30" cy="45" r="3.6" opacity=".7" />
-              <circle cx="45" cy="45" r="4.6" />
-              <circle cx="60" cy="45" r="3.8" opacity=".8" />
-              <circle cx="0" cy="45" r="3.8" opacity=".8" />
-            </g>
-          </pattern>
-          <mask id={id + '-interior'}>
-            <path d={PROFILE} fill="white" stroke="black" strokeWidth="22" />
-            <circle cx="122" cy="158" r="29" fill="black" />
-          </mask>
-        </defs>
-        <rect width="212" height="400" mask={'url(#' + id + '-interior)'} fill={'url(#' + id + '-dots)'} />
-        <path
-          d={PROFILE}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="9.5"
-          strokeLinecap="round"
-          strokeDasharray="0.1 14"
-        />
-        <g fill="currentColor">
-          <circle cx="122" cy="152" r="5" />
-          <circle cx="133" cy="159" r="5" />
-          <circle cx="121" cy="165" r="5" />
-        </g>
-      </svg>
+      <canvas ref={ref} aria-hidden="true" />
       <span>Forenod’a sor</span>
     </button>
   );

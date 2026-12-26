@@ -8397,3 +8397,93 @@ mid-morning has to be the night watch. Asking at another hour: the lost pouch, a
 - `sense.test.ts` forgives how long a thing has been looked at when the look was on the sea, or on one of two things in one spot.
 - `which.test.mts` no longer looks for names under six letters in the link's own letters, where chance spells them now and then; in
   what the link says it still looks for every name.
+
+## C142 — The desk learns somebody from what they do, and asks after what was left hanging
+
+The desk kept what a person wrote and showed it back. It had no time in it: a friend who had left and a pool that had shut stayed on
+the map, and its notices were the person's own records. This is the part that was missing, run for five invented years before
+anybody real is asked to trust it.
+
+**What it does** (`dashboard/life.ts`, pure and local; `reading.ts` turns an entry into facts with a small model on the computer).
+How often each person and each thing turns up is counted from the entries alone and slowly forgotten; from that comes what the
+next entry will hold. When somebody goes quiet against their own habit it asks, and does not suggest a walk with them meanwhile.
+What was told and never closed is asked after too: a quarrel, an illness, a new job, a move, an offer. At most one question a week.
+An answer, and no answer, change how long it waits next time. Beside it, one suggestion a visit, with the reason from their record.
+
+**How it was tried** (`research/five-years`: plan, count and results). A hidden person who writes every three days or so, forgets,
+goes silent for weeks, moves, falls out, falls in love. The desk sees only the words. Expectations were written before each run.
+
+| a hundred unseen lives | first month | year 3 | year 5 |
+|---|---|---|---|
+| tells what turns up next from what does not, whole diary | 65% | 81% | 81% |
+| the same, last month only | 61% | 74% | 74% |
+| the same, first day only | 59% | 52% | 52% |
+
+Seven questions a year, 88 in 100 with something behind them. Lives that ended with the desk in the wrong city went from 10 to 2.
+Suggestions fit 71% in the first two months, 77% at best within the first year and 73% in the fifth: quick to learn, no better
+after. One expectation of ten fell and half of another did, and `RESULTS.md` says which.
+
+**To watch it:** `/dashboard/life`, one of those lives as a film, built only from what he wrote.
+
+**What it does not show.** Nobody in it is real, and the same hands wrote the lives and the learner. **Not done:** the diary on
+somebody's own desk does not feed this yet, and it needs a larger model on the computer than the one the desk uses now: that one
+invented 11 of 63 deeds it read, the larger one 1 of 89.
+
+## C143 — A choice is lived down every road before it is made
+
+Somebody writes "a doctorate, or a job, I am not sure". The desk used to have three guesses of its own for that. Now it lets them
+live ten years of each road, two thousand times, and says what the roads differ in, what would turn the answer over, and what to do
+first.
+
+**Where the answer comes from.** People who walked the road, not a language model's opinion of it. How a year follows a year
+(finishing or leaving a degree, losing work, a business that lasts, somebody moving in, children, money, mood) was learned from
+2,326 American graduates asked again and again for 27 years; what a field pays and how people like the work from 58,671 graduates;
+the chance of being let in from 19 thousand applicants, set to the official 2024 rates; the job market from the World Bank. Beside it, 866,864 news
+articles of one week and 4,447 papers were read, and seventeen findings and thirteen headlines stand on the page with their sources.
+A number that is not letter for letter in its source does not get onto the page. Nobody's sex or race is given to the model.
+
+**What only the desk can add** comes from their own diary: which things go with their better days, whom they would leave behind,
+what the last move did to them, and what the hours of a contest would take from their friends.
+
+**What was tried on people it had never seen, five years on**, against telling everybody the average: living with somebody 24%
+better, income 16%, mood 13%, being let in 7%. Whether they finish a doctorate and whether their business lasts: no better at all.
+The page says so in those words. The first count, before a mistake in a doctoral student's pay was found and put right, was 16.4%
+for income; both counts are in `research/crossroads/RESULTS.md`. A language model on this computer was asked about 556 of the same
+people: its error was larger on all six, clearly so on three, level on living together, and the range it was 80% sure of held for
+income 50 times in 100 (81 here).
+
+**Where it runs.** All of it in the browser, from one 27 KB file. The sentence passes from the diary in the tab's own memory and
+never stands in an address. The desk offers it only when an entry is torn between roads: none of 412 ordinary entries set it off.
+
+**What it does not know.** The roads were chosen by those who walked them, so not all of a difference is the road's. The lives are
+American, from one generation. Nothing was tried on people in Turkey or Britain. News is shown and moves no number.
+
+## C144 — It is not asked; it hears, and has already lived it
+
+C143 had a page with sliders where somebody set out their choice. It is gone. Nobody should have to put their life into a form to be
+told something about it. Now the desk is a diary, spoken or written, and everything else happens behind it.
+
+**What a person does:** says what happened today, plays if they feel like it, or connects what they already use. Nothing else is
+asked of them, anywhere.
+
+**What the desk does with it** (`hear.ts`, `ahead.ts`, `ahead.worker.ts`). It hears what is being turned over in passing: a
+doctorate, a master's, another job, one's own business, a contest, a move, living together; and whether it is being weighed, settled,
+let go or already done. Age, field and city are picked up when they are mentioned. Where they are not, six plausible people are lived
+instead of asking, and the page says so. Then every road is lived beside a life in which nothing changes, a thousand lives at a time,
+in the background, up to twenty-four thousand each, and again whenever something new is written. The answer stands first on the desk:
+how they are, what is on their mind, what comes of doing it, of not doing it, and what to do first. A cross says "you misheard".
+
+**Spoken first.** The main button is a microphone and the pen is the small one beside it. On one's own computer Whisper writes it
+down. Elsewhere the browser does: Chrome on the device itself, so the sound goes nowhere. A browser that can only do it at its
+maker's (Safari, Android) says whose that is, once, before the first word. The browser is asked nothing until the first press.
+
+**What was counted** (`research/unasked`): on 600 invented entries nobody had looked at, it heard 93 in 100 of the plans and raised
+one false alarm in 186. On 80 invented people it said the right one of five sentences about how they are 86 times in 100, and the
+opposite three times in 64. A friend's plan is still taken for one's own 12 times in 100, and half of what happens to people
+(quarrels, illnesses, moves) goes by unread.
+
+**What it does not show.** No real person's diary has been through it. The lives are American. Moving and changing jobs made no
+difference that could be measured, and the page says that rather than something nicer. In a meeting it may be anybody speaking, so a
+plan heard there once opens nothing by itself. **Not done:** Granola still works only on one's own computer.
+
+The example on the desk is an invented student, Efe Demir. The head one asks things of is drawn as a drifting cloud of stars.

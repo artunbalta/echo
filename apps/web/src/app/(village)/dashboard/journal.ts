@@ -1,5 +1,6 @@
 import { lower, uid, type Item, type Profile } from './memory';
-import { askNearby } from './nearby';
+import { names } from './hear';
+import { askNearby, nearby } from './nearby';
 
 export type Extracted = {
   baslik: string;
@@ -50,7 +51,12 @@ const mentioned = (words: string[], key: string) =>
   });
 const contains = (s: string, part: string) => (' ' + clean(s) + ' ').includes(' ' + clean(part) + ' ');
 
-export async function understand(text: string, signal: AbortSignal): Promise<Extracted[]> {
+export async function understand(text: string, signal: AbortSignal, known: string[] = []): Promise<Extracted[]> {
+  // On the live site there is no model beside the page, so the rules read the names and nothing is sent.
+  if (!nearby()) {
+    const n = names(text, known);
+    return [{ baslik: '', kisiler: n.people, yerler: n.places, projeler: [], baglar: [] }];
+  }
   const rows: Extracted[] = [];
   let rest = text.trim();
   while (rest) {
