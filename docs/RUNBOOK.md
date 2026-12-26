@@ -80,6 +80,20 @@ It is behind the one button of the front page, and it runs in the visitor's own 
 
 **Rooms** need a server that never sleeps, since an echo may keep somebody's place for three quarters of an hour. `render.yaml` describes it under `echo-realtime`; set the secret above and `ECHO_WEB_URL` there. One instance only. This costs money every month and has not been set up.
 
+**"Who's human?"** (`/human`, C140) needs a room server, its address in `NEXT_PUBLIC_REALTIME_URL`, and `ECHO_HUMAN_SECRET`: one long random value, the same here and in the room server. No database, no email, no model. With that key and without `ECHO_IDENTITY_SECRET` the game is open and the rest of the village stays as it is. Without a key and an address no page offers the game. What else there is to set:
+
+| Name | Where | What it does | Without it |
+|---|---|---|---|
+| `ECHO_HUMAN_ROOMS` | Room server | Games it holds at a time. Two in three of them are for whoever has not paid, the rest wait for a pass. A game with four players costs about 1% of a processor, one with sixteen 2.5% | 12 |
+| `ECHO_HUMAN_SALES=1` | Site | Passes are sold, with `STRIPE_SECRET_KEY` | The prices are there with "Write to us" beside them. The key alone sells nothing |
+| `ECHO_HUMAN_PACE` | Room server, never in production | A share of every time in the game, so that a test takes seconds | 1 |
+
+**Whether it is played**, and played again, is in the room server's log: `[human] ended players=4 again=1 pass=none` is a second game of four in the same room, free. Twelve games at once were held in 320 MB, so the smallest paid instance (512 MB) is enough to begin with.
+
+`npm run human:pass -- evening 72` prints a link to a pass given for nothing: a first team, a school. It is signed with `ECHO_HUMAN_SECRET`, so give it the live site's to make one for the live site. A pass cannot be taken back, only run out; changing the key ends all of them and the games being played, and nothing else.
+
+Before the sales are opened, once, in Stripe's test mode: buy an evening and a team with a test card, see that the page comes back with the pass and the till says the tax was worked out (the two tax codes are in `apps/api/src/human.ts`), end the team and see that its pass is over a day after its month.
+
 **Its database** is the Supabase of ECHO, not Forenod's own tables. The migrations in `db/migrations` from 0033 on have not been run there.
 
 **Try it as a stranger** before anybody else does: a private window on a phone, the mobile network, no account. Ten minutes of walking, then `O`.

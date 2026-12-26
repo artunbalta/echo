@@ -19,8 +19,9 @@ const TALL = "/assets/door-tall-f2079e4a3901.webp";
 export const LEAVES_MS = 700;
 
 export default function VillageLoad({ error, leaving = false }: { error?: string; leaving?: boolean }) {
-  const tr = useLang() === "tr", params = useParams<{ cell?: string }>();
-  const seen = !error && params?.cell === OPEN_VILLAGE;
+  const tr = useLang() === "tr", params = useParams<{ cell?: string; code?: string }>();
+  // a game (C140) is in that village too, at an address that names the game
+  const seen = !error && (params?.cell === OPEN_VILLAGE || !!params?.code);
   const name = (
     <a href="/" className="text-4xl font-bold tracking-[-.075em]">
       Forenod

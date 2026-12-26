@@ -1,0 +1,448 @@
+/* Over a game of "Who's human?" (C140): paper for what is read, a black line for what is glanced at. */
+.all {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  pointer-events: none;
+  font: 400 15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.012em;
+  color: #000;
+  --edge: max(16px, env(safe-area-inset-left));
+}
+.all :is(button, a, input) {
+  pointer-events: auto;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.all button {
+  cursor: pointer;
+}
+.all :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.corner {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 3;
+  display: flex;
+}
+.corner > * {
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  background: #000d;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.corner > * + * {
+  border-left: 1px solid #fff3;
+}
+.corner > *:hover {
+  background: #fff;
+  color: #000;
+}
+
+.card {
+  position: absolute;
+  left: var(--edge);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(430px, calc(100vw - 32px));
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 26px 26px;
+  background: #fff;
+  pointer-events: auto;
+}
+.card[data-wide] {
+  width: min(560px, calc(100vw - 32px));
+}
+.card[data-aside] {
+  width: auto;
+  padding: 0;
+}
+.card h2,
+.morning h2 {
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  margin: 0 84px 0 -0.04em;
+  text-wrap: balance;
+}
+.card > p {
+  margin-top: 12px;
+}
+.aside {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-height: 40px;
+  padding: 0 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.card[data-aside] .aside {
+  position: static;
+  min-height: 48px;
+  padding: 0 20px;
+}
+.rules {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #000;
+}
+.card > .rules:nth-child(2):last-child {
+  margin-top: 30px;
+}
+.rules li {
+  padding: 11px 0;
+  border-bottom: 1px solid #0003;
+  text-wrap: pretty;
+}
+.rules b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.invite {
+  display: flex;
+  margin-top: 18px;
+  height: 50px;
+  border: 1px solid #000;
+}
+.invite input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  border: 0;
+  background: #fff;
+  color: #000;
+  outline: 0;
+  text-overflow: ellipsis;
+}
+.invite button {
+  padding: 0 18px;
+  background: #000;
+  color: #fff;
+  font-weight: 500;
+}
+.card .mates {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.mates b {
+  font-weight: 600;
+  margin-right: 4px;
+}
+.mates a,
+.does > a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.main {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 18px;
+  padding: 0 22px;
+  background: #000;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 500;
+  text-align: left;
+}
+.all .main {
+  font-size: 18px;
+  font-weight: 500;
+}
+.card .foot {
+  margin-top: 14px;
+  color: #444;
+  text-wrap: pretty;
+}
+.does {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 6px;
+}
+.does > .main {
+  flex: 1 0 100%;
+}
+.does > .foot {
+  flex: 1 0 100%;
+  margin: 12px 0 0;
+}
+.does > :is(button, a):not(.main) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.morning {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 8vw;
+  background: #fff;
+  font-size: 19px;
+  pointer-events: auto;
+}
+.morning h2 {
+  font-size: clamp(44px, 8vw, 128px);
+  max-width: 12em;
+  margin-right: 0;
+}
+.morning b {
+  font-size: clamp(64px, 9vw, 140px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 0 16px;
+  background: #000d;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.line b {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  min-width: 2.1em;
+}
+.errand {
+  position: absolute;
+  top: calc(max(16px, env(safe-area-inset-top)) + 40px);
+  left: var(--edge);
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  background: #fff;
+}
+.errand[data-bell] {
+  font-weight: 600;
+}
+.pin {
+  position: absolute;
+  translate: -50% -100%;
+  padding: 4px 9px;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 18px;
+  background: #fff;
+}
+.finger {
+  position: absolute;
+  left: 50%;
+  bottom: 104px;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 22px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #fff;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.all .finger {
+  font-size: 17px;
+}
+.finger b {
+  font-weight: 600;
+}
+.finger kbd {
+  font: 600 13px/1 ui-monospace, Menlo, monospace;
+  border: 1px solid #fff;
+  padding: 5px 8px;
+}
+.finger:hover:enabled {
+  background: #fff;
+  color: #000;
+}
+.finger:hover:enabled kbd {
+  border-color: #000;
+}
+.finger:disabled {
+  cursor: default;
+  border-color: #fff6;
+}
+/* under the right thumb, over the jump */
+.all[data-coarse] .finger {
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 78px);
+  translate: none;
+  min-height: 72px;
+  max-width: 48vw;
+  padding: 10px 18px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.2;
+}
+.told {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  padding: 14px 24px;
+  background: #fff;
+  font-size: clamp(20px, 2.4vw, 30px);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-align: center;
+  animation: told 0.22s ease-out;
+}
+.told b {
+  font-weight: 600;
+}
+@keyframes told {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.table {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #000;
+}
+.table li {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 0;
+  border-bottom: 1px solid #0003;
+}
+.table b {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.table li[data-you] b {
+  font-weight: 700;
+}
+.table small {
+  display: block;
+  font-size: 14px;
+  color: #444;
+  text-wrap: pretty;
+}
+.sum {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.all .sum b {
+  font-size: 26px;
+  line-height: 1.05;
+}
+.honours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 24px;
+  margin: 18px 0 0;
+}
+.honours dt {
+  font-size: 14px;
+  color: #444;
+}
+.honours dd {
+  margin: 2px 0 0;
+}
+.honours dd b {
+  display: block;
+  font: italic 400 28px/1.1 "Times New Roman", Times, serif;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 18px 18px 20px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 78dvh;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .card[data-wide] {
+    width: 100%;
+  }
+  .card[data-aside] {
+    left: auto;
+    right: 16px;
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 78px);
+  }
+  .card h2 {
+    font-size: 32px;
+  }
+  .corner > * {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .line {
+    top: calc(max(16px, env(safe-area-inset-top)) + 48px);
+    gap: 12px;
+  }
+  .errand {
+    top: calc(max(16px, env(safe-area-inset-top)) + 88px);
+  }
+  .told {
+    top: 30%;
+  }
+}
+@media (max-height: 520px) {
+  .card {
+    max-height: calc(100dvh - 72px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .told {
+    animation: none;
+  }
+}

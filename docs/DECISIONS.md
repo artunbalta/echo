@@ -8295,6 +8295,56 @@ than by people in general, or what it knows of them by the rule. If the corner n
 The landing's second step and `/app` say "it starts learning you". Connecting the agent is asked for as before.
 `test/way.test.ts` holds the card to the corner's words, and keeps the old sentences out of all three files.
 
+
+## C140 — "Who's human?": a game for friends in the village, and the first thing here somebody can buy in a minute
+
+Forenod's plans are for people who run agents, and a stranger needs weeks to see what they are worth. This is the other end: a
+game a group understands in one sentence, plays from a link with nothing to install, and pays for when there are more than four
+of them. It uses what already stands: the village, its rooms, and bodies that walk as a hand on keys walks one (`invent`,
+`packages/sim`).
+
+**The game.** One copy of the village. Everybody in it looks like a villager; some of the bodies are friends, the rest are moved
+by the computer. Find your friends and do not be found. Three rounds of four minutes; every round is a new morning and a new
+body for everyone; after each, the table says who was who. A friend found is +3, a wrong one −1 and six seconds' wait, being
+found −1. Errands (+1) and the bell (+2 at the well) give everybody a reason to walk, and the computer's bodies run them too, so
+that running one is a way to hide. The numbers are in one place, `packages/shared/src/human.ts`. The computer moves three bodies
+a player and six more, sixteen at least: with that, pointing at anybody at all loses, for any number of players (`blindPoint`,
+held by a test).
+
+**It is said that a computer moves the rest**, at the door, in the lobby and on the link's own card. Nobody is asked to believe a
+machine is a person; that is the game, and everyone in it knows.
+
+**Nothing in the room tells whose a body is** (`apps/realtime/src/HumanRoom.ts`). A player's body and the computer's are made by
+the same lines, sent at the same gaps, begin as far from the others and turned the same way, and are seen from the same moment.
+They are dealt in no order, because the order of the list gave the players away. When somebody is found and comes back as another,
+two of the computer's bodies far from everybody are replaced as well, so that a body out of nowhere is not the one just found.
+Which is which goes to a page only on the table. The page that somebody plays on knows its own body and nothing else.
+
+**No talking in it.** The computer's bodies would not answer and would be known by it. The players are on a call or in one room.
+
+**Nothing is learned and nothing is kept.** No echo stands in, no record is written, there is no account: the only thing known of
+a player is the name they typed, for as long as the room lasts. The room server's log is told that a game began or ended, how many
+were in it, whether it was another one of the same room and whether it was free, which is how we see whether it is played again.
+The page has no question about being watched because nothing is.
+
+**What is sold.** Up to four play free, always. An evening is $12 once, for up to twelve, for 24 hours from when it is bought. A
+team is $149 a month, up to sixteen in a game and three games at a time. Whoever opens the game has the pass; nobody they invite
+pays or signs up. A pass is a signed line the buyer keeps (`signHumanPass`), so it needs no table and no account, and whoever has
+the link has the pass, within its hours and its number of games. A team's is asked of Stripe again when its month is over.
+
+**It opens by itself.** Its tickets and passes are signed with a key of its own (`ECHO_HUMAN_SECRET`, or the village's where there
+is none). The village's key would open everything else that waits for it, some of which has no tables yet. Until there is a key and
+the address of a room server, no page offers the game and nothing is sold.
+
+**Selling opens by its own word.** `ECHO_HUMAN_SALES=1`, beside a Stripe key. Until then the page shows the prices with "Write to
+us", and on somebody's own computer a pass is handed over for practice and says so. The till is Stripe's (`apps/api/src/human.ts`),
+with Stripe as the seller; its sessions name no owner, so the plans' own webhook leaves them alone.
+
+**What was weighed and left.** Selling villagers' lines to other games: many sell that already, and it needs a sales team. A paid
+echo for one person: nobody pays before it has shown it knows them, and the ten friends' days decide that. A video or avatar of
+oneself: others are years ahead. A later step this one leads to, and which is not promised anywhere on the site: with a player's
+own yes, their echo as one of the bodies.
+
 ## C141 — Everybody lives their own day
 
 The villagers all woke, set off, ate and came home within a few seconds of each other, because one timetable stood behind all of

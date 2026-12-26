@@ -36,14 +36,19 @@
  * true at every moment: everyone with a ring is a real person invited tonight; the others are villagers. And
  * a guest within speaking distance comes before a villager, for `T` and for the plate: the night is for them.
  *
+ * A GAME (C140) IS A ROOM WHERE NOBODY KNOWS WHO IS A PERSON, and there are more bodies in it than in any other. A
+ * plate says a name and "age · trade", as a villager's does there; and this page's own body is drawn here too, by the
+ * same crowd in the same look, so that somebody sees of themselves what everybody else sees.
+ *
  * THE LAYER KNOWS NOTHING OF WHO IS WATCHING: it draws what the room says and sends what the body does.
  */
 import * as THREE from "three";
 
-import { NIGHT, ROOM, nightGuestOf, type PoseMsg, type SaidMsg, type WalkerActivity } from "@echo/shared";
+import { HUMAN, NIGHT, ROOM, nightGuestOf, type PoseMsg, type SaidMsg, type WalkerActivity } from "@echo/shared";
 
 import { t } from "@/lib/i18n";
-import { onSaid, onTold, roomCell, roomNight, roomOthers, roomSelf, sendAway, sendPose, takePlace, type Other } from "@/lib/villageRoom";
+import { tradeWord } from "@/lib/residentLanguage";
+import { onSaid, onTold, roomCell, roomNight, roomOthers, roomSelf, roomSelfLook, sendAway, sendPose, takePlace, type Other } from "@/lib/villageRoom";
 
 import { Crowd, hashUnit, lookFor, type Look, type Pose } from "./crowd";
 import type { LayerContext, WorldLayer } from "./PlanetWorld";
@@ -65,9 +70,11 @@ export interface OthersSource {
   takePlace?(): { x: number; y: number; yaw: number } | null;
   /** In a night's room (C131): every body is a person, and wears the ring. */
   night?(): boolean;
+  /** How this page's own body looks to the others, for a game that draws it so (C140). */
+  look?(): { seed: string; sex: "f" | "m"; age: number; trade: string } | null;
 }
 
-const ROOM_SOURCE: OthersSource = { cell: roomCell, self: roomSelf, others: roomOthers, sendPose, away: sendAway, onSaid, onTold, takePlace, night: roomNight };
+const ROOM_SOURCE: OthersSource = { cell: roomCell, self: roomSelf, others: roomOthers, sendPose, away: sendAway, onSaid, onTold, takePlace, night: roomNight, look: roomSelfLook };
 
 /** The rings drawn at once: everyone a night holds, and this page's own body. */
 const RINGS = ROOM.capacity + 2;
@@ -147,7 +154,7 @@ export function activityOf(player: PlayerLayer, speedMps: number): WalkerActivit
   return speedMps > 0.1 ? "walk" : "stand";
 }
 
-export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
+export function othersLayer(source: OthersSource = ROOM_SOURCE, { game = false }: { game?: boolean } = {}): OthersLayer {
   let crowd: Crowd | null = null;
   let label: HTMLDivElement | null = null;
   /** The violet rings of a night (C131), one instance a person. */
@@ -186,7 +193,10 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
     return v;
   };
 
-  const lookOf = (o: Other): Look => {
+  /** What a plate says under the name, in the reader's language, as a villager's does. */
+  const underOf = (o: { age: number; trade: string }) => `${o.age} · ${typeof document !== "undefined" && document.documentElement?.lang === "tr" ? tradeWord(o.trade) : o.trade}`;
+
+  const lookOf = (o: Pick<Other, "id" | "lookSeed" | "sex" | "age" | "trade">): Look => {
     const key = `${o.lookSeed}|${o.sex}|${o.age}|${o.trade}`;
     const kept = looks.get(o.id);
     if (kept && kept.key === key) return kept.look;
@@ -216,7 +226,7 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
 
     async build(ctx, signal) {
       if (signal.aborted) return;
-      crowd = new Crowd(ROOM.capacity, ctx.frame.tileM, ctx.layer?.<import("./playerLayer").PlayerLayer>("player")?.people?.());
+      crowd = new Crowd(game ? HUMAN.most + HUMAN.crowdMost : ROOM.capacity, ctx.frame.tileM, ctx.layer?.<import("./playerLayer").PlayerLayer>("player")?.people?.());
       crowd.group.name = "others";
       ctx.scene.add(crowd.group);
       // Flat on the ground, thin, and drawn over it: a ring is seen, not shaded.
@@ -290,6 +300,8 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
         const place = source.takePlace?.();
         if (place) {
           const [tx, ty] = frame.fromLocalM(place.x, place.y);
+          // Whoever sat, sat in the body they had.
+          if (game) player.release();
           player.setPosition(tx, ty);
           poseClock = 1;
         }
@@ -308,6 +320,18 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
           const speed = Math.hypot(m.vx, m.vy) * frame.tileM;
           source.sendPose({ x: mx, y: my, yaw: yawFromHeading(m.heading), speed, activity: activityOf(player, speed) });
           wasHere = true;
+        }
+        const mine = game ? (source.look?.() ?? null) : null;
+        if (game) player.veil(mine !== null);
+        // Not over the eye that has come in this close behind it.
+        if (mine && player.camera().boom > 0.88) {
+          const m = player.mover();
+          const speed = Math.hypot(m.vx, m.vy) * frame.tileM;
+          const activity = crowdActivity(activityOf(player, speed));
+          crowd.pose(
+            { x: at.x * frame.tileM, y: ground + at.liftM, z: at.y * frame.tileM, yaw: yawFromHeading(m.heading), activity, speed: activity === "walk" ? speed / PLAYER_WALK_MPS : 0, time: performance.now() / 1000, phase0: hashUnit(mine.seed) * Math.PI * 2 },
+            lookOf({ id: self, lookSeed: mine.seed, sex: mine.sex, age: mine.age, trade: mine.trade }),
+          );
         }
       }
 
@@ -366,7 +390,7 @@ export function othersLayer(source: OthersSource = ROOM_SOURCE): OthersLayer {
       if (held === null && nearest && villager && (villagers!.holding() || (!nightNow && villager.distanceM < nearest.d))) nearest = null;
       if (label) {
         const line = person && nightNow ? nightLine(person.id, document.documentElement?.lang === "tr" ? "tr" : "en") : null;
-        if (nearest && who && person && nearest.id !== labelled?.id) fillPlate(label, who.name, `${person.age} · ${person.trade}`, line ?? who.line);
+        if (nearest && who && person && nearest.id !== labelled?.id) fillPlate(label, who.name, underOf(person), game ? null : (line ?? who.line));
         labelled = nearest && who ? { id: nearest.id, at: nearest.at } : null;
         if (!labelled) label.style.display = "none";
       }

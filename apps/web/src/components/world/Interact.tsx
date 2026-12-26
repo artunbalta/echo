@@ -147,6 +147,7 @@ export default function Interact({
   chain,
   coarse,
   look = false,
+  alone = false,
 }: {
   world: () => PlanetWorld | null;
   cell: string;
@@ -155,6 +156,8 @@ export default function Interact({
   coarse: boolean;
   /** A look (C97): the card is never shown, so an act is done without it and nothing of it is kept. */
   look?: boolean;
+  /** A game (C140): places to sit and things to do, as anybody there does them; nobody to talk to, and no pack. */
+  alone?: boolean;
   memory?:ReturnType<typeof useVisitEcho>;
 }) {
   const lang = useLang();
@@ -891,10 +894,10 @@ export default function Interact({
       }
       wasInside.current = insideNow;
       // Whoever is nearest, a villager or someone who came into the room, is the one `T` talks to (C107).
-      setTalkable(nearestToTalk(layers().ctx));
+      setTalkable(alone ? null : nearestToTalk(layers().ctx));
     }, 120);
     return () => clearInterval(id);
-  }, [layers, finish, say, lang]);
+  }, [layers, finish, say, lang, alone]);
 
   // In a boat the verbs are the boat's own (bringing it back) and fishing over the side.
   const fishing = aboard ? verbOf("dock", "fish") : null;
@@ -902,7 +905,10 @@ export default function Interact({
   const verbs = aboard
     ? [...(near && !aboard.own ? verbsInHand(near.verbs, carrying, true) : []), ...(fishing ? [{ ...fishing, label: "Fish over the side" }] : [])].slice(0, 4)
     : near
-      ? homeVerbs(near, affordable(verbsInHand(fateVerbs(near, layers().ctx), carrying, false, packCount(pack) < PACK_SIZE), pack), homeNow?.home() ?? null, homeNow?.inside() ?? false, pack).slice(0, 4)
+      ? homeVerbs(near, affordable(verbsInHand(fateVerbs(near, layers().ctx), carrying, false, packCount(pack) < PACK_SIZE), pack), homeNow?.home() ?? null, homeNow?.inside() ?? false, pack)
+          // In a game (C140) what touches nobody and takes nothing: sitting, looking, drinking. Never a boat or a door, where nobody could be found.
+          .filter((v) => !alone || (!v.deed && !v.needs && !v.gives && v.owner !== "household" && v.id !== "enter"))
+          .slice(0, 4)
       : [];
   // What the next stage of your house takes, when it is to hand and you have not got it (C59).
   const shortFor = near?.kind === "home" && homeNow?.home() ? nextStage(homeNow.home()!) : null;
@@ -995,7 +1001,7 @@ export default function Interact({
         window.dispatchEvent(new CustomEvent("echo:talk"));
         return;
       }
-      if (e.code === "KeyI" && !actingRef.current) {
+      if (e.code === "KeyI" && !actingRef.current && !alone) {
         e.preventDefault();
         setPackOpen((o) => !o);
         return;
@@ -1024,7 +1030,7 @@ export default function Interact({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [near, verbs, talkable, carrying, talking, aboard, shore, begin, drop, stepAshore, canLaunch, launch]);
+  }, [near, verbs, talkable, carrying, talking, aboard, shore, begin, drop, stepAshore, canLaunch, launch, alone]);
 
   useEffect(() => {
     const on = (e: Event) => setTalking(Boolean((e as CustomEvent<boolean>).detail));
@@ -1107,7 +1113,7 @@ export default function Interact({
             )
           ) : null}
         </div>
-      ) : near || talkHint ? (
+      ) : (near && (!alone || verbs.length > 0)) || talkHint ? (
         // Above the consent card while it stands (C94): on arrival the nearest tuft of grass put its
         // prompt across the card's first line.
         <div hidden={carded}>

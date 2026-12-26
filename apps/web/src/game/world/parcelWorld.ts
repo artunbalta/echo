@@ -124,6 +124,12 @@ export interface ParcelWorldOptions {
    * mount should use; a test passes its own to hold an hour still.
    */
   clock?: WorldClock;
+  /**
+   * A game of "Who's human?" (C140): the village and whoever is in the room, all alike. Nothing that is there for one
+   * person and not for the others (a moment, the director's, an echo, somebody's house), nothing said aloud, nobody to
+   * talk to; and this body drawn as everybody else sees it.
+   */
+  game?: boolean;
 }
 
 /** The name of the only station set there is. A flag naming a SET, not a mood, so a URL is readable. */
@@ -160,7 +166,7 @@ export function villageStations(ctx: LayerContext): StationExclusions {
 }
 
 /** Shared geography and art for landing previews and playable parcels. */
-export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clock = WORLD_CLOCK }: Pick<ParcelWorldOptions, "slice" | "inputEnabled" | "touch" | "clock"> = {}): WorldLayer[] {
+export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clock = WORLD_CLOCK, game }: Pick<ParcelWorldOptions, "slice" | "inputEnabled" | "touch" | "clock" | "game"> = {}): WorldLayer[] {
   return [
     skyLayer({ clock }),
     terrainLayer(),
@@ -170,7 +176,7 @@ export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clo
     detailLayer(),
     playerLayer({ inputEnabled, touch }),
     // How the villagers go about their day (C121) is worked out only where somebody is there to play: a preview shows their plans.
-    villagersLayer({ clock, lives: inputEnabled ? openLives : undefined }),
+    villagersLayer({ clock, lives: inputEnabled ? openLives : undefined, plain: game }),
     // Goats, hens, dogs, birds and fish (C55): after the villagers, whose people the dogs keep to.
     animalsLayer({ clock }),
     // The market stall on the green, on market day (C58).
@@ -181,13 +187,18 @@ export function parcelEnvironmentLayers({ slice, inputEnabled = true, touch, clo
   ];
 }
 
-export function parcelLayers({ chain, lanterns, slice, inputEnabled = true, touch, clock = WORLD_CLOCK, sense }: ParcelWorldOptions): WorldLayer[] {
-  const layers = parcelEnvironmentLayers({ slice, inputEnabled, touch, clock });
+export function parcelLayers({ chain, lanterns, slice, inputEnabled = true, touch, clock = WORLD_CLOCK, sense, game }: ParcelWorldOptions): WorldLayer[] {
+  const layers = parcelEnvironmentLayers({ slice, inputEnabled, touch, clock, game });
   const player = layers.find(layer => layer.name === "player") as ReturnType<typeof playerLayer>;
   const playerTile = () => { const at = player.position(); return { x: at.x, y: at.y }; };
   layers.push(walkLayer({ chain, playerTile }));
   // Everything within reach, and the marks acts have left (C45). Last, so it reads every layer above.
-  layers.push(interactLayer({ clock }));
+  layers.push(interactLayer({ clock, people: !game }));
+  if (game) {
+    // no inside to any house: nobody could be found there
+    layers.push(othersLayer(undefined, { game }), soundLayer({ clock }));
+    return layers;
+  }
   // Inside a house (C54): after the marks, whose forced doors it opens.
   layers.push(interiorLayer({ clock }));
   // Your own house on your own land (C59): after the interact layer, which asks it what is near.

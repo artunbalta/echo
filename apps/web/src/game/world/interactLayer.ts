@@ -94,7 +94,8 @@ const GRID_M = 8;
  */
 const WATER_M = 2.5;
 
-export function interactLayer(options: { clock: WorldClock }): InteractLayer {
+/** `people: false` (C140): somebody at arm's length is nobody to do anything to. */
+export function interactLayer(options: { clock: WorldClock; people?: boolean }): InteractLayer {
   let frame: WorldFrame | null = null;
   let things: Thing[] = [];
   let thingsDay = -1;
@@ -265,6 +266,10 @@ export function interactLayer(options: { clock: WorldClock }): InteractLayer {
       // An animal within reach (C55): a dog, a goat, a hen.
       const beast = ctx.layer<AnimalsLayer>("animals")?.nearest(mx, my, 2.6);
       if (beast) consider({ ref: `animal:${beast.id}`, kind: beast.kind, x: beast.x, y: beast.y, sizeM: 0.3, owners: [], name: beast.name ?? (beast.kind === "hen" ? "the hens" : beast.kind === "goat" ? "a goat" : "a dog") });
+      if (options.people === false) {
+        near = best;
+        return;
+      }
       // Somebody within arm's length is the nearest thing; further off, `T` still talks to them.
       const v = ctx.layer<VillagersLayer>("villagers")?.nearest();
       if (v && v.distanceM < 3) {

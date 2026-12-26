@@ -78,7 +78,7 @@ const STUCK_M = 0.5;
 // ── everybody else ───────────────────────────────────────────────────────────
 
 /** Somebody else's body, as this village has it: a place taken up. It does nothing by itself, and nothing more of it is known. */
-class Stood extends Body {
+export class Stood extends Body {
   private on: { bench: number; along: number } | null = null;
   private sits = false;
   override tick(): void {}
@@ -117,7 +117,7 @@ export interface Present {
 
 const groundDays = new Map<string, number>();
 /** The day the ground of this cell is drawn up for: the same for every room of this process, so there is one. */
-function groundDay(cell: string, now: number): number {
+export function groundDay(cell: string, now: number): number {
   const today = worldDayIndex(CLOCK, now), had = groundDays.get(cell);
   if (had !== undefined && Math.abs(today - had) < GROUND_DAYS) return had;
   groundDays.set(cell, today);
@@ -257,13 +257,13 @@ const refOf = (id: string): string => PEOPLE + id;
 // ── a body, played ───────────────────────────────────────────────────────────
 
 /** Where the body is at a tick, ground frame, and what it is seen doing. */
-interface At extends Point {
+export interface At extends Point {
   heading: number;
   speed: number;
   activity: PoseMsg["activity"];
 }
 /** The page's own word for what a body is doing (`othersLayer.activityOf`). */
-const seen = (b: Body): At => ({
+export const seen = (b: Body): At => ({
   x: b.x,
   y: b.y,
   heading: b.heading,

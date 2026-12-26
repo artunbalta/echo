@@ -43,6 +43,7 @@
     "pilot": "node infra/pilot.ts",
     "shadow": "node infra/shadow.ts",
     "invite": "node infra/invite.ts",
+    "human:pass": "node infra/human-pass.ts",
     "poll": "node infra/poll.ts",
     "seed": "node db/seed/seed.mjs",
     "db:migrate": "node scripts/migrate.mjs",

@@ -5,6 +5,7 @@ import { backOf } from '@/components/games/back';
 import Evidence from '@/components/games/Evidence';
 import Thumb from '@/components/games/Thumb';
 import { FAMILIES, GAMES, IDS } from '@/components/games/list';
+import { playable } from '@/lib/human';
 import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import s from '@/components/games/Games.module.css';
 
@@ -55,6 +56,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
             {back ? t('Back to the world', 'Dünyaya dön') : t('Walk into the village', 'Köye gir')} <Arrow />
           </a>
         </div>
+        {playable() && (
+          <a className={s.together} href="/human" data-human-link>
+            <b>{t('Who’s human?', 'Kim insan?')}</b>
+            <span>
+              {t(
+                'With friends, in the village. Everyone looks alike: find yours before they find you.',
+                'Arkadaşlarla, köyde. Herkes birbirine benziyor: onlar seni bulmadan sen onları bul.',
+              )}
+            </span>
+            <Arrow />
+          </a>
+        )}
         <div className={s.grid}>
           {FAMILIES.map((f) => [
             <div key={f.id} className={s.family} data-family={f.id}>

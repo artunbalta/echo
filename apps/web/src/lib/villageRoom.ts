@@ -34,11 +34,18 @@
  * end, another page having taken this guest's body) is kept here for the page to show (`useNightView`). A
  * guest may stop seeing another (`blockInNight`) or tell the host about them (`tellHost`).
  *
+ * A GAME (C140) is a room of its own too (`HUMAN_ROOM`), entered with the ticket its door handed this page (`joinHuman`):
+ * whoever opened it makes the room, and everybody else comes into one that is there. Nobody is heard in it and no echo
+ * stands in; what it says of the game, and of how this player stands, is kept here for the page (`useHumanView`).
+ *
  * WHO IS WATCHING is not something this module can tell anyone: it has no such notion.
  */
 import { Client, type Room } from "colyseus.js";
 import { useSyncExternalStore } from "react";
 import {
+  HUMAN_C2S,
+  HUMAN_ROOM,
+  HUMAN_S2C,
   NIGHT_C2S,
   NIGHT_ROOM,
   NIGHT_S2C,
@@ -53,6 +60,9 @@ import {
   type AnswerMsg,
   type AwayEntry,
   type BriefMsg,
+  type HumanGameMsg,
+  type HumanMineMsg,
+  type HumanPointedMsg,
   type KeepsMsg,
   type NightClockMsg,
   type NightEndMsg,
@@ -184,6 +194,47 @@ export const useNightView = (): NightView | null => useSyncExternalStore(subscri
 /** Whether this page is in a night's room: every body in it is a person (the layers ring them). */
 export const roomNight = (): boolean => night !== null && view.status === "in";
 
+// ── a game of "Who's human?" (C140) ─────────────────────────────────────────────────
+
+/** What has just happened to this player: `n` is another each time, so that the same thing twice is told twice. */
+export type HumanNews = { n: number; at: number } & ({ kind: "found"; name: string } | { kind: "wrong" } | { kind: "caught"; by: string });
+
+export interface HumanView {
+  game: HumanGameMsg | null;
+  mine: HumanMineMsg | null;
+  /** How far the room's clock is ahead of this one, ms. */
+  offset: number;
+  news: HumanNews | null;
+  /** Another page has this player now. */
+  replaced: boolean;
+}
+
+/** The ticket this page came into a game with, while it is in one, and whether it is the one who opens it. */
+let human: { ticket: string; host: boolean } | null = null;
+const NO_GAME: HumanView = { game: null, mine: null, offset: 0, news: null, replaced: false };
+let humanNow: HumanView = NO_GAME;
+const humanSubs = new Set<() => void>();
+const setHuman = (next: Partial<HumanView>) => {
+  humanNow = { ...humanNow, ...next };
+  humanSubs.forEach((fn) => fn());
+};
+const subscribeHuman = (fn: () => void) => {
+  humanSubs.add(fn);
+  return () => void humanSubs.delete(fn);
+};
+export const humanView = (): HumanView => humanNow;
+export const useHumanView = (): HumanView => useSyncExternalStore(subscribeHuman, humanView, () => NO_GAME);
+const tellOf = (m: { kind: "found"; name: string } | { kind: "wrong" } | { kind: "caught"; by: string }) => setHuman({ news: { ...m, n: (humanNow.news?.n ?? 0) + 1, at: Date.now() } });
+
+/** Point at a body in the room, or at one of the village's own (`villager`): the room says what came of it. */
+export function pointAt(id: string): void {
+  if (room && human && view.status === "in") room.send(HUMAN_C2S.POINT, { at: others.has(id) ? id : "villager" });
+}
+/** Begin: heard from the host alone. */
+export function startHuman(): void {
+  if (room && human && view.status === "in") room.send(HUMAN_C2S.START);
+}
+
 export const roomView = (): RoomView => view;
 export const useRoomView = (): RoomView => useSyncExternalStore(subscribe, roomView, () => SOLO);
 
@@ -272,6 +323,10 @@ function errorOf(e: unknown): string {
   // A night's door says why, and the page acts on it: the end, taken out, another page in, the ticket.
   const n = /night_(over|removed|replaced|not_yet|refused|ticket|other)/.exec(text);
   if (n) return `night_${n[1]}`;
+  const h = /human_(none|busy|rooms|ticket|full)/.exec(text);
+  if (h) return `human_${h[1]}`;
+  // A guest who is here before whoever opened it.
+  if (human && /no rooms found/i.test(text)) return "human_none";
   if (/full|maxClients|locked/i.test(text)) return "full";
   if (/refused|bad_name|identity_/i.test(text)) return "refused";
   return "offline";
@@ -317,8 +372,8 @@ function absorb(state: any): void {
  * network for it. A server that names no network could not read one, so it is sent the brief alone.
  */
 function hand(r: Room): void {
-  // A night has no echo (C131): nothing of one goes into it.
-  if (night) return;
+  // A night has no echo (C131), nor has a game (C140): nothing of one goes into them.
+  if (night || human) return;
   const copy = brief && lent && view.nets.includes(lent.net) ? lent : null;
   const key = copy && recapKey();
   r.send(VILLAGE_C2S.BRIEF, (copy ? { token: copy.token, copy: copy.text, ...(key ? { key } : {}) } : { token: brief }) satisfies BriefMsg);
@@ -376,6 +431,15 @@ function bind(r: Room, cell: string, code: string): void {
       if (room === r && typeof m?.from === "number") setNight({ told: [...(nightNow?.told ?? []), m] });
     });
   }
+  if (human) {
+    r.onMessage(HUMAN_S2C.GAME, (m: HumanGameMsg) => {
+      if (room === r && typeof m?.now === "number") setHuman({ game: m, offset: m.now - Date.now() });
+    });
+    r.onMessage(HUMAN_S2C.MINE, (m: HumanMineMsg) => room === r && setHuman({ mine: m }));
+    r.onMessage(HUMAN_S2C.POINTED, (m: HumanPointedMsg) => room === r && tellOf(m.hit ? { kind: "found", name: m.name ?? "" } : { kind: "wrong" }));
+    r.onMessage(HUMAN_S2C.CAUGHT, (m: { by: string }) => room === r && tellOf({ kind: "caught", by: m.by }));
+    r.onMessage(HUMAN_S2C.OVER, () => room === r && setHuman({ replaced: true }));
+  }
   // Which server this is comes with the answer to this, and the copy goes to it then, if it can be read there.
   set({ nets: [], keeps: null });
   r.send(VILLAGE_C2S.WHO);
@@ -387,7 +451,7 @@ function bind(r: Room, cell: string, code: string): void {
     others.clear();
     // 1000 is a leave this page asked for; anything else is a connection that dropped. A night that ended,
     // or a guest who came in from somewhere else, is not come back to.
-    if (code_ === 1000 || nightNow?.ended || nightNow?.replaced) set({ ...SOLO });
+    if (code_ === 1000 || nightNow?.ended || nightNow?.replaced || humanNow.replaced) set({ ...SOLO });
     else void comeBack(r.reconnectionToken, cell, code);
   });
   set({ status: "in", cell, code, error: null });
@@ -411,7 +475,9 @@ async function comeBack(token: string, cell: string, code: string): Promise<void
       r = await new Client(config.realtimeUrl).reconnect(token);
     } catch {
       try {
-        r = night
+        r = human
+          ? await enterHuman(cell, code)
+          : night
           ? await new Client(config.realtimeUrl).joinOrCreate(NIGHT_ROOM, { cell, code, ticket: night.ticket })
           : await new Client(config.realtimeUrl).joinOrCreate(VILLAGE_ROOM, { cell, code, userId: await ensureIdentity(), token: identityToken() });
       } catch (e) {
@@ -491,6 +557,35 @@ export async function joinNight(cell: string, code: string, ticket: string): Pro
       return false;
     }
     bind(r, cell, c);
+    return true;
+  } catch (e) {
+    if (mine === attempt) set({ ...SOLO, error: errorOf(e) });
+    return false;
+  }
+}
+
+const enterHuman = (cell: string, code: string): Promise<Room> => {
+  const c = new Client(config.realtimeUrl), o = { cell, code, ticket: human?.ticket };
+  return human?.host ? c.joinOrCreate(HUMAN_ROOM, o) : c.join(HUMAN_ROOM, o);
+};
+
+/**
+ * Come into a game (C140) with the ticket its door handed this page. Resolves to whether it worked; why not is the
+ * view's `error` (`human_none`: whoever opened it is not in yet; `human_full`, `human_busy`, …).
+ */
+export async function joinHuman(cell: string, code: string, ticket: string, host: boolean): Promise<boolean> {
+  leaveRoom();
+  human = { ticket, host };
+  humanNow = NO_GAME;
+  const mine = ++attempt;
+  set({ status: "joining", cell, code, people: 0, error: null });
+  try {
+    const r = await enterHuman(cell, code);
+    if (mine !== attempt) {
+      void r.leave(true);
+      return false;
+    }
+    bind(r, cell, code);
     return true;
   } catch (e) {
     if (mine === attempt) set({ ...SOLO, error: errorOf(e) });
@@ -582,6 +677,7 @@ export function leaveRoom(): void {
   selfLook = null;
   place = null;
   night = null;
+  human = null;
   others.clear();
   toldBy.clear();
   if (r) void r.leave(true).catch(() => {});

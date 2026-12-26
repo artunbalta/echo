@@ -851,6 +851,18 @@ export class Walker {
     this.eye(row);
     this.feet();
   }
+  /** Somebody asked them to go there: off they go, their own way, and stand about once they are. False when they are busy with somebody or out on the water, or there is no way. */
+  send(row: Float32Array, to: Point, near = 0.8): boolean {
+    const { body: b, t } = this;
+    if (b.talk || b.aboard || this.state === "talk" || this.state === "row") return false;
+    const was = this.goal;
+    this.goal = { x: to.x, y: to.y, slot: 0, kind: 0, r: near, d: Math.hypot(to.x - b.x, to.y - b.y), at: t, since: t, moves: false, tries: 2 };
+    if (!this.route(this.goal, true)) return (this.goal = was), was && this.route(was), false;
+    this.press = null;
+    this.quitAt = Infinity;
+    this.set(row);
+    return true;
+  }
   /** Would they speak to them? The same question as at arm's length, asked of the one verb the T key has. */
   private offer1(row: Float32Array, kind: number): boolean {
     this.standing(row, this.a, PSI);

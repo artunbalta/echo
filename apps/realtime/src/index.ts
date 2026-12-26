@@ -9,8 +9,9 @@ import { createServer } from "node:http";
 import { Server } from "@colyseus/core";
 import { Encoder } from "@colyseus/schema";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { NIGHT_ROOM, ROOM_MESSAGE_MAX, ROOM_VILLAGES, VILLAGE_ROOM } from "@echo/shared";
+import { HUMAN_ROOM, NIGHT_ROOM, ROOM_MESSAGE_MAX, ROOM_VILLAGES, VILLAGE_ROOM } from "@echo/shared";
 
+import { HumanRoom } from "./HumanRoom.js";
 import { networks } from "./mind.js";
 import { NightRoom } from "./NightRoom.js";
 import { warm } from "./played.js";
@@ -51,12 +52,15 @@ gameServer.define("world", WorldRoom);
 gameServer.define(VILLAGE_ROOM, VillageRoom).filterBy(["cell", "code"]);
 // A night (DECISIONS C131): twelve invited guests and their host in one copy, entered only with a ticket.
 gameServer.define(NIGHT_ROOM, NightRoom).filterBy(["cell", "code"]);
+// A game of "Who's human?" (DECISIONS C140): friends in a crowd the computer moves, entered only with a ticket.
+gameServer.define(HUMAN_ROOM, HumanRoom).filterBy(["cell", "code"]);
 
 httpServer.listen(PORT, HOST, () => {
   console.log(`[echo-realtime] listening on ${HOST}:${PORT} (ws + /health)`);
   // What a deployment without a setting cannot do, said once where its operator reads.
   if (!process.env.ECHO_IDENTITY_SECRET && process.env.NODE_ENV === "production") {
-    console.warn("[echo-realtime] ECHO_IDENTITY_SECRET is not set: every join is refused (identity_unconfigured)");
+    const but = process.env.ECHO_HUMAN_SECRET ? ', but for a game of "Who\'s human?"' : "";
+    console.warn(`[echo-realtime] ECHO_IDENTITY_SECRET is not set: every join is refused (identity_unconfigured)${but}`);
   }
   if (!process.env.ECHO_WEB_URL) {
     console.warn("[echo-realtime] ECHO_WEB_URL is not set: what an echo did while it kept a place is not kept with its person's record");

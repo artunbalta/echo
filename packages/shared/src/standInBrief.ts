@@ -21,6 +21,8 @@
  */
 import { createCipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
+import { HUMAN, readHumanName, type HumanPass, type HumanTicket } from "./human.js";
+import { identitySecretsFor } from "./identityToken.js";
 import { NIGHT, type NightTicket } from "./night.js";
 import { ROOM_VILLAGES, STAND_IN, STAND_IN_LEVELS, normalizeRoomCode, readSeal, type CopySeal, type StandInBrief, type StandInCall, type StandInLevel } from "./village.js";
 
@@ -259,3 +261,63 @@ export const signNightRoom = (body: string, secret: string): string => sign(NIGH
 
 /** Whether `signature` is a night room's over exactly `body`, by any of `secrets`. */
 export const verifyNightRoom = (body: string, signature: unknown, secrets: readonly string[]): boolean => verify(NIGHT_ROOM_WORD, body, signature, secrets);
+
+// ── who's human (C140): the ticket into a game, and the pass that opens a larger one ──
+
+const HUMAN_WORD = "echo.human";
+const HUMAN_VERSION = "human1";
+const PASS_WORD = "echo.humanpass";
+const PASS_VERSION = "humanpass1";
+const HUMAN_MAX_CHARS = 1000;
+
+const token = (word: string, version: string, body: unknown, secret: string): string => {
+  if (!secret) throw new Error("[human] refusing to sign with an empty secret");
+  const payload = `${version}.${Buffer.from(JSON.stringify(body), "utf8").toString("base64url")}`;
+  return `${payload}.${sign(word, payload, secret)}`;
+};
+const opened = (word: string, version: string, raw: unknown, secrets: readonly string[]): Record<string, unknown> | null => {
+  if (typeof raw !== "string" || raw.length > HUMAN_MAX_CHARS) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 3 || parts[0] !== version || !verify(word, `${parts[0]}.${parts[1]}`, parts[2], secrets)) return null;
+  try {
+    const body: unknown = JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8"));
+    return body && typeof body === "object" ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+};
+const id = (v: unknown): v is string => typeof v === "string" && /^[\w-]{8,80}$/.test(v);
+const time = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** The ticket as a token: `human1.<json, base64url>.<signature>`. */
+/**
+ * The keys a game's tickets and passes are signed with: its own where it has one, the village's where it has not. With its
+ * own it can be open where the rest of the village is not yet, and changing it ends every pass and nothing else.
+ */
+export function humanSecretsFor(env: { readonly [name: string]: string | undefined }): string[] {
+  const own = env.ECHO_HUMAN_SECRET;
+  return identitySecretsFor({ secret: own || env.ECHO_IDENTITY_SECRET, previous: own ? undefined : env.ECHO_IDENTITY_SECRET_OLD, vercelEnv: env.VERCEL_ENV, nodeEnv: env.NODE_ENV });
+}
+
+export const signHuman = (ticket: HumanTicket, secret: string): string => token(HUMAN_WORD, HUMAN_VERSION, ticket, secret);
+
+/** The ticket a token carries, or null: not one, not signed by any of `secrets`, past its `exp`, or not in the shape a room reads. */
+export function verifyHuman(raw: unknown, secrets: readonly string[], now: number): HumanTicket | null {
+  const t = opened(HUMAN_WORD, HUMAN_VERSION, raw, secrets);
+  if (!t) return null;
+  const code = normalizeRoomCode(t.code), name = readHumanName(t.name), { seats, rooms } = t;
+  if (!code || code !== t.code || typeof t.cell !== "string" || !ROOM_VILLAGES.includes(t.cell) || !id(t.sub) || !name || name !== t.name) return null;
+  if (typeof t.host !== "boolean" || !time(t.exp) || t.exp <= now || !(t.pass === null || id(t.pass))) return null;
+  if (!Number.isInteger(seats) || (seats as number) < 2 || (seats as number) > HUMAN.most || !Number.isInteger(rooms) || (rooms as number) < 1) return null;
+  return { code, cell: t.cell, sub: t.sub, name, host: t.host, seats: seats as number, pass: t.pass, rooms: rooms as number, exp: t.exp };
+}
+
+export const signHumanPass = (pass: HumanPass, secret: string): string => token(PASS_WORD, PASS_VERSION, pass, secret);
+
+/** The pass a token carries, run out or not (`exp` says), or null when it is none of ours. */
+export function readHumanPass(raw: unknown, secrets: readonly string[]): HumanPass | null {
+  const p = opened(PASS_WORD, PASS_VERSION, raw, secrets);
+  if (!p || !id(p.id) || !(p.kind === "evening" || p.kind === "team") || !time(p.from) || !time(p.exp)) return null;
+  if (!(p.by === "paid" || p.by === "given" || p.by === "practice") || !(p.sub === undefined || id(p.sub))) return null;
+  return { id: p.id, kind: p.kind, from: p.from, exp: p.exp, by: p.by, ...(p.sub ? { sub: p.sub } : {}) };
+}

@@ -269,8 +269,8 @@ export const BUBBLE_CSS =
   "width:max-content;max-width:min(220px,86vw);padding:4px 9px;background:rgba(255,255,255,.96);color:#000;" +
   "font:11px/1.3 Helvetica,Arial,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)";
 
-/** Write a plate: the name, "age · trade", and the line of a life under them. */
-export function fillPlate(el: HTMLElement, name: string, sub: string, line: string): void {
+/** Write a plate: the name, "age · trade", and the line of a life under them. With no line (C140), the first two and nothing to press. */
+export function fillPlate(el: HTMLElement, name: string, sub: string, line: string | null): void {
   el.innerHTML = "";
   const title = document.createElement("div");
   title.style.cssText = "font-weight:600;font-size:13px";
@@ -278,6 +278,7 @@ export function fillPlate(el: HTMLElement, name: string, sub: string, line: stri
   const under = document.createElement("div");
   under.style.cssText = "opacity:.75";
   under.textContent = sub;
+  if (line === null) return el.append(title, under);
   const story = document.createElement("div");
   story.style.cssText = "margin-top:3px;color:#eee";
   story.textContent = line;
@@ -291,6 +292,7 @@ export function fillPlate(el: HTMLElement, name: string, sub: string, line: stri
 
 /** What a visitor's plate says (C53): here for the day, and whose guest. */
 export const visitorLine = (host: string): string => `Here for the day from another village, visiting ${host}.`;
+export const visitorLineTR = (host: string | null): string => `${host ?? "Bir yakını"} için bugün ziyarete geldi.`;
 
 /** The one other layer whose plate this one gives way to (C107): the people who came into a village room. */
 interface PlateRival {
@@ -344,7 +346,8 @@ const DAY_TICKS = WORLD_DAY_S * 10;
 /** Frames between two looks whether this page is in a room now. The first is the first frame there is: the village is built by then. */
 const AWAKE = 45;
 
-export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesAt) => VillageLives | null }): VillagersLayer {
+/** `plain` (C140): their plates say no more than anybody's, and they say nothing aloud. */
+export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesAt) => VillageLives | null; plain?: boolean }): VillagersLayer {
   let village: SettledParcel | null = null;
   let frame: WorldFrame | null = null;
   let crowd: Crowd | null = null;
@@ -934,8 +937,8 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
             label,
             `${p.given} ${p.family}`,
             `${age} · ${tr ? tradeWord(job) : job}`,
-            p.visiting
-              ? tr ? `${visiting ?? "Bir yakını"} için bugün ziyarete geldi.` : visitorLine(visiting ?? "someone")
+            options.plain ? null : p.visiting
+              ? tr ? visitorLineTR(visiting ?? null) : visitorLine(visiting ?? "someone")
               : leaves
                 ? tr ? `${p.leftDay - day} gün sonra köyden ayrılacak.` : `Leaving ${village!.settlement.name} in ${p.leftDay - day} day${p.leftDay - day === 1 ? "" : "s"}.`
                 : tr ? lifeLineTR(events, day, names) : lifeLine(events, day, names),
@@ -954,7 +957,7 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
       // Two people standing together talk (C49). Every so often: the pairs near the stranger, what one
       // says to the other this half-hour (the same for every passer-by), three bubbles at most.
       chatterClock += _dt;
-      if (chatterClock > 0.8 && bubbles.length > 0) {
+      if (chatterClock > 0.8 && bubbles.length > 0 && !options.plain) {
         chatterClock = 0;
         const s = village.settlement;
         // What everyone would ask for this week (C50): again only when the day, the changes or the marks move.
@@ -1235,7 +1238,10 @@ export function villagersLayer(options: { clock: WorldClock; lives?: (at: LivesA
       // A guest of one of the village's grown people who live here and are here today, the same one all day.
       const hosts = [...people.values()].filter((p) => !p.visiting && p.birthDay <= day && p.deathDay > day && p.arrivedDay <= day && (p.leftDay > day || p.backDay <= day) && ageYears(p, day) >= 20);
       const host = hosts.length ? hosts[Math.floor(hashUnit(`${seed}/host/${day}`) * hosts.length) % hosts.length]! : null;
-      return { name: `${n.given} ${n.family}`, line: visitorLine(host ? `${host.given} ${host.family}` : "someone") };
+      const of = host ? `${host.given} ${host.family}` : null;
+      // in the villagers' own words, in either language: a line of another kind would say who came in (C107)
+      const line = typeof document !== "undefined" && document.documentElement?.lang === "tr" ? visitorLineTR(of) : visitorLine(of ?? "someone");
+      return { name: `${n.given} ${n.family}`, line };
     },
 
     holding: () => held !== null,

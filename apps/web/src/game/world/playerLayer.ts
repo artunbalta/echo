@@ -154,6 +154,8 @@ export interface PlayerLayer extends WorldLayer {
   /** Aboard the stranger's own raft (C57), not a village boat: the one that can cross to other parcels. */
   onRaft(): boolean;
   people(): People | null;
+  /** This body is drawn by somebody else (C140, where a player looks like anybody): the traveller is not shown. */
+  veil(on: boolean): void;
   deckAt?(x: number, y: number): number;
   /** Under sail: on the raft with Shift held (C57). */
   sailing(): boolean;
@@ -337,6 +339,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
   let boat: THREE.Mesh | null = null;
   /** The shirt's materials, found once the body is built, and the look to dress it in. */
   let people: People | null = null;
+  let veiled = false;
   let shirt: THREE.MeshLambertMaterial[] = [];
   let worn: Look = {};
   const dress = () => {
@@ -899,6 +902,7 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
         if(people&&framing>.34)people.player.root.visible=false;
       }
       ctx.camera.lookAt(look);
+      if (veiled) (people ? people.player.root : parts.root).visible = false;
     },
 
     perform(pose, face, act) {
@@ -977,6 +981,9 @@ export function playerLayer(options: PlayerLayerOptions = {}): PlayerLayer {
     },
     aboard: () => boating,
     people: () => people,
+    veil(on) {
+      veiled = on;
+    },
     deckAt: (x,y) => deckAt(x,y),
     onRaft: () => boating && rafting,
     sailing: () => underSail,

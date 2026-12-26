@@ -216,6 +216,13 @@ export default async function Page() {
             )}
           </p>
 
+          <p>
+            {t(
+              '“Who’s human?” is apart from all of this. Your browser and your friends’ tell each other where your bodies stand while you play, under the name you typed. Nothing is learned from it, and the name is gone when the game is over. All we write down is that a game was played and how many were in it. If you buy a pass, Stripe knows who paid; we keep no list.',
+              '“Kim insan?” bunların hepsinden ayrıdır. Oynarken tarayıcın ve arkadaşlarınınki, bedenlerinizin nerede durduğunu birbirine söyler; yazdığın adla. Bundan hiçbir şey öğrenilmez, oyun bitince ad da gider. Tek yazdığımız, bir oyun oynandığı ve kaç kişi olduğu. Geçiş alırsan kimin ödediğini Stripe bilir; biz liste tutmayız.',
+            )}
+          </p>
+
           <h2>{t('It guesses about you', 'Senin hakkında tahmin yürütür')}</h2>
           <p>
             {t(
@@ -384,8 +391,8 @@ export default async function Page() {
           <h2>{t('Cookies', 'Çerezler')}</h2>
           <p>
             {t(
-              'Three, all ours: one keeps you signed in, one remembers your language, one remembers who sent you. There are no others, so there is no banner.',
-              'Üç tane, hepsi bizim: biri girişini, biri dilini, biri seni kimin yolladığını tutar. Başkası yok; o yüzden uyarı da yok.',
+              'Three, all ours: one keeps you signed in, one remembers your language, one remembers who sent you. If you play “Who’s human?”, two more: your way into the game, for twelve hours, and the pass if you have one. There are no others, so there is no banner.',
+              'Üç tane, hepsi bizim: biri girişini, biri dilini, biri seni kimin yolladığını tutar. “Kim insan?” oynarsan iki tane daha: oyuna girişin, on iki saat, ve varsa geçişin. Başkası yok; o yüzden uyarı da yok.',
             )}
           </p>
 

@@ -21,7 +21,8 @@
     "test:keeps": "tsx src/keeps.test.mts",
     "test:tells": "tsx src/tells.test.mts",
     "test:incoming": "tsx src/incoming.test.mts",
-    "test:night": "tsx src/night.test.mts"
+    "test:night": "tsx src/night.test.mts",
+    "test:human": "tsx src/human.test.mts"
   },
   "dependencies": {
     "@colyseus/core": "^0.16.0",

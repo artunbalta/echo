@@ -110,6 +110,10 @@ services:
       # Only during a key rotation, matching the web side's overlap window.
       - key: ECHO_IDENTITY_SECRET_OLD
         sync: false
+      # "Who's human?" (C140): the game's own key, the same as in Vercel. With it and without the one above, the game is
+      # open and every other room refuses. Absent, the game goes by the one above.
+      - key: ECHO_HUMAN_SECRET
+        sync: false
       # THE VILLAGE ROOMS (C101–C106) need only the secret above and this. When an echo stops keeping a
       # person's place in a room (they came back, its time ran out, or this server is stopped for a
       # deploy), the room sends what it did to the web app, signed with the identity secret, to be kept
