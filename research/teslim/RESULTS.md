@@ -39,6 +39,8 @@ Bir sözü okumak yaklaşık 0,0001 dolar.
 
 İkinci sınavdan sonra tek bir kural eklendi. Okuyucu "tabelalarını astık" sözünü bazen "teslim edildi", bazen "asma işi bitti" diye duyuyordu, ikincisinde teslim açık kalıyordu. Artık ikisi de teslimi kapatıyor. Bunu kendi denememizde gördük. Yukarıdaki sayılar bu kuraldan önceki kodun sayılarıdır, saklı yarılar yeniden koşulmadı.
 
+**Puanlamada düzelttiğimiz bir yanlış.** Dışarıdan beklenen günler doğru cevap tarafında hep 1 gün sayılıyordu. İki tarafta da okunduğu günden sayılacak şekilde düzelttik (`level`) ve eski okumaları yeniden saydık, kimseye yeniden okutmadık. İkinci sınav aynı çıktı: 32 günün 22’si aynı, 5’i yanlış. Birinci sınavda yanlış gün 7’den 6’ya indi (o sayım kuralların bugünkü hâliyledir).
+
 ## Bunlar ne demek değil
 
 - **Gerçek bir şirketin gerçek teslimi yok.** Hesabın dediği günde gerçekten bitip bitmediği bilinmiyor. Bu yüzden sayfada yüzde ya da olasılık yok.
