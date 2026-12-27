@@ -1,11 +1,12 @@
 'use client';
 import { Diary } from './Diary';
+import { Asking } from './Ask';
 import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
 import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
 import { glance, met, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
-import { about as inFirm, doing, place as placeOf, unitName } from '@/lib/desk/people';
+import { doing, place as placeOf, unitName } from '@/lib/desk/people';
 import { colleague, forWork, NOT, which, whose } from './mates';
 import { Firm, Words } from './Firm';
 import { useFirm } from './useFirm';
@@ -893,83 +894,6 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       </>
     );
   }
-  function askView() {
-    const words = lower(answer)
-      .split(/\s+/)
-      .filter((s) => s.length >= 3);
-    const hits = items
-      .map((n) => ({
-        n,
-        s: words.reduce(
-          (v, w) => v + Number(lower(n.title + ' ' + n.text + ' ' + n.src + ' ' + kinds[n.kind]).includes(w)),
-          0,
-        ),
-      }))
-      .filter((x) => x.s)
-      .sort((a, b) => b.s - a.s)
-      .map((x) => x.n);
-    const choices = items.filter((i) => i.kind === 'plays' && i.choice !== undefined),
-      there = firm && answer ? inFirm(firm, own, answer) : [];
-    return (
-      <div className="inside">
-        <p>{firm ? 'Hafızanda ara ya da şirketten birini sor: “' + (firm.people.find((m) => m.id !== own)?.name.split(' ')[0] ?? 'Ece') + ' ne yapıyor?”' : 'Kişisel hafızanda ara veya oyun seçimlerini incele. Bu yanıtlar yerel kayıtlardan derlenir.'}</p>
-        <form
-          className="askForm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(ask.trim());
-          }}
-        >
-          <input
-            autoFocus
-            value={ask}
-            onChange={(e) => question(e.target.value)}
-            placeholder="Kişi, karar veya konu…"
-          />
-          <Say
-            done={(text) => {
-              question(text);
-              send(text);
-            }}
-          />
-          <button className="solid">Hafızada ara</button>
-        </form>
-        {firm && there.map((x) => (
-          <section className="firmSays" key={x.title + x.under}>
-            <h3>{x.title}<small>{x.under}</small></h3>
-            {x.words.length ? <Words words={x.words} c={firm} now={now} /> : <p>Şirkete henüz bir şey söylememiş.</p>}
-          </section>
-        ))}
-        <button className="rowItem" onClick={() => send('Oyun seçimlerim')}>
-          Provalarda neyi seçtim?
-          <ChevronRight />
-        </button>
-        {answer === 'Oyun seçimlerim' ? (
-          <>
-            <p>
-              {choices.length} prova. {choices.filter((n) => n.choice === 0).length} kez üstlendin,{' '}
-              {choices.filter((n) => n.choice === 1).length} kez devrettin veya erteledin,{' '}
-              {choices.filter((n) => n.choice === 2).length} kez birlikte denedin.
-            </p>
-            <button className="solid" onClick={() => open('metrics')}>
-              Metriklere git
-            </button>
-          </>
-        ) : (
-          answer && (
-            <>
-              <p>
-                “{answer}” · {hits.length} ilgili kayıt
-              </p>
-              {hits.slice(0, 12).map((n) => (
-                <Row key={n.id} n={n} onClick={() => detail(n)} />
-              ))}
-            </>
-          )
-        )}
-      </div>
-    );
-  }
   /** Their own unit, or the company where they sit in none: "Finans’a da", "Ürün’e de". */
   const seatedIn = firm && (unitName(firm, firm.people.find((m) => m.id === own)?.unit ?? null) || firm.name),
     team = seatedIn ? toward(seatedIn).replace(/([ae])$/, '$1 d$1') : '';
@@ -1703,7 +1627,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 {side === 'detail' && active ? (
                   inspector(active)
                 ) : side === 'ask' ? (
-                  askView()
+                  <Asking p={p} firm={firm} own={own} now={now} text={ask} type={question} sent={answer} send={send} detail={detail} metrics={() => open('metrics')} Row={Row} />
                 ) : (
                   <div className="inside">
                     {(side === 'saved' ? byPage('saved') : items.slice(0, 20)).map((n) => (

@@ -102,8 +102,8 @@ export default async function Page() {
           </p>
           <p>
             {t(
-              'To be understood, what you tell is sent to Anthropic, whose model reads it and sends back what is in it. By its terms for businesses it does not learn from what we send. The twenty lives, the map and the suggestions are worked out in your own browser.',
-              'Anlaşılması için anlattığın Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Yirmi hayat, harita ve öneriler kendi tarayıcında hesaplanır.',
+              'To be understood, what you tell and the questions you ask it are sent to Anthropic, whose model reads them and sends back what is in them. By its terms for businesses it does not learn from what we send. The twenty lives, the map and the suggestions are worked out in your own browser.',
+              'Anlaşılması için anlattığın ve sorduğun soru Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Yirmi hayat, harita ve öneriler kendi tarayıcında hesaplanır.',
             )}
           </p>
           <p>

@@ -1996,3 +1996,12 @@
 .forenodDesk footer .limitSays::before { display: none; }
 .forenodDesk .settings .under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 20px; color: #bdbdbd; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .forenodDesk .limit .left, .forenodDesk .limitSays { transition: none; } }
+
+/* What they told, asked for again (C162): their own sentence first, everything else under it. */
+.forenodDesk .asked .answer { margin: 18px 0 8px; padding-top: 16px; border-top: 1px solid var(--edge); }
+.forenodDesk .asked .answer h3 { margin: 0 0 10px; font-size: 13px; font-weight: 400; color: #a6a6a6; }
+.forenodDesk .asked .answer h4 { margin: 18px 0 4px; font-size: 13px; font-weight: 400; color: #a6a6a6; }
+.forenodDesk .asked .heard { display: block; width: 100%; padding: 6px 0; font-size: 14px; line-height: 1.45; color: #d6d6d6; text-align: left; white-space: normal; }
+.forenodDesk .asked .heard:hover { color: #fff; }
+.forenodDesk .asked .heard small { display: block; margin-top: 2px; font-size: 12px; color: #a6a6a6; }
+.forenodDesk .asked h3 + .heard, .forenodDesk .asked p + .heard { font-size: 18px; line-height: 1.35; color: #fff; }

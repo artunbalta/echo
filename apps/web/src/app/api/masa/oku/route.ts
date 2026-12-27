@@ -2,7 +2,7 @@ import { first, isReading, reading, READINGS } from '@/app/api/dashboard/readers
 import { fromHere } from '@/lib/fromHere';
 import { back } from '@/lib/desk/back';
 import { askCloud, readerOn } from '@/lib/desk/cloud';
-import { answer, book, turn, whoIs } from '@/lib/desk/keep';
+import { answer, asking, book, turn, whoIs } from '@/lib/desk/keep';
 import { none, plus } from '@/lib/desk/spent';
 
 /** What a signed-in person told, read (C151). Counted before it is asked, and given back where it could not be answered. */
@@ -18,12 +18,12 @@ export async function POST(req: Request) {
   if (Buffer.byteLength(text) > READINGS[type]) return answer({ error: 'buyuk' }, 413);
   let body: { things?: unknown; text?: unknown };
   try { body = JSON.parse(text); } catch { return answer({ error: 'eksik' }, 400); }
-  const go = await turn(db, p, first(type, body), Date.now(), typeof body.text === 'string' ? body.text.length : 0);
+  const go = type === 'soru' ? await asking(db, p) : await turn(db, p, first(type, body), Date.now(), typeof body.text === 'string' ? body.text.length : 0);
   if (!go.ok) return answer({ error: go.why }, go.why === 'kredi' ? 402 : 429);
   let use = none();
   try {
-    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || type !== 'anla', (u) => (use = plus(use, u))));
-    if (read) return answer(read, 200, { 'X-Used': String(go.used) });
+    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || (type !== 'anla' && type !== 'soru'), (u) => (use = plus(use, u))));
+    if (read) return answer(read, 200, type === 'soru' ? {} : { 'X-Used': String(go.used) });
     await go.giveBack();
     return answer({ error: 'eksik' }, 400);
   } catch (e) {

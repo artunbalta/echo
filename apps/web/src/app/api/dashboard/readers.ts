@@ -1,14 +1,15 @@
 /**
- * The three readings of a page (`anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar), held
+ * The three readings of a page (`anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar) and the hearing of a question (`soru`), held
  * to their limits in one place. Who answers is given: the model on one's own computer (`route.ts`), or the paid one where somebody is
  * signed in (`api/masa/oku`).
  */
 import { KINDS, readAsks, readHomes, readSeats, readThings, readTies } from './mind';
+import { readAsked } from './heed';
 import { readHours } from './hours';
 import { readNews, readPlans } from './plans';
 
 type Ask = (system: string, turns: string[], tokens: number, weigh?: boolean) => Promise<string>;
-export const READINGS = { anla: 400_000, sor: 60_000, defter: 60_000 } as const;
+export const READINGS = { anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500 } as const;
 export type Reading = keyof typeof READINGS;
 export const isReading = (x: string | null): x is Reading => !!x && Object.hasOwn(READINGS, x);
 /** The first listening to a page: the one that is counted. */
@@ -26,6 +27,7 @@ export async function reading(type: Reading, body: any, ask: Ask): Promise<objec
     const all = things.slice(0, 120).map((t: { name: unknown; as: unknown; sort: unknown; who: unknown }) => ({ who: typeof t.who === 'string' ? t.who.slice(0, 60) : undefined, name: String(t.name).slice(0, 90), as: words(t.as, 120, 180), sort: KINDS.find((k) => k === t.sort) })), seats = await readSeats(all, ask), ties = await readTies(text, all, words(two, 120, 180), ask, seats);
     return { ties, seats, homes: await readHomes(text, all, seats, ask, typeof live === 'string' ? live.slice(0, 60) : '') };
   }
+  if (type === 'soru') return text.trim() ? readAsked(text, ask) : null;
   if (type === 'sor') {
     const own = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 3).map((a: { id: unknown; text: unknown; why: unknown; who: unknown }) => ({ ...(typeof a.who === 'string' ? { who: a.who.slice(0, 80) } : {}), id: String(a.id).slice(0, 90), text: String(a.text).slice(0, 130), why: String(a.why ?? '').slice(0, 90) }));
     return readAsks(text, words(body.facts, 60, 300), words(body.before, 60, 300), ask, own(body.first), own(body.open));

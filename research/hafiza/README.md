@@ -14,4 +14,6 @@ HF_HUB_OFFLINE=1 python ../../research/hafiza/secim.py anlam /tmp/in.json /tmp/a
 SECIM_anlam=/tmp/anlam.json node --import tsx ../../research/hafiza/deneme.mts puan sakli /tmp/graf.json
 ```
 
+`sonra.mts`: ikisine aynı kulak verilince ne oluyor. Saklı koşudan sonra yazıldı, kilitte yok, kanıt sayılmaz.
+
 Lisanslar: Graphiti Apache-2.0, multilingual-e5-small MIT. İkisi de depoda ya da üründe değil, yalnız denemede kullanıldı. SemIf’in (MIT) kodu alınmadı, yalnız yöntemi denendi.

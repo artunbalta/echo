@@ -8994,3 +8994,24 @@ have hidden decisions from everybody; that is mended.
 
 **Not known.** How often a change is caught, and how late, on any of these. Whether the headings chosen from the gazette are the right ones: they were picked by reading 127 days, and not by asking people. And the desk itself still speaks and
 hears Turkish only, so somebody in Ohio who speaks English cannot use any of this yet.
+
+## C162 — Asked of one's own pages: their own sentence, and the day they said it
+
+"Forenod’a sor" counted how many words of the question stood in a page. It knew no time and no endings, and it could not say that something had never been told. The guide asks for our own ledger and Graphiti to be compared on the same
+data before either is built on, so that was done first: 24 kept diaries of invented people, 1,080 questions, the plan and the code committed before they were run, run once (`research/hafiza`).
+
+**What came of it.** The right page comes first in 12 of a hundred questions today and in 54 with our own two-time ledger (`recall.ts`), +42.5 [38.9, 46.4]. The weak part is not the searching but hearing what the question is about: the rule
+of words is right on 99 of a hundred wordings it was written beside and on 55 of a hundred new ones. With the reader listening to the question the ledger goes from 54 to 83.
+
+**Graphiti met what we had asked of it and is still not used.** Told the topic by that same rule it was nine points ahead in the first five. That came from the rule being wrong half the time. Given the same good ear, afterwards and so not as
+proof, it is four points ahead in the first place and puts what is out of date first more often, and it can never say that a thing was not told. It wants a server of its own, 1.7 GB, and the pages out of the browser. Ours takes three milliseconds in it.
+
+**How it answers** (`told.ts`, `Ask.tsx`). With a sentence they said themselves and its day, large; under it what was said with it, and what they had said of the same thing earlier. "Earlier" is all that is claimed: somebody who starts a second job has
+not left the first. A month in the question is taken as that month; where nothing was known of it that is said, and then what is known now. Where nothing answers: "Bunu anlattığını bulamadım", with what is nearest called nearest. What the desk only
+worked out for itself is never given as said. Nothing is written by a model.
+
+**Who listens to the question** (`heed.ts`). The model on one's own computer there, and on the live site the reader that already reads what is told. Only the question goes, never a page; the privacy page says so. The plan had preferred whatever runs on
+the device where several pass; on the live site that would have been a model to download for everybody and a gain of 7 points instead of 29, so there the plan was not followed. It waits a second and a half at most, then the words of the question
+decide, as they do for whoever is not signed in. Asking has a count of its own and takes nothing from what may still be told.
+
+**Not known.** How well it does with real people's questions; how often the topic of a tie is taken wrongly from its free words; how the live reader does with one question at a time.

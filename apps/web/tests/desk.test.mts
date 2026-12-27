@@ -9,7 +9,7 @@ process.env.FORENOD_DESKS = 'memory';
 const { DESK, asPlan, gives, dollars } = await import('../src/lib/desk/plans.ts');
 const { seal, unseal, cookie, taken, COOKIE } = await import('../src/lib/desk/session.ts');
 const { memory, back, secret } = await import('../src/lib/desk/back.ts');
-const { book, kept, opened, spent, turn, used, month, within, whoIs } = await import('../src/lib/desk/keep.ts');
+const { asking, book, kept, opened, spent, turn, used, month, within, whoIs } = await import('../src/lib/desk/keep.ts');
 const { POST: masa } = await import('../src/app/api/masa/route.ts');
 const { POST: defter } = await import('../src/app/api/masa/defter/route.ts');
 const { POST: oku } = await import('../src/app/api/masa/oku/route.ts');
@@ -177,4 +177,11 @@ test('what is kept at the reader to make it cheaper changes no word of what it i
     assert.deepEqual(sent.map((m) => m.role), turns.map((_, i) => (i % 2 ? 'assistant' : 'user')));
     assert.ok(sent.flatMap((m) => m.content).filter((c) => 'cache_control' in c).length <= 3, 'with the instructions, no more than the four places there are');
   }
+});
+
+test('asking takes nothing from what is left to be listened to, and has an end of its own', async () => {
+  const db = memory(), who = (await db.create('soru@ornek.test', 'x', 'S')) as any, at = Date.UTC(2027, 0, 5);
+  for (let i = 0; i < 120; i++) assert.equal((await asking(db, who, at)).ok, true); assert.equal((await asking(db, who, at)).ok, false, 'an hour has an end'); assert.equal((await asking(db, who, at + 3_600_000)).ok, true);
+  assert.equal(await used(db, who, at), 0); assert.equal((await turn(db, who, true, at)).ok, true, 'a page is still read');
+  const jar = (await fresh()).jar, r = await oku(ask({ text: 'x' }, '', {}, 'http://masa.test/api/masa/oku?source=soru')); assert.ok([401, 503].includes(r.status), 'nobody who is not signed in is listened to'); assert.ok(jar);
 });

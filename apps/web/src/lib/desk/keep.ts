@@ -58,6 +58,11 @@ export async function turn(db: Back, p: Person, spend: boolean, now = Date.now()
   }
 }
 
+/** A question asked of what was told costs no listening. It is counted by itself, so that asking never leaves a page unread; past the count the rule of words answers alone (C162). */
+export async function asking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan'>, now = Date.now()): Promise<Turn> {
+  try { const key = hidden(p.id), most = DESK[p.plan].credits === null ? 6000 : 1000, [inHour, inMonth, today] = await Promise.all([db.hit('masa-soru-saat', key, hour(now)), db.hit('masa-soru-ay', key, month(now)), db.hit('masa-soru-hepsi', 'hepsi', new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString())]); return inHour > 120 || inMonth > most || today > 20_000 ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
+}
+
 /** What reading cost, written down for them and for all together (C158), also where the reading failed: it was paid for. Not being able to write it down stops nobody. */
 export async function book(db: Pick<Back, 'hit'>, p: Pick<Person, 'id'>, u: Use, now = Date.now(), chance = Math.random()): Promise<void> {
   const n = Math.min(200, tenths(microsOf(u), chance));

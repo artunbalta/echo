@@ -52,7 +52,7 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 | 6 Kalite ve maliyet | Bitti (C158) | Bölüm 9 aynen çıkıyor: `maliyet`; dondurulmuş tahmin: `seal`, `sonuc` |
 | 7 Görsel çeşitlilik | Bitti (C159), gerçek telefonda denenmedi | Aynı an, nasıl gelinirse gelinsin aynı resim; anahtarsız ev yok; kar yalnız yağdığı yerde: `tasinma` |
 | 8 Kapsam | Bitti (C160, C161), canlı yakalama henüz ölçülmedi | İzin yoksa bakılmıyor, aynı haber bir kez, ulaşılamayan sayfa ve kaçan duyuru görünüyor: `kapsam`; Türkiye, Amerika, Avrupa, Hollanda, Almanya, İngiltere: `ulkeler`; 12 yıllık defter: `research/kapsam` |
-| 9 Deney | Bir bölümü bitti (C157) | `research/bilgi`; Graphiti kurulmadı. Sırada: kapalı seçimlerde Jev ile açık benzeri SemIf, bugünkü okuyucuya karşı, uydurma kişilerle ve Türkçe. Türkçe ölçümü yok; canlıda anlatılanlar üçüncü bir şirkete gideceği için önce izin sorulur |
+| 9 Deney | Bitti (C157, C162) | Hangi sayfaya bakmalı: `research/bilgi`. SQL/Graphiti ve soruyu kim anlasın (kural, anlam modeli, SemIf yöntemi, okuyucu): `research/hafiza`, plan ve kilit önce kaydedildi, aynı girdilerle yeniden koşulur. Kendi defterimizde kaldık. Jev denenmedi: anlatılanlar üçüncü bir şirkete gider, önce izin sorulur |
 | 10 Ekip | Şirket hafızası var, teslim hesabı yok | |
 
 ## Bilinen sınırlar
