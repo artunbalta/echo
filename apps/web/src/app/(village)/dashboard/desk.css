@@ -1818,3 +1818,42 @@
 .forenodDesk .nextUp button:hover span { color: #fff; }
 .forenodDesk .nextUp time { flex: none; min-width: 82px; color: var(--warm); font-variant-numeric: tabular-nums; }
 @media (max-width: 929px) { .forenodDesk .agendaRow time { width: 96px; } }
+
+/* What a plan does not open is seen, and says so (C151). */
+.forenodDesk .worldTiles button.shut { background: #141414; color: #a6a6a6; }
+.forenodDesk .worldTiles button.shut span { color: #8f8f8f; }
+.forenodDesk .worldTiles em { position: absolute; left: 7px; top: 6px; display: flex; align-items: center; gap: 4px; font-style: normal; font-size: 11px; color: #f1c09e; }
+.forenodDesk .worldTiles em svg { width: 11px; height: 11px; }
+.forenodDesk .settings form { display: grid; gap: 12px; justify-items: start; }
+.forenodDesk .settings label { width: 100%; }
+.forenodDesk .settings input[readonly] { color: #a6a6a6; }
+.forenodDesk .settings a { color: #f1c09e; text-decoration: underline; text-underline-offset: 3px; }
+.forenodDesk .settings .plan { display: grid; gap: 9px; justify-items: start; padding: 16px 18px; margin: 0 0 12px; border: 1px solid #333; }
+.forenodDesk .settings .plan.pro { border-color: #f1c09e80; }
+.forenodDesk .settings .plan strong { font-size: 19px; font-weight: 500; color: #fff; }
+.forenodDesk .settings .plan strong small { font-size: 14px; color: #bdbdbd; }
+.forenodDesk .settings .plan small { color: #a6a6a6; line-height: 1.45; }
+.forenodDesk .settings .plan ul { list-style: none; margin: 2px 0 6px; padding: 0; display: grid; gap: 7px; }
+.forenodDesk .settings .plan li { display: flex; gap: 9px; align-items: flex-start; line-height: 1.4; }
+.forenodDesk .settings .plan li svg { width: 14px; height: 14px; margin-top: 3px; color: #f1c09e; flex: none; }
+.forenodDesk .settings .meter { display: block; width: 100%; max-width: 340px; height: 4px; background: #333; }
+.forenodDesk .settings .meter > i { display: block; height: 100%; background: #f1c09e; }
+.forenodDesk footer button i.off { background: #fc775c; }
+
+/* Two things to say, side by side: what happened today, and what is theirs for good. */
+.forenodDesk .diaryAdd { height: 38px; width: 38px; justify-content: center; border-radius: 50%; background: #191817; border: 1px solid #403a36; color: #edb48d; flex: none; }
+.forenodDesk .diaryAdd:hover { background: #2a2623; color: #ffdbc2; }
+.forenodDesk .diaryAdd svg { width: 17px; height: 17px; }
+.forenodDesk .diaryAdd span { display: none; font-size: 14px; }
+@media (max-width: 1179px) { .forenodDesk .diaryDock .diaryAdd { position: absolute; right: 6px; bottom: calc(100% + 52px); } }
+@media (min-width: 1180px) {
+  .forenodDesk .view-graph ~ .diaryDock:has(> .diaryAdd) { flex-flow: row wrap; justify-content: center; max-width: 620px; }
+  .forenodDesk .view-graph ~ .diaryDock:has(> .diaryAdd) .diaryMessage { flex: 0 0 auto; margin: 0 calc((100% - 320px) / 2); }
+  .forenodDesk .view-graph ~ .diaryDock .diaryAdd { width: auto; height: 44px; border-radius: 25px; padding: 0 18px 0 15px; gap: 9px; order: 2; }
+  .forenodDesk .view-graph ~ .diaryDock .diaryAdd span { display: inline; }
+}
+.forenodDesk .beginSteps { list-style: none; counter-reset: adim; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin: -14px 0 32px; padding: 0; font-size: 14px; color: #dcdcdc; }
+.forenodDesk .beginSteps li { counter-increment: adim; display: flex; align-items: center; gap: 9px; }
+.forenodDesk .beginSteps li::before { content: counter(adim); width: 22px; height: 22px; border: 1px solid #f1c09e90; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #f1c09e; }
+.forenodDesk .beginNote { max-width: 34em; margin-top: 22px; font-size: 12.5px; line-height: 1.5; color: #a6a6a6; }
+.forenodDesk .beginNote a { color: #d6d6d6; text-decoration: underline; text-underline-offset: 3px; }

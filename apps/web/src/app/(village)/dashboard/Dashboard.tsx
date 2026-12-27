@@ -1,7 +1,8 @@
 'use client';
 import { Diary } from './Diary';
 import { Say } from './Say';
-import { flushAccount, join, keepAccount, openAccount } from './account';
+import { DESK, gives, type Gift, type Me } from '@/lib/desk/plans';
+import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell } from './account';
 import { glance, met, read as readEntry, READER, remembered, weave, withoutItem } from './journal';
 import { answer as answered, FEW, needed, standing } from './asks';
 import { added, amend, drop, rename, vocabulary } from './card';
@@ -9,7 +10,8 @@ import { merge } from './gist';
 import { You, type Spoken } from './You';
 import { useVoice } from './useVoice';
 import { graphItems } from './memory';
-import { nearby } from './nearby';
+import { nearby, readBy, reads } from './nearby';
+import { Settings } from './Settings';
 import { Now } from './Now';
 import { past as readPast } from './past';
 import { envelopes, seal } from './seal';
@@ -124,7 +126,7 @@ const labels: Record<Page, string> = {
   all: 'Tüm kayıtlar',
   saved: 'Kaydedilenler',
   sources: 'Kaynaklar',
-  profile: 'Profil ve gizlilik',
+  profile: 'Ayarlar',
 };
 const icons: Record<Page, LucideIcon> = {
   career: BriefcaseBusiness,
@@ -255,7 +257,8 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
 }
 
 const peopleOf = (p: Profile) => p.items.filter((n) => n.kind === 'people').map((n) => n.title);
-export default function Dashboard({ village }: { village: ComponentProps<typeof PersonalWorld>['village'] }) {
+export default function Dashboard({ village, me: given = null, guest = false }: { village: ComponentProps<typeof PersonalWorld>['village']; /** Whoever is signed in on the live site; nobody on one's own computer. */ me?: Me | null; /** Only looking at the example. */ guest?: boolean }) {
+  const [acct, know] = useState(given), [trouble, setTrouble] = useState('');
   const [sample, setSample] = useState(false),
     [p, set] = useState<Profile>(() => empty('Ben')),
     [ready, loaded] = useState(false);
@@ -290,6 +293,9 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
   const items = p.items,
     nodes = [owner(p), ...items],
     active = nodes.find((n) => n.id === selected);
+  /** What their plan holds. The example shows all of it, and on one's own computer nothing is held back. */
+  const may = (g: Gift) => sample || !acct || gives(acct.plan, g),
+    plans = () => open('profile');
   const personal = useRef(empty('Ben')),
     shown = useRef(sample);
   shown.current = sample;
@@ -318,16 +324,22 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     async function wake() {
       let demo = false;
       try {
-        demo = localStorage.getItem(key + 'mode') === 'example' && location.hash !== '#ben';
+        demo = guest || (localStorage.getItem(key + 'mode') === 'example' && location.hash !== '#ben');
         if (!demo) localStorage.setItem(key + 'mode', 'self');
         personal.current = read(false);
       } catch {
         alertUser('Yerel hafıza okunamadı.');
       }
       // On their own computer the desk is also a file, and any browser there opens onto the same person.
-      const file = await openAccount();
+      signedIn(guest ? null : given, { elsewhere: (theirs) => void persist(join(theirs, personal.current)!, false), trouble: setTrouble });
+      readBy(!guest && !!given?.reader, (used) => {
+        know((m) => m && { ...m, used: used ?? DESK[m.plan].credits ?? m.used });
+        if (used === null) alertUser('Bu ayki kredin bitti. Anlattıkların yine yazılıyor, bağların bir kısmı bekler.');
+      });
+      const { profile: file, first } = guest ? { profile: null, first: false } : await openAccount(keptAt(false));
       if (gone) return;
-      personal.current = fill(join(file, personal.current) ?? empty('Ben'));
+      personal.current = fill(file ?? empty('Ben'));
+      if (given && personal.current.name === 'Ben') personal.current = { ...personal.current, name: given.name };
       // What an earlier reader read, or was interrupted at, is read again by the one there is now.
       if (nearby())
         personal.current = {
@@ -338,6 +350,14 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               : n,
           ),
         };
+      // What could not be read before is read now; so is a desk that had only the rules before it had an account, its story and its last days.
+      else if (given?.reader) {
+        const days = new Set(personal.current.items.filter((n) => n.kind === 'journal').slice(0, 5).map((n) => n.id));
+        personal.current = {
+          ...personal.current,
+          items: personal.current.items.map((n) => (n.analysis === 'failed' || (n.analysis && first && (n.story || days.has(n.id))) ? { ...n, analysis: 'pending', read: undefined, todo: undefined } : n)),
+        };
+      }
       try {
         if (file) localStorage.setItem(key + 'self', JSON.stringify(personal.current));
       } catch {
@@ -594,7 +614,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     return true;
   }
   /** What it could not work out by itself; what a choice of theirs waits for comes first. */
-  const asks = sample ? [] : [...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW);
+  const asks = sample || !may('asks') ? [] : [...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW);
   /** What it asked to have cleared up, answered: kept with the question, where that came from, and not asked again. */
   function reply(id: string, said: string, src: Item['src']) {
     const a = asks.find((x) => x.id === id);
@@ -917,75 +937,43 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       </div>
     );
   }
+  async function leave() {
+    await settleAccount();
+    await tell({ op: 'cik' });
+    forget();
+    location.assign('/start?in');
+  }
   function settings() {
     return (
-      <div className="sheet">
-        <h1>Profil ve gizlilik</h1>
-        <div className="flexLine">
-          {[true, false].map((d) => (
-            <button
-              key={String(d)}
-              className={sample === d ? 'solid' : 'subtle'}
-              onClick={() => {
-                if (sample !== d) {
-                  switchTo(d);
-                  view('profile');
-                  tab([...initial, 'profile']);
-                }
-              }}
-            >
-              {d ? 'Örnek profil' : 'Kişisel profil'}
-            </button>
-          ))}
-        </div>
-        <p>
-          {sample
-            ? 'Kurgusal profil açık. Denemeler bu örnekte saklanır. Kendi verilerin için kişisel profile geç.'
-            : ready && nearby() ? 'Hesabın bu bilgisayarda. Başka bir yere gitmiyor.' : 'Hesabın yalnız bu tarayıcıda.'}
-        </p>
-        <form
-          key={String(sample)}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const name = String(new FormData(e.currentTarget).get('name')).trim();
-            if (name && persist({ ...p, name })) {
-              open('graph');
-            }
-          }}
-        >
-          <label>
-            Haritadaki adın
-            <input name="name" maxLength={48} defaultValue={p.name} required />
-          </label>
-          <button className="solid">Profili kaydet</button>
-        </form>
-        <h2>Veri kontrolü</h2>
-        <p>
-          Kayıtların bu tarayıcıda{ready && nearby() ? ' ve bu bilgisayardaki hesap dosyanda' : ''} şifresiz durur. Ortak
-          cihazda hassas içerik ekleme. 3B köy kendi izinleriyle çalışır. Pano notların köye gönderilmez.
-        </p>
-        <div className="flexLine">
-          <button
-            className="subtle"
-            onClick={() => {
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(
-                new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }),
-              );
-              a.download = 'forenod-memory.json';
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-            }}
-          >
-            <Download />
-            Dışa aktar
-          </button>
-          <button className="subtle" onClick={() => dialog('reset')}>
-            <Trash2 />
-            {sample ? 'Örneği sıfırla' : 'Kişisel kayıtları sil'}
-          </button>
-        </div>
-      </div>
+      <Settings
+        me={acct}
+        know={know}
+        local={ready && nearby()}
+        sample={sample}
+        switchTo={(d) => {
+          if (guest) return location.assign('/start');
+          switchTo(d);
+          view('profile');
+          tab([...initial, 'profile']);
+        }}
+        name={p.name}
+        rename={(name) => persist({ ...p, name })}
+        exportAll={() => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
+          a.download = 'forenod-memory.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }}
+        reset={() => dialog('reset')}
+        leave={leave}
+        move={async (mail, password) => {
+          const r = await moveUp(mail, password, personal.current);
+          if (typeof r === 'string') return r;
+          persist(r.profile, false);
+          return '';
+        }}
+      />
     );
   }
 
@@ -1044,7 +1032,10 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             sample={sample}
             place={place}
             wish={wish}
-            more={() => showNumbers(true)}
+            more={() => (may('roads') ? showNumbers(true) : plans())}
+            most={may('worlds') ? 20 : DESK.free.worlds}
+            enterAll={may('enter')}
+            upgrade={plans}
             village={() => walk(true)}
             save={(i: Item) => persist(addBatch(p, [i]))}
             forget={(id: string) => persist(withoutItem(p, id))}
@@ -1083,6 +1074,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           items={personal.current.items}
           save={importItems}
           sample={sample}
+          upgrade={may('apps') ? undefined : plans}
         />
       );
     if (page === 'profile') return settings();
@@ -1351,6 +1343,9 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             <Diary
               key={sample ? 'ornek' : 'ben'}
               save={saveDiary}
+              name={acct?.name}
+              sent={!!acct?.reader}
+              guest={guest ? () => location.assign('/start') : undefined}
               first={!sample && !story && !items.some((n) => n.kind === 'journal')}
               tell={sample ? undefined : tellStory}
               untell={untell}
@@ -1466,9 +1461,9 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
         )}
       </div>
       <footer>
-        <button onClick={() => open('profile')}>
-          <i />
-          {sample ? 'Örnek veriler' : ready && nearby() ? 'Bu bilgisayar' : 'Bu tarayıcı'}
+        <button onClick={() => (trouble === 'giris' ? location.assign('/start?in') : open('profile'))}>
+          <i className={trouble && !sample ? 'off' : ''} />
+          {sample ? 'Örnek veriler' : ready && nearby() ? 'Bu bilgisayar' : trouble === 'giris' ? 'Oturumun kapanmış, yeniden gir' : trouble === 'buyuk' ? 'Hesabın doldu, kayıt bu tarayıcıda' : trouble ? 'Bağlantı yok, bu tarayıcıda duruyor' : acct ? 'Hesabında' : 'Bu tarayıcı'}
           {p.updated
             ? ' · ' + new Date(p.updated).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
             : ''}
@@ -1501,8 +1496,8 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                 <p>
                   {modal === 'remove'
                     ? 'Kayıt ve haritadaki bağlantıları silinecek.'
-                    : 'Bu profilde eklediğin tüm kayıtlar ve oyun provaları bu tarayıcıdan' +
-                      (sample || !nearby() ? '' : ' ve bu bilgisayardaki hesap dosyandan') +
+                    : 'Bu profilde eklediğin tüm kayıtlar ve oyun provaları ' +
+                      (sample ? 'bu tarayıcıdan' : nearby() ? 'bu tarayıcıdan ve bu bilgisayardaki hesap dosyandan' : acct ? 'hesabından' : 'bu tarayıcıdan') +
                       ' silinecek.'}
                 </p>
                 <button className="subtle" onClick={() => dialog('')}>

@@ -1,0 +1,104 @@
+import { fromHere } from '@/lib/fromHere';
+import { back, secret, type Person } from '@/lib/desk/back';
+import { readerOn } from '@/lib/desk/cloud';
+import { about, addressOf, answer, deskOf, hidden, whoIs, within } from '@/lib/desk/keep';
+import { post } from '@/lib/desk/letter';
+import { cookie, DAYS, seal, unseal } from '@/lib/desk/session';
+import { left } from '@/lib/desk/company';
+
+/**
+ * A desk of one's own (C151): signing up, coming in, going out, and what is changed of an account. One route, one word for what is
+ * wanted. The session is a cookie no script can read; nothing here answers another site (`fromHere`).
+ */
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+const safe = process.env.NODE_ENV === 'production', DAY = 86_400_000;
+const mailOf = (x: unknown) => (typeof x === 'string' && x.length < 200 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.trim()) ? x.trim().toLowerCase() : '');
+const nameOf = (x: unknown) => (typeof x === 'string' ? x.replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 48) : '');
+const wordOf = (x: unknown) => (typeof x === 'string' && x.length >= 8 && Buffer.byteLength(x) <= 72 ? x : '');
+const inside = (p: Person) => cookie(seal({ uid: p.id, v: p.v, until: Date.now() + DAYS * DAY }, secret()), safe);
+
+export async function POST(req: Request) {
+  if (!fromHere(req)) return answer({ error: 'yer' }, 403);
+  const db = back();
+  if (!db) return answer({ error: 'kapali' }, 503);
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null, op = body?.op;
+  if (!body || typeof op !== 'string') return answer({ error: 'eksik' }, 400);
+  const from = addressOf(req);
+
+  if (op === 'kayit') {
+    const mail = mailOf(body.mail), name = nameOf(body.name), password = wordOf(body.password);
+    if (!name) return answer({ error: 'ad' }, 400);
+    if (!mail) return answer({ error: 'posta' }, 400);
+    if (!password) return answer({ error: 'kisa' }, 400);
+    if (!(await within(db, 'kayit', from, 12))) return answer({ error: 'yavas' }, 429);
+    const p = await db.create(mail, password, name);
+    if (p === 'taken') return answer({ error: 'kayitli' }, 409);
+    if (p === 'weak') return answer({ error: 'kisa' }, 400);
+    if (!p) return answer({ error: 'olmadi' }, 502);
+    return answer({ me: await about(db, p, readerOn()) }, 200, { 'Set-Cookie': inside(p) });
+  }
+  if (op === 'gir') {
+    const mail = mailOf(body.mail), password = typeof body.password === 'string' ? body.password.slice(0, 200) : '';
+    // Counted for the address and for the account, so that neither one machine nor many can go through passwords.
+    if (!(await within(db, 'gir', from, 40)) || (mail && !(await within(db, 'gir-hesap', hidden(mail), 20)))) return answer({ error: 'yavas' }, 429);
+    const p = mail && password ? await db.enter(mail, password) : null;
+    if (!p) return answer({ error: 'yanlis' }, 401);
+    return answer({ me: await about(db, p, readerOn()) }, 200, { 'Set-Cookie': inside(p) });
+  }
+  if (op === 'cik') return answer({ ok: true }, 200, { 'Set-Cookie': cookie(null, safe) });
+  if (op === 'unuttum') {
+    const mail = mailOf(body.mail);
+    if (!mail) return answer({ error: 'posta' }, 400);
+    if (!(await within(db, 'unuttum', from, 6)) || !(await within(db, 'unuttum-hesap', hidden(mail), 3))) return answer({ error: 'yavas' }, 429);
+    const p = await db.find(mail);
+    // The same answer whether there is such an account or not; only a post that cannot be sent at all is told.
+    if (!p) return answer({ ok: true });
+    // The link goes only to an address of ours, whatever the request says its host is.
+    const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '', link = new URL('/start', /^(www\.)?(forenod|echovirtualworld)\.com$/.test(host) ? 'https://' + host : safe ? 'https://echovirtualworld.com' : 'http://' + host);
+    link.searchParams.set('yeni', seal({ uid: p.id, v: p.v, until: Date.now() + 3_600_000 }, secret(), 'sifre'));
+    return (await post(p.mail, 'Forenod şifren', ['Şifreni bu bağlantıdan yenileyebilirsin. Bir saat geçerli.', link.toString(), 'Bunu sen istemediysen bir şey yapmana gerek yok.'])) ? answer({ ok: true }) : answer({ error: 'postasiz' }, 503);
+  }
+  if (op === 'yenile') {
+    const pass = unseal(typeof body.token === 'string' ? body.token : '', secret(), 'sifre'), password = wordOf(body.password);
+    if (!password) return answer({ error: 'kisa' }, 400);
+    if (!(await within(db, 'yenile', from, 20))) return answer({ error: 'yavas' }, 429);
+    const old = pass && (await db.person(pass.uid));
+    if (!old || old.v !== pass!.v) return answer({ error: 'eski' }, 400);
+    const p = await db.change(old.id, { password, v: old.v + 1 });
+    return p ? answer({ me: await about(db, p, readerOn()) }, 200, { 'Set-Cookie': inside(p) }) : answer({ error: 'olmadi' }, 502);
+  }
+
+  const p = await whoIs(req, db);
+  if (op === 'ben') return answer({ me: p && (await about(db, p, readerOn())) });
+  if (!p) return answer({ error: 'giris' }, 401);
+  if (op === 'ad') {
+    const name = nameOf(body.name);
+    if (!name) return answer({ error: 'ad' }, 400);
+    const now = await db.change(p.id, { name });
+    return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
+  }
+  if (op === 'pro') {
+    const now = await db.change(p.id, { asked: true });
+    return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
+  }
+  if (op === 'sifre' || op === 'sil') {
+    // What cannot be taken back asks for the password once more.
+    if (!(await within(db, 'gir-hesap', hidden(p.mail), 20))) return answer({ error: 'yavas' }, 429);
+    if (typeof body.password !== 'string' || !(await db.enter(p.mail, body.password.slice(0, 200)))) return answer({ error: 'yanlis' }, 401);
+    if (op === 'sifre') {
+      const fresh = wordOf(body.fresh);
+      if (!fresh) return answer({ error: 'kisa' }, 400);
+      const now = await db.change(p.id, { password: fresh, v: p.v + 1 });
+      return now ? answer({ me: await about(db, now, readerOn()) }, 200, { 'Set-Cookie': inside(now) }) : answer({ error: 'olmadi' }, 502);
+    }
+    try {
+      if (p.company) await left(db, p.company, p.id);
+      await db.drop([deskOf(p.id)]);
+    } catch {
+      return answer({ error: 'olmadi' }, 502);
+    }
+    return (await db.remove(p.id)) ? answer({ ok: true }, 200, { 'Set-Cookie': cookie(null, safe) }) : answer({ error: 'olmadi' }, 502);
+  }
+  return answer({ error: 'eksik' }, 400);
+}

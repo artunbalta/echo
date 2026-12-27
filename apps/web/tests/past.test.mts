@@ -64,3 +64,7 @@ test('listening is cut at a breath and never in a word that is still coming', ()
   assert.equal(honest('Altyazı M.K.'), ''); assert.equal(honest('Bugün iyiydi. İzlediğiniz için teşekkür ederim.'), 'Bugün iyiydi.');
   assert.equal(sew(['Ablamı aradım', '', 'Geçen yıl zordu.', 'Sonra geçti']), 'Ablamı aradım. Geçen yıl zordu. Sonra geçti'); assert.equal(sew(['Annem ve', 'babam geldi']), 'Annem ve babam geldi');
 });
+test('what somebody is to them is not what they do for a living', () => {
+  for (const t of ['Perşembe danışmanım Derya ile görüşeceğim.', 'Müdürüm çok iyi biri.', 'Avukatım yarın arayacak.', 'Öğretmenim beni çok severdi.', 'Eskiden doktordum.']) assert.equal(past(t, 2026).job, undefined, t);
+  for (const [t, job] of [['Ben doktorum.', 'Doktor'], ['Ben avukatım, kendi büromda.', 'Avukat'], ['Yazılımcıyım.', 'Yazılımcı'], ['Lisede öğretmenim, on yıldır.', 'Öğretmen'], ['Takım lideriyim.', 'Takım lideri'], ['Üç yıldır garsonum.', 'Garson']]) assert.equal(past(t, 2026).job, job, t);
+});

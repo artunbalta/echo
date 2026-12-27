@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarCheck2, Mail, Mic, Square, LoaderCircle, PenLine, X, Undo2 } from 'lucide-react';
+import { CalendarCheck2, Mail, Mic, Square, LoaderCircle, PenLine, UserRoundPlus, X, Undo2 } from 'lucide-react';
 import type { Plan } from './agenda';
 import type { Item } from './memory';
 import { TOPICS, type Past, type Topic } from './past';
+import { online } from './account';
 import { useVoice } from './useVoice';
 import { whose } from './voice';
 import type { Card } from './ahead';
@@ -33,7 +34,16 @@ export function Diary({
   people,
   names,
   talking,
+  name,
+  sent = false,
+  guest,
 }: {
+  /** What they are greeted by, where they have an account. */
+  name?: string;
+  /** What they tell goes to be read elsewhere; said before the first word. */
+  sent?: boolean;
+  /** Only looking: the way to a desk of their own. */
+  guest?: () => void;
   save: (s: string, by: Item['src']) => boolean;
   undo: () => void;
   show: (n: Item) => void;
@@ -89,6 +99,13 @@ export function Diary({
     if (state === 'idle' || state === 'error') mode.current = open ? 'gecmis' : 'gun';
     void voice.start();
   }
+  /** To the main card, from anywhere: what is said now is about them, and not about today. */
+  function add() {
+    setTelling(true);
+    if (mute) return type();
+    mode.current = 'gecmis';
+    void voice.start();
+  }
   function drop() {
     voice.cancel();
     if (mode.current === 'gecmis') untell();
@@ -120,17 +137,33 @@ export function Diary({
   // A browser that cannot hear still has the keyboard, and a phone's keyboard has a microphone of its own.
   const mute = voice.way === 'none';
   const story = active || busy ? mode.current === 'gecmis' : open;
+  if (guest)
+    return visible ? (
+      <div className="diaryDock">
+        <button type="button" className="diaryMic" onClick={guest}>
+          <Mic />
+          <span>Kendi masanı aç</span>
+        </button>
+      </div>
+    ) : null;
   const title = active ? (story ? 'Bitir' : 'Bitir ve günlüğe kaydet') : state === 'error' ? 'Tekrar dene' : story ? (mute ? 'Kendini yaz' : 'Kendini anlat') : mute ? 'Günlüğü yaz' : 'Günlüğünü anlat';
   if (!visible && state === 'idle' && !writing) return null;
   if (open && middle && state === 'idle' && !writing)
     return (
       <section className="begin" aria-label="Kendini anlat">
-        <h1>{past ? 'Devam et.' : 'Kendini anlat.'}</h1>
+        <h1>{past ? 'Kartına ekle.' : name ? 'Merhaba ' + name.split(' ')[0] + '. Kendini anlat.' : 'Kendini anlat.'}</h1>
         <p>
           {!past
-            ? 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun? Sen anlattıkça haritan dolar, hayatların yaşanmaya başlar.'
-            : 'Aklına ne gelirse. Söylediklerin geçmişine eklenir.'}
+            ? 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun? Beş altı dakika, arkadaşına anlatır gibi. Başka hiçbir şey doldurmayacaksın.'
+            : 'Bugüne değil sana ait olanlar: insanlar, okul, iş, ne istediğin.'}
         </p>
+        {!past && (
+          <ol className="beginSteps">
+            <li>Sen anlat</li>
+            <li>Haritan kurulsun</li>
+            <li>Olası hayatların yaşansın</li>
+          </ol>
+        )}
         <button className="beginMic" onClick={mute ? type : speak} aria-label={title} title={title}>
           {mute ? <PenLine /> : <Mic />}
         </button>
@@ -139,6 +172,11 @@ export function Diary({
           {first ? <button onClick={() => skip(true)}>Bugünden başla</button> : <button onClick={() => setTelling(false)}>Vazgeç</button>}
           {first && <button onClick={example}>Örneğe bak</button>}
         </div>
+        {first && sent && (
+          <small className="beginNote">
+            Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. <a href="/privacy" target="_blank">Gizlilik</a>
+          </small>
+        )}
       </section>
     );
   const lamps = (Object.keys(TOPICS) as Topic[]).map((k) => (
@@ -198,7 +236,7 @@ export function Diary({
             {active && (
               <small>
                 {voice.way === 'browser'
-                    ? 'Sesini ' + whose() + ' yazıya çeviriyor. Yazısı bu tarayıcıda kalıyor.'
+                    ? 'Sesini ' + whose() + ' yazıya çeviriyor. ' + (online() ? 'Yazısı hesabına yazılıyor.' : 'Yazısı bu tarayıcıda kalıyor.')
                     : 'Sesin bu cihazdan çıkmıyor.'}
               </small>
             )}
@@ -214,7 +252,7 @@ export function Diary({
             )}
             {state === 'asking' && (
               <>
-                <small>Bu tarayıcı bunu cihazın içinde yapamıyor. Yazısı yalnız bu tarayıcıda kalır. Bir kez soruyorum.</small>
+                <small>Bu tarayıcı bunu cihazın içinde yapamıyor. {online() ? 'Yazısı hesabına yazılır.' : 'Yazısı yalnız bu tarayıcıda kalır.'} Bir kez soruyorum.</small>
                 <div className="flexLine">
                   <button onClick={voice.agree}>Konuş</button>
                   <button onClick={type}>Yaz</button>
@@ -293,6 +331,12 @@ export function Diary({
             </button>
           </div>
         )
+      )}
+      {state === 'idle' && !writing && !open && tell && (
+        <button type="button" className="diaryAdd" title="Ana kartına ekle: insanlar, okul, iş, ne istediğin" onClick={add}>
+          <UserRoundPlus />
+          <span>Kartına ekle</span>
+        </button>
       )}
       {state === 'idle' && !writing && !mute && (
         <button type="button" className="diaryPen" title="Yaz" aria-label="Günlüğü yaz" onClick={type}>

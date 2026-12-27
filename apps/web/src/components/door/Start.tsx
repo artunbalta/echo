@@ -1,0 +1,67 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { sayIn, type Lang } from '@/lib/say';
+import { Right } from '@/components/landing/Past';
+import p from '@/components/Paper.module.css';
+
+export type Way = 'up' | 'in' | 'lost' | 'new';
+/**
+ * The door to a desk (C151): a name, an address, a password, and they are at it. The same place for coming back, and for a password that was
+ * forgotten. `token` is what the letter brought.
+ */
+export default function Start({ lang, way: first, token, invite }: { lang: Lang; way: Way; token?: string; /** The company an invitation is for. */ invite?: { code: string; name: string } }) {
+  const t = sayIn(lang), [way, go] = useState<Way>(first), [busy, work] = useState(false), [bad, setBad] = useState(''), [sent, send] = useState('');
+  const why: Record<string, string> = {
+    ad: t('What shall we call you?', 'Sana ne diyelim?'),
+    posta: t('That address doesn’t look right.', 'Bu adres doğru görünmüyor.'),
+    kisa: t('Take at least 8 characters for the password.', 'Şifre en az 8 karakter olsun.'),
+    kayitli: t('There is an account with this address. Sign in instead.', 'Bu adresle bir hesap var. Giriş yap.'),
+    yanlis: t('The address or the password is not right.', 'Adres ya da şifre doğru değil.'),
+    yavas: t('Too many tries. Come back in an hour.', 'Çok denendi. Bir saat sonra yeniden dene.'),
+    eski: t('This link has been used, or its hour is over. Ask for a new one.', 'Bu bağlantı kullanılmış ya da süresi dolmuş. Yenisini iste.'),
+    postasiz: t('We can’t send letters right now. Write to info@echovirtualworld.com.', 'Şu an posta gönderemiyoruz. info@echovirtualworld.com adresine yaz.'),
+    kapali: t('Accounts are closed for the moment.', 'Hesaplar şu an kapalı.'),
+    ag: t('No connection. Try again.', 'Bağlantı yok. Yeniden dene.'),
+  };
+  const turn = (to: Way) => { setBad(''); send(''); go(to); };
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); if (busy) return;
+    const f = new FormData(e.currentTarget), of = (k: string) => String(f.get(k) ?? '');
+    const body = way === 'up' ? { op: 'kayit', name: of('name'), mail: of('mail'), password: of('password') } : way === 'in' ? { op: 'gir', mail: of('mail'), password: of('password') } : way === 'lost' ? { op: 'unuttum', mail: of('mail') } : { op: 'yenile', token, password: of('password') };
+    work(true); setBad('');
+    try {
+      const r = await fetch('/api/masa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), data = (await r.json().catch(() => ({}))) as { error?: string };
+      if (!r.ok) { setBad(why[data.error ?? ''] ?? t('That didn’t work. Try again.', 'Olmadı. Yeniden dene.')); return work(false); }
+      if (way === 'lost') { send(of('mail')); return work(false); }
+      // The whole page anew: it is another half of the site.
+      location.assign(invite ? '/dashboard?davet=' + encodeURIComponent(invite.code) : '/dashboard');
+    } catch { setBad(why.ag); work(false); }
+  }
+  if (sent)
+    return (
+      <div className="rise" role="status">
+        <p className={p.says}>{t('Look in your inbox.', 'Gelen kutuna bak.')}</p>
+        <p className={p.note} style={{ marginTop: 14 }}>{t(`If ${sent} has an account, a link is on its way. It works for an hour.`, `${sent} adresinin bir hesabı varsa bağlantı yolda. Bir saat geçerli.`)}</p>
+        <div className={p.actions}><button type="button" className="link" onClick={() => turn('in')}>{t('Back to signing in', 'Girişe dön')}</button></div>
+      </div>
+    );
+  return (
+    <div>
+      <form className={p.start} onSubmit={submit} key={way}>
+        {way === 'up' && <label className={p.field}><span>{t('Your name', 'Adın')}</span><input name="name" required maxLength={48} autoComplete="name" autoFocus /></label>}
+        {way !== 'new' && <label className={p.field}><span>{t('Your email', 'E-postan')}</span><input name="mail" type="email" required autoComplete={way === 'up' ? 'email' : 'username'} autoFocus={way !== 'up'} /></label>}
+        {way !== 'lost' && <label className={p.field}><span>{way === 'new' ? t('New password', 'Yeni şifren') : t('Password', 'Şifre')}{way !== 'in' && <small> · {t('at least 8 characters', 'en az 8 karakter')}</small>}</span><input name="password" type="password" required minLength={way === 'in' ? 1 : 8} autoComplete={way === 'in' ? 'current-password' : 'new-password'} /></label>}
+        {bad && <p role="alert" className={p.bad}>{bad}</p>}
+        <button className="btn" disabled={busy}>
+          {busy ? t('One moment…', 'Bir saniye…') : way === 'up' ? t('Start telling', 'Anlatmaya başla') : way === 'in' ? t('Sign in', 'Giriş yap') : way === 'lost' ? t('Send me a link', 'Bağlantı gönder') : t('Save and go in', 'Kaydet ve gir')} <Right />
+        </button>
+      </form>
+      <div className={p.startWays}>
+        {way === 'up' ? <button type="button" className="link" onClick={() => turn('in')}>{t('I have an account', 'Hesabım var')}</button> : <button type="button" className="link" onClick={() => turn('up')}>{t('I’m new here', 'Yeniyim')}</button>}
+        {way === 'in' && <button type="button" className="link" onClick={() => turn('lost')}>{t('I forgot my password', 'Şifremi unuttum')}</button>}
+      </div>
+      {way === 'up' && <p className="note" style={{ marginTop: 18 }}>{t('What you tell is kept in your account and sent to an AI service to be understood. You can take it all with you or delete it, any time. ', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. İstediğin an hepsini alabilir ya da silebilirsin. ')}<a href="/privacy">{t('Privacy', 'Gizlilik')}</a>{' · '}<a href="/terms">{t('Terms', 'Koşullar')}</a></p>}
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+import 'server-only';
+import { randomBytes } from 'node:crypto';
+import type { Back, Person } from './back';
+import { above, seen, type Company, type Mate, type Told, type Unit } from './people';
+
+/** Where a company is kept (C152): one file for who runs it and its units, one for each person, so that two people telling at once never write over each other. */
+const root = (id: string) => `sirket/${id}/kurum.json`, folder = (id: string) => `sirket/${id}/kisi`, page = (id: string, who: string) => `${folder(id)}/${who}.json`;
+const code = (x: string) => `kod/${x}.json`, fresh = () => randomBytes(9).toString('base64url').replace(/[-_]/g, 'x').slice(0, 10);
+export const MOST = 60;
+type Root = Omit<Company, 'people'>;
+const load = async <T>(db: Back, path: string): Promise<T | null> => { const s = await db.read(path); return s ? (JSON.parse(s) as T) : null; };
+const save = (db: Back, path: string, x: unknown) => db.write(path, JSON.stringify(x));
+
+async function whole(db: Back, id: string): Promise<Company | null> {
+  const base = await load<Root>(db, root(id));
+  if (!base) return null;
+  const names = (await db.list(folder(id))).filter((n) => n.endsWith('.json')), people = (await Promise.all(names.map((n) => load<Mate>(db, `${folder(id)}/${n}`)))).filter((m): m is Mate => !!m);
+  return { ...base, people: people.sort((a, b) => a.name.localeCompare(b.name, 'tr')) };
+}
+export async function companyOf(db: Back, p: Person): Promise<Company | null> { const c = p.company ? await whole(db, p.company) : null; return c && c.people.some((m) => m.id === p.id) ? c : null; }
+const mine = (p: Person, unit: string | null, role = ''): Mate => ({ id: p.id, name: p.name, unit, role, told: [] });
+export async function founded(db: Back, p: Person, name: string, units: string[]): Promise<Company> {
+  const id = fresh(), base: Root = { id, name, owner: p.id, code: fresh(), units: units.map((n) => ({ id: fresh(), name: n })) };
+  await save(db, root(id), base);
+  await save(db, code(base.code!), { id });
+  await save(db, page(id, p.id), { ...mine(p, null), lead: true });
+  await db.change(p.id, { company: id });
+  return (await whole(db, id))!;
+}
+/** What an invitation opens onto: the name and the units, before anybody has joined. */
+export async function invited(db: Back, x: string): Promise<{ id: string; name: string; units: Unit[] } | null> {
+  if (!/^\w{6,20}$/.test(x)) return null;
+  const at = await load<{ id: string }>(db, code(x)), base = at && (await load<Root>(db, root(at.id)));
+  return base && base.code === x ? { id: base.id, name: base.name, units: base.units } : null;
+}
+export async function joined(db: Back, p: Person, x: string, unit: string | null, role: string): Promise<Company | 'dolu' | null> {
+  const to = await invited(db, x);
+  if (!to) return null;
+  if ((await db.list(folder(to.id))).length >= MOST) return 'dolu';
+  if (p.company && p.company !== to.id) await left(db, p.company, p.id);
+  await save(db, page(to.id, p.id), mine(p, to.units.some((u) => u.id === unit) ? unit : null, role));
+  await db.change(p.id, { company: to.id, ...(p.plan === 'free' ? { plan: 'company' as const } : {}) });
+  return whole(db, to.id);
+}
+/** Whoever leaves takes what they told with them. The last one out closes it. */
+export async function left(db: Back, id: string, who: string): Promise<void> {
+  await db.drop([page(id, who)]);
+  const base = await load<Root>(db, root(id)), rest = await db.list(folder(id));
+  if (base && !rest.length) await db.drop([root(id), ...(base.code ? [code(base.code)] : [])]);
+  else if (base?.owner === who) await save(db, root(id), { ...base, owner: rest[0].replace(/\.json$/, '') });
+}
+export async function told(db: Back, c: Company, p: Person, text: string, all: boolean): Promise<Company> {
+  const own = c.people.find((m) => m.id === p.id)!, t: Told = { id: fresh(), text, at: Date.now(), unit: all || !own.unit ? null : own.unit };
+  await save(db, page(c.id, p.id), { ...own, told: [t, ...own.told].slice(0, 400) });
+  return (await whole(db, c.id))!;
+}
+export async function untold(db: Back, c: Company, p: Person, id: string): Promise<Company> {
+  const own = c.people.find((m) => m.id === p.id)!;
+  await save(db, page(c.id, p.id), { ...own, told: own.told.filter((t) => t.id !== id) });
+  return (await whole(db, c.id))!;
+}
+/** Where they sit and what they do there: their own to say, or said by whoever runs the company. */
+export async function placed(db: Back, c: Company, by: Person, who: string, unit: string | null, role: string): Promise<Company | null> {
+  const m = c.people.find((x) => x.id === who);
+  if (!m || (who !== by.id && by.id !== c.owner)) return null;
+  await save(db, page(c.id, who), { ...m, ...(who === by.id ? { name: by.name } : {}), unit: c.units.some((u) => u.id === unit) ? unit : null, role });
+  return whole(db, c.id);
+}
+export async function arranged(db: Back, c: Company, by: Person, change: { add?: { name: string; in: string | null }; drop?: string; code?: boolean }): Promise<Company | null> {
+  if (by.id !== c.owner) return null;
+  let units = c.units, now = c.code;
+  if (change.add && units.length < 80) units = [...units, { id: fresh(), name: change.add.name, ...(change.add.in && above(units, change.add.in).length && above(units, change.add.in).length < 5 ? { in: change.add.in } : {}) }];
+  // What was inside of it is then inside of whatever it was in itself.
+  if (change.drop) { const up = units.find((u) => u.id === change.drop)?.in; units = units.filter((u) => u.id !== change.drop).map((u) => (u.in === change.drop ? { id: u.id, name: u.name, ...(up ? { in: up } : {}) } : u)); }
+  if (change.code) { now = fresh(); await save(db, code(now), { id: c.id }); if (c.code) await db.drop([code(c.code)]); }
+  await save(db, root(c.id), { id: c.id, name: c.name, owner: c.owner, code: now, units } satisfies Root);
+  if (change.drop) { const up = c.units.find((u) => u.id === change.drop)?.in ?? null; await Promise.all(c.people.filter((m) => m.unit === change.drop).map((m) => save(db, page(c.id, m.id), { ...m, unit: up }))); }
+  return whole(db, c.id);
+}
+export async function sent(db: Back, c: Company, by: Person, who: string): Promise<Company | null> {
+  if (by.id !== c.owner || who === c.owner || !c.people.some((m) => m.id === who)) return null;
+  await left(db, c.id, who);
+  const p = await db.person(who);
+  if (p?.company === c.id) await db.change(who, { company: null, ...(p.plan === 'company' ? { plan: 'free' as const } : {}) });
+  return whole(db, c.id);
+}
+export { seen };

@@ -25,6 +25,8 @@ const AGE = new RegExp(`\\b${NUMBER} yas(?:indayim|ina (?:girdim|bastim)|imdayim
 const KIN = /\b(annem|babam|ablam|abim|agabeyim|kardesim|kardeslerim|kuzenim|dayim|amcam|teyzem|halam|dedem|babaannem|anneannem|esim|karim|kocam|sevgilim|nisanlim|oglum|kizim|arkadasim|ortagim|patronum|mudurum(?=.)|hocam|komsum)(?! (ile|gibi)\b)\b/;
 const PAST = /\w(dim|dum|tim|tum|dik|duk|tik|tuk|miştim|mistim|mistik|yordum|yorduk|ydim|ydik|mistir)$/, NOW = /\w(yorum|yoruz|mekteyim|maktayim)$/, IS = /\w{2,}(yim|yiz|iyim|uyum|[iu]m)$/;
 const FIRST = /\w(yorum|yoruz|acagim|ecegim|acagiz|ecegiz|yim|yum|yiz|dim|dum|tim|tum|dik|duk|tik|tuk|irim|arim|erim|urum|sam|sem|mam|mem|liyim)$/;
+/** "Avukatım", "mühendisiyim": what one is, or what somebody is to them. Not "doktordum", though "avukatım" ends as a past does. */
+const TRADE = /^\w*(mudur|lider|yonetici|uzman|muhendis|ogretmen|mimar|avukat|doktor|hemsire|eczaci|memur|garson|sofor|psikolog|tasarimci|yazilimci|gelistirici|muhasebeci|kurucu|esnaf|akademisyen|gazeteci|polis|asker|danisman|asistan)([iu]?y)?[iu]m$/;
 /** Said against it, however it looks: "I'll never start my own again". */
 const NEVER = /\bbir daha (\w+ ){0,5}\w*(mam|mem|mayacagim|meyecegim|mayiz|meyiz)\b|\b(artik|hic) (\w+ ){0,4}(istemiyorum|dusunmuyorum)\b/;
 const WANT = /\b(istiyorum|isterim|istiyoruz|isterdim|hayalim\w*|hedefim\w*|amacim\w*|niyetim\w*|planim\w*|planliyorum|dusunuyorum|aklimda\w*|deneyecegim|\w+(acagim|ecegim)(?! (diye|bilmiyorum|korkuyorum))|(\w+(mam|mem|mamiz|memiz)) (lazim|gerek|gerekiyor|sart)|\w+(maliyim|meliyim))\b/;
@@ -58,7 +60,7 @@ export function past(text: string, year: number, known: string[] = []): Past {
     const age = AGE.exec(b.t); if (age && !KIN.test(b.t.slice(0, age.index))) { const n = age[1] || age[3] ? value(age, 1) : value(age, 4); if (n > 12 && n < 95) self.born = year - n; }
     let was = subject; subject = false;
     for (const c of parts) {
-      const v = verb(c.t), kin = KIN.test(c.t) && !NOW.test(v) && !PAST.test(v) ? true : KIN.test(c.t) && !FIRST.test(v), now = !PAST.test(v), about = !kin && !(was && !FIRST.test(v) && c !== parts[0]);
+      const v = verb(c.t), kin = KIN.test(c.t) && !NOW.test(v) && !PAST.test(v) ? true : KIN.test(c.t) && !FIRST.test(v), now = !PAST.test(v) || TRADE.test(v), about = !kin && !(was && !FIRST.test(v) && c !== parts[0]);
       was = kin;
       // Where they were born, where they went, where they are.
       const land = ABROAD.find(([, r]) => r.test(c.t)), town = CITIES.find((x) => new RegExp(`\\b${x}`).test(c.t)), at = land ? wordOf(c.raw, land[1]) : town ? wordOf(c.raw, new RegExp(`\\b${town}`)) : '';
@@ -72,7 +74,9 @@ export function past(text: string, year: number, known: string[] = []): Past {
       if (!kin && now) {
         if (/\b(okuyorum|ogrenciyim|ogrencisiyim|(son|birinci|ikinci|ucuncu|dorduncu|\d) (sinif\w*)(tayim|dayim|im|yim)|son sinif\w*|doktora yapiyorum|yuksek lisans yapiyorum|hazirliktayim)\b/.test(c.t)) self.studies = true;
         const own = /\b(calisiyorum|(\w+li[gk]i?|staj|\w+culuk|\w+cilik) yapiyorum|(yildir|senedir) (orada|burada|ayni yer\w*|\w+(da|de|ta|te))(yim)?|\w*(mudur|lider|yonetici|uzman|muhendis|ogretmen|mimar|avukat|doktor|hemsire|eczaci|memur|garson|sofor|psikolog|tasarimci|yazilimci|gelistirici|muhasebeci|kurucu|esnaf|akademisyen|gazeteci|polis|asker|danisman|asistan)\w{0,3}(im|yim|yum|um|iyim|uyum)|sirketim var|isletiyorum)\b/.exec(c.t);
-        if (own && !/\b(gece\w*|kadar|uzerinde|ders\w*|sinav\w*|kurmaya|yapmaya|\w+maya|\w+meye) (\w+ ){0,3}calisiyorum\b/.test(c.t)) { self.works = !/\bstaj/.test(own[0]) || self.works; job ??= title(c.raw); }
+        // "Danışmanım" is what somebody is to them; "danışmanım." with nobody else in it is what they are.
+        const theirs = own && TRADE.test(own[0]) && !/[iu]y[iu]m$/.test(own[0]) && !new RegExp(`\\bben (\\w+ ){0,2}${own[0]}`).test(c.t) && (!c.t.trim().endsWith(own[0]) || names(c.raw, []).people.length > 0);
+        if (own && !theirs && !/\b(gece\w*|kadar|uzerinde|ders\w*|sinav\w*|kurmaya|yapmaya|\w+maya|\w+meye) (\w+ ){0,3}calisiyorum\b/.test(c.t)) { self.works = !/\bstaj/.test(own[0]) || self.works; const words = c.raw.split(/\s+/), end = words.findIndex((w) => clean(w) === own[0].split(' ').at(-1)); job ??= title(end > 0 && /[iu]m$/.test(own[0]) && !/yorum$/.test(own[0]) ? words.slice(0, end + 1).join(' ') : c.raw); }
         if (/\b(isten|isimden) (cok |iyice |epey )?(sikil|yorul|bunal|nefret)\w*|\b(is|ofis|mesai) (sonrasi|cikisi)\b|\bmaas(im|i)? (\w+ )?(az|iyi|yetmiyor|dusuk)\b/.test(b.t)) self.works = true;
         if (/\b(issizim|is ariyorum|calismiyorum|ev hanimiyim|emekliyim)\b/.test(c.t)) self.works = false;
       }

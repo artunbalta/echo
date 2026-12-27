@@ -87,14 +87,24 @@ const none = (s: string) => /^[-–—\s]*$|^yok$/i.test(s);
 /** Its words stand in the page, in whatever order they were put together. */
 const stands = (words: string, text: string) => { const body = ' ' + flat(text) + ' '; return flat(words).split(' ').filter((w) => w.length > 1 && !/^(gunu|saat|gun)$/.test(w)).every((w) => body.includes(' ' + w)); };
 
+/**
+ * The sentence a row is about. A reader points at it by its number, and a small one miscounts: where another sentence holds the time and the
+ * people it wrote down and the one it pointed at does not, it is that one.
+ */
+export function spoken(all: string[], no: number, title: string, when: string, who: string): string | undefined {
+  const has = (line: string, words: string) => { const w = flat(words).split(' ').filter((x) => x.length > 1 && !/^(gunu|saat|gun|ile|bir|icin)$/.test(x)), t = ' ' + flat(line); return w.length ? w.filter((x) => t.includes(' ' + x.slice(0, 5))).length / w.length : 0; };
+  const worth = (line: string) => 2 * has(line, none(when) ? '' : when) + 2 * has(line, none(who) ? '' : who) + has(line, title), at = all[no - 1];
+  const best = all.map((line, i) => ({ line, s: worth(line), d: Math.abs(i + 1 - (no || 1)) })).sort((a, b) => b.s - a.s || a.d - b.d)[0];
+  return best && (at === undefined || best.s >= worth(at) + 1) && best.s > 0 ? best.line : at;
+}
 export async function readPlans(text: string, known: string[], ask: Ask, story = false): Promise<Plan[]> {
   const all = lines(text); if (!all.length) return []; const people = known.length ? `Tanıdıkları: ${known.slice(0, 60).join(', ')}.\n\n` : '', out: Plan[] = [];
   const said = await ask(FIRST, [EX_IN, EX_OUT, people + shown(all)], Math.min(1200, 220 + all.length * 14));
   const after = story ? rows(await ask(AFTER, [AFTER_IN, AFTER_OUT, shown(all)], Math.min(500, 120 + all.length * 6)), 2).map((r) => [r[0], 'hedef', r[1], r[2] ?? '-', '-', 'olacak']) : [];
   for (const r of [...rows(said, 6).filter((r) => !story || flat(r[1]) !== 'hedef'), ...after]) {
-    const no = parseInt(r[0].replace(/\D/g, ''), 10), sort = SORTS.find((s) => s === flat(r[1])), quote = all[no - 1], title = r[2].replace(/[.;:]+$/, '').slice(0, 80).trim(); if (!sort || !quote || !title || none(title)) continue;
+    const no = parseInt(r[0].replace(/\D/g, ''), 10), sort = SORTS.find((s) => s === flat(r[1])), title = r[2].replace(/[.;:]+$/, '').slice(0, 80).trim(), quote = spoken(all, no, title, r[3], r[4]); if (!sort || !quote || !title || none(title)) continue;
     // A title is about the sentence it points at, or about the ones around it.
-    const near = all.slice(Math.max(0, no - 3), no + 3).join(' '), body = flat(near + ' ' + known.join(' ')); if (!flat(title).split(' ').some((w) => w.length > 2 && body.includes(w.slice(0, 4)))) continue;
+    const here = all.indexOf(quote) + 1, near = all.slice(Math.max(0, here - 3), here + 3).join(' '), body = flat(near + ' ' + known.join(' ')); if (!flat(title).split(' ').some((w) => w.length > 2 && body.includes(w.slice(0, 4)))) continue;
     const when = none(r[3]) || !stands(r[3], text) ? '' : r[3].slice(0, 80), who = none(r[4]) ? [] : r[4].split(/[;,]/).map((x) => x.trim().replace(/['’].*$/, '')).filter((x) => x && flat(x) !== 'ben' && (stands(x, text) || known.some((k) => flat(k) === flat(x)) || flat(near).includes(flat(x).slice(0, 4)))).slice(0, 8);
     if (out.some((p) => (p.sort === sort && flat(p.title) === flat(title)) || (story && sort === 'hedef' && p.quote === quote.slice(0, 460) && flat(p.title).split(' ')[0].slice(0, 5) === flat(title).split(' ')[0].slice(0, 5)))) continue;
     out.push({ sort, title: title[0].toLocaleUpperCase('tr-TR') + title.slice(1), quote: quote.slice(0, 460), when, who, state: /^old/.test(flat(r[5])) ? 'oldu' : 'olacak' });

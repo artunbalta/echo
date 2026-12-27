@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Footprints, Pause, Play, Scale, Trash2, X } from 'lucide-react';
+import { Footprints, Lock, Pause, Play, Scale, Trash2, X } from 'lucide-react';
 import TouchControls from '@/components/world/TouchControls';
 import { createTouchControls } from '@/game/world/touchInput';
 import { coarsePointer } from '@/lib/pointerKind';
@@ -20,11 +20,12 @@ type Game = { id: string; walk: Walk; up: Map<string, Build>; q: Dilemma | null;
  * choices, the likeliest first. Any of them can be stepped into. What is chosen there is kept, and the echo leans the way
  * they leaned.
  */
-export default function Parallel({ profile, sample, place, wish, save, forget, village, more }: { profile: Profile; sample: boolean; place: Village; /** The one of their plans to be shown come true first. */ wish?: string; save: (n: Item) => boolean; forget: (id: string) => void; village: () => void; /** All of it in numbers. */ more: () => void }) {
+export default function Parallel({ profile, sample, place, wish, save, forget, village, more, most = 20, enterAll = true, upgrade }: { /** How many of the twenty their plan opens, whether any of them can be stepped into, and where more of them is told of. */ most?: number; enterAll?: boolean; upgrade?: () => void; profile: Profile; sample: boolean; place: Village; /** The one of their plans to be shown come true first. */ wish?: string; save: (n: Item) => boolean; forget: (id: string) => void; village: () => void; /** All of it in numbers. */ more: () => void }) {
   const host = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), tiles = useRef(new Map<string, HTMLElement>()), show = useRef<Stage | null>(null), clock = useRef(0), going = useRef(true), told = useRef<Told | null>(null), marks = useRef<(HTMLElement | null)[]>([]), tags = useRef<(HTMLElement | null)[]>([]), names = useRef<(HTMLElement | null)[]>([]), curtain = useRef<HTMLDivElement>(null);
   const [dealt, deal] = useState<Dealt | null>(null), [bundle, setBundle] = useState<Bundle | null>(null), [failed, fail] = useState(false), [ready, drawn] = useState(false), [pick, choose] = useState(''), [held, hold] = useState(false), [year, turn] = useState(0), [playing, play] = useState(true), [touch] = useState(() => (coarsePointer() ? createTouchControls() : undefined));
   const game = useRef<Game | null>(null), [mode, setMode] = useState<'watch' | 'play' | 'end'>('watch'), [q, ask] = useState<Dilemma | null>(null), [step, tell] = useState<Step | null>(null);
-  const world = dealt?.worlds.find((w) => w.id === pick) ?? dealt?.worlds.find((w) => wish && w.events.some((e) => e.d === wish && e.yes)) ?? dealt?.worlds[0], current = useRef(world), worlds = useRef(dealt?.worlds ?? []); current.current = world; worlds.current = dealt?.worlds ?? []; going.current = playing;
+  const opened = dealt?.worlds.slice(0, most), shut = (id: string) => !opened?.some((w) => w.id === id);
+  const world = opened?.find((w) => w.id === pick) ?? opened?.find((w) => wish && w.events.some((e) => e.d === wish && e.yes)) ?? opened?.[0], current = useRef(world), worlds = useRef(opened ?? []); current.current = world; worlds.current = opened ?? []; going.current = playing;
   // Lived again whenever something is written or played.
   useEffect(() => {
     const w = new Worker(new URL('./worlds.worker.ts', import.meta.url), { type: 'module' }); w.onmessage = ({ data }: MessageEvent<Told>) => { if ('failed' in data) return fail(true); told.current = data; deal(data.dealt); }; w.onerror = () => fail(true);
@@ -114,7 +115,7 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
             <footer className="worldFoot">
               <button className="lifeGo" onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
               <input type="range" min={0} max={LAST} value={year} aria-label="Yıl" aria-valuetext={when} onChange={(e) => { clock.current = Number(e.target.value) + 0.02; turn(Number(e.target.value)); }} />
-              <button className="solid" disabled={!bundle} onClick={enter}><Footprints /> Buradan sen oyna</button>
+              {enterAll || rank === 1 ? <button className="solid" disabled={!bundle} onClick={enter}><Footprints /> Buradan sen oyna</button> : <button className="subtle" onClick={upgrade}><Lock /> Buradan oynamak Pro’da</button>}
             </footer>
           </>
         )}
@@ -143,7 +144,7 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
           <header><strong>{dealt ? dealt.worlds.length + ' dünya, aynı anda' : 'Dünyalar kuruluyor…'}</strong>{dealt && <span>{dealt.lives.toLocaleString('tr-TR')} hayatın {pc(1 - dealt.rest)}’{ending(Math.round((1 - dealt.rest) * 100))}. {dealt.lean.n ? 'Ekon ' + dealt.lean.n + ' kararından öğrendi.' : 'Ekon henüz senin bir kararını görmedi.'}</span>}<div><button className="subtle" onClick={more}><Scale /> Ne olur?</button><button className="subtle" onClick={village}>Köyde gez</button></div></header>
           <div className="worldTiles">
             {dealt?.worlds.map((w) => (
-              <button key={w.id} ref={(el) => { if (el) tiles.current.set(w.id, el); else tiles.current.delete(w.id); }} className={w.id === world?.id ? 'on' : ''} aria-pressed={w.id === world?.id} aria-label={pc(w.p) + '. ' + w.says} onClick={() => { clock.current = own(w.id); turn(Math.floor(clock.current)); choose(w.id); hold(true); }}><i>{pc(w.p)}</i><b>{w.name}</b><span>{w.sub}</span></button>
+              <button key={w.id} ref={(el) => { if (el) tiles.current.set(w.id, el); else tiles.current.delete(w.id); }} className={shut(w.id) ? 'shut' : w.id === world?.id ? 'on' : ''} aria-pressed={w.id === world?.id} aria-label={pc(w.p) + '. ' + w.says + (shut(w.id) ? ' Pro’da açılır.' : '')} onClick={() => { if (shut(w.id)) return upgrade?.(); clock.current = own(w.id); turn(Math.floor(clock.current)); choose(w.id); hold(true); }}><i>{pc(w.p)}</i>{shut(w.id) && <em><Lock /> Pro</em>}<b>{w.name}</b><span>{w.sub}</span></button>
             ))}
           </div>
         </aside>

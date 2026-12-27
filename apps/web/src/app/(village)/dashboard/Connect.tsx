@@ -14,6 +14,7 @@ import {
   LoaderCircle,
 } from 'lucide-react';
 import { type Draft, calendar, granola, parseFile, records, transcribe } from './imports';
+import { online } from './account';
 import { LOCAL_ONLY, nearby } from './nearby';
 import { type Item, type Source, kinds } from './memory';
 
@@ -67,12 +68,15 @@ export function Connect({
   source,
   save,
   sample,
+  upgrade,
 }: {
   items: Item[];
   pick: (s: Source | undefined) => void;
   source?: Source;
   save: (n: Item[], name?: string) => void;
   sample: boolean;
+  /** Their plan has no files of other apps in it: where it says what does. */
+  upgrade?: () => void;
 }) {
   const [drafts, set] = useState<Draft[]>([]),
     [selected, select] = useState<number[]>([]),
@@ -86,7 +90,7 @@ export function Connect({
   const def = connectors.find((c) => c.src === source);
   const sampleNote =
     (sample ? 'Onayladığın kayıtlar ayrı kişisel profiline eklenir. ' : '') +
-    'Kayıtlar bu tarayıcıda şifresiz saklanır.';
+    (online() ? 'Kayıtlar hesabına yazılır.' : 'Kayıtlar bu tarayıcıda şifresiz saklanır.');
   useEffect(() => {
     active.current = true;
     return () => {
@@ -174,6 +178,14 @@ export function Connect({
       wait(false);
     }
   }
+  if (upgrade)
+    return (
+      <div className="sheet">
+        <h1>Kaynaklar</h1>
+        <p>LinkedIn arşivin, takvimin, CV’n ve notların Pro’da masana eklenir. Ücretsiz planda anlatman yeter.</p>
+        <button className="solid" onClick={upgrade}>Pro’da neler var</button>
+      </div>
+    );
   if (!source || !def)
     return (
       <div className="sheet">

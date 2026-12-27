@@ -12,3 +12,18 @@ export function askNearby(source: string, init: RequestInit): Promise<Response> 
   if (!nearby()) return Promise.reject(Error(LOCAL_ONLY));
   return fetch('/api/dashboard?source=' + source, { method: 'POST', ...init });
 }
+
+/** Who reads what is told (C151): the model on their own computer; on the live site, for somebody signed in, the one we ask for them; or nobody, and then the rules alone. */
+let cloud = false, spent: (used: number | null) => void = () => {};
+export function readBy(on: boolean, tell: (used: number | null) => void) { cloud = on; spent = tell; }
+export const reads = (): boolean => nearby() || cloud;
+/** No listening left this month: the desk goes on by its rules. */
+export class Spent extends Error {}
+export async function askReader(source: 'anla' | 'sor' | 'defter', body: object, signal?: AbortSignal): Promise<Response> {
+  if (nearby()) return askNearby(source, { headers: { 'Content-Type': 'application/json', 'x-forenod': 'local' }, cache: 'no-store', body: JSON.stringify(body), signal });
+  if (!cloud) throw Error(LOCAL_ONLY);
+  const r = await fetch('/api/masa/oku?source=' + source, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body), signal }), used = Number(r.headers.get('X-Used'));
+  if (r.ok && used) spent(used);
+  if (r.status === 402) { spent(null); throw new Spent('kredi'); }
+  return r;
+}

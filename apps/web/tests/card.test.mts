@@ -86,9 +86,9 @@ test('two names already known, side by side, are kept apart', () => { const k = 
 test('by rule alone nothing is made up in ten bad transcripts’ worth of names', () => {
   let things = 0, ties = 0, wrong = 0; for (const s of [...messy.practice, ...messy.held]) { const m = mark(s, gist(s.text, 2026)); things += m.nodes; ties += m.ties; wrong += m.never.length; } assert.equal(wrong, 0); assert.ok(things >= 69 && ties >= 33, things + ' ' + ties);
 });
-test('where no reader stands beside the page the rules finish the reading, and nothing is sent', async () => {
+test('where no reader stands beside the page the rules finish the reading, nothing is sent, and it is read properly the day there is one', async () => {
   const entry = { ...told("Ben Ozan. Eskişehir'de doğdum. Kerem ve Derya liseden arkadaşım, ikisi birbirini tanıyor."), analysis: 'pending' as const }; let p: Profile = { ...empty('Ben'), items: [entry] }; await read(() => p, entry.id, new AbortController().signal, (n) => (p = n));
-  assert.equal(story(p).analysis, 'done'); assert.equal(story(p).read, READER); assert.ok(tied(p, 'Kerem', 'Derya'));
+  assert.equal(story(p).analysis, 'done'); assert.equal(story(p).read, 0); assert.ok(tied(p, 'Kerem', 'Derya'));
 });
 test('two copies made into one do not bring back what has been read again since', () => {
   const entry = told('Ben Ozan. Kerem diye biri var.'), of = (name: string, at: number) => ({ ...weave({ ...empty('Ozan'), items: [entry] }, entry, { things: [{ name, sort: 'kisi', as: [name] }], ties: [] }, [], true), updated: at }), wrong = of('Keremle', 1), right = of('Kerem', 2);

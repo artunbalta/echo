@@ -4,8 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdtemp, writeFile, rm, access, readFile, rename, mkdir } from 'node:fs/promises';
 import { writeScene, listen } from './scene';
-import { KINDS, readAsks, readHomes, readSeats, readThings, readTies } from './mind';
-import { readNews, readPlans } from './plans';
+import { isReading, reading, READINGS } from './readers';
 import { askMind } from './server';
 
 export const runtime = 'nodejs';
@@ -73,44 +72,14 @@ export async function POST(req: Request) {
       return json({ error: 'Anlatı çözümlenemedi.' }, 503);
     }
   }
-  if (type === 'anla') {
+  if (isReading(type)) {
     const bytes = Number(req.headers.get('content-length'));
-    if (!bytes || bytes > 400000 || req.headers.get('content-type') !== 'application/json') return json({}, 400);
+    if (!bytes || bytes > READINGS[type] || req.headers.get('content-type') !== 'application/json') return json({}, 400);
     try {
-      const { text, known = [], pairs = [], two = [], self, live, things } = await req.json(), words = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string' && s.length < 180).slice(0, 120) : []), ask = (system: string, turns: string[], tokens: number) => askMind(system, turns, tokens, req.signal);
-      if (typeof text !== 'string' || text.length > 9000) return json({}, 400);
-      // First who there is, and with that in hand what ties them.
-      if (!Array.isArray(things)) return json({ things: await readThings(text, words(known), words(pairs), words(two), ask, typeof self === 'string' ? self.slice(0, 48) : '') });
-      const all = things.slice(0, 120).map((t: { name: unknown; as: unknown; sort: unknown; who: unknown }) => ({ who: typeof t.who === 'string' ? t.who.slice(0, 60) : undefined, name: String(t.name).slice(0, 90), as: words(t.as), sort: KINDS.find((k) => k === t.sort) })), seats = await readSeats(all, ask), ties = await readTies(text, all, words(two), ask, seats);
-      return json({ ties, seats, homes: await readHomes(text, all, seats, ask, typeof live === 'string' ? live.slice(0, 60) : '') });
-    } catch {
-      return json({ error: 'Anlatı okunamadı.' }, 503);
-    }
-  }
-  // What is left open in it, if it matters.
-  if (type === 'sor') {
-    const bytes = Number(req.headers.get('content-length'));
-    if (!bytes || bytes > 60000 || req.headers.get('content-type') !== 'application/json') return json({}, 400);
-    try {
-      const { text, facts = [], before = [], first = [], open = [] } = await req.json(), words = (x: unknown, n: number) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string' && s.length < 300).slice(0, n) : []);
-      if (typeof text !== 'string' || text.length > 9000) return json({}, 400);
-      const own = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 3).map((a: { id: unknown; text: unknown; why: unknown; who: unknown }) => ({ ...(typeof a.who === 'string' ? { who: a.who.slice(0, 80) } : {}), id: String(a.id).slice(0, 90), text: String(a.text).slice(0, 130), why: String(a.why ?? '').slice(0, 90) }));
-      return json(await readAsks(text, words(facts, 60), words(before, 60), (system, turns, tokens) => askMind(system, turns, tokens, req.signal), own(first), own(open)));
+      const read = await reading(type, await req.json(), (system, turns, tokens) => askMind(system, turns, tokens, req.signal));
+      return read ? json(read) : json({}, 400);
     } catch {
       return json({ error: 'Okunamadı.' }, 503);
-    }
-  }
-  // What the page puts on the calendar, and what became of what was on it.
-  if (type === 'defter') {
-    const bytes = Number(req.headers.get('content-length'));
-    if (!bytes || bytes > 60000 || req.headers.get('content-type') !== 'application/json') return json({}, 400);
-    try {
-      const { text, known = [], open = [], today = '', story } = await req.json(), words = (x: unknown, n: number) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string' && s.length < 400).slice(0, n) : []), ask = (system: string, turns: string[], tokens: number) => askMind(system, turns, tokens, req.signal);
-      if (typeof text !== 'string' || text.length > 9000) return json({}, 400);
-      const news = await readNews(text, String(today).slice(0, 40), words(open, 30), ask);
-      return json({ news, plans: await readPlans(text, words(known, 80), ask, story === true) });
-    } catch {
-      return json({ error: 'Defter doldurulamadı.' }, 503);
     }
   }
   if (type === 'scene') {

@@ -1,0 +1,137 @@
+/** Accounts, credits and plans of the desk (C151), with invented people and nothing outside this process. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+const need = createRequire(import.meta.url), only = need.resolve('server-only');
+need.cache[only] = { id: only, filename: only, loaded: true, exports: {} } as never;
+process.env.FORENOD_DESKS = 'memory';
+const { DESK, asPlan, gives, dollars } = await import('../src/lib/desk/plans.ts');
+const { seal, unseal, cookie, taken, COOKIE } = await import('../src/lib/desk/session.ts');
+const { memory, back, secret } = await import('../src/lib/desk/back.ts');
+const { kept, opened, turn, used, month, within, whoIs } = await import('../src/lib/desk/keep.ts');
+const { POST: masa } = await import('../src/app/api/masa/route.ts');
+const { POST: defter } = await import('../src/app/api/masa/defter/route.ts');
+const { POST: oku } = await import('../src/app/api/masa/oku/route.ts');
+
+const ask = (body: unknown, jar = '', more: Record<string, string> = {}, url = 'http://masa.test/api/masa') => new Request(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': more.ip ?? '10.0.0.1', ...(jar ? { cookie: jar } : {}), ...more }, body: JSON.stringify(body) });
+const jarOf = (r: Response) => r.headers.get('set-cookie')?.split(';')[0] ?? '';
+let n = 0;
+const fresh = async (password = 'uzun-sifre-1') => { const mail = `kisi${++n}@ornek.test`, r = await masa(ask({ op: 'kayit', mail, name: 'Deniz Er', password }, '', { ip: '10.1.0.' + n })); assert.equal(r.status, 200); return { mail, password, jar: jarOf(r), me: ((await r.json()) as any).me }; };
+
+test('a session says whose it is, and nobody else can write one', () => {
+  const pass = { uid: '0b9c7f2e-1111-4222-8333-444455556666', v: 3, until: Date.now() + 1000 }, t = seal(pass, 'k');
+  assert.deepEqual(unseal(t, 'k'), pass);
+  assert.equal(unseal(t, 'other'), null);
+  assert.equal(unseal(t, 'k', 'sifre'), null, 'a session is not a password link');
+  assert.equal(unseal(t, 'k', 'masa', pass.until + 1), null);
+  assert.equal(unseal(t.slice(0, -2) + 'AA', 'k'), null);
+  assert.equal(unseal(Buffer.from(JSON.stringify([pass.uid, 4, pass.until])).toString('base64url') + '.' + t.split('.')[1], 'k'), null);
+  assert.equal(unseal(t, ''), null, 'no key, nobody');
+  assert.equal(taken(`a=1; ${COOKIE}=${t}; b=2`), t);
+  assert.match(cookie(t, true), /HttpOnly; SameSite=Lax; Max-Age=\d+; Secure$/);
+});
+
+test('signing up opens a desk, the same address twice does not, and a wrong password says no more than that', async () => {
+  const p = await fresh();
+  assert.equal(p.me.plan, 'free');
+  assert.equal('password' in p.me, false);
+  assert.equal((await masa(ask({ op: 'kayit', mail: p.mail.toUpperCase(), name: 'B', password: 'uzun-sifre-2' }))).status, 409);
+  assert.equal((await masa(ask({ op: 'kayit', mail: 'a@b.test', name: 'B', password: 'kisa' }))).status, 400);
+  const wrong = await masa(ask({ op: 'gir', mail: p.mail, password: 'baska-sifre' })), nobody = await masa(ask({ op: 'gir', mail: 'yok@ornek.test', password: 'baska-sifre' }));
+  assert.deepEqual([wrong.status, await wrong.json()], [nobody.status, await nobody.json()]);
+  assert.equal((await masa(ask({ op: 'gir', mail: p.mail, password: p.password }))).status, 200);
+  assert.equal((await masa(ask({ op: 'ben' }, '', { origin: 'https://baska.test', host: 'masa.test' }))).status, 403);
+});
+
+test('one account is never opened by another, and what it may do cannot be asked for', async () => {
+  const a = await fresh(), b = await fresh(), desk = (body: unknown, jar: string) => defter(ask(body, jar)), profile = { name: 'A', items: [{ id: 'x', title: 'yalnız A' }] };
+  assert.equal((await desk({ op: 'oku' }, '')).status, 401);
+  assert.equal((await desk({ op: 'yaz', profile, rev: 0 }, a.jar)).status, 200);
+  assert.equal(((await (await desk({ op: 'oku' }, a.jar)).json()) as any).profile.items.length, 1);
+  assert.equal(((await (await desk({ op: 'oku', id: a.me.id }, b.jar)).json()) as any).profile, null);
+  const r = await masa(ask({ op: 'ad', name: 'Yeni', plan: 'unlimited', forenod_plan: 'unlimited' }, b.jar));
+  assert.deepEqual([((await r.json()) as any).me].map((m) => [m.name, m.plan]), [['Yeni', 'free']]);
+});
+
+test('two browsers: the second to write is given both and loses nothing', async () => {
+  const db = memory(), at = async (rev: number, name: string) => kept(db, 'kisi-bir-1', { name, items: [] }, rev);
+  assert.deepEqual(await at(0, 'ilk'), { ok: true, rev: 1 });
+  const late = await at(0, 'ikinci');
+  assert.equal(late.ok, false);
+  assert.deepEqual({ rev: late.rev, profile: (late as any).profile.name }, { rev: 1, profile: 'ilk' });
+  assert.deepEqual(await at(1, 'ikinci'), { ok: true, rev: 2 });
+  assert.equal(((await opened(db, 'kisi-bir-1')).profile as any).name, 'ikinci');
+});
+
+test('a changed password closes every other session; a closed account leaves nothing', async () => {
+  const p = await fresh(), other = jarOf(await masa(ask({ op: 'gir', mail: p.mail, password: p.password })));
+  assert.equal((await masa(ask({ op: 'sifre', password: 'yanlis-sifre', fresh: 'yepyeni-sifre' }, p.jar))).status, 401);
+  const r = await masa(ask({ op: 'sifre', password: p.password, fresh: 'yepyeni-sifre' }, p.jar)), now = jarOf(r);
+  assert.equal(await whoIs(ask({}, other)), null);
+  assert.equal((await whoIs(ask({}, now)))?.id, p.me.id);
+  await defter(ask({ op: 'yaz', profile: { name: 'A', items: [] }, rev: 0 }, now));
+  assert.equal((await masa(ask({ op: 'sil', password: 'yepyeni-sifre' }, now))).status, 200);
+  assert.equal(await whoIs(ask({}, now)), null);
+  assert.equal((await opened(back()!, p.me.id)).profile, null);
+});
+
+test('the link for a forgotten password works once, and no answer says who has an account', async () => {
+  const p = await fresh(), link = seal({ uid: p.me.id, v: 0, until: Date.now() + 1000 }, secret(), 'sifre');
+  assert.equal((await masa(ask({ op: 'unuttum', mail: 'yok@ornek.test' }))).status, 200);
+  assert.equal((await masa(ask({ op: 'yenile', token: p.jar.split('=')[1], password: 'yepyeni-sifre' }))).status, 400, 'a session is no such link');
+  assert.equal((await masa(ask({ op: 'yenile', token: link, password: 'yepyeni-sifre' }))).status, 200);
+  assert.equal((await masa(ask({ op: 'yenile', token: link, password: 'bir-daha-sifre' }))).status, 400);
+});
+
+test('credits: one for a telling, none for the rest of it, given back when nothing came of it, and no end where the plan has none', async () => {
+  const db = memory(), who = (await db.create('k@ornek.test', 'x', 'K')) as any, most = DESK.free.credits!;
+  for (let i = 1; i <= most; i++) { const t = await turn(db, who, true); assert.ok(t.ok && t.used === i); }
+  assert.deepEqual(await turn(db, who, true), { ok: false, why: 'kredi' });
+  assert.equal(await used(db, who.id), most, 'what was refused is not counted');
+  assert.equal((await turn(db, who, false)).ok, true, 'the telling that was begun is finished');
+  const b = (await db.create('l@ornek.test', 'x', 'L')) as any, t = await turn(db, b, true); assert.ok(t.ok); await t.giveBack();
+  assert.equal(await used(db, b.id), 0);
+  const free = { ...who, plan: 'unlimited' as const };
+  for (let i = 0; i < 40; i++) assert.equal((await turn(db, free, true)).ok, true);
+  const long = Date.UTC(2027, 0, 5);
+  assert.equal((await turn(db, who, true, long)).ok, true, 'a new month begins again');
+  assert.equal(month(Date.UTC(2026, 11, 27)), '2027-01-01T00:00:00.000Z');
+});
+
+test('nobody reads for nothing by never saying it is the first', async () => {
+  const db = memory(), who = (await db.create('m@ornek.test', 'x', 'M')) as any; let i = 0;
+  while (i < 5000 && (await turn(db, who, false, Date.UTC(2027, 0, 1) + i * 60_000)).ok) i++;
+  assert.equal(i, DESK.free.credits! * 14);
+  assert.equal(await within(db, 'x', 'y', 1), true);
+  assert.equal(await within(db, 'x', 'y', 1), false);
+  assert.equal(await within({ ...db, hit: async () => { throw Error(); } }, 'x', 'y', 1), false, 'where tries cannot be counted nobody is let in');
+});
+
+test('nobody is read for without a session, and only what is a reading is read', async () => {
+  const p = await fresh(), at = (s: string) => 'http://masa.test/api/masa/oku?source=' + s, key = process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_API_KEY = 'yok';
+  try {
+    assert.equal((await oku(ask({}, '', {}, at('anla')))).status, 401);
+    assert.equal((await oku(ask({}, p.jar, {}, at('whisper')))).status, 400);
+    assert.equal((await oku(ask({ text: 'x'.repeat(400_000) }, p.jar, {}, at('anla')))).status, 413);
+  } finally { if (key === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = key; }
+});
+
+test('the plans: what costs more holds more, an unknown one is the free one, and prices are written in one place', () => {
+  assert.equal(asPlan('admin'), 'free'); assert.equal(asPlan('constructor'), 'free'); assert.equal(asPlan(undefined), 'free');
+  assert.equal(dollars(DESK.pro.month), '$15');
+  for (const g of ['worlds', 'enter', 'roads', 'asks', 'apps'] as const) { assert.equal(gives('free', g), false); assert.equal(gives('pro', g), true); assert.equal(gives('unlimited', g), true); }
+  assert.ok(DESK.free.worlds < DESK.pro.worlds && DESK.free.credits! < DESK.pro.credits!);
+  for (const f of ['components/landing/life/DeskPlans.tsx', 'app/(village)/dashboard/Settings.tsx', 'app/(site)/pricing/page.tsx']) assert.doesNotMatch(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').replace(/\$15 a month\.'/, '').replace(/<b>\$0<\/b>/, '').replace(/From \$8,000|From \$500 a month|\$500, once/g, ''), /\$\d/, f);
+});
+
+test('the landing says what was counted: every figure is in the research it names', async () => {
+  const { TWENTY, SURE, FIVE } = await import('../src/components/landing/life/figures.ts'), res = (p: string) => readFileSync(new URL('../../../research/' + p + '/RESULTS.md', import.meta.url), 'utf8'), pc = (x: number) => '%' + String(x).replace('.', ',');
+  const twenty = res('twenty').split('\n').filter((l) => l.startsWith('|'));
+  for (const f of TWENTY) assert.ok(twenty.some((l) => l.includes(pc(f.ours)) && l.includes(pc(f.all))), String(f.of));
+  assert.match(res('twenty'), /855/);
+  const said = res('crossroads').split('\n').find((l) => l.includes('aynı insanlarda Forenod'))!;
+  for (const f of SURE) assert.ok(said.includes(pc(f.ours)) && said.includes('%' + f.model), f.what[0]);
+  const row = (v: readonly number[]) => v.map(pc).join(' | ');
+  for (const v of [FIVE.all, FIVE.first, FIVE.same]) assert.ok(res('five-years').includes(row(v)), row(v));
+});

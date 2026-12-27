@@ -1,5 +1,9 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { PARCEL_REGION_K } from '@echo/planet';
+import { back } from '@/lib/desk/back';
+import { readerOn } from '@/lib/desk/cloud';
+import { about, whoIs } from '@/lib/desk/keep';
 import { planet } from '@/lib/planet';
 import { isPreview, PASS_COOKIE } from '@/lib/previewPass';
 import { OPEN_VILLAGE } from '@/lib/openVillage';
@@ -9,11 +13,19 @@ import './desk.css';
 
 export const metadata = { title: 'Forenod · Kişisel dünya', robots: { index: false, follow: false } };
 
-export default async function Page() {
+/** On one's own computer the desk is a file beside it. Anywhere else it is somebody's, and opens for them; `?ornek` is the made-up life, for anyone. */
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [jar, h, q] = [await cookies(), await headers(), await searchParams];
+  const own = process.env.NODE_ENV !== 'production' && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h.get('host') ?? '');
+  const db = own ? null : back(), person = db && (await whoIs(new Request('http://masa', { headers: { cookie: jar.toString() } }), db)), me = db && person ? await about(db, person, readerOn()) : null;
+  const guest = !own && q.ornek !== undefined;
+  if (!own && !me && !guest) redirect('/start');
   const { world, calibration, commons } = planet();
-  const look = isPreview((await cookies()).get(PASS_COOKIE)?.value);
+  const look = isPreview(jar.get(PASS_COOKIE)?.value);
   return (
     <Dashboard
+      me={guest ? null : me}
+      guest={guest}
       village={{
         cell: OPEN_VILLAGE,
         seed: world.seed,

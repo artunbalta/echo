@@ -5,7 +5,7 @@ import { weave, withoutItem } from '../src/app/(village)/dashboard/journal.ts';
 import { alerts, empty, me, type Item, type Profile } from '../src/app/(village)/dashboard/memory.ts';
 import { envelopes, seal } from '../src/app/(village)/dashboard/seal.ts';
 import { saidDay, when, whenIn } from '../src/app/(village)/dashboard/when.ts';
-import { readNews, readPlans } from '../src/app/api/dashboard/plans.ts';
+import { readNews, readPlans, spoken } from '../src/app/api/dashboard/plans.ts';
 
 // Everybody here is invented.
 const T0 = +new Date(2026, 10, 4, 21, 0), DAY = 864e5, two = (n: number) => String(n).padStart(2, '0'), said = (s: string, back = false, from = T0) => { const w = when(s, from, back); if (!w) return '-'; const d = new Date(w.at); return w.day ? `${d.getMonth() + 1}/${d.getDate()}` + (w.clock ? ` ${two(d.getHours())}:${two(d.getMinutes())}` : '') : 'loose'; };
@@ -62,4 +62,11 @@ test('the calendar keeps nobody on the map, and only what is near rings', () => 
 test('a past being told is asked what they are after, once, and the same thing is not a goal and a date', async () => {
   const text = 'Gemi inşaatı okudum. Kendi atölyemi açmak istiyorum. Vizemi yarın halletmem lazım.', asked: string[] = [], ask = async (system: string) => { asked.push(system); return asked.length % 2 ? '3 | takvim | Vize işi | yarın | - | olacak\n2 | hedef | Atölye | - | - | olacak' : '2 | Kendi atölyesini açmak | -\n3 | Vize işini halletmek | -\n9 | Uydurma | -'; };
   assert.deepEqual((await readPlans(text, [], ask, true)).map((r) => [r.sort, r.title]), [['takvim', 'Vize işi'], ['hedef', 'Kendi atölyesini açmak']]); assert.equal(asked.length, 2); asked.length = 0; await readPlans(text, [], ask); assert.equal(asked.length, 1, 'a day is not asked it');
+});
+test('a row that points at the wrong sentence is put on the one that holds its words', () => {
+  const all = ['Adım Ozan.', "Eskişehir'de büyüdüm.", "Kerem'i burada tanıdım.", 'Perşembe günü saat üçte danışmanım Derya ile görüşeceğim.', 'Bir gün kendi atölyemi kurmak istiyorum.'];
+  for (const no of [1, 2, 3, 4, 9, NaN]) assert.equal(spoken(all, no, 'Danışmanla görüşme', 'Perşembe günü saat üçte', 'Derya'), all[3], String(no));
+  assert.equal(spoken(all, 5, 'Kendi atölyesini kurmak', '-', '-'), all[4]);
+  // One that is right stays, also where its time was said in the sentence before.
+  assert.equal(spoken(['Cumartesi boş.', 'Kerem ile yemek yiyoruz.'], 2, 'Kerem ile yemek', 'cumartesi', 'Kerem'), 'Kerem ile yemek yiyoruz.');
 });

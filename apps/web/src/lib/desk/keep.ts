@@ -1,0 +1,66 @@
+import 'server-only';
+import { createHash } from 'node:crypto';
+import { clientIp, hashIp } from '@/lib/rateLimit';
+import { back, secret, type Back, type Person } from './back';
+import { DESK, type Me } from './plans';
+import { taken, unseal } from './session';
+
+/** WHO IS ASKING, WHAT THEY HAVE LEFT, AND THEIR DESK (C151). Every route of the desk goes through here. */
+export const answer = (data: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', ...headers } });
+export const hidden = (s: string) => createHash('sha256').update('forenod\n' + s).digest('hex').slice(0, 32);
+
+/** Whoever the cookie says, looked up: a session that was ended, or somebody who left, is nobody. */
+export async function whoIs(req: Request, db: Back | null = back()): Promise<Person | null> {
+  const pass = db && unseal(taken(req.headers.get('cookie')), secret());
+  const p = pass ? await db.person(pass.uid) : null;
+  return p && p.v === pass!.v ? p : null;
+}
+
+const HOUR = 3_600_000, hour = (now: number) => new Date(Math.floor(now / HOUR) * HOUR).toISOString();
+/** A month is kept under the day it ends, so that whoever clears old counters does not clear this one. */
+export const month = (now = Date.now()) => { const d = new Date(now); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString(); };
+const ALWAYS = '2100-01-01T00:00:00.000Z';
+/** Tries from one address, or on one account, in an hour. Where they cannot be counted nobody is let in: a password is behind it. */
+export async function within(db: Back, bucket: string, key: string, most: number, now = Date.now()): Promise<boolean> {
+  try { return (await db.hit('masa-' + bucket, key, hour(now))) <= most; } catch { return false; }
+}
+export const addressOf = (req: Request) => hashIp(clientIp(req));
+
+export const used = (db: Back, id: string) => db.count('masa-kredi', hidden(id), month());
+export type Turn = { ok: true; giveBack: () => Promise<void>; used: number } | { ok: false; why: 'kredi' | 'yogun' };
+/**
+ * May this be read? `spend` is a page's first listening and costs a credit; the rest of that page's reading is part of it. So that nobody can
+ * read for nothing by never asking first, everything asked is also counted, by the hour and by the month, and for all of us by the day.
+ */
+export async function turn(db: Back, p: Person, spend: boolean, now = Date.now()): Promise<Turn> {
+  const { credits } = DESK[p.plan], key = hidden(p.id), free = credits === null, day = new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString();
+  try {
+    const [inHour, inMonth, today] = await Promise.all([db.hit('masa-saat', key, hour(now)), db.hit('masa-ay', key, month(now)), db.hit('masa-hepsi', 'hepsi', day)]);
+    if (inHour > (free ? 1500 : 240) || (!free && inMonth > credits * 14) || today > (Number(process.env.FORENOD_DAILY_READS) || 12_000)) return { ok: false, why: 'yogun' };
+    if (!spend) { const n = await used(db, p.id); return free || n <= credits ? { ok: true, giveBack: async () => {}, used: n } : { ok: false, why: 'kredi' }; }
+    const n = await db.hit('masa-kredi', key, month(now)), giveBack = () => db.back('masa-kredi', key, month(now)).catch(() => {});
+    if (!free && n > credits) { await giveBack(); return { ok: false, why: 'kredi' }; }
+    return { ok: true, giveBack, used: n };
+  } catch {
+    return { ok: false, why: 'yogun' };
+  }
+}
+
+export const deskOf = (id: string) => `kisi/${id}.json`;
+export interface Kept { profile: unknown; rev: number }
+/** A desk, and how many times it has been written. */
+export async function opened(db: Back, id: string): Promise<Kept> {
+  const [text, rev] = await Promise.all([db.read(deskOf(id)), db.count('masa-yazi', hidden(id), ALWAYS)]);
+  return { profile: text ? JSON.parse(text) : null, rev };
+}
+/** Written only over what the writer had seen. Another browser that wrote in between is not written over: the page gets both and makes one of them. */
+export async function kept(db: Back, id: string, profile: unknown, rev: number): Promise<{ ok: true; rev: number } | ({ ok: false } & Kept)> {
+  if ((await db.count('masa-yazi', hidden(id), ALWAYS)) === rev && (await db.hit('masa-yazi', hidden(id), ALWAYS)) === rev + 1) {
+    await db.write(deskOf(id), JSON.stringify(profile));
+    return { ok: true, rev: rev + 1 };
+  }
+  return { ok: false, ...(await opened(db, id)) };
+}
+export async function about(db: Back, p: Person, reader: boolean): Promise<Me> {
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p.id).catch(() => 0), reader, asked: p.asked, company: p.company };
+}

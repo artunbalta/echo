@@ -1,0 +1,32 @@
+import { first, isReading, reading, READINGS } from '@/app/api/dashboard/readers';
+import { fromHere } from '@/lib/fromHere';
+import { back } from '@/lib/desk/back';
+import { askCloud, readerOn } from '@/lib/desk/cloud';
+import { answer, turn, whoIs } from '@/lib/desk/keep';
+
+/** What a signed-in person told, read (C151). Counted before it is asked, and given back where it could not be answered. */
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+export async function POST(req: Request) {
+  if (!fromHere(req)) return answer({ error: 'yer' }, 403);
+  if (!readerOn()) return answer({ error: 'kapali' }, 503);
+  const type = new URL(req.url).searchParams.get('source'), db = back(), p = db && (await whoIs(req, db));
+  if (!db || !p) return answer({ error: 'giris' }, 401);
+  if (!isReading(type)) return answer({ error: 'eksik' }, 400);
+  const text = await req.text();
+  if (Buffer.byteLength(text) > READINGS[type]) return answer({ error: 'buyuk' }, 413);
+  let body: { things?: unknown };
+  try { body = JSON.parse(text); } catch { return answer({ error: 'eksik' }, 400); }
+  const go = await turn(db, p, first(type, body));
+  if (!go.ok) return answer({ error: go.why }, go.why === 'kredi' ? 402 : 429);
+  try {
+    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || type !== 'anla'));
+    if (read) return answer(read, 200, { 'X-Used': String(go.used) });
+    await go.giveBack();
+    return answer({ error: 'eksik' }, 400);
+  } catch (e) {
+    await go.giveBack();
+    console.warn('[masa] reading failed', type, (e as { status?: number }).status ?? (e as Error).name);
+    return answer({ error: 'okunamadi' }, 503);
+  }
+}
