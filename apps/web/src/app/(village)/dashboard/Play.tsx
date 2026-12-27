@@ -90,7 +90,6 @@ export function Play({
   scene,
   sample,
   save,
-  report,
   person,
   speak,
 }: {
@@ -100,7 +99,6 @@ export function Play({
   person: string;
   speak: (s?: Speech) => void;
   save: (i: Item) => boolean;
-  report: (i: Item) => void;
 }) {
   const list = profile.items.filter(canPlay);
   const n = list.find((x) => x.id === scene) || list[0];
@@ -108,9 +106,7 @@ export function Play({
   const [phase, set] = useState<Step>('start'),
     [turn, reveal] = useState<Turn>(),
     [history, remember] = useState<Past[]>([]);
-  const [plan, edit] = useState(''),
-    [saved, last] = useState<Item>(),
-    [auto, delegate] = useState(false);
+  const [auto, delegate] = useState(false);
   const feed = useRef<HTMLElement>(null);
   useEffect(() => {
     if (phase !== 'start')
@@ -158,8 +154,6 @@ export function Play({
     reveal(undefined);
     remember([]);
     set('start');
-    edit('');
-    last(undefined);
     delegate(false);
   }
   useEffect(() => {
@@ -172,8 +166,6 @@ export function Play({
     delegate(byAgent);
     set('writing');
     reveal(undefined);
-    edit('');
-    last(undefined);
     try {
       const t = await nextTurn(model, n, profile.name, other, place, previous, controller.signal);
       if (controller.signal.aborted) return;
@@ -184,11 +176,13 @@ export function Play({
     }
   }
   function choose(t: Turn, choice: number, by: Past['by']) {
-    remember([...history, { ...t, choice, by }]);
-    set('end');
+    const one = { ...t, choice, by };
+    remember([...history, one]);
+    // What they chose themselves is kept without being asked; what was played for them is not.
+    if (!keep(one)) set('end');
   }
   // The actor runs a whole episode. It never enters the human examples, even
-  // when the viewer pauses or rewinds. Only an explicit manual save calls save().
+  // when the viewer pauses or rewinds. Only what they chose themselves is kept.
   useEffect(() => {
     if (!auto || !turn) return;
     let timer: number | undefined;
@@ -211,13 +205,11 @@ export function Play({
     delegate(false);
     reveal(history[i]);
     remember(history.slice(0, i));
-    edit('');
-    last(undefined);
     set('select');
   }
   if (!n) return null;
   function keep(t: Past) {
-    if (t.by !== 'Sen' || !n) return;
+    if (t.by !== 'Sen' || !n) return false;
     const count = profile.items.filter((x) => x.kind === 'plays' && x.links.includes(n.id)).length;
     const play: Item = {
       episode: n.id,
@@ -227,14 +219,15 @@ export function Play({
       kind: 'plays',
       at: new Date().toISOString(),
       title: n.title.slice(0, 80) + ' · Prova ' + (count + 1),
-      text: t.question + '\n' + t.lines[t.choice] + (plan ? '\nPlanım — ' + plan : ''),
+      text: t.question + '\n' + t.lines[t.choice],
       links: ['me', n.id],
       choice: t.choice,
     };
     if (save(play)) {
-      last(play);
       set('saved');
+      return true;
     }
+    return false;
   }
   return (
     <section className="gamePane">
@@ -346,20 +339,9 @@ export function Play({
               </p>
             )}
             {phase === 'end' && latest.by === 'Sen' && (
-              <>
-                <label>
-                  Gerçekte ne yapmayı düşünüyorsun?
-                  <input
-                    maxLength={520}
-                    value={plan}
-                    placeholder="İsteğe bağlı"
-                    onChange={(e) => edit(e.target.value)}
-                  />
-                </label>
-                <button className="solid" onClick={() => keep(latest)}>
-                  Seçimi hafızaya ekle
-                </button>
-              </>
+              <button className="subtle" onClick={() => keep(latest)}>
+                Tekrar kaydet
+              </button>
             )}
             {phase === 'saved' && (
               <>
@@ -367,11 +349,7 @@ export function Play({
                   <Check />
                   Prova kaydedildi
                 </h2>
-                {saved && profile.items.some((x) => x.id === saved.id) && (
-                  <button className="subtle" onClick={() => report(saved)}>
-                    Gerçek sonucu ekle
-                  </button>
-                )}
+                <p>Gerçekte ne yaptığını anlattığında ikisini yan yana koyarım.</p>
               </>
             )}
             {history.length === rounds ? (

@@ -7,6 +7,7 @@ import { facts, readDay, WISHES, wishes, type Said, type Self, type Stand, type 
 import { prize, type Contest } from './hours';
 import { ACTS, Memory, wit, type Act, type Advice } from './life';
 import type { Item, Profile } from './memory';
+import { past, type Past } from './past';
 import { FIELDS, type Field, type Road } from './crossroads';
 import { chance, times, weigh, type Asker, type Bundle, type Weighed } from './weigh';
 
@@ -15,20 +16,27 @@ export type Thought = { wish: Wish; stand: Stand; times: number; first: number; 
 export type Close = { name: string; month: number };
 /** How they are, out of their own pages. */
 export type State = { days: number; mood?: number; before?: number; line: string; why: string[]; curve: { at: number; mood: number }[]; close: Close[]; lifts: { act: Act; lift: number; n: number }[]; late?: number; apart?: number; lift?: number; share: number; week: number; /** The one they love, and what goes with their days together. */ with?: { name: string; lift: number } };
-export type Listened = { self: Self; thoughts: Thought[]; state: State; hint?: Advice; quiet?: Advice; undone?: Advice };
+export type Listened = { self: Self; thoughts: Thought[]; state: State; hint?: Advice; quiet?: Advice; undone?: Advice; /** What they told of everything before the diary. */ past?: Past };
 
 const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / Math.max(1, v.length), one = (x: number) => x.toFixed(1).replace('.', ','), when = (n: Item) => Date.parse(n.at) || 0;
 /** Read everything they have, oldest first. `deaf` is what they told us we had misheard. */
 export function listen(p: Profile, now: number): Listened {
-  const items = p.items.filter((n) => when(n) && when(n) <= now + DAY).sort((a, b) => when(a) - when(b)), people = p.items.filter((n) => n.kind === 'people' && n.id !== 'me').map((n) => n.title), self: Self = {}, thoughts = new Map<Wish, Thought>();
+  const items = p.items.filter((n) => !n.filled && when(n) && when(n) <= now + DAY).sort((a, b) => when(a) - when(b)), people = p.items.filter((n) => n.kind === 'people' && n.id !== 'me').map((n) => n.title), self: Self = {}, thoughts = new Map<Wish, Thought>(); let told: Past | undefined;
+  // The story first: whatever a page or a CV says after it is newer.
+  const story = p.items.find((n) => n.story && n.text); if (story) { told = past(story.text, new Date(when(story) || now).getFullYear(), people); Object.assign(self, told.self); for (const w of told.said) hold(thoughts, w, { ...story, at: new Date(when(story) || now).toISOString() }); }
   for (const n of items) {
+    if (n.story) continue;
     const own = ['career', 'education', 'skills'].includes(n.kind); if (!own && !TOLD.includes(n.kind)) continue;
     const said = n.kind === 'meetings' ? '' : (own ? n.title + '. ' : '') + n.text, f = facts(said, new Date(when(n)).getFullYear(), own && n.kind !== 'skills'); if (n.kind === 'career') f.works = true;
     Object.assign(self, f);
     for (const w of own ? [] : wishes(n.text)) hold(thoughts, w, n);
   }
   const kept = [...thoughts.values()].filter((t) => !OFF.has(t.stand) && (t.own || t.times > 1) && now - t.last < 120 * DAY && t.last > (p.deaf?.[t.wish] ?? 0)).sort((a, b) => weight(b, now) - weight(a, now));
-  return { self, thoughts: kept, ...how(items.filter((n) => n.kind === 'journal'), people, now) };
+  const h = how(items.filter((n) => n.kind === 'journal'), people, now); if (told && h.state.days < 3) greet(h.state, told); return { self, thoughts: kept, ...h, ...(told ? { past: told } : {}) };
+}
+/** Before there are three pages to go by, how somebody is comes from what they told. */
+function greet(s: State, t: Past) {
+  s.line = t.line || 'Seni dinliyorum.'; s.why = []; if (t.hard[0]) s.why.push('Seni zorlayan: “' + t.hard[0] + '”');
 }
 /** Let go, or already done: nothing left to weigh. */
 const OFF = new Set<Stand>(['vazgecti', 'oldu']);
@@ -88,7 +96,7 @@ export const batch = (b: Bundle, l: Listened, now: number, k: number, n = 1000) 
 
 // ── saying it ─────────────────────────────────────────────────────────────────────────
 export type Card = { wish: Wish; name: string; stand: Stand; times: number; last: number; head: string; if: string; not: string; first: string; road?: Road; quote: string; id: string };
-export type Ahead = { state: State; hint?: Advice; quiet?: Advice; undone?: Advice; self: Self; missing: string[]; cards: Card[]; stay?: { line: string; sum: Sum }; sums: Sum[]; lives: number };
+export type Ahead = { state: State; hint?: Advice; quiet?: Advice; undone?: Advice; self: Self; missing: string[]; cards: Card[]; stay?: { line: string; sum: Sum }; sums: Sum[]; lives: number; past?: Past };
 /** 58’i, 40’ı, 33’ü: how a number is read out loud decides its ending. */
 const ending = (n: number) => '’' + (n % 10 ? ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n % 10] : n === 100 ? 'ü' : ['ı', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'][n / 10]);
 const pc = (x: number) => '%' + Math.round(x * 100), of100 = (x: number) => Math.round(x * 100) + ending(Math.round(x * 100)), gapWord = (x: number) => (Math.abs(x) < 0.015 ? 'aynı' : pc(Math.abs(x)) + (x < 0 ? ' geride' : ' ileride')), flat = (t: Turn) => t.lo < 0 && t.hi > 0;
@@ -122,6 +130,6 @@ export function say(b: Bundle & { turns: Turns }, l: Listened, sums: Sum[], now:
     cards.push({ ...c, head: head + '.', if: yes, not: no, first });
   }
   const missing = [l.self.born ? '' : 'yaşın', l.self.field ? '' : 'okuduğun alan'].filter(Boolean);
-  return { state: l.state, hint: l.hint, quiet: l.quiet, undone: l.undone, self: l.self, missing, cards, sums, lives: sums.reduce((s, x) => s + x.lives, 0), stay: is && { sum: is, line: 'Beş yıl sonra ortadaki hayatta kazancın bugünkünün ' + times(is.pay[5][1]) + '.' + (l.self.home ? '' : ' 100 hayattan ' + of100(is.pair[5]) + ' biriyle yaşıyor.') } };
+  return { state: l.state, hint: l.hint, quiet: l.quiet, undone: l.undone, self: l.self, past: l.past, missing, cards, sums, lives: sums.reduce((s, x) => s + x.lives, 0), stay: is && { sum: is, line: 'Beş yıl sonra ortadaki hayatta kazancın bugünkünün ' + times(is.pay[5][1]) + '.' + (l.self.home ? '' : ' 100 hayattan ' + of100(is.pair[5]) + ' biriyle yaşıyor.') } };
 }
 const cap = (s: string) => s[0].toLocaleUpperCase('tr-TR') + s.slice(1);

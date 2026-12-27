@@ -1,6 +1,9 @@
-import { lower, uid, type Item, type Profile } from './memory';
+import { lower, me, tieKey, uid, type Item, type Profile } from './memory';
 import { names } from './hear';
+import { apart, pairs, past, type Past } from './past';
+import { gist, merge } from './gist';
 import { askNearby, nearby } from './nearby';
+import { dated, saidOn, waiting, type Found, type News, type Plan } from './agenda';
 
 export type Extracted = {
   baslik: string;
@@ -8,6 +11,10 @@ export type Extracted = {
   yerler: string[];
   projeler: string[];
   baglar: { a: string; b: string; cumle: string }[];
+  /** Only a story has these: what was studied and what they do. */
+  okul?: string;
+  is?: string;
+  roller?: Record<string, string>;
 };
 const clean = (text: string) =>
   lower(text)
@@ -50,6 +57,11 @@ const mentioned = (words: string[], key: string) =>
     );
   });
 const contains = (s: string, part: string) => (' ' + clean(s) + ' ').includes(' ' + clean(part) + ' ');
+
+/** What the story itself says, by rule and at once: the map fills while they are still talking. */
+export function fromStory(t: Past): Extracted {
+  return { baslik: '', kisiler: t.people, yerler: t.places, projeler: t.projects, baglar: [], okul: t.school, is: t.job, roller: t.roles };
+}
 
 export async function understand(text: string, signal: AbortSignal, known: string[] = []): Promise<Extracted[]> {
   // On the live site there is no model beside the page, so the rules read the names and nothing is sent.
@@ -102,13 +114,16 @@ export function organize(p: Profile, entry: Item, parts: Extracted[]): Profile {
     const candidates = [...p.items, ...created].filter((i) => i.kind === kind);
     const alias = candidates.filter((i) => kind === 'people' && clean(i.title).startsWith(key + ' '));
     if (alias.length > 1 && !candidates.some((i) => clean(i.title) === key)) return;
-    let node = candidates.find((i) => clean(i.title) === key) || alias[0];
+    // "Ablam" is Defne once they have said that Defne is their sister.
+    const role = title.slice(0, -1) + 'n',
+      kin = kind === 'people' && title.endsWith('m') ? candidates.filter((i) => i.text === role) : [];
+    let node = candidates.find((i) => clean(i.title) === key) || (kin.length === 1 ? kin[0] : undefined) || alias[0];
     if (!node) {
       node = {
         id: 'u-' + uid(),
         title,
         kind,
-        text: '',
+        text: (kind === 'people' && parts.find((r) => r.roller?.[title])?.roller?.[title]) || '',
         links: [],
         src: entry.src,
         at: entry.at,
@@ -119,9 +134,26 @@ export function organize(p: Profile, entry: Item, parts: Extracted[]): Profile {
     used.set(node.id, node);
     if (kind === 'people') people.set(key, node);
   };
+  // Its name is ours, not a word of the text, so it is not looked for there.
+  const put = (title: string, kind: Item['kind']) => {
+    const node = [...p.items, ...created].find((i) => i.kind === kind && clean(i.title) === clean(title)) ?? {
+      id: 'u-' + uid(),
+      title,
+      kind,
+      text: '',
+      links: [],
+      src: entry.src,
+      at: entry.at,
+      derived: true,
+    };
+    if (!p.items.includes(node) && !created.includes(node)) created.push(node);
+    used.set(node.id, node);
+  };
   for (const r of parts) {
     for (const name of r.yerler) add(name, 'places');
     for (const name of r.projeler) add(name, 'projects');
+    if (r.okul) put(r.okul, 'education');
+    if (r.is) put(r.is, 'career');
     for (const name of [...r.kisiler, ...r.baglar.flatMap((b) => [b.a, b.b])]) add(name, 'people');
   }
   const ties: NonNullable<Item['ties']> = [];
@@ -156,12 +188,128 @@ export function organize(p: Profile, entry: Item, parts: Extracted[]): Profile {
   return prune({ ...p, items: [updated, ...created, ...p.items.filter((n) => n.id !== entry.id)] });
 }
 
+/** What the mind says there is (`api/dashboard/mind.ts`). */
+export type Understood = { things: { name: string; sort: 'kisi' | 'okul' | 'alan' | 'is' | 'yer' | 'topluluk'; as: string[]; who?: string }[]; ties: { a: string; b: string; how: string; quote: string }[] };
+const SHELF: Record<Understood['things'][number]['sort'], Item['kind']> = { kisi: 'people', okul: 'education', alan: 'skills', is: 'projects', yer: 'places', topluluk: 'groups' };
+const YOU = /^(Annem|Babam|Ablam|Abim|Kardeşim|Eşim|Oğlum|Kızım|Sevgilim|Teyzem|Dayım|Halam|Amcam|Dedem)$/;
+/** "Alp Bosch'a girdi": two names already known, side by side, are not a first name and a surname. */
+export function comma(text: string, known: string[]) {
+  const names = [...new Set(known)].filter((n) => n.length > 1 && /^\p{Lu}/u.test(n)), whole = new Set(names.map(clean)), esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); if (names.length < 2) return text;
+  const one = names.map(esc).sort((a, b) => b.length - a.length).join('|');
+  return text.replace(new RegExp(`(?<![\\p{L}\\d])(${one}) (?=(${one})(?![\\p{L}\\d]))`, 'gu'), (m, a, b) => (a === b || whole.has(clean(a + ' ' + b)) ? m : a + ', '));
+}
+/** The whole text read by the person's own computer, or nothing where there is no such reader. */
+export async function comprehend(text: string, signal: AbortSignal, known: string[], sofar: (u: Understood) => void, self = '', who: (name: string) => string = () => ''): Promise<Understood | null> {
+  if (!nearby()) return null;
+  const all: Understood = { things: [], ties: [] }, ask = async (body: object) => { const r = await askNearby('anla', { headers: { 'Content-Type': 'application/json', 'x-forenod': 'local' }, cache: 'no-store', body: JSON.stringify(body), signal }); if (!r.ok) throw Error('anla'); return r.json(); };
+  // A long life is read a few pages at a time, each with everybody met before it.
+  for (let rest = text.trim(); rest; ) {
+    const end = rest.length <= 6500 ? rest.length : Math.max(rest.slice(0, 6500).lastIndexOf('. ') + 1, rest.slice(0, 6500).lastIndexOf('\n'), 4000), part = comma(rest.slice(0, end), [...all.things.map((t) => t.name), ...known]); rest = rest.slice(end).trim();
+    // Whoever is known goes along with who they are: "bizde" on an ordinary day is the company told about on the first.
+    const { things } = (await ask({ text: part, known: [...new Map([...known.map((n) => [n, who(n)]), ...all.things.map((t) => [t.name, t.who ?? ''])] as [string, string][])].map(([n, w]) => (w ? `${n} (${w.replace(/[()]/g, '').slice(0, 90)})` : n)), pairs: pairs(part), two: pairs(part).filter((x) => apart(part, x)), self })) as Pick<Understood, 'things'>;
+    for (const t of things) { const had = all.things.find((x) => x.name === t.name && x.sort === t.sort); if (had) { had.as = [...new Set([...had.as, ...t.as])]; had.who ||= t.who; } else all.things.push(t); }
+    sofar(all); const { ties } = (await ask({ text: part, things, two: pairs(part).filter((x) => apart(part, x)) })) as Pick<Understood, 'ties'>; all.ties.push(...ties); if (rest) sofar(all);
+  }
+  return all;
+}
+/** Same name, or one of the ways it was written; a first name alone is the one person who has it. */
+function meet(all: Item[], kind: Item['kind'], name: string, as: string[] = []) {
+  const key = clean(name), same = all.filter((n) => n.kind === kind), by = (k: string) => same.find((n) => clean(n.title) === k) ?? same.find((n) => n.aka?.some((x) => clean(x) === k)), hit = by(key) ?? as.map((x) => by(clean(x))).find(Boolean);
+  if (hit || kind !== 'people') return hit;
+  const longer = same.filter((n) => clean(n.title).startsWith(key + ' ')), shorter = same.filter((n) => !clean(n.title).includes(' ') && key.startsWith(clean(n.title) + ' '));
+  return longer.length === 1 ? longer[0] : !longer.length && shorter.length === 1 && as.some((x) => clean(x) === clean(shorter[0].title)) ? shorter[0] : undefined;
+}
+/** One entry's people, places and ties put into the memory in place of whatever was made of that entry before. `kin` are those who are only ever "annem". */
+export function weave(p: Profile, entry: Item, u: Understood, kin: string[] = [], done = true): Profile {
+  const auto = new Set(entry.autoLinks ?? []), filled = p.items.filter((n) => n.filled), others = p.items.filter((n) => n.id !== entry.id && !n.filled), held = new Set(others.flatMap((n) => [...n.links, ...(n.ties ?? []).flatMap((t) => [t.a, t.b])]));
+  // What only this entry's earlier reading made is made anew; what they named, saved or met elsewhere stays.
+  const base = others.filter((n) => !(auto.has(n.id) && n.derived && !n.named && !held.has(n.id) && !p.saved.includes(n.id) && !n.links.length)), gone = others.filter((n) => !base.includes(n)), created: Item[] = [], at = new Map<string, Item[]>(), no = new Set((p.not ?? []).map(clean)), right = (s: string) => p.fixes?.find((f) => clean(f.from) === clean(s))?.to ?? s;
+  // One name they corrected into two is two people.
+  const each = [...u.things, ...kin.filter((k) => YOU.test(k)).map((name) => ({ name, sort: 'kisi' as const, as: [name], who: '' }))].flatMap((t) => { const to = right(t.name), all = t.sort === 'kisi' ? several(to) : [to]; return all.map((name) => ({ ...t, from: t.name, name, as: all.length > 1 ? [name] : t.as })); });
+  for (const t of each) {
+    const name = t.name.trim().slice(0, 80), kind = SHELF[t.sort], key = clean(name); if (key.length < 2 || ignored.has(key) || no.has(key) || no.has(clean(t.from)) || key === clean(p.name)) continue;
+    // "Annem" is nobody of her own once her name was said as such.
+    if (YOU.test(t.name) && u.things.some((x) => x.who && clean(x.who).split(' ').includes(clean(t.name).slice(0, -1) + 'n'))) continue;
+    let node = meet([...created, ...base], kind, name, t.as); const aka = [...new Set([...(node?.aka ?? []), ...t.as.map((x) => x.replace(/['’].*$/, ''))])].slice(0, 12);
+    if (!node) { const was = meet(gone, kind, name, t.as); node = { id: was && !created.some((n) => n.id === was.id) ? was.id : 'u-' + uid(), title: name, kind, text: t.who ?? '', links: [], src: entry.src, at: entry.at, derived: true, aka }; created.push(node); }
+    else { const better = { ...node, aka, title: !node.named && node.derived && clean(name).startsWith(clean(node.title) + ' ') ? name : node.title, text: node.text || t.who || '' }; const i = created.indexOf(node); if (i >= 0) created[i] = better; else base[base.indexOf(node)] = better; for (const [k, v] of at) at.set(k, v.map((x) => (x === node ? better : x))); node = better; }
+    at.set(t.from, [...(at.get(t.from) ?? []), node]);
+  }
+  const ties: NonNullable<Item['ties']> = [], end = (n: string) => (n === 'ben' ? [me] : (at.get(n) ?? []).map((x) => x.id));
+  for (const t of u.ties) for (const a of end(t.a)) for (const b of end(t.b)) { if (a === b || ties.some((x) => tieKey(x.a, x.b) === tieKey(a, b))) continue; ties.push({ a, b, quote: t.quote.slice(0, 460), ...(t.how ? { as: t.how.slice(0, 40) } : {}) }); }
+  const used = [...new Set([...at.values()].flat().map((n) => n.id))], fixed = entry.links.filter((id) => !auto.has(id)), autoLinks = used.filter((id) => !fixed.includes(id));
+  return prune({ ...p, items: [{ ...entry, ...(done ? { analysis: 'done' as const, read: READER, todo: undefined } : {}), ties, autoLinks, links: [...fixed, ...autoLinks], title: entry.autoTitle && done ? opening(entry.text) : entry.title }, ...created, ...filled, ...base] });
+}
+const opening = (t: string) => { const s = t.trim().split(/(?<=[.!?…])\s+|\n/)[0].replace(/[.!…]+$/, ''); return s.length <= 52 ? s : s.slice(0, 52).replace(/\s+\S*$/, '') + '…'; };
+/** What an entry is already understood to say, so that a line added to it is read on its own. */
+export function remembered(p: Profile, entry: Item): Understood {
+  const back = Object.fromEntries(Object.entries(SHELF).map(([k, v]) => [v, k])) as Record<string, Understood['things'][number]['sort']>, ids = new Set([...(entry.autoLinks ?? []), ...(entry.ties ?? []).flatMap((t) => [t.a, t.b])]), mine = p.items.filter((n) => ids.has(n.id) && back[n.kind]), name = (id: string) => (id === me ? 'ben' : mine.find((n) => n.id === id)?.title);
+  return { things: mine.map((n) => ({ name: n.title, sort: back[n.kind], as: n.aka?.length ? n.aka : [n.title], who: n.text || undefined })), ties: (entry.ties ?? []).flatMap((t) => { const a = name(t.a), b = name(t.b); return a && b ? [{ a, b, how: t.as ?? '', quote: t.quote }] : []; }) };
+}
+/** "Ada ve Bora" is two. */
+export const several = (name: string) => name.split(/\s+ve\s+|\s*[,&]\s*/u).map((s) => s.trim()).filter(Boolean);
+/** By rule and at once: while they are still talking, and where there is no other reader. A diary also names people nobody would know for a name. */
+export function glance(entry: Pick<Item, 'story' | 'at'>, text: string, known: string[]): Understood {
+  const u = gist(text, new Date(entry.at).getFullYear()), met = new Set(known.map(clean)), n = names(text, known).people.filter((x) => !entry.story || met.has(clean(x)));
+  return merge(u, { things: n.filter((x) => !u.things.some((t) => clean(t.name).split(' ')[0] === clean(x).split(' ')[0])).map((name) => ({ name, sort: 'kisi' as const, as: [name] })), ties: [] });
+}
+/** Who somebody is, as the desk would say it to itself: "yakın arkadaşın; Lund Üniversitesi". By this a name heard wrong is known for whose it is. */
+export function whois(p: Profile, name: string): string {
+  const n = p.items.find((x) => x.title === name && !x.story && x.kind !== 'journal'); if (!n) return ''; const by = new Map(p.items.map((x) => [x.id, x.title])), to = p.items.flatMap((x) => x.ties ?? []).flatMap((t) => (t.a === n.id ? [t.b] : t.b === n.id ? [t.a] : [])).filter((i) => i !== me && by.has(i)).map((i) => by.get(i)!);
+  return [n.derived ? n.text.slice(0, 40) : '', ...new Set(to)].filter(Boolean).slice(0, 4).join('; ');
+}
+/** Everybody and everything met anywhere but in this entry, for the reader to know them by. */
+export const met = (p: Profile, entry: Item) => { const own = new Set(entry.autoLinks ?? []), other = new Set(p.items.filter((n) => n.id !== entry.id && !n.filled).flatMap((n) => n.links)); return p.items.filter((n) => ['people', 'education', 'projects', 'groups', 'places'].includes(n.kind) && (n.named || !own.has(n.id) || other.has(n.id))).map((n) => n.title).slice(0, 80); };
+/** Who among them know one another, as the rules hear it, where the reader left it out. */
+export function among(u: Understood, quick: Understood): Understood['ties'] {
+  const people = u.things.filter((t) => t.sort === 'kisi'), who = (n: string) => { const k = clean(n), at = people.find((t) => clean(t.name) === k); if (at) return at.name; const long = people.filter((t) => clean(t.name).startsWith(k + ' ')); return long.length === 1 ? long[0].name : undefined; };
+  return quick.ties.flatMap((t) => { const a = who(t.a), b = who(t.b); return a && b && a !== b ? [{ ...t, a, b }] : []; });
+}
+/** What a page puts on the calendar and says of what was on it, or nothing where there is no reader. Each telling has its own day: "tomorrow" is counted from there. */
+async function book(p: Profile, entry: Item, jobs: string[] | undefined, signal: AbortSignal): Promise<{ plans: Plan[]; news: News[] } | null> {
+  if (!nearby()) return null; const out = { plans: [] as Plan[], news: [] as News[] }, known = met(p, entry).map((n) => { const w = whois(p, n); return w ? `${n} (${w.replace(/[()]/g, '').slice(0, 60)})` : n; }), first = Date.parse(entry.at) || 0;
+  for (const part of jobs ? jobs.map((text) => ({ text, at: first })) : (entry.parts ?? [{ text: entry.text, at: first }])) for (let rest = part.text.trim(); rest; ) {
+    const end = rest.length <= 5200 ? rest.length : Math.max(rest.slice(0, 5200).lastIndexOf('. ') + 1, rest.slice(0, 5200).lastIndexOf('\n'), 3200), text = rest.slice(0, end), at = part.at > 1e9 ? part.at : first; rest = rest.slice(end).trim();
+    const open = waiting(p, { ...entry, at: new Date(at).toISOString() }), r = await askNearby('defter', { headers: { 'Content-Type': 'application/json', 'x-forenod': 'local' }, cache: 'no-store', body: JSON.stringify({ text, known, today: saidOn(at), open: open.map((o) => o.line), story: !!entry.story }), signal }); const found = (await r.json()) as Found; if (!r.ok || !Array.isArray(found.plans) || !Array.isArray(found.news)) throw Error('defter');
+    const f = dated(found, at, open); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title))); out.news.push(...f.news);
+  }
+  return out;
+}
+/** An entry read to its end. `put` is given the memory as it stands whenever more of it is understood. */
+export async function read(now: () => Profile, id: string, signal: AbortSignal, put: (p: Profile) => void): Promise<void> {
+  const at = () => now().items.find((n) => n.id === id), entry = at(); if (!entry) return;
+  const on = (entry.read ?? 0) >= READER && !!entry.todo?.length, had: Understood = on ? remembered(now(), entry) : { things: [], ties: [] }, jobs = on ? entry.todo! : [entry.text], known = [...new Set([...had.things.map((t) => t.name), ...met(now(), entry)])], kin = past(entry.text, new Date(entry.at).getFullYear()).people;
+  const quick = jobs.map((j) => glance(entry, j, known)).reduce(merge, had), save = (u: Understood, done: boolean, failed = false) => { const e = at(); if (!e || signal.aborted || e.text !== entry.text) return; const p = weave(now(), e, u, entry.story ? kin : [], done); put(failed ? { ...p, items: p.items.map((n) => (n.id === id ? { ...n, analysis: 'failed' } : n)) } : p); };
+  // Read to its end before: what was understood then stands until all of it has been read again, and stays where it cannot be.
+  const again = !!entry.read && !on; let all = had;
+  try {
+    // The calendar first: it is short, and tomorrow may be on it. What the rules saw stands until then, and is not what the rest waits for.
+    const write = async () => {
+      const b = await book(now(), entry, on ? jobs : undefined, signal).catch(() => undefined), e = at(); if (!b || signal.aborted || !e || e.text !== entry.text) return b !== undefined;
+      const had = on ? { plans: (e.plans ?? []).filter((x) => !jobs.some((j) => j.includes(x.quote))), news: e.news ?? [] } : { plans: [], news: [] }; put({ ...now(), items: now().items.map((n) => (n.id === id ? { ...n, plans: [...had.plans, ...b.plans], news: [...had.news, ...b.news] } : n)) }); return true;
+    };
+    const wrote = await write(); if (signal.aborted) return;
+    for (const job of jobs) {
+      const more = await comprehend(job, signal, known, (u) => { if (again) return; const m = merge(all, u); save({ things: m.things, ties: [...m.ties, ...quick.ties] }, false); }, now().name === 'Ben' ? '' : now().name, (n) => whois(now(), n));
+      // No reader stands beside this page: what the rules see is all there is.
+      if (!more) return save(quick, true); all = merge(all, more);
+    }
+    if (!wrote) await write();
+    save({ things: all.things, ties: [...all.ties, ...among(all, quick)] }, true);
+  } catch {
+    const e = at(); if (signal.aborted || !e) return;
+    if (!again) save(quick, false, true); else if (e.text === entry.text) put({ ...now(), items: now().items.map((n) => (n.id === id ? { ...n, analysis: 'failed' as const } : n)) });
+  }
+}
+/** Raised when the reader gets better, so that what it read before is read again. */
+export const READER = 5;
 export function withoutItem(p: Profile, id: string) {
   return prune(p, id);
 }
 function prune(p: Profile, id?: string) {
   const gone = new Set(id ? [id] : []);
-  const referenced = new Set(p.items.filter((n) => n.id !== id).flatMap((n) => n.links));
+  // What the desk wrote on the calendar keeps nobody on the map: it is made anew from the pages that do.
+  const referenced = new Set(p.items.filter((n) => n.id !== id && !n.filled).flatMap((n) => n.links));
   for (const n of p.items)
     if (n.derived && !referenced.has(n.id) && !p.saved.includes(n.id) && !n.links.length) gone.add(n.id);
   return {

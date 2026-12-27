@@ -13,9 +13,7 @@ export default function PersonalWorld({
   scene,
   select,
   save,
-  report,
   exit,
-  add,
 }: {
   village: ComponentProps<typeof Village>;
   profile: Profile;
@@ -23,9 +21,7 @@ export default function PersonalWorld({
   scene: string;
   select: (id: string) => void;
   save: (i: Item) => boolean;
-  report: (i: Item) => void;
   exit: () => void;
-  add: () => void;
 }) {
   const [panel, open] = useState<'people' | 'stories' | 'profile' | ''>('');
   const [chosen, focus] = useState(''),
@@ -123,7 +119,6 @@ export default function PersonalWorld({
                 scene={n.id}
                 person={who?.title || 'Yol arkadaşı'}
                 speak={speak}
-                report={report}
                 save={save}
               />
             ) : (
@@ -169,11 +164,6 @@ export default function PersonalWorld({
                   ))}
                 {((panel === 'people' && !people.length) || (panel === 'stories' && !stories.length)) && (
                   <p>Sağ alttaki mikrofondan gününü anlat. Tanıştığın insanlar ve anılar burada belirecek.</p>
-                )}
-                {panel !== 'profile' && (
-                  <button className="subtle" onClick={add}>
-                    Kayıt ekle
-                  </button>
                 )}
               </>
             )}

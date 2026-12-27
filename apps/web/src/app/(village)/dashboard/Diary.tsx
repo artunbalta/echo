@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Square, LoaderCircle, PenLine, X, Undo2 } from 'lucide-react';
+import { CalendarCheck2, Mail, Mic, Square, LoaderCircle, PenLine, X, Undo2 } from 'lucide-react';
+import type { Plan } from './agenda';
 import type { Item } from './memory';
+import { TOPICS, type Past, type Topic } from './past';
 import { useVoice } from './useVoice';
 import { whose } from './voice';
 import type { Card } from './ahead';
 
+/** What of it went where, in a line. */
+function wrote(plans: Plan[]): string {
+  const n = (k: Plan['sort'][]) => plans.filter((p) => k.includes(p.sort)).length, all: [number, string][] = [[n(['gorusme', 'takvim']), 'takvimine'], [n(['hedef']), 'hedeflerine'], [n(['karar']), 'kararlarına'], [n(['fikir']), 'fikirlerine']], some = all.filter(([k]) => k), s = some.map(([k, w]) => w + ' ' + k + ' şey').join(', ') + ' yazdım.';
+  return s[0].toLocaleUpperCase('tr-TR') + s.slice(1);
+}
 export function Diary({
   save,
   undo,
@@ -13,6 +20,19 @@ export function Diary({
   cards,
   more,
   visible,
+  first,
+  tell,
+  untell,
+  telling,
+  setTelling,
+  past,
+  lives,
+  example,
+  middle,
+  card,
+  people,
+  names,
+  talking,
 }: {
   save: (s: string, by: Item['src']) => boolean;
   undo: () => void;
@@ -22,19 +42,60 @@ export function Diary({
   cards: Card[];
   more: () => void;
   visible: boolean;
+  /** Nothing has been said here yet: it begins with who they are. */
+  first: boolean;
+  /** Everything so far of the story being told; `done` when they have finished. */
+  tell?: (text: string, by: Item['src'], done: boolean) => boolean;
+  untell: () => void;
+  telling: boolean;
+  setTelling: (on: boolean) => void;
+  past?: Past;
+  lives: number;
+  example: () => void;
+  /** On the map, where there is room to be asked in. */
+  middle: boolean;
+  /** Everything of them on one page, where it is put right and added to. */
+  card: () => void;
+  people: number;
+  /** The names a careful listener should expect. */
+  names: () => string[];
+  talking: (on: boolean) => void;
 }) {
   const [writing, pen] = useState(false),
     [words, write] = useState(''),
     [failed, fail] = useState(''),
-    [dismissed, hide] = useState('');
+    [dismissed, hide] = useState(''),
+    [skipped, skip] = useState(false);
+  const open = !!tell && (telling || (first && !skipped)),
+    // What is being told is settled when they begin: a story exists from its first sentence on.
+    mode = useRef<'gecmis' | 'gun'>('gun'),
+    teller = useRef(tell);
+  teller.current = tell;
   const current = useRef(save);
   current.current = save;
-  const voice = useVoice((text, by) => {
-    if (!current.current(text, by)) return false;
-    hide('');
-    return true;
-  });
+  const voice = useVoice(
+    (text, by) => {
+      if (!(mode.current === 'gecmis' ? teller.current?.(text, by, true) : current.current(text, by))) return false;
+      if (mode.current === 'gecmis') setTelling(false);
+      hide('');
+      return true;
+    },
+    (text) => {
+      if (mode.current === 'gecmis') teller.current?.(text, 'Ses', false);
+    },
+    { names },
+  );
+  function speak() {
+    if (state === 'idle' || state === 'error') mode.current = open ? 'gecmis' : 'gun';
+    void voice.start();
+  }
+  function drop() {
+    voice.cancel();
+    if (mode.current === 'gecmis') untell();
+    setTelling(false);
+  }
   const { state, seconds, active, busy } = voice;
+  useEffect(() => talking(active || busy), [active || busy]);
   const saved = entry && entry.analysis !== 'pending' && !cards.length ? entry.id : '';
   useEffect(() => {
     if (!saved) return;
@@ -49,18 +110,44 @@ export function Diary({
   function keep() {
     const s = words.trim();
     if (!s) return;
-    if (!current.current(s, 'El ile')) return fail('Kaydedilemedi. Depolama alanını kontrol et.');
+    if (!(open ? teller.current?.(s, 'El ile', true) : current.current(s, 'El ile'))) return fail('Kaydedilemedi. Depolama alanını kontrol et.');
     write('');
     fail('');
     pen(false);
+    setTelling(false);
     hide('');
   }
   // A browser that cannot hear still has the keyboard, and a phone's keyboard has a microphone of its own.
   const mute = voice.way === 'none';
-  const title = active ? 'Bitir ve günlüğe kaydet' : state === 'error' ? 'Tekrar dene' : mute ? 'Günlüğü yaz' : 'Günlüğünü anlat';
+  const story = active || busy ? mode.current === 'gecmis' : open;
+  const title = active ? (story ? 'Bitir' : 'Bitir ve günlüğe kaydet') : state === 'error' ? 'Tekrar dene' : story ? (mute ? 'Kendini yaz' : 'Kendini anlat') : mute ? 'Günlüğü yaz' : 'Günlüğünü anlat';
   if (!visible && state === 'idle' && !writing) return null;
+  if (open && middle && state === 'idle' && !writing)
+    return (
+      <section className="begin" aria-label="Kendini anlat">
+        <h1>{past ? 'Devam et.' : 'Kendini anlat.'}</h1>
+        <p>
+          {!past
+            ? 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun? Sen anlattıkça haritan dolar, hayatların yaşanmaya başlar.'
+            : 'Aklına ne gelirse. Söylediklerin geçmişine eklenir.'}
+        </p>
+        <button className="beginMic" onClick={mute ? type : speak} aria-label={title} title={title}>
+          {mute ? <PenLine /> : <Mic />}
+        </button>
+        <div className="beginWays">
+          {!mute && <button onClick={type}>Yazarak anlat</button>}
+          {first ? <button onClick={() => skip(true)}>Bugünden başla</button> : <button onClick={() => setTelling(false)}>Vazgeç</button>}
+          {first && <button onClick={example}>Örneğe bak</button>}
+        </div>
+      </section>
+    );
+  const lamps = (Object.keys(TOPICS) as Topic[]).map((k) => (
+    <span key={k} className={past?.heard[k] ? 'lit' : ''}>
+      {TOPICS[k]}
+    </span>
+  ));
   return (
-    <div className={'diaryDock ' + (active ? 'recording' : '')}>
+    <div className={'diaryDock ' + (active ? 'recording' : '') + (story && (active || writing) ? ' telling' : '')}>
       {writing ? (
         <form
           className="diaryMessage diaryWrite"
@@ -71,16 +158,16 @@ export function Diary({
         >
           <textarea
             autoFocus
-            rows={4}
-            maxLength={16000}
+            rows={open ? 9 : 4}
+            maxLength={open ? 60000 : 16000}
             value={words}
             onChange={(e) => write(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) keep();
               if (e.key === 'Escape') pen(false);
             }}
-            aria-label="Günlüğün"
-            placeholder="Bugün ne oldu?"
+            aria-label={open ? 'Geçmişin' : 'Günlüğün'}
+            placeholder={open ? 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun?' : 'Bugün ne oldu?'}
           />
           {failed && <p>{failed}</p>}
           <div className="flexLine">
@@ -99,7 +186,7 @@ export function Diary({
               {active
                 ? 'Dinliyorum · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
                 : state === 'working'
-                  ? 'Sesin yazıya çevriliyor…'
+                  ? 'Baştan, dikkatle dinliyorum…'
                   : state === 'waiting'
                     ? voice.way === 'pack'
                       ? 'Türkçe ses paketi iniyor. Bir kez gerekiyor.'
@@ -110,12 +197,15 @@ export function Diary({
             </strong>
             {active && (
               <small>
-                {voice.way === 'near' && seconds >= 265
-                  ? 'Son ' + (295 - seconds) + ' saniye. Süre dolunca kaydedeceğim.'
-                  : voice.way === 'browser'
+                {voice.way === 'browser'
                     ? 'Sesini ' + whose() + ' yazıya çeviriyor. Yazısı bu tarayıcıda kalıyor.'
                     : 'Sesin bu cihazdan çıkmıyor.'}
               </small>
+            )}
+            {active && story && (
+              <p className="topics">
+                {lamps}
+              </p>
             )}
             {active && voice.said && (
               <p className="hearing">
@@ -133,30 +223,40 @@ export function Diary({
             )}
             {(state === 'error' || (state === 'waiting' && voice.way === 'pack')) && (
               <div className="flexLine">
-                {state === 'error' && <button onClick={voice.start}>Tekrar dene</button>}
+                {state === 'error' && <button onClick={speak}>Tekrar dene</button>}
                 <button onClick={type}>Yaz</button>
               </div>
             )}
           </div>
           {!busy && (
-            <button aria-label="Vazgeç" onClick={voice.cancel}>
+            <button aria-label="Vazgeç" onClick={drop}>
               <X />
             </button>
           )}
         </div>
       ) : (
         entry &&
+        (middle || !entry.story) &&
         entry.id !== dismissed && (
           <div className="diaryMessage" role="status">
             <div>
               <strong>
-                {entry.analysis === 'pending'
+                {entry.story
+                  ? past?.line || 'Geçmişin kaydedildi.'
+                  : entry.analysis === 'pending'
                   ? 'Günlüğün kaydedildi. Bağlantıları kuruyorum…'
                   : entry.analysis === 'failed'
                     ? 'Günlüğün kaydedildi. Bağlantılar bekliyor.'
                     : entry.title}
               </strong>
-              {entry.analysis === 'done' && (
+              {entry.story && past && (
+                <small>
+                  {[entry.analysis === 'pending' && 'Baştan sona okuyorum', entry.analysis !== 'pending' && people > 0 && people + ' insan', lives && lives.toLocaleString('tr-TR') + ' hayat yaşatıldı']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+              )}
+              {!entry.story && entry.analysis === 'done' && (
                 <small>
                   Günlüğüne eklendi{entry.ties?.length ? ' · ' + entry.ties.length + ' kişi bağlantısı' : ''}
                 </small>
@@ -166,13 +266,26 @@ export function Diary({
                   <b>{c.name}.</b> {c.head}
                 </p>
               ))}
+              {!!entry.plans?.length && (
+                <p className="closed">
+                  <CalendarCheck2 /> {wrote(entry.plans)}
+                </p>
+              )}
+              {!!entry.seals?.length && (
+                <p className="closed">
+                  <Mail /> {entry.seals.length === 1 ? '“' + entry.seals[0].text + '” dedin. Tahminimi mühürledim.' : entry.seals.length + ' sözün için tahminimi mühürledim.'}
+                </p>
+              )}
               <div className="flexLine">
-                {cards.length > 0 && <button onClick={more}>Ne olur?</button>}
-                <button onClick={() => show(entry)}>Günlüğü aç</button>
-                <button onClick={undo}>
-                  <Undo2 />
-                  Geri al
-                </button>
+                {(cards.length > 0 || entry.story) && <button onClick={more}>{entry.story ? 'Ne gördüm?' : 'Ne olur?'}</button>}
+                {entry.story && <button onClick={card}>Kartını aç</button>}
+                {!entry.story && <button onClick={() => show(entry)}>Günlüğü aç</button>}
+                {!entry.story && (
+                  <button onClick={undo}>
+                    <Undo2 />
+                    Geri al
+                  </button>
+                )}
               </div>
             </div>
             <button title="Gizle" onClick={() => hide(entry.id)}>
@@ -189,14 +302,15 @@ export function Diary({
       {!writing && state !== 'asking' && <button
         type="button"
         className="diaryMic"
-        onClick={mute ? type : voice.start}
+        onClick={mute ? type : speak}
         title={title}
         aria-label={title}
         aria-pressed={active}
         disabled={busy}
       >
         {active ? <Square fill="currentColor" /> : busy ? <LoaderCircle className="spinner" /> : mute ? <PenLine /> : <Mic />}
-        {state === 'idle' && <span>Bugün ne oldu?</span>}
+        {state === 'idle' && <span>{open ? 'Kendini anlat' : 'Bugün ne oldu?'}</span>}
+        {active && story && <span>Bitir</span>}
       </button>}
     </div>
   );

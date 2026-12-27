@@ -1,3 +1,5 @@
+import type { News, Plan } from './agenda';
+import { saidDay } from './when';
 export const kinds = {
   career: 'Deneyim',
   education: 'Eğitim',
@@ -30,6 +32,20 @@ export const sources = [
 export type Source = (typeof sources)[number] | 'Ses';
 /** One choice made by the person, and how likely their echo had held it beforehand. */
 export type Choice = { d: string; yes: boolean; p: number; at: number };
+/** `p` is what the desk thought of it when it was said, `base` what somebody who does not know them would have. Neither is touched again. */
+export type Seal = {
+  id: string;
+  text: string;
+  at: number;
+  due: number;
+  p: number;
+  base: number;
+  verb: string;
+  words: string[];
+  act?: string;
+  /** Said by hand, where the diary never came back to it. */
+  told?: boolean;
+};
 export type Item = {
   id: string;
   title: string;
@@ -45,10 +61,40 @@ export type Item = {
   autoTitle?: boolean;
   autoLinks?: string[];
   derived?: boolean;
-  ties?: { a: string; b: string; quote: string }[];
+  /** `as` is what the one is to the other: "okuyor", "kurucu", "arkadaş". Either end may be the person (`me`). */
+  ties?: { a: string; b: string; quote: string; as?: string }[];
+  /** Every way it was written where they said it. */
+  aka?: string[];
+  /** They gave it this name themselves: no reading changes it. */
+  named?: true;
   axis?: 'katki' | 'risk';
   /** What was chosen inside one of the parallel worlds (C145). */
   picks?: Choice[];
+  /** Everything before the first page of the diary, told in one go (C146). There is one of these. */
+  story?: true;
+  /** What was added to the story later, and under what. The words themselves are in `text`. */
+  parts?: { topic?: string; text: string; at: number }[];
+  /** Which reading this has had: a better reader reads it again. */
+  read?: number;
+  /** What of it has not been read yet, where the rest has. */
+  todo?: string[];
+  /** What they said here they would do, each with a guess closed on the spot (C146). */
+  seals?: Seal[];
+  /** What this page puts on the calendar and on the shelves, and what it says became of what was there (C149). */
+  plans?: Plan[];
+  news?: News[];
+  /** Written by the desk out of the pages in `from`, and made from them anew. */
+  filled?: true;
+  from?: string[];
+  who?: string[];
+  state?: 'olacak' | 'oldu' | 'olmadi';
+  /** A day was said; an hour was said; or the time as it was said. `over` is when it was told how it went. */
+  day?: true;
+  clock?: true;
+  loose?: string;
+  over?: number;
+  /** Its day was put right by hand. */
+  moved?: true;
   result?: string;
   external?: string;
 };
@@ -68,8 +114,13 @@ export type Profile = {
   snooze: Record<string, number>;
   saved: string[];
   updated: number;
+  /** When everything was erased: an older copy does not bring it back. */
+  wiped?: number;
   /** What was misheard, and when they said so: nothing before that moment counts for it. */
   deaf?: Partial<Record<string, number>>;
+  /** Names they corrected, as they were heard and as they are; and what they said is not a thing at all. */
+  fixes?: { from: string; to: string }[];
+  not?: string[];
 };
 export const me = 'me';
 export function empty(name: string): Profile {
@@ -364,16 +415,18 @@ export const fixtures: Reminder[] = [
   type: type as Reminder['type'],
 }));
 export function alerts(p: Profile, sample: boolean, now: number) {
+  // Nothing is left for them to do here: only what is near on the calendar is said.
   const notices: Reminder[] = p.items
-    .filter((n) => n.id.startsWith('u-') && n.kind !== 'plays' && !n.derived)
+    .filter((n) => (n.kind === 'events' || n.kind === 'meetings') && (!n.filled || (n.day && n.state === 'olacak')) && Date.parse(n.at) > now - 36e5 * (n.filled && !n.clock ? 12 : 1) && Date.parse(n.at) < now + 36 * 36e5)
+    .sort((a, b) => a.at.localeCompare(b.at))
     .map((n) => ({
-      id: n.id,
+      id: 'gun.' + n.id + '.' + n.at.slice(0, 16),
       label: n.src,
       at: n.at,
       target: n.id,
       title: n.title,
-      detail: n.text || 'Kaydı gözden geçir.',
-      type: ['events', 'meetings', 'decisions', 'journal'].includes(n.kind) ? 'play' : 'task',
+      detail: saidDay(Date.parse(n.at), now, !n.filled || !!n.clock),
+      type: 'play',
     }));
   return notices
     .concat(sample ? fixtures : [])
@@ -381,15 +434,34 @@ export function alerts(p: Profile, sample: boolean, now: number) {
       (a) => p.items.some((i) => i.id === a.target) && !p.done.includes(a.id) && !(p.snooze[a.id] > now),
     );
 }
+/** Names they put right once are written right from then on. */
+export const written = (text: string, fixes: Profile['fixes']) => (fixes ?? []).reduce((t, f) => t.replace(new RegExp(`(?<![\\p{L}\\d])${f.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'gu'), f.to), text);
+/** What the one is to the other, by the two ends. */
+export const tieKey = (a: string, b: string) => (a < b ? a + ' ' + b : b + ' ' + a);
+export function tieWords(profile: Profile) {
+  const all = new Map<string, string>();
+  for (const n of profile.items) for (const t of n.ties ?? []) if (t.as) all.set(tieKey(t.a, t.b), t.as);
+  return all;
+}
 export function graphItems(profile: Profile) {
   const byId = new Map(profile.items.map((n) => [n.id, n]));
-  for (const n of profile.items)
-    for (const t of n.ties ?? []) {
-      const a = byId.get(t.a),
-        b = byId.get(t.b);
-      if (a && b && !a.links.includes(b.id) && !b.links.includes(a.id))
-        byId.set(a.id, { ...a, links: [...a.links, b.id] });
-    }
+  const join = (a: string, b: string) => {
+    const x = byId.get(a), y = byId.get(b);
+    if (a === me || b === me) {
+      const n = a === me ? y : x;
+      if (n && !n.links.includes(me)) byId.set(n.id, { ...n, links: [...n.links, me] });
+    } else if (x && y && !x.links.includes(b) && !y.links.includes(a)) byId.set(a, { ...x, links: [...x.links, b] });
+  };
+  for (const n of profile.items) for (const t of n.ties ?? []) join(t.a, t.b);
+  // What they told of their life hangs on them, not on the telling: each thing on whatever it belongs to, and only what belongs to nothing else on them directly.
+  const story = profile.items.find((n) => n.story);
+  if (!story) return [...byId.values()];
+  byId.delete(story.id);
+  const near = new Map<string, Set<string>>(), touch = (a: string, b: string) => { near.set(a, (near.get(a) ?? new Set()).add(b)); near.set(b, (near.get(b) ?? new Set()).add(a)); };
+  for (const n of byId.values()) for (const l of n.links) if (l === me || byId.has(l)) touch(n.id, l);
+  const reached = new Set<string>(), spread = (from: string) => { const queue = [from]; reached.add(from); for (let q = queue.pop(); q; q = queue.pop()) for (const o of near.get(q) ?? []) if (!reached.has(o)) { reached.add(o); queue.push(o); } };
+  spread(me);
+  for (const id of [...story.links].sort((a, b) => (near.get(b)?.size ?? 0) - (near.get(a)?.size ?? 0))) if (byId.has(id) && !reached.has(id)) { join(id, me); spread(id); }
   return [...byId.values()];
 }
 export function neighbors(profile: Profile, item: Item) {
@@ -402,6 +474,7 @@ export function neighbors(profile: Profile, item: Item) {
   return nodes.filter((x) => related.has(x.id) || item.links.includes(x.id) || x.links.includes(item.id));
 }
 export const canPlay = (n: Item) =>
+  !n.story &&
   [
     'meetings',
     'events',

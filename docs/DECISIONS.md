@@ -8518,3 +8518,131 @@ to know a real person has not been measured. It has been seen on one Mac and in 
 
 **Checked by** `apps/web/tests/worlds.test.mts`: the twenty and the rest make a whole; the leaning moves and is undone; and in more
 than nine thousand pictures of these lives and in the whole film, nobody stands in a wall or in the water.
+
+## C146 — It begins with who they are, told out loud
+
+The desk used to begin with today and knew nobody until weeks of diary had passed. Now it begins with a life: who they are, where they
+come from, who is in it, what they want, what is hard. Everybody starts there, on the map, with one microphone. Days come after.
+
+**What a person sees** (`/dashboard`). "Kendini anlat." and a microphone. While they talk, their words appear, the things they have
+touched on light up, and the map fills around them. The thoughts they are weighing are lived at once, both ways, and so are the twenty
+worlds. There are suggestions from the first telling, each with the sentence of theirs it stands on. They can stop and go on later, or
+write instead, or begin with today and tell the rest another time.
+
+**Envelopes.** Wherever they say what they will do, a guess is closed on it: will they or not. The number is not shown until a later
+page says what came of it. Then it is, with how many were right beside how many somebody who does not know them would have had right.
+The first guess is that stranger's (54 in 100, from how often people keep to an intention to exercise), and every opened envelope moves it.
+
+**How it listens** (`ear.ts`). The recording is cut where they draw breath and each piece is written while the next is being said. On
+one's own computer the first words were on the page ten seconds after the button, and an hour can be told.
+
+**How it reads** (`past.ts`, `seal.ts`). By rule. Thirteen invented lives, five to practise on and eight kept apart: the diary's reader
+got 56 of the 93 facts in the eight, this one 84 at first sight (`research/past`). The small model on the computer was tried and made
+facts up, so it only adds names that are in the text.
+
+**An account on one's own computer** (`account.ts`). Where Forenod runs on the person's machine the desk is also a file,
+`apps/web/.data/hesap.json`, readable only by them, outside the repository. Any browser there opens onto the same person, and erasing
+erases it for all of them. On the live site there is no such file: there the account is still the browser, and nothing is sent.
+
+**What it does not show.** No real person has been through it. Whether a suggestion helps, and whether the envelopes come to beat a
+stranger, are what the founder's own use is to answer. Reading somebody's old messages and calendar was left for later: they chose to
+tell it.
+
+**Checked by** `apps/web/tests/past.test.mts`.
+
+## C147 — One card of who they are, and a reader that understands what was said
+
+The first real person told their life (C146) and found three things wrong. Two friends named in one breath had become one person. One
+school had become three dots. And nothing was tied to anything: a friend's university stood beside the friend, not on them. They also
+wanted to add what they had forgotten, whenever it came to mind.
+
+**"Sen"** (`/dashboard#sen`, `You.tsx`, `card.ts`). One page of who they are. On one side what does not change by the day: where they
+come from, school, what they do, who is in their life, what they want, what is hard, their stories. On the other side their days. Under
+every heading there is a microphone and a pencil, and what is said there is added there. A sentence is changed by pressing it. So is a
+name: right from then on, in what was already told and in what is said later. "Ada ve Bora" written over one name makes two people, and
+somebody who does not exist does not come back.
+
+**The reader** (`api/dashboard/mind.ts`, `server.ts`). Names used to be hunted by their capitals. Now a language model on the person's
+own computer (Gemma 4, 12B) reads the whole telling, says who and what there is, each under one name, and then what ties them, each tie
+with the sentence it stands on. What is not in the text is dropped. Two names that the text itself treats as two people are never left
+to the model. It listens on a file only that person can open, and is put away a minute and a half after its last question. What is added
+later is read on its own. A telling read by the older reader is read again by itself. What was understood before stands until
+the new reading is whole, and stays if it fails: the first night a model that had been closed from outside left worse in the place of
+better. A model that closes while it is being asked is opened once more.
+
+**The listener.** While they speak the quick one writes, as before. When they finish, the whole recording is heard again by a slower and
+better one (Whisper large-v3), which is told the names it already knows. If it lost a good part of what was said, the first is kept.
+
+**The map** (`lay.ts`). What is tied stands together, and only what belongs to nothing else hangs on the person. Point at somebody and
+the lines say what they are: "okuyor", "arkadaş", "kurucu".
+
+**Measured** (`research/past/RESULTS.md`), on invented people with badly transcribed tellings: at first sight 41 of 46 people, schools
+and companies, and 35 of 46 ties. After what that showed was put right, 44 and 40, with nobody made up or doubled.
+
+**What it does not do.** The two models are about eight gigabytes on that computer and are not in the repository. The live site has
+neither: there the rules read, they see fewer ties, and nothing is sent. The sound of a telling is not kept, so a name misheard in the
+first one can only be put right by the reader or by hand.
+
+**Checked by** `apps/web/tests/card.test.mts`.
+
+## C148 — Read sentence by sentence with the whole in view, and at a price somebody can be charged
+
+The same person looked again and found people missing who had been said clearly: a friend at a university abroad, their own school and
+programme, two colleagues. The names were in the text. The reader had left them out. It had been tried on tellings of seven hundred
+letters, and theirs was over three thousand, in short sentences, with "o", "orada" and "bizde" where a name would be.
+
+**The exam first** (`research/past/long-practice.json`, `long-held.json`). Five long invented lives with their keys, written by somebody
+who had not seen the reader. Two to work on, three counted once unseen.
+
+**The reader** (`api/dashboard/mind.ts`) no longer makes one long list in one go:
+- It always has the whole telling before it and is asked about some twenty sentences at a time. The text is kept between questions, so
+  this costs little.
+- It is told what a rambling speaker means: "o da" is whoever was last spoken of, "bizde" is the teller's own work.
+- A name that stands in the text and that nobody took up is asked about by itself.
+- Then a small form for everybody, the teller first: where they know each other from, school, work, town. An empty cell was looked at.
+- A full name counts as said where only its own part was: "Imperial College London" for "Imperial". This check used to throw it out.
+- A name cut by a full stop is mended, a slip put right in the next breath was never said, and "kedi" or "bir otel" is nobody.
+- On an ordinary day it is told who is who, so "bizde" is the company told about on the first.
+
+**A name heard wrong is known for whose it is.** A transcriber writes the name it knows best, and somebody nobody ever mentioned was
+opened. Now a name that only sounds like one already known is not opened at once: the reader is shown what is known of that person
+and asked whether this is them. Where it is, the wrong spelling is kept beside the right one, and the next time nobody is asked.
+
+**The price.** One person may cost five or six dollars a month at the fifteen they pay, also when they talk every day
+(`research/past/cost.mts`). With the tokens the reader really used and the sellers' prices of 27 December, on Claude Haiku 5.5: about
+$3.4 to $3.9 at a quarter of an hour a day, $5.1 to $6.2 at half an hour, card fee and hosting included. Sonnet or Opus would cost more
+than is charged. So the reader is made of many small questions a small model can answer, and never of one a large model must. What is
+left out of this: Haiku has not sat the exam yet, and simulations and suggestions cost nothing because they run in the browser.
+
+**Checked by** `apps/web/tests/card.test.mts`; counted in `research/past/RESULTS.md`.
+
+## C149 — They fill in nothing: the calendar, the goals and what became of them are written by the desk
+
+"I will not fill in anything myself. It does everything. It fills in the goals, the meetings, my calendar. I only come, tell it now and
+then, and play. Or I connect my other apps." The desk still had a form with a category, a date, a box for "what did you really choose"
+and a list of ticks for the links, and seven buttons that opened it.
+
+**What a page puts where.** Whoever reads a page is now also asked what of it goes in the calendar (`api/dashboard/plans.ts`): meetings,
+anything with a day, goals, decisions, ideas. And, with what is still open in front of it, what this page says became of any of that,
+in whatever words: "the dentist thing is done", "they moved it to Monday". It points at the sentence and copies the words for the time.
+**Which day that is, is counted by rule** (`when.ts`), from the day the page was spoken: a language model counts days badly, and a
+calendar one day off is worse than none.
+
+**A past being told is asked one thing more:** what they are after. It stands there between the years, seldom said as a plan ("a small
+place of my own, say"), and the question made for a day heard next to none of it: one of seven on the practice stories. Asked on its
+own, ten of the eleven wishes in the held stories came back at first sight.
+
+**Made anew from the pages** (`agenda.ts`). A page keeps what was found in it, and the records are made from all pages every time
+anything changes. So a sentence taken out takes its appointment with it, a thing said twice is one, a thing moved is moved, and how it
+went stands on it. A name put right is right there too. What a connected calendar already holds is not written twice.
+
+**At once, and without a reader too.** The same rules that count days put "tomorrow at three" on the calendar the moment it is said. On
+the live site, where nothing reads the pages, that is all there is: it sees plain sentences and misses the rest.
+
+**What went.** The form, every "add" button, "what did you really choose", "add the real outcome", and the two buttons under a promise
+whose day had passed. A choice made in play is kept without being asked. What they really did comes from what they tell, and stands
+before what they chose in play. Everything found in a connected app is taken unless they untick it.
+
+**What stays by hand:** putting right what the desk got wrong. One press, the name or the day, or gone, and it does not come back.
+
+**Checked by** `apps/web/tests/agenda.test.mts`; counted in `research/past/RESULTS.md` (`plans.mts`).

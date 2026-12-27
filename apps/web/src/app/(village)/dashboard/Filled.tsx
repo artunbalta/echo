@@ -1,0 +1,68 @@
+import { useState, type FormEvent } from 'react';
+import { ChevronRight, Trash2 } from 'lucide-react';
+import { ahead, timed } from './agenda';
+import { kinds, type Item, type Kind, type Profile } from './memory';
+
+/** What is said where there is nothing yet: what to tell, and not what to fill in. */
+const NONE: Partial<Record<Kind, string>> = {
+  events: '“Yarın üçte dişçim var” demen yeter. Buraya ben yazarım.',
+  meetings: 'Kiminle görüştüğünü ya da görüşeceğini anlat. Buraya ben yazarım.',
+  goals: 'Neye ulaşmak istediğini anlat. Buraya ben yazarım.',
+  decisions: 'Bir karar verdiğinde söyle. Buraya ben yazarım.',
+  ideas: 'Aklına geleni söyle. Buraya ben yazarım.',
+};
+export const FILLED = Object.keys(NONE) as Kind[];
+const at = (n: Item) => Date.parse(n.at) || 0, last = (n: Item) => n.over ?? at(n);
+function Line({ n, now, open }: { n: Item; now: number; open: (n: Item) => void }) {
+  const dated = n.kind === 'events' || n.kind === 'meetings', times = n.from?.length ?? 1;
+  return (
+    <button className={'agendaRow' + (n.state === 'olmadi' ? ' off' : '')} onClick={() => open(n)}>
+      {dated && <time>{timed(n, now) || 'Günü belli değil'}</time>}
+      <span>
+        <strong>{n.title}</strong>
+        <small>{n.result ? (n.state === 'olmadi' ? 'Olmadı. ' : '') + '“' + n.result + '”' : [n.who?.join(', '), n.loose && !dated ? n.loose : '', !dated && times > 1 ? times + ' kez anlattın' : ''].filter(Boolean).join(' · ') || (n.filled ? '“' + n.text + '”' : n.text)}</small>
+      </span>
+      <ChevronRight />
+    </button>
+  );
+}
+/** The calendar, the meetings, the goals, the decisions and the ideas: written by the desk, only read here. */
+export function Agenda({ kind, p, now, open, connect }: { kind: Kind; p: Profile; now: number; open: (n: Item) => void; connect: () => void }) {
+  const [n, more] = useState(12), dated = kind === 'events' || kind === 'meetings', mine = p.items.filter((x) => (kind === 'events' ? x.kind === 'events' || x.kind === 'meetings' : x.kind === kind));
+  const next = dated ? ahead(p, now).filter((x) => mine.includes(x)) : mine.filter((x) => !x.over).sort((a, b) => last(b) - last(a)), loose = dated ? mine.filter((x) => x.filled && !x.day && x.state === 'olacak') : [], past = mine.filter((x) => !next.includes(x) && !loose.includes(x)).sort((a, b) => at(b) - at(a));
+  return (
+    <div className="sheet agenda">
+      <h1>
+        {kinds[kind]} <small>{next.length + loose.length || ''}</small>
+      </h1>
+      {!mine.length && <p>{NONE[kind]}</p>}
+      {next.map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
+      {loose.map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
+      {past.length > 0 && <h2>{dated ? 'Geçenler' : 'Sonuçlananlar'}</h2>}
+      {past.slice(0, n).map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
+      {past.length > n && <button className="subtle" onClick={() => more(n + 40)}>{past.length - n} kayıt daha</button>}
+      {dated && !p.items.some((x) => x.external && (x.src === 'Takvim' || x.src === 'Granola')) && <button className="subtle" onClick={connect}>{kind === 'events' ? 'Takvimini bağla' : 'Granola’yı bağla'}</button>}
+    </div>
+  );
+}
+/** Not a form to fill in: a word or a day put right where the desk got it wrong. */
+export function Fix({ base, save, remove, cancel }: { base: Item; save: (to: { title: string; text?: string; at?: number }) => void; remove: () => void; cancel: () => void }) {
+  const day = new Date(base.at || Date.now()), words = base.kind === 'journal' || base.kind === 'notes', dated = ['events', 'meetings'].includes(base.kind), was = new Date(+day - day.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const f = new FormData(e.currentTarget), title = String(f.get('title') ?? '').trim(), text = f.get('text'), when = String(f.get('at') ?? ''); if (!title) return;
+    save({ title, ...(text !== null ? { text: String(text).trim() } : {}), ...(when && when !== was ? { at: +new Date(when) } : {}) });
+  }
+  return (
+    <form className="itemEdit" onSubmit={submit}>
+      <h2>Düzelt</h2>
+      <label>{words ? 'Başlık' : 'Doğrusu'}<input autoFocus={!words} required maxLength={120} name="title" defaultValue={base.title} /></label>
+      {dated && <label>Günü<input type="datetime-local" name="at" defaultValue={was} /></label>}
+      {words && <label>Yazdıkların<textarea autoFocus rows={8} name="text" defaultValue={base.text} maxLength={16000} /></label>}
+      <div className="flexLine">
+        <button type="button" className="subtle" onClick={remove}><Trash2 /> Sil</button>
+        <button type="button" className="subtle end" onClick={cancel}>Vazgeç</button>
+        <button className="solid">Kaydet</button>
+      </div>
+    </form>
+  );
+}

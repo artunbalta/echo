@@ -1,12 +1,22 @@
 'use client';
 import { Diary } from './Diary';
 import { Say } from './Say';
-import { organize, understand, withoutItem } from './journal';
+import { flushAccount, join, keepAccount, openAccount } from './account';
+import { glance, met, read as readEntry, READER, remembered, weave, withoutItem } from './journal';
+import { added, amend, drop, rename, vocabulary, type Shelf } from './card';
+import { merge } from './gist';
+import { You } from './You';
+import { useVoice } from './useVoice';
 import { graphItems } from './memory';
+import { nearby } from './nearby';
 import { Now } from './Now';
+import { past as readPast } from './past';
+import { envelopes, seal } from './seal';
+import { ahead, fill, mend, ruled, strike, timed } from './agenda';
+import { Agenda, FILLED, Fix } from './Filled';
 import { useAhead } from './useAhead';
 import { KEY as key, read as keptAt } from './stored';
-import { useEffect, useState, useRef, type ComponentProps, type ComponentType, type FormEvent, type JSXElementConstructor } from 'react';
+import { useEffect, useState, useRef, type ComponentProps, type ComponentType, type JSXElementConstructor } from 'react';
 import dynamic from 'next/dynamic';
 import brand from '@/components/Site.module.css';
 import {
@@ -29,7 +39,6 @@ import {
   ContactRound,
   Database,
   Download,
-  FilePlus2,
   FileText,
   Folder,
   Gamepad2,
@@ -38,6 +47,7 @@ import {
   Inbox,
   Lightbulb,
   Link2,
+  LoaderCircle,
   ListChecks,
   MapPin,
   Menu,
@@ -50,8 +60,8 @@ import {
   RefreshCw,
   Search,
   Settings2,
-  SquarePen,
   Trash2,
+  UserRound,
   UsersRound,
   Volume2,
   VolumeX,
@@ -71,6 +81,9 @@ import {
   me,
   neighbors,
   owner,
+  tieKey,
+  tieWords,
+  written,
   shortDate,
   sources,
   uid,
@@ -97,11 +110,12 @@ const Parallel: Lazy<typeof import('./Parallel').default> = dynamic(() => import
   loading: () => <div className="vLoading">Dünyalar kuruluyor…</div>,
 });
 const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
-type Page = Kind | 'graph' | 'game' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
+type Page = Kind | 'graph' | 'sen' | 'game' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
 type Side = 'now' | 'notices' | 'detail' | 'ask' | 'saved' | 'history';
 const labels: Record<Page, string> = {
   ...kinds,
   graph: 'Grafik görünümü',
+  sen: 'Sen',
   game: 'Dünyam',
   inbox: 'Gelen kutusu',
   metrics: 'Metrikler',
@@ -115,6 +129,7 @@ const icons: Record<Page, LucideIcon> = {
   education: GraduationCap,
   skills: Shapes,
   graph: Waypoints,
+  sen: UserRound,
   game: Gamepad2,
   inbox: Inbox,
   metrics: Activity,
@@ -148,7 +163,7 @@ const right: [Side, string, LucideIcon][] = [
   ['history', 'Son kayıtlar', History],
   ['ask', 'Forenod’a sor', MessageSquareText],
 ];
-const initial: Page[] = ['graph', 'game', 'meetings'];
+const initial: Page[] = ['graph', 'sen', 'game'];
 function Icon({ page }: { page: Page }) {
   const C = icons[page];
   return <C />;
@@ -156,157 +171,25 @@ function Icon({ page }: { page: Page }) {
 function fmt(n: number) {
   return n.toLocaleString('tr-TR');
 }
-function Row({ n, onClick }: { n: Item; onClick: () => void }) {
+function Row({ n, onClick, as }: { n: Item; onClick: () => void; /** What it is to the one being looked at. */ as?: string }) {
   return (
     <button className="rowItem" onClick={onClick}>
       <Icon page={n.kind} />
       <span>
         <strong>{n.title}</strong>
-        <small>{n.text || kinds[n.kind]}</small>
+        <small>{as || n.text || kinds[n.kind]}</small>
       </span>
       <small>{n.src}</small>
       <ChevronRight />
     </button>
   );
 }
-function Editor({
-  profile,
-  base,
-  link,
-  save,
-  cancel,
-  starting,
-}: {
-  profile: Profile;
-  base?: Item;
-  link?: string;
-  save: (n: Item) => void;
-  cancel: () => void;
-  starting: Kind;
-}) {
-  const [kind, change] = useState<Kind>(base?.kind || starting);
-  const [links, update] = useState<string[]>(base?.links || [link || me]);
-  const [q, search] = useState('');
-  const candidates = [owner(profile), ...profile.items].filter((i) => i.id !== base?.id);
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const title = String(f.get('title')).trim();
-    if (!title) return;
-    const raw = String(f.get('at'));
-    const actual = f.get('actual');
-    save({
-      ...base,
-      actualChoice: actual == null || actual === '' ? undefined : Number(actual),
-      id: base?.id || 'u-' + uid(),
-      kind,
-      title,
-      text: String(f.get('text')).trim(),
-      links: links.length ? links : [me],
-      at: raw ? new Date(raw).toISOString() : base?.at || new Date().toISOString(),
-      src: base?.src || 'El ile',
-      result: String(f.get('result') || '').trim(),
-    });
-  }
-  const at = base?.at ? new Date(base.at) : new Date();
-  return (
-    <form className="itemEdit" onSubmit={submit}>
-      <h2>{base ? 'Kaydı düzenle' : 'Bağlantı ekle'}</h2>
-      <label>
-        Başlık
-        <input
-          autoFocus
-          required
-          maxLength={120}
-          name="title"
-          defaultValue={base?.title}
-          placeholder="Bir kişi, yer veya anı"
-        />
-      </label>
-      <div className="formPair">
-        <label>
-          Kategori
-          <select value={kind} onChange={(e) => change(e.target.value as Kind)}>
-            {Object.entries(kinds).map(([v, k]) => (
-              <option key={v} value={v}>
-                {k}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Tarih
-          <input
-            type="datetime-local"
-            name="at"
-            defaultValue={new Date(+at - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
-          />
-        </label>
-      </div>
-      <label>
-        Not
-        <textarea
-          rows={3}
-          name="text"
-          defaultValue={base?.text}
-          placeholder="Ne oldu? Ne yapmak istedin?"
-          maxLength={16000}
-        />
-      </label>
-      {((kind === 'plays' && base?.choice !== undefined) ||
-        ['decisions', 'journal', 'meetings', 'events', 'notes'].includes(kind) ||
-        base?.actualChoice !== undefined) && (
-        <label>
-          Gerçekte hangi yolu seçtin?
-          <select name="actual" defaultValue={base?.actualChoice ?? ''}>
-            <option value="">Henüz kaydetmedim</option>
-            {[...paths, 'Başka bir yol'].map((label, i) => (
-              <option value={i} key={label}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {['decisions', 'plays', 'meetings', 'events'].includes(kind) && (
-        <label>
-          Gerçek sonuç
-          <input name="result" defaultValue={base?.result} maxLength={1000} placeholder="Biliyorsan ekle" />
-        </label>
-      )}
-      <label>
-        Bağlantılar · {links.length}
-        <input placeholder="Kişi veya kayıt ara" value={q} onChange={(e) => search(e.target.value)} />
-      </label>
-      <div className="checkList">
-        {candidates
-          .filter((n) => lower(n.title).includes(lower(q)))
-          .map((n) => (
-            <label key={n.id}>
-              <input
-                type="checkbox"
-                checked={links.includes(n.id)}
-                onChange={() =>
-                  update(links.includes(n.id) ? links.filter((id) => id !== n.id) : [...links, n.id])
-                }
-              />
-              {n.title}
-            </label>
-          ))}
-      </div>
-      <div className="flexLine">
-        <button type="button" onClick={cancel} className="subtle">
-          Vazgeç
-        </button>
-        <button className="solid end">Kaydet</button>
-      </div>
-    </form>
-  );
-}
 function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
   const plays = p.items.filter((n) => n.kind === 'plays' && n.choice !== undefined),
     results = p.items.filter((n) => n.result || n.actualChoice !== undefined);
-  const checked = plays.filter((n) => n.actualChoice !== undefined);
+  // What they really did is told of the thing itself, and not of the rehearsal.
+  const really = (n: Item) => n.actualChoice ?? p.items.find((x) => x.kind !== 'plays' && (x.id === n.episode || n.links.includes(x.id)) && x.actualChoice !== undefined)?.actualChoice;
+  const checked = plays.filter((n) => really(n) !== undefined);
   return (
     <div className="sheet">
       <h1>Davranış metrikleri</h1>
@@ -334,11 +217,11 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
         {checked.length
           ? checked.length +
             ' karşılaştırmanın ' +
-            checked.filter((n) => n.choice === n.actualChoice).length +
+            checked.filter((n) => n.choice === really(n)).length +
             ' tanesinde provadaki yolu seçtin.'
-          : 'Oyun geçmişinden bir prova aç ve gerçekte hangi yolu seçtiğini ekle.'}{' '}
-        Köyün sinir ağı ve kişisel kararların birlikte kullanılır. Gerçek seçimini eklersen model o provada
-        verdiğin yanıtın yerine bu seçimi öğrenir. Otomatik turlar bu sayılara girmez.
+          : 'Gerçekte ne yaptığını anlattığında provayla karşılaştıracağım.'}{' '}
+        Köyün sinir ağı ve kişisel kararların birlikte kullanılır. Anlattığın gerçek seçim, provadaki yanıtın önüne geçer.
+        Otomatik turlar bu sayılara girmez.
       </p>
       <button className="subtle" onClick={() => go('plays')}>
         Oyun geçmişini aç
@@ -369,9 +252,10 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
   );
 }
 
+const peopleOf = (p: Profile) => p.items.filter((n) => n.kind === 'people').map((n) => n.title);
 export default function Dashboard({ village }: { village: ComponentProps<typeof PersonalWorld>['village'] }) {
-  const [sample, setSample] = useState(true),
-    [p, set] = useState(example),
+  const [sample, setSample] = useState(false),
+    [p, set] = useState<Profile>(() => empty('Ben')),
     [ready, loaded] = useState(false);
   const [tabs, tab] = useState<Page[]>(initial),
     [page, view] = useState<Page>('graph'),
@@ -384,7 +268,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     [wish, want] = useState<string>(),
     [numbers, showNumbers] = useState(false);
   const [source, pick] = useState<Source>(),
-    [modal, dialog] = useState<'' | 'search' | 'edit' | 'new' | 'tabs' | 'remove' | 'reset'>(''),
+    [modal, dialog] = useState<'' | 'search' | 'edit' | 'tabs' | 'remove' | 'reset'>(''),
     [query, search] = useState('');
   const [left, leftOpen] = useState(true),
     [rightOpen, expand] = useState(true),
@@ -404,7 +288,9 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
   const items = p.items,
     nodes = [owner(p), ...items],
     active = nodes.find((n) => n.id === selected);
-  const personal = useRef(empty('Ben'));
+  const personal = useRef(empty('Ben')),
+    shown = useRef(sample);
+  shown.current = sample;
   const notices = alerts(p, sample, now);
   const visible = notices.filter(
     (n) => filter === 'Tümü' || (filter === 'Prova' ? n.type === 'play' : n.type === 'task'),
@@ -415,7 +301,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       : id === 'saved'
         ? items.filter((n) => p.saved.includes(n.id))
         : items.filter((n) => n.kind === id);
-  const count = (id: Page) => (id === 'metrics' ? null : id === 'inbox' ? notices.length : byPage(id).length);
+  const count = (id: Page) => (id === 'metrics' || id === 'sen' ? null : id === 'inbox' ? notices.length : id === 'events' ? ahead(p, now).length : byPage(id).length);
   const connections = graphItems(p).reduce((s, n) => s + n.links.length, 0);
   function alertUser(text: string) {
     msg(text);
@@ -426,19 +312,46 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     return keptAt(demo) ?? (demo ? example() : empty('Ben'));
   }
   useEffect(() => {
-    try {
-      const demo = localStorage.getItem(key + 'mode') !== 'self';
-      personal.current = read(false);
+    let gone = false;
+    async function wake() {
+      let demo = false;
+      try {
+        demo = localStorage.getItem(key + 'mode') === 'example' && location.hash !== '#ben';
+        if (!demo) localStorage.setItem(key + 'mode', 'self');
+        personal.current = read(false);
+      } catch {
+        alertUser('Yerel hafıza okunamadı.');
+      }
+      // On their own computer the desk is also a file, and any browser there opens onto the same person.
+      const file = await openAccount();
+      if (gone) return;
+      personal.current = fill(join(file, personal.current) ?? empty('Ben'));
+      // What an earlier reader read, or was interrupted at, is read again by the one there is now.
+      if (nearby())
+        personal.current = {
+          ...personal.current,
+          items: personal.current.items.map((n) =>
+            (n.story || (n.kind === 'journal' && n.analysis === 'done')) && (n.read ?? 0) < READER
+              ? { ...n, analysis: 'pending' }
+              : n,
+          ),
+        };
+      try {
+        if (file) localStorage.setItem(key + 'self', JSON.stringify(personal.current));
+      } catch {
+        /* the file has it */
+      }
       setSample(demo);
-      set(read(demo));
-    } catch {
-      alertUser('Yerel hafıza okunamadı. Örnek açık.');
+      set(demo ? read(true) : personal.current);
+      if (location.hash === '#ben' && !personal.current.items.some((n) => n.story)) setTelling(true);
+      loaded(true);
     }
+    void wake();
+    if (location.hash === '#sen') view('sen');
     if (location.hash === '#dunyam') {
       view('game');
       lent.current = true;
     }
-    loaded(true);
     const fit = () => {
       const width = window.innerWidth;
       const small = width < 930;
@@ -454,18 +367,26 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     window.addEventListener('resize', fit);
     time(Date.now());
     const t = window.setInterval(() => time(Date.now()), 30000);
+    window.addEventListener('pagehide', flushAccount);
     return () => {
+      gone = true;
+      window.removeEventListener('pagehide', flushAccount);
       window.removeEventListener('resize', fit);
       clearInterval(t);
       clearTimeout(noticeTimer.current);
     };
   }, []);
   function persist(data: Profile, demo = sample) {
-    const updated = { ...data, updated: Date.now() };
+    // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
+    const updated = { ...fill(data), updated: Date.now() };
     try {
       localStorage.setItem(key + (demo ? 'example' : 'self'), JSON.stringify(updated));
-      if (!demo) personal.current = updated;
-      set(updated);
+      if (!demo) {
+        personal.current = updated;
+        keepAccount(updated);
+      }
+      // What is finished in the background while the example is open is kept, not shown over it.
+      if (demo === shown.current) set(updated);
       return true;
     } catch {
       alertUser('Tarayıcıya kaydedilemedi. Boş alanı kontrol et.');
@@ -552,7 +473,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     choose(n?.id || '');
     open('game');
   }
-  function start(kind: 'new' | 'search' | 'edit' | 'tabs') {
+  function start(kind: 'search' | 'edit' | 'tabs') {
     search('');
     dialog(kind);
   }
@@ -562,51 +483,87 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       n.links = n.links.filter((id) => !n.autoLinks?.includes(id));
       n.autoLinks = [];
       n.ties = [];
+      n.parts = n.todo = n.read = n.news = undefined;
+      n.plans = ruled(n, peopleOf(p));
       n.autoTitle = n.autoTitle && n.title === active?.title;
     }
     if (n.derived) n.derived = false;
     if (persist(addBatch(p, [n]))) {
-      if (modal === 'new') open('graph');
       detail(n);
       alertUser('Hafızaya kaydedildi');
     }
   }
+  /** Put right where the desk got it wrong: a name everywhere it stands, a day on the calendar, or the words themselves. */
+  function fix(n: Item, to: { title: string; text?: string; at?: number }) {
+    if (n.filled) {
+      if (persist(mend(p, n.id, to))) dialog('');
+    } else if (n.derived && to.text === undefined) {
+      if (persist(rename(p, n.id, to.title))) dialog('');
+    } else note({ ...n, title: to.title, text: to.text ?? n.text, at: to.at ? new Date(to.at).toISOString() : n.at });
+  }
   function toggleSave(id: string) {
     persist({ ...p, saved: p.saved.includes(id) ? p.saved.filter((x) => x !== id) : [...p.saved, id] });
   }
-  const [recentDiary, rememberDiary] = useState('');
+  const [recentDiary, rememberDiary] = useState(''),
+    [telling, setTelling] = useState(false);
   // Read and lived again behind every change; nobody asks for it.
   const mind = useAhead(p, ready, sample);
-  const pending = sample ? undefined : items.findLast((n) => n.analysis === 'pending');
+  const pending = sample ? undefined : (items.find((n) => n.story && n.analysis === 'pending') ?? items.findLast((n) => n.analysis === 'pending'));
   useEffect(() => {
     if (!pending) return;
     const ctl = new AbortController();
-    const target = pending;
-    async function index() {
-      try {
-        const records = await understand(
-          target.text,
-          ctl.signal,
-          personal.current.items.filter((n) => n.kind === 'people').map((n) => n.title),
-        );
-        const now = personal.current,
-          entry = now.items.find((n) => n.id === target.id);
-        if (entry && !ctl.signal.aborted && entry.text === target.text)
-          persist(organize(now, entry, records), false);
-      } catch {
-        if (!ctl.signal.aborted) {
-          const now = personal.current;
-          persist(
-            { ...now, items: now.items.map((n) => (n.id === target.id ? { ...n, analysis: 'failed' } : n)) },
-            false,
-          );
-        }
-      }
-    }
-    void index();
+    void readEntry(() => personal.current, pending.id, ctl.signal, (now) => persist(now, false));
     return () => ctl.abort();
   }, [pending?.id, pending?.text]);
-  function saveDiary(text: string, src: Item['src'] = 'El ile') {
+  const story = sample ? undefined : items.find((n) => n.story);
+  /** The desk as it was before this telling began. */
+  const before = useRef<Profile | null>(null);
+  /** Their life so far, as it is being told: every piece is kept, put on the map and lived at once. `topic` is where on the card it was said. */
+  function tellStory(said: string, src: Item['src'], done: boolean, topic?: string) {
+    const at = Date.now();
+    before.current ??= personal.current;
+    const old = before.current.items.find((n) => n.story),
+      now = personal.current.items.find((n) => n.story),
+      text = written(said.trim(), personal.current.fixes).slice(0, Math.max(0, 120000 - (old?.text.length ?? 0)));
+    if (!text) return false;
+    const whole = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: 'Geçmişim', src, text: '', at: '' }, text, topic, at),
+      entry: Item = { ...whole, at: new Date(at).toISOString(), links: now?.links ?? whole.links, autoLinks: now?.autoLinks, ties: now?.ties, analysis: undefined },
+      told = readPast(entry.text, new Date(at).getFullYear()),
+      had = old ? remembered(before.current, old) : { things: [], ties: [] },
+      base = { ...personal.current, items: [entry, ...personal.current.items.filter((n) => n.id !== entry.id)] };
+    if (base.name === 'Ben' && told.name) base.name = told.name;
+    const next = weave(base, entry, merge(had, glance(entry, text, met(base, entry))), told.people, false);
+    if (done) {
+      const kept = old?.seals ?? [],
+        fresh = seal(next, told.aims.map((a) => a.quote).join(' '), at, entry.id, 45, { kept: told.kept.length, left: told.left.length });
+      next.items = next.items.map((n) =>
+        n.id === entry.id
+          ? {
+              ...n,
+              analysis: 'pending',
+              plans: [...(old?.plans ?? []), ...ruled({ text, at: entry.at, story: true }, peopleOf(next))],
+              // Only what is new is read, where the rest has been.
+              todo: (old?.read ?? 0) >= READER ? [...(old?.todo ?? []), text] : undefined,
+              seals: [
+                ...kept,
+                ...fresh.filter((s) => !kept.some((k) => k.text === s.text)).map((s, i) => ({ ...s, id: s.id + '.' + at + '.' + i })),
+              ],
+            }
+          : n,
+      );
+      before.current = null;
+    }
+    if (!persist(next, false)) return false;
+    if (done) rememberDiary(entry.id);
+    return true;
+  }
+  /** They thought better of it: as it was before they began. */
+  function untell() {
+    if (before.current) persist(before.current, false);
+    before.current = null;
+  }
+  function saveDiary(said: string, src: Item['src'] = 'El ile') {
+    const text = written(said, personal.current.fixes);
     const entry: Item = {
       id: 'u-' + uid(),
       title: (src === 'El ile' ? 'Günlük · ' : 'Sesli günlük · ') + new Date().toLocaleDateString('tr-TR'),
@@ -618,6 +575,11 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       analysis: 'pending',
       autoTitle: true,
     };
+    const life = personal.current.items.find((n) => n.story),
+      told = life && readPast(life.text, new Date(life.at).getFullYear());
+    // Whatever they say they will do gets its envelope here, before anything is known of it.
+    entry.plans = ruled(entry, peopleOf(personal.current));
+    entry.seals = seal(personal.current, text, Date.now(), entry.id, 14, told && { kept: told.kept.length, left: told.left.length });
     if (!persist(addBatch(personal.current, [entry]), false)) return false;
     if (sample) {
       switchTo(false);
@@ -629,8 +591,35 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     rememberDiary(entry.id);
     return true;
   }
+  /** Where on the card what is being said will go. */
+  const [at, setAt] = useState<Shelf | 'gun' | ''>(''),
+    where = useRef<Shelf | 'gun' | ''>(''),
+    [talking, setTalking] = useState(false);
+  where.current = at;
+  const mic = useVoice(
+    (text, by) => {
+      const ok = where.current === 'gun' ? saveDiary(text, by) : tellStory(text, by, true, where.current || undefined);
+      if (ok) setAt('');
+      return ok;
+    },
+    (text) => {
+      if (where.current !== 'gun') tellStory(text, 'Ses', false, where.current || undefined);
+    },
+    { names: () => vocabulary(personal.current) },
+  );
+  function hushCard() {
+    mic.cancel();
+    if (where.current !== 'gun') untell();
+    setAt('');
+  }
+  // Going elsewhere with the microphone open is the end of what was being said, not the loss of it.
+  useEffect(() => {
+    if (page === 'sen' && !sample) return;
+    if (mic.active) void mic.start();
+    else if (mic.state === 'asking' || mic.state === 'error') hushCard();
+  }, [page, sample]);
   function remove(n: Item) {
-    if (persist(withoutItem(p, n.id))) {
+    if (persist(n.filled ? strike(p, n.id) : withoutItem(p, n.id))) {
       mark('');
       sidebar('now');
       dialog('');
@@ -763,11 +752,6 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               Bildirimleri geri getir
             </button>
           )}
-          {full && (
-            <button className="solid" onClick={() => start('new')}>
-              Kayıt ekle
-            </button>
-          )}
         </section>
       </>
     );
@@ -843,7 +827,8 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     );
   }
   function inspector(n: Item) {
-    const linked = neighbors(p, n);
+    const linked = [...neighbors(p, n), ...items.filter((x) => n.from?.includes(x.id) && !x.story)],
+      ties = tieWords(p);
     return (
       <div className="inside">
         <div className="flexLine">
@@ -855,8 +840,8 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           )}
         </div>
         <h2>{n.title}</h2>
-        <small>{n.at && new Date(n.at).toLocaleString('tr-TR')}</small>
-        <p className="wrapText">{n.text}</p>
+        <small>{n.filled ? [timed(n, now), n.who?.join(', ')].filter(Boolean).join(' · ') : n.at && new Date(n.at).toLocaleString('tr-TR')}</small>
+        <p className="wrapText">{n.filled ? '“' + n.text + '”' : n.text}</p>
         {n.kind === 'plays' && n.choice !== undefined && <div>Prova · {paths[n.choice]}</div>}
         {n.actualChoice !== undefined && <p>Gerçek seçim · {paths[n.actualChoice] || 'Başka bir yol'}</p>}
         {n.analysis === 'pending' && <small>Kişiler ve ilişkiler çıkarılıyor…</small>}
@@ -878,6 +863,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           <div className="journalTie" key={t.a + t.b}>
             <strong>
               {nodes.find((x) => x.id === t.a)?.title} ↔ {nodes.find((x) => x.id === t.b)?.title}
+              {t.as && ' · ' + t.as}
             </strong>
             <small>{t.quote}</small>
             <button
@@ -895,7 +881,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             </button>
           </div>
         ))}
-        {n.result && <p>Gerçek sonuç · {n.result}</p>}
+        {n.result && <p>{n.state === 'olmadi' ? 'Olmadı' : 'Ne oldu'} · “{n.result}”</p>}
         <div className="flexLine">
           {canPlay(n) && (
             <button className="solid" onClick={() => play(n)}>
@@ -904,21 +890,12 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             </button>
           )}
           <button className="subtle" onClick={() => (n.id === me ? open('profile') : start('edit'))}>
-            Düzenle
+            Düzelt
           </button>
-          {n.id.startsWith('u-') && (
-            <button className="subtle" title="Kaydı sil" onClick={() => dialog('remove')}>
-              <Trash2 />
-            </button>
-          )}
         </div>
-        <button className="rowItem" onClick={() => start('new')}>
-          <Plus />
-          Bağlantı ekle
-        </button>
         <h3>Bağlantılar · {linked.length}</h3>
         {linked.map((i) => (
-          <Row key={i.id} n={i} onClick={() => detail(i)} />
+          <Row key={i.id} n={i} as={ties.get(tieKey(n.id, i.id))} onClick={() => detail(i)} />
         ))}
       </div>
     );
@@ -947,7 +924,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
         <p>
           {sample
             ? 'Kurgusal profil açık. Denemeler bu örnekte saklanır. Kendi verilerin için kişisel profile geç.'
-            : 'Bu tarayıcıdaki kişisel profilin açık.'}
+            : ready && nearby() ? 'Hesabın bu bilgisayarda. Başka bir yere gitmiyor.' : 'Hesabın yalnız bu tarayıcıda.'}
         </p>
         <form
           key={String(sample)}
@@ -967,8 +944,8 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
         </form>
         <h2>Veri kontrolü</h2>
         <p>
-          Pano kayıtları bu tarayıcının yerel depolamasında şifresiz tutulur. Ortak cihazda hassas içerik
-          ekleme. 3B köy kendi izinleriyle çalışır. Pano notların köye gönderilmez.
+          Kayıtların bu tarayıcıda{ready && nearby() ? ' ve bu bilgisayardaki hesap dosyanda' : ''} şifresiz durur. Ortak
+          cihazda hassas içerik ekleme. 3B köy kendi izinleriyle çalışır. Pano notların köye gönderilmez.
         </p>
         <div className="flexLine">
           <button
@@ -1002,9 +979,39 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           <Graph
             profile={p}
             selected={side === 'detail' && rightOpen ? selected : ''}
-            open={detail}
-            add={() => start('new')}
+            open={(n) => (n.id === me ? open('sen') : detail(n))}
             ask={() => panel('ask')}
+          />
+        )
+      );
+    if (page === 'sen')
+      return (
+        ready && (
+          <You
+            key={String(sample)}
+            profile={p}
+            line={mind.ahead?.past?.line}
+            voice={mic}
+            at={at}
+            turn={(a) => (a ? setAt(a) : hushCard())}
+            say={(a) => {
+              if (mic.state === 'idle' || mic.state === 'error') setAt(a);
+              void mic.start();
+            }}
+            write={(a, text) => (a === 'gun' ? saveDiary(text) : tellStory(text, 'El ile', true, a))}
+            amend={(l, to) => persist(amend(personal.current, l, to), false)}
+            rename={(id, name) => persist(rename(personal.current, id, name), false)}
+            drop={(id) => persist(drop(personal.current, id), false)}
+            open={detail}
+            map={(n) => {
+              open('graph');
+              detail(n);
+            }}
+            seals={envelopes(p, now)}
+            reading={pending}
+            again={() => persist({ ...personal.current, items: personal.current.items.map((n) => (n.story ? { ...n, analysis: 'pending' } : n)) }, false)}
+            hold={talking}
+            sample={sample}
           />
         )
       );
@@ -1040,16 +1047,11 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             choose(id);
             walk(true);
           }}
-          report={(i: Item) => {
-            detail(i);
-            start('edit');
-          }}
           save={(i: Item) => {
             const ok = persist(addBatch(p, [i]));
             if (ok) alertUser('Oyun geçmişine eklendi');
             return ok;
           }}
-          add={() => start('new')}
         />
       );
     if (page === 'metrics') return <Metrics p={p} go={open} />;
@@ -1072,6 +1074,20 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           {activity(true)}
         </div>
       );
+    if (FILLED.includes(page as Kind))
+      return (
+        <Agenda
+          key={page}
+          kind={page as Kind}
+          p={p}
+          now={now}
+          open={detail}
+          connect={() => {
+            open('sources');
+            pick(page === 'events' ? 'Takvim' : 'Granola');
+          }}
+        />
+      );
     const rows = byPage(page);
     return (
       <div className="sheet">
@@ -1079,10 +1095,6 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           <h1>
             {labels[page]} <small>{rows.length}</small>
           </h1>
-          <button className="subtle end" onClick={() => start('new')}>
-            <Plus />
-            Ekle
-          </button>
         </div>
         {rows.map((n) => (
           <Row key={n.id} n={n} onClick={() => detail(n)} />
@@ -1092,7 +1104,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             Henüz kayıt yok.{' '}
             {page === 'saved'
               ? 'Bir kaydı açıp sağ üstteki yer imine bas.'
-              : 'İlk kaydını ekle veya kaynaklarından içe aktar.'}
+              : 'Anlattıkça buraya ben yazarım.'}
           </p>
         )}
       </div>
@@ -1121,10 +1133,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
           <button title="Forenod’a sor" onClick={() => panel('ask')}>
             <MessageSquareText />
           </button>
-          <button title="Yeni kayıt" onClick={() => start('new')}>
-            <SquarePen />
-          </button>
-          {(['graph', 'game', 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
+          {(['graph', 'sen', 'game', 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
             <button
               key={t}
               title={labels[t]}
@@ -1175,9 +1184,6 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               <button title="Tüm kayıtlar" onClick={() => open('all')}>
                 <Folder />
               </button>
-              <button title="Not ekle" onClick={() => start('new')}>
-                <FilePlus2 />
-              </button>
               <div className="spacer" />
               <button
                 title="Grupları aç veya kapat"
@@ -1191,6 +1197,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             </div>
             <div className="leftScroll">
               {nav('graph')}
+              {nav('sen')}
               {nav('game')}
               {nav('inbox', true)}
               <a className="navItem" href="/dashboard/life">
@@ -1303,7 +1310,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             </div>
           </div>
           <div key={page} className={'deskView view-' + page}>
-            {compact && page === 'graph' && mind.ahead && !rightOpen && !left && (
+            {compact && page === 'graph' && mind.ahead?.state.line && !rightOpen && !left && (
               <button className="nowStrip" onClick={() => panel('now')}>
                 <b>{mind.ahead.state.line}</b>
                 <span>
@@ -1314,10 +1321,26 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               </button>
             )}
             {center()}
+            {page === 'graph' && pending?.story && recentDiary !== pending.id && (
+              <small className="readingNow" role="status">
+                <LoaderCircle className="spinner" />
+                Anlattığını baştan sona okuyorum. Harita birazdan düzelecek.
+              </small>
+            )}
           </div>
           {ready && (
             <Diary
+              key={sample ? 'ornek' : 'ben'}
               save={saveDiary}
+              first={!sample && !story && !items.some((n) => n.kind === 'journal')}
+              tell={sample ? undefined : tellStory}
+              untell={untell}
+              telling={telling}
+              setTelling={setTelling}
+              past={sample ? undefined : (mind.ahead?.past ?? undefined)}
+              lives={mind.lives}
+              example={() => switchTo(true)}
+              middle={page === 'graph'}
               undo={() => {
                 const n = items.find((x) => x.id === recentDiary);
                 if (n) remove(n);
@@ -1327,7 +1350,11 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               entry={sample ? undefined : items.find((n) => n.id === recentDiary)}
               cards={mind.ahead?.cards.filter((c) => c.id === recentDiary) ?? []}
               more={() => panel('now')}
-              visible={!modal && !(compact && (left || rightOpen))}
+              visible={!modal && page !== 'sen' && !(compact && (left || rightOpen))}
+              card={() => open('sen')}
+              people={items.filter((n) => n.kind === 'people').length}
+              names={() => vocabulary(personal.current)}
+              talking={setTalking}
             />
           )}
         </main>
@@ -1372,6 +1399,13 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                   moved={mind.moved}
                   profile={p}
                   show={detail}
+                  sample={sample}
+                  more={() => {
+                    if (story) return open('sen');
+                    if (page !== 'graph') open('graph');
+                    setTelling(true);
+                  }}
+                  calendar={() => open('events')}
                   watch={(w) => {
                     want(w);
                     choose('');
@@ -1380,7 +1414,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser('Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
                   }}
                 />
               </div>
@@ -1408,7 +1442,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
       <footer>
         <button onClick={() => open('profile')}>
           <i />
-          {sample ? 'Örnek veriler' : 'Bu tarayıcı'}
+          {sample ? 'Örnek veriler' : ready && nearby() ? 'Bu bilgisayar' : 'Bu tarayıcı'}
           {p.updated
             ? ' · ' + new Date(p.updated).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
             : ''}
@@ -1428,16 +1462,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
             <button title="Kapat" className="cross" onClick={() => dialog('')}>
               <X />
             </button>
-            {(modal === 'new' || modal === 'edit') && (
-              <Editor
-                profile={p}
-                link={side === 'detail' ? selected : undefined}
-                base={modal === 'edit' ? active : undefined}
-                starting={page in kinds ? (page as Kind) : 'notes'}
-                save={note}
-                cancel={() => dialog('')}
-              />
-            )}
+            {modal === 'edit' && active && <Fix base={active} save={(to) => fix(active, to)} remove={() => dialog('remove')} cancel={() => dialog('')} />}
             {(modal === 'reset' || modal === 'remove') && (
               <>
                 <h2>
@@ -1450,7 +1475,9 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                 <p>
                   {modal === 'remove'
                     ? 'Kayıt ve haritadaki bağlantıları silinecek.'
-                    : 'Bu profilde eklediğin tüm pano kayıtları ve oyun provaları bu tarayıcıdan silinecek.'}
+                    : 'Bu profilde eklediğin tüm kayıtlar ve oyun provaları bu tarayıcıdan' +
+                      (sample || !nearby() ? '' : ' ve bu bilgisayardaki hesap dosyandan') +
+                      ' silinecek.'}
                 </p>
                 <button className="subtle" onClick={() => dialog('')}>
                   Vazgeç
@@ -1461,7 +1488,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                     if (modal === 'remove' && active) remove(active);
                     else {
                       localStorage.removeItem(key + (sample ? 'example' : 'self'));
-                      if (!sample) personal.current = empty('Ben');
+                      if (!sample) persist({ ...empty(p.name), wiped: Date.now() }, false);
                       switchTo(sample);
                     }
                   }}

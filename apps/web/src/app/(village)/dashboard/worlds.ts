@@ -9,6 +9,7 @@ import { wishes, WISHES, type Wish } from './hear';
 import { prize } from './hours';
 import { CITIES, plain, toward, wit } from './life';
 import type { Choice, Profile } from './memory';
+import { past } from './past';
 import { lived, times, today, type Asker, type Bundle } from './weigh';
 
 const DAY = 864e5, sig = (x: number) => 1 / (1 + Math.exp(-x)), logit = (p: number) => Math.log(p / (1 - p));
@@ -29,7 +30,7 @@ export function lean(p: Profile, l: Heard, now: number): Lean {
   const mean = ALL.map((d) => logit(FORKS[d].first)), games = picksOf(p), obs: { d: number; y: number; w: number }[] = [];
   for (const t of l.thoughts) mean[ALL.indexOf(t.wish)] = logit(t.stand === 'karar' ? SAID.karar : SAID.dusunuyor);
   // What they really did or let go counts for more than what they chose in play.
-  const done = new Map<Wish, { y: number; at: number }>(); for (const n of [...p.items].sort((a, b) => a.at.localeCompare(b.at))) if (['journal', 'notes', 'decisions'].includes(n.kind)) for (const w of wishes(n.text)) if (w.stand === 'oldu' || w.stand === 'vazgecti') done.set(w.wish, { y: Number(w.stand === 'oldu'), at: Date.parse(n.at) || 0 });
+  const done = new Map<Wish, { y: number; at: number }>(); for (const n of [...p.items].sort((a, b) => a.at.localeCompare(b.at))) if (!n.filled && ['journal', 'notes', 'decisions'].includes(n.kind)) for (const w of n.story ? past(n.text, new Date(n.at).getFullYear()).said : wishes(n.text)) if (w.stand === 'oldu' || w.stand === 'vazgecti') done.set(w.wish, { y: Number(w.stand === 'oldu'), at: Date.parse(n.at) || 0 });
   for (const [w, x] of done) obs.push({ d: ALL.indexOf(w), y: x.y, w: 1.6 * 0.5 ** ((now - x.at) / (730 * DAY)) });
   for (const g of games) for (const x of g.picks!) if (x.d in FORKS) obs.push({ d: ALL.indexOf(x.d as Fork), y: Number(x.yes), w: 0.8 * 0.5 ** (Math.max(0, now - x.at) / (365 * DAY)) });
   const n = ALL.length, D = n + 2, prec = [...ALL.map(() => 1 / 1.1 ** 2), 1 / 0.7 ** 2, 1 / 0.7 ** 2], x = new Array(D).fill(0), at = (i: number) => mean[i] + x[i] + FORKS[ALL[i]].risk * x[n] + FORKS[ALL[i]].work * x[n + 1];

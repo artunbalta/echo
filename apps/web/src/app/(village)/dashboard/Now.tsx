@@ -1,9 +1,11 @@
-import { Play, X } from 'lucide-react';
+import { Check, Mail, MailOpen, Mic, Play, X } from 'lucide-react';
 import type { Ahead, Card, Sum } from './ahead';
 import type { Item, Profile } from './memory';
 import type { Wish } from './hear';
 import { nameOf } from './hear';
 import type { Moved } from './useAhead';
+import { envelopes, open, score, type Opened } from './seal';
+import { ahead, timed } from './agenda';
 
 const DAY = 864e5, since = (t: number, now: number) => { const d = Math.floor(now / DAY) - Math.floor(t / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'dün' : d < 14 ? d + ' gün önce' : d < 60 ? Math.round(d / 7) + ' hafta önce' : Math.round(d / 30.4) + ' ay önce'; };
 const pc = (x: number) => (x < -0.004 ? '−' : '') + '%' + Math.abs(Math.round(x * 100));
@@ -41,24 +43,62 @@ function One({ c, sums, moved, now, open, watch, deaf }: { c: Card; sums: Sum[];
     </article>
   );
 }
+const until = (t: number, now: number) => { const d = Math.ceil((t - now) / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'yarın' : d < 14 ? d + ' gün içinde' : Math.round(d / 7) + ' hafta içinde'; };
+/** What they said they would do, closed until a page says what came of it (C146). The number stays inside: a guess one has seen is no longer a guess. */
+function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: string) => void }) {
+  const shut = all.filter((o) => o.did === undefined), done = all.filter((o) => o.did !== undefined).reverse(), s = score(all); if (!all.length) return null;
+  return (
+    <>
+      <h3 className="nowHead">Zarflar</h3>
+      {s.n > 0 && <p>{s.n} zarf açıldı, {s.hit} tanesini bildim. Seni tanımayan biri {s.base} tanesini bilirdi. Söylediğin {s.n} şeyin {s.did} tanesini yaptın.</p>}
+      <ul className="seals">
+        {shut.map((o) => (
+          <li key={o.id}>
+            <Mail aria-hidden="true" />
+            <button onClick={() => open(o.item)}>{o.text}</button>
+            {o.late ? <small>Günü geçti · anlattığında açılır</small> : <small>Mühürlü · {until(o.due, now)}</small>}
+          </li>
+        ))}
+        {done.slice(0, 6).map((o) => (
+          <li key={o.id} className="opened">
+            <MailOpen aria-hidden="true" />
+            <button onClick={() => open(o.item)}>{o.text}</button>
+            <small>{o.did ? 'Yaptın' : 'Yapmadın'} · yaparsın dediğim ihtimal {pc(o.p)} · {o.p >= 0.5 === o.did ? 'bildim' : 'bilemedim'}</small>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ said, lives, busy, moved, profile, show, watch, deaf }: { said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: Wish) => void }) {
-  if (!said) return <section className="nowPanel"><p className="nowWait">Yazdıklarını okuyorum…</p></section>;
-  const now = Date.now(), { state } = said, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
+export function Now({ said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar }: { sample: boolean; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+  if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
+  const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
     <section className="nowPanel">
       <p className="nowLine">{state.line}</p>
       <Curve points={state.curve} />
       {state.why.map((x) => <p key={x}>{x}</p>)}
       {said.quiet && <p>{said.quiet.line.replace(' İyi misiniz?', '').replace(/ aranız nasıl\?$/, ' bir süredir yazmadın.')} {said.quiet.why}</p>}
+      {next.length > 0 && (
+        <>
+          <h3 className="nowHead">Sıradaki</h3>
+          <ul className="nextUp">{next.slice(0, 4).map((n) => <li key={n.id}><button onClick={() => show(n)}><time>{timed(n, now)}</time><span>{n.title}</span></button></li>)}</ul>
+          {next.length > 4 && <button className="nLink" onClick={calendar}>{next.length - 4} tane daha</button>}
+        </>
+      )}
+      {!sample && <button className="nLink addPast" onClick={more}><Mic /> {said.past ? 'Geçmişine ekle' : 'Geçmişini anlat'}</button>}
+      {tips.length > 0 && <h3 className="nowHead">Önerim</h3>}
+      {tips.map((t) => <article key={t.id} className="tip"><header><b>{t.do}</b><button title="Kaldır" aria-label={t.do + ' kaldır'} onClick={() => deaf('oneri.' + t.id)}><X /></button></header><p>{t.why}</p><button className="heard" onClick={() => go('u-gecmis')} title="Geçmişini aç">“{t.quote.length > 110 ? t.quote.slice(0, 108).replace(/\s\S*$/, '') + '…' : t.quote.replace(/[.]$/, '')}”</button></article>)}
       {most && top !== null && <p>Oyunda {plays.length} seçiminin {most[top]} tanesinde {['işi kendin üstlendin', 'işi devrettin ya da erteledin', 'birlikte denedin'][top]}.</p>}
       {said.hint && <div className="nowDo"><b>{said.hint.line}</b><span>{said.hint.why}</span></div>}
       {said.undone?.text && <div className="nowDo"><b>{said.undone.text[0].toLocaleUpperCase('tr-TR') + said.undone.text.slice(1)}</b><span>{said.undone.why.replace('.', '')}, hâlâ bekliyor.</span></div>}
+      <Envelopes all={envs} now={now} open={go} />
       <h3 className="nowHead">Aklındakiler</h3>
       {said.cards.map((c) => <One key={c.wish} c={c} sums={said.sums} moved={moved[c.wish]} now={now} open={() => { const n = profile.items.find((x) => x.id === c.id); if (n) show(n); }} watch={() => watch(c.wish)} deaf={() => deaf(c.wish)} />)}
-      {!said.cards.length && <p>Günlüğünde bir niyet geçince burada iki yolunu da yaşatacağım. Sormana gerek yok.</p>}
+      {!said.cards.length && <p>Anlattıklarında bir niyet geçince burada iki yolunu da yaşatacağım. Sormana gerek yok.</p>}
       {said.stay && (said.cards.length > 0 || said.missing.length < 2) && <article className="thought"><header><h3>Böyle devam edersen</h3></header><p>{said.stay.line}</p><button className="nLink" onClick={() => watch()}><Play /> Dünyanda izle</button></article>}
-      {said.missing.length > 0 && said.cards.some((c) => c.road) && <p className="nowNote">{nameOf(said.missing)} henüz yazılarında geçmedi. O yüzden bu hayatlar farklı {said.missing.length > 1 ? 'yaş ve alanlardan' : said.missing[0] === 'yaşın' ? 'yaşlardan' : 'alanlardan'} karışık.</p>}
+      {said.missing.length > 0 && said.cards.some((c) => c.road) && <p className="nowNote">{nameOf(said.missing)} henüz geçmedi. O yüzden bu hayatlar farklı {said.missing.length > 1 ? 'yaş ve alanlardan' : said.missing[0] === 'yaşın' ? 'yaşlardan' : 'alanlardan'} karışık.</p>}
       {(said.cards.length > 0 || said.missing.length < 2) && <p className="nowNote" aria-live="off">{busy ? 'Arkada yaşatılıyor: ' : 'Arkada yaşatıldı: '}<b>{lives.toLocaleString('tr-TR')}</b> hayat.</p>}
     </section>
   );

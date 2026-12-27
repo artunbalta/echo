@@ -45,13 +45,13 @@ const NOT: Partial<Record<Wish, RegExp>> = {
 /** Said of oneself against it: "me, I am not thinking of any such thing". */
 const DENY = /\b(benim|bende|ben|bana|kendi adima)\b (\w+ ){0,7}(yok|dusunmuyorum|dusunmem|uzak|istemem|istemiyorum|gelmiyor|degil)\b|\bboyle bir (dusuncem|planim|niyetim|hayalim) yok\b/;
 
-const clean = (s: string) => plain(s.replace(/['’]/g, ''));
-type Bit = { raw: string; t: string };
-const bits = (text: string): Bit[] => text.split(/(?<=[.!?…\n])\s+|\n+/).map((raw) => ({ raw: raw.trim(), t: clean(raw) })).filter((b) => b.t);
+export const clean = (s: string) => plain(s.replace(/['’]/g, ''));
+export type Bit = { raw: string; t: string };
+export const bits = (text: string): Bit[] => text.split(/(?<=[.!?…\n])\s+|\n+/).map((raw) => ({ raw: raw.trim(), t: clean(raw) })).filter((b) => b.t);
 /** A verb that closes a thought. */
 export const ENDS = /(d[iu]m|t[iu]m|d[iu]k|t[iu]k|yorum|yoruz|acagim|ecegim|ist[iı]rd[iı]|gerek|lazim)$/;
 /** Written in one breath, without a full stop: cut after every verb that closes a thought. */
-function breathe(b: Bit): Bit[] {
+export function breathe(b: Bit): Bit[] {
   const w = b.raw.split(/\s+/); if (w.length < 14 || /[,;]/.test(b.raw)) return [b];
   const out: Bit[] = []; let from = 0; w.forEach((x, i) => { if (i === w.length - 1 || (i - from > 1 && ENDS.test(clean(x)))) { const raw = w.slice(from, i + 1).join(' '); out.push({ raw, t: clean(raw) }); from = i + 1; } }); return out.filter((x) => x.t);
 }
@@ -103,7 +103,7 @@ export function wishes(text: string): Said[] {
 }
 
 // ── the day itself ────────────────────────────────────────────────────────────────────
-const DOES: [Act, RegExp][] = [
+export const DOES: [Act, RegExp][] = [
   ['halisaha', /\bhali ?saha\w*|\bmac (yap|oyna)\w*|\bfutbol oyna\w*/], ['kosu', /\bkos(tum|tuk|uya|up|mak|arken|u yap\w*|usu\w*)\b/], ['yuruyus', /\byuru(dum|duk|yus\w*|yup|yerek|rken|mek)\b/], ['yuzme', /\byuz(dum|duk|me|meye|mek|erken|up)\b/],
   ['salon', /\bspor salonu\w*|\bagirlik\w*|\bantrenman\w*|\bfitness\w*|\bspor (yap|git)\w*|\bspora\b|\bpilates\w*|\byoga\w*/], ['bisiklet', /\bbisiklet\w*/], ['gitar', /\bgitar\w*/], ['kitap', /\bkita(p|b)\w* (\w+ ){0,3}oku\w*|\broman\w* (\w+ )?oku\w*|\bkitabim\w*|\bkita(p|b)\w*/],
   ['dizi', /\bdizi\w*|\bfilm\w*|\bsinema\w*/], ['oyun', /\b(bilgisayar|video) oyun\w*|\boyun oyna\w*|\bplaystation\w*/], ['konser', /\bkonser\w*/], ['gezi', /\bsehir disi\w*|\bgezi(ye|den|de|si)?\b|\bgezmeye\b|\bkamp(a|ta)\b|\btatil\w*/],
@@ -188,12 +188,12 @@ export type Self = {
   born?: number; field?: Field; land?: Land; city?: string; works?: boolean; studies?: boolean; home?: boolean; love?: boolean; kids?: number; gpa?: number; pay?: number; grant?: number; places?: number; master?: boolean; hours?: number; weeks?: number;
 };
 export const SELF: Partial<Record<keyof Self, string>> = { born: 'yaşını', field: 'alanını', land: 'yaşadığın yeri', works: 'çalıştığını', home: 'biriyle yaşadığını', kids: 'çocuğunu', gpa: 'ortalamanı', grant: 'bursu', places: 'kaç yere başvurduğunu' };
-const FIELD: [Field, RegExp][] = [
+export const FIELD: [Field, RegExp][] = [
   ['bilgisayar', /\bbilgisayar (muh|bil|prog)\w*|\byazilim\w*|\bveri bilim\w*|\byapay zeka\w*|\bcomputer science\b|\bprogramci\w*/], ['muhendislik', /\b(makine|elektrik|elektronik|insaat|endustri|kimya|cevre|ucak|metalurji|gida|havacilik|mekatronik)\w* (elektronik )?muh\w*|\bmuhendis\w*|\bmimar\w*/],
   ['fizik', /\bfizik\w*|\bkimya (bol|oku|mez)\w*|\bmatematik\w*|\bistatistik\w*/], ['yasam', /\bbiyoloji\w*|\bgenetik\w*|\bbiyokimya\w*|\bmolekuler\w*|\bziraat\w*|\bveteriner\w*/], ['saglik', /\bhemsire\w*|\beczaci\w*|\btip fakulte\w*|\bfizyoterap\w*|\bdis hekimli\w*|\bdiyetisyen\w*/],
   ['toplum', /\bpsikolo\w*|\bsosyoloji\w*|\bsiyaset bil\w*|\buluslararasi ilis\w*|\bhukuk\w*|\btarih (bol|oku|mez)\w*|\bfelsefe\w*|\bedebiyat\w*|\bgazeteci\w*|\bavukat\w*/], ['isletme', /\bisletme\w*|\bekonomi\w*|\biktisat\w*|\bfinans\w*|\bmuhasebe\w*|\bpazarlama\w*/], ['egitim', /\bogretmen\w*|\begitim fakulte\w*/],
 ];
-const ABROAD: [Land, RegExp][] = [['GB', /\b(londra|ingiltere|manchester|edinburgh|cambridge|oxford|birlesik krallik)\w*/], ['US', /\b(amerika|abd|new york|boston|san francisco|california|chicago)\w*/], ['DE', /\b(almanya|berlin|munih|hamburg|frankfurt)\w*/], ['NL', /\b(hollanda|amsterdam|delft|rotterdam)\w*/], ['FR', /\b(fransa|paris|lyon)\w*/], ['IT', /\b(italya|milano|roma|torino)\w*/], ['ES', /\b(ispanya|barselona|madrid)\w*/], ['CA', /\b(kanada|toronto|vancouver|montreal)\w*/]];
+export const ABROAD: [Land, RegExp][] = [['GB', /\b(londra|ingiltere|manchester|edinburgh|cambridge|oxford|birlesik krallik)\w*/], ['US', /\b(amerika|abd|new york|boston|san francisco|california|chicago)\w*/], ['DE', /\b(almanya|berlin|munih|hamburg|frankfurt)\w*/], ['NL', /\b(hollanda|amsterdam|delft|rotterdam)\w*/], ['FR', /\b(fransa|paris|lyon)\w*/], ['IT', /\b(italya|milano|roma|torino)\w*/], ['ES', /\b(ispanya|barselona|madrid)\w*/], ['CA', /\b(kanada|toronto|vancouver|montreal)\w*/]];
 const COUNT: Record<string, number> = { bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 }, count = (s: string) => COUNT[s] ?? (Number(s) || undefined);
 const LIVES = /\b(yasiyor(um|uz)|tasindi(m|k)|oturuyor(um|uz)|yerlesti(m|k))\b/, ABOUT_ME = /\b(mezun\w*|okuyorum|okudum|bolum\w*|ogrenci\w*|calisiyorum|\w+(yim|yum|iyim|uyum|isiyim|eyim)|muhendisi olarak|olarak calis\w*|mezunuyum|bitirdim|lisans\w*|diplomam\w*)\b/;
 /** `sure`: the record is about them by its kind (a job, a degree they entered), so no "I am" is needed. */

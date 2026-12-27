@@ -146,17 +146,57 @@ export function granola(token: string, id?: string) {
     headers: { Authorization: 'Bearer ' + token.trim() },
   });
 }
+async function samples(context: AudioContext, blob: Blob) {
+  const audio = await context.decodeAudioData(await blob.arrayBuffer());
+  if (audio.duration > 300) throw Error('En fazla 5 dakikalık bir kayıt seç.');
+  const pcm = new Int16Array(audio.length);
+  for (let j = 0; j < audio.numberOfChannels; j++) {
+    const channel = audio.getChannelData(j);
+    for (let i = 0; i < pcm.length; i++)
+      pcm[i] += (Math.min(1, Math.max(-1, channel[i])) * 32767) / audio.numberOfChannels;
+  }
+  return pcm;
+}
+/** Everything that was said, heard again from the start by the slower and better listener, who is told the names it may meet. */
+export async function transcribeAll(blobs: Blob[], names: string[]): Promise<string> {
+  const context = new AudioContext({ sampleRate: 16000 }),
+    most = 16000 * 280;
+  try {
+    const groups: Int16Array[][] = [[]];
+    let n = 0;
+    for (const b of blobs) {
+      const pcm = await samples(context, b);
+      if (n && n + pcm.length > most) {
+        groups.push([]);
+        n = 0;
+      }
+      groups.at(-1)!.push(pcm);
+      n += pcm.length;
+    }
+    const out: string[] = [];
+    for (const g of groups) {
+      const all = new Int16Array(g.reduce((s, x) => s + x.length, 0));
+      let at = 0;
+      for (const x of g) {
+        all.set(x, at);
+        at += x.length;
+      }
+      // The names go in a header: an address is written down in logs.
+      const { text } = await local('whisper&lang=tr&iyi=1', {
+        body: all,
+        headers: { 'Content-Type': 'audio/pcm', 'x-forenod-names': encodeURIComponent(names.join(', ').slice(0, 480)) },
+      });
+      out.push(text);
+    }
+    return out.filter(Boolean).join(' ');
+  } finally {
+    await context.close();
+  }
+}
 export async function transcribe(blob: Blob, turkish = false): Promise<string> {
   const context = new AudioContext({ sampleRate: 16000 });
   try {
-    const audio = await context.decodeAudioData(await blob.arrayBuffer());
-    if (audio.duration > 300) throw Error('En fazla 5 dakikalık bir kayıt seç.');
-    const pcm = new Int16Array(audio.length);
-    for (let j = 0; j < audio.numberOfChannels; j++) {
-      const channel = audio.getChannelData(j);
-      for (let i = 0; i < pcm.length; i++)
-        pcm[i] += (Math.min(1, Math.max(-1, channel[i])) * 32767) / audio.numberOfChannels;
-    }
+    const pcm = await samples(context, blob);
     const { text } = await local(turkish ? 'whisper&lang=tr' : 'whisper', {
       body: pcm,
       headers: { 'Content-Type': 'audio/pcm' },

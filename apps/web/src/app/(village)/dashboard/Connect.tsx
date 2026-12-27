@@ -12,7 +12,6 @@ import {
   MessagesSquare,
   ChevronRight,
   LoaderCircle,
-  SquarePen,
 } from 'lucide-react';
 import { type Draft, calendar, granola, parseFile, records, transcribe } from './imports';
 import { LOCAL_ONLY, nearby } from './nearby';
@@ -80,11 +79,6 @@ export function Connect({
     [busy, wait] = useState(false),
     [error, fail] = useState(''),
     [record, recording] = useState(false);
-  const [editing, edit] = useState<number>();
-  const draft = editing !== undefined ? drafts[editing] : undefined;
-  function revise(changes: Partial<Draft>) {
-    set((ds) => ds.map((d, i) => (i === editing ? { ...d, ...changes } : d)));
-  }
   const token = useRef<HTMLInputElement>(null),
     recorder = useRef<MediaRecorder | null>(null),
     active = useRef(true),
@@ -106,13 +100,11 @@ export function Connect({
     wait(true);
     set([]);
     select([]);
-    edit(undefined);
     try {
       const result = await get();
       if (!result.length) throw Error('Okunabilir bir kayıt bulunamadı.');
       set(result);
-      select(result.length === 1 ? [0] : []);
-      edit(result.length === 1 ? 0 : undefined);
+      select(result.map((_, i) => i));
     } catch (e) {
       fail(
         e instanceof Error && !(e instanceof SyntaxError)
@@ -332,17 +324,13 @@ export function Connect({
             )}
             <div className="checkList importList">
               {drafts.map((d, i) => (
-                <div className={i === editing ? 'reviewing' : ''} key={i}>
+                <div key={i}>
                   <label>
                     <input
                       type="checkbox"
                       checked={selected.includes(i)}
                       onChange={() => {
-                        const next = selected.includes(i)
-                          ? selected.filter((n) => n !== i)
-                          : [...selected, i];
-                        select(next);
-                        edit(next.includes(i) ? i : next.at(-1));
+                        select(selected.includes(i) ? selected.filter((n) => n !== i) : [...selected, i]);
                       }}
                     />
                     <span>
@@ -352,83 +340,16 @@ export function Connect({
                       {!!d.people?.length && <small>{d.people.slice(0, 50).join(', ')}</small>}
                     </span>
                   </label>
-                  <button
-                    title={'Önizle ve düzenle · ' + d.title}
-                    onClick={() => edit(editing === i ? undefined : i)}
-                  >
-                    <SquarePen />
-                  </button>
                 </div>
               ))}
             </div>
-            {draft && (
-              <>
-                <div className="flexLine">
-                  <small>
-                    {selected.includes(editing!) ? 'İçe aktarılacak' : 'Önizleme · Kayıt seçilmedi'}
-                  </small>
-                  <button className="subtle end" onClick={() => edit(undefined)}>
-                    Düzenlemeyi kapat
-                  </button>
-                </div>
-                <label>
-                  {draft.self ? 'Profil adı' : 'Başlık'}
-                  <input
-                    maxLength={draft.self ? 48 : 120}
-                    value={draft.title}
-                    onChange={(e) => revise({ title: e.target.value })}
-                  />
-                </label>
-                {draft.kind && !draft.self && (
-                  <label>
-                    Kategori
-                    <select
-                      value={draft.kind}
-                      onChange={(e) => revise({ kind: e.target.value as Item['kind'] })}
-                    >
-                      {Object.entries(kinds).map(([key, label]) => (
-                        <option key={key} value={key}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {draft.place !== undefined && (
-                  <label>
-                    Mekân
-                    <input value={draft.place || ''} onChange={(e) => revise({ place: e.target.value })} />
-                  </label>
-                )}
-                {!!draft.people?.length && (
-                  <label>
-                    Katılımcılar · Her satıra bir kişi
-                    <textarea
-                      rows={2}
-                      value={draft.people.slice(0, 50).join('\n')}
-                      onChange={(e) => revise({ people: e.target.value.split('\n') })}
-                    />
-                  </label>
-                )}
-                {!(draft.external && source === 'Granola') && (
-                  <label>
-                    İçerik
-                    <textarea
-                      rows={5}
-                      value={draft.text}
-                      onChange={(e) => revise({ text: e.target.value })}
-                    />
-                  </label>
-                )}
-              </>
-            )}
             <button
               className="solid"
               disabled={!selected.length || selected.some((i) => !drafts[i].title.trim())}
               onClick={commit}
             >
               <FileText />
-              Seçilenleri ekle ({selected.length})
+              {selected.length === drafts.length ? 'Hepsini al' : 'Seçilenleri al'} ({selected.length})
             </button>
           </>
         )}

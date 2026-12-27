@@ -1,7 +1,8 @@
-import { graphItems } from './memory';
+import { graphItems, tieKey, tieWords } from './memory';
+import { settle, type Spot } from './lay';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { glow } from './ball';
-import { Minus, Plus, Scan, Settings2, SlidersHorizontal, UserRoundPlus } from 'lucide-react';
+import { Minus, Plus, Scan, Settings2, SlidersHorizontal } from 'lucide-react';
 import { type Item, type Kind, type Profile, kinds, me, owner } from './memory';
 
 function random(seed: number) {
@@ -110,6 +111,26 @@ function layout(items: Item[], w: number, h: number) {
   }
   return dots;
 }
+/** One's own map: placed by what belongs to what. The invented person's keeps the places it was drawn with. */
+function own(items: Item[], w: number, h: number, was: Map<string, Spot>): Dot[] {
+  const spots = settle(items, w, h, was);
+  was.clear();
+  const ties = new Map<string, number>();
+  for (const n of items) for (const l of n.links) for (const id of [n.id, l]) ties.set(id, (ties.get(id) ?? 0) + 1);
+  // On a small screen not every name fits: whoever is tied to most is named first.
+  const named: { x: number; y: number; r: number }[] = [], free = new Set<string>();
+  for (const n of [...items].sort((a, b) => Number(b.id === me) - Number(a.id === me) || (ties.get(b.id) ?? 0) - (ties.get(a.id) ?? 0))) {
+    const s = spots.get(n.id)!, r = Math.min(24, n.title.length) * 2.8;
+    if (named.some((o) => Math.abs(o.x - s.x) < o.r + r && Math.abs(o.y - s.y) < 13)) continue;
+    named.push({ ...s, r });
+    free.add(n.id);
+  }
+  return items.map((item) => {
+    const s = spots.get(item.id)!, hub = item.id === me;
+    was.set(item.id, s);
+    return { ...s, item, hub, label: free.has(item.id), size: hub ? 14.5 : Math.min(5, 2.2 + 0.42 * (ties.get(item.id) ?? 0)) };
+  });
+}
 const stars = (() => {
   const rand = random(5210);
   return Array.from({ length: 850 }, () => [rand(), rand(), rand(), rand()]);
@@ -149,13 +170,11 @@ function AskForenod({ ask }: { ask: () => void }) {
 export function Graph({
   profile,
   open,
-  add,
   ask,
   selected,
 }: {
   profile: Profile;
   open: (n: Item) => void;
-  add: () => void;
   ask: () => void;
   selected?: string;
 }) {
@@ -183,7 +202,14 @@ export function Graph({
     () => nodes.filter((n) => !filter || n.kind === filter || n.id === me),
     [nodes, filter],
   );
-  const dots = useMemo(() => layout(shown, w, h), [shown, w, h]);
+  const spots = useRef({ size: '', at: new Map<string, Spot>() });
+  const dots = useMemo(() => {
+    if (shown.some((n) => n.id in hubs && n.id !== me) || shown.length > 240) return layout(shown, w, h);
+    // Another window is another map; the same one keeps everybody near where they stood.
+    if (spots.current.size !== w + ' ' + h + filter) spots.current = { size: w + ' ' + h + filter, at: new Map() };
+    return own(shown, w, h, spots.current.at);
+  }, [shown, w, h, filter]);
+  const said = useMemo(() => tieWords(profile), [profile]);
   const map = useMemo(() => new Map(dots.map((p) => [p.item.id, p])), [dots]);
   const links = useMemo(
     () =>
@@ -304,6 +330,11 @@ export function Graph({
               })}
             </g>
           )}
+          {edges && current && links.filter(({ a, b }) => (a.item.id === current || b.item.id === current) && said.has(tieKey(a.item.id, b.item.id))).slice(0, 14).map(({ a, b }) => {
+            // Nearer the other end, where the lines have parted.
+            const o = a.item.id === current ? b : a, c = o === b ? a : b;
+            return <text key={o.item.id} className="edgeWord" textAnchor="middle" pointerEvents="none" x={c.x + (o.x - c.x) * 0.56} y={c.y + (o.y - c.y) * 0.56 + 3}>{said.get(tieKey(a.item.id, b.item.id))}</text>;
+          })}
           {dots.map(({ item, x, y, label, hub, size: r }) => {
             const active = current === item.id,
               adjacent = lit.has(item.id),
@@ -429,10 +460,6 @@ export function Graph({
           <Scan />
         </button>
       </div>
-      <button className="graphAdd toolBar" onClick={add}>
-        <UserRoundPlus />
-        <span>Bağlantı ekle</span>
-      </button>
       <AskForenod ask={ask} />
     </div>
   );

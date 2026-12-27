@@ -2,8 +2,11 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { mkdtemp, writeFile, rm, access } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm, access, readFile, rename, mkdir } from 'node:fs/promises';
 import { writeScene, listen } from './scene';
+import { KINDS, readThings, readTies } from './mind';
+import { readNews, readPlans } from './plans';
+import { askMind } from './server';
 
 export const runtime = 'nodejs';
 const run = promisify(execFile);
@@ -11,6 +14,9 @@ const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 let running = false;
 let writing = false;
+// The desk of whoever this computer belongs to. `.data` is not in the repository.
+const account = () => process.env.FORENOD_ACCOUNT || join(process.cwd(), '.data', 'hesap.json');
+let turn: Promise<unknown> = Promise.resolve();
 // The local build accepts only same-origin loopback requests. No global account,
 // token persistence, arbitrary upstream URLs or raw media decoders on the server.
 export async function POST(req: Request) {
@@ -23,6 +29,38 @@ export async function POST(req: Request) {
   )
     return json({ error: 'Bu bağlantı yalnızca yerel geliştirme sürümünde açık.' }, 403);
   const type = new URL(req.url).searchParams.get('source');
+  if (type === 'hesap') {
+    const bytes = Number(req.headers.get('content-length'));
+    if (!bytes || bytes > 12_000_000 || req.headers.get('content-type') !== 'application/json')
+      return json({}, 400);
+    const { op, profile } = await req.json();
+    if (op === 'oku')
+      return json({
+        profile: await readFile(account(), 'utf8')
+          .then(JSON.parse)
+          // No file is a new person. A file that cannot be read is put aside, so that the next save does not end it.
+          .catch((e) => (e?.code === 'ENOENT' ? null : rename(account(), account() + '.okunamadi-' + Date.now()).then(() => null, () => null))),
+      });
+    if (op !== 'yaz' || !profile || !Array.isArray(profile.items) || typeof profile.name !== 'string')
+      return json({}, 400);
+    // One after another, and whole or not at all.
+    turn = turn
+      .catch(() => {})
+      .then(async () => {
+        const file = account(),
+          part = file + '.' + process.pid + '.part';
+        await mkdir(join(file, '..'), { recursive: true });
+        // Another browser may still be open on what was erased here: that part of it is not written back.
+        const gone = await readFile(file, 'utf8').then((s) => Number(JSON.parse(s).wiped) || 0, () => 0);
+        const kept = gone > (profile.wiped ?? 0) ? { ...profile, wiped: gone, items: profile.items.filter((n: { at: string }) => Date.parse(n.at) > gone) } : profile;
+        await writeFile(part, JSON.stringify(kept), { mode: 0o600 });
+        await rename(part, file);
+      });
+    return turn.then(
+      () => json({ ok: true }),
+      () => json({ error: 'Hesap dosyası yazılamadı.' }, 500),
+    );
+  }
   if (type === 'journal') {
     const bytes = Number(req.headers.get('content-length'));
     if (!bytes || bytes > 24000 || req.headers.get('content-type') !== 'application/json')
@@ -33,6 +71,32 @@ export async function POST(req: Request) {
       return json(await listen(body.text, req.signal));
     } catch {
       return json({ error: 'Anlatı çözümlenemedi.' }, 503);
+    }
+  }
+  if (type === 'anla') {
+    const bytes = Number(req.headers.get('content-length'));
+    if (!bytes || bytes > 400000 || req.headers.get('content-type') !== 'application/json') return json({}, 400);
+    try {
+      const { text, known = [], pairs = [], two = [], self, things } = await req.json(), words = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string' && s.length < 180).slice(0, 120) : []), ask = (system: string, turns: string[], tokens: number) => askMind(system, turns, tokens, req.signal);
+      if (typeof text !== 'string' || text.length > 9000) return json({}, 400);
+      // First who there is, and with that in hand what ties them.
+      if (!Array.isArray(things)) return json({ things: await readThings(text, words(known), words(pairs), words(two), ask, typeof self === 'string' ? self.slice(0, 48) : '') });
+      return json({ ties: await readTies(text, things.slice(0, 120).map((t: { name: unknown; as: unknown; sort: unknown; who: unknown }) => ({ who: typeof t.who === 'string' ? t.who.slice(0, 60) : undefined, name: String(t.name).slice(0, 90), as: words(t.as), sort: KINDS.find((k) => k === t.sort) })), words(two), ask) });
+    } catch {
+      return json({ error: 'Anlatı okunamadı.' }, 503);
+    }
+  }
+  // What the page puts on the calendar, and what became of what was on it.
+  if (type === 'defter') {
+    const bytes = Number(req.headers.get('content-length'));
+    if (!bytes || bytes > 60000 || req.headers.get('content-type') !== 'application/json') return json({}, 400);
+    try {
+      const { text, known = [], open = [], today = '', story } = await req.json(), words = (x: unknown, n: number) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string' && s.length < 400).slice(0, n) : []), ask = (system: string, turns: string[], tokens: number) => askMind(system, turns, tokens, req.signal);
+      if (typeof text !== 'string' || text.length > 9000) return json({}, 400);
+      const news = await readNews(text, String(today).slice(0, 40), words(open, 30), ask);
+      return json({ news, plans: await readPlans(text, words(known, 80), ask, story === true) });
+    } catch {
+      return json({ error: 'Defter doldurulamadı.' }, 503);
     }
   }
   if (type === 'scene') {
@@ -108,8 +172,14 @@ export async function POST(req: Request) {
     await writeFile(audio, Buffer.concat([header, pcm]), { mode: 0o600 });
     const dirModel = join(process.cwd(), '.data');
     const turbo = join(dirModel, 'ggml-large-v3-turbo-q5_0.bin');
-    const model =
-      process.env.FORENOD_WHISPER_MODEL ||
+    // The careful one takes its time and gets the names; where it is not there, what was written while they spoke stands.
+    const careful = new URL(req.url).searchParams.get('iyi') === '1',
+      large = join(dirModel, 'ggml-large-v3-q5_0.bin');
+    if (careful && !(await access(large).then(() => true, () => false))) return json({ text: '' });
+    const names = careful ? decodeURIComponent(req.headers.get('x-forenod-names') ?? '').replace(/[^\p{L}\d ,.'’&-]/gu, '').slice(0, 480) : '';
+    const model = careful
+      ? large
+      : process.env.FORENOD_WHISPER_MODEL ||
       (await access(turbo).then(
         () => turbo,
         () => join(dirModel, 'ggml-base.bin'),
@@ -125,8 +195,9 @@ export async function POST(req: Request) {
         new URL(req.url).searchParams.get('lang') === 'tr' ? 'tr' : 'auto',
         '-f',
         audio,
+        ...(names ? ['--prompt', names + '.'] : []),
       ],
-      { timeout: 120000 },
+      { timeout: careful ? 400000 : 120000, maxBuffer: 4_000_000 },
     );
     return json({ text: stdout.trim() });
   } catch {
