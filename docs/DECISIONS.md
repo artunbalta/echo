@@ -9015,3 +9015,31 @@ the device where several pass; on the live site that would have been a model to 
 decide, as they do for whoever is not signed in. Asking has a count of its own and takes nothing from what may still be told.
 
 **Not known.** How well it does with real people's questions; how often the topic of a tie is taken wrongly from its free words; how the live reader does with one question at a time.
+
+## C163 — When it will be done, out of what the company was told
+
+The guide's last stage asks for a company's deliveries to be weighed: what was promised, who does what, what happens if the customer's extra wish is taken in. A company already had a memory (C152) and no way to count with it. Nobody fills in
+a form for this. People tell the company what they always told it, and a delivery is made of that, anew every time.
+
+**The count** (`lib/desk/teslim.ts`). Whole minutes, one step a working day, no chance in it. It gives both tables of the guide to the day and the dollar. A second program, written by somebody who saw only the rules, agrees with it on 10,000
+random plans; on the way there it found two real faults in ours, a delivery with nothing left that had no day, and a team whose hours went below nothing.
+
+**The hearing** (`said.ts`, `deals.ts`, `api/dashboard/work.ts`). The reader points at words, the rules count the days and minutes. By the rules of words alone not one of 162 pieces of work was heard in how people really talk, so without the reader
+only what is said plainly is heard, and the page says so. The reader's first exam failed: 7 days wrong of 32, where at most a fifth was allowed. What a sentence settles by itself was then settled by rule ("gelemem" is said of oneself; whoever offers
+to do the extra has not said yes to the customer), and 48 new conversations were written by somebody who did not know how they would be read. There it heard 77 of 80, and 5 days of 32 were wrong. Reading everything three times was tried and was
+not worth it by the bar set beforehand, so it is gone. All of it is in `research/teslim`.
+
+**Only with a yes.** What is told to a company goes to the reader only if whoever runs it turned that on, and everybody in it sees that it is on. With each sentence go the last four and what is open, and of these only what everybody hears who will hear
+this one. A name somebody learned from another's words can point at a delivery and never makes one, so taking a word back takes it out of the others' sentences too.
+
+**Nothing of a private day.** Each looks at a company of their own hearing: what they may not hear is not hidden from the count, it was never in it. A test holds two companies against each other that differ only in a word the viewer may not hear, and
+everything shown is the same to the letter. From one's own calendar only a day and its hours can be offered, never what it is, only by one's own press, and never again after a no.
+
+**How it looks** (`FirmDeals.tsx`, `Deliver.tsx`). A list of deliveries, each with its promise and the day the hours give. One opens in the real village: today's plan, the extra taken in by writing, taken in by sitting down together today, or brought
+apart; and where it is late, what would make the day. Beside it stands how each piece was heard, with a press that begins the word that sets it right; what was taken for granted; what was known on which day; and whose sentences it rests on.
+A decision is laid ready in the company's box and is told by their own press. A message for a colleague can be copied. The desk sends nothing.
+
+**No percentages.** There is not one real delivery to hold this against yet. When one is handed over, the list says how many days the count was off, and that is where a percentage could one day come from.
+
+**Not done, and said.** Walking about in a delivery on foot. Public holidays other than the first of January are not known, for any country, and the page says so. A price shows only where somebody said what an hour costs in words the rules know. The
+kept conversations were both written by one machine and read by no native speaker. How the reader does with a real company is not known.

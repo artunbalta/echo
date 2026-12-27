@@ -6,7 +6,6 @@
  */
 import { ledger, type Piece } from '@/app/(village)/dashboard/deals';
 import { LINES, type Company, type Line } from '@/lib/desk/people';
-import { agree } from './agree';
 import { flat, lines } from './mind';
 
 type Ask = (system: string, turns: string[], tokens: number) => Promise<string>;
@@ -112,11 +111,7 @@ export function around(c: Company, teller: string): Around {
 /** Whoever says that something more is asked for is not by that the one who will do it. */
 const OWN = /(?<![a-z])(?:ben|bende|bana|[a-z]+(?:arim|erim|irim|urum|acagim|ecegim|iyorum|uyorum))(?![a-z])/;
 const FIELD: Record<string, 'deal' | 'what' | 'who' | 'long' | 'when' | 'after'> = { teslim: 'deal', is: 'what', kim: 'who', sure: 'long', gun: 'when', once: 'after' };
-/** Read three times over at once, and what most of the readings say (`agree.ts`). One that fails is left out; if all do, so does this. */
-export async function readWork(text: string, k: Around, ask: Ask, times = 3): Promise<Line[]> {
-  if (!speaks(text)) return []; const all = await Promise.allSettled(Array.from({ length: times }, () => once(text, k, ask))), good = all.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])); if (!good.length) throw (all[0] as PromiseRejectedResult).reason; return agree(good, k.teller);
-}
-async function once(text: string, k: Around, ask: Ask): Promise<Line[]> {
+export async function readWork(text: string, k: Around, ask: Ask): Promise<Line[]> {
   const all = lines(text); if (!all.length || !speaks(text)) return []; const tidy = (s: string, n = 90) => s.replace(/[\n|<>[\]]/g, ' ').slice(0, n), out: Line[] = [];
   const head = `Söyleyen: ${tidy(k.teller)}. Şirkettekiler: ${k.people.map((x) => tidy(x)).join(', ') || 'yok'}. Birimler: ${k.units.map((x) => tidy(x)).join(', ') || 'yok'}.\nAçık teslimler: ${k.open.map((d) => tidy(d.name) + (d.pieces.length ? ` (${d.pieces.map((x) => tidy(x)).join('; ')})` : '')).join('; ') || 'yok'}.\nAz önce söylenenler:${k.before.length ? '\n' + k.before.map((b) => `${tidy(b.who)}: ${tidy(b.text, 300)}`).join('\n') : ' yok.'}\n\n`, names = [k.teller, ...k.people, ...k.units].join(' ');
   const said = await ask(SYSTEM, [A_IN, A_OUT, B_IN, B_OUT, C_IN, C_OUT, head + all.map((s, i) => `[${i + 1}] ${s}`).join('\n').replaceAll('<', '‹').replaceAll('>', '›').replaceAll('|', '/')], Math.min(900, 200 + all.length * 60));

@@ -99,6 +99,7 @@ test('what a word was learned from can be taken back, and then it is gone from t
 test('the whole of it done is not a piece of it done, and an offer to do it is not a yes to the customer', () => {
   const read = (text: string, l: any) => { const c = base({ sel: [[10, 'Defne Otel bir tabela daha istedi.'], [11, text]] }), t = c.people[0].told.at(-1); t.work = [{ deal: 'Defne Otel', what: '', who: '', long: '', when: '', after: '', quote: text, ...l }]; return ledger(c, NOW).deals[0]; };
   assert.ok(read('Defne Otel’i kurduk, imzayı aldım.', { sort: 'bitti', what: 'otel' }).delivered); const done = read('Defne Otel bitti sayılır.', { sort: 'bitti', what: 'otel' }); assert.equal(done.delivered, undefined); assert.ok(done.pieces.filter((p: any) => !p.extra).every((p: any) => p.finished));
+  assert.ok(read('Defne Otel’in tabelalarını astık, beğendiler.', { sort: 'bitti', what: 'asmak' }).delivered, 'putting it up is handing it over'); assert.equal(read('Defne Otel’in perdelerini astık, gerisi yarın.', { sort: 'bitti', what: 'perde' }).delivered, undefined); assert.equal(read('Kurulum bitti.', { sort: 'bitti', what: 'kurulum' }).delivered, undefined);
   assert.equal(read('Tabelayı ben yaparım.', { sort: 'ekal', what: 'tabela', who: 'ben' }).pieces.at(-1).extra, 'acik'); assert.equal(read('Tabelayı kabul ettik.', { sort: 'ekal', what: 'tabela' }).pieces.at(-1).extra, 'icinde');
 });
 test('what is waited for has been on its way since it was said', () => {

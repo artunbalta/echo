@@ -49,6 +49,8 @@ const SELF = /(?<![a-z])(?:yokum|izinliyim|[a-z]+(?:[ae]mam|[ae]mem|m[ae]y[ae]ca
 /** Whoever says they can do what was asked for has not said yes to the customer. */
 const DECIDED = /(?<![a-z])(?:kabul|anlas|ayni|birlikte|beraber|dahil|ekli?y|ekled|aliyoruz|alalim|aldik|karar|tamam|olur|gitsin|girsin|verelim|veriyoruz|soyledi[mk]|dedi[mk]|onay)/;
 const HANDED = /(?<![a-z])(?:astik|taktik|kurduk|goturduk|biraktik|verdik|gonderdik|yolladik|teslim|imza|yayinda|yayina|musteri\w* (?:aldi|begendi)|begendiler|aldilar)(?![a-z])/;
+/** Putting it up is how such a thing is handed over, and no piece of making it. */
+const HANDING = /^(?:asma|asmak|asilma|asilmasi|takma|takmak|takilma|takilmasi|kurma|kurmak|kurulum|montaj|teslim|teslimat|teslim etmek?)$/;
 const settled = (l: Line, t: Told): Line => { const q = flat(l.quote); return { ...l, ...(l.sort === 'ekal' && !DECIDED.test(flat(t.text)) ? { sort: 'ek' as const } : {}), ...(l.sort === 'yok' && SELF.test(q) ? { who: 'ben' } : {}), ...(l.sort === 'gun' && BOTH.test(q) ? { deal: '' } : {}), ...(l.after && !FIRST.test(flat(t.text)) ? { after: '' } : {}) }; };
 function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: string, last?: Deal): Deal | undefined {
   let l = settled(line, t);
@@ -83,7 +85,7 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
     }
     case 'bitti': {
       // "Tabelaları astık" is the whole of it, and no piece: handed over where the words say so, else everything in it is done.
-      if (!hit && min === undefined && l.what && alike(l.what, d.name)) { if (HANDED.test(flat(l.quote))) d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; else for (const p of own) if (!p.wait && p.extra !== 'ayri' && p.extra !== 'acik') p.finished ??= dayOf(t.at); break; }
+      if (!hit && min === undefined && ((l.what && alike(l.what, d.name)) || (HANDING.test(flat(line.what).trim()) && HANDED.test(flat(l.quote)) && alike(d.name, l.quote)))) { if (HANDED.test(flat(l.quote))) d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; else for (const p of own) if (!p.wait && p.extra !== 'ayri' && p.extra !== 'acik') p.finished ??= dayOf(t.at); break; }
       const p = hit ?? (own.filter((x) => x.who === (who ?? teller) && !x.finished).length === 1 ? own.find((x) => x.who === (who ?? teller) && !x.finished) : undefined); if (!p) { if (l.what) fresh({ finished: dayOf(t.at) }); break; } if (min !== undefined && p.min !== null && p.done + min < p.min) p.done += min; else if (min === undefined || p.min !== null) p.finished = dayOf(t.at); break; }
     case 'bekle': { const on = l.when ? day(l.when, t.at) : undefined, n = waits(l.long) ?? waits(l.when) ?? (on && on > dayOf(t.at) ? between({}, plus(dayOf(t.at), 1), on) : undefined) ?? waits(l.quote), p = hit && (hit.wait || hit.out) ? hit : fresh({ who: null, min: 0, what: called(l.what) || 'yanıt' }); if (n) { p.wait = n; p.out = undefined; } else if (!p.wait) p.out = true;
       // "Onlar gelmeden başlayamam" names what waits, "o bitince çağıracağız" what it comes after.
