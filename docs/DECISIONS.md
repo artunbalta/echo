@@ -8646,3 +8646,35 @@ before what they chose in play. Everything found in a connected app is taken unl
 **What stays by hand:** putting right what the desk got wrong. One press, the name or the day, or gone, and it does not come back.
 
 **Checked by** `apps/web/tests/agenda.test.mts`; counted in `research/past/RESULTS.md` (`plans.mts`).
+
+## C150 — It works out where people are, and asks only what it cannot work out
+
+"It has to understand without my saying it that this college is in England, and that a friend I know from there is in England too." The
+desk had tied that friend to the university named last, and put nobody anywhere unless the place was said in the same sentence. And:
+"let there be a place for what needs clearing up. When the story confuses it, it should ask, but only what really matters."
+
+**Where things are is known once** (`atlas.ts`): cities by country, and the schools whose name does not carry their city. The reader is
+asked, by name alone, about any other school or firm. A name found in many places, a chain with a branch everywhere and what the person
+founded themselves stay without one.
+
+**Who is where follows from it.** With every person and tie in hand the reader is asked two things about each: where they live now, and
+which school or work the teller knows them from. "Here" is where the teller is now, not the last place named. Somebody from an old
+school whose life since was not told is nowhere: no place is better than a wrong one. A school that only stood nearest in the text gives
+way when the text as a whole says another; one the sentence itself names does not.
+
+**What was worked out is never shown as said.** It is a broken line on the map, and the record says "I worked this out" with the reason.
+It is dropped the moment a reading says otherwise.
+
+**"To be cleared up"** (`asks.ts`) stands on the card and on the first panel: three at most. The reader is asked twice, once about the people
+who matter and once about what was begun and what does not fit together, and says of each how it stood at the last word. What was left
+open becomes a question. Then it looks once more for the answer, and has to point at the sentence that gives it; what has one is not
+asked. A quarrel closes only on a sentence that shows them together again, and two sentences that cannot both be so stand, provided one of them is about now: "my fiancé stayed behind" and "we married last summer" follow one another.
+Beside that are two rules: somebody dear from before who now lives in the country the teller moved to, or a friend they once parted from who is in their own city again, with no word of having met since; and
+the age or the field, where a choice is being lived without them. Whoever has died is never asked after.
+
+Each is answered by speaking, kept with its question, and never put again. Telling it anywhere else, in other words, closes it too. ✕ puts
+it away for good. Nothing pops up and nothing waits for an answer: this is the one place where the desk asks (C144 stands everywhere else).
+
+**A name with its ending written onto it** ("Tofaşa", "ODTÜyü") used to be thrown out as no name, and with it everybody tied to it.
+
+**Checked by** `apps/web/tests/place.test.mts`; counted in `research/past/RESULTS.md` (`where.mts`, `asks.mts`).

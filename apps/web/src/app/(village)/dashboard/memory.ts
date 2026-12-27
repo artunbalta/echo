@@ -1,4 +1,5 @@
 import type { News, Plan } from './agenda';
+import type { Ask } from './asks';
 import { saidDay } from './when';
 export const kinds = {
   career: 'Deneyim',
@@ -62,7 +63,7 @@ export type Item = {
   autoLinks?: string[];
   derived?: boolean;
   /** `as` is what the one is to the other: "okuyor", "kurucu", "arkadaş". Either end may be the person (`me`). */
-  ties?: { a: string; b: string; quote: string; as?: string }[];
+  ties?: { a: string; b: string; quote: string; as?: string; /** Nobody said it: it follows from what was said. */ thought?: true }[];
   /** Every way it was written where they said it. */
   aka?: string[];
   /** They gave it this name themselves: no reading changes it. */
@@ -83,6 +84,8 @@ export type Item = {
   /** What this page puts on the calendar and on the shelves, and what it says became of what was there (C149). */
   plans?: Plan[];
   news?: News[];
+  /** What this page leaves open and is worth asking about (C150). */
+  asks?: Ask[];
   /** Written by the desk out of the pages in `from`, and made from them anew. */
   filled?: true;
   from?: string[];
@@ -442,6 +445,10 @@ export function tieWords(profile: Profile) {
   const all = new Map<string, string>();
   for (const n of profile.items) for (const t of n.ties ?? []) if (t.as) all.set(tieKey(t.a, t.b), t.as);
   return all;
+}
+/** What nobody said and the desk worked out, by the two ends, with why. */
+export function thoughts(profile: Profile) {
+  const all = new Map<string, string>(), said = new Set<string>(); for (const n of profile.items) for (const t of n.ties ?? []) if (t.thought) all.set(tieKey(t.a, t.b), t.quote); else said.add(tieKey(t.a, t.b)); for (const k of said) all.delete(k); return all;
 }
 export function graphItems(profile: Profile) {
   const byId = new Map(profile.items.map((n) => [n.id, n]));

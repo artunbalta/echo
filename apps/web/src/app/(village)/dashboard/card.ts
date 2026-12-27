@@ -28,10 +28,10 @@ const ABOUT: [Topic, RegExp][] = [
 /** Every sentence of theirs under one heading: the one it was said under, or else the one it is about. */
 export function shelves(story: Item | undefined): Record<Shelf, Line[]> {
   const out = Object.fromEntries(SHELVES.map((s) => [s.id, [] as Line[]])) as Record<Shelf, Line[]>; if (!story) return out;
-  const parts = partsOf(story), p = past(joined(parts), new Date(story.at).getFullYear()), want = p.aims.map((a) => clean(a.quote)), hard = p.hard.map((h) => clean(h));
+  const posed = new Set((story.asks ?? []).map((a) => a.text)), parts = partsOf(story), p = past(joined(parts), new Date(story.at).getFullYear()), want = p.aims.map((a) => clean(a.quote)), hard = p.hard.map((h) => clean(h));
   parts.forEach((part, i) => {
     for (const m of part.text.matchAll(/\S(?:[^.!?…\n]|[.!?…](?!\s|$))*[.!?…]*/gu)) {
-      const text = m[0].trim(), t = clean(text), k = t; if (t.length < 3) continue; const line = { part: i, from: m.index, to: m.index + m[0].length, text, at: part.at };
+      const text = m[0].trim(), t = clean(text), k = t; if (t.length < 3 || posed.has(text)) continue; const line = { part: i, from: m.index, to: m.index + m[0].length, text, at: part.at };
       const id: Shelf = part.topic && part.topic in out ? (part.topic as Shelf) : hard.some((h) => h && k.includes(h)) ? 'zor' : want.some((w) => w.includes(k) || k.includes(w)) ? 'istek' : (ABOUT.find(([, r]) => r.test(t))?.[0] ?? (names(text).people.length ? 'kim' : 'hikaye')); out[id].push(line);
     }
   });

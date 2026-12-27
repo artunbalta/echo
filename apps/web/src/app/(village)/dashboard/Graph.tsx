@@ -1,4 +1,4 @@
-import { graphItems, tieKey, tieWords } from './memory';
+import { graphItems, thoughts, tieKey, tieWords } from './memory';
 import { settle, type Spot } from './lay';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { glow } from './ball';
@@ -209,7 +209,7 @@ export function Graph({
     if (spots.current.size !== w + ' ' + h + filter) spots.current = { size: w + ' ' + h + filter, at: new Map() };
     return own(shown, w, h, spots.current.at);
   }, [shown, w, h, filter]);
-  const said = useMemo(() => tieWords(profile), [profile]);
+  const said = useMemo(() => tieWords(profile), [profile]), guessed = useMemo(() => thoughts(profile), [profile]);
   const map = useMemo(() => new Map(dots.map((p) => [p.item.id, p])), [dots]);
   const links = useMemo(
     () =>
@@ -314,6 +314,7 @@ export function Graph({
                     y2={b.y}
                     stroke={active ? '#e39969' : '#b9b3ac'}
                     strokeWidth={active ? 1 : 0.64}
+                    strokeDasharray={guessed.has(tieKey(a.item.id, b.item.id)) ? '2.5 3.5' : undefined}
                     opacity={
                       current
                         ? active

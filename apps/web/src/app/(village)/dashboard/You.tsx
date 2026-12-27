@@ -2,11 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, LoaderCircle, Mail, MailOpen, Mic, PenLine, Square, Trash2, Waypoints, X } from 'lucide-react';
 import { known, shelves, SHELVES, type Known, type Line, type Shelf } from './card';
 import { shortDate, type Item, type Profile } from './memory';
+import type { Ask } from './asks';
 import type { Opened } from './seal';
 import type { Voice } from './useVoice';
 import { whose } from './voice';
 
-type At = Shelf | 'gun' | '';
+/** A part of the card, the day, or one of the things to be cleared up. */
+export type Spoken = Shelf | 'gun' | `soru.${string}`;
+type At = Spoken | '';
 const KIND: Partial<Record<Shelf, Item['kind'][]>> = { kok: ['places'], okul: ['education', 'skills'], is: ['projects', 'career', 'groups'], kim: ['people'] };
 const cut = (s: string) => (s.length > 170 ? s.slice(0, 168).replace(/\s\S*$/, '') + '…' : s);
 
@@ -36,8 +39,8 @@ function Said({ l, first, amend }: { l: Line; first: number; amend: (l: Line, to
   return <li><button title="Düzelt" onClick={() => type(l.text)}>{l.text}</button>{l.part > 0 && l.at - first > 6e5 && <small>{shortDate(new Date(l.at).toISOString())} ekledin</small>}</li>;
 }
 /** The card: on one side what does not change by the day, on the other the days. */
-export function You({ profile, line, voice, at, turn, say, write, amend, rename, drop, open, map, seals, again, reading: read, hold: elsewhere, sample }: {
-  profile: Profile; line?: string; voice: Voice; /** Where what is being said will go. */ at: At; turn: (a: At) => void; say: (a: Shelf | 'gun') => void; write: (a: Shelf | 'gun', text: string) => boolean;
+export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, reading: read, hold: elsewhere, sample }: {
+  profile: Profile; line?: string; voice: Voice; /** Where what is being said will go. */ at: At; turn: (a: At) => void; say: (a: Spoken) => void; write: (a: Spoken, text: string) => boolean; /** What it could not work out by itself. */ asks: Ask[]; hush: (id: string) => void;
   amend: (l: Line, to: string) => void; rename: (id: string, name: string) => void; drop: (id: string) => void; open: (n: Item) => void; map: (n: Item) => void; seals: Opened[]; again: () => void; /** What is being read now. */ reading?: Item; /** They are speaking somewhere else on the desk. */ hold: boolean; sample: boolean;
 }) {
   const story = profile.items.find((n) => n.story), all = shelves(story), first = story?.parts?.[0]?.at ?? (Date.parse(story?.at ?? '') || 0), days = profile.items.filter((n) => n.kind === 'journal').sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
@@ -45,7 +48,7 @@ export function You({ profile, line, voice, at, turn, say, write, amend, rename,
   const page = useRef<HTMLDivElement>(null); useEffect(() => { if (at || pen) page.current?.querySelector('.youNew')?.scrollIntoView({ block: 'nearest' }); }, [at, pen, active]);
   const type = (a: At) => { voice.cancel(); turn(''); hold(a); put(''); };
   /** The microphone and the pencil of one part of the card, and what is being said into it. */
-  const adder = (id: Shelf | 'gun', name: string): [ReactNode, ReactNode] => {
+  const adder = (id: Spoken, name: string): [ReactNode, ReactNode] => {
     if (sample) return [null, null]; const mine = at === id && state !== 'idle';
     return [
       <span className="youAdd" key="a">
@@ -81,6 +84,23 @@ export function You({ profile, line, voice, at, turn, say, write, amend, rename,
       </header>
       <div className="youSides" role="tablist"><button role="tab" aria-selected={side === 'ana'} onClick={() => flip('ana')}>Seni sen yapan</button><button role="tab" aria-selected={side === 'gun'} onClick={() => flip('gun')}>Günlerin</button></div>
       <div className="youMain">
+        {asks.length > 0 && (
+          <section className="youAsks">
+            <header><h2>Açıklanması gerekenler</h2></header>
+            <ul>
+              {asks.map((a) => {
+                const [mic, fresh] = adder(`soru.${a.id}`, a.text);
+                return (
+                  <li key={a.id}>
+                    <div><b>{a.text}</b>{mic}{at !== `soru.${a.id}` && <button className="youHush" title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => hush(a.id)}><X /></button>}</div>
+                    {a.why && <small>{a.why}</small>}
+                    {fresh}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         {SHELVES.map(({ id, name, empty }) => {
           const lines = all[id], things = KIND[id] ? known(profile, KIND[id]!) : [], [mic, fresh] = adder(id, name), wide = more.includes(id), some = wide || lines.length < 5 ? lines : lines.filter((l, i) => i < 3 || (l.part > 0 && Date.now() - l.at < 6e5)), hidden = wide ? 0 : lines.length - some.length;
           return (

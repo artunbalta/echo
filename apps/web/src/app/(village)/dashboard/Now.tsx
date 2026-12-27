@@ -6,6 +6,7 @@ import { nameOf } from './hear';
 import type { Moved } from './useAhead';
 import { envelopes, open, score, type Opened } from './seal';
 import { ahead, timed } from './agenda';
+import type { Ask } from './asks';
 
 const DAY = 864e5, since = (t: number, now: number) => { const d = Math.floor(now / DAY) - Math.floor(t / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'dün' : d < 14 ? d + ' gün önce' : d < 60 ? Math.round(d / 7) + ' hafta önce' : Math.round(d / 30.4) + ' ay önce'; };
 const pc = (x: number) => (x < -0.004 ? '−' : '') + '%' + Math.abs(Math.round(x * 100));
@@ -71,7 +72,7 @@ function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: 
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar }: { sample: boolean; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
   const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
@@ -80,6 +81,12 @@ export function Now({ said, lives, busy, moved, profile, show, watch, deaf, samp
       <Curve points={state.curve} />
       {state.why.map((x) => <p key={x}>{x}</p>)}
       {said.quiet && <p>{said.quiet.line.replace(' İyi misiniz?', '').replace(/ aranız nasıl\?$/, ' bir süredir yazmadın.')} {said.quiet.why}</p>}
+      {asks.length > 0 && (
+        <>
+          <h3 className="nowHead">Açıklanması gerekenler</h3>
+          <ul className="nowAsks">{asks.map((a) => <li key={a.id}><button onClick={() => reply(a.id)} title="Sesle cevapla"><Mic /><span>{a.text}</span></button><button title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => deaf('soru.' + a.id)}><X /></button></li>)}</ul>
+        </>
+      )}
       {next.length > 0 && (
         <>
           <h3 className="nowHead">Sıradaki</h3>

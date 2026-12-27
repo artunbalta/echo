@@ -1762,6 +1762,11 @@
 .forenodDesk .you ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .forenodDesk .you li > button { padding: 0; justify-content: flex-start; text-align: left; white-space: normal; font-size: 15px; line-height: 1.48; color: #d0d0d0; }
 .forenodDesk .you li > button:hover { color: #fff; }
+.forenodDesk .youAsks li > div:first-child { display: flex; align-items: center; gap: 4px; }
+.forenodDesk .youAsks b { flex: 1; font-size: 16px; font-weight: 500; line-height: 1.4; color: #fff; }
+.forenodDesk .youAsks .youHush { padding: 6px; color: #7c7c7c; }
+.forenodDesk .youAsks .youHush:hover { color: #fff; }
+.forenodDesk .youAsks .youHush svg { width: 14px; height: 14px; }
 .forenodDesk .you li > small { display: block; font-size: 12px; color: #7c7c7c; }
 .forenodDesk .youMore { min-height: 32px; margin-top: 5px; padding: 0; font-size: 13px; color: var(--warm); }
 .forenodDesk .youMore:hover { color: #fff; }
@@ -1800,6 +1805,14 @@
 .forenodDesk .agendaRow.off strong { text-decoration: line-through; color: #8d8d8d; }
 .forenodDesk .agendaRow > svg { flex: none; width: 14px; height: 14px; color: #666; align-self: center; }
 .forenodDesk .agenda > .subtle { margin-top: 16px; }
+.forenodDesk .nowAsks { list-style: none; margin: 0 0 12px; padding: 0; }
+.forenodDesk .nowAsks li { display: flex; align-items: flex-start; gap: 4px; }
+.forenodDesk .nowAsks li > button:first-child { flex: 1; display: grid; grid-template-columns: 14px 1fr; gap: 9px; padding: 6px 0; text-align: left; white-space: normal; font-size: 14px; line-height: 1.4; color: #e6e6e6; }
+.forenodDesk .nowAsks li > button:first-child:hover { color: #fff; }
+.forenodDesk .nowAsks svg { width: 13px; height: 13px; margin-top: 3px; }
+.forenodDesk .nowAsks li > button:first-child svg { color: #f1c09e; }
+.forenodDesk .nowAsks li > button:last-child { padding: 6px 4px; margin-right: -5px; color: #7c7c7c; }
+.forenodDesk .nowAsks li > button:last-child:hover { color: #fff; }
 .forenodDesk .nextUp { list-style: none; margin: 0 0 12px; padding: 0; }
 .forenodDesk .nextUp button { display: flex; justify-content: flex-start; gap: 10px; align-items: baseline; width: 100%; padding: 5px 0; text-align: left; color: #d4d4d4; font-size: 13px; }
 .forenodDesk .nextUp button:hover span { color: #fff; }

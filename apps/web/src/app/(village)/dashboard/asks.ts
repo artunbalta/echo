@@ -1,0 +1,66 @@
+/**
+ * What is still to be cleared up (C150). The desk asks nothing it could have understood by itself. But a life is told with holes in it: a
+ * close friend has moved to the same country and it was never said whether they met; a quarrel was told and not how it ended. There
+ * the lives lived behind it go on guessing. A few such questions stand quietly in one place, each answered by speaking or put away.
+ */
+import { plainly, seat, spot, type Home, type Spot } from './atlas';
+import type { Item, Profile } from './memory';
+export type Ask = { id: string; text: string; why: string; at: number };
+/** `who` is whom it is about, so that nobody is asked about twice. */
+export type Own = Omit<Ask, 'at'> & { who: string };
+const GONE = /(?<!\p{L})(öl(dü|müş|ünce|üm|en(?!\p{L}))|vefat|rahmet|kaybett|kaybedince|mezar|toprağa|cenaze|başınız sağ|şehit|göçükte)/iu;
+/** Somebody else is named here than these. */
+const other = (s: string, but: string[] = []) => (s.match(/(?<=\s)\p{Lu}\p{Ll}[\p{L}]*/gu) ?? []).some((w) => !but.some((n) => plainly(w).startsWith(plainly(n)))) || /^(annem|babam|abim|ağabeyim|ablam|kardeşim|dayım|amcam|teyzem|halam|dedem|ninem|babaannem|anneannem|eşim|karım|kocam|oğlum|kızım)/iu.test(s.toLocaleLowerCase('tr-TR'));
+/** Whoever is dead is not asked after, by rule or by the reader. */
+export function dead(names: string[], text: string): boolean {
+  const said = text.split(/(?<=[.!?…])\s+|\n+/u), gone = (s?: string) => !!s && GONE.test(s.toLocaleLowerCase('tr-TR'));
+  // What follows is still about them until somebody else is named.
+  return said.some((s, i) => { if (!names.some((n) => (' ' + plainly(s.replace(/['’]/g, ' '))).includes(' ' + plainly(n)))) return false; if (gone(s)) return true; for (const next of said.slice(i + 1, i + 3)) { if (other(next)) return false; if (gone(next)) return true; } return false; });
+}
+/** At most this many stand there at once; a page may bring a few more, which wait their turn. */
+export const FEW = 3, MANY = 5;
+const vowel = (s: string) => [...s.toLocaleLowerCase('tr-TR')].reverse().find((c) => 'aıoueiöüâîå'.includes(c)) ?? 'e', back = (s: string) => 'aıouâå'.includes(vowel(s)), open = (s: string) => /[aıoueiöüâîå]$/i.test(s.toLocaleLowerCase('tr-TR'));
+/** "Nevra’yla", "Okan’la". */
+export const along = (n: string) => `${n}’${open(n) ? 'y' : ''}l${back(n) ? 'a' : 'e'}`;
+/** "Fransa’ya", "Berlin’e". */
+export const toward = (n: string) => `${n}’${open(n) ? 'y' : ''}${back(n) ? 'a' : 'e'}`;
+const PLAIN = /^(hala|hic|artik|simdi|beri|geldi|misin|musun|nasil|gorus|konus|araniz|aran|misin|mi|mu)/, words = (s: string) => { const all = plainly(s.replace(/['’]/g, ' ')).split(' ').filter((w) => w.length > 2), own = all.filter((w) => !PLAIN.test(w)); return new Set((own.length ? own : all).map((w) => w.slice(0, 5))); };
+/** The same thing asked in other words: "are you still in touch with her" and "have you met her" are one, with him it is another. */
+export function same(a: string, b: string) { const x = words(a), y = words(b), n = [...x].filter((w) => y.has(w)).length; return n / Math.max(1, Math.min(x.size, y.size)) >= 0.6; }
+const MET = /\b(gorus|bulus|kavus|beraber|birlikte|ziyaret|ugra|kald[iı]k|bende kal|yaninda kal|konus|hafta sonu|her gun|aksamlari|geldi|gelir|geliyor|gidiyor|gittim|gittik|gordum|goruyor)/, BEFORE = /(sınıf|okul|üniversite|bölüm|oda arkadaş|asker|çocukluk|ilkokul|ortaokul|lise|eski|mahalle|memleket|kardeş|abla|abi|ağabey|kuzen)/, NEAR = /(yakın|en iyi|dost|sevgili|kardeş|abla|abi|ağabey|kuzen|anne|baba|ortağ|arkadaş)/;
+/** Where the two of them were last together; whatever of being together is told before it is of then. */
+const PARTED = /\b(sarildik|vedalas\w*|ayrildik|giderken|gitti|gittiler|gitmisti|yolumuz ayri\w*|kayboldu|izini kaybet\w*|gormedim|gormuyorum|haber\w* yok|(sene|yil) oldu|(sene|yil)dir)\b/;
+/** Somebody dear from before who is near again, and not a word of having met since: in the country the teller moved to, or, for a friend they parted from, in the teller's own city. */
+export function reunions(u: { things: { name: string; sort: string; as: string[]; who?: string }[]; ties?: { a: string; b: string }[]; homes?: Home[]; seats?: Record<string, Spot> }, text: string): Own[] {
+  const mine = spot(u.homes?.find((h) => h.who === 'ben')?.place ?? ''), of = (n?: string) => (n ? u.seats?.[n] ?? seat(n) : undefined), said = text.split(/(?<=[.!?…])\s+|\n+/u), low = said.map((s) => plainly(s.replace(/['’]/g, ' '))); if (!mine) return [];
+  const sort = new Map(u.things.map((t) => [t.name, t.sort])), roots = (u.ties ?? []).flatMap((t) => (t.a === 'ben' ? [t.b] : t.b === 'ben' ? [t.a] : [])).map((n) => (sort.get(n) === 'yer' ? spot(n) : sort.get(n) === 'okul' || sort.get(n) === 'is' ? of(n) : undefined)), abroad = mine.land !== 'Türkiye' || roots.some((s) => s && s.land !== mine.land);
+  return (u.homes ?? []).flatMap((h) => {
+    const t = u.things.find((x) => x.name === h.who && x.sort === 'kisi'), here = spot(h.place), /* A school the teller was never at is where they are, not where the two met. */ from = (u.ties ?? []).some((x) => (x.a === 'ben' && x.b === h.from) || (x.b === 'ben' && x.a === h.from)) ? of(h.from) : undefined, who = t?.who ?? ''; if (!t || !here || here.land !== mine.land || dead([t.name, ...t.as], text)) return [];
+    const near = !!here.city && here.city === mine.city, at = low.flatMap((s, i) => ([t.name, ...t.as].some((n) => (' ' + s).includes(' ' + plainly(n))) ? [i] : [])), rest = u.things.filter((x) => x.sort === 'kisi' && x !== t).flatMap((x) => [x.name, ...x.as]).map((n) => ' ' + plainly(n)), all = [...new Set(at.flatMap((i) => { const run = [i]; for (let j = i + 1; j < low.length && j < i + 7 && !other(said[j], [t.name, ...t.as]) && !rest.some((n) => (' ' + low[j]).includes(n)); j++) run.push(j); return run; }))].sort((a, b) => a - b), /* What follows is still about them until somebody else is named. */ last = all.filter((i) => PARTED.test(low[i])).at(-1) ?? -1;
+    if (all.some((i) => i > last && MET.test(low[i]) && !/\b(lise|orada|eskiden|cocuk)/.test(low[i])) || !(NEAR.test(who) || all.some((i) => /\b(baba|anne|abi|abla|kardes)\w* gibi/.test(low[i])))) return [];
+    if (abroad ? (from ? from.land === mine.land : !BEFORE.test(who) && last < 0) : !near || last < 0 || !/(arkadaş|dost)/.test(who)) return [];
+    return [{ id: 'bulus.' + plainly(t.name), who: t.name, text: abroad ? `${toward(mine.land)} geldiğinden beri ${along(t.name)} hiç görüştün mü?` : `${along(t.name)} yeniden görüştünüz mü?`, why: abroad ? 'İkiniz de aynı ülkedesiniz, görüştüğünüzü söylemedin.' : 'İkiniz de aynı şehirdesiniz, görüştüğünüzü söylemedin.' }];
+  });
+}
+/** A question worth putting to somebody: short, one thing, about somebody or something they named, and not one that stands there or stood there already. */
+export function worth(q: string, seen: string, before: string[]): boolean {
+  const n = q.split(/\s+/).length, known = ' ' + plainly(seen.replace(/['’]/g, ' ')) + ' '; if (!/\?$/.test(q) || (q.match(/\?/g) ?? []).length > 1 || n < 3 || n > 18 || q.length > 130) return false;
+  const names = q.split(/\s+/).slice(1).map((w) => w.replace(/['’].*$/, '').replace(/[^\p{L}]/gu, '')).filter((w) => /^\p{Lu}/u.test(w)); return names.every((w) => known.includes(' ' + plainly(w))) && !before.some((b) => same(b, q));
+}
+export const put = (list: { text: string; why: string; id?: string }[], at: number): Ask[] => list.map((x) => ({ id: x.id ?? 'u.' + plainly(x.text.replace(/['’]/g, ' ')).replaceAll(' ', '-').slice(0, 70), text: x.text, why: x.why, at }));
+/** What stands there now: not put away, not answered, the story first and then the newest page. */
+export function standing(p: Profile): (Ask & { item: string })[] {
+  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
+}
+/** What the lives themselves lack: without an age or a field they are lived for six different people at once. */
+const LACK: Record<string, Omit<Ask, 'at'>> = { 'yaşın': { id: 'yas', text: 'Kaç yaşındasın?', why: 'Bilmediğim için on yılını farklı yaşlardan karışık yaşatıyorum.' }, 'okuduğun alan': { id: 'alan', text: 'Hangi bölümü okudun?', why: 'Bilmediğim için hayatlarını farklı alanlardan karışık yaşatıyorum.' } };
+export const needed = (p: Profile, missing: string[]): (Ask & { item: string })[] => missing.flatMap((m) => (LACK[m] && !p.deaf?.['soru.' + LACK[m].id] ? [{ ...LACK[m], at: 0, item: '' }] : []));
+/** What this page asked that was answered or put away: it stays, so that it is not asked again when the page is read again. */
+export const settled = (p: Profile, n: Item) => (n.asks ?? []).filter((a) => p.deaf?.['soru.' + a.id]);
+/** Everything ever asked, so that nothing is asked twice. */
+export const asked = (items: Item[]) => items.flatMap((n) => n.asks ?? []).map((a) => a.text);
+/** An answer is kept with what was asked: "Evet, iki kez" says nothing by itself. */
+export function answer(q: string, said: string): string {
+  const s = said.trim(), bare = s.replace(/[.!…]+$/, ''); if (q === LACK['yaşın'].text && !/yaş|doğ/i.test(s)) return bare + ' yaşındayım.'; if (q === LACK['okuduğun alan'].text) return /(oku|mezun|bitir|bölüm)/i.test(s) ? s : bare + ' okudum.';
+  return `${q} ${s.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('tr-TR'))}`;
+}

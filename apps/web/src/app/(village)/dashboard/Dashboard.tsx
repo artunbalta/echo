@@ -3,9 +3,10 @@ import { Diary } from './Diary';
 import { Say } from './Say';
 import { flushAccount, join, keepAccount, openAccount } from './account';
 import { glance, met, read as readEntry, READER, remembered, weave, withoutItem } from './journal';
-import { added, amend, drop, rename, vocabulary, type Shelf } from './card';
+import { answer as answered, FEW, needed, standing } from './asks';
+import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
-import { You } from './You';
+import { You, type Spoken } from './You';
 import { useVoice } from './useVoice';
 import { graphItems } from './memory';
 import { nearby } from './nearby';
@@ -82,6 +83,7 @@ import {
   neighbors,
   owner,
   tieKey,
+  thoughts,
   tieWords,
   written,
   shortDate,
@@ -171,13 +173,13 @@ function Icon({ page }: { page: Page }) {
 function fmt(n: number) {
   return n.toLocaleString('tr-TR');
 }
-function Row({ n, onClick, as }: { n: Item; onClick: () => void; /** What it is to the one being looked at. */ as?: string }) {
+function Row({ n, onClick, as, why }: { n: Item; onClick: () => void; /** What it is to the one being looked at. */ as?: string; /** Where nobody said so: what it was worked out from. */ why?: string }) {
   return (
     <button className="rowItem" onClick={onClick}>
       <Icon page={n.kind} />
       <span>
         <strong>{n.title}</strong>
-        <small>{as || n.text || kinds[n.kind]}</small>
+        <small>{as || n.text || kinds[n.kind]}{why && ' · kendim çıkardım: ' + why.replace(/\.$/, '')}</small>
       </span>
       <small>{n.src}</small>
       <ChevronRight />
@@ -591,25 +593,39 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
     rememberDiary(entry.id);
     return true;
   }
+  /** What it could not work out by itself; what a choice of theirs waits for comes first. */
+  const asks = sample ? [] : [...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW);
+  /** What it asked to have cleared up, answered: kept with the question, where that came from, and not asked again. */
+  function reply(id: string, said: string, src: Item['src']) {
+    const a = asks.find((x) => x.id === id);
+    if (!a || !said.trim()) return false;
+    const text = answered(a.text, said),
+      ok = !a.item || personal.current.items.find((n) => n.id === a.item)?.story ? tellStory(text, src, true) : saveDiary(text, src);
+    if (ok) persist({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.' + id]: Date.now() } }, false);
+    return ok;
+  }
   /** Where on the card what is being said will go. */
-  const [at, setAt] = useState<Shelf | 'gun' | ''>(''),
-    where = useRef<Shelf | 'gun' | ''>(''),
+  const [at, setAt] = useState<Spoken | ''>(''),
+    where = useRef<Spoken | ''>(''),
     [talking, setTalking] = useState(false);
   where.current = at;
   const mic = useVoice(
     (text, by) => {
-      const ok = where.current === 'gun' ? saveDiary(text, by) : tellStory(text, by, true, where.current || undefined);
+      const ok = put(where.current, text, by);
       if (ok) setAt('');
       return ok;
     },
     (text) => {
-      if (where.current !== 'gun') tellStory(text, 'Ses', false, where.current || undefined);
+      if (where.current !== 'gun' && !where.current.startsWith('soru.')) tellStory(text, 'Ses', false, where.current || undefined);
     },
     { names: () => vocabulary(personal.current) },
   );
+  function put(a: Spoken | '', text: string, by: Item['src']) {
+    return a === 'gun' ? saveDiary(text, by) : a.startsWith('soru.') ? reply(a.slice(5), text, by) : tellStory(text, by, true, a || undefined);
+  }
   function hushCard() {
     mic.cancel();
-    if (where.current !== 'gun') untell();
+    if (where.current !== 'gun' && !where.current.startsWith('soru.')) untell();
     setAt('');
   }
   // Going elsewhere with the microphone open is the end of what was being said, not the loss of it.
@@ -828,7 +844,8 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
   }
   function inspector(n: Item) {
     const linked = [...neighbors(p, n), ...items.filter((x) => n.from?.includes(x.id) && !x.story)],
-      ties = tieWords(p);
+      ties = tieWords(p),
+      why = thoughts(p);
     return (
       <div className="inside">
         <div className="flexLine">
@@ -865,7 +882,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               {nodes.find((x) => x.id === t.a)?.title} ↔ {nodes.find((x) => x.id === t.b)?.title}
               {t.as && ' · ' + t.as}
             </strong>
-            <small>{t.quote}</small>
+            <small>{t.thought ? 'Kendim çıkardım: ' + t.quote : t.quote}</small>
             <button
               title="Bu bağı kaldır"
               onClick={() =>
@@ -895,7 +912,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
         </div>
         <h3>Bağlantılar · {linked.length}</h3>
         {linked.map((i) => (
-          <Row key={i.id} n={i} as={ties.get(tieKey(n.id, i.id))} onClick={() => detail(i)} />
+          <Row key={i.id} n={i} as={ties.get(tieKey(n.id, i.id))} why={why.get(tieKey(n.id, i.id))} onClick={() => detail(i)} />
         ))}
       </div>
     );
@@ -998,7 +1015,9 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
               if (mic.state === 'idle' || mic.state === 'error') setAt(a);
               void mic.start();
             }}
-            write={(a, text) => (a === 'gun' ? saveDiary(text) : tellStory(text, 'El ile', true, a))}
+            write={(a, text) => put(a, text, 'El ile')}
+            asks={asks}
+            hush={(id) => persist({ ...p, deaf: { ...p.deaf, ['soru.' + id]: Date.now() } })}
             amend={(l, to) => persist(amend(personal.current, l, to), false)}
             rename={(id, name) => persist(rename(personal.current, id, name), false)}
             drop={(id) => persist(drop(personal.current, id), false)}
@@ -1406,6 +1425,13 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                     setTelling(true);
                   }}
                   calendar={() => open('events')}
+                  asks={asks}
+                  reply={(id) => {
+                    open('sen');
+                    setAt(`soru.${id}`);
+                    where.current = `soru.${id}`;
+                    void mic.start();
+                  }}
                   watch={(w) => {
                     want(w);
                     choose('');
@@ -1414,7 +1440,7 @@ export default function Dashboard({ village }: { village: ComponentProps<typeof 
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser(w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
                   }}
                 />
               </div>
