@@ -1,0 +1,460 @@
+{
+  "is": {
+    "anlat": [
+      "{K} {Y:de} işe başladı, ilk günü bugünmüş.",
+      "{K} artık {Y:de} çalışıyor.",
+      "Bugün öğrendim, {K} {Y:e} geçmiş, masasını bile kurmuş.",
+      "{Y} {K:i} bünyesine kattı, sözleşmeyi imzalamışlar.",
+      "{K:in} yeni işi belli oldu: {Y}.",
+      "{K:in} maaşı bundan sonra {Y:den} yatacak.",
+      "{K} ekmeğini {Y:de} kazanıyor artık, hayırlısı olsun."
+    ],
+    "eski": [
+      "Meğer {K} {AY:de} aslında {Y:de} çalışıyormuş.",
+      "Yanlış biliyormuşum, {AY} ayında {K:in} işyeri {Y} imiş.",
+      "{K} bugün anlattı, {AY:de} {Y:in} elemanıymış.",
+      "Eski fotoğraflara bakarken ortaya çıktı: {AY:de} {K} {Y:de} görevliymiş, benim haberim yokmuş."
+    ],
+    "niyet": [
+      "{K} {Y:e} başvurmayı düşündü ama sonra vazgeçti.",
+      "{Y:den} iş teklifi gelmiş {K:e}, geri çevirmiş.",
+      "{K:in} {Y:e} geçtiğini söylüyorlardı, sordum, aslı yokmuş.",
+      "{K} keşke {Y:de} çalışsam deyip duruyor ama mülakatı bile geçemedi."
+    ],
+    "simdi": [
+      "{K} şu an nerede çalışıyor?",
+      "{K:in} işi ne, hangi şirkette?",
+      "{K} ekmeğini nereden kazanıyor?",
+      "{K} sabahları hangi iş yerine gidiyor?",
+      "{K:in} kartvizitinde hangi firmanın adı yazıyor?",
+      "{K:e} maaşı kim ödüyor şimdi?",
+      "{K} en son nereye işe girmişti?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} nerede çalışıyordu?",
+      "{AY} ayında {K:in} işyeri neresiydi?",
+      "{AY:de} {K:in} maaşını hangi şirket veriyordu?",
+      "{K:in} {AY:de} gerçekte hangi firmada olduğunu söyler misin?",
+      "Geriye dönüp bakınca, {AY} boyunca {K} kimin için çalışmış?",
+      "{AY:de} {K} aslında nerenin elemanıydı?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} nerede çalıştığını sanıyordum?",
+      "{AY} ayında bana sorsalar {K} hangi şirkette derdim?",
+      "{K:in} işi hakkında {AY:de} ne biliyordum?",
+      "{AY:de} ben {K:i} hangi firmada zannediyordum?"
+    ],
+    "ters": [
+      "{Y:de} kim çalışıyor?",
+      "Kim {Y:e} girmişti?",
+      "{Y:in} kadrosunda bizden kim var?",
+      "{Y:de} işe başlayan arkadaşım hangisiydi?"
+    ]
+  },
+  "ev": {
+    "anlat": [
+      "{K} {Y:e} taşındı, koliler hâlâ açılmamış.",
+      "{K} artık {Y:de} yaşıyor.",
+      "{K} {Y:de} ev tuttu, anahtarı dün almış.",
+      "{K:in} yeni adresi {Y}, kargoyu oraya yollayacağım.",
+      "{K} pılını pırtını toplayıp {Y:e} yerleşti.",
+      "Bundan böyle {K:i} görmek için {Y:e} gitmem gerekecek, evini oraya kurdu.",
+      "{Y} {K:in} yeni memleketi oldu, alışmış bile."
+    ],
+    "eski": [
+      "Meğer {AY:de} {K} {Y:de} oturuyormuş, ben başka yerde sanıyordum.",
+      "Kendisi söyledi, {K} {AY} ayında çoktan {Y:e} yerleşmiş durumdaymış.",
+      "Eski bir mektubun zarfından anladım, {AY:de} {K:in} adresi {Y} imiş.",
+      "Yanlış yazmışım, {K} {AY:de} {Y:de} yaşıyordu aslında."
+    ],
+    "niyet": [
+      "{K} {Y:e} taşınmayı çok düşündü ama kiraları görünce vazgeçti.",
+      "{K:in} {Y:e} yerleştiği doğru değilmiş, sadece bir laf dolaşmış.",
+      "{K} bir gün {Y:de} yaşamak istiyor, şimdilik sadece hayal.",
+      "{K:e} {Y:de} ev önerdiler, istemedi."
+    ],
+    "simdi": [
+      "{K} şimdi nerede yaşıyor?",
+      "{K} hangi şehirde oturuyor?",
+      "{K:in} evi nerede?",
+      "{K:e} kargo göndersem adrese hangi şehri yazmalıyım?",
+      "{K} en son nereye taşınmıştı?",
+      "{K:i} evinde ziyaret etmek istesem nereye giderim?",
+      "{K} bizimle aynı şehirde mi, değilse nerede?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} nerede yaşıyordu?",
+      "{AY} ayında {K:in} evi hangi şehirdeydi?",
+      "{AY} itibarıyla {K:in} adresi neresiydi aslında?",
+      "{AY:de} {K} gerçekten hangi şehirde oturuyormuş?",
+      "{AY:e} dönüp baksak {K:i} hangi şehirde bulurduk?",
+      "Sonradan öğrendiklerimle birlikte, {K} {AY:de} nerede kalıyordu?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} nerede oturduğunu sanıyordum?",
+      "{AY} ayında {K:i} hangi şehirde biliyordum?",
+      "{K:in} evi nerede diye sorsalar {AY:de} ne cevap verirdim?",
+      "{AY:de} {K:in} yaşadığı yer hakkındaki bilgim neydi?"
+    ],
+    "ters": [
+      "{Y:de} kim yaşıyor?",
+      "Kim {Y:e} taşınmıştı?",
+      "{Y:e} gidersem kimin evinde kalabilirim?",
+      "{Y:de} oturan arkadaşım kimdi?"
+    ]
+  },
+  "okul": {
+    "anlat": [
+      "{K} {Y:de} okumaya başladı.",
+      "{K} {Y:i} kazandı, kaydını bugün yaptırdı.",
+      "{K} artık {Y} öğrencisi.",
+      "{K:in} yatay geçişi onaylandı, bundan sonra {Y:de} okuyacak.",
+      "{K:in} yeni okulu {Y}, ilk dersine girmiş.",
+      "{K} bu dönemden itibaren eğitimine {Y:de} devam ediyor, hocalarından memnun.",
+      "{Y} {K:i} kabul etti, öğrenci kimliğini bile aldı."
+    ],
+    "eski": [
+      "Meğer {K} {AY:de} {Y:de} okuyormuş.",
+      "{AY} ayında {K:in} okulu {Y} imiş, ben başka biliyordum.",
+      "{K} eski kimliğini gösterdi, {AY:de} {Y} öğrencisiymiş.",
+      "Not düşeyim, {K} {AY:de} derslere {Y:de} giriyormuş, yanlış yazmışım."
+    ],
+    "niyet": [
+      "{K} {Y:i} tercih listesine yazdı ama puanı yetmedi.",
+      "{K} okumak için {Y:e} gitmeyi düşündü, sonra fikrini değiştirdi.",
+      "{K:in} {Y:i} kazandığı söylentisi yanlışmış.",
+      "{Y} {K:e} burs önerdi, yine de istemedi."
+    ],
+    "simdi": [
+      "{K} hangi okulda okuyor?",
+      "{K} şu anda nerenin öğrencisi?",
+      "{K:in} üniversitesi neresi?",
+      "{K} derslere nereye gidiyor?",
+      "{K} en son hangi okula kaydolmuştu?",
+      "{K:in} öğrenci kimliğinde ne yazıyor, okulu neresi?",
+      "{K} nerede eğitim görüyor?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} hangi okuldaydı?",
+      "{AY} ayında {K} nerede okuyordu?",
+      "{AY:de} {K} aslında hangi üniversitenin öğrencisiydi?",
+      "{K:in} {AY} dönemindeki okulu gerçekte neresiydi?",
+      "{AY:de} {K} derslere nerede giriyordu?",
+      "Şimdi bildiklerime göre {K} {AY:de} nerede eğitim alıyormuş?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} hangi okulda okuduğunu sanıyordum?",
+      "{AY} ayında {K} bana göre nerenin öğrencisiydi?",
+      "{K:in} okulu konusunda {AY:de} ne biliyordum?",
+      "{AY:de} biri {K} nerede okuyor dese ne derdim?"
+    ],
+    "ters": [
+      "{Y:de} kim okuyor?",
+      "{Y} öğrencisi olan arkadaşım kim?",
+      "Kim {Y:i} kazanmıştı?",
+      "{Y:e} kaydolan kimdi?"
+    ]
+  },
+  "takim": {
+    "anlat": [
+      "{K} {Y} ekibine katıldı.",
+      "{K} artık {Y} projesinde çalışıyor.",
+      "Müdür {K:i} {Y:e} verdi, bugün toplantılarına girdi.",
+      "{K:in} yeni takımı {Y}.",
+      "{Y:de} eksik vardı, {K} oraya geçti.",
+      "{K} bundan sonra {Y:le} uğraşacak, eski işlerini devretti.",
+      "{Y} kadrosu tamamlandı, son isim {K} oldu."
+    ],
+    "eski": [
+      "Meğer {K} {AY:de} {Y} ekibindeymiş.",
+      "{AY} ayında {K} aslında {Y} projesinde çalışıyormuş, ben karıştırmışım.",
+      "Eski toplantı notlarına baktım, {AY:de} {K:in} takımı {Y} imiş.",
+      "{K} söyledi, {AY:de} işte {Y:e} bakıyormuş, haberim olmamış."
+    ],
+    "niyet": [
+      "{K:i} {Y} ekibine almak istediler ama müdür izin vermedi.",
+      "{K} {Y:e} geçmeyi düşündü, sonra kendi takımında kaldı.",
+      "{K:in} {Y} takımına girdiği söylentisi asılsız çıktı.",
+      "{K} {Y} projesinde olmak isterdi, yer yokmuş."
+    ],
+    "simdi": [
+      "{K} hangi ekipte?",
+      "{K} şu an hangi projede çalışıyor?",
+      "{K:in} takımı hangisi?",
+      "{K} işte neye bakıyor bu ara?",
+      "{K} en son hangi ekibe geçti?",
+      "{K} hangi projenin toplantılarına giriyor?",
+      "Müdür {K:i} son olarak hangi işe verdi?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} hangi ekipteydi?",
+      "{AY} ayında {K} hangi projede çalışıyordu?",
+      "{AY:de} {K:in} takımı aslında hangisiydi?",
+      "{AY} toplantılarına {K} hangi ekiple girmiş?",
+      "{K} {AY:de} gerçekte hangi işe bakıyormuş?",
+      "Düzeltilmiş haliyle {AY:de} {K} hangi takımda görünüyor?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} hangi ekipte olduğunu sanıyordum?",
+      "{AY} ayında {K} hangi projede diye biliyordum?",
+      "{K:in} takımı sorulsa {AY:de} ne derdim?",
+      "{AY:de} bana göre {K} işte neye bakıyordu?"
+    ],
+    "ters": [
+      "{Y} ekibinde kim var?",
+      "{Y} projesinde kim çalışıyor?",
+      "Kim {Y:e} geçmişti?",
+      "{Y:e} kim bakıyor?"
+    ]
+  },
+  "sevgili": {
+    "anlat": [
+      "{K} {Y:le} çıkmaya başladı.",
+      "{K:le} {Y} sevgili oldular.",
+      "{K} artık {Y:le} birlikte.",
+      "{K:in} yeni sevgilisi {Y}, bugün tanıştık.",
+      "{K} {Y:e} açıldı, o da evet demiş, el ele geziyorlar.",
+      "{K} bana {Y:i} sevgilim diye tanıttı.",
+      "{K:in} kalbi {Y:de}, üstelik karşılıklı, beraberler."
+    ],
+    "eski": [
+      "Meğer {AY:de} {K} {Y:le} çıkıyormuş.",
+      "{AY} ayında {K:in} sevgilisi {Y} imiş, kimse bana söylememiş.",
+      "{K} itiraf etti, {AY:de} {Y:le} birlikteymiş.",
+      "Yanlış hatırlıyormuşum, {K} {AY:de} {Y:le} sevgiliydi."
+    ],
+    "niyet": [
+      "{K} {Y:den} hoşlanıyor ama söylemeye cesaret edemedi.",
+      "{Y} {K:e} çıkma teklif etti, {K} hayır dedi.",
+      "{K:le} {Y} arasında bir şey var sanmıştık, sadece arkadaşlarmış.",
+      "{K} {Y:le} çıkmayı aklından geçirdi, sonra vazgeçti."
+    ],
+    "simdi": [
+      "{K} kiminle çıkıyor?",
+      "{K:in} sevgilisi kim?",
+      "{K:in} hayatında biri var mı, kim?",
+      "{K} şu an kiminle birlikte?",
+      "{K} en son kiminle sevgili oldu?",
+      "{K} kime âşık, kiminle beraber?",
+      "{K} kimi sevgilim diye tanıtıyor?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} kiminle çıkıyordu?",
+      "{AY} ayında {K:in} sevgilisi kimdi?",
+      "{AY:de} {K} aslında kiminle birlikteymiş?",
+      "{K:in} {AY:de} hayatında gerçekte kim vardı?",
+      "Şimdi öğrendiğime göre {AY:de} {K} kiminle beraberdi?",
+      "{AY:de} {K:in} kalbi kimdeydi, kiminle el eleydi?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} kiminle çıktığını sanıyordum?",
+      "{AY} ayında {K:in} sevgilisi kim diye biliyordum?",
+      "{AY:de} bana sorsalar {K} kiminle birlikte derdim?",
+      "{K:in} aşk hayatı hakkında {AY:de} ne biliyordum?"
+    ],
+    "ters": [
+      "{Y:le} kim çıkıyor?",
+      "{Y} kimin sevgilisi?",
+      "Kim {Y:le} birlikte?",
+      "{Y:e} kim açılmıştı?"
+    ]
+  },
+  "spor": {
+    "anlat": [
+      "{K} {Y:e} başladı.",
+      "{K} artık düzenli olarak {Y:e} gidiyor.",
+      "{K:in} yeni hobisi {Y}, haftada üç gün antrenmanı var.",
+      "{K} kendine {Y} hocası buldu, derslere başlamış.",
+      "{K} {Y} kursuna yazıldı, malzemelerini de aldı.",
+      "{K} boş zamanlarında {Y:le} uğraşıyor artık.",
+      "{K} {Y:e} merak sardı, başka bir şey konuşmuyor."
+    ],
+    "eski": [
+      "Meğer {K} {AY:de} {Y:le} uğraşıyormuş.",
+      "{AY} ayında {K} {Y} kursuna gidiyormuş, yeni söyledi.",
+      "Yanlış yazmışım, {K:in} {AY:de} yaptığı spor {Y} imiş.",
+      "{K:in} hocasıyla karşılaştım, {AY:de} {Y} derslerine hiç aksatmadan gelirmiş."
+    ],
+    "niyet": [
+      "{K} {Y:e} başlamak istedi ama kontenjan dolmuş, olmadı.",
+      "{K} {Y} kursuna yazılmayı düşündü, pahalı bulup vazgeçti.",
+      "{K:in} {Y:e} başladığını duymuştum, doğru değilmiş.",
+      "{K:i} {Y:e} çağırdım, bana göre değil dedi."
+    ],
+    "simdi": [
+      "{K} hangi sporu yapıyor?",
+      "{K} bugünlerde boş zamanlarında neyle uğraşıyor?",
+      "{K:in} hobisi ne?",
+      "{K} hangi kursa gidiyor?",
+      "{K} en son neye merak sardı?",
+      "{K:in} antrenmanı ne antrenmanı?",
+      "{K} ders alıyormuş hafta sonları, ne dersi?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} hangi sporu yapıyordu?",
+      "{AY} ayında {K} hangi kursa gidiyordu?",
+      "{AY:de} {K:in} hobisi aslında neydi?",
+      "{K} {AY:de} boş zamanlarında gerçekte neyle uğraşıyormuş?",
+      "{AY} boyunca {K} ne antrenmanı yapmış?",
+      "Doğrusunu öğrendikten sonra, {K:in} {AY:de} ilgilendiği spor hangisi çıktı?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} hangi sporu yaptığını sanıyordum?",
+      "{AY} ayında {K:in} hobisi ne diye biliyordum?",
+      "{AY:de} bana sorsan {K} neyle uğraşıyor derdim?",
+      "{K} hangi kursa gidiyor zannediyordum {AY:de}?"
+    ],
+    "ters": [
+      "Kim {Y:le} uğraşıyor?",
+      "{Y:e} kim başlamıştı?",
+      "{Y} kursuna giden arkadaşım kim?",
+      "{Y:e} meraklı olan kimdi?"
+    ]
+  },
+  "gezi": {
+    "anlat": [
+      "{K} {Y:e} gitti, bir hafta kalacakmış.",
+      "{K} {Y} gezisinden döndü, bol bol fotoğraf çekmiş.",
+      "{K} tatil için {Y:e} uçtu.",
+      "{K} hafta sonunu {Y:de} geçirdi.",
+      "{K} {Y:i} gezmiş, çok beğenmiş.",
+      "{K} valizini topladı, {Y} yoluna çıktı.",
+      "{K} {Y:den} kartpostal attı, tatildeymiş."
+    ],
+    "eski": [
+      "Meğer {K} {AY:de} {Y:e} gitmiş.",
+      "{K} fotoğrafları gösterdi, {AY} ayında {Y:i} gezmiş, bana hiç söylememişti.",
+      "{K:in} {AY} tatili aslında {Y} imiş, ben yanlış yazmışım.",
+      "Yeni öğrendim, {AY:de} {K} birkaç günlüğüne {Y:e} uçmuş."
+    ],
+    "niyet": [
+      "{K} {Y:e} gidecekti, uçak bileti pahalı gelince vazgeçti.",
+      "{K} {Y:i} çok görmek istiyor ama daha fırsat bulamadı.",
+      "{K:in} {Y:e} gittiğini sanmıştık, evdeymiş.",
+      "{K:i} {Y} gezisine çağırdık, gelmedi."
+    ],
+    "simdi": [
+      "{K} en son nereye gitti?",
+      "{K:in} son tatili neredeydi?",
+      "{K} son olarak nereyi gezdi?",
+      "{K:in} en yakın tarihli seyahati nereyeydi?",
+      "{K} valizini en son nereye gitmek için topladı?",
+      "{K} hangi geziden yeni döndü?",
+      "{K} bana en son nereden kartpostal attı?"
+    ],
+    "gecmis": [
+      "{K} {AY:de} nereye gitti?",
+      "{AY} ayında {K} nereyi gezdi?",
+      "{K:in} {AY} tatili aslında neredeydi?",
+      "{AY:de} {K:in} uçtuğu yer gerçekte neresiymiş?",
+      "{AY} içinde {K} hangi geziye çıkmıştı?",
+      "{K} {AY:de} valizini nereye taşımış, doğrusu neydi?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:in} nereye gittiğini sanıyordum?",
+      "{AY} ayında {K} tatil için nerede diye biliyordum?",
+      "{K:in} gezisi hakkında {AY:de} bildiğim neydi?",
+      "{AY:de} bana sorsalar {K} nereye uçtu derdim?"
+    ],
+    "ters": [
+      "{Y:e} kim gitti?",
+      "Kim {Y:i} gezmişti?",
+      "{Y:den} yeni dönen kimdi?",
+      "Tatilini {Y:de} geçiren arkadaşım kim?"
+    ]
+  },
+  "borc": {
+    "anlat": [
+      "{Y:i} {K:e} ödünç verdim.",
+      "{K} benden {Y} ödünç aldı.",
+      "{K} uğrayıp bizim {Y:i} aldı, haftaya getirecekmiş.",
+      "{Y} artık {K:de}, işi bitince verecek.",
+      "{K:e} {Y} lazımmış, benimkini verdim.",
+      "{K} geldi, {Y:i} istedi, kırmadım, alıp götürdü.",
+      "Benim {Y} bir süre {K:de} kalacak."
+    ],
+    "eski": [
+      "Meğer {AY:de} {Y} {K:de} imiş, ben kayboldu sanıyordum.",
+      "{K} söyledi, {AY} ayında {Y:i} benden o almış, unutmuşum.",
+      "Eski mesajlara baktım, {AY:de} {K:e} {Y} vermişim.",
+      "{AY:de} {K:in} ödünç aldığı şey {Y} imiş, ben yanlış not etmişim."
+    ],
+    "niyet": [
+      "{K} {Y:i} istedi ama vermedim.",
+      "{K:e} {Y:i} verecektim, gerek kalmadı, kendisi satın almış.",
+      "{Y:i} {K} aldı sanmıştım, dolaptaymış.",
+      "{K} benden {Y} ödünç almayı düşündü, sonra vazgeçti."
+    ],
+    "simdi": [
+      "{K:de} neyim var?",
+      "{K} benden ne ödünç aldı?",
+      "{K:e} hangi eşyamı verdim?",
+      "{K} bana neyi geri verecek?",
+      "{K:den} neyi geri istemem lazım?",
+      "Hangi eşyam hâlâ {K:de} duruyor?",
+      "{K} en son neyimi alıp götürdü?"
+    ],
+    "gecmis": [
+      "{AY:de} {K:de} neyim vardı?",
+      "{K} {AY} ayında benden ne almıştı?",
+      "{AY:de} {K:e} aslında hangi eşyamı vermişim?",
+      "{AY} boyunca {K:de} gerçekte ne duruyormuş benim?",
+      "{K:in} {AY:de} ödünç aldığı şey neydi?",
+      "Doğrusunu öğrendiğime göre, {AY:de} neyim {K:in} evindeydi?"
+    ],
+    "sanmak": [
+      "{AY:de} {K:de} neyim olduğunu sanıyordum?",
+      "{AY} ayında {K:e} ne verdim diye biliyordum?",
+      "{K} benden ne aldı diye sorsalar {AY:de} ne derdim?",
+      "{AY:de} bana göre {K} hangi eşyamı geri verecekti?"
+    ],
+    "ters": [
+      "{Y} kimde?",
+      "{Y:i} kime ödünç verdim?",
+      "Benden {Y} alan kimdi?",
+      "{Y:i} kim geri getirecek?"
+    ]
+  },
+  "gurultu": [
+    "{K:le} çay içtik, biraz dertleştik.",
+    "{K} bugün beni aradı, uzun uzun konuştuk.",
+    "{K:e} doğum günü mesajı attım.",
+    "{K:in} kedisi hastalanmış, üzüldüm.",
+    "{K:i} markette gördüm, selamlaştık.",
+    "{K} yine geç kaldı, yarım saat bekledim.",
+    "{K:den} güzel bir şarkı önerisi geldi.",
+    "{K:le} akşam yemeğinde mantı yedik.",
+    "{K} saçını kestirmiş, çok yakışmış.",
+    "{K:e} biraz kırgınım ama söylemedim.",
+    "{K:in} yaptığı kek nefisti.",
+    "{K} gribe yakalanmış, sesi çıkmıyor.",
+    "{K:le} eski günleri anıp güldük.",
+    "{K} bana bir fıkra anlattı, hâlâ gülüyorum.",
+    "{K:in} telefonu kapalıydı, ulaşamadım.",
+    "{K:le} film izledik, sonunu ikimiz de beğenmedik.",
+    "{K} bu aralar uykusuzluktan şikâyetçi.",
+    "{K:de} bir gariplik vardı bugün, sormadım.",
+    "{K:e} teşekkür etmeyi unuttum, yarın arayacağım.",
+    "{K} yeni gözlük takmış, ilk bakışta tanıyamadım.",
+    "Bugün bütün gün yağmur yağdı.",
+    "Sabah erken uyandım, kahvaltıda menemen yaptım.",
+    "Akşam başım ağrıdı, erkenden yattım.",
+    "Faturaları ödedim, içim rahatladı.",
+    "Çamaşır makinesi yine bozuldu.",
+    "Kitabımın son elli sayfası kaldı.",
+    "Pazardan domates ve biber aldım.",
+    "Dişçi randevusunu haftaya erteledim.",
+    "Trafik felaketti, eve iki saatte vardım.",
+    "Gece garip bir rüya gördüm.",
+    "Balkondaki çiçekler sonunda açtı.",
+    "Telefonumun ekranı çatladı, canım sıkıldı.",
+    "Hiçbir şey yapmadan geçirdim günü, iyi geldi.",
+    "Kahveyi fazla kaçırdım, uyku tutmuyor.",
+    "Yeni ayakkabılar ayağımı vurdu.",
+    "Elektrikler kesildi, mum ışığında oturduk.",
+    "Mutfağı baştan aşağı temizledim.",
+    "Televizyonda eski bir film vardı, sonuna kadar izledim.",
+    "Kendimi biraz yalnız hissettim bu akşam.",
+    "Anneme telefon ettim, keyfi yerindeydi."
+  ]
+}
