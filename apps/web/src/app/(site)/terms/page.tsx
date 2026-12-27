@@ -17,15 +17,29 @@ export default async function Page() {
   return (
     <Paper on="/terms">
       <div className={p.main}>
-        <h1>{t('It nods for you. The yes is yours.', 'Senin yerine baş sallar. Evet senin.')}</h1>
+        <h1>{t('It guesses. You decide.', 'O tahmin eder. Sen karar verirsin.')}</h1>
         <p className={p.lead}>
           {t(
-            'Forenod decides like you would. It doesn’t make anything safer than your own yes.',
-            'Forenod senin karar vereceğin gibi karar verir. Hiçbir şeyi senin evetinden daha güvenli yapmaz.',
+            'Forenod shows lives you might live. It does not know which one you will.',
+            'Forenod yaşayabileceğin hayatları gösterir. Hangisini yaşayacağını bilmez.',
           )}
         </p>
         <div className={p.words}>
-          <h2>{t('What Forenod does', 'Forenod ne yapar')}</h2>
+          <h2>{t('Your desk', 'Masan')}</h2>
+          <p>
+            {t(
+              'You tell, and it writes your people, your calendar and your goals, and works out twenty lives you might lead from here. It can mishear you and it can be wrong. Don’t take it for advice about your health, your money or the law, and don’t let it be the reason for a decision you can’t take back.',
+              'Sen anlatırsın; o insanlarını, takvimini ve hedeflerini yazar, buradan yaşayabileceğin yirmi hayatı çıkarır. Seni yanlış duyabilir, yanılabilir. Onu sağlık, para ya da hukuk tavsiyesi sayma; geri alamayacağın bir kararın sebebi yapma.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Tell it about other people as you would want them to tell theirs about you. One account is for one person.',
+              'Başkalarını, onların da seni anlatmasını isteyeceğin gibi anlat. Bir hesap bir kişi içindir.',
+            )}
+          </p>
+
+          <h2>{t('For a coding agent', 'Kodlama ajanı için')}</h2>
           <p>
             {t(
               'It watches the questions your coding agent asks you, seals a guess before you answer, and shows you how often it was right. When it has been right often enough about one kind of action, it offers to answer that kind for you. Nothing is handed over unless you press the button on this site.',
@@ -37,7 +51,7 @@ export default async function Page() {
               'There is a list of things it never answers for anybody: deleting, publishing, spending, secrets and the rest of ',
               'Kimse için asla cevap vermediği şeyler var: silmek, yayınlamak, para harcamak, sırlar ve ',
             )}
-            <Link href="/#past">{t('the twelve rules', 'on iki kuralın devamı')}</Link>
+            <Link href="/agents#past">{t('the twelve rules', 'on iki kuralın devamı')}</Link>
             {t('. No setting changes that.', '. Hiçbir ayar bunu değiştirmez.')}
           </p>
 

@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     OPEN_VILLAGE_PATH,
     ...(playable() ? ['/human'] : []),
     '/pricing',
+    '/agents',
     '/connect',
     '/verify',
     '/lookback',

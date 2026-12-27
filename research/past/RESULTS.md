@@ -142,5 +142,32 @@ Yani sorduklarının çoğu yerinde, ama açık kalanın yarısını kaçırıyo
 
 Yeniden saymak: `npx tsx research/past/where.mts held <port>`, `npx tsx research/past/asks.mts held2 <port>`
 
+## Sitedeki okuyucu (27 Aralık, C151)
+
+Hesap açan biri artık anlattığını bu bilgisayardaki modelle değil, Haiku 5.5 ile okutuyor. Aynı uydurma hikâyeler aynı ölçüyle bir kez sayıldı. Haiku'nun gördüğü soru metinleri 12B ile bu hikâyelerde düzeltilmişti, yani onun için de tam bir ilk görüş değil. 12B sütunu, yukarıda yayınlanan son sayılar.
+
+| | bu bilgisayardaki 12B | Haiku 5.5 |
+|---|---|---|
+| Kısa, karışık hikâyeler: şey / bağ | 44/46, 40/46 | 46/46, 45/46 |
+| Uzun hikâyeler: şey / bağ | **69/70, 70/78** | 65/70, 67/78 |
+| Uzun hikâyeler: yanlış ya da çift | **1** | 5 |
+| Yanlış duyulan ad tanındı, yeni ad yeni kaldı | 10/10, 8/8 | 9/10, 8/8 |
+| Takvim ve hedef: bulunan | 68/70 | 69/70 |
+| Takvim: gün, saat, kiminle | 43/44, 27/29, 33/33 | 44/47, 28/29, 33/33 |
+| Sonucu doğru yazılan | 25/28 | 24/28 |
+| Yazılmaması gerekirken yazılan, erken kapatılan | 0, 7 | 1, 1 |
+| İnsanların şu an yaşadığı yer | 29/38 | **35/38** |
+| Yanlış yere konan, bilinemeyeni boş bırakmak | 2, 12/12 | 2, 12/12 |
+| Nereden tanıştıkları | 28/29 | 26/29 |
+| Anlatanın şu an yaşadığı yer | 5/6 | 4/6 |
+| Sorulan açık nokta, yersiz soru | 7/15, 2 | **14/15, 0** |
+
+Kısası: uzun anlatışta kişi ve bağları biraz daha az buluyor, takvimde aynı, yer ve sorularda belirgin iyi.
+
+- **Yer ve soru, düşünerek okunuyor.** Düşünmeden okuyunca beş kişiyi yanlış yere koydu, dört belirsiz kişiye yer uydurdu ve cevabı metinde duran şeyleri sordu. Bu iki iş ve takvim az düşünmeyle soruluyor. Kişi ve bağ okuması düşünmeden yapılıyor.
+- Bin karakterlik bir anlatışta kişiler 3, bağlar 7, takvim 11, sorular 20 saniyede geldi. Kişiler gelir gelmez masaya yazılıyor.
+- Bütün bu sınavlar yaklaşık 15 sent tuttu.
+- Hikâyelerin hepsini biz yazdık. Gerçek bir anlatışta puan düşebilir.
+
 Yeniden saymak: `npx tsx research/past/exam.mts`; bağlar için bir `llama-server` açıp `npx tsx research/past/messy.mts held <port>`
 Uzun hikâyeler `messy.mts long-held <port>`, yanlış duyulan adlar `names.mts`, takvim `plans.mts held <port>`, istekler `goals.mts held http://localhost:4747`, maliyet `cost.mts`.

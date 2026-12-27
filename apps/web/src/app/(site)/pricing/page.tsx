@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { here } from '@/server/lang';
 import { load, site } from '@/server/api';
 import { me, Paper } from '@/components/Site';
+import DeskPlans from '@/components/landing/life/DeskPlans';
 import Plans from '@/components/money/Plans';
 import p from '@/components/Paper.module.css';
 
@@ -10,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('Pricing', 'Fiyat'),
     description: t(
-      'Free to play and to connect. Pro is $15 a month.',
-      'Oynamak ve bağlamak ücretsiz. Pro ayda 15 dolar.',
+      'Free to tell and to be lived. Pro is $15 a month.',
+      'Anlatmak ücretsiz. Pro ayda 15 dolar.',
     ),
   };
 }
@@ -22,20 +24,55 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
   return (
     <Paper on="/pricing">
       <div className={p.main} style={{ width: '100%' }}>
-        <h1>
-          {q.why === 'plan'
-            ? t('One action is free. The rest is Pro.', 'Bir eylem ücretsiz. Gerisi Pro.')
-            : t('Free until it’s worth it.', 'Değene kadar ücretsiz.')}
-        </h1>
-        <p className={p.lead} style={{ marginBottom: 'clamp(34px, 4vw, 64px)' }}>
-          {t(
-            'When it earns its second action, you get 14 days of Pro. No card, and nothing to cancel.',
-            'İkinci eylemini hak ettiğinde 14 günlük Pro başlar. Kart istemez, iptal edilecek bir şey de yok.',
-          )}
-        </p>
-        <Plans lang={lang} now={now?.ok ? now.data : undefined} team={org?.role === 'admin'} />
+        <h1>{t('Start free.', 'Ücretsiz başla.')}</h1>
+        <DeskPlans lang={lang} title={false} />
         <section className={p.part}>
-          <h2>{t('The small print, in large.', 'Küçük yazılar, büyük harfle.')}</h2>
+          <h2>{t('Good to know.', 'Bilmen gerekenler.')}</h2>
+          <div className={p.rows} style={{ marginTop: 26 }}>
+            <div>
+              <span>
+                {t('When your credits run out', 'Kredin bitince')}
+                <small>
+                  {t(
+                    'Nothing stops. What you tell is still written down; it is only tied together less until the first of the month.',
+                    'Hiçbir şey durmaz. Anlattıkların yine yazılır, yalnız ayın birine kadar daha az bağ kurulur.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
+                {t('If you leave Pro', 'Pro’dan çıkarsan')}
+                <small>
+                  {t(
+                    'Nothing is deleted. You see your three likeliest lives again.',
+                    'Hiçbir şey silinmez. Yine en olası üç hayatını görürsün.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
+                {t('Paying', 'Ödeme')}
+                <small>
+                  {t(
+                    'Not open yet. Ask for Pro in Settings and you get a letter the day it opens.',
+                    'Henüz açık değil. Ayarlardan Pro iste, açıldığı gün sana yazalım.',
+                  )}
+                </small>
+              </span>
+            </div>
+          </div>
+        </section>
+        <section className={p.part} id="agents">
+          <h2>{t('For coding agents.', 'Kodlama ajanları için.')}</h2>
+          <p className={p.lead} style={{ marginBottom: 'clamp(34px, 4vw, 64px)' }}>
+            {q.why === 'plan'
+              ? t('One action is free. The rest is Pro.', 'Bir eylem ücretsiz. Gerisi Pro.')
+              : t('A product of its own: it answers your coding agent the way you would.', 'Ayrı bir ürün: kodlama ajanına senin vereceğin cevabı verir.')}{' '}
+            <Link href="/agents">{t('What it does', 'Ne yapar')}</Link>
+          </p>
+          <Plans lang={lang} now={now?.ok ? now.data : undefined} team={org?.role === 'admin'} />
           <div className={p.rows} style={{ marginTop: 26 }}>
             <div>
               <span>

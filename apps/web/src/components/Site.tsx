@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { here } from '@/server/lang';
 import { load } from '@/server/api';
+import { COOKIE } from '@/lib/desk/session';
 import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
 import { Language } from './Language';
 import s from './Site.module.css';
@@ -35,7 +36,9 @@ export async function Header({
   app?: boolean;
   /** the page already has its own margins */ wide?: boolean;
 }) {
-  const [{ t }, who, played] = [await here(), await me(), (await cookies()).has('forenod')];
+  const [{ t }, who, jar] = [await here(), await me(), await cookies()],
+    played = jar.has('forenod'),
+    desk = jar.has(COOKIE);
   const to = (href: string, text: string, className?: string) => (
     <Link className={className} href={href} prefetch={false} aria-current={on === href ? 'page' : undefined}>
       {text}
@@ -54,11 +57,11 @@ export async function Header({
           {/* somebody who has played has a page about them, also before they sign in */}
           {!who.user && played && to('/me', t('You', 'Sen'))}
           {to('/pricing', t('Pricing', 'Fiyat'))}
-          {who.user ? to('/app', t('Account', 'Hesap')) : to('/signin', t('Sign in', 'Giriş'))}
+          {who.user ? to('/app', t('Account', 'Hesap')) : !desk && to('/start?in', t('Sign in', 'Giriş'))}
         </nav>
       )}
-      {/* a person's own desk: it lives in the browser, so it is there before anybody signs in */}
-      {!app && to('/dashboard', t('Dashboard', 'Panel'), s.desk)}
+      {/* a person's own desk; before there is one, the way to it */}
+      {!app && (desk ? to('/dashboard', t('My desk', 'Masam'), s.desk) : to('/start', t('Start', 'Başla'), s.desk))}
     </header>
   );
 }
@@ -71,8 +74,8 @@ export async function Footer({ note }: { note?: ReactNode } = {}) {
         <Link href="/" prefetch={false}>
           Forenod
         </Link>
-        <Link href="/connect" prefetch={false}>
-          {t('Connect', 'Bağla')}
+        <Link href="/agents" prefetch={false}>
+          {t('For coding agents', 'Kodlama ajanları için')}
         </Link>
         <Link href="/verify" prefetch={false}>
           {t('Check a record', 'Kayıt denetle')}

@@ -1,94 +1,55 @@
 import Link from 'next/link';
 import { here } from '@/server/lang';
-import { site } from '@/server/api';
-import { where } from '@/server/where';
 import { Arrow, Footer, Header } from '@/components/Site';
 import { Language } from '@/components/Language';
 import Seen from '@/components/Seen';
-import { OPEN_VILLAGE_PATH } from '@/lib/openVillage';
-import Film from '@/components/film/Film';
-import Agent from '@/components/landing/Agent';
-import Earn from '@/components/landing/Earn';
-import Founding from '@/components/landing/Founding';
-import Past from '@/components/landing/Past';
-import Shown from '@/components/landing/Shown';
-import Sealed from '@/components/landing/Sealed';
-import Inside from '@/components/street/Inside';
-import Street from '@/components/street/Street';
-import Teams from '@/components/landing/Teams';
-import World from '@/components/landing/World';
-import o from '@/components/landing/Open.module.css';
-import s from '@/components/landing/Landing.module.css';
+import DeskPlans from '@/components/landing/life/DeskPlans';
+import Evidence from '@/components/landing/life/Evidence';
+import Fills from '@/components/landing/life/Fills';
+import Telling from '@/components/landing/life/Telling';
+import Worlds from '@/components/landing/life/Worlds';
+import s from '@/components/landing/life/Life.module.css';
 
+/** One story (C151): your life is being simulated, and all you do is talk. What Forenod does for somebody's coding agent has a page of its own (`/agents`). */
 export default async function Home() {
-  const [{ lang, t }, w] = [await here(), await where()];
+  const { lang, t } = await here();
   return (
     <>
-      <div className={`${s.page} ${o.page}`}>
+      <div className={s.first}>
         <Header wide />
-        <main className={`${s.main} ${o.main}`}>
-          <div className={o.copy}>
+        <main className={s.main}>
+          <div>
             <h1>
-              {lang === 'tr' ? (
-                <>
-                  Seni öğrenir.
-                  <br />
-                  Sonra senin
-                  <br />
-                  gibi davranır.
-                </>
-              ) : (
-                <>
-                  It learns you.
-                  <br />
-                  Then it acts
-                  <br />
-                  like you.
-                </>
-              )}
+              {(lang === 'tr' ? ['Hayatın artık', 'simüle oluyor.', 'Sen sadece', 'anlat.'] : ['Your life is', 'now simulated.', 'You just', 'talk.']).map((x) => <span key={x}>{x}</span>)}
             </h1>
-            <p>
-              {t(
-                'Walk into a village. A small network in your browser learns you as you play.',
-                'Bir köye gir. Tarayıcındaki küçük bir ağ, sen oynarken seni öğrenir.',
-              )}
-            </p>
+            <p>{t('Say who you are, once. It draws your people, writes your calendar and your goals, and lives your next ten years twenty different ways.', 'Kim olduğunu bir kez anlat. İnsanlarını haritana, işlerini takvimine yazar, önündeki on yılı yirmi ayrı biçimde yaşar.')}</p>
             <div className={s.actions}>
-              <Link className={s.play} href={OPEN_VILLAGE_PATH} prefetch={false}>
-                {t('Enter the world', 'Dünyaya gir')} <Arrow />
-              </Link>
-              <Link className={s.friend} href="/connect">
-                {t('Connect Claude Code', 'Claude Code’u bağla')}
-              </Link>
+              <Link className="btn" href="/start" prefetch={false}>{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
+              <a className="link" href="/dashboard?ornek">{t('Look at an example', 'Bir örneğe bak')}</a>
             </div>
-            <div className={s.hint}>
-              {t('No account. Your record stays in your browser.', 'Üyelik yok. Kaydın tarayıcında kalır.')}
-            </div>
+            <p className="note" style={{ fontSize: 14 }}>{t('Free. No card. The desk speaks Turkish for now.', 'Ücretsiz. Kart istemez.')}</p>
           </div>
-          <div className={o.map}>
-            <Street lang={lang} />
-          </div>
+          <Telling lang={lang} />
         </main>
-        <div className={s.footer}>
+        <div className={s.bar1}>
           <nav aria-label={t('On this page', 'Bu sayfada')}>
-            <a href="#inside">{t('See it learn', 'Öğrenişini gör')}</a>
-            <a href="#world">{t('The world', 'Dünya')}</a>
-            <a href="#agent">{t('Your agent', 'Ajanın')}</a>
-            <a href="#teams">{t('For a team', 'Ekip için')}</a>
-            <Language lang={lang} />
+            <a href="#writes">{t('What it writes', 'Neyi yazar')}</a>
+            <a href="#worlds">{t('Twenty lives', 'Yirmi hayat')}</a>
+            <a href="#evidence">{t('The evidence', 'Kanıtı')}</a>
+            <a href="#plans">{t('Plans', 'Planlar')}</a>
           </nav>
+          <Language lang={lang} />
         </div>
       </div>
-      <Inside lang={lang} />
-      <World lang={lang} />
-      <Agent lang={lang} where={w} />
-      <Film lang={lang} />
-      <Past lang={lang} />
-      <Earn lang={lang} />
-      <Sealed lang={lang} />
-      <Teams lang={lang} command="npx forenod learn github --test" />
-      <Shown lang={lang} />
-      <Founding lang={lang} gate={(await site()).inviteOnly} />
+      <Fills lang={lang} />
+      <Worlds lang={lang} />
+      <Evidence lang={lang} />
+      <DeskPlans lang={lang} />
+      <section className={s.last}>
+        <h2>{t('You just talk.', 'Sen sadece anlat.')}</h2>
+        <Link className="btn" href="/start" prefetch={false}>{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
+        <p className="note">{t('What you tell is kept in your account and sent to an AI service to be understood. It is not sold and not used for ads. You can take all of it with you, or delete it, whenever you like.', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. Satılmaz, reklam için kullanılmaz. Hepsini istediğin an alabilir ya da silebilirsin.')} <a href="/privacy">{t('Privacy', 'Gizlilik')}</a></p>
+      </section>
       <Seen name="landing_view" />
       <Footer />
     </>

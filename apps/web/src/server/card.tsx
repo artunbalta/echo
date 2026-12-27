@@ -124,6 +124,18 @@ export const Village = async () => {
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
   return <img src={await picture('village.png')} width={560} height={630} style={{ position: 'absolute', right: -62, top: -54 }} />;
 };
+/** Twenty lives out of one point, as the front page draws them. */
+export const Lives = () => {
+  const at = (i: number) => 14 + i * 26, rand = (i: number) => Math.abs((Math.sin(i * 127.1 + 11.7) * 43758.5453) % 1), soft = (x0: number, y0: number, x1: number, y1: number) => `M${x0} ${y0}C${(x0 + x1) / 2} ${y0} ${(x0 + x1) / 2} ${y1} ${x1} ${y1}`;
+  const road = (i: number) => (i < 8 ? 110 : i < 13 ? 270 : 420), pair = (i: number) => (at(i - (i % 2)) + at(i - (i % 2) + 1)) / 2;
+  return (
+    <svg width="450" height="522" viewBox="0 0 450 522" style={{ position: 'absolute', right: -10, top: 0 }}>
+      {Array.from({ length: 20 }, (_, i) => <path key={i} d={soft(12, 261, 130, road(i)) + soft(130, road(i), 270, pair(i)) + soft(270, pair(i), 436, at(i))} fill="none" stroke="#000" strokeWidth={1.2 + 3.4 * rand(i + 3) ** 2.2} />)}
+      {Array.from({ length: 20 }, (_, i) => <circle key={i} cx="438" cy={at(i)} r="4.5" fill="#000" />)}
+      <circle cx="12" cy="261" r="12" fill="#000" />
+    </svg>
+  );
+};
 /** The two of them, face to face: the one who decides and the one who already knew. */
 export const Faces = () => (
   <div style={{ display: 'flex', gap: 22 }}>

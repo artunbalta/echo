@@ -8678,3 +8678,51 @@ it away for good. Nothing pops up and nothing waits for an answer: this is the o
 **A name with its ending written onto it** ("Tofaşa", "ODTÜyü") used to be thrown out as no name, and with it everybody tied to it.
 
 **Checked by** `apps/web/tests/place.test.mts`; counted in `research/past/RESULTS.md` (`where.mts`, `asks.mts`).
+
+## C151 — A desk of one's own: anybody can sign up, and the landing tells this story
+
+"Everybody should be able to come in and register in their own name, with a short beginning in which they introduce themselves and it does
+the rest. The landing tells a completely different story: your life is being simulated now, you just talk."
+
+**An account is Supabase's; a desk is one private file.** Nothing had to be migrated. The people are in Supabase Auth, each desk is one
+file in a bucket no browser can reach, and what is counted goes into the counter the rate limiter already had. What somebody may do (their
+plan, which of their sessions is good) is in the part of an account only the server can write. The session is a signed cookie no script can
+read; changing the password ends every other one.
+
+**Two browsers do not write over each other.** A desk is written only over what the writer had seen. Otherwise the page is given both and
+makes one of them, by the rule the copy on one's own computer already had. A word that was erased stays erased. Signing out takes the
+browser's copy with it.
+
+**On one's own computer nothing changed.** The desk is a file there and nothing goes anywhere, until its owner presses "write my desk to my
+account".
+
+**Who reads it.** On the live site Haiku 5.5, asked by the server. Who, what and how they are tied is asked without thinking; where people
+are, what goes in the calendar and what to ask are asked with a little of it, because without it people were put in the wrong place and
+things were asked that had been answered. Without a key, or without credits, the rules alone read, and the page is read properly the day
+there is a reader again.
+
+**A credit is one telling** of up to seven minutes, understood from end to end, however many questions that takes. It is given back when
+nothing came of it. Free has 30 a month, Pro 500. Beside that everything asked is counted by the hour, by the month and for all of us by
+the day, so that nobody can read for nothing and no mistake of ours can run up a bill.
+
+**Free is the whole of telling:** the card, the diary, the map, the calendar and the goals that fill themselves, the suggestions, and the
+three likeliest lives with the first of them to walk into. **Pro is what goes further:** all twenty lives and any of them to play, every
+road ten years on in figures, the few questions that matter, and the files of other apps. `lib/desk/plans.ts` is the one list; the landing,
+the prices, the settings and the server read it. Paying is not open; whoever asks for Pro is written down.
+
+**The beginning** is one sentence with their name in it and one button: tell about yourself. Three small steps say what comes of it.
+Beside "what happened today?" there is now a second button for what belongs to the card rather than to the day.
+
+**The landing** says two things, "your life is now simulated" and "you just talk", and shows them: five sentences are spoken, a map is
+drawn from them, the map folds into a point and twenty lives come out of it. Below: what three real sentences were turned into, the
+village film of the twenty worlds, three charts from our own counts (each figure is checked against `research/` by a test), the plans.
+What Forenod does for a coding agent moved to `/agents`, whole.
+
+**The privacy page was wrong** about where the server stands (it is in the United States) and now begins with the desk: what is kept, who
+reads it, that it is not locked against us, and that closing an account deletes it at once.
+
+**Checked by** `apps/web/tests/desk.test.mts`; the reader is counted in `research/past/RESULTS.md`.
+
+**Found by walking the whole way with an invented person:** a meeting told in the past went missing now and then, because the small reader
+points at a sentence by its number and miscounts. A row is now put on the sentence that holds its time and its people. And "my advisor"
+was read as "I am an advisor".

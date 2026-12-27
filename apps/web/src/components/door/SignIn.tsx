@@ -150,7 +150,7 @@ export default function SignIn({
           </button>
         )}
         {gate && !given && (
-          <a href="/#founding">
+          <a href="/agents#founding">
             <span>{t('Keep my place on the list', 'Listede yerimi ayır')}</span>
             <Right />
           </a>

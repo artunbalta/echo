@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { here } from '@/server/lang';
 import { site } from '@/server/api';
 import { me, Paper } from '@/components/Site';
+import { readerOn } from '@/lib/desk/cloud';
 import { LEGAL, legalDay } from '@/lib/legal';
 import Blackout from '@/components/check/Blackout';
 import p from '@/components/Paper.module.css';
@@ -20,10 +21,15 @@ export default async function Page() {
     who.user ? <Link href={`/app/settings${at}`}>{text}</Link> : <>{text}</>;
   const helpers: [string, string, boolean][] = [
     [
-      t('Hosting and database', 'Barındırma ve veritabanı'),
+      'Vercel',
+      t('Runs the site and its server, in the United States.', 'Siteyi ve sunucusunu çalıştırır, ABD’de.'),
+      !env.local,
+    ],
+    [
+      'Supabase',
       t(
-        'Keep the service running. In the UK or the EU.',
-        'Hizmeti ayakta tutar. Birleşik Krallık’ta ya da AB’de.',
+        'Keeps the accounts, the desks and the village.',
+        'Hesapları, masaları ve köyü saklar.',
       ),
       !env.local,
     ],
@@ -62,10 +68,10 @@ export default async function Page() {
     [
       'Anthropic',
       t(
-        'Writes the villagers’ answers when you speak to them, from what you said and what that villager knows. And, only if you switch on “Compare me with Claude”, sees the same few words, with nothing about you.',
-        'Köylülerle konuşunca cevabı yazar: söylediğini ve o köylünün bildiklerini görür. “Beni Claude’la karşılaştır”ı açarsan aynı birkaç sözü de görür, senin hakkında hiçbir şey olmadan.',
+        'Reads what you tell your desk. Writes the villagers’ answers when you speak to them, from what you said and what that villager knows. And, only if you switch on “Compare me with Claude”, sees the same few words, with nothing about you.',
+        'Masana anlattığını okur. Köylülerle konuşunca cevabı yazar: söylediğini ve o köylünün bildiklerini görür. “Beni Claude’la karşılaştır”ı açarsan aynı birkaç sözü de görür, senin hakkında hiçbir şey olmadan.',
       ),
-      !!env.anthropic,
+      !!env.anthropic || readerOn(),
     ],
     [
       'ElevenLabs',
@@ -79,11 +85,60 @@ export default async function Page() {
   return (
     <Paper on="/privacy">
       <div className={p.main}>
-        <h1>{t('Your work stays with you.', 'İşin sende kalır.')}</h1>
+        <h1>{t('What you tell stays yours.', 'Anlattığın senin kalır.')}</h1>
         <p className={p.lead}>
           {t(
-            'Forenod learns from what you choose. Type a command and see what would leave your computer.',
-            'Forenod seçtiklerinden öğrenir. Bir komut yaz, bilgisayarından ne çıkacağını gör.',
+            'Your desk is behind your password. Nobody else’s account can open it.',
+            'Masan şifrenin arkasında durur. Başka hiçbir hesap onu açamaz.',
+          )}
+        </p>
+        <div className={p.words} id="desk">
+          <h2>{t('Your desk', 'Masan')}</h2>
+          <p>
+            {t(
+              'We keep your name, your address, what you told in writing, what was understood from it, and how many credits you used. Your password is kept only as a scramble nobody can read back. A copy of your desk is also in the browser you use; signing out takes it away.',
+              'Adını, adresini, anlattıklarının yazısını, onlardan anlaşılanı ve kaç kredi harcadığını tutarız. Şifren kimsenin geri okuyamayacağı bir karışım olarak durur. Masanın bir kopyası kullandığın tarayıcıdadır; çıkış yapınca oradan gider.',
+            )}
+          </p>
+          <p>
+            {t(
+              'To be understood, what you tell is sent to Anthropic, whose model reads it and sends back what is in it. By its terms for businesses it does not learn from what we send. The twenty lives, the map and the suggestions are worked out in your own browser.',
+              'Anlaşılması için anlattığın Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Yirmi hayat, harita ve öneriler kendi tarayıcında hesaplanır.',
+            )}
+          </p>
+          <p>
+            {t(
+              'We never get your voice. Your browser turns it into words, on your own device where it can. Where it can’t, it asks you first and then uses the service of whoever made the browser.',
+              'Sesin bize hiç gelmez. Onu yazıya tarayıcın çevirir; yapabiliyorsa cihazının içinde. Yapamıyorsa önce sana sorar, sonra tarayıcıyı yapan şirketin hizmetini kullanır.',
+            )}
+          </p>
+          <p>
+            {t(
+              'A desk is about other people too: your friends, your family. What you say of them stays in your desk. They are not told, not looked up, and not joined to anybody else’s desk.',
+              'Bir masada başkaları da vardır: arkadaşların, ailen. Onlar için söylediğin senin masanda kalır. Onlara haber verilmez, haklarında araştırma yapılmaz, başkasının masasıyla birleştirilmez.',
+            )}
+          </p>
+          <p>
+            {t(
+              'It is not locked against us: whoever runs the server could open it. We do so only if you ask us to, or if the law makes us. We don’t sell it and we don’t show you ads by it.',
+              'Bize karşı kilitli değildir: sunucuyu yöneten kişi açabilir. Bunu yalnız sen istersen ya da kanun zorunlu tutarsa yaparız. Satmayız, ona göre reklam göstermeyiz.',
+            )}
+          </p>
+          <p>
+            {t(
+              'In Settings you can take all of it as a file, delete what you told, or close the account. Closing it deletes the desk at once.',
+              'Ayarlardan hepsini dosya olarak alabilir, anlattıklarını silebilir ya da hesabını kapatabilirsin. Kapatınca masan o an silinir.',
+            )}
+          </p>
+        </div>
+
+        <h2 id="agents" style={{ marginTop: 'clamp(50px, 6vw, 96px)' }}>
+          {t('If you connect a coding agent', 'Kodlama ajanı bağlarsan')}
+        </h2>
+        <p className={p.lead}>
+          {t(
+            'It learns from what you choose. Type a command and see what would leave your computer.',
+            'Seçtiklerinden öğrenir. Bir komut yaz, bilgisayarından ne çıkacağını gör.',
           )}
         </p>
         <Blackout lang={lang} />
@@ -318,7 +373,7 @@ export default async function Page() {
 
           <h2>{t('How long', 'Ne kadar süre')}</h2>
           <ul>
-            <li>{t('Your record: as long as you have an account.', 'Kaydın: hesabın olduğu sürece.')}</li>
+            <li>{t('Your desk and your record: as long as you have an account.', 'Masan ve kaydın: hesabın olduğu sürece.')}</li>
             <li>
               {t(
                 'What you wrote in your own words, what agents asked your echo, and what was learnt from your past reviews: until you delete it on your own page, or the whole account.',
