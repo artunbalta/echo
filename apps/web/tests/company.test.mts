@@ -171,3 +171,19 @@ test('a company from its founding to the last one out', async () => {
   assert.deepEqual(await back()!.list('sirket/' + made.company.id + '/kisi'), []);
   assert.equal((await go(none, { op: 'katil', code: fresh.company.code })).s, 404, 'the last one out closes it');
 });
+
+test('what is told is read only where whoever runs the company said so, and never with a word its listeners may not hear', async () => {
+  const lale = await somebody('Lale Tuna', 'sirket3@ornek.test'), ece = await somebody('Ece Demir'), onur = await somebody('Onur Aksu'), asked: string[] = [], real = globalThis.fetch;
+  process.env.ANTHROPIC_API_KEY = 'deneme'; let fail = false;
+  globalThis.fetch = (async (_: unknown, init?: RequestInit) => { asked.push(String(init?.body)); if (fail) return new Response('{"type":"error","error":{"type":"invalid_request_error","message":"x"}}', { status: 400, headers: { 'content-type': 'application/json' } }); return new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: '1 | is | teslim: Nil Otel | iş: perdeler | kim: ben | süre: altı saat' }] }), { headers: { 'content-type': 'application/json' } }); }) as typeof fetch;
+  try {
+    const made = await go(lale, { op: 'kur', name: 'Nar Atölye', units: 'Finans; Tasarım' }), code = made.company.code, unit = (name: string) => made.company.units.find((x: any) => x.name === name).id, told = (c: any, who: { id: string }) => c.company.people.find((m: any) => m.id === who.id).told[0];
+    await go(ece, { op: 'katil', code, unit: unit('Finans'), role: '' }); await go(onur, { op: 'katil', code, unit: unit('Tasarım'), role: '' });
+    assert.equal(told(await go(ece, { op: 'anlat', text: 'Zambak Otel’den borç var, içeride kalsın.' }), ece).work, undefined); assert.equal(asked.length, 0, 'nothing is read before that');
+    assert.equal((await go(ece, { op: 'oku', on: true })).s, 403); assert.equal((await go(lale, { op: 'oku', on: true })).company.reads, true); assert.equal((await go(ece, { op: 'bak' })).company.reads, true, 'everybody sees that it is on');
+    const said = told(await go(onur, { op: 'anlat', text: 'Nil Otel’in perdelerini ben dikerim, altı saat.', all: true }), onur); assert.deepEqual([said.work[0].what, said.work[0].who, said.work[0].long], ['perdeler', 'ben', 'altı saat']);
+    const all = told(await go(ece, { op: 'anlat', text: 'Nil Otel’in faturası üç saat sürer.', all: true }), ece); assert.ok(all && asked.length > 1); for (const x of asked) assert.ok(!x.includes('Zambak'), 'what was told to a unit is not read beside what everybody hears'); assert.ok(asked.at(-1)!.includes('perdelerini ben dikerim'), 'what was just said to everybody is');
+    fail = true; const kept = await go(onur, { op: 'anlat', text: 'Kumaş geldi, yarın başlıyorum.', all: true }); assert.equal(kept.s, 200); assert.equal(told(kept, onur).work, undefined, 'where it cannot be read it is told all the same'); fail = false;
+    const n = asked.length; await go(lale, { op: 'oku', on: false }); await go(onur, { op: 'anlat', text: 'Nil Otel perdeleri bitti.', all: true }); assert.equal(asked.length, n, 'and it stops when it is turned off');
+  } finally { globalThis.fetch = real; delete process.env.ANTHROPIC_API_KEY; }
+});

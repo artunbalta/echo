@@ -56,7 +56,7 @@ if (process.argv[1]?.endsWith('duyma.mts')) {
   if (arm === 'kural') console.log(report(cases, (k) => ledger(companyOf(k)), !quiet));
   else {
     const { around, readWork } = await import('../../apps/web/src/app/api/dashboard/work'), { askCloud } = await import('../../apps/web/src/lib/desk/cloud'), { microsOf } = await import('../../apps/web/src/lib/desk/spent'), had: Record<string, Line[]> = keep && existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}; let paid = 0;
-    await Promise.all(cases.map(async (k) => { for (const [n, t] of k.told.entries()) { const id = k.id + '-' + n; if (had[id]) continue; had[id] = await readWork(t.text, around(companyOf({ ...k, told: k.told.slice(0, n) }, had), 'p' + k.people.findIndex((p) => p.name === t.by)), (s, turns, tokens) => askCloud(s, turns, tokens, undefined, process.argv.includes('--dusun'), (u) => { paid += microsOf(u); })); } }));
+    await Promise.all(cases.map(async (k) => { for (const [n, t] of k.told.entries()) { const id = k.id + '-' + n; if (had[id]) continue; had[id] = await readWork(t.text, around(companyOf({ ...k, told: k.told.slice(0, n) }, had), 'p' + k.people.findIndex((p) => p.name === t.by)), (s, turns, tokens) => askCloud(s, turns, tokens, undefined, process.argv.includes('--dusun'), (u) => { paid += microsOf(u); }), process.argv.includes('--bir-kez') ? 1 : 3); } }));
     if (keep) writeFileSync(keep, JSON.stringify(had, null, 1)); console.log(report(cases, (k) => ledger(companyOf(k, had)), !quiet)); if (paid) console.log('~$' + (paid / 1e6).toFixed(4));
   }
 }

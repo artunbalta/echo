@@ -26,6 +26,10 @@ export function wayName(v: View, w: Way, name: (id?: string | null) => string): 
     case 'saat': return `${name(w.who)} günde ${spell(w.min!)} ayırırsa`; case 'kis': return `${upper(less(p?.what ?? 'iş'))} ${spell(w.min!)} çıkarsa`; case 'paylas': return `Yarısını ${name(w.who)} alırsa`; case 'yok': return `${name(w.who)} bir gün yoksa`; case 'dusunce': return `${name(w.who)} haklıysa, ${spell(w.min!)}`;
   }
 }
+/** Each piece as it was heard, and how a word that sets it right would begin. What was heard wrong is seen here before it is believed. */
+export function heard(L: Ledger, c: Company, d: Deal, me: string): { id: string; text: string; fix: string }[] {
+  return d.pieces.filter((p) => !p.off).map((p) => { const n = who(L, c, p.who, me), rest = left(p), first = p.after.map((a) => piece(d, a)?.what).filter(Boolean).join(', '); return { id: p.id, fix: `${of(d.name)} ${p.what} işini yanlış duydun: `, text: `${upper(p.what)}: ` + (p.finished ? 'bitti' : p.wait ? `${p.wait} iş günü bekleniyor` : p.out ? 'bekleniyor' : [n || 'kimde belli değil', rest === null ? 'süresi yok' : spell(rest) + (p.done ? ' kaldı' : '')].join(', ')) + (first && !p.finished ? `. Önce ${first}` : '') + (p.extra === 'acik' ? '. Sonradan istendi' : '') }; });
+}
 /** What is missing, asked of whoever can say it. */
 export function asks(L: Ledger, c: Company, d: Deal, g: Gap, me: string): string {
   const n = who(L, c, 'who' in g ? g.who : null, me), p = 'piece' in g ? piece(d, g.piece)?.what : '';

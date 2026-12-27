@@ -6,6 +6,7 @@
  */
 import { ledger, type Piece } from '@/app/(village)/dashboard/deals';
 import { LINES, type Company, type Line } from '@/lib/desk/people';
+import { agree } from './agree';
 import { flat, lines } from './mind';
 
 type Ask = (system: string, turns: string[], tokens: number) => Promise<string>;
@@ -24,7 +25,7 @@ Türler:
 - ek: müşterinin, konuşulanın üstüne sonradan istediği yeni şey; henüz karar verilmemişse. Soru olarak söylense de.
 - ekal: ek kabul edildi, aynı teslimle gidecek. ekayri: ek ayrı, sonra gidecek. ekyok: ek yapılmayacak.
 - birlikte: birlikte oturup konuşurlarsa bir işin kaç saate ineceği.
-- verildi: teslim müşteriye verildi, bırakıldı, yollandı.
+- verildi: teslimin tamamı müşteriye verildi, götürüldü, takıldı, yollandı.
 - iptal: teslimin tamamı ya da bir işi iptal oldu.
 Alanlar:
 - teslim: kısa adı, müşteri, etkinlik, ürün ya da yer. Açık olanlardan biriyse adını AYNEN yaz. Yeniyse cümledeki adından sen kısa bir ad çıkar. "teslim" türünde bu alan hep yazılır.
@@ -111,7 +112,11 @@ export function around(c: Company, teller: string): Around {
 /** Whoever says that something more is asked for is not by that the one who will do it. */
 const OWN = /(?<![a-z])(?:ben|bende|bana|[a-z]+(?:arim|erim|irim|urum|acagim|ecegim|iyorum|uyorum))(?![a-z])/;
 const FIELD: Record<string, 'deal' | 'what' | 'who' | 'long' | 'when' | 'after'> = { teslim: 'deal', is: 'what', kim: 'who', sure: 'long', gun: 'when', once: 'after' };
-export async function readWork(text: string, k: Around, ask: Ask): Promise<Line[]> {
+/** Read three times over at once, and what most of the readings say (`agree.ts`). One that fails is left out; if all do, so does this. */
+export async function readWork(text: string, k: Around, ask: Ask, times = 3): Promise<Line[]> {
+  if (!speaks(text)) return []; const all = await Promise.allSettled(Array.from({ length: times }, () => once(text, k, ask))), good = all.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])); if (!good.length) throw (all[0] as PromiseRejectedResult).reason; return agree(good, k.teller);
+}
+async function once(text: string, k: Around, ask: Ask): Promise<Line[]> {
   const all = lines(text); if (!all.length || !speaks(text)) return []; const tidy = (s: string, n = 90) => s.replace(/[\n|<>[\]]/g, ' ').slice(0, n), out: Line[] = [];
   const head = `Söyleyen: ${tidy(k.teller)}. Şirkettekiler: ${k.people.map((x) => tidy(x)).join(', ') || 'yok'}. Birimler: ${k.units.map((x) => tidy(x)).join(', ') || 'yok'}.\nAçık teslimler: ${k.open.map((d) => tidy(d.name) + (d.pieces.length ? ` (${d.pieces.map((x) => tidy(x)).join('; ')})` : '')).join('; ') || 'yok'}.\nAz önce söylenenler:${k.before.length ? '\n' + k.before.map((b) => `${tidy(b.who)}: ${tidy(b.text, 300)}`).join('\n') : ' yok.'}\n\n`, names = [k.teller, ...k.people, ...k.units].join(' ');
   const said = await ask(SYSTEM, [A_IN, A_OUT, B_IN, B_OUT, C_IN, C_OUT, head + all.map((s, i) => `[${i + 1}] ${s}`).join('\n').replaceAll('<', '‹').replaceAll('>', '›').replaceAll('|', '/')], Math.min(900, 200 + all.length * 60));
@@ -123,7 +128,8 @@ export async function readWork(text: string, k: Around, ask: Ask): Promise<Line[
     if (((sort === 'teslim' || sort === 'yok') && !when) || ((sort === 'gun' || sort === 'kalan' || sort === 'birlikte') && !long)) continue;
     const who = (f.who ?? '').replace(/['’].*$/, ''), first = who.split(/\s+/)[0].slice(0, 4), known = /^ek/.test(sort) ? (/^ben$/i.test(who) || stands(first, k.teller) ? OWN.test(flat(quote)) : stands(first, text)) : /^ben$/i.test(who) || stands(first, text + ' ' + names);
     // "On iki saatte biter" is work to be done, "7 Mayıs'a bekliyor" is a day promised, whatever the reader made of it.
-    const is = sort === 'bitti' && long && /(?<!\p{L})(?:biter|bitecek|bitmez|bitir(?:ir|ece|eb)\p{L}*|sürer|sürecek)(?!\p{L})/iu.test(quote) ? 'is' : sort === 'bekle' && when && !long && /(?<!\p{L})(?:bekliyor|istiyor)(?:lar)?(?!\p{L})/iu.test(quote) ? 'teslim' : sort;
+    const yet = sort === 'bitti' && /(?<!\p{L})(?:biter|bitecek|bitmez|bitir(?:ir|ece|eb)\p{L}*|sürer|sürecek)(?!\p{L})/iu.test(quote); if (yet && !long && !/(?<!\p{L})(?:bitti|bitirdi[mk]?|tamam)(?!\p{L})/iu.test(quote)) continue;
+    const is = yet && long ? 'is' : sort === 'bekle' && when && !long && /(?<!\p{L})(?:bekliyor|istiyor)(?:lar)?(?!\p{L})/iu.test(quote) ? 'teslim' : sort;
     if (is === 'bitti' && long && out.some((o) => o.sort === 'kalan' && o.quote === quote && flat(o.long) === flat(long))) continue;
     out.push({ sort: is, deal: f.deal?.slice(0, 60) ?? '', what: f.what?.slice(0, 60) ?? '', who: known ? who.slice(0, 60) : '', long, when, after: f.after?.slice(0, 60) ?? '', quote: quote.slice(0, 460) });
   }

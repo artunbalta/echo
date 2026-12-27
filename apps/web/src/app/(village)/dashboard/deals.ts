@@ -44,8 +44,14 @@ function person(L: Ledger, c: Company, teller: string, who: string, quote: strin
   const mine = me.unit && c.units.find((u) => u.id === me.unit); if (mine && /^(?:biz|ekip|ekibimiz|ekipce)/.test(w) && (/(?<![a-z])eki[pb]/.test(flat(quote)) || flat(quote).includes(' ' + flat(mine.name).trim()))) return 'b.' + mine.id;
   if (/^(ekip|biz|hepimiz|herkes|musteri|onlar|birisi|biri)$/.test(w)) return null; const id = 'x.' + w; L.outside[id] = who.trim(); return id;
 }
+/** What the words themselves settle, whatever was made of them: who says "gelemem" speaks of themself, hours for "both of them" are for all there is, and where no word says what comes first nothing does. */
+const SELF = /(?<![a-z])(?:yokum|izinliyim|[a-z]+(?:[ae]mam|[ae]mem|m[ae]y[ae]ca[g]im|m[ae]y[ae]ce[g]im|[iu]yorum|degilim|[dt][ae]yim|luyum|liyim))(?![a-z])/, BOTH = /(?<![a-z])(?:ikisine|ikisi icin|ucune|hepsine|hepsi icin|toplam|toplamda|birden|her ise)(?![a-z])/, FIRST = /(?<![a-z])(?:once\w*|sonra\w*|ardindan|pesinden|bitmis|bitsin|gelsin|bekl\w+|[a-z]+(?:ince|unca|m[ae]d[ae]n|[dt][iu]kt[ae]n))(?![a-z])/;
+/** Whoever says they can do what was asked for has not said yes to the customer. */
+const DECIDED = /(?<![a-z])(?:kabul|anlas|ayni|birlikte|beraber|dahil|ekli?y|ekled|aliyoruz|alalim|aldik|karar|tamam|olur|gitsin|girsin|verelim|veriyoruz|soyledi[mk]|dedi[mk]|onay)/;
+const HANDED = /(?<![a-z])(?:astik|taktik|kurduk|goturduk|biraktik|verdik|gonderdik|yolladik|teslim|imza|yayinda|yayina|musteri\w* (?:aldi|begendi)|begendiler|aldilar)(?![a-z])/;
+const settled = (l: Line, t: Told): Line => { const q = flat(l.quote); return { ...l, ...(l.sort === 'ekal' && !DECIDED.test(flat(t.text)) ? { sort: 'ek' as const } : {}), ...(l.sort === 'yok' && SELF.test(q) ? { who: 'ben' } : {}), ...(l.sort === 'gun' && BOTH.test(q) ? { deal: '' } : {}), ...(l.after && !FIRST.test(flat(t.text)) ? { after: '' } : {}) }; };
 function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: string, last?: Deal): Deal | undefined {
-  let l = line;
+  let l = settled(line, t);
   const by: By = { who: teller, told: t.id, at: t.at, quote: l.quote }, open = L.deals.filter((d) => !d.delivered && !d.off), who = person(L, c, teller, l.who, l.quote), min = l.long ? minutes(l.long) : undefined, name = bare(l.deal) || (l.sort === 'teslim' ? bare(l.what) : '');
   if (l.sort === 'is' && !who && min === undefined && waits(l.long)) l = { ...l, sort: 'bekle' }; // nobody works on it, it is waited for
   if (l.sort === 'yok') { const w = who ?? teller; for (const s of shut(l, t.at)) L.away.push({ who: w, shut: s, by }); return; }
@@ -55,7 +61,7 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
   let d = name ? (near(open) ?? (l.sort === 'verildi' || l.sort === 'iptal' ? near(L.deals) : undefined)) : (has.length === 1 ? has[0] : has.find((x) => x === last)) ?? last ?? (open.length === 1 ? open[0] : undefined);
   // A name the teller did not say themself was learned from somebody else: it can point at what is there, and makes nothing. So whoever takes a word back takes it out of the others' sentences too.
   if (!d && name && (!alike(name, t.text) || L.deals.some((x) => (x.off || x.delivered) && same(x.name, name) && x.words.at(-1)?.told === t.id))) return;
-  if (l.sort === 'gun') { if (min) { const w = who ?? teller, key = name ? d?.id : undefined; if (name && !d) { d = made(L, name, id, by); } const deal = name ? d!.id : key; L.give = [...L.give.filter((g) => g.who !== w || g.deal !== deal), { who: w, min, ...(deal ? { deal } : {}), by }]; } return d; }
+  if (l.sort === 'gun') { if (min) { const w = who ?? teller, key = name || /(?<![a-z])(?:bu ise|bu is icin|buna)(?![a-z])/.test(flat(l.quote)) ? d?.id : undefined; if (name && !d) { d = made(L, name, id, by); } const deal = name ? d!.id : key; L.give = [...L.give.filter((g) => g.who !== w || g.deal !== deal), { who: w, min, ...(deal ? { deal } : {}), by }]; } return d; }
   if (!d) { if (!name || l.sort === 'verildi' || l.sort === 'iptal') return; d = made(L, name, id, by); }
   if (!d.words.some((w) => w.told === by.told && w.quote === by.quote)) d.words.push(by);
   const own = d.pieces.filter((p) => !p.off), hit = l.what ? own.map((p) => ({ p, n: alike(p.what, l.what) + (p.who && p.who === who ? 0.5 : 0) })).filter((x) => x.n >= 1).sort((a, b) => b.n - a.n)[0]?.p : undefined, asked = own.filter((p) => p.extra), extra = asked.find((p) => l.what && alike(p.what, l.what)) ?? asked.at(-1);
@@ -75,7 +81,10 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
       }
       before(p); break;
     }
-    case 'bitti': { const p = hit ?? (own.filter((x) => x.who === (who ?? teller) && !x.finished).length === 1 ? own.find((x) => x.who === (who ?? teller) && !x.finished) : undefined); if (!p) { if (l.what) fresh({ finished: dayOf(t.at) }); break; } if (min !== undefined && p.min !== null && p.done + min < p.min) p.done += min; else if (min === undefined || p.min !== null) p.finished = dayOf(t.at); break; }
+    case 'bitti': {
+      // "Tabelaları astık" is the whole of it, and no piece: handed over where the words say so, else everything in it is done.
+      if (!hit && min === undefined && l.what && alike(l.what, d.name)) { if (HANDED.test(flat(l.quote))) d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; else for (const p of own) if (!p.wait && p.extra !== 'ayri' && p.extra !== 'acik') p.finished ??= dayOf(t.at); break; }
+      const p = hit ?? (own.filter((x) => x.who === (who ?? teller) && !x.finished).length === 1 ? own.find((x) => x.who === (who ?? teller) && !x.finished) : undefined); if (!p) { if (l.what) fresh({ finished: dayOf(t.at) }); break; } if (min !== undefined && p.min !== null && p.done + min < p.min) p.done += min; else if (min === undefined || p.min !== null) p.finished = dayOf(t.at); break; }
     case 'bekle': { const on = l.when ? day(l.when, t.at) : undefined, n = waits(l.long) ?? waits(l.when) ?? (on && on > dayOf(t.at) ? between({}, plus(dayOf(t.at), 1), on) : undefined) ?? waits(l.quote), p = hit && (hit.wait || hit.out) ? hit : fresh({ who: null, min: 0, what: called(l.what) || 'yanıt' }); if (n) { p.wait = n; p.out = undefined; } else if (!p.wait) p.out = true;
       // "Onlar gelmeden başlayamam" names what waits, "o bitince çağıracağız" what it comes after.
       const said = flat(l.quote), rest = l.after ? own.find((q) => q !== p && alike(q.what, l.after)) : undefined; if (rest && /(?:m[ae]d[ae]n|once)(?![a-z])/.test(said) && !/(?:ince|unca|kten sonra|ktan sonra)(?![a-z])/.test(said)) { if (!rest.after.includes(p.id) && !leads(p, rest)) rest.after.push(p.id); } else before(p);

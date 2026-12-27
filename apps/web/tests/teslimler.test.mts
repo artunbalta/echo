@@ -96,6 +96,11 @@ test('what a word was learned from can be taken back, and then it is gone from t
   read(c, 'sel', 1, [{ sort: 'is', deal: 'Defne Otel', what: 'oyma', who: 'Baran' }]); read(c, 'baran', 0, [{ sort: 'is', deal: 'Defne Otel', what: 'oyma', who: 'ben', long: 'On bir' }]); const had = look(c, 'sel').d.pieces; assert.deepEqual(had.map((p: any) => [p.what, p.who, p.min]), [['oyma', 'baran', 660]]);
   c.people[0].told.pop(); assert.ok(!shown(c, 'sel').includes('oyma')); c.people[0].told = []; assert.deepEqual(ledger(c, NOW).deals, [], 'a name that only somebody else had said makes nothing');
 });
+test('the whole of it done is not a piece of it done, and an offer to do it is not a yes to the customer', () => {
+  const read = (text: string, l: any) => { const c = base({ sel: [[10, 'Defne Otel bir tabela daha istedi.'], [11, text]] }), t = c.people[0].told.at(-1); t.work = [{ deal: 'Defne Otel', what: '', who: '', long: '', when: '', after: '', quote: text, ...l }]; return ledger(c, NOW).deals[0]; };
+  assert.ok(read('Defne Otel’i kurduk, imzayı aldım.', { sort: 'bitti', what: 'otel' }).delivered); const done = read('Defne Otel bitti sayılır.', { sort: 'bitti', what: 'otel' }); assert.equal(done.delivered, undefined); assert.ok(done.pieces.filter((p: any) => !p.extra).every((p: any) => p.finished));
+  assert.equal(read('Tabelayı ben yaparım.', { sort: 'ekal', what: 'tabela', who: 'ben' }).pieces.at(-1).extra, 'acik'); assert.equal(read('Tabelayı kabul ettik.', { sort: 'ekal', what: 'tabela' }).pieces.at(-1).extra, 'icinde');
+});
 test('what is waited for has been on its way since it was said', () => {
   const wait = (d: number) => base({ sel: [[d, 'Defne Otel için belediyenin onayı üç gün sürer.']] }), at_ = (c: any, now: number) => look(c, 'sel', now).v.plan.jobs.find((j: any) => j.wait)?.wait; const c = wait(11); c.people.slice(1).forEach((m: any) => (m.told = [])); assert.equal(at_(c, at(11, 10)), 3); assert.equal(at_(c, at(12, 10)), 2); assert.equal(at_(c, at(20, 10)), 1, 'that it is there is for somebody to say'); assert.equal(at_(wait(11), at(12, 10)), 3, 'and not before what has to come first is done');
 });

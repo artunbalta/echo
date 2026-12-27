@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ChevronRight, X } from 'lucide-react';
 import { inLine, seen, unitName, type Company } from '@/lib/desk/people';
 import { HOLIDAYS, ledger, live, story, view } from './deals';
-import { asks, date, row, went } from './dealsays';
+import { asks, date, heard, row, went } from './dealsays';
 
 /** The company's deliveries in one list: what was promised, and what the hours say (C163). Nobody fills one in: they are made of what was told. */
 export function Deals({ c: all, own, now, open, answer }: { c: Company; own: string; now: number; open: (id: string) => void; /** They want to say what is missing. */ answer: (ask: string) => void }) {
@@ -16,6 +16,7 @@ export function Deals({ c: all, own, now, open, answer }: { c: Company; own: str
         return (
           <article key={v.deal.id} className={late ? 'late' : ''}>
             <button disabled={!v.ways.length} onClick={() => open(v.deal.id)}><b>{v.deal.name}</b><span>{v.deal.due ? 'Söz ' + date(v.deal.due.day) : 'Gün söylenmedi'}</span><em>{v.ways.length ? row(L, c, v, own) : v.gaps.some((x) => x.kind === 'saat' && x.who !== own) ? 'Ortak tahmin için yeterli veri yok' : row(L, c, v, own)}</em>{v.ways.length > 0 && <ChevronRight />}</button>
+            {!v.ways.length && v.deal.pieces.length > 0 && <small>{heard(L, c, v.deal, own).slice(0, 4).map((x) => x.text).join('; ')}</small>}
             {!v.ways.length && v.gaps.filter((x) => x.kind !== 'tarih' && x !== g).slice(0, 2).map((x, i) => <small key={i}>{asks(L, c, v.deal, x, own)}</small>)}
             {g && <button className="firmAsk" onClick={() => answer(asks(L, c, v.deal, g, own))}>{asks(L, c, v.deal, g, own)} Söyle</button>}
           </article>

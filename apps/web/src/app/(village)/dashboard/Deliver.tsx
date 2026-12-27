@@ -5,7 +5,7 @@ import { coarsePointer } from '@/lib/pointerKind';
 import { seen, type Company } from '@/lib/desk/people';
 import { crew, DAY, lastOf, type Crew } from './crew';
 import { ledger, nth, story, view, type Way } from './deals';
-import { asks, date, decision, draft, granted, onDay, sources, stands, tight, wayName, who } from './dealsays';
+import { asks, date, decision, draft, granted, heard, onDay, sources, stands, tight, wayName, who } from './dealsays';
 import { Words } from './Firm';
 import type { Village } from './stage';
 import { useWays } from './ways';
@@ -50,6 +50,8 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
           {hang && w.id === 'simdi' && <p>{hang}</p>}
           {done && !sample && then === null && <button className="solid" onClick={() => say(done.text)}>{done.label}</button>}
           {note && <><h3>{note.to} için mesaj</h3><p className="crewNote">{note.text}</p><button className="subtle" onClick={() => void navigator.clipboard.writeText(note.text).then(() => { copy(true); setTimeout(() => copy(false), 2500); }, () => {})}><Copy /> {copied ? 'Kopyalandı' : 'Kopyala, sen gönder'}</button></>}
+          <h3>Nasıl duydum?</h3>
+          <ul className="crewTaken crewHeard">{heard(L, c, v.deal, own).map((x) => <li key={x.id}><span>{x.text}</span>{!sample && then === null && <button className="subtle" onClick={() => say(x.fix)}>Yanlış</button>}</li>)}</ul>
           <h3>Neyi varsaydım?</h3>
           <ul className="crewTaken">{granted(L, c, v, w, own, then ?? now).map((s) => <li key={s}>{s}</li>)}</ul>
           {steps.length > 1 && <><h3>Ne zaman ne biliyordum?</h3><ol>{steps.map((s, i) => { const now_ = i === steps.length - 1, is = now_ ? then === null : then === s.at; return <li key={s.told}><button aria-pressed={is} onClick={() => { back(now_ ? null : s.at); choose(null); }}><time>{new Date(s.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</time><span>{s.day ? date(s.day) + ' diyordum' : 'Henüz sayılamıyordu'}</span></button></li>; })}</ol></>}
