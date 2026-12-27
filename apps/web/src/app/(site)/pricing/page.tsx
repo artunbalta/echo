@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('Pricing', 'Fiyat'),
     description: t(
-      'Free to tell and to be lived. Pro is $15 a month.',
-      'Anlatmak ücretsiz. Pro ayda 15 dolar.',
+      'Your first ten tellings are free. Pro is $15 a month.',
+      'İlk on anlatışın ücretsiz. Pro ayda 15 dolar.',
     ),
   };
 }
@@ -31,11 +31,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
           <div className={p.rows} style={{ marginTop: 26 }}>
             <div>
               <span>
-                {t('When your credits run out', 'Kredin bitince')}
+                {t('When your free tellings run out', 'Ücretsiz anlatışların bitince')}
                 <small>
                   {t(
-                    'Nothing stops. What you tell is still written down; it is only tied together less until the first of the month.',
-                    'Hiçbir şey durmaz. Anlattıkların yine yazılır, yalnız ayın birine kadar daha az bağ kurulur.',
+                    'You can go on writing, and everything is kept. It is read the day you move to Pro. The free tellings are given once.',
+                    'Yazmaya devam edersin, hepsi saklanır. Pro’ya geçtiğin gün okunur. Ücretsiz anlatışlar bir kereye mahsustur.',
                   )}
                 </small>
               </span>
@@ -45,8 +45,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
                 {t('If you leave Pro', 'Pro’dan çıkarsan')}
                 <small>
                   {t(
-                    'Nothing is deleted. You see your three likeliest lives again.',
-                    'Hiçbir şey silinmez. Yine en olası üç hayatını görürsün.',
+                    'Nothing is deleted. You see your three likeliest lives again, and what you write waits to be read.',
+                    'Hiçbir şey silinmez. Yine en olası üç hayatını görürsün, yazdıkların okunmayı bekler.',
                   )}
                 </small>
               </span>

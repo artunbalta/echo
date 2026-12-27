@@ -3,6 +3,7 @@ import { ChevronRight, LoaderCircle, Mail, MailOpen, Mic, PenLine, Square, Trash
 import { known, shelves, SHELVES, type Known, type Line, type Shelf } from './card';
 import { shortDate, type Item, type Profile } from './memory';
 import type { Ask } from './asks';
+import type { End } from './Now';
 import type { Opened } from './seal';
 import type { Voice } from './useVoice';
 import { whose } from './voice';
@@ -40,9 +41,9 @@ function Said({ l, first, amend }: { l: Line; first: number; amend: (l: Line, to
   return <li><button title="Düzelt" onClick={() => type(l.text)}>{l.text}</button>{l.part > 0 && l.at - first > 6e5 && <small>{shortDate(new Date(l.at).toISOString())} ekledin</small>}</li>;
 }
 /** The card: on one side what does not change by the day, on the other the days. */
-export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, choose, reading: read, hold: elsewhere, sample }: {
+export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, choose, reading: read, hold: elsewhere, wall, sample }: {
   profile: Profile; line?: string; voice: Voice; /** Where what is being said will go. */ at: At; turn: (a: At) => void; say: (a: Spoken) => void; write: (a: Spoken, text: string) => boolean; /** What it could not work out by itself. */ asks: (Ask & { item?: string })[]; hush: (id: string) => void; /** One of the answers it holds out, pressed. */ choose: (a: Ask & { item?: string }, who: string) => void;
-  amend: (l: Line, to: string) => void; rename: (id: string, name: string) => void; drop: (id: string) => void; open: (n: Item) => void; map: (n: Item) => void; seals: Opened[]; again: () => void; /** What is being read now. */ reading?: Item; /** They are speaking somewhere else on the desk. */ hold: boolean; sample: boolean;
+  amend: (l: Line, to: string) => void; rename: (id: string, name: string) => void; drop: (id: string) => void; open: (n: Item) => void; map: (n: Item) => void; seals: Opened[]; again: () => void; /** What is being read now. */ reading?: Item; /** They are speaking somewhere else on the desk. */ hold: boolean; /** No listening is left. */ wall?: End; sample: boolean;
 }) {
   const story = profile.items.find((n) => n.story), all = shelves(story), first = story?.parts?.[0]?.at ?? (Date.parse(story?.at ?? '') || 0), days = profile.items.filter((n) => n.kind === 'journal').sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const [more, show] = useState<string[]>([]), [pen, hold] = useState<At>(''), [words, put] = useState(''), [side, flip] = useState<'ana' | 'gun'>('ana'), [n, few] = useState(12), { active, busy, state } = voice, mute = voice.way === 'none', lost = !read && story?.analysis === 'failed';
@@ -81,7 +82,7 @@ export function You({ profile, line, voice, at, turn, say, write, asks, hush, am
       <header className="youHead">
         <h1>{profile.name === 'Ben' ? 'Sen' : profile.name}</h1>
         {line && <p>{line}</p>}
-        <small role="status">{read ? <><LoaderCircle className="spinner" /> {read.story ? 'Anlattığını baştan sona okuyorum, kim kime bağlı çıkarıyorum…' : 'Gününü okuyorum…'}</> : lost ? <>Sonuna kadar okuyamadım. <button onClick={again}>Tekrar dene</button></> : sample ? 'Bu kurgusal bir örnek.' : 'Yanlış yazdığım bir ada ya da cümleye bas, düzelt.'}</small>
+        <small role="status">{read ? <><LoaderCircle className="spinner" /> {read.story ? 'Anlattığını baştan sona okuyorum, kim kime bağlı çıkarıyorum…' : 'Gününü okuyorum…'}</> : wall && story?.waits ? <>Son eklediğin saklandı, daha okunmadı. {wall.plan === 'free' && <button onClick={wall.go}>Pro’ya geç</button>}</> : lost ? <>Sonuna kadar okuyamadım. <button onClick={again}>Tekrar dene</button></> : sample ? 'Bu kurgusal bir örnek.' : 'Yanlış yazdığım bir ada ya da cümleye bas, düzelt.'}</small>
       </header>
       <div className="youSides" role="tablist"><button role="tab" aria-selected={side === 'ana'} onClick={() => flip('ana')}>Seni sen yapan</button><button role="tab" aria-selected={side === 'gun'} onClick={() => flip('gun')}>Günlerin</button></div>
       <div className="youMain">

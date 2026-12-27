@@ -26,7 +26,9 @@ export async function within(db: Back, bucket: string, key: string, most: number
 }
 export const addressOf = (req: Request) => hashIp(clientIp(req));
 
-export const used = (db: Back, id: string) => db.count('masa-kredi', hidden(id), month());
+/** Until when what was used counts: the end of the month, or for good where it was given once. */
+const counted = (p: Pick<Person, 'plan'>, now: number) => (DESK[p.plan].once ? ALWAYS : month(now));
+export const used = (db: Back, p: Pick<Person, 'id' | 'plan'>, now = Date.now()) => db.count('masa-kredi', hidden(p.id), counted(p, now));
 export type Turn = { ok: true; giveBack: () => Promise<void>; used: number } | { ok: false; why: 'kredi' | 'yogun' };
 /**
  * May this be read? `spend` is a page's first listening and costs a credit; the rest of that page's reading is part of it. So that nobody can
@@ -35,10 +37,10 @@ export type Turn = { ok: true; giveBack: () => Promise<void>; used: number } | {
 export async function turn(db: Back, p: Person, spend: boolean, now = Date.now()): Promise<Turn> {
   const { credits } = DESK[p.plan], key = hidden(p.id), free = credits === null, day = new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString();
   try {
-    const [inHour, inMonth, today] = await Promise.all([db.hit('masa-saat', key, hour(now)), db.hit('masa-ay', key, month(now)), db.hit('masa-hepsi', 'hepsi', day)]);
+    const [inHour, inMonth, today] = await Promise.all([db.hit('masa-saat', key, hour(now)), db.hit('masa-ay', key, counted(p, now)), db.hit('masa-hepsi', 'hepsi', day)]);
     if (inHour > (free ? 1500 : 240) || (!free && inMonth > credits * 14) || today > (Number(process.env.FORENOD_DAILY_READS) || 12_000)) return { ok: false, why: 'yogun' };
-    if (!spend) { const n = await used(db, p.id); return free || n <= credits ? { ok: true, giveBack: async () => {}, used: n } : { ok: false, why: 'kredi' }; }
-    const n = await db.hit('masa-kredi', key, month(now)), giveBack = () => db.back('masa-kredi', key, month(now)).catch(() => {});
+    if (!spend) { const n = await used(db, p, now); return free || n <= credits ? { ok: true, giveBack: async () => {}, used: n } : { ok: false, why: 'kredi' }; }
+    const n = await db.hit('masa-kredi', key, counted(p, now)), giveBack = () => db.back('masa-kredi', key, counted(p, now)).catch(() => {});
     if (!free && n > credits) { await giveBack(); return { ok: false, why: 'kredi' }; }
     return { ok: true, giveBack, used: n };
   } catch {
@@ -62,5 +64,5 @@ export async function kept(db: Back, id: string, profile: unknown, rev: number):
   return { ok: false, ...(await opened(db, id)) };
 }
 export async function about(db: Back, p: Person, reader: boolean): Promise<Me> {
-  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p.id).catch(() => 0), reader, asked: p.asked, company: p.company };
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, asked: p.asked, company: p.company };
 }

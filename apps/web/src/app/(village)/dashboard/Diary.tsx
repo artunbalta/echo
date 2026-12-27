@@ -7,6 +7,7 @@ import { online } from './account';
 import { useVoice } from './useVoice';
 import { whose } from './voice';
 import type { Card } from './ahead';
+import type { End } from './Now';
 
 /** What of it went where, in a line. */
 function wrote(plans: Plan[]): string {
@@ -37,12 +38,18 @@ export function Diary({
   talking,
   name,
   sent = false,
+  left,
+  wall,
   guest,
 }: {
   /** What they are greeted by, where they have an account. */
   name?: string;
   /** What they tell goes to be read elsewhere; said before the first word. */
   sent?: boolean;
+  /** Free listenings left, where they are counted. */
+  left?: number;
+  /** None is. */
+  wall?: End;
   /** Only looking: the way to a desk of their own. */
   guest?: () => void;
   save: (s: string, by: Item['src']) => boolean;
@@ -177,11 +184,12 @@ export function Diary({
         </div>
         {first && sent && (
           <small className="beginNote">
-            Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. <a href="/privacy" target="_blank">Gizlilik</a>
+            Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir.{left !== undefined && ' İlk ' + left + ' anlatışın ücretsiz.'} <a href="/privacy" target="_blank">Gizlilik</a>
           </small>
         )}
       </section>
     );
+  const entryShown = !!entry && (middle || !entry.story) && entry.id !== dismissed;
   const lamps = (Object.keys(TOPICS) as Topic[]).map((k) => (
     <span key={k} className={past?.heard[k] ? 'lit' : ''}>
       {TOPICS[k]}
@@ -282,7 +290,9 @@ export function Diary({
           <div className="diaryMessage" role="status">
             <div>
               <strong>
-                {entry.story
+                {entry.waits
+                  ? 'Yazdım, ama okumadım.'
+                  : entry.story
                   ? past?.line || 'Geçmişin kaydedildi.'
                   : entry.analysis === 'pending'
                   ? 'Günlüğün kaydedildi. Bağlantıları kuruyorum…'
@@ -290,7 +300,8 @@ export function Diary({
                     ? 'Günlüğün kaydedildi. Bağlantılar bekliyor.'
                     : entry.title}
               </strong>
-              {entry.story && past && (
+              {entry.waits && <small>{wall?.plan === 'free' ? 'Ücretsiz anlatışların bitti. Pro’ya geçince okurum.' : 'Bu ayki kredin bitti. Ayın birinde okurum.'}</small>}
+              {entry.story && !entry.waits && past && (
                 <small>
                   {[entry.analysis === 'pending' && 'Baştan sona okuyorum', entry.analysis !== 'pending' && people > 0 && people + ' insan', lives && lives.toLocaleString('tr-TR') + ' hayat yaşatıldı']
                     .filter(Boolean)
@@ -318,7 +329,8 @@ export function Diary({
                 </p>
               )}
               <div className="flexLine">
-                {(cards.length > 0 || entry.story) && <button onClick={more}>{entry.story ? 'Ne gördüm?' : 'Ne olur?'}</button>}
+                {entry.waits && wall?.plan === 'free' && <button onClick={wall.go}>Pro’ya geç</button>}
+                {!entry.waits && (cards.length > 0 || entry.story) && <button onClick={more}>{entry.story ? 'Ne gördüm?' : 'Ne olur?'}</button>}
                 {entry.story && <button onClick={card}>Kartını aç</button>}
                 {work && <button onClick={() => { hide(entry.id); work.go(); }}>{work.label}</button>}
                 {!entry.story && <button onClick={() => show(entry)}>Günlüğü aç</button>}
@@ -336,6 +348,7 @@ export function Diary({
           </div>
         )
       )}
+      {state === 'idle' && !writing && !entryShown && left !== undefined && left > 0 && left <= 3 && <small className="diaryLeft">Ücretsiz {left} anlatışın kaldı</small>}
       {state === 'idle' && !writing && !open && tell && (
         <button type="button" className="diaryAdd" title="Ana kartına ekle: insanlar, okul, iş, ne istediğin" onClick={add}>
           <UserRoundPlus />

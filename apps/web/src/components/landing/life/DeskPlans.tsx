@@ -18,7 +18,7 @@ export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: 
             <li>{t('Your card, your diary, your map', 'Ana kartın, günlüğün, haritan')}</li>
             <li>{t('Calendar and goals that write themselves', 'Kendiliğinden yazılan takvim ve hedefler')}</li>
             <li>{t(`Your ${DESK.free.worlds} likeliest lives; step into the first`, `En olası ${DESK.free.worlds} hayatın; birincisine girebilirsin`)}</li>
-            <li>{t(`${DESK.free.credits} credits a month, about one telling a day`, `Ayda ${DESK.free.credits} kredi, günde bir anlatış kadar`)}</li>
+            <li>{t(`Your first ${DESK.free.credits} tellings, about a week`, `İlk ${DESK.free.credits} anlatışın, bir hafta kadar`)}</li>
           </ul>
           <Link className="btn plain" href="/start">{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
         </section>
@@ -27,9 +27,8 @@ export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: 
           <ul>
             <li>{t('All twenty lives, and any of them to play', 'Yirmi hayatın hepsi, istediğine gir')}</li>
             <li>{t('Every road ten years on, in figures', 'Her yolun on yılı, sayılarıyla')}</li>
-            <li>{t('It asks you the few things that matter', 'Önemli olan birkaç şeyi sana sorar')}</li>
             <li>{t('LinkedIn, calendar and note files', 'LinkedIn, takvim ve not dosyaların')}</li>
-            <li>{t(`${DESK.pro.credits} credits a month`, `Ayda ${DESK.pro.credits} kredi`)}</li>
+            <li>{t(`${DESK.pro.credits} tellings a month`, `Ayda ${DESK.pro.credits} anlatış`)}</li>
           </ul>
           <Link className="btn" href="/start">{t('Start free, move up later', 'Ücretsiz başla, sonra geç')} <Arrow /></Link>
           <p className="note">{t('Paying isn’t open yet. In Settings you can ask to be told.', 'Ödeme henüz açık değil. Ayarlardan haber isteyebilirsin.')}</p>
@@ -46,7 +45,7 @@ export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: 
           <p className="note">{t('To open one for your company, write to', 'Şirketine açmak için yaz:')} <a href="mailto:info@echovirtualworld.com?subject=Forenod">info@echovirtualworld.com</a></p>
         </section>}
       </div>
-      <p className="note">{t('One credit is one telling of up to seven minutes, understood from end to end.', 'Bir kredi, yedi dakikaya kadar bir anlatışın baştan sona anlaşılması.')}</p>
+      <p className="note">{t('One telling is up to seven minutes of talking, understood from end to end.', 'Bir anlatış, yedi dakikaya kadar konuşmandır; baştan sona anlaşılır.')}</p>
     </section>
   );
 }

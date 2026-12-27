@@ -96,8 +96,8 @@ export default async function Page() {
           <h2>{t('Your desk', 'Masan')}</h2>
           <p>
             {t(
-              'We keep your name, your address, what you told in writing, what was understood from it, and how many credits you used. Your password is kept only as a scramble nobody can read back. A copy of your desk is also in the browser you use; signing out takes it away.',
-              'Adını, adresini, anlattıklarının yazısını, onlardan anlaşılanı ve kaç kredi harcadığını tutarız. Şifren kimsenin geri okuyamayacağı bir karışım olarak durur. Masanın bir kopyası kullandığın tarayıcıdadır; çıkış yapınca oradan gider.',
+              'We keep your name, your address, what you told in writing, what was understood from it, and how many tellings you used. Your password is kept only as a scramble nobody can read back. A copy of your desk is also in the browser you use; signing out takes it away.',
+              'Adını, adresini, anlattıklarının yazısını, onlardan anlaşılanı ve kaç anlatış kullandığını tutarız. Şifren kimsenin geri okuyamayacağı bir karışım olarak durur. Masanın bir kopyası kullandığın tarayıcıdadır; çıkış yapınca oradan gider.',
             )}
           </p>
           <p>

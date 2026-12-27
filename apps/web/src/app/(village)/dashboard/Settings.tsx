@@ -24,8 +24,8 @@ export const WRONG: Record<string, string> = {
 };
 export const said = (e: string) => WRONG[e] ?? 'Olmadı. Yeniden dene.';
 /** What Pro adds, in the words of the desk. Only what is there. */
-export const PRO = ['Yirmi dünyanın hepsi, istediğine girip oynamak', 'Her yolun on yılı, sayılarıyla', 'Açıklanması gerekenler: önemli olanı sana sorar', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} kredi`];
-export const FREE = ['Ana kartın, günlüğün ve haritan', 'Takvim, görüşme ve hedeflerin kendiliğinden yazılır', 'Öneriler ve mühürlü tahminler', 'En olası üç dünyan, birincisine girip oynamak', `Ayda ${DESK.free.credits} kredi`];
+export const PRO = ['Yirmi dünyanın hepsi, istediğine girip oynamak', 'Her yolun on yılı, sayılarıyla', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} anlatış`];
+export const FREE = ['Ana kartın, günlüğün ve haritan', 'Takvim, görüşme ve hedeflerin kendiliğinden yazılır', 'Öneriler, mühürlü tahminler ve sana soracakları', 'En olası üç dünyan, birincisine girip oynamak', `Bir kereye mahsus ${DESK.free.credits} anlatış`];
 
 export function Settings({ me, know, local, sample, switchTo, name, rename, exportAll, reset, leave, move, firm }: {
   me: Me | null;
@@ -76,9 +76,9 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
                 <strong>{plan.name}{plan.month > 0 && <small> · ayda {dollars(plan.month)}</small>}</strong>
                 {left === null ? <span>Kredi sınırın yok.</span> : (
                   <>
-                    <span>Bu ay {left} kredin kaldı. {back} günü {plan.credits} olur.</span>
+                    <span>{plan.once ? (left ? `Ücretsiz ${left} anlatışın kaldı.` : 'Ücretsiz anlatışların bitti.') : `Bu ay ${left} anlatışın kaldı. ${back} günü ${plan.credits} olur.`}</span>
                     <i className="meter"><i style={{ width: (left / plan.credits!) * 100 + '%' }} /></i>
-                    <small>Bir kredi, yedi dakikaya kadar bir anlatışı baştan sona anlamak. Kredin bitince anlattıkların yine yazılır, yalnız daha az bağ kurulur.</small>
+                    <small>Yedi dakikadan uzun konuşursan iki anlatış sayılır. Bitince yazdıkların saklanır, {plan.once ? 'Pro’ya geçince' : 'ayın birinde'} okurum.</small>
                   </>
                 )}
               </div>

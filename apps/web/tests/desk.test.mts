@@ -88,14 +88,20 @@ test('credits: one for a telling, none for the rest of it, given back when nothi
   const db = memory(), who = (await db.create('k@ornek.test', 'x', 'K')) as any, most = DESK.free.credits!;
   for (let i = 1; i <= most; i++) { const t = await turn(db, who, true); assert.ok(t.ok && t.used === i); }
   assert.deepEqual(await turn(db, who, true), { ok: false, why: 'kredi' });
-  assert.equal(await used(db, who.id), most, 'what was refused is not counted');
+  assert.equal(await used(db, who), most, 'what was refused is not counted');
   assert.equal((await turn(db, who, false)).ok, true, 'the telling that was begun is finished');
   const b = (await db.create('l@ornek.test', 'x', 'L')) as any, t = await turn(db, b, true); assert.ok(t.ok); await t.giveBack();
-  assert.equal(await used(db, b.id), 0);
+  assert.equal(await used(db, b), 0);
   const free = { ...who, plan: 'unlimited' as const };
   for (let i = 0; i < 40; i++) assert.equal((await turn(db, free, true)).ok, true);
   const long = Date.UTC(2027, 0, 5);
-  assert.equal((await turn(db, who, true, long)).ok, true, 'a new month begins again');
+  assert.deepEqual(await turn(db, who, true, long), { ok: false, why: 'kredi' }, 'what is given once does not come again with the month');
+  const up = (await db.create('n@ornek.test', 'x', 'N')) as any, paid = { ...up, plan: 'pro' as const };
+  for (let i = 0; i < most; i++) await turn(db, up, true);
+  const first = await turn(db, paid, true);
+  assert.ok(first.ok && first.used === 1, 'whoever moves up begins with all of it');
+  assert.equal(await used(db, paid, long), 0, 'for Pro a new month begins again');
+  assert.equal((await turn(db, up, true, long)).ok, false, 'and coming back is no way to the free ones again');
   assert.equal(month(Date.UTC(2026, 11, 27)), '2027-01-01T00:00:00.000Z');
 });
 
@@ -120,7 +126,7 @@ test('nobody is read for without a session, and only what is a reading is read',
 test('the plans: what costs more holds more, an unknown one is the free one, and prices are written in one place', () => {
   assert.equal(asPlan('admin'), 'free'); assert.equal(asPlan('constructor'), 'free'); assert.equal(asPlan(undefined), 'free');
   assert.equal(dollars(DESK.pro.month), '$15');
-  for (const g of ['worlds', 'enter', 'roads', 'asks', 'apps'] as const) { assert.equal(gives('free', g), false); assert.equal(gives('pro', g), true); assert.equal(gives('unlimited', g), true); }
+  for (const g of ['worlds', 'enter', 'roads', 'asks', 'apps'] as const) { assert.equal(gives('free', g), g === 'asks', g); assert.equal(gives('pro', g), true); assert.equal(gives('unlimited', g), true); }
   assert.ok(DESK.free.worlds < DESK.pro.worlds && DESK.free.credits! < DESK.pro.credits!);
   for (const f of ['components/landing/life/DeskPlans.tsx', 'app/(village)/dashboard/Settings.tsx', 'app/(site)/pricing/page.tsx']) assert.doesNotMatch(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').replace(/\$15 a month\.'/, '').replace(/<b>\$0<\/b>/, '').replace(/From \$8,000|From \$500 a month|\$500, once/g, ''), /\$\d/, f);
 });
@@ -134,4 +140,18 @@ test('the landing says what was counted: every figure is in the research it name
   for (const f of SURE) assert.ok(said.includes(pc(f.ours)) && said.includes('%' + f.model), f.what[0]);
   const row = (v: readonly number[]) => v.map(pc).join(' | ');
   for (const v of [FIVE.all, FIVE.first, FIVE.same]) assert.ok(res('five-years').includes(row(v)), row(v));
+});
+
+test('told when no listening is left: kept whole and waiting, and what was understood before stands', async () => {
+  const { read } = await import('../src/app/(village)/dashboard/journal.ts'), { readBy } = await import('../src/app/(village)/dashboard/nearby.ts'), { empty } = await import('../src/app/(village)/dashboard/memory.ts'), real = globalThis.fetch;
+  const day = (id: string, text: string, more: object = {}) => ({ id, title: 'Gün', kind: 'journal' as const, text, src: 'El ile', at: new Date().toISOString(), links: ['ben'], analysis: 'pending' as const, ...more });
+  let p = { ...empty('Deniz'), items: [day('a', 'Bugün Mert ile balık tuttuk.')] } as any, told: (number | null)[] = [];
+  readBy(true, (n) => told.push(n)); globalThis.fetch = (async () => new Response('{"error":"kredi"}', { status: 402 })) as typeof fetch;
+  try { await read(() => p, 'a', new AbortController().signal, (x) => (p = x)); } finally { globalThis.fetch = real; readBy(false, () => {}); }
+  const a = p.items.find((n: any) => n.id === 'a');
+  assert.equal(a.waits, true); assert.equal(a.analysis, 'failed'); assert.equal(a.text, 'Bugün Mert ile balık tuttuk.'); assert.ok(told.includes(null));
+  // A reader that is only out of reach is another matter: that one can be tried again.
+  p = { ...empty('Deniz'), items: [day('b', 'Bugün Mert ile balık tuttuk.')] } as any; readBy(true, () => {}); globalThis.fetch = (async () => new Response('{}', { status: 503 })) as typeof fetch;
+  try { await read(() => p, 'b', new AbortController().signal, (x) => (p = x)); } finally { globalThis.fetch = real; readBy(false, () => {}); }
+  const b = p.items.find((n: any) => n.id === 'b'); assert.equal(b.analysis, 'failed'); assert.equal(b.waits, undefined);
 });

@@ -7,6 +7,7 @@ import type { Moved } from './useAhead';
 import { envelopes, open, score, type Opened } from './seal';
 import { ahead, timed } from './agenda';
 import type { Ask } from './asks';
+import { DESK, dollars, type DeskPlan } from '@/lib/desk/plans';
 
 const DAY = 864e5, since = (t: number, now: number) => { const d = Math.floor(now / DAY) - Math.floor(t / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'dün' : d < 14 ? d + ' gün önce' : d < 60 ? Math.round(d / 7) + ' hafta önce' : Math.round(d / 30.4) + ' ay önce'; };
 const pc = (x: number) => (x < -0.004 ? '−' : '') + '%' + Math.abs(Math.round(x * 100));
@@ -71,12 +72,31 @@ function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: 
     </>
   );
 }
+/** Where the listenings end (C153). What it says of them is counted from their own desk, and nothing they told is held back from them. */
+export type End = { plan: DeskPlan; asked: boolean; people: number; plans: number; asks: number; waits: number; go: () => void };
+function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
+  const free = w.plan === 'free', next = envs.filter((e) => e.did === undefined && e.due > now).sort((a, b) => a.due - b.due)[0], had = [w.people && w.people + ' kişi', w.plans && w.plans + ' plan'].filter(Boolean).join(', ');
+  return (
+    <article className="nowWall">
+      <h3>{free ? 'Ücretsiz anlatışların bitti.' : 'Bu ayki kredin bitti.'}</h3>
+      {had && <p>Şimdiye kadar hayatından {had} öğrendim.</p>}
+      <ul>
+        {w.waits > 0 && <li>{w.waits} anlattığın okunmayı bekliyor.</li>}
+        {next && <li>“{next.text}” demiştin. Tahminim zarfta.</li>}
+        {w.asks > 0 && <li>Sana soracağım {w.asks} şey var.</li>}
+      </ul>
+      <p>{free ? 'Yazdıkların saklanır. Pro’ya geçince kaldığım yerden okurum.' : 'Yazdıkların saklanır, ayın birinde okurum.'}</p>
+      {free && (w.asked ? <small>Pro istediğini not aldım. Açılınca yazacağım.</small> : <button className="solid" onClick={w.go}>Pro’ya geç · ayda {dollars(DESK.pro.month)}</button>)}
+    </article>
+  );
+}
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
   const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
     <section className="nowPanel">
+      {wall && <Wall w={wall} now={now} envs={envs} />}
       <p className="nowLine">{state.line}</p>
       <Curve points={state.curve} />
       {state.why.map((x) => <p key={x}>{x}</p>)}

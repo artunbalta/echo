@@ -23,7 +23,7 @@ import { ahead, fill, mend, ruled, strike, timed } from './agenda';
 import { Agenda, FILLED, Fix } from './Filled';
 import { useAhead } from './useAhead';
 import { KEY as key, read as keptAt } from './stored';
-import { useEffect, useState, useRef, type ComponentProps, type ComponentType, type JSXElementConstructor } from 'react';
+import { useEffect, useMemo, useState, useRef, type ComponentProps, type ComponentType, type JSXElementConstructor } from 'react';
 import dynamic from 'next/dynamic';
 import brand from '@/components/Site.module.css';
 import {
@@ -308,6 +308,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   /** What their plan holds. The example shows all of it, and on one's own computer nothing is held back. */
   const may = (g: Gift) => sample || !acct || gives(acct.plan, g),
     plans = () => open('profile');
+  /** Listenings left to them; no end to it where nobody counts, or where there is no reader. */
+  const leftOver = (m: Me | null) => (m?.reader && DESK[m.plan].credits !== null ? Math.max(0, DESK[m.plan].credits! - m.used) : Infinity),
+    listens = leftOver(acct),
+    out = !sample && listens <= 0;
   const personal = useRef(empty('Ben')),
     shown = useRef(sample);
   shown.current = sample;
@@ -346,7 +350,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       signedIn(guest ? null : given, { elsewhere: (theirs) => void persist(join(theirs, personal.current)!, false), trouble: setTrouble });
       readBy(!guest && !!given?.reader, (used) => {
         know((m) => m && { ...m, used: used ?? DESK[m.plan].credits ?? m.used });
-        if (used === null) alertUser('Bu ayki kredin bitti. Anlattıkların yine yazılıyor, bağların bir kısmı bekler.');
+        if (used === null) alertUser('Kredin bitti. Anlattıkların saklanıyor.');
       });
       const { profile: file, first } = guest ? { profile: null, first: false } : await openAccount(keptAt(false));
       if (gone) return;
@@ -363,11 +367,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           ),
         };
       // What could not be read before is read now; so is a desk that had only the rules before it had an account, its story and its last days.
-      else if (given?.reader) {
+      else if (given?.reader && leftOver(given) > 0) {
         const days = new Set(personal.current.items.filter((n) => n.kind === 'journal').slice(0, 5).map((n) => n.id));
         personal.current = {
           ...personal.current,
-          items: personal.current.items.map((n) => (n.analysis === 'failed' || (n.analysis && first && (n.story || days.has(n.id))) ? { ...n, analysis: 'pending', read: undefined, todo: undefined } : n)),
+          items: personal.current.items.map((n) => (n.analysis === 'failed' || (n.analysis && first && (n.story || days.has(n.id))) ? { ...n, analysis: 'pending', ...(n.waits ? { waits: undefined } : { read: undefined, todo: undefined }) } : n)),
         };
       }
       try {
@@ -514,12 +518,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }
   function note(n: Item) {
     if (!sample && n.analysis && n.text !== active?.text) {
-      n.analysis = 'pending';
+      n.analysis = out ? 'failed' : 'pending';
+      n.waits = out || undefined;
       n.links = n.links.filter((id) => !n.autoLinks?.includes(id));
       n.autoLinks = [];
       n.ties = [];
       n.parts = n.todo = n.read = n.news = undefined;
-      n.plans = ruled(n, peopleOf(p));
+      n.plans = out ? undefined : ruled(n, peopleOf(p));
       n.autoTitle = n.autoTitle && n.title === active?.title;
     }
     if (n.derived) n.derived = false;
@@ -542,7 +547,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const [recentDiary, rememberDiary] = useState(''),
     [telling, setTelling] = useState(false);
   // Read and lived again behind every change; nobody asks for it.
-  const mind = useAhead(p, ready, sample);
+  const heard = useMemo(() => (p.items.some((n) => n.waits && !n.story) ? { ...p, items: p.items.filter((n) => !n.waits || n.story) } : p), [p]);
+  const mind = useAhead(heard, ready, sample);
+  // The day there is a listening again, everything that waited for one is read.
+  useEffect(() => {
+    if (ready && !sample && acct && !out && personal.current.items.some((n) => n.waits)) persist({ ...personal.current, items: personal.current.items.map((n) => (n.waits ? { ...n, waits: undefined, analysis: 'pending' } : n)) }, false);
+  }, [out, ready, sample]);
   const pending = sample ? undefined : (items.find((n) => n.story && n.analysis === 'pending') ?? items.findLast((n) => n.analysis === 'pending'));
   useEffect(() => {
     if (!pending) return;
@@ -561,8 +571,17 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       now = personal.current.items.find((n) => n.story),
       text = written(said.trim(), personal.current.fixes).slice(0, Math.max(0, 120000 - (old?.text.length ?? 0)));
     if (!text) return false;
+    // Nothing is left to listen with: it is written down where it belongs, and waits.
+    if (out) {
+      const kept = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: 'Geçmişim', src, text: '', at: '' }, text, topic, at),
+        entry: Item = { ...kept, at: new Date(at).toISOString(), analysis: 'failed', waits: true, todo: (old?.read ?? 0) >= READER ? [...(old?.todo ?? []), text] : undefined };
+      if (done) before.current = null;
+      if (!persist({ ...personal.current, items: [entry, ...personal.current.items.filter((n) => n.id !== entry.id)] }, false)) return false;
+      if (done) rememberDiary(entry.id);
+      return true;
+    }
     const whole = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: 'Geçmişim', src, text: '', at: '' }, text, topic, at),
-      entry: Item = { ...whole, at: new Date(at).toISOString(), links: now?.links ?? whole.links, autoLinks: now?.autoLinks, ties: now?.ties, analysis: undefined },
+      entry: Item = { ...whole, at: new Date(at).toISOString(), links: now?.links ?? whole.links, autoLinks: now?.autoLinks, ties: now?.ties, analysis: undefined, waits: undefined },
       told = readPast(entry.text, new Date(at).getFullYear()),
       had = old ? remembered(before.current, old) : { things: [], ties: [] },
       base = { ...personal.current, items: [entry, ...personal.current.items.filter((n) => n.id !== entry.id)] };
@@ -607,14 +626,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       src,
       at: new Date().toISOString(),
       links: [me],
-      analysis: 'pending',
+      ...(out ? { analysis: 'failed' as const, waits: true as const } : { analysis: 'pending' as const }),
       autoTitle: true,
     };
     const life = personal.current.items.find((n) => n.story),
       told = life && readPast(life.text, new Date(life.at).getFullYear());
     // Whatever they say they will do gets its envelope here, before anything is known of it.
-    entry.plans = ruled(entry, peopleOf(personal.current));
-    entry.seals = seal(personal.current, text, Date.now(), entry.id, 14, told && { kept: told.kept.length, left: told.left.length });
+    if (!out) entry.plans = ruled(entry, peopleOf(personal.current));
+    if (!out) entry.seals = seal(personal.current, text, Date.now(), entry.id, 14, told && { kept: told.kept.length, left: told.left.length });
     if (!persist(addBatch(personal.current, [entry]), false)) return false;
     if (sample) {
       switchTo(false);
@@ -627,7 +646,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return true;
   }
   /** What it could not work out by itself; what a choice of theirs waits for comes first. */
-  const asks = sample || !may('asks') ? [] : [...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW);
+  const open3 = sample || !may('asks') ? [] : [...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW),
+    // An answer would only wait as well.
+    asks = out ? [] : open3;
+  /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
+  const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, go: plans } : undefined;
   /** Who somebody on their map is in the company, as they say it is. */
   const meanFor = (item: string, who: string) => persist({ ...personal.current, team: { ...personal.current.team, [item]: who } }, false);
   /** What it asked to have cleared up, answered: kept with the question, where that came from, and not asked again. */
@@ -919,7 +942,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         {n.kind === 'plays' && n.choice !== undefined && <div>Prova · {paths[n.choice]}</div>}
         {n.actualChoice !== undefined && <p>Gerçek seçim · {paths[n.actualChoice] || 'Başka bir yol'}</p>}
         {n.analysis === 'pending' && <small>Kişiler ve ilişkiler çıkarılıyor…</small>}
-        {n.analysis === 'failed' && (
+        {n.waits && <small>Saklandı, daha okunmadı. {acct?.plan === 'free' ? 'Pro’ya geçince' : 'Ayın birinde'} okurum.</small>}
+        {n.analysis === 'failed' && !n.waits && (
           <button
             className="subtle"
             onClick={() =>
@@ -1072,6 +1096,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             reading={pending}
             again={() => persist({ ...personal.current, items: personal.current.items.map((n) => (n.story ? { ...n, analysis: 'pending' } : n)) }, false)}
             hold={talking}
+            wall={wall}
             sample={sample}
           />
         )
@@ -1400,9 +1425,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           <div key={page} className={'deskView view-' + page}>
             {compact && page === 'graph' && mind.ahead?.state.line && !rightOpen && !left && (
               <button className="nowStrip" onClick={() => panel('now')}>
-                <b>{mind.ahead.state.line}</b>
+                <b>{wall ? (wall.plan === 'free' ? 'Ücretsiz anlatışların bitti.' : 'Bu ayki kredin bitti.') : mind.ahead.state.line}</b>
                 <span>
-                  {mind.ahead.cards[0]
+                  {wall
+                    ? wall.waits
+                      ? wall.waits + ' anlattığın okunmayı bekliyor.'
+                      : 'Yazdıkların saklanır.'
+                    : mind.ahead.cards[0]
                     ? mind.ahead.cards[0].name + ': ' + mind.ahead.cards[0].head
                     : mind.ahead.state.why[0]}
                 </span>
@@ -1422,6 +1451,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               save={saveDiary}
               name={acct?.name}
               sent={!!acct?.reader}
+              left={acct?.plan === 'free' && !sample ? listens : undefined}
+              wall={wall}
               guest={guest ? () => location.assign('/start') : undefined}
               first={!sample && !story && !items.some((n) => n.kind === 'journal')}
               tell={sample ? undefined : tellStory}
@@ -1490,6 +1521,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               <div className="sideInner nowInner">
                 <Now
                   said={mind.ahead}
+                  wall={wall}
                   lives={mind.lives}
                   busy={mind.busy}
                   moved={mind.moved}

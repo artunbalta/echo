@@ -2,7 +2,7 @@ import { lower, me, tieKey, uid, type Item, type Profile } from './memory';
 import { names } from './hear';
 import { apart, pairs, past, type Past } from './past';
 import { gist, merge } from './gist';
-import { askNearby, askReader, nearby, reads } from './nearby';
+import { askNearby, askReader, nearby, reads, Spent } from './nearby';
 import { dwell, spot, type Home, type Spot } from './atlas';
 import { asked, held, MANY, put as posed, reunions, settled, standing, type Ask } from './asks';
 import { dated, saidOn, waiting, type Found, type News, type Plan } from './agenda';
@@ -305,7 +305,7 @@ export async function read(now: () => Profile, id: string, signal: AbortSignal, 
   const on = (entry.read ?? 0) >= READER && !!entry.todo?.length, had: Understood = on ? remembered(now(), entry) : { things: [], ties: [] }, jobs = on ? entry.todo! : [entry.text], work = new Map(mates(jobs.join('\n')).map((m) => [m.name, m.who])), known = [...new Set([...work.keys(), ...had.things.map((t) => t.name), ...met(now(), entry)])], kin = past(entry.text, new Date(entry.at).getFullYear()).people;
   // Said by an Artun on an ordinary day, "Artun" is the one at work; in the story of their life it is themselves.
   const self = now().name === 'Ben' ? '' : now().name, other = !entry.story && !!self && twin(firm?.c, firm?.own ?? '', self), clear = (j: string) => spelled(now(), firm?.c, firm?.own ?? '', j, at()?.plans), plain = (u: Understood, back: (s: string) => string): Understood => ({ ...u, ties: u.ties.map((t) => ({ ...t, quote: back(t.quote) })) });
-  const quick = jobs.map((j) => { const c = clear(j); return plain(glance(entry, c.text, known), c.back); }).reduce(merge, had), save = (u: Understood, done: boolean, failed = false) => { const e = at(); if (!e || signal.aborted || e.text !== entry.text) return; const p = weave(now(), e, u, entry.story ? kin : [], done); put(failed ? { ...p, items: p.items.map((n) => (n.id === id ? { ...n, analysis: 'failed' } : n)) } : p); };
+  const quick = jobs.map((j) => { const c = clear(j); return plain(glance(entry, c.text, known), c.back); }).reduce(merge, had), save = (u: Understood, done: boolean, failed: boolean | 'waits' = false) => { const e = at(); if (!e || signal.aborted || e.text !== entry.text) return; const p = weave(now(), e, u, entry.story ? kin : [], done); put(failed ? { ...p, items: p.items.map((n) => (n.id === id ? { ...n, analysis: 'failed', ...(failed === 'waits' ? { waits: true as const } : {}) } : n)) } : p); };
   // Read to its end before: what was understood then stands until all of it has been read again, and stays where it cannot be.
   const again = !!entry.read && !on, live = entry.story && !on ? '' : lives(now()), seats: Record<string, Spot> = {}; let all = had, homes: Home[] = [];
   try {
@@ -328,9 +328,9 @@ export async function read(now: () => Profile, id: string, signal: AbortSignal, 
     const e = at(), left = e && (await wonder(now(), e, jobs.join('\n'), on, { ...whole, homes, seats }, signal).catch(() => null)); if (signal.aborted) return;
     if (left) { const p = now(); put({ ...p, deaf: { ...p.deaf, ...Object.fromEntries(left.closed.map((c) => ['soru.' + c, Date.now()])) }, items: p.items.map((n) => (n.id === id ? { ...n, asks: [...(on ? (n.asks ?? []) : settled(p, n)), ...left.asks] } : n)) }); }
     save(whole, true);
-  } catch {
-    const e = at(); if (signal.aborted || !e) return;
-    if (!again) save(quick, false, true); else if (e.text === entry.text) put({ ...now(), items: now().items.map((n) => (n.id === id ? { ...n, analysis: 'failed' as const } : n)) });
+  } catch (x) {
+    const e = at(); if (signal.aborted || !e) return; const spent = x instanceof Spent ? { waits: true as const } : {};
+    if (!again) save(quick, false, spent.waits ? 'waits' : true); else if (e.text === entry.text) put({ ...now(), items: now().items.map((n) => (n.id === id ? { ...n, analysis: 'failed' as const, ...spent } : n)) });
   }
 }
 /** Raised when the reader gets better, so that what it read before is read again. */

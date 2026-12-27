@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { sayIn, type Lang } from '@/lib/say';
 import { Right } from '@/components/landing/Past';
+import { DESK } from '@/lib/desk/plans';
 import p from '@/components/Paper.module.css';
 
 export type Way = 'up' | 'in' | 'lost' | 'new';
@@ -61,7 +62,7 @@ export default function Start({ lang, way: first, token, invite }: { lang: Lang;
         {way === 'up' ? <button type="button" className="link" onClick={() => turn('in')}>{t('I have an account', 'Hesabım var')}</button> : <button type="button" className="link" onClick={() => turn('up')}>{t('I’m new here', 'Yeniyim')}</button>}
         {way === 'in' && <button type="button" className="link" onClick={() => turn('lost')}>{t('I forgot my password', 'Şifremi unuttum')}</button>}
       </div>
-      {way === 'up' && <p className="note" style={{ marginTop: 18 }}>{t('What you tell is kept in your account and sent to an AI service to be understood. You can take it all with you or delete it, any time. ', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. İstediğin an hepsini alabilir ya da silebilirsin. ')}<a href="/privacy">{t('Privacy', 'Gizlilik')}</a>{' · '}<a href="/terms">{t('Terms', 'Koşullar')}</a></p>}
+      {way === 'up' && <p className="note" style={{ marginTop: 18 }}>{!invite && t(`Your first ${DESK.free.credits} tellings are free. `, `İlk ${DESK.free.credits} anlatışın ücretsiz. `)}{t('What you tell is kept in your account and sent to an AI service to be understood. You can take it all with you or delete it, any time. ', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. İstediğin an hepsini alabilir ya da silebilirsin. ')}<a href="/privacy">{t('Privacy', 'Gizlilik')}</a>{' · '}<a href="/terms">{t('Terms', 'Koşullar')}</a></p>}
     </div>
   );
 }

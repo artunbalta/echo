@@ -17,7 +17,7 @@ export function askNearby(source: string, init: RequestInit): Promise<Response> 
 let cloud = false, spent: (used: number | null) => void = () => {};
 export function readBy(on: boolean, tell: (used: number | null) => void) { cloud = on; spent = tell; }
 export const reads = (): boolean => nearby() || cloud;
-/** No listening left this month: the desk goes on by its rules. */
+/** No listening left: what was told waits for one (C153). */
 export class Spent extends Error {}
 export async function askReader(source: 'anla' | 'sor' | 'defter', body: object, signal?: AbortSignal): Promise<Response> {
   if (nearby()) return askNearby(source, { headers: { 'Content-Type': 'application/json', 'x-forenod': 'local' }, cache: 'no-store', body: JSON.stringify(body), signal });

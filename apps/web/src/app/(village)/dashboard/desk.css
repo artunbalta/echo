@@ -1919,3 +1919,11 @@
   .forenodDesk .firmMap { height: 300px; } .forenodDesk .firm[data-side='gun'] .youDays { padding-top: 10px; } .forenodDesk .firmMates { grid-template-columns: 1fr; }
   .forenodDesk .firmTell textarea, .forenodDesk .firmLink input, .forenodDesk .firm select, .forenodDesk .firmDoor select { font-size: 16px; } .forenodDesk .firmMate { padding: 9px 0; } .forenodDesk .firmWord button { top: 2px; padding: 10px; } .forenodDesk .firmTell > div > button, .forenodDesk .youPick button { min-height: 44px; }
 }
+/* Where the listenings end (C153). */
+.forenodDesk .nowPanel .nowWall { display: grid; gap: 8px; justify-items: start; margin: 6px 0 18px; padding: 16px 16px 17px; border: 1px solid #f1c09e80; }
+.forenodDesk .nowPanel .nowWall h3 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.3; color: #fff; }
+.forenodDesk .nowPanel .nowWall p { margin: 0; }
+.forenodDesk .nowPanel .nowWall ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; color: #fff; }
+.forenodDesk .nowPanel .nowWall button { margin-top: 5px; }
+.forenodDesk .diaryLeft { align-self: center; font-size: 12.5px; color: #bdbdbd; white-space: nowrap; }
+.forenodDesk .nowPanel .nowLine::first-letter { text-transform: uppercase; }

@@ -59,6 +59,8 @@ export type Item = {
   actualChoice?: number;
   episode?: string;
   analysis?: 'pending' | 'failed' | 'done';
+  /** Told when no listening was left: kept as it was said, and read the day there is one (C153). */
+  waits?: true;
   autoTitle?: boolean;
   autoLinks?: string[];
   derived?: boolean;

@@ -165,6 +165,7 @@ Hesap açan biri artık anlattığını bu bilgisayardaki modelle değil, Haiku 
 Kısası: uzun anlatışta kişi ve bağları biraz daha az buluyor, takvimde aynı, yer ve sorularda belirgin iyi.
 
 - **Yer ve soru, düşünerek okunuyor.** Düşünmeden okuyunca beş kişiyi yanlış yere koydu, dört belirsiz kişiye yer uydurdu ve cevabı metinde duran şeyleri sordu. Bu iki iş ve takvim az düşünmeyle soruluyor. Kişi ve bağ okuması düşünmeden yapılıyor.
+- Tablodaki takvim satırları düşünmeden okunduğu halidir. Az düşünmeyle, aynı hikâyelerde ikinci kez sayılınca: bulunan 69/70, gün 45/46, saat 29/29, kiminle 32/33, sonucu doğru yazılan 28/28, yazılmaması gerekirken yazılan 1, erken kapatılan 0. İkinci sayım olduğu için ilk görüş sayılmaz.
 - Bin karakterlik bir anlatışta kişiler 3, bağlar 7, takvim 11, sorular 20 saniyede geldi. Kişiler gelir gelmez masaya yazılıyor.
 - Bütün bu sınavlar yaklaşık 15 sent tuttu.
 - Hikâyelerin hepsini biz yazdık. Gerçek bir anlatışta puan düşebilir.

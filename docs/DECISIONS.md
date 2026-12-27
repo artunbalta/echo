@@ -8762,3 +8762,27 @@ waits until that day is over.
 
 **Checked by** `apps/web/tests/company.test.mts` and by walking four invented people, three of them called Ece, through founding, joining
 and telling with the real reader: the budget went to the Ece in finance, the client presentation to the one in sales.
+
+## C153 — Free is a first week, given once, and it ends where it begins to matter
+
+Thirty listenings that came back every month were a smaller Pro: whoever wrote every other day never met the end of it, and whoever wrote
+less never needed it. Free is now **ten tellings, once**. That is about a first week: the map is there after the first of them, how somebody has been from
+the third day, the first envelope opens within days, and by the tenth the desk knows whom they mean. Then it stops listening.
+
+**What free holds is the real thing**, so that there is something to miss: the same reader, the calendar and goals that write themselves,
+sealed guesses, the three likeliest lives with the first to walk into, and now the questions as well (they were Pro's, and they are what makes
+the desk feel as if it follows). Pro keeps all twenty lives, every road in figures, the apps, and 500 tellings a month.
+
+**At the end nothing is lost and nothing is hidden.** They can go on writing. It is kept, it says it has not been read, it is in what they
+take away with them, and it is read the day they move up (`waits` in `memory.ts`). Everything already understood stays theirs to look at. The
+desk says where it stands in their own numbers: how many people and plans it learned, what waits, which envelope is still closed. A telling cut
+off in the middle by the limit waits the same way; one that only lost its connection can be tried again as before.
+
+**The limit is said beforehand**: on the prices, at the door, under the first microphone, and beside the button when three are left. Moving up
+and coming back does not give the ten again. For Pro the count begins anew each month, and what is told past it is read on the first.
+
+**What this does not do yet:** paying is not open, so the end of free leads to "I want Pro", which is written down. Nothing is earned until it is.
+Whether ten is the right number is a guess; what decides it is how many of those who reach the end press the button.
+
+**Checked by** `tests/desk.test.mts` and by an invented person who used all ten on the test site, wrote an eleventh, and had it read after
+moving up.
