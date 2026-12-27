@@ -45,3 +45,11 @@ test('the same minute is the same picture, gone to straight away or played throu
   const { land } = lands[0], o: Outing = { id: 'k', w: WINDOWS[2], min: 60, where: 'yol', mate: true, help: 60 };
   for (const t of [0, 7, 40, 75, 95, 130, 180]) { const once = outing(o, t, land); for (let s = 0; s <= t; s += 1) outing(o, s, land); assert.deepEqual(outing(o, t, land), once); } assert.ok(LONG > 0);
 });
+test('every day of a week with some of it on the spot, in every village', async () => {
+  const { daysOf, doingOn, week, WEEK } = await import('../src/app/(village)/dashboard/week'); let n = 0;
+  for (let d = 0; d <= 7; d++) { assert.equal(daysOf(d).length, d); assert.equal(new Set(daysOf(d)).size, d); assert.equal([0, 1, 2, 3, 4, 5, 6].filter((x) => doingOn(d, x) === 'orada').length, d); }
+  for (const { cell, land } of lands) for (const [days, most] of [[0, undefined], [2, 2], [3, 2], [5, 5]] as const) for (let i = 0; i < 140; i++) { const t = (i * WEEK) / 140;
+    const s = week({ id: 'h', days, ...(most !== undefined ? { most } : {}) }, t, land), why = `${cell} ${days} ${t.toFixed(2)} ${s.cut}`; n++; for (const x of [s.eye.from.x, s.eye.from.y, s.eye.up, s.eye.aim.x, s.eye.aim.y, s.slide, s.hour]) assert.ok(Number.isFinite(x), why);
+    for (const a of s.cast) { assert.ok(land.height(a.at.x, a.at.y) > 0, why + ' water'); if (!a.seat && a.act !== 'walk') assert.ok(!blocked(land.graph, a.at), why + ' wall'); } assert.equal(/aşıyor/.test(s.signs[0].text), days === 3 && Math.floor(t) === 4, why);
+  } assert.equal(n, 4 * 4 * 140); assert.deepEqual(week({ id: 'h', days: 2 }, 1.5, lands[0].land), week({ id: 'h', days: 2 }, 1.5 + WEEK, lands[0].land));
+});

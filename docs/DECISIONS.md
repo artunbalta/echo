@@ -8846,3 +8846,27 @@ to or gone to. They can walk it themselves, and that is kept as a game and never
 **Checked by** `tests/karar.test.mts` (the guide's own five pages and numbers), `tests/deger.test.mts`, `tests/kararsahne.test.mts` (19,200 pictures in four
 villages: nobody in a wall or in the water), `tests/eskimasa.test.mts` (a desk kept by the code before this opens exactly as it did), and an
 invented person in a browser and on a phone.
+
+## C156 — Something changes out there, and it is told only to whoever it changes something for
+
+A made-up programme asks for three days a week on the spot. Ada has written that she can make two, Deniz that he can go every day, and both that they are
+thinking of applying. The page then says two. Ada's desk says that this road is open again and why; Deniz's says nothing, because for him nothing changed.
+This is stage 5 of the founder's guide and its second story (11.3).
+
+**What is out there and what somebody can do never meet on a server.** What the watched pages say is one list, the same for everyone who asks
+(`api/dashboard/disari`). The limit, the plan and whether the two fit are worked out in the browser (`outside.ts`), so nobody's limit is sent anywhere.
+
+**Three moments are kept apart:** when it was published, when we looked, and when it was known here. Asked as of an earlier hour, the desk shows what was known
+at that hour. Where a page gives no time, what is said is the two looks it changed between.
+
+**Only agreed lines of a page are read** (`lib/disari/kaynak.ts`). A page drawn anew is not news. A line that cannot be found is a page we no
+longer understand, not a condition that went away. Taken back, put off and out of reach are three different things, and the last look that worked stands
+under the card. A source is looked at only where that is known to be allowed; "unknown" is no.
+
+**Whether they would be taken is not said**, because nobody here knows it. Thinking of applying is shown as "if you are taken", and never as being there.
+
+**What this does not do yet:** no real page is watched. The programme is fiction and says so. On the live site the list is empty and nothing is shown.
+A real source comes with its permission looked over, which is stage 8. The limits are heard by rule, tried only on sentences we wrote.
+
+**Checked by** `tests/disari.test.mts`, by `research/olay/ornek.mts` (one command, no network), and by both people in a browser. The week was looked at in
+all four villages in `tests/kararsahne.test.mts`.

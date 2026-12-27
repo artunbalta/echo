@@ -12,6 +12,7 @@ import { useFirm } from './useFirm';
 import { answer as answered, type Ask, FEW, needed, standing, toward } from './asks';
 import { choices, dayOf, verdict } from './choice';
 import { askRoad } from './value';
+import { heading, review, type Review, type Source as Watched } from './outside';
 import { listen } from './ahead';
 import { homeCity } from './worlds';
 import { added, amend, drop, rename, vocabulary } from './card';
@@ -124,6 +125,10 @@ const Parallel: Lazy<typeof import('./Parallel').default> = dynamic(() => import
   loading: () => <div className="vLoading">Dünyalar kuruluyor…</div>,
 });
 const Choose: Lazy<typeof import('./Choose').default> = dynamic(() => import('./Choose'), {
+  ssr: false,
+  loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
+});
+const Away: Lazy<typeof import('./Away').default> = dynamic(() => import('./Away'), {
   ssr: false,
   loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
 });
@@ -288,6 +293,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     [walking, walk] = useState(false),
     [wish, want] = useState<string>(),
     [weighing, weigh] = useState(''),
+    [watched, watch] = useState<Watched[]>([]),
     [numbers, showNumbers] = useState(false);
   const [source, pick] = useState<Source>(),
     [modal, dialog] = useState<'' | 'search' | 'edit' | 'tabs' | 'remove' | 'reset'>(''),
@@ -677,6 +683,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return true;
   }
   /** What it could not work out by itself; what a choice of theirs waits for comes first. */
+  // The same for everybody; who it matters to is worked out here, and nothing of theirs goes with the question.
+  useEffect(() => {
+    if (!ready || sample) return;
+    let gone = false;
+    void fetch('/api/dashboard/disari').then((r) => (r.ok ? r.json() : [])).then((l) => { if (!gone && Array.isArray(l)) watch(l); }).catch(() => {});
+    return () => { gone = true; };
+  }, [ready, sample]);
+  const news = useMemo(() => (sample ? [] : watched.map((s) => review(p, s, Date.now())).filter((r): r is Review => !!r).sort((a, b) => b.score - a.score)), [p, watched, sample]);
   const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
@@ -1136,6 +1150,22 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         )
       );
     // One choice of theirs, each way of it lived side by side.
+    const away = weighing.startsWith('olay.') && watched.find((s) => 'olay.' + s.policy.sourceId === weighing);
+    if (page === 'game' && !scene && !walking && away)
+      return (
+        <Away
+          key={weighing}
+          profile={p}
+          source={away}
+          place={place}
+          home={homeCity(p, listen(p, Date.now()))}
+          close={() => weigh('')}
+          show={(id: string) => {
+            const n = items.find((x) => x.id === id);
+            if (n) detail(n);
+          }}
+        />
+      );
     if (page === 'game' && !scene && !walking && weighing)
       return (
         ready && (
@@ -1487,6 +1517,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     ? wall.waits
                       ? wall.waits + ' anlattığın okunmayı bekliyor.'
                       : 'Yazdıkların saklanır.'
+                    : news[0]
+                    ? news[0].source.entity.name + ': ' + heading(news[0])
                     : hours[0]
                     ? (dayOf(hours[0]) ? dayOf(hours[0]) + ': ' : '') + verdict(hours[0])
                     : mind.ahead.cards[0]
@@ -1578,6 +1610,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             {side === 'now' ? (
               <div className="sideInner nowInner">
                 <Now
+                  news={news}
                   hang={hours[0]}
                   weigh={(id) => {
                     weigh(id);
@@ -1616,7 +1649,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : w.startsWith('olay.') ? 'Kaldırdım. Yeniden değişirse söylerim.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
                   }}
                 />
               </div>

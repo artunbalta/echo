@@ -7,6 +7,7 @@ import type { Moved } from './useAhead';
 import { envelopes, open, score, type Opened } from './seal';
 import { ahead, timed } from './agenda';
 import type { Ask } from './asks';
+import { chain, doubt, heading, type Review } from './outside';
 import { dayOf, ends, most, news, spell, upper, verdict, wayName, ways, type Choice } from './choice';
 import { DESK, dollars, type DeskPlan } from '@/lib/desk/plans';
 
@@ -62,6 +63,21 @@ function Hang({ c, now, open, watch, deaf }: { c: Choice; now: number; open: (pa
     </article>
   );
 }
+/** Something out there changed, and it changes what is open to them (C156). */
+function Change({ r, now, open, watch, deaf }: { r: Review; now: number; open: (page: string) => void; watch: () => void; deaf: () => void }) {
+  const name = r.source.entity.name, was = r.was?.fields.onsiteDays, is = r.now.fields.onsiteDays;
+  return (
+    <article className="thought hang">
+      <header><h3>{name}</h3><button title="Bunu kaldır" aria-label={name + ' haberini kaldır'} onClick={deaf}><X /></button></header>
+      <button className="heard" onClick={() => open(r.road.page)} title="Yazıyı aç">“{r.road.quote.replace(/[.]$/, '')}”, {since(r.road.at, now)}</button>
+      <strong>{heading(r)}</strong>
+      {is !== undefined && r.what !== 'cekildi' && <dl><div><dt>Haftada orada</dt><dd>{was !== undefined && was !== is ? was + ' gün → ' : ''}{is} gün</dd></div>{r.days !== undefined && <div><dt>Senin sınırın</dt><dd>{r.days} gün</dd></div>}</dl>}
+      <p>{chain(r, now).join(' ')}</p>
+      <p><a href={r.source.policy.url} target="_blank" rel="noreferrer noopener">Kaynağı aç</a> {doubt(r, now)}</p>
+      <button className="nLink" onClick={watch}><Play /> Dünyanda izle</button>
+    </article>
+  );
+}
 const until = (t: number, now: number) => { const d = Math.ceil((t - now) / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'yarın' : d < 14 ? d + ' gün içinde' : Math.round(d / 7) + ' hafta içinde'; };
 /** What they said they would do, closed until a page says what came of it (C146). The number stays inside: a guess one has seen is no longer a guess. */
 function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: string) => void }) {
@@ -108,7 +124,7 @@ function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ hang, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { hang?: Choice; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ news: found, hang, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { /** What changed out there and matters to them. */ news: Review[]; hang?: Choice; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
   const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
@@ -125,6 +141,8 @@ export function Now({ hang, weigh, wall, said, lives, busy, moved, profile, show
         </>
       )}
       {hang && <><h3 className="nowHead">Vaktin yetmiyor</h3><Hang c={hang} now={now} open={go} watch={() => weigh(hang.id)} deaf={() => deaf('karar.' + hang.id)} /></>}
+      {found.length > 0 && <h3 className="nowHead">Dışarıda değişen</h3>}
+      {found.map((r) => { const id = 'olay.' + r.source.policy.sourceId; return <Change key={id} r={r} now={now} open={go} watch={() => weigh(id)} deaf={() => deaf(id + '.' + r.now.n)} />; })}
       {next.length > 0 && (
         <>
           <h3 className="nowHead">Sıradaki</h3>
