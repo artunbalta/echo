@@ -1,0 +1,906 @@
+{
+ "frozen": {
+  "PLAN.md": "166e73e3f7ae",
+  "dunya.ts": "f70669313198",
+  "secim.ts": "0a6002023315",
+  "deneme.mts": "b429e02d3d9b"
+ },
+ "uyan": {
+  "kisi": 600,
+  "dunya": 60,
+  "ustSinir": 0.2102,
+  "hic": {
+   "ad": "Hiç bakma",
+   "enCok": 0,
+   "kayip": 0.3528,
+   "bakilan": 0,
+   "secimDegisti": 0,
+   "iyilesti": 0,
+   "kotulesti": 0,
+   "bosCikan": 0
+  },
+  "bakis1": {
+   "bilgi": {
+    "ad": "Bilgi değeri",
+    "enCok": 1,
+    "kayip": 0.316,
+    "bakilan": 1,
+    "secimDegisti": 0.2383,
+    "iyilesti": 0.1917,
+    "kotulesti": 0.0467,
+    "bosCikan": 0.095
+   },
+   "rakipler": [
+    {
+     "ad": "Rastgele",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "BM25 ve tazelik",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "Sabit puan (4.5)",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "En belirsiz koşul",
+     "enCok": 1,
+     "kayip": 0.3479,
+     "bakilan": 1,
+     "secimDegisti": 0.0983,
+     "iyilesti": 0.0717,
+     "kotulesti": 0.0267,
+     "bosCikan": 0.12
+    },
+    {
+     "ad": "Kazancı öğrenen doğrusal model",
+     "enCok": 1,
+     "kayip": 0.3158,
+     "bakilan": 0.9983,
+     "secimDegisti": 0.23,
+     "iyilesti": 0.185,
+     "kotulesti": 0.045,
+     "bosCikan": 0.11
+    }
+   ],
+   "enGucluRakip": "Kazancı öğrenen doğrusal model",
+   "fark": [
+    -0.0002,
+    -0.0067,
+    0.0065
+   ],
+   "sapma": 0.0851,
+   "duzeltilmis": {
+    "ad": "Düzeltilmiş bilgi değeri",
+    "enCok": 1,
+    "kayip": 0.3137,
+    "bakilan": 1,
+    "secimDegisti": 0.2367,
+    "iyilesti": 0.1917,
+    "kotulesti": 0.045,
+    "bosCikan": 0.0933,
+    "fark": [
+     0.0021,
+     -0.0033,
+     0.0079
+    ],
+    "hesabaGore": [
+     0.0023,
+     -0.0016,
+     0.0064
+    ]
+   },
+   "herBiri": {
+    "rastgele": [
+     0.0368,
+     0.0234,
+     0.0509
+    ],
+    "kelime": [
+     0.0368,
+     0.0234,
+     0.0509
+    ],
+    "puan": [
+     0.0368,
+     0.0234,
+     0.0509
+    ],
+    "belirsiz": [
+     0.0319,
+     0.0187,
+     0.0457
+    ],
+    "dogrusal": [
+     -0.0002,
+     -0.0067,
+     0.0065
+    ]
+   },
+   "gerekenKisi": 1341757
+  },
+  "bakis3": {
+   "bilgi": {
+    "ad": "Bilgi değeri",
+    "enCok": 3,
+    "kayip": 0.2771,
+    "bakilan": 2.5,
+    "secimDegisti": 0.4033,
+    "iyilesti": 0.3717,
+    "kotulesti": 0.0317,
+    "bosCikan": 0.3633
+   },
+   "rakipler": [
+    {
+     "ad": "Rastgele",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "BM25 ve tazelik",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "Sabit puan (4.5)",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "En belirsiz koşul",
+     "enCok": 1,
+     "kayip": 0.3479,
+     "bakilan": 1,
+     "secimDegisti": 0.0983,
+     "iyilesti": 0.0717,
+     "kotulesti": 0.0267,
+     "bosCikan": 0.12
+    },
+    {
+     "ad": "Kazancı öğrenen doğrusal model",
+     "enCok": 3,
+     "kayip": 0.2818,
+     "bakilan": 2.745,
+     "secimDegisti": 0.3833,
+     "iyilesti": 0.3533,
+     "kotulesti": 0.03,
+     "bosCikan": 0.45
+    }
+   ],
+   "enGucluRakip": "Kazancı öğrenen doğrusal model",
+   "fark": [
+    0.0047,
+    -0.0013,
+    0.0107
+   ],
+   "sapma": 0.0748,
+   "duzeltilmis": {
+    "ad": "Düzeltilmiş bilgi değeri",
+    "enCok": 3,
+    "kayip": 0.2761,
+    "bakilan": 2.5067,
+    "secimDegisti": 0.41,
+    "iyilesti": 0.3733,
+    "kotulesti": 0.0367,
+    "bosCikan": 0.375,
+    "fark": [
+     0.0057,
+     0.0014,
+     0.0102
+    ],
+    "hesabaGore": [
+     0.001,
+     -0.0044,
+     0.0061
+    ]
+   },
+   "herBiri": {
+    "rastgele": [
+     0.0757,
+     0.0608,
+     0.0902
+    ],
+    "kelime": [
+     0.0757,
+     0.0608,
+     0.0902
+    ],
+    "puan": [
+     0.0757,
+     0.0608,
+     0.0902
+    ],
+    "belirsiz": [
+     0.0708,
+     0.0556,
+     0.0874
+    ],
+    "dogrusal": [
+     0.0047,
+     -0.0013,
+     0.0107
+    ]
+   },
+   "gerekenKisi": 1988
+  },
+  "cikarinca": [
+   {
+    "ad": "Sınırlar karıştırılmış",
+    "enCok": 3,
+    "kayip": 0.3249,
+    "bakilan": 2.5267,
+    "secimDegisti": 0.325,
+    "iyilesti": 0.25,
+    "kotulesti": 0.075,
+    "bosCikan": 0.395,
+    "fark": [
+     0.0478,
+     0.0349,
+     0.0612
+    ]
+   },
+   {
+    "ad": "Dizine bakamıyor",
+    "enCok": 3,
+    "kayip": 0.3108,
+    "bakilan": 1.275,
+    "secimDegisti": 0.2017,
+    "iyilesti": 0.19,
+    "kotulesti": 0.0117,
+    "bosCikan": 0.2517,
+    "fark": [
+     0.0337,
+     0.0211,
+     0.0472
+    ]
+   },
+   {
+    "ad": "Zamanı bilmiyor",
+    "enCok": 3,
+    "kayip": 0.2803,
+    "bakilan": 2.51,
+    "secimDegisti": 0.4067,
+    "iyilesti": 0.3717,
+    "kotulesti": 0.035,
+    "bosCikan": 0.3667,
+    "fark": [
+     0.0032,
+     -0.002,
+     0.0087
+    ]
+   },
+   {
+    "ad": "İkinci adıma bakmıyor",
+    "enCok": 3,
+    "kayip": 0.2742,
+    "bakilan": 2.3067,
+    "secimDegisti": 0.385,
+    "iyilesti": 0.3583,
+    "kotulesti": 0.0267,
+    "bosCikan": 0.315,
+    "fark": [
+     -0.0029,
+     -0.008,
+     0.0018
+    ]
+   },
+   {
+    "ad": "Durmuyor",
+    "enCok": 3,
+    "kayip": 0.2826,
+    "bakilan": 3,
+    "secimDegisti": 0.4067,
+    "iyilesti": 0.3733,
+    "kotulesti": 0.0333,
+    "bosCikan": 0.4767,
+    "fark": [
+     0.0055,
+     0.0042,
+     0.0074
+    ]
+   }
+  ],
+  "bakis5": {
+   "bilgi": {
+    "ad": "Bilgi değeri",
+    "enCok": 5,
+    "kayip": 0.2659,
+    "bakilan": 3.1467,
+    "secimDegisti": 0.445,
+    "iyilesti": 0.4217,
+    "kotulesti": 0.0233,
+    "bosCikan": 0.51
+   },
+   "rakipler": [
+    {
+     "ad": "Rastgele",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "BM25 ve tazelik",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "Sabit puan (4.5)",
+     "enCok": 0,
+     "kayip": 0.3528,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "En belirsiz koşul",
+     "enCok": 1,
+     "kayip": 0.3479,
+     "bakilan": 1,
+     "secimDegisti": 0.0983,
+     "iyilesti": 0.0717,
+     "kotulesti": 0.0267,
+     "bosCikan": 0.12
+    },
+    {
+     "ad": "Kazancı öğrenen doğrusal model",
+     "enCok": 5,
+     "kayip": 0.2795,
+     "bakilan": 4.0117,
+     "secimDegisti": 0.4417,
+     "iyilesti": 0.415,
+     "kotulesti": 0.0267,
+     "bosCikan": 0.7517
+    }
+   ],
+   "enGucluRakip": "Kazancı öğrenen doğrusal model",
+   "fark": [
+    0.0136,
+    0.0076,
+    0.0198
+   ],
+   "sapma": 0.0771,
+   "duzeltilmis": {
+    "ad": "Düzeltilmiş bilgi değeri",
+    "enCok": 5,
+    "kayip": 0.27,
+    "bakilan": 3.2817,
+    "secimDegisti": 0.4467,
+    "iyilesti": 0.4183,
+    "kotulesti": 0.0283,
+    "bosCikan": 0.5617,
+    "fark": [
+     0.0095,
+     0.0036,
+     0.0156
+    ],
+    "hesabaGore": [
+     -0.0041,
+     -0.0081,
+     -0.0002
+    ]
+   },
+   "herBiri": {
+    "rastgele": [
+     0.087,
+     0.0724,
+     0.1014
+    ],
+    "kelime": [
+     0.087,
+     0.0724,
+     0.1014
+    ],
+    "puan": [
+     0.087,
+     0.0724,
+     0.1014
+    ],
+    "belirsiz": [
+     0.082,
+     0.0667,
+     0.0993
+    ],
+    "dogrusal": [
+     0.0136,
+     0.0076,
+     0.0198
+    ]
+   },
+   "gerekenKisi": 251
+  }
+ },
+ "uymayan": {
+  "kisi": 600,
+  "dunya": 60,
+  "ustSinir": 0.2077,
+  "hic": {
+   "ad": "Hiç bakma",
+   "enCok": 0,
+   "kayip": 0.3367,
+   "bakilan": 0,
+   "secimDegisti": 0,
+   "iyilesti": 0,
+   "kotulesti": 0,
+   "bosCikan": 0
+  },
+  "bakis1": {
+   "bilgi": {
+    "ad": "Bilgi değeri",
+    "enCok": 1,
+    "kayip": 0.3221,
+    "bakilan": 0.7383,
+    "secimDegisti": 0.1617,
+    "iyilesti": 0.1217,
+    "kotulesti": 0.04,
+    "bosCikan": 0.115
+   },
+   "rakipler": [
+    {
+     "ad": "Rastgele",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "BM25 ve tazelik",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "Sabit puan (4.5)",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "En belirsiz koşul",
+     "enCok": 1,
+     "kayip": 0.3377,
+     "bakilan": 1,
+     "secimDegisti": 0.0767,
+     "iyilesti": 0.06,
+     "kotulesti": 0.0167,
+     "bosCikan": 0.1667
+    },
+    {
+     "ad": "Kazancı öğrenen doğrusal model",
+     "enCok": 1,
+     "kayip": 0.3271,
+     "bakilan": 0.8633,
+     "secimDegisti": 0.155,
+     "iyilesti": 0.1133,
+     "kotulesti": 0.0417,
+     "bosCikan": 0.08
+    }
+   ],
+   "enGucluRakip": "Kazancı öğrenen doğrusal model",
+   "fark": [
+    0.005,
+    -0.0035,
+    0.0132
+   ],
+   "sapma": 0.1046,
+   "duzeltilmis": {
+    "ad": "Düzeltilmiş bilgi değeri",
+    "enCok": 1,
+    "kayip": 0.3244,
+    "bakilan": 0.7083,
+    "secimDegisti": 0.1417,
+    "iyilesti": 0.1067,
+    "kotulesti": 0.035,
+    "bosCikan": 0.0917,
+    "fark": [
+     0.0027,
+     -0.0024,
+     0.0077
+    ],
+    "hesabaGore": [
+     -0.0023,
+     -0.0095,
+     0.0042
+    ]
+   },
+   "herBiri": {
+    "rastgele": [
+     0.0147,
+     0.0034,
+     0.0254
+    ],
+    "kelime": [
+     0.0147,
+     0.0034,
+     0.0254
+    ],
+    "puan": [
+     0.0147,
+     0.0034,
+     0.0254
+    ],
+    "belirsiz": [
+     0.0156,
+     0.0055,
+     0.0253
+    ],
+    "dogrusal": [
+     0.005,
+     -0.0035,
+     0.0132
+    ]
+   },
+   "gerekenKisi": 3436
+  },
+  "bakis3": {
+   "bilgi": {
+    "ad": "Bilgi değeri",
+    "enCok": 3,
+    "kayip": 0.298,
+    "bakilan": 1.585,
+    "secimDegisti": 0.2533,
+    "iyilesti": 0.215,
+    "kotulesti": 0.0383,
+    "bosCikan": 0.2917
+   },
+   "rakipler": [
+    {
+     "ad": "Rastgele",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "BM25 ve tazelik",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "Sabit puan (4.5)",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "En belirsiz koşul",
+     "enCok": 2,
+     "kayip": 0.3428,
+     "bakilan": 2,
+     "secimDegisti": 0.135,
+     "iyilesti": 0.1033,
+     "kotulesti": 0.0317,
+     "bosCikan": 0.365
+    },
+    {
+     "ad": "Kazancı öğrenen doğrusal model",
+     "enCok": 3,
+     "kayip": 0.3018,
+     "bakilan": 1.9133,
+     "secimDegisti": 0.24,
+     "iyilesti": 0.2067,
+     "kotulesti": 0.0333,
+     "bosCikan": 0.3083
+    }
+   ],
+   "enGucluRakip": "Kazancı öğrenen doğrusal model",
+   "fark": [
+    0.0038,
+    -0.0075,
+    0.0141
+   ],
+   "sapma": 0.1174,
+   "duzeltilmis": {
+    "ad": "Düzeltilmiş bilgi değeri",
+    "enCok": 3,
+    "kayip": 0.3006,
+    "bakilan": 1.5183,
+    "secimDegisti": 0.2167,
+    "iyilesti": 0.1833,
+    "kotulesti": 0.0333,
+    "bosCikan": 0.2667,
+    "fark": [
+     0.0011,
+     -0.0059,
+     0.0087
+    ],
+    "hesabaGore": [
+     -0.0026,
+     -0.0109,
+     0.0056
+    ]
+   },
+   "herBiri": {
+    "rastgele": [
+     0.0387,
+     0.0244,
+     0.053
+    ],
+    "kelime": [
+     0.0387,
+     0.0244,
+     0.053
+    ],
+    "puan": [
+     0.0387,
+     0.0244,
+     0.053
+    ],
+    "belirsiz": [
+     0.0448,
+     0.0332,
+     0.0567
+    ],
+    "dogrusal": [
+     0.0038,
+     -0.0075,
+     0.0141
+    ]
+   },
+   "gerekenKisi": 7642
+  },
+  "cikarinca": [
+   {
+    "ad": "Sınırlar karıştırılmış",
+    "enCok": 3,
+    "kayip": 0.3215,
+    "bakilan": 1.5817,
+    "secimDegisti": 0.1633,
+    "iyilesti": 0.1367,
+    "kotulesti": 0.0267,
+    "bosCikan": 0.2783,
+    "fark": [
+     0.0235,
+     0.0118,
+     0.0355
+    ]
+   },
+   {
+    "ad": "Dizine bakamıyor",
+    "enCok": 3,
+    "kayip": 0.3146,
+    "bakilan": 1.1883,
+    "secimDegisti": 0.1883,
+    "iyilesti": 0.16,
+    "kotulesti": 0.0283,
+    "bosCikan": 0.2583,
+    "fark": [
+     0.0166,
+     0.008,
+     0.0259
+    ]
+   },
+   {
+    "ad": "Zamanı bilmiyor",
+    "enCok": 3,
+    "kayip": 0.2957,
+    "bakilan": 1.59,
+    "secimDegisti": 0.2617,
+    "iyilesti": 0.2167,
+    "kotulesti": 0.045,
+    "bosCikan": 0.295,
+    "fark": [
+     -0.0023,
+     -0.0072,
+     0.0019
+    ]
+   },
+   {
+    "ad": "İkinci adıma bakmıyor",
+    "enCok": 3,
+    "kayip": 0.3012,
+    "bakilan": 1.3833,
+    "secimDegisti": 0.225,
+    "iyilesti": 0.185,
+    "kotulesti": 0.04,
+    "bosCikan": 0.2517,
+    "fark": [
+     0.0031,
+     -0.002,
+     0.0092
+    ]
+   },
+   {
+    "ad": "Durmuyor",
+    "enCok": 3,
+    "kayip": 0.3037,
+    "bakilan": 3,
+    "secimDegisti": 0.335,
+    "iyilesti": 0.285,
+    "kotulesti": 0.05,
+    "bosCikan": 0.53,
+    "fark": [
+     0.0057,
+     0,
+     0.0115
+    ]
+   }
+  ],
+  "bakis5": {
+   "bilgi": {
+    "ad": "Bilgi değeri",
+    "enCok": 5,
+    "kayip": 0.2937,
+    "bakilan": 1.8267,
+    "secimDegisti": 0.2667,
+    "iyilesti": 0.23,
+    "kotulesti": 0.0367,
+    "bosCikan": 0.3633
+   },
+   "rakipler": [
+    {
+     "ad": "Rastgele",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "BM25 ve tazelik",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "Sabit puan (4.5)",
+     "enCok": 0,
+     "kayip": 0.3367,
+     "bakilan": 0,
+     "secimDegisti": 0,
+     "iyilesti": 0,
+     "kotulesti": 0,
+     "bosCikan": 0
+    },
+    {
+     "ad": "En belirsiz koşul",
+     "enCok": 2,
+     "kayip": 0.3428,
+     "bakilan": 2,
+     "secimDegisti": 0.135,
+     "iyilesti": 0.1033,
+     "kotulesti": 0.0317,
+     "bosCikan": 0.365
+    },
+    {
+     "ad": "Kazancı öğrenen doğrusal model",
+     "enCok": 5,
+     "kayip": 0.3004,
+     "bakilan": 2.2733,
+     "secimDegisti": 0.2567,
+     "iyilesti": 0.2233,
+     "kotulesti": 0.0333,
+     "bosCikan": 0.4017
+    }
+   ],
+   "enGucluRakip": "Kazancı öğrenen doğrusal model",
+   "fark": [
+    0.0067,
+    -0.0014,
+    0.0149
+   ],
+   "sapma": 0.0948,
+   "duzeltilmis": {
+    "ad": "Düzeltilmiş bilgi değeri",
+    "enCok": 5,
+    "kayip": 0.2973,
+    "bakilan": 1.7417,
+    "secimDegisti": 0.2283,
+    "iyilesti": 0.1983,
+    "kotulesti": 0.03,
+    "bosCikan": 0.3283,
+    "fark": [
+     0.0031,
+     -0.0029,
+     0.01
+    ],
+    "hesabaGore": [
+     -0.0036,
+     -0.0091,
+     0.002
+    ]
+   },
+   "herBiri": {
+    "rastgele": [
+     0.043,
+     0.0281,
+     0.0577
+    ],
+    "kelime": [
+     0.043,
+     0.0281,
+     0.0577
+    ],
+    "puan": [
+     0.043,
+     0.0281,
+     0.0577
+    ],
+    "belirsiz": [
+     0.0491,
+     0.037,
+     0.0614
+    ],
+    "dogrusal": [
+     0.0067,
+     -0.0014,
+     0.0149
+    ]
+   },
+   "gerekenKisi": 1576
+  }
+ }
+}
