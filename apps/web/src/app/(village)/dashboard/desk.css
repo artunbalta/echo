@@ -1601,6 +1601,24 @@
 .forenodDesk .sayNote button { display: inline; color: #edb48d; text-decoration: underline; }
 .forenodDesk .askForm > .solid { order: 2; width: 100%; }
 
+/* Hours that do not go round (C155): the card, and each way of spending them lived side by side. */
+.forenodDesk .hang dl { display: block; margin: 8px 0; }
+.forenodDesk .hang dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--edge); }
+.forenodDesk .hang dt { color: inherit; }
+.forenodDesk .hang dd { color: #fff; text-align: right; }
+.forenodDesk .nowPanel .hang p { margin: 5px 0 0; color: var(--muted); }
+.forenodDesk .worlds.choose .worldTiles { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: clamp(84px, 14vh, 132px); overflow: hidden; padding: 0; }
+.forenodDesk .choose .worldTiles button:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.forenodDesk .chooseWhy { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px 12px; }
+.forenodDesk .chooseWhy h3 { margin: 14px 0 4px; font-size: 12px; font-weight: 500; color: var(--warm); }
+.forenodDesk .chooseWhy p { margin: 4px 0; }
+.forenodDesk .chooseWhy > button { margin: 0; white-space: normal; text-align: left; }
+.forenodDesk .chooseWhy ul, .forenodDesk .chooseWhy ol { list-style: none; margin: 0; padding: 0; }
+.forenodDesk .chooseWhy li button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; margin: 0; padding: 6px 0; border-radius: 0; border-bottom: 1px solid #262626; background: none; color: #d6d6d6; text-align: left; white-space: normal; line-height: 1.4; }
+.forenodDesk .chooseWhy li button:hover, .forenodDesk .chooseWhy li button[aria-pressed='true'] { color: #fff; }
+.forenodDesk .chooseWhy li button[aria-pressed='true'] { box-shadow: inset 2px 0 0 #f1c09e; padding-left: 9px; }
+.forenodDesk .chooseWhy small, .forenodDesk .chooseWhy time { flex: none; font-size: 12px; color: #a6a6a6; }
+
 /* Twenty worlds at once, and the one that is being looked at (C145). */
 .forenodDesk .deskView.view-game { overflow: hidden; }
 .forenodDesk .worlds { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 36%); gap: 8px; padding: 6px 8px 8px; background: #0c0c0c; font-size: 13px; color: #d6d6d6; }
@@ -1667,6 +1685,13 @@
   .forenodDesk .worldTiles { overflow-y: auto; grid-template-rows: none; grid-auto-rows: 88px; padding-bottom: 76px; }
   .forenodDesk .worldHead, .forenodDesk .worldYear { top: 8px; padding: 7px 10px; } .forenodDesk .worldHead { left: 8px; max-width: calc(100% - 118px); } .forenodDesk .worldYear { right: 8px; } .forenodDesk .worldHead strong { font-size: 14px; }
   .forenodDesk footer.worldFoot { height: auto; left: 8px; right: 8px; bottom: 8px; gap: 8px; padding: 5px; } .forenodDesk .worldNow { left: 8px; bottom: 58px; }
+}
+@media (max-width: 929px) {
+  .forenodDesk .worlds.choose .worldTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); grid-auto-rows: 84px; }
+  .forenodDesk .choose .worldTiles button:first-child:nth-last-child(odd) { grid-column: auto; }
+  .forenodDesk .chooseWhy { padding-bottom: 84px; }
+  /* The microphone stands on the right. */
+  .forenodDesk .chooseWhy li button { justify-content: flex-start; }
 }
 .forenodDesk .deskMain:has(.worlds.play, .worlds.end) .diaryDock { display: none; }
 

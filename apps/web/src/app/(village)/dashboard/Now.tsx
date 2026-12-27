@@ -7,6 +7,7 @@ import type { Moved } from './useAhead';
 import { envelopes, open, score, type Opened } from './seal';
 import { ahead, timed } from './agenda';
 import type { Ask } from './asks';
+import { dayOf, ends, most, news, spell, upper, verdict, wayName, ways, type Choice } from './choice';
 import { DESK, dollars, type DeskPlan } from '@/lib/desk/plans';
 
 const DAY = 864e5, since = (t: number, now: number) => { const d = Math.floor(now / DAY) - Math.floor(t / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'dün' : d < 14 ? d + ' gün önce' : d < 60 ? Math.round(d / 7) + ' hafta önce' : Math.round(d / 30.4) + ' ay önce'; };
@@ -42,6 +43,22 @@ function One({ c, sums, moved, now, open, watch, deaf }: { c: Card; sums: Sum[];
       {a && is && a !== is && <Two a={a} b={is} name={c.name} />}
       <dl><dt>Yaparsan</dt><dd>{c.if}</dd><dt>Yapmazsan</dt><dd>{c.not}</dd><dt>Önce</dt><dd>{c.first}</dd></dl>
       {c.road && <button className="nLink" onClick={watch}><Play /> Dünyanda izle</button>}
+    </article>
+  );
+}
+/** Hours that do not go round, and what each way of spending them leaves short (C155). Counted from their own pages; the last page that changed it is said first. */
+function Hang({ c, now, open, watch, deaf }: { c: Choice; now: number; open: (page: string) => void; watch: () => void; deaf: () => void }) {
+  const s = c.steps[c.steps.length - 1], was = c.steps[c.steps.length - 2], fits = most(c.now), own = Math.min(...c.hangs.map((f) => f.min)), name = dayOf(c) ? dayOf(c) + ', ' + spell(c.now.capacity) : spell(c.now.capacity) + ' vaktin var', without = c.hangs.length ? { ...c.now, taken: Math.max(0, c.now.taken - c.hangs.reduce((n, f) => n + f.min, 0)) } : null;
+  return (
+    <article className="thought hang">
+      <header><h3>{name}</h3><button title="Bunu kaldır" aria-label={name + ' kararını kaldır'} onClick={deaf}><X /></button></header>
+      <button className="heard" onClick={() => open(s.page)} title="Yazıyı aç">{news(was ? s.new : s.new.filter((f) => f.part === 'want' || f.part === 'need').slice(0, 1))[0] ?? 'Yazıyı aç'}, {since(s.at, now)}</button>
+      <strong>{verdict(c)}</strong>
+      {was && most(was.now) !== fits && <small className="moved">Bundan önce {most(was.now) >= 15 ? 'en çok ' + spell(most(was.now)) + ' sığıyordu.' : 'hiç sığmıyordu.'}</small>}
+      <dl>{ways(c).map((m) => <div key={m}><dt>{wayName(c, m)}</dt><dd>{ends(c.now, m)}</dd></div>)}</dl>
+      {without && Number.isFinite(own) && <p>{upper(c.hangs[0].who ?? '')} yapamazsa {most(without) >= 15 ? 'en çok ' + spell(most(without)) + ' sığar.' : 'hiç sığmaz.'}</p>}
+      {c.now.travel === undefined && <p>Yolu söylemedin, saymadım.</p>}
+      <button className="nLink" onClick={watch}><Play /> Dünyanda izle</button>
     </article>
   );
 }
@@ -91,7 +108,7 @@ function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ hang, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { hang?: Choice; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
   const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
@@ -107,6 +124,7 @@ export function Now({ wall, said, lives, busy, moved, profile, show, watch, deaf
           <ul className="nowAsks">{asks.map((a) => <li key={a.id}><button onClick={() => reply(a.id)} title="Sesle cevapla"><Mic /><span>{a.text}</span></button><button title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => deaf('soru.' + a.id)}><X /></button></li>)}</ul>
         </>
       )}
+      {hang && <><h3 className="nowHead">Vaktin yetmiyor</h3><Hang c={hang} now={now} open={go} watch={() => weigh(hang.id)} deaf={() => deaf('karar.' + hang.id)} /></>}
       {next.length > 0 && (
         <>
           <h3 className="nowHead">Sıradaki</h3>

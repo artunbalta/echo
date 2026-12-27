@@ -9,7 +9,11 @@ import { about as inFirm, doing, place as placeOf, unitName } from '@/lib/desk/p
 import { colleague, forWork, NOT, which, whose } from './mates';
 import { Firm, Words } from './Firm';
 import { useFirm } from './useFirm';
-import { answer as answered, FEW, needed, standing, toward } from './asks';
+import { answer as answered, type Ask, FEW, needed, standing, toward } from './asks';
+import { choices, dayOf, verdict } from './choice';
+import { askRoad } from './value';
+import { listen } from './ahead';
+import { homeCity } from './worlds';
 import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
 import { You, type Spoken } from './You';
@@ -118,6 +122,10 @@ const PersonalWorld: Lazy<typeof import('./PersonalWorld').default> = dynamic(
 const Parallel: Lazy<typeof import('./Parallel').default> = dynamic(() => import('./Parallel'), {
   ssr: false,
   loading: () => <div className="vLoading">Dünyalar kuruluyor…</div>,
+});
+const Choose: Lazy<typeof import('./Choose').default> = dynamic(() => import('./Choose'), {
+  ssr: false,
+  loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
 });
 const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
 type Page = Kind | 'graph' | 'sen' | 'game' | 'sirket' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
@@ -279,6 +287,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     [scene, choose] = useState(''),
     [walking, walk] = useState(false),
     [wish, want] = useState<string>(),
+    [weighing, weigh] = useState(''),
     [numbers, showNumbers] = useState(false);
   const [source, pick] = useState<Source>(),
     [modal, dialog] = useState<'' | 'search' | 'edit' | 'tabs' | 'remove' | 'reset'>(''),
@@ -458,6 +467,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     localStorage.setItem(key + 'mode', demo ? 'example' : 'self');
     mark('');
     choose('');
+    weigh('');
     pick(undefined);
     view('graph');
     tab(initial);
@@ -476,6 +486,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     if (id !== 'game' && page === 'game') {
       choose('');
       walk(false);
+      weigh('');
     }
     if (id !== page && history) {
       trail([...past, page]);
@@ -529,6 +540,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }
   function play(n?: Item) {
     choose(n?.id || '');
+    weigh('');
     open('game');
   }
   function start(kind: 'search' | 'edit' | 'tabs') {
@@ -665,7 +677,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return true;
   }
   /** What it could not work out by itself; what a choice of theirs waits for comes first. */
-  const open3 = sample || !may('asks') ? [] : [...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW),
+  const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
+    // How long the way is, only where the answer would change what fits.
+    road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
+  const open3 = sample || !may('asks') ? [] : [...road, ...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW),
     // An answer would only wait as well.
     asks = out ? [] : open3;
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
@@ -1120,6 +1135,25 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           />
         )
       );
+    // One choice of theirs, each way of it lived side by side.
+    if (page === 'game' && !scene && !walking && weighing)
+      return (
+        ready && (
+          <Choose
+            key={weighing}
+            profile={p}
+            id={weighing}
+            place={place}
+            home={homeCity(p, listen(p, Date.now()))}
+            close={() => weigh('')}
+            show={(id: string) => {
+              const n = items.find((x) => x.id === id);
+              if (n) detail(n);
+            }}
+            save={(i: Item) => persist(addBatch(p, [i]))}
+          />
+        )
+      );
     // Nobody in it: twenty of its futures go on by themselves.
     if (page === 'game' && !scene && !walking)
       return (
@@ -1453,6 +1487,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     ? wall.waits
                       ? wall.waits + ' anlattığın okunmayı bekliyor.'
                       : 'Yazdıkların saklanır.'
+                    : hours[0]
+                    ? (dayOf(hours[0]) ? dayOf(hours[0]) + ': ' : '') + verdict(hours[0])
                     : mind.ahead.cards[0]
                     ? mind.ahead.cards[0].name + ': ' + mind.ahead.cards[0].head
                     : mind.ahead.state.why[0]}
@@ -1542,6 +1578,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             {side === 'now' ? (
               <div className="sideInner nowInner">
                 <Now
+                  hang={hours[0]}
+                  weigh={(id) => {
+                    weigh(id);
+                    choose('');
+                    walk(false);
+                    open('game');
+                  }}
                   said={mind.ahead}
                   wall={wall}
                   lives={mind.lives}
@@ -1566,13 +1609,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   watch={(w) => {
                     want(w);
+                    weigh('');
                     choose('');
                     walk(false);
                     open('game');
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
                   }}
                 />
               </div>

@@ -1,0 +1,231 @@
+[
+{"id":"h01","pages":[
+ {"day":"2027-01-06","text":"Ayy, nöbet gene uzadı bugün, on üç saat ayaktaydım, ayaklarım kopuyor. Neyse. Cumartesi çocuk babaannesinde, bana üç saat kalıyor, sadece bana. Ama hastanenin o uzaktan eğitimi var ya, iki saatlik, bitirmezsem sistem kapanıyormuş. Şule de aynı saate kahvaltı kurmuş, gel diyor, özledim de kızı yani..."}
+],"expect":{"capacity":180,"need":120,"taken":0,"travel":null,"weekday":"cumartesi"}},
+
+{"id":"h02","pages":[
+ {"day":"2027-01-05","text":"Yılbaşından beri rakam görmekten gözüm döndü valla. Cuma günü dört saatlik bir boşluğum var, ne toplantı ne telefon. Beyannameler duruyor, üç saatimi yer onlar. Aynı saatlere Leman'a sinema sözü vermiştim, kız iki haftadır bekliyor."},
+ {"day":"2027-01-06","text":"Güzel haber! Bizim stajyer, Umut, beyannamelerin bir saatlik kısmını ben yaparım dedi, dosyaları verdim bile eline. Akşam mercimek yaptım, tuzu kaçtı ama yedik."}
+],"expect":{"capacity":240,"need":180,"taken":60,"travel":null,"weekday":"cuma"}},
+
+{"id":"h03","pages":[
+ {"day":"2027-01-08","text":"Dün gece dört saat uyudum, ondan önceki gece de beş. Dokuz saat derste ayakta durunca insan... neyse. Yarın cumartesi, uyuyacağım, başka hiçbir şey düşünmüyorum. Perdeleri de yıkamadım daha."}
+],"expect":null},
+
+{"id":"h04","pages":[
+ {"day":"2027-01-07","text":"ya şimdi şöyle, yarın öğleden sonra laba kadar dört saat boşum. termodinamik ödevi var, iki buçuk saat gider ona, soruları gördüm. bi de Berkay halı sahaya adam eksik diye yalvarıyor, tam o araya koymuşlar maçı. bilmiyorum abi hangisi"}
+],"expect":{"capacity":240,"need":150,"taken":0,"travel":null,"weekday":"cuma"}},
+
+{"id":"h05","pages":[
+ {"day":"2027-01-07","text":"Bugün üç daire gezdim, kablolar içler acısı. Pazartesi öğleden sonra üç saat elim boş. Müteahhit malzeme listesi bekliyor, onu çıkarmak iki saat. Kızımın da gösterisi o saatte, ağaç olacakmış, bir ay prova yaptı ağaç olmak için."},
+ {"day":"2027-01-09","text":"Ortağım Selçuk'a anlattım durumu. Listeyi komple ben çıkarırım, sen git kızını seyret dedi. Aldı da defteri elimden. Adam gibi adam."}
+],"expect":{"capacity":180,"need":120,"taken":120,"travel":null,"weekday":"pazartesi"}},
+
+{"id":"h06","pages":[
+ {"day":"2027-01-14","text":"Kocamın derdi bitmiyor. Cumartesi üç saati varmış, arabanın boyası iki saat sürecekmiş, halı saha da o gün. Bana soruyor ne yapayım diye. Ne bileyim ben, kendi düşünsün. Ben o gün annemdeyim zaten, sabahtan akşama."},
+ {"day":"2027-01-15","text":"Boyanın bir saatini kardeşine yıkmış, gayet keyfi yerinde beyefendinin. Ben de bugün perdeleri indirdim, camları sildim."}
+],"expect":null},
+
+{"id":"h07","pages":[
+ {"day":"2027-01-12","text":"Final haftası, kafam kazan gibi. Pazar günü altı saatim boş görünüyor. Grup için anatomi özeti çıkarıyorum, dört kişiyiz ama iş bana kaldı, dört saat sürüyor tek başıma. Dedem de aradı, gel artık evladım diyor, pazar günü bekliyormuş köyde."},
+ {"day":"2027-01-13","text":"Dedemle konuştum gene, sesi iyi geliyordu. Köye gitmesi kırk dakika, dönmesi de kırk dakika."},
+ {"day":"2027-01-15","text":"Grupta konuştuk sonunda. Üst ekstremiteyi İrem üstlendi, bir buçuk saatlik bölüm o, kalanı bende. Vallahi rahatladım. Kantinde tost yüz elli lira olmuş bu arada."}
+],"expect":{"capacity":360,"need":240,"taken":90,"travel":80,"weekday":"pazar"}},
+
+{"id":"h08","pages":[
+ {"day":"2027-01-14","text":"Horozdan önce kalktım, hava da açtı çok şükür. Bugün öğleden sonra beş saatim boşa çıktı, sulama birliğinin toplantısı kalktı çünkü. Zeytinin budaması duruyor arka tarlada, ustaya sordum, altı saatlik iş bu dedi. Eh, sığmıyor işte, ne edeceğiz bakalım."}
+],"expect":{"capacity":300,"need":360,"taken":0,"travel":null,"weekday":"perşembe"}},
+
+{"id":"h09","pages":[
+ {"day":"2027-01-11","text":"Dün ne güzel gündü ya. Üç saatim vardı öğleden sonra, iki saatini rapora verdim, kalanında Ayşenur'la sahilde yürüdük. Hepsi sığdı, şaşırdım. Bugün pazartesi ama, gene başladık, sabah altıda kalktım."}
+],"expect":null},
+
+{"id":"h10","pages":[
+ {"day":"2027-01-09","text":"Salı günü ikiden beşe kadar boşum, üç saat yani. Bölüm sunumu var, hazırlaması iki saat. Öte yandan yüzmeye gitmek istiyorum o arada, üç haftadır suya girmedim, omzum kilitlendi."},
+ {"day":"2027-01-10","text":"Caner'le konuştum, sunumun bir saatlik kısmını o hazırlayacak. Söz verdi. Dışarısı buz gibi."},
+ {"day":"2027-01-11","text":"Caner sabah aradı, yapamayacakmış, çocuğun ateşi otuz dokuz. Kızamadım da. Sunum olduğu gibi bende yani."}
+],"expect":{"capacity":180,"need":120,"taken":0,"travel":null,"weekday":"salı"}},
+
+{"id":"h11","pages":[
+ {"day":"2027-01-07","text":"Cumartesi dört saatim boş, Sibel'le Moda'ya ineceğiz, çay simit, belki bir saat sahilde otururuz. O gün işim gücüm yok, çok şükür. Haftanın tek güzel haberi bu."}
+],"expect":null},
+
+{"id":"h12","pages":[
+ {"day":"2027-01-06","text":"Karne heyecanı başladı, sınıf arı kovanı. Cumartesi dört saatim var. Yazılı kâğıtları duruyor, altmış tane, üç saat sürüyor okumam. Mert de tenis diye tutturdu, kortu cumartesiye almış."},
+ {"day":"2027-01-07","text":"Ya cumartesi dört saat değilmiş, araya veli görüşmesi koymuşlar. İki buçuk saatim kalıyor."},
+ {"day":"2027-01-08","text":"Zümreden Filiz kâğıtların bir saatlik kısmını aldı, çantasına koydu götürdü, ben okurum dedi. Kızın hakkını ödeyemem."}
+],"expect":{"capacity":150,"need":180,"taken":60,"travel":null,"weekday":"cumartesi"}},
+
+{"id":"h13","pages":[
+ {"day":"2027-01-08","text":"Torunlar geldi gitti, ev savaş yeri gibi. Pazar sabahı iki saat kendi kendimeyim, sonra kızım gelip alacak beni. Derneğin yazısını temize çekmem gerekiyor, bir buçuk saatimi alır, gözler de eskisi gibi değil. Nezihe Hanım da ille yürüyüş diyor, o da pazar sabahı. Kırk yıl öğretmenlik yaptım, hâlâ ödev yetiştiriyorum."}
+],"expect":{"capacity":120,"need":90,"taken":0,"travel":null,"weekday":"pazar"}},
+
+{"id":"h14","pages":[
+ {"day":"2027-01-23","text":"Akşam şu diziye başladık. Avukat kadının üç saati var, dosya iki saatlik, kızı da hastanede onu bekliyor. Ben olsam dosyayı bırakır giderdim. İki bölüm izledik, çay bitti, yattık."}
+],"expect":null},
+
+{"id":"h15","pages":[
+ {"day":"2027-01-12","text":"Apartman yöneticiliğini ben niye kabul ettim ya... Cumartesi günü 5 saatim var. Aidat defterini baştan düzenlemek lazım, 4 saat sürer, hesapladım. Bizim emekli takımı da o gün balığa çağırdı, oltalar falan hazır."},
+ {"day":"2027-01-13","text":"Üçüncü kattaki Meltem Hanım, sağ olsun, defterin 1 saatlik kısmını ben alayım dedi, verdim."},
+ {"day":"2027-01-15","text":"Şimdi Cevat Bey de el attı. Meltem Hanım'ınkinden ayrı, yarım saatlik bir kısmı da o yapıyor. Asansör gene bozuk, altıncı kata yürüdüm."}
+],"expect":{"capacity":300,"need":240,"taken":90,"travel":null,"weekday":"cumartesi"}},
+
+{"id":"h16","pages":[
+ {"day":"2027-01-22","text":"Pazartesi takvimim dört saat açık, bakıyorum şimdi. Siteyi yeni sunucuya taşıyacağım, iki saat diye yazdım müşteriye. Duygu'yla sergiye gidelim demiştik bir de, o da pazartesi."},
+ {"day":"2027-01-24","text":"Taşıma işine biraz baktım da, iki saat değilmiş o, üç buçuk saat sürecek. Eski kod, kim yazdıysa ellerine sağlık. Duygu'ya daha bir şey demedim."}
+],"expect":{"capacity":240,"need":210,"taken":0,"travel":null,"weekday":"pazartesi"}},
+
+{"id":"h17","pages":[
+ {"day":"2027-01-13","text":"Yarın saat üçte dişçi var, beşte de Tamer'le buluşacağız iskelede. İki buçukta çıksam yetişirim herhalde. Dokuzda da maç başlıyor. Dişçiden korkuyorum, kırk iki yaşındayım hâlâ korkuyorum."}
+],"expect":null},
+
+{"id":"h18","pages":[
+ {"day":"2027-01-13","text":"Dükkânı kapattım, kepenk gene takıldı. Şimdi önümüzdeki hafta toptancı erken gelecek, gününü söylemedi, o gün kırk beş dakikalık bir boşluk çıkıyor bana. Kasa sayımı yarım saat. Bizim oğlan da baba o zaman top oynayalım diyor, duydu ya bir kere."}
+],"expect":{"capacity":45,"need":30,"taken":0,"travel":null,"weekday":null}},
+
+{"id":"h19","pages":[
+ {"day":"2027-01-11","text":"Perşembe beş saatim var, dernekten kimse aramayacak, öyle anlaştık. Bağış raporu duruyor ama, üç buçuk saatlik iş. Halam Sapanca'da tek başına, kaç aydır gidemedim, perşembe gelirim demiştim ona."},
+ {"day":"2027-01-12","text":"Yola baktım. Sapanca'ya gidiş bir saat on beş dakika, dönüş de o kadar."},
+ {"day":"2027-01-13","text":"Raporu tümüyle Gökhan yapıyor artık, bu sabah devrettim, bende bir satırı bile kalmadı. Halama lokum alayım, sever."}
+],"expect":{"capacity":300,"need":210,"taken":210,"travel":150,"weekday":"perşembe"}},
+
+{"id":"h20","pages":[
+ {"day":"2027-01-20","text":"Keşke cumartesi üç saatim olsa... İki saatte şu kolileri toplar, sonra da Burcu'ya uğrardım. Ama yok, sabahtan gece yarısına kadar dükkândayım, yılın en kalabalık günü."},
+ {"day":"2027-01-22","text":"Koliler duruyor hâlâ koridorda, ayağımı çarptım gene. Cumartesi de değişen bir şey yok, çalışıyorum."}
+],"expect":null},
+
+{"id":"h21","pages":[
+ {"day":"2027-01-18","text":"Müşteri logoyu beğenmedi, beşinci sefer. Beşinci! Neyse, perşembe akşamı üç saatim açık. Katalog sayfaları var, iki saatte biter. Boks antrenmanı da perşembe akşamı, hoca bu sefer de gelmezsen hiç gelme dedi."},
+ {"day":"2027-01-19","text":"Deniz'le konuştuk, kataloğun yarısını o yapıyor, kesin. Dosyayı böldük bile. Boyun ağrım geçmedi."}
+],"expect":{"capacity":180,"need":120,"taken":60,"travel":null,"weekday":"perşembe"}},
+
+{"id":"h22","pages":[
+ {"day":"2027-01-19","text":"Bebek şimdi uyudu, fısıldıyorum kusura bakma. Yarın annem gelip bakacak, doksan dakikam olacak, düşünebiliyor musun. Eczane, pompanın parçası, bir de nüfus işi... hepsi bir saat tutuyor. Ama ben o doksan dakikada uyumak istiyorum ya. Sadece uyumak. Gece iki saat uyumuşum topu topu."}
+],"expect":{"capacity":90,"need":60,"taken":0,"travel":null,"weekday":"çarşamba"}},
+
+{"id":"h23","pages":[
+ {"day":"2027-01-12","text":"Müdür üç saatlik bir rapor kilitledi bana, hafta bitmeden istiyor. Emel de görüşelim diyor. Ne zaman boşum bilmiyorum, takvime bakmadım bile daha."},
+ {"day":"2027-01-14","text":"Rapor olduğu gibi duruyor. Emel'e de dönemedim. Takvime gene bakmadım, bakasım yok."}
+],"expect":null},
+
+{"id":"h24","pages":[
+ {"day":"2027-01-12","text":"Kafenin arka duvarı dökülüyor, müşteri fotoğrafını çekmiş, rezil olduk. Cumartesi beş saatim boş. Boyaması dört saat sürecek, astarıyla beraber. Tuğba da bisiklete çıkalım diyor cumartesi, hava on beş derece olacakmış."},
+ {"day":"2027-01-13","text":"Boya işinde yardım geldi! Okan 1,5 saatlik kısmını aldı, Sevgi de ayrıca 1 saatlik kısmını."},
+ {"day":"2027-01-15","text":"Sevgi gelemiyormuş, işi çıkmış, mesaj attı. Okan'da değişiklik yok, o geliyor. Rulo aldım iki tane."}
+],"expect":{"capacity":300,"need":240,"taken":90,"travel":null,"weekday":"cumartesi"}},
+
+{"id":"h25","pages":[
+ {"day":"2027-01-06","text":"Cuma günü hastalardan sonra bir buçuk saatim kalıyor. Tezin düzeltmeleri iki saat ister, hocanın kırmızı kalemi acımamış. Olmuyor yani, sığmıyor."},
+ {"day":"2027-01-07","text":"Yarınki son hasta iptal etti, bir buçuk değil üç saatim oldu. Zeynep bunu duyar duymaz o zaman çaya gel dedi, tam o araya. Ay hangisine yetişeceğim şaşırdım."}
+],"expect":{"capacity":180,"need":120,"taken":0,"travel":null,"weekday":"cuma"}},
+
+{"id":"h26","pages":[
+ {"day":"2027-01-09","text":"Hakan'la üç saatlik bir film izledik. İlk iki saati güzeldi, son bir saatinde uyumuşum, uyandım herkes ağlıyor. Mısır da bayattı. Pazar günü ikincisine gidelim diyor, onun da üç saat olduğunu söylemedi tabii."}
+],"expect":null},
+
+{"id":"h27","pages":[
+ {"day":"2027-01-14","text":"Ankara'dan döndüm, sırtım tutuldu, yedi saat direksiyon. Cumartesi boşluğum 6 saat. Kamyonun bakımı 4 saat sürecek, sanayideki Rıza usta öyle dedi, başında duracağım. Kardeşimin nişanı da cumartesi, gelmezsen küserim diyor, haklı da."}
+],"expect":{"capacity":360,"need":240,"taken":0,"travel":null,"weekday":"cumartesi"}},
+
+{"id":"h28","pages":[
+ {"day":"2027-01-20","text":"Bu hafta semt pazarında tezgâh iyiydi, elma bitti. Haftaya bir gün tezgâh açmayacağım, hangi gün belli değil, üç saatim olacak. Reçel kavanozlarının etiketi var, iki saatlik iş. Komşum Hatice de o boşlukta gel gözleme açalım diyor."},
+ {"day":"2027-01-22","text":"Etiketlerin kırk beş dakikasını gelinim Pınar üstüne aldı, eli çabuk maşallah. Kar geliyormuş, öyle diyorlar."}
+],"expect":{"capacity":180,"need":120,"taken":45,"travel":null,"weekday":null}},
+
+{"id":"h29","pages":[
+ {"day":"2027-01-21","text":"Diyelim emekli oldum, her gün beş saatim var. İki saatini bahçeye veririm, kalanında arkadaşlarla okey. Öyle hayal kuruyordum otobüste. Emekliliğe on bir yıl var daha, güldüm kendi kendime."}
+],"expect":null},
+
+{"id":"h30","pages":[
+ {"day":"2027-01-18","text":"Kış ama bana düğün sezonu hiç bitmiyor. Cuma günü altı buçuk saatim var. Albüm düzeltmesi beş saat sürecek, gelin her gün yazıyor ne oldu diye. Kerem de cuma Şile'ye gidelim, denize karşı otururuz dedi."},
+ {"day":"2027-01-19","text":"Bugün hiçbir şey yapmadım. Lens temizledim, kedi halıya kustu, onu temizledim. Saat sekizde uyuyakalmışım."},
+ {"day":"2027-01-20","text":"Şile'nin yoluna baktım, gidiş dönüş toplam iki saat."},
+ {"day":"2027-01-21","text":"Asistanım Bora albümün iki saatlik kısmını aldı, başlamış bile, ilk fotoğrafları attı. Fena değil çocuk."}
+],"expect":{"capacity":390,"need":300,"taken":120,"travel":120,"weekday":"cuma"}},
+
+{"id":"h31","pages":[
+ {"day":"2027-01-11","text":"Duruşma gene ertelendi, gına geldi artık. Bu sayede çarşamba öğleden sonra beş saatim boşaldı. Dilekçe üç saat ister, bu sefer kısa yazamam. Babam da yatıyor hastanede, çarşamba görmek istiyorum onu, gidiş geliş bir saat yirmi dakika yol."}
+],"expect":{"capacity":300,"need":180,"taken":0,"travel":80,"weekday":"çarşamba"}},
+
+{"id":"h32","pages":[
+ {"day":"2027-01-15","text":"Yarın dört saatim var, makalenin son okuması iki saat, rahat rahat sığar. Başka da bir planım yok, kimse de bir şey istemedi benden. Ne garip, böyle bir hafta hiç olmamıştı."}
+],"expect":null},
+
+{"id":"h33","pages":[
+ {"day":"2027-01-18","text":"Vardiya değişti, perşembe iki saatim var. Kira sözleşmelerini tarayacağım, emlakçı ağabeyime söz verdim, bir saat kırk dakika sürüyor. Halbuki o saatte sahilde koşacaktım, ayakkabıyı bile çıkarmıştım."},
+ {"day":"2027-01-19","text":"Taramanın elli dakikasını Cansu üstlendi, oh be."},
+ {"day":"2027-01-20","text":"Cansu vazgeçti, tarayıcısı bozulmuş. Off. Kulaklığı da kaybettim bugün."},
+ {"day":"2027-01-21","text":"Günaydın. Kuzenim Volkan aradı gece, yarım saatlik kısmını o tarayacak, kesinleşti, kâğıtları sabah aldı."}
+],"expect":{"capacity":120,"need":100,"taken":30,"travel":null,"weekday":"perşembe"}},
+
+{"id":"h34","pages":[
+ {"day":"2027-01-19","text":"Önümüzdeki hafta okulda bana üç saatlik bir boşluk verecekler, gününü müdür yardımcısı söyleyecek. Koronun notalarını bilgisayara geçirmem lazım, iki buçuk saat sürer o. Annem de o boşlukta beni çarşıya çıkar diyor, mont bakacakmış."},
+ {"day":"2027-01-21","text":"Notalar sandığım kadar uzun değilmiş, eserin ortasını attılar, bir saat on dakikada biter. Keman yayı da kopuyordu az daha."}
+],"expect":{"capacity":180,"need":70,"taken":0,"travel":null,"weekday":null}},
+
+{"id":"h35","pages":[
+ {"day":"2027-01-22","text":"Eski bir fotoğraf buldum da. Üniversitedeyken pazar günleri dört saatim olurdu, iki saat çamaşırhanede beklerdim, sonra Levent'le langırt. Otuz sene olmuş. Levent şimdi Kanada'da, aramam lazım."}
+],"expect":null},
+
+{"id":"h36","pages":[
+ {"day":"2027-01-21","text":"Fırın pazar günü dört saat kapalı, o dört saat benim. Vergi evrakını dizmem gerekiyor, iki saat. Asker arkadaşım Nuri de gelmiş şehre, tek gün kalıyor, o da pazar, görüşelim diyor. Un gene zamlandı."},
+ {"day":"2027-01-22","text":"Evrakın bir saatlik bölümünü yeğenim Sinem yapacak, aldı götürdü zarfı."},
+ {"day":"2027-01-23","text":"Kalan bir saati de muhasebecinin çırağına verdim, o yapıyor. Yani evraktan bana bir şey kalmadı. Sabah üçte kalkıyorum ben, şimdi yatmam lazım."}
+],"expect":{"capacity":240,"need":120,"taken":120,"travel":null,"weekday":"pazar"}},
+
+{"id":"h37","pages":[
+ {"day":"2027-01-22","text":"Yarın izinliyim ama yarım izin, üç buçuk saatim var, sonra akşam servisine yetişeceğim. Menünün maliyet tablosu duruyor, Hüsnü Bey istiyor, iki saat on beş dakika sürüyor o tablo. Ablam da yeni eve taşındı, hâlâ göremedim, yarın gel diyor."}
+],"expect":{"capacity":210,"need":135,"taken":0,"travel":null,"weekday":"cumartesi"}},
+
+{"id":"h38","pages":[
+ {"day":"2027-01-15","text":"Pazar üç saatim var, babamla maça gideceğiz, biletler bende. Atkıyı bulamadım ama."},
+ {"day":"2027-01-18","text":"Maç berbattı, iki sıfır yenildik, gene de güzeldi babamla. Bugün iki saatlik bir toplantı vardı, o da bitti. Yoruldum."}
+],"expect":null},
+
+{"id":"h39","pages":[
+ {"day":"2027-01-13","text":"Cumartesi yedi saatim var, hayvanlara komşunun kızı bakacak o gün. Peynirleri paketlemek lazım, dört saat sürer. Görümcem hastaneden çıktı, cumartesi geçmiş olsuna gitmek istiyorum bir de."},
+ {"day":"2027-01-14","text":"Paketlemeyi oğlanla Kadir hepten üstlerine aldılar, ana sen karışma dediler. Duygulandım valla."},
+ {"day":"2027-01-15","text":"Eh, sevindiğimle kaldım. Oğlan da Kadir de düğüne gidiyormuş, unutmuşlar, yapamayız diyorlar. Paketleme hepsi gene bende. Görümcemin evine de gidiş bir saat, dönüş bir saat."}
+],"expect":{"capacity":420,"need":240,"taken":0,"travel":120,"weekday":"cumartesi"}},
+
+{"id":"h40","pages":[
+ {"day":"2027-01-08","text":"Pazar beş saatim var güya. Ütü birikti, dağ gibi, ne kadar sürer hiç bilmiyorum. Gül de kahveye çağırıyor. Çocuğun temiz pantolonu kalmadı, onu yıkadım demin."}
+],"expect":null},
+
+{"id":"h41","pages":[
+ {"day":"2027-01-26","text":"Yarın nöbetçi eczane değiliz, iki buçuk saatim var. Depo sayımı yüz dakika sürüyor, raflar birbirine girmiş. Yogaya da yazılmıştım, ilk ders yarın aynı saatlerde, parasını da verdim."},
+ {"day":"2027-01-27","text":"Günaydın, kahvemi içiyorum. Kalfamız Yusuf sayımın kırk dakikalık kısmını yapıyor, sabah erkenden gelmiş başlamış. Şaşırdım açıkçası."}
+],"expect":{"capacity":150,"need":100,"taken":40,"travel":null,"weekday":"çarşamba"}},
+
+{"id":"h42","pages":[
+ {"day":"2027-01-25","text":"Bolu yolu üç saat sürdü, iki saat de kar yüzünden bekledik tünelde. Teyzem arabada dört saat hiç susmadı, yemin ederim. Vardık sonunda, soba yanıyor, çorba sıcak. Yarın kızak varmış."}
+],"expect":null},
+
+{"id":"h43","pages":[
+ {"day":"2027-01-25","text":"Çeviri bürosu gene son dakika iş attı, sağ olsunlar. Teslime kadar elimde iki saat var, kılavuz ise üç saatlik iş. Yani matematik ortada, olmuyor. Kahve koydum, belki mucize olur."}
+],"expect":{"capacity":120,"need":180,"taken":0,"travel":null,"weekday":null}},
+
+{"id":"h44","pages":[
+ {"day":"2027-01-26","text":"cumartesi 8 saatim var ayda yılda bir oluyor banyonun fayansını döşeyeceğim 5 saat sürer kardeşimin yemin töreni de cumartesi kışlada annem herkes gelecek diyor"},
+ {"day":"2027-01-27","text":"kışlayı sordum gidiş dönüş 3 saat yolmuş"},
+ {"day":"2027-01-29","text":"şoför arkadaş söyledi yeni yol açılmış 3 saat değil gidiş geliş 2 saat 10 dakika tutuyor artık. bugün otobüste biri bana çikolata verdi sebepsiz"}
+],"expect":{"capacity":480,"need":300,"taken":0,"travel":130,"weekday":"cumartesi"}},
+
+{"id":"h45","pages":[
+ {"day":"2027-01-18","text":"Kızım sordu akşam, insan günde kaç saat çalışınca yorulur diye. Altı mı, sekiz mi? Bilemedim. Haftada üç saat spor yeter mi, onu da sordu. Yeter mi sence? Ben yirmi senedir spor yapmadım, bana niye soruyorsa."}
+],"expect":null},
+
+{"id":"h46","pages":[
+ {"day":"2027-01-14","text":"Pazar günü 3 saatim var, kimseye söylemedim daha. Röportajın çözümü duruyor, 2 saat sürer, adam çok hızlı konuşuyor. Yeğenimin doğum günü de pazar, yedi yaşına giriyor, beni bekliyorlar."},
+ {"day":"2027-01-15","text":"Aslı'ya sordum, çözümün bir saatini sen alır mısın diye. Bakarız dedi, yani söz falan yok ortada."},
+ {"day":"2027-01-16","text":"Aslı'dan ses çıkmadı, röportaj bende duruyor. Pastayı da ben alıyormuşum, yeni öğrendim."}
+],"expect":{"capacity":180,"need":120,"taken":0,"travel":null,"weekday":"pazar"}},
+
+{"id":"h47","pages":[
+ {"day":"2027-01-24","text":"Bugün mutfaktan çıkmadım. Hamur bir saat dinlendi, et üç saat fırında kaldı, baklava için de iki saat uğraştım. Misafirler yedide geldi, on bir buçukta kalktılar. Bulaşık yarına kalsın, vallahi kolum kalkmıyor."}
+],"expect":null},
+
+{"id":"h48","pages":[
+ {"day":"2027-01-27","text":"Ehliyet kursuna yazıldım sonunda, elli üç yaşında. On iki saat direksiyon, haftada iki saat teori varmış. Cumartesi başlıyor. Hoca çok genç, torunum yaşında. Suna da ben de yazılacağım diyor, bakalım."}
+],"expect":null}
+]

@@ -1,5 +1,6 @@
 import type { News, Plan } from './agenda';
 import type { Ask } from './asks';
+import type { Hour } from './choice';
 import { saidDay } from './when';
 export const kinds = {
   career: 'Deneyim',
@@ -88,6 +89,8 @@ export type Item = {
   news?: News[];
   /** What this page leaves open and is worth asking about (C150). */
   asks?: Ask[];
+  /** What it says of hours: how many are free, what they would go to, who has taken some of it over (C155). */
+  hours?: Hour[];
   /** Written by the desk out of the pages in `from`, and made from them anew. */
   filled?: true;
   from?: string[];

@@ -68,8 +68,10 @@ export const needed = (p: Profile, missing: string[]): (Ask & { item: string })[
 export const settled = (p: Profile, n: Item) => (n.asks ?? []).filter((a) => p.deaf?.['soru.' + a.id]);
 /** Everything ever asked, so that nothing is asked twice. */
 export const asked = (items: Item[]) => items.flatMap((n) => n.asks ?? []).map((a) => a.text);
+/** How long the way is, asked where it changes what fits (C155). The answer has to say by itself what it is of. */
+const WAY = /\s*yol ne kadar sürer\?$/;
 /** An answer is kept with what was asked: "Evet, iki kez" says nothing by itself. */
 export function answer(q: string, said: string): string {
-  const s = said.trim(), bare = s.replace(/[.!…]+$/, ''); if (q === LACK['yaşın'].text && !/yaş|doğ/i.test(s)) return bare + ' yaşındayım.'; if (q === LACK['okuduğun alan'].text) return /(oku|mezun|bitir|bölüm)/i.test(s) ? s : bare + ' okudum.';
+  const s = said.trim(), bare = s.replace(/[.!…]+$/, ''); if (WAY.test(q)) return q.replace(WAY, /(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? '' : ' yol ' + bare + ' sürüyor.').trim() + (/(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? ' ' + s : ''); if (q === LACK['yaşın'].text && !/yaş|doğ/i.test(s)) return bare + ' yaşındayım.'; if (q === LACK['okuduğun alan'].text) return /(oku|mezun|bitir|bölüm)/i.test(s) ? s : bare + ' okudum.';
   return `${q} ${s.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('tr-TR'))}`;
 }

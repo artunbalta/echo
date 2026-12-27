@@ -8821,3 +8821,28 @@ at a tenth. On a phone it stands in the bottom line with the number beside it.
 sandbox key, and selling opens when a live key is set.
 
 **Checked by** `tests/paid.test.mts`, `tests/desk.test.mts`, and an invented person who used up the ring in a browser and on a phone.
+
+## C155 — Hours that do not go round: a choice is heard, counted, and lived in the village
+
+"Mert says let's walk tomorrow. I have three hours. The demo needs three hours of work." Nobody asked anything, and still something can be said
+that is not advice: with nothing given to Mert the work is done, with an hour it is an hour short, with two it is two. When a later page says that Selin has
+taken an hour of it over, the walk fits, and only the last of the three is still an hour short. This is stages 3 and 4 of the founder's guide.
+
+**The sums are exact and no model makes them** (`choice.ts`). Free time, less what is left of the work, less the way there. A reader only finds which
+words say what, and every number it brings has to stand in the page it was read from. Where there is no reader the rules hear less and invent
+nothing. A choice is made anew from the pages each time: a page taken back takes its hour with it, a game never adds one, and how things stood on
+any earlier evening can be gone back to.
+
+**What is assumed is said where it counts.** Whoever has only given their word may not keep it, so what is left then stands under the sums. A
+way there that nobody mentioned is said not to have been counted, and is asked about only where the answer would change what fits (`value.ts`).
+
+**Each way is lived in the same village at the same minute** (`course.ts`, `Choose.tsx`), one large and the others beside it: walking by the sea, at a table, in
+front of a stage, on their own step, then the work, and what is left of it over the door. The same minute is the same picture whether it was played
+to or gone to. They can walk it themselves, and that is kept as a game and never written in the diary.
+
+**How much of it is heard rightly:** of 30 choices in 48 diaries kept aside, 26 with every number right, and none made up in the 18 that held none
+([RESULTS.md](../research/karar/RESULTS.md)). They are invented diaries. How often it happens in a real one is not known yet.
+
+**Checked by** `tests/karar.test.mts` (the guide's own five pages and numbers), `tests/deger.test.mts`, `tests/kararsahne.test.mts` (19,200 pictures in four
+villages: nobody in a wall or in the water), `tests/eskimasa.test.mts` (a desk kept by the code before this opens exactly as it did), and an
+invented person in a browser and on a phone.
