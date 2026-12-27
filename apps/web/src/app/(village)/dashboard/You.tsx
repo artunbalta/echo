@@ -3,6 +3,7 @@ import { ChevronRight, LoaderCircle, Mail, MailOpen, Mic, PenLine, Square, Trash
 import { known, shelves, SHELVES, type Known, type Line, type Shelf } from './card';
 import { shortDate, type Item, type Profile } from './memory';
 import type { Ask } from './asks';
+import { saying, type Half } from './place';
 import type { End } from './Now';
 import type { Opened } from './seal';
 import type { Voice } from './useVoice';
@@ -41,29 +42,33 @@ function Said({ l, first, amend }: { l: Line; first: number; amend: (l: Line, to
   return <li><button title="Düzelt" onClick={() => type(l.text)}>{l.text}</button>{l.part > 0 && l.at - first > 6e5 && <small>{shortDate(new Date(l.at).toISOString())} ekledin</small>}</li>;
 }
 /** The card: on one side what does not change by the day, on the other the days. */
-export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, choose, reading: read, hold: elsewhere, wall, sample }: {
+export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, choose, reading: read, hold: elsewhere, wall, half, sample }: {
   profile: Profile; line?: string; voice: Voice; /** Where what is being said will go. */ at: At; turn: (a: At) => void; say: (a: Spoken) => void; write: (a: Spoken, text: string) => boolean; /** What it could not work out by itself. */ asks: (Ask & { item?: string })[]; hush: (id: string) => void; /** One of the answers it holds out, pressed. */ choose: (a: Ask & { item?: string }, who: string) => void;
-  amend: (l: Line, to: string) => void; rename: (id: string, name: string) => void; drop: (id: string) => void; open: (n: Item) => void; map: (n: Item) => void; seals: Opened[]; again: () => void; /** What is being read now. */ reading?: Item; /** They are speaking somewhere else on the desk. */ hold: boolean; /** No listening is left. */ wall?: End; sample: boolean;
+  amend: (l: Line, to: string) => void; rename: (id: string, name: string) => void; drop: (id: string) => void; open: (n: Item) => void; map: (n: Item) => void; seals: Opened[]; again: () => void; /** What is being read now. */ reading?: Item; /** They are speaking somewhere else on the desk. */ hold: boolean; /** No listening is left. */ wall?: End; /** What was half said when the page was opened afresh. */ half?: Half; sample: boolean;
 }) {
   const story = profile.items.find((n) => n.story), all = shelves(story), first = story?.parts?.[0]?.at ?? (Date.parse(story?.at ?? '') || 0), days = profile.items.filter((n) => n.kind === 'journal').sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  const [more, show] = useState<string[]>([]), [pen, hold] = useState<At>(''), [words, put] = useState(''), [side, flip] = useState<'ana' | 'gun'>('ana'), [n, few] = useState(12), { active, busy, state } = voice, mute = voice.way === 'none', lost = !read && story?.analysis === 'failed';
+  const [more, show] = useState<string[]>([]), [pen, hold] = useState<At>((half?.slot as At) ?? ''), [words, put] = useState(half?.words ?? ''), [side, flip] = useState<'ana' | 'gun'>('ana'), [n, few] = useState(12), { active, busy, state } = voice, mute = voice.way === 'none', lost = !read && story?.analysis === 'failed';
   const page = useRef<HTMLDivElement>(null); useEffect(() => { if (at || pen) page.current?.querySelector('.youNew')?.scrollIntoView({ block: 'nearest' }); }, [at, pen, active]);
-  const type = (a: At) => { voice.cancel(); turn(''); hold(a); put(''); };
+  const type = (a: At) => { voice.cancel(); turn(''); hold(a); put(''); }, note = (s: string) => { put(s); saying(pen, s, true); }, shut = () => { hold(''); saying('', ''); };
+  // A question stays where it is while it is being answered, whatever has been read behind it meanwhile.
+  const met = useRef(new Map<string, Ask & { item?: string }>()); for (const a of asks) met.current.set(a.id, a); const on = [at, pen].find((x) => x.startsWith('soru.'))?.slice(5), stays = on !== undefined && !asks.some((a) => a.id === on) ? met.current.get(on) : undefined, open3 = stays ? [stays, ...asks] : asks;
   /** The microphone and the pencil of one part of the card, and what is being said into it. */
   const adder = (id: Spoken, name: string): [ReactNode, ReactNode] => {
-    if (sample) return [null, null]; const mine = at === id && state !== 'idle';
+    if (sample) return [null, null]; const mine = at === id && state !== 'idle', laid = at === id && state === 'idle' && pen !== id;
     return [
       <span className="youAdd" key="a">
         {mine && active && <button className="youStop" onClick={() => say(id)}><Square fill="currentColor" /> Bitir</button>}
         {mine && busy && <LoaderCircle className="spinner" aria-label="Yazıya çeviriyorum" />}
-        {!mine && pen !== id && <>{!mute && <button className="youMic" disabled={active || busy || elsewhere} title={name + ': anlat'} aria-label={name + ': anlat'} onClick={() => { hold(''); say(id); }}><Mic /></button>}<button disabled={active || busy || elsewhere} title={name + ': yaz'} aria-label={name + ': yaz'} onClick={() => type(id)}><PenLine /></button></>}
+        {!mine && !laid && pen !== id && <>{!mute && <button className="youMic" disabled={active || busy || elsewhere} title={name + ': anlat'} aria-label={name + ': anlat'} onClick={() => { hold(''); say(id); }}><Mic /></button>}<button disabled={active || busy || elsewhere} title={name + ': yaz'} aria-label={name + ': yaz'} onClick={() => type(id)}><PenLine /></button></>}
       </span>,
-      mine || pen === id ? (
+      laid ? (
+        <div className="youNew" key="b"><div>{!mute && <button className="solid" disabled={elsewhere} onClick={() => say(id)}><Mic /> Konuş</button>}<button onClick={() => type(id)}><PenLine /> Yaz</button><button onClick={() => turn('')}>Vazgeç</button></div></div>
+      ) : mine || pen === id ? (
         <div className="youNew" key="b" role="status">
           {pen === id ? (
-            <form className="youFix" onSubmit={(e) => { e.preventDefault(); if (words.trim() && write(id, words)) hold(''); }}>
-              <textarea autoFocus rows={3} maxLength={16000} value={words} aria-label={name} onChange={(e) => put(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') hold(''); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && words.trim() && write(id, words)) hold(''); }} />
-              <div><button className="solid" disabled={!words.trim()}>Ekle</button><button type="button" onClick={() => hold('')}>Vazgeç</button></div>
+            <form className="youFix" onSubmit={(e) => { e.preventDefault(); if (words.trim() && write(id, words)) shut(); }}>
+              <textarea autoFocus rows={3} maxLength={16000} value={words} aria-label={name} onChange={(e) => note(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') shut(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && words.trim() && write(id, words)) shut(); }} />
+              <div><button className="solid" disabled={!words.trim()}>Ekle</button><button type="button" onClick={shut}>Vazgeç</button></div>
             </form>
           ) : (
             <>
@@ -86,11 +91,11 @@ export function You({ profile, line, voice, at, turn, say, write, asks, hush, am
       </header>
       <div className="youSides" role="tablist"><button role="tab" aria-selected={side === 'ana'} onClick={() => flip('ana')}>Seni sen yapan</button><button role="tab" aria-selected={side === 'gun'} onClick={() => flip('gun')}>Günlerin</button></div>
       <div className="youMain">
-        {asks.length > 0 && (
+        {open3.length > 0 && (
           <section className="youAsks">
             <header><h2>Açıklanması gerekenler</h2></header>
             <ul>
-              {asks.map((a) => {
+              {open3.map((a) => {
                 const [mic, fresh] = adder(`soru.${a.id}`, a.text);
                 return (
                   <li key={a.id}>

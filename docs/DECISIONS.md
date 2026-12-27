@@ -9057,3 +9057,38 @@ of 252 with Jev and to 18 with the reader itself when it thinks first, and no ri
 **What it says of C163.** These talks were written to be hard, and on them the live reader is wrong in a quarter of the days, where a fifth was the bar. The second exam of C163 passed; this one it would not. A second listener has to go in before anybody leans on a day it gives.
 
 **Not decided here.** Neither is in the product. With Jev what people say would go to one more company, and that is the founder's to allow, with the privacy page changed first.
+
+## C165 — The second listener goes into the company's page
+
+C164 left a second look at what was heard undecided. The founder said yes to the one that needs no new company: the reader itself, when it thinks first (`doubt.ts`, `again.ts`, `useFirm.ts`, op `dinle`).
+
+**How it runs.** When something is told of a delivery, all that was heard of that delivery is said back in plain sentences and asked about once more, in the background; the page says "Bir kez daha dinliyorum…" for the few seconds it takes. What is denied is taken out. An order between two
+pieces of work that was missed is put in. Nothing is ever put right by a guess: the page shows what it is not sure it heard, with "Doğru" and "Yanlış" beside it, and either only lays a sentence in the box, which counts once it is told like any other.
+
+**What is kept.** Marks and no words. They hang on the saying they were made after and are shown only to whoever hears everything they were made from; if one of those is taken back, they go with it. If two people tell something in the same moment neither is lost: the page is read again right before it is written.
+
+**When it stops asking.** What was found so once is given up only when two listenings in a row deny it. What was said again is believed. What somebody has spoken of since is not said back to them; if it is still not known it is asked plainly, as anything unsaid is.
+
+**On the practice talks** (24 talks read three times, 45 deliveries; not proof, the rules were made on them): right days 24 → 30, wrong 8 → 2, asked 13 → 13. It asks after two sayings of three, takes 3.8 seconds in the middle and 5.2 for the slowest tenth, and all of them together cost nine cents. The kept talks were read
+once in C164 and are not read again. In the browser three invented people told a delivery from beginning to end; there the reader took "zımparayı kesimle birlikte saymıştım" for "zımpara bitti", and the second listening caught it.
+
+**It is the same yes.** The words go to the same reader the company allowed, and the page and the privacy text say that they go once more. No percentages: there is still not one real delivery.
+
+## C166 — A conversation is not a thing in somebody's life, and a microphone opens when it is pressed
+
+Four things the founder ran into while using the desk.
+
+**The map.** A page of the diary stood on it as a dot, and whatever was named in it hung on that dot, so "evdeydim, pek bir şey olmadı" looked like an event with friends around it. Now no telling is on the map: not the story, not a day, not a talk brought in from elsewhere. What is there is what was said: people, places, plans,
+and between them only what a sentence said of them. A plan hangs on whoever it is with and on the place named in its own words. Two people named on one evening are tied to nothing by that. Beside a thing it still says where it was told, apart from what it is tied to (`graphItems` in `memory.ts`).
+
+**The microphone.** Pressing a question in the side panel, or "Kartına ekle", began to record. Both only open the place now. Nothing is listened to before the microphone itself is pressed.
+
+**Where they were.** A page that was opened afresh opened on the map and lost what was being said. It opens where it was, with the half-said words in the box; a story that was being told is finished where it was cut. Kept in the tab, for that one person, for a day (`place.ts`). On the founder's own computer what kept reopening the desk
+was the work on it: every saved file reloaded it. That work is done in a copy from now on.
+
+**Signing in.** From sign-up the "Sign in" above kept the three boxes of sign-up. The address decides now which of the three it is, and going back works.
+
+**The ear.** Measured on 48 recordings of real Turkish lectures and 24 synthetic sentences full of invented names. The browser's own hearing, which is what the live site has, gets 12.5 words of a hundred wrong on 26 of the lecture recordings; the model on the founder's computer 5.8 on the same ones, and it writes full stops.
+In a room with an echo and two people talking the local one gets 15 wrong. What helped most was free: a listener that is told the names it may meet gets 54 of 54 right instead of 45, and in the bad room 39 instead of 18 with the fast model. Until now only the last, slow listening was told them. Now every one on one's own computer is, in the diary, in questions and in the
+company's box, and a listener that only recites the names back is not believed. A Turkish-trained model (Bitig) was better in the noise and worse at names in the quiet, so it was not taken. The browser's hearing on the device could not be measured: the Turkish pack did not install in a test browser. The live site stays as it was: a better ear there means
+sending the voice to one more company, which is the founder's to allow, with the privacy page changed first.

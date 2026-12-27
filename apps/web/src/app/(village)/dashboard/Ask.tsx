@@ -4,6 +4,7 @@ import { about as inFirm, type Company } from '@/lib/desk/people';
 import { Words } from './Firm';
 import { kinds, lower, type Item, type Profile } from './memory';
 import { askReader, reads } from './nearby';
+import { vocabulary } from './card';
 import { Say } from './Say';
 import { ask, memory, type Told } from './told';
 
@@ -35,7 +36,7 @@ export function Asking({ p, firm, own, now, text, type, sent, send, detail, metr
       <p>Anlattıklarını sor: “Martta nerede çalışıyordum?” Kendi cümlenle cevap veririm.{mate && ` Şirketten birini de sorabilirsin: “${mate} ne yapıyor?”`}</p>
       <form className="askForm" onSubmit={(e) => { e.preventDefault(); send(text.trim()); }}>
         <input autoFocus value={text} onChange={(e) => type(e.target.value)} placeholder="Kim, nerede, ne zaman…" />
-        <Say done={(s) => { type(s); send(s); }} />
+        <Say done={(s) => { type(s); send(s); }} names={() => vocabulary(p)} />
         <button className="solid">Sor</button>
       </form>
       {firm && there.map((x) => (

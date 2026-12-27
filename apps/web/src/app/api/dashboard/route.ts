@@ -159,7 +159,7 @@ export async function POST(req: Request) {
     const careful = new URL(req.url).searchParams.get('iyi') === '1',
       large = join(dirModel, 'ggml-large-v3-q5_0.bin');
     if (careful && !(await access(large).then(() => true, () => false))) return json({ text: '' });
-    const names = careful ? decodeURIComponent(req.headers.get('x-forenod-names') ?? '').replace(/[^\p{L}\d ,.'’&-]/gu, '').slice(0, 480) : '';
+    const names = decodeURIComponent(req.headers.get('x-forenod-names') ?? '').replace(/[^\p{L}\d ,.'’&-]/gu, '').slice(0, 480);
     const model = careful
       ? large
       : process.env.FORENOD_WHISPER_MODEL ||

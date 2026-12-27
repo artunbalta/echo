@@ -4,6 +4,7 @@ import { Asking } from './Ask';
 import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
+import { leavePlace, resume, saying, stand, type Half } from './place';
 import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
 import { glance, met, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
 import { doing, place as placeOf, unitName } from '@/lib/desk/people';
@@ -23,7 +24,7 @@ import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
 import { You, type Spoken } from './You';
 import { useVoice } from './useVoice';
-import { graphItems } from './memory';
+import { graphItems, isTelling, touching } from './memory';
 import { nearby, readBy, reads } from './nearby';
 import { said as why, Settings } from './Settings';
 import { Now } from './Now';
@@ -223,7 +224,9 @@ function Row({ n, onClick, as, why }: { n: Item; onClick: () => void; /** What i
 }
 function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
   const plays = p.items.filter((n) => n.kind === 'plays' && n.choice !== undefined),
-    results = p.items.filter((n) => n.result || n.actualChoice !== undefined);
+    results = p.items.filter((n) => n.result || n.actualChoice !== undefined),
+    near = graphItems(p),
+    by = touching(near);
   // What they really did is told of the thing itself, and not of the rehearsal.
   const really = (n: Item) => n.actualChoice ?? p.items.find((x) => x.kind !== 'plays' && (x.id === n.episode || n.links.includes(x.id)) && x.actualChoice !== undefined)?.actualChoice;
   const checked = plays.filter((n) => really(n) !== undefined);
@@ -274,8 +277,8 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
         </div>
       ))}
       <h2>En çok bağlantısı olanlar</h2>
-      {p.items
-        .map((n) => ({ n, count: neighbors(p, n).length }))
+      {near
+        .map((n) => ({ n, count: by.get(n.id)?.size ?? 0 }))
         .sort((a, b) => b.count - a.count)
         .slice(0, 5)
         .map(({ n, count }) => (
@@ -320,6 +323,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     [sound, volume] = useState(false),
     [ask, question] = useState(''),
     [answer, send] = useState('');
+  /** What was half said when the page was opened afresh. */
+  const [half, halve] = useState<Half>();
   const el = useRef<HTMLDivElement>(null),
     noticeTimer = useRef(0),
     lent = useRef(false);
@@ -362,7 +367,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         ? items.filter((n) => p.saved.includes(n.id))
         : items.filter((n) => n.kind === id);
   const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : id === 'events' ? ahead(p, now).length : byPage(id).length);
-  const connections = graphItems(p).reduce((s, n) => s + n.links.length, 0);
+  const mapped = useMemo(() => graphItems(p), [p]),
+    connections = mapped.reduce((s, n) => s + n.links.length, 0);
   function alertUser(text: string, ms = 3500) {
     msg(text);
     window.clearTimeout(noticeTimer.current);
@@ -376,7 +382,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     async function wake() {
       let demo = false;
       try {
-        demo = guest || (localStorage.getItem(key + 'mode') === 'example' && location.hash !== '#ben');
+        demo = guest || (localStorage.getItem(key + 'mode') === 'example' && hash !== '#ben');
         if (!demo) localStorage.setItem(key + 'mode', 'self');
         personal.current = read(false);
       } catch {
@@ -410,6 +416,15 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           items: personal.current.items.map((n) => (n.analysis === 'failed' || (n.analysis && first && (n.story || days.has(n.id))) ? { ...n, analysis: 'pending', ...(n.waits ? { waits: undefined } : { read: undefined, todo: undefined }) } : n)),
         };
       }
+      // A story that was being told when the page went is finished where it was cut; a day or an answer waits in its box.
+      const cut = here.half && !here.half.typed && here.half.slot !== 'gun' && !here.half.slot.startsWith('soru.') ? here.half : undefined;
+      if (cut) {
+        personal.current = { ...personal.current, items: personal.current.items.map((n) => (n.story && n.analysis === undefined && !n.waits ? { ...n, analysis: 'pending', todo: (n.read ?? 0) >= READER ? [...(n.todo ?? []), cut.words] : undefined } : n)) };
+        saying('', '');
+      } else if (here.half && !demo) {
+        halve(here.half);
+        if (here.half.slot === 'gecmis') setTelling(true);
+      }
       try {
         if (file) localStorage.setItem(key + 'self', JSON.stringify(personal.current));
       } catch {
@@ -417,7 +432,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       }
       setSample(demo);
       set(demo ? read(true) : personal.current);
-      if (location.hash === '#ben' && !personal.current.items.some((n) => n.story)) setTelling(true);
+      if (hash === '#ben' && !personal.current.items.some((n) => n.story)) setTelling(true);
       loaded(true);
       if (given && paid) {
         const open = paid === 'evet' && given.plan !== 'free';
@@ -429,14 +444,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     // Said once, and not again when the page is opened afresh.
     const paid = new URLSearchParams(location.search).get('odeme');
     if (paid) window.history.replaceState(null, '', location.pathname + location.hash);
+    // A page they were sent to comes first; then the one they were on.
+    const here = resume(guest ? 'ornek' : (given?.id ?? 'ben')), hash = location.hash, to = ({ '#sen': 'sen', '#sirket': 'sirket', '#ayarlar': 'profile', '#dunyam': 'game' } as Record<string, Page>)[hash] ?? (hash === '#ben' ? 'graph' : (here.page as Page | undefined));
+    if (['#sen', '#sirket', '#ayarlar', '#dunyam', '#ben'].includes(hash)) window.history.replaceState(null, '', location.pathname + location.search);
     void wake();
-    if (location.hash === '#sen') view('sen');
-    if (location.hash === '#sirket') open('sirket');
-    if (location.hash === '#ayarlar') open('profile');
-    if (location.hash === '#dunyam') {
+    if (to === 'game') {
       view('game');
       lent.current = true;
-    }
+    } else if (to && to !== 'graph' && to in labels) open(to);
     const fit = () => {
       const width = window.innerWidth;
       const small = width < 930;
@@ -461,6 +476,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       clearTimeout(noticeTimer.current);
     };
   }, []);
+  useEffect(() => stand(page), [page]);
+  // It is in its box now, and is not laid there a second time.
+  useEffect(() => {
+    if (ready && half && (page === 'sen' || half.slot === 'gun' || half.slot === 'gecmis')) halve(undefined);
+  }, [ready, half, page]);
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
     const updated = { ...fill(data), updated: Date.now() };
@@ -718,13 +738,16 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
   /** Who somebody on their map is in the company, as they say it is. */
   const meanFor = (item: string, who: string) => persist({ ...personal.current, team: { ...personal.current.team, [item]: who } }, false);
+  /** Asked since the desk was opened: one that is being answered may have left the list by the time the answer is there. */
+  const asked = useRef(new Map<string, Ask & { item?: string }>());
+  for (const a of asks) asked.current.set(a.id, a);
   /** What it asked to have cleared up, answered: kept with the question, where that came from, and not asked again. */
   function reply(id: string, said: string, src: Item['src']) {
-    const a = asks.find((x) => x.id === id);
+    const a = asks.find((x) => x.id === id) ?? asked.current.get(id);
     if (!a || !said.trim()) return false;
     if (a.pick) {
       const who = firm && which(firm, own, items.find((n) => n.id === a.item)?.title ?? '', said);
-      return !!who && meanFor(a.item, who);
+      return !!who && !!a.item && meanFor(a.item, who);
     }
     const text = answered(a.text, said),
       ok = !a.item || personal.current.items.find((n) => n.id === a.item)?.story ? tellStory(text, src, true) : saveDiary(text, src);
@@ -745,7 +768,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     (text) => {
       if (where.current !== 'gun' && !where.current.startsWith('soru.')) tellStory(text, 'Ses', false, where.current || undefined);
     },
-    { names: () => vocabulary(personal.current) },
+    { names: () => vocabulary(personal.current), slot: () => where.current || 'gecmis' },
   );
   function put(a: Spoken | '', text: string, by: Item['src']) {
     return a === 'gun' ? saveDiary(text, by) : a.startsWith('soru.') ? reply(a.slice(5), text, by) : tellStory(text, by, true, a || undefined);
@@ -760,6 +783,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     if (page === 'sen' && !sample) return;
     if (mic.active) void mic.start();
     else if (mic.state === 'asking' || mic.state === 'error') hushCard();
+    else if (mic.state === 'idle') setAt('');
   }, [page, sample]);
   function remove(n: Item) {
     if (persist(n.filled ? strike(p, n.id) : withoutItem(p, n.id))) {
@@ -911,7 +935,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     const mate = colleague(p, firm, own, n),
       at = mate && ('one' in mate ? mate.one : 'maybe' in mate ? mate.maybe : null),
       work = n.kind === 'journal' && !sample ? forWork(firm, own, n.text) : '',
-      linked = [...neighbors(p, n), ...items.filter((x) => n.from?.includes(x.id) && !x.story)],
+      // Where it was said stands apart from what it is tied to; of a telling itself, everything it was about.
+      near = isTelling(n) ? undefined : touching(mapped).get(n.id),
+      linked = isTelling(n) ? [...new Set([...neighbors(p, n), ...items.filter((x) => x.from?.includes(n.id))])].filter((x) => !isTelling(x) && x.id !== n.id) : nodes.filter((x) => near?.has(x.id)),
+      told = n.id === me ? [] : [...new Set([...neighbors(p, n), ...items.filter((x) => n.from?.includes(x.id))])].filter((x) => x.id !== n.id && isTelling(x) && !x.story),
       ties = tieWords(p),
       why = thoughts(p);
     return (
@@ -998,6 +1025,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         {linked.map((i) => (
           <Row key={i.id} n={i} as={ties.get(tieKey(n.id, i.id))} why={why.get(tieKey(n.id, i.id))} onClick={() => detail(i)} />
         ))}
+        {told.length > 0 && <h3>Nerede söyledin · {told.length}</h3>}
+        {told.map((i) => (
+          <Row key={i.id} n={i} onClick={() => detail(i)} />
+        ))}
       </div>
     );
   }
@@ -1005,6 +1036,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     await settleAccount();
     await tell({ op: 'cik' });
     forget();
+    leavePlace();
     location.assign('/start?in');
   }
   function settings() {
@@ -1080,6 +1112,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               open('graph');
               detail(n);
             }}
+            half={sample || half?.slot === 'gecmis' ? undefined : half}
             seals={envelopes(p, now)}
             reading={pending}
             again={() => persist({ ...personal.current, items: personal.current.items.map((n) => (n.story ? { ...n, analysis: 'pending' } : n)) }, false)}
@@ -1559,6 +1592,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               people={items.filter((n) => n.kind === 'people').length}
               names={() => vocabulary(personal.current)}
               talking={setTalking}
+              half={!sample && (half?.slot === 'gecmis' || (half?.slot === 'gun' && page !== 'sen')) ? half : undefined}
             />
           )}
         </main>
@@ -1629,10 +1663,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   asks={asks}
                   reply={(id) => {
                     open('sen');
-                    if (asks.find((a) => a.id === id)?.pick) return;
-                    setAt(`soru.${id}`);
-                    where.current = `soru.${id}`;
-                    void mic.start();
+                    // It is only opened there; nothing is listened to before they press.
+                    if (!asks.find((a) => a.id === id)?.pick && !mic.active && !mic.busy) setAt(`soru.${id}`);
                   }}
                   watch={(w) => {
                     want(w);
@@ -1678,7 +1710,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             : ''}
         </button>
         <div className="spacer" />
-        <span>{fmt(nodes.length)} düğüm</span>
+        <span>{fmt(mapped.length + 1)} düğüm</span>
         <span>{fmt(connections)} bağlantı</span>
       </footer>
       {modal && (

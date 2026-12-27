@@ -457,6 +457,12 @@ export function tieWords(profile: Profile) {
 export function thoughts(profile: Profile) {
   const all = new Map<string, string>(), said = new Set<string>(); for (const n of profile.items) for (const t of n.ties ?? []) if (t.thought) all.set(tieKey(t.a, t.b), t.quote); else said.add(tieKey(t.a, t.b)); for (const k of said) all.delete(k); return all;
 }
+/** Something they said is not a thing in their life; what it was about is. The story, a page of the diary, a talk brought from elsewhere (C166). */
+export const isTelling = (n: Item) => !!n.story || n.kind === 'journal' || (n.kind === 'notes' && n.src === 'ChatGPT');
+const spoken = (s: string) => ' ' + lower(s).replace(/['’]/g, '').replace(/[^\p{L}\d]+/gu, ' ').trim() + ' ';
+/** A name as it stands in a sentence, with whatever ending it was given there; not a longer word that only begins like it. */
+const standsIn = (words: string, name: string) => { const x = spoken(name).trimEnd(); return x.length > 3 && words.includes(x) && new RegExp(x + '(?:y?[iuü]|[yn]?[ae]|n?[iuü]n|n?[dt][ae](?:n|ki)?|y?l[ae]|l[ae]r[a-zçğöşü]*)? ').test(words); };
+/** What there is of them on the map: people, places, plans and what ties them, never the telling itself. */
 export function graphItems(profile: Profile) {
   const byId = new Map(profile.items.map((n) => [n.id, n]));
   const join = (a: string, b: string) => {
@@ -467,16 +473,26 @@ export function graphItems(profile: Profile) {
     } else if (x && y && !x.links.includes(b) && !y.links.includes(a)) byId.set(a, { ...x, links: [...x.links, b] });
   };
   for (const n of profile.items) for (const t of n.ties ?? []) join(t.a, t.b);
-  // What they told of their life hangs on them, not on the telling: each thing on whatever it belongs to, and only what belongs to nothing else on them directly.
-  const story = profile.items.find((n) => n.story);
-  if (!story) return [...byId.values()];
-  byId.delete(story.id);
-  const near = new Map<string, Set<string>>(), touch = (a: string, b: string) => { near.set(a, (near.get(a) ?? new Set()).add(b)); near.set(b, (near.get(b) ?? new Set()).add(a)); };
-  for (const n of byId.values()) for (const l of n.links) if (l === me || byId.has(l)) touch(n.id, l);
-  const reached = new Set<string>(), spread = (from: string) => { const queue = [from]; reached.add(from); for (let q = queue.pop(); q; q = queue.pop()) for (const o of near.get(q) ?? []) if (!reached.has(o)) { reached.add(o); queue.push(o); } };
+  const tellings = profile.items.filter(isTelling); if (!tellings.length) return [...byId.values()];
+  // What a plan was said with hangs on that plan: the place it is at, the project it is for. Being told on the same evening ties nothing.
+  const page = new Map(tellings.map((n) => [n.id, n]));
+  for (const n of profile.items) {
+    if (!n.filled || isTelling(n)) continue; const words = spoken([n.title, n.text, n.result ?? ''].join(' '));
+    for (const id of new Set((n.from ?? []).flatMap((g) => page.get(g)?.links ?? []))) { const t = byId.get(id); if (t && t.id !== n.id && !t.filled && !isTelling(t) && [t.title, ...(t.aka ?? [])].some((x) => standsIn(words, x))) join(n.id, t.id); }
+  }
+  // Each thing hangs on whatever it belongs to, and only what belongs to nothing else on them directly.
+  for (const n of tellings) byId.delete(n.id);
+  const loose = new Set(tellings.flatMap((n) => n.links)); for (const [id, n] of byId) if (n.links.some((l) => page.has(l))) { loose.add(id); byId.set(id, { ...n, links: n.links.filter((l) => !page.has(l)) }); }
+  const near = touching([...byId.values()]), reached = new Set<string>(), spread = (from: string) => { const queue = [from]; reached.add(from); for (let q = queue.pop(); q; q = queue.pop()) for (const o of near.get(q) ?? []) if (!reached.has(o)) { reached.add(o); queue.push(o); } };
   spread(me);
-  for (const id of [...story.links].sort((a, b) => (near.get(b)?.size ?? 0) - (near.get(a)?.size ?? 0))) if (byId.has(id) && !reached.has(id)) { join(id, me); spread(id); }
+  for (const id of [...loose].sort((a, b) => (near.get(b)?.size ?? 0) - (near.get(a)?.size ?? 0))) if (byId.has(id) && !reached.has(id)) { join(id, me); spread(id); }
   return [...byId.values()];
+}
+/** Who stands beside whom among these, by what ties them. */
+export function touching(items: Item[]) {
+  const near = new Map<string, Set<string>>([[me, new Set()], ...items.map((n) => [n.id, new Set<string>()] as [string, Set<string>])]);
+  for (const n of items) for (const l of n.links) if (l !== n.id && near.has(l)) { near.get(n.id)!.add(l); near.get(l)!.add(n.id); }
+  return near;
 }
 export function neighbors(profile: Profile, item: Item) {
   const nodes = [owner(profile), ...profile.items];

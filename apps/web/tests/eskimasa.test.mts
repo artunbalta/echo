@@ -28,5 +28,10 @@ if (process.env.YAZ) {
 }
 test('an old desk opens as it did, with every link, every life and the game that was played', () => {
   const { profile, seen: was } = JSON.parse(readFileSync(FILE, 'utf8')) as { profile: Profile; seen: ReturnType<typeof seen> }, now = seen(profile);
-  for (const k of Object.keys(was)) assert.deepEqual(now[k], was[k], k); assert.ok(was.worlds.length === 20 && was.games.length === 1 && was.map.length > 20, 'the desk that was kept has something in it');
+  for (const k of Object.keys(was)) if (k !== 'map') assert.deepEqual(now[k], was[k], k);
+  // The map as it was, without the pages of the diary on it (C166): everything else is there, with every tie it had to anything but a page, and nothing is left hanging in the air.
+  type Row = [string, string, string, string[]]; const old = was.map as Row[], map = now.map as Row[], pages = new Set(old.filter((n) => n[1] === 'journal').map((n) => n[0])), left = old.filter((n) => !pages.has(n[0])); assert.ok(pages.size > 5);
+  assert.deepEqual(map.map((n) => n.slice(0, 3)), left.map((n) => n.slice(0, 3)));
+  for (const [i, n] of left.entries()) { const kept = n[3].filter((l) => !pages.has(l)); assert.deepEqual(map[i][3].filter((l) => l !== 'me' || kept.includes('me')).sort(), kept.sort(), n[2]); assert.ok(map[i][3].length || map.some((x) => x[3].includes(n[0])), n[2]); }
+  assert.ok(was.worlds.length === 20 && was.games.length === 1 && was.map.length > 20, 'the desk that was kept has something in it');
 });

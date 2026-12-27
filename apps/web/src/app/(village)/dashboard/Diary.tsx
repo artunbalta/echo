@@ -4,6 +4,7 @@ import type { Plan } from './agenda';
 import type { Item } from './memory';
 import { TOPICS, type Past, type Topic } from './past';
 import { online } from './account';
+import { saying, type Half } from './place';
 import { useVoice } from './useVoice';
 import { whose } from './voice';
 import type { Card } from './ahead';
@@ -36,6 +37,7 @@ export function Diary({
   people,
   names,
   talking,
+  half,
   name,
   sent = false,
   left,
@@ -80,9 +82,11 @@ export function Diary({
   /** The names a careful listener should expect. */
   names: () => string[];
   talking: (on: boolean) => void;
+  /** What was half said when the page was opened afresh. */
+  half?: Half;
 }) {
-  const [writing, pen] = useState(false),
-    [words, write] = useState(''),
+  const [writing, pen] = useState(!!half),
+    [words, write] = useState(half?.words ?? ''),
     [failed, fail] = useState(''),
     [dismissed, hide] = useState(''),
     [skipped, skip] = useState(false);
@@ -103,7 +107,7 @@ export function Diary({
     (text) => {
       if (mode.current === 'gecmis') teller.current?.(text, 'Ses', false);
     },
-    { names },
+    { names, slot: () => mode.current },
   );
   function speak() {
     if (state === 'idle' || state === 'error') mode.current = open ? 'gecmis' : 'gun';
@@ -112,9 +116,8 @@ export function Diary({
   /** To the main card, from anywhere: what is said now is about them, and not about today. */
   function add() {
     setTelling(true);
-    if (mute) return type();
-    mode.current = 'gecmis';
-    void voice.start();
+    // It is only opened; nothing is listened to before the microphone is pressed.
+    if (mute) type();
   }
   function drop() {
     voice.cancel();
@@ -141,6 +144,7 @@ export function Diary({
     write('');
     fail('');
     pen(false);
+    saying('', '');
     setTelling(false);
     hide('');
   }
@@ -210,7 +214,10 @@ export function Diary({
             rows={open ? 9 : 4}
             maxLength={open ? 60000 : 16000}
             value={words}
-            onChange={(e) => write(e.target.value)}
+            onChange={(e) => {
+              write(e.target.value);
+              saying(open ? 'gecmis' : 'gun', e.target.value, true);
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) keep();
               if (e.key === 'Escape') pen(false);

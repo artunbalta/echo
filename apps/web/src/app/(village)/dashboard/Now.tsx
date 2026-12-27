@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Check, Mail, MailOpen, Mic, Play, X } from 'lucide-react';
+import { Check, Mail, MailOpen, MessageCircle, Mic, Play, X } from 'lucide-react';
 import type { Ahead, Card, Sum } from './ahead';
 import type { Item, Profile } from './memory';
 import type { Wish } from './hear';
@@ -171,7 +171,7 @@ export function Now({ news: found, rules, where, hush, hang, going, weigh, wall,
       {asks.length > 0 && (
         <>
           <h3 className="nowHead">Açıklanması gerekenler</h3>
-          <ul className="nowAsks">{asks.map((a) => <li key={a.id}><button onClick={() => reply(a.id)} title="Sesle cevapla"><Mic /><span>{a.text}</span></button><button title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => deaf('soru.' + a.id)}><X /></button></li>)}</ul>
+          <ul className="nowAsks">{asks.map((a) => <li key={a.id}><button onClick={() => reply(a.id)} title="Cevapla"><MessageCircle /><span>{a.text}</span></button><button title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => deaf('soru.' + a.id)}><X /></button></li>)}</ul>
         </>
       )}
       {hang && <><h3 className="nowHead">Vaktin yetmiyor</h3><Hang c={hang} now={now} open={go} watch={() => weigh(hang.id)} deaf={() => deaf('karar.' + hang.id)} /></>}

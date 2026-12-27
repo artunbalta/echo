@@ -193,13 +193,14 @@ export async function transcribeAll(blobs: Blob[], names: string[]): Promise<str
     await context.close();
   }
 }
-export async function transcribe(blob: Blob, turkish = false): Promise<string> {
+/** One piece of it. The names it may meet are told here too: a name nobody told it of is the word it gets wrong most (C166). */
+export async function transcribe(blob: Blob, turkish = false, names: string[] = []): Promise<string> {
   const context = new AudioContext({ sampleRate: 16000 });
   try {
     const pcm = await samples(context, blob);
     const { text } = await local(turkish ? 'whisper&lang=tr' : 'whisper', {
       body: pcm,
-      headers: { 'Content-Type': 'audio/pcm' },
+      headers: { 'Content-Type': 'audio/pcm', ...(names.length ? { 'x-forenod-names': encodeURIComponent(names.join(', ').slice(0, 480)) } : {}) },
     });
     if (!text) throw Error('Kayıtta konuşma algılanmadı.');
     return text;

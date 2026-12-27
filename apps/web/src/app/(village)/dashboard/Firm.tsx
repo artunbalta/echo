@@ -5,6 +5,7 @@ import { Busy, Deals } from './FirmDeals';
 import { firmMap } from './mates';
 import { Graph } from './Graph';
 import { me as centre } from './memory';
+import { named } from './dealsays';
 import { Say } from './Say';
 import { said as wrong } from './Settings';
 import type { Invite, Order } from './useFirm';
@@ -133,7 +134,7 @@ export function Firm({ c, own, now, sample, invite, decline, order, name, words,
         {!who && !unit && !sample && (
           <div className="firmTell">
             <textarea ref={box} rows={text.length > 160 ? 6 : 3} maxLength={4000} value={text} onChange={(e) => write(e.target.value)} aria-label="Şirkete söyle" placeholder={asked || 'İşte ne oldu?'} />
-            <div><Say done={(s) => write((t) => (t.trim() ? t.trim() + ' ' : '') + s + '.')} /><button className="solid" disabled={busy || !text.trim()} onClick={() => void tell(false)}>{mine?.unit ? unitName(c, mine.unit) + ' duysun' : 'Herkes duysun'}</button>{mine?.unit && <button disabled={busy || !text.trim()} onClick={() => void tell(true)}>Herkes duysun</button>}{words?.text && <button onClick={() => { write(''); words.used(); }}>Vazgeç</button>}</div>
+            <div><Say done={(s) => write((t) => (t.trim() ? t.trim() + ' ' : '') + s + '.')} names={() => named(c, own, now)} /><button className="solid" disabled={busy || !text.trim()} onClick={() => void tell(false)}>{mine?.unit ? unitName(c, mine.unit) + ' duysun' : 'Herkes duysun'}</button>{mine?.unit && <button disabled={busy || !text.trim()} onClick={() => void tell(true)}>Herkes duysun</button>}{words?.text && <button onClick={() => { write(''); words.used(); }}>Vazgeç</button>}</div>
             <small>{words?.text ? 'Söylenmeden önce bak, istemediğini sil. ' : ''}{c.reads ? 'Söylediğini Forenod okur. ' : ''}{near.length > 0 && 'Birime söylediğini yalnız ' + (near.length > 1 ? near.slice(0, -1).join(', ') + ' ve ' + near.at(-1) : near[0]) + ' duyar.'}</small>
           </div>
         )}

@@ -10,6 +10,10 @@ export const due = (c: Cut, now: number) => (now - c.since > LEAST && now - c.lo
 /** What the program hears in a silence: the last lines of the films it learned from. */
 export const honest = (s: string) => s.replace(/\s*([Aa]ltyaz[ıi]\s*:?\s*m\.? ?k\.?|\[[^\]]*\]|\([^)]*müzi[^)]*\)|[iİ]zlediğiniz için teşekkür(ler| ederim| ederiz)?|(?:videoyu )?beğen(?:ip|meyi|i)?(?: butonuna| tuşuna)?[^.!?]{0,40}(?:unutmayın|basın|tıklayın)|abone olmayı unutmayın|bir sonraki videoda görüşmek üzere)[.!…]*\s*/gi, ' ').replace(/\s+/g, ' ').trim();
 
+/** Where nothing can be made out, a listener who was told the names says the names: three or more of them, in the order they were given, and nothing else. */
+export function parroted(s: string, names: string[]): boolean {
+  const flat = (x: string) => ' ' + x.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\d]+/gu, ' ').trim() + ' ', said = flat(s); return said.trim() !== '' && flat(names.join(' ')).includes(said) && names.filter((n) => said.includes(flat(n))).length > 2;
+}
 /** Pieces put side by side. A piece that begins with a capital begins a sentence, even where the one before was left without its stop: otherwise its first word looks like a name. */
 export const sew = (pieces: string[]) => pieces.filter(Boolean).reduce((a, b) => (!a ? b : a + (/[.!?…,;:]$/.test(a) || !/^\p{Lu}/u.test(b) ? ' ' : '. ') + b), '');
 
