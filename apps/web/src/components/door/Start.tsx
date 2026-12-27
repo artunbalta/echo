@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { sayIn, type Lang } from '@/lib/say';
 import { Right } from '@/components/landing/Past';
 import { DESK } from '@/lib/desk/plans';
@@ -11,8 +12,8 @@ export type Way = 'up' | 'in' | 'lost' | 'new';
  * The door to a desk (C151): a name, an address, a password, and they are at it. The same place for coming back, and for a password that was
  * forgotten. `token` is what the letter brought.
  */
-export default function Start({ lang, way: first, token, invite }: { lang: Lang; way: Way; token?: string; /** The company an invitation is for. */ invite?: { code: string; name: string } }) {
-  const t = sayIn(lang), [way, go] = useState<Way>(first), [busy, work] = useState(false), [bad, setBad] = useState(''), [sent, send] = useState('');
+export default function Start({ lang, way, token, invite }: { lang: Lang; way: Way; token?: string; /** The company an invitation is for. */ invite?: { code: string; name: string } }) {
+  const t = sayIn(lang), [busy, work] = useState(false), [bad, setBad] = useState(''), [sent, send] = useState('');
   const why: Record<string, string> = {
     ad: t('What shall we call you?', 'Sana ne diyelim?'),
     posta: t('That address doesn’t look right.', 'Bu adres doğru görünmüyor.'),
@@ -25,7 +26,8 @@ export default function Start({ lang, way: first, token, invite }: { lang: Lang;
     kapali: t('Accounts are closed for the moment.', 'Hesaplar şu an kapalı.'),
     ag: t('No connection. Try again.', 'Bağlantı yok. Yeniden dene.'),
   };
-  const turn = (to: Way) => { setBad(''); send(''); go(to); };
+  /** Coming back and coming for the first time are two addresses, and an invitation goes with them. */
+  const at = (to: 'up' | 'in' | 'lost') => { const q = [to === 'in' ? 'in' : to === 'lost' ? 'unuttum' : '', invite && 'davet=' + encodeURIComponent(invite.code)].filter(Boolean).join('&'); return '/start' + (q && '?' + q); };
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); if (busy) return;
     const f = new FormData(e.currentTarget), of = (k: string) => String(f.get(k) ?? '');
@@ -44,12 +46,12 @@ export default function Start({ lang, way: first, token, invite }: { lang: Lang;
       <div className="rise" role="status">
         <p className={p.says}>{t('Look in your inbox.', 'Gelen kutuna bak.')}</p>
         <p className={p.note} style={{ marginTop: 14 }}>{t(`If ${sent} has an account, a link is on its way. It works for an hour.`, `${sent} adresinin bir hesabı varsa bağlantı yolda. Bir saat geçerli.`)}</p>
-        <div className={p.actions}><button type="button" className="link" onClick={() => turn('in')}>{t('Back to signing in', 'Girişe dön')}</button></div>
+        <div className={p.actions}><Link className="link" href={at('in')}>{t('Back to signing in', 'Girişe dön')}</Link></div>
       </div>
     );
   return (
     <div>
-      <form className={p.start} onSubmit={submit} key={way}>
+      <form className={p.start} onSubmit={submit}>
         {way === 'up' && <label className={p.field}><span>{t('Your name', 'Adın')}</span><input name="name" required maxLength={48} autoComplete="name" autoFocus /></label>}
         {way !== 'new' && <label className={p.field}><span>{t('Your email', 'E-postan')}</span><input name="mail" type="email" required autoComplete={way === 'up' ? 'email' : 'username'} autoFocus={way !== 'up'} /></label>}
         {way !== 'lost' && <label className={p.field}><span>{way === 'new' ? t('New password', 'Yeni şifren') : t('Password', 'Şifre')}{way !== 'in' && <small> · {t('at least 8 characters', 'en az 8 karakter')}</small>}</span><input name="password" type="password" required minLength={way === 'in' ? 1 : 8} autoComplete={way === 'in' ? 'current-password' : 'new-password'} /></label>}
@@ -59,8 +61,8 @@ export default function Start({ lang, way: first, token, invite }: { lang: Lang;
         </button>
       </form>
       <div className={p.startWays}>
-        {way === 'up' ? <button type="button" className="link" onClick={() => turn('in')}>{t('I have an account', 'Hesabım var')}</button> : <button type="button" className="link" onClick={() => turn('up')}>{t('I’m new here', 'Yeniyim')}</button>}
-        {way === 'in' && <button type="button" className="link" onClick={() => turn('lost')}>{t('I forgot my password', 'Şifremi unuttum')}</button>}
+        {way === 'up' ? <Link className="link" href={at('in')}>{t('I have an account', 'Hesabım var')}</Link> : <Link className="link" href={at('up')}>{t('I’m new here', 'Yeniyim')}</Link>}
+        {way === 'in' && <Link className="link" href={at('lost')}>{t('I forgot my password', 'Şifremi unuttum')}</Link>}
       </div>
       {way === 'up' && <p className="note" style={{ marginTop: 18 }}>{!invite && t(`Your first ${DESK.free.credits} tellings are free. `, `İlk ${DESK.free.credits} anlatışın ücretsiz. `)}{t('What you tell is kept in your account and sent to an AI service to be understood. You can take it all with you or delete it, any time. ', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. İstediğin an hepsini alabilir ya da silebilirsin. ')}<a href="/privacy">{t('Privacy', 'Gizlilik')}</a>{' · '}<a href="/terms">{t('Terms', 'Koşullar')}</a></p>}
     </div>
