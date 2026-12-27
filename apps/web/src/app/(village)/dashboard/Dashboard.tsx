@@ -1,6 +1,7 @@
 'use client';
 import { Diary } from './Diary';
 import { Asking } from './Ask';
+import { hearBy } from './far';
 import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
@@ -390,6 +391,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       }
       // On their own computer the desk is also a file, and any browser there opens onto the same person.
       signedIn(guest ? null : given, { elsewhere: (theirs) => void persist(join(theirs, personal.current)!, false), trouble: setTrouble });
+      hearBy(!guest && !!given?.ear);
       readBy(!guest && !!given?.reader, (used) => {
         know((m) => m && { ...m, used: used ?? DESK[m.plan].credits ?? m.used });
         if (used === null) alertUser('Kredin bitti. Anlattıkların saklanıyor.');

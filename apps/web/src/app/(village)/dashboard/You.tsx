@@ -7,7 +7,7 @@ import { saying, type Half } from './place';
 import type { End } from './Now';
 import type { Opened } from './seal';
 import type { Voice } from './useVoice';
-import { whose } from './voice';
+import { asks as whose, why } from './far';
 import { online } from './account';
 
 /** A part of the card, the day, or one of the things to be cleared up. */
@@ -72,7 +72,7 @@ export function You({ profile, line, voice, at, turn, say, write, asks, hush, am
             </form>
           ) : (
             <>
-              <p>{voice.said || (active ? 'Dinliyorum…' : state === 'working' ? 'Baştan, dikkatle dinliyorum…' : state === 'waiting' ? (voice.way === 'pack' ? 'Türkçe ses paketi iniyor. Bir kez gerekiyor.' : 'Mikrofon açılıyor…') : state === 'asking' ? 'Sesini ' + whose() + ' yazıya çevirecek. ' + (online() ? 'Yazısı hesabına yazılır.' : 'Yazısı yalnız bu tarayıcıda kalır.') : voice.error)}</p>
+              <p>{voice.said || (active ? 'Dinliyorum…' : state === 'working' ? 'Baştan, dikkatle dinliyorum…' : state === 'waiting' ? (voice.way === 'pack' ? 'Türkçe ses paketi iniyor. Bir kez gerekiyor.' : 'Mikrofon açılıyor…') : state === 'asking' ? whose(voice.way) + '. ' + why(voice.way, online() ? 'Yazısı hesabına yazılır.' : 'Yazısı yalnız bu tarayıcıda kalır.') : voice.error)}</p>
               {active && voice.said && <small>Dinliyorum · {Math.floor(voice.seconds / 60)}:{String(voice.seconds % 60).padStart(2, '0')}</small>}
               <div>{state === 'asking' && <button className="solid" onClick={voice.agree}>Konuş</button>}{state === 'error' && <button className="solid" onClick={() => say(id)}>Tekrar dene</button>}{(state === 'asking' || state === 'error') && <button onClick={() => type(id)}>Yaz</button>}{!busy && <button onClick={() => { voice.cancel(); turn(''); }}>Vazgeç</button>}</div>
             </>

@@ -9113,3 +9113,22 @@ ElevenLabs against the browser: 7.9 fewer (95%: 4.8 to 12.4). Against turbo: 1.3
 may log it for up to 30 days when it looks into a fault or abuse unless that is switched off, and its agreement forbids training on it. All of Ultra would be about $7 there. But the limit is for everybody on the site together: 10 requests a minute, 100 a day and, by its page, two hours of sound a day. That is enough for a beginning and not for many people, so whatever is built on it goes back to the browser's hearing when the day's share is gone.
 
 Nothing is built. Whichever it is, the privacy page says first that the voice leaves the device and where it goes.
+
+## C168 — On the live site Groq listens, for whoever says yes; the browser stands behind it
+
+**What it does.** Somebody signed in who presses the microphone is asked once: Groq will write it down, we do not keep the recording, the names on their desk go with it so that they are spelled right. After a yes what they say is recorded in the page, goes through our server (`/api/masa/dinle`) to the same open Whisper turbo as on one's own computer (C167),
+and comes back as words. Nothing of the recording is written anywhere by us, not in a log either. The server sends the recording, the language and the names, and not whose they are. In Settings they can leave it to their browser alone, and then nothing goes to us.
+
+**One telling, one listening.** Beside the page a telling is cut at every breath, so that the words come while it is told. The account at Groq has a hundred requests a day for all of us together, and cut like that five tellings would use them up. So here it is one recording, cut only at a breath after four minutes, or before it gets too heavy to send (`LONG` in `ear.ts`).
+
+**The words while they speak.** In Chrome and Edge on a computer the browser writes along from the same microphone and shows its words, as before; they are replaced by Groq's at the end, unless most of the recording is missing from those. On a phone and in Safari only one of the two is given the microphone, so there the screen says that it listens and the words come when they finish.
+
+**When Groq cannot.** Before the microphone opens the server says whether there is room: 95 a day for everybody (`FORENOD_EAR_DAILY`), 12 a day for one person on Free, 30 on a plan, and a question asked aloud stops at three fifths of the day so that tellings keep the rest. Without room the browser listens. A full minute is waited out. If Groq fails after they have spoken, the browser's words stand;
+where there were none the recording is kept in the page and one press tries again. When Groq says its day is full, nobody is sent there for the rest of that hour.
+
+**At home nothing changes.** On one's own computer the listener is off, whatever keys are in the file: `earOn` wants a deployment, and `far` never says yes on localhost.
+
+**Tried** in a real Chrome with an invented sentence as the microphone, against a stand-in that answered, was full for a minute, full for the day and broken, and twice against Groq itself, at the width of a phone and of a computer: "Tolga ile Kırık Ev sergisini konuştuk, Seda afişi çizecekmiş", right to the letter, about a third of a second after the end.
+Trying it found that the screen said the voice stays on the device while Google was listening; it says whose ear it is now. Not tried: a real phone, a real person's voice, and a telling longer than four minutes.
+
+It is on where `GROQ_API_KEY` is set on the deployment. The privacy page changes with it, so that it says what is so either way.

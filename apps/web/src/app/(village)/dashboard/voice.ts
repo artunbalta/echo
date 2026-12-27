@@ -8,13 +8,13 @@ import { nearby } from './nearby';
 
 type Result = { isFinal: boolean; 0: { transcript: string } };
 export interface Recogniser {
-  lang: string; continuous: boolean; interimResults: boolean; processLocally?: boolean; start(): void; stop(): void; abort(): void;
+  lang: string; continuous: boolean; interimResults: boolean; processLocally?: boolean; start(track?: MediaStreamTrack): void; stop(): void; abort(): void;
   onresult: ((e: { results: ArrayLike<Result> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null;
 }
 type Options = { langs: string[]; processLocally: boolean; quality?: string };
 type Maker = { new (): Recogniser; available?: (o: Options) => Promise<string>; install?: (o: Options) => Promise<boolean> };
-/** `near` the program on this computer, `device` the browser without sending it, `pack` the same after one download, `browser` its maker's service, `none` only the keyboard, `ask` not known until somebody speaks. */
-export type Way = 'near' | 'device' | 'pack' | 'browser' | 'none' | 'ask';
+/** `cloud` the listener of the live site (`far.ts`), `near` the program on this computer, `device` the browser without sending it, `pack` the same after one download, `browser` its maker's service, `none` only the keyboard, `ask` not known until somebody speaks. */
+export type Way = 'cloud' | 'near' | 'device' | 'pack' | 'browser' | 'none' | 'ask';
 
 const maker = (): Maker | undefined => { const w = globalThis as unknown as { SpeechRecognition?: Maker; webkitSpeechRecognition?: Maker }; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
 const LOCAL: Options = { langs: ['tr-TR'], processLocally: true };
@@ -31,6 +31,9 @@ const agent = () => globalThis.navigator?.userAgent ?? '';
 /** Whose service hears it when it is not the device. */
 export const whose = (ua = agent()) => (/iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrom|Android/.test(ua)) ? 'Apple' : /Edg\//.test(ua) ? 'Microsoft' : 'Google');
 
+/** Whether the browser can show the words while a recording is made of them. On a phone, and in Safari, only one of the two is given the microphone. */
+export const shows = (ua = agent()) => !!maker() && /Chrom(e|ium)\//.test(ua) && !/Android|Mobile|iPhone|iPad/.test(ua);
+
 /** Nouns that end like a verb, and words after which the thought is still going on. */
 const NOUN = /^(adim|yardim|tum|kadim|\w*(et|it)im|hayatim|saatim|sanatim|kanatim)$/, ON = /^(ve|ama|fakat|cunku|ki|diye|gibi|da|de|mi|belki|galiba|sanirim|herhalde|ya|yani|icin|zaman)$/;
 /** What came in pieces, as sentences. Speech arrives without full stops, and the reader needs them: a thought ends at its verb. */
@@ -43,7 +46,7 @@ export function sentences(parts: string[]): string {
 }
 export type Trouble = 'izin' | 'hizmet';
 /** Listens until told to stop. Browsers end it by themselves after a silence, so it is started again; what was heard is kept. */
-export function dictate(o: { local: boolean; say: (text: string) => void; /** What was heard until then comes with it. */ fail: (t: Trouble, heard: string) => void }, make: () => Recogniser = () => new (maker()!)(), android = /Android/.test(agent())) {
+export function dictate(o: { local: boolean; /** The microphone that is open already, where one is (C168): both hear the same. An older browser opens its own. */ track?: MediaStreamTrack; say: (text: string) => void; /** What was heard until then comes with it. */ fail: (t: Trouble, heard: string) => void }, make: () => Recogniser = () => new (maker()!)(), android = /Android/.test(agent())) {
   const kept: string[] = []; let over = false, dead = false, empty = 0, last = 0, now: string[] = [], loose = '', r: Recogniser, done: ((s: string) => void) | null = null;
   const text = () => sentences([...kept, ...now, loose]), close = () => { if (dead) return; dead = true; done?.(text()); };
   const lose = (t: Trouble) => { if (dead) return; const s = text(); if (done) return close(); dead = true; o.fail(t, s); };
@@ -57,7 +60,7 @@ export function dictate(o: { local: boolean; say: (text: string) => void; /** Wh
       kept.push(...now, ...(loose ? [loose] : [])); now = []; loose = ''; if (over) return close(); if (dead) return;
       if (!any && Date.now() - began < 500 && ++empty > 3) return lose('hizmet'); run();
     };
-    try { r.start(); } catch { lose('hizmet'); }
+    try { if (o.track) r.start(o.track); else r.start(); } catch { lose('hizmet'); }
   };
   run();
   return {

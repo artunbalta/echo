@@ -58,5 +58,6 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 ## Bilinen sınırlar
 
 - Gerçek telefonda (iOS, Android) denenmedi; yalnız telefon genişliğinde tarayıcıda.
+- Canlıda Groq dinliyor (C168): herkesin toplamı günde 95 kayıt. Dolunca tarayıcı dinler; o iki kat yanlış duyar. Telefonda ve Safari'de sözler konuşurken değil bitince görünür.
 - "Vaktin yetmiyor", "Dışarıda değişen" ve "Taşınma" yalnız uydurma günlüklerle ölçüldü.
 - İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.

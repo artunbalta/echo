@@ -6,7 +6,10 @@
 export type Cut = { spoke: boolean; since: number; loud: number };
 /** Where to cut: at a breath, once there is enough to understand; and at the latest before the piece gets too long to wait for. */
 export const LEAST = 5000, BREATH = 550, MOST = 24000;
-export const due = (c: Cut, now: number) => (now - c.since > LEAST && now - c.loud > BREATH) || now - c.since > MOST;
+/** How long a piece may be. Beside the page it is short, so that the words come while they are said; what is sent away is one piece for a telling, or a few for a very long one (C168). */
+export type Pace = { least: number; most: number; /** No heavier than this. */ bytes?: number };
+export const LONG: Pace = { least: 240_000, most: 540_000, bytes: 3_600_000 };
+export const due = (c: Cut, now: number, p: Pace = { least: LEAST, most: MOST }, heavy = 0) => (now - c.since > p.least && now - c.loud > BREATH) || now - c.since > p.most || heavy > (p.bytes ?? Infinity);
 /** What the program hears in a silence: the last lines of the films it learned from. */
 export const honest = (s: string) => s.replace(/\s*([Aa]ltyaz[ıi]\s*:?\s*m\.? ?k\.?|\[[^\]]*\]|\([^)]*müzi[^)]*\)|[iİ]zlediğiniz için teşekkür(ler| ederim| ederiz)?|(?:videoyu )?beğen(?:ip|meyi|i)?(?: butonuna| tuşuna)?[^.!?]{0,40}(?:unutmayın|basın|tıklayın)|abone olmayı unutmayın|bir sonraki videoda görüşmek üzere)[.!…]*\s*/gi, ' ').replace(/\s+/g, ' ').trim();
 
@@ -21,26 +24,30 @@ export const sew = (pieces: string[]) => pieces.filter(Boolean).reduce((a, b) =>
 export const once = (s: string) => s.replace(/(\S[^.!?…]{2,90}?[.!?…,]?)(?:\s+\1){2,}/giu, '$1');
 /** The second hearing is believed unless it lost a good part of what was said, or made up more than was. */
 export const better = (live: string, again: string) => { const a = live.length, b = again.length; return b > 0 && (a < 40 || (b > a * 0.6 && b < a * 1.6)) ? again : live; };
-export type Ear = { stop: () => Promise<string>; cancel: () => void };
+export type Ear = { stop: () => Promise<string>; /** What could not be written is tried once more; the recording is still there. */ retry: () => Promise<string>; cancel: () => void };
 /** `write` turns one piece into words; `say` is given everything so far whenever there is more of it. */
-export function listenLong(stream: MediaStream, write: (b: Blob) => Promise<string>, say: (text: string) => void, again?: (all: Blob[]) => Promise<string>): Ear {
+export function listenLong(stream: MediaStream, write: (b: Blob) => Promise<string>, say: (text: string) => void, again?: (all: Blob[]) => Promise<string>, pace?: Pace): Ear {
   type Piece = { blob: Blob; text?: string };
   const pieces: Piece[] = [], ctx = new AudioContext(), heard = ctx.createAnalyser(), wave = new Float32Array(1024); heard.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(heard); void ctx.resume();
   let queue: Promise<void> = Promise.resolve(), over = false, floor = 0.01, rec: MediaRecorder, cut: Cut, parts: Blob[];
   const text = () => sew(pieces.map((p) => p.text ?? ''));
   const put = async (p: Piece) => { try { p.text = honest(await write(p.blob)); } catch (e) { if (e instanceof Error && /konuşma algılanmadı/.test(e.message)) p.text = ''; } if (!over || p.text) say(text()); };
-  const begin = () => { const mine: Blob[] = (parts = []), r = (rec = new MediaRecorder(stream)); r.ondataavailable = (e) => { if (e.data.size) mine.push(e.data); }; r.start(); cut = { spoke: false, since: performance.now(), loud: performance.now() }; };
+  const begin = () => { const mine: Blob[] = (parts = []), r = (rec = new MediaRecorder(stream, pace?.bytes ? { audioBitsPerSecond: 32000 } : undefined)); r.ondataavailable = (e) => { if (e.data.size) mine.push(e.data); }; if (pace?.bytes) r.start(5000); else r.start(); cut = { spoke: false, since: performance.now(), loud: performance.now() }; };
   const end = (r: MediaRecorder, c: Cut, mine: Blob[]) => new Promise<void>((ok) => { r.onstop = () => { if (c.spoke) { const p: Piece = { blob: new Blob(mine, { type: r.mimeType }) }; pieces.push(p); queue = queue.then(() => put(p)); } ok(); }; if (r.state === 'recording') r.stop(); else ok(); });
   begin();
   const clock = setInterval(() => {
     heard.getFloatTimeDomainData(wave); let s = 0; for (const x of wave) s += x * x; const loud = Math.sqrt(s / wave.length), now = performance.now(); floor = Math.min(floor * 1.003 + 1e-6, Math.max(0.0008, loud));
     if (loud > Math.max(0.006, floor * 3)) { cut.loud = now; cut.spoke = true; }
+    // Some browsers do not let the page measure what the microphone hears. Then it counts as said.
+    if (ctx.state !== 'running') { cut.loud = now; cut.spoke = true; }
     // The next one is started before this one ends, so that no syllable falls between them.
-    if (due(cut, now)) { const r = rec, c = cut, mine = parts; begin(); void end(r, c, mine); }
+    if (due(cut, now, pace, pace?.bytes ? parts.reduce((n, b) => n + b.size, 0) : 0)) { const r = rec, c = cut, mine = parts; begin(); void end(r, c, mine); }
   }, 60);
   const close = () => { over = true; clearInterval(clock); stream.getTracks().forEach((t) => t.stop()); void ctx.close(); };
+  const rest = async () => { for (const p of pieces) if (p.text === undefined) await put(p); if (pieces.some((p) => p.text === undefined)) throw Object.assign(Error('Sesinin bir bölümü yazıya çevrilemedi.'), { text: text() }); return text(); };
   return {
-    stop: async () => { clearInterval(clock); await end(rec, cut, parts); close(); await queue; for (const p of pieces) if (p.text === undefined) await put(p); if (pieces.some((p) => p.text === undefined)) throw Object.assign(Error('Sesinin bir bölümü yazıya çevrilemedi.'), { text: text() });
+    retry: rest,
+    stop: async () => { clearInterval(clock); await end(rec, cut, parts); close(); await queue; await rest();
       // All of it once more, by the one that takes its time: a name cut in the middle is whole again.
       if (!again || !pieces.length) return text(); try { return better(text(), once(honest(await again(pieces.map((p) => p.blob))))); } catch { return text(); } },
     cancel: () => { rec.onstop = null; close(); },

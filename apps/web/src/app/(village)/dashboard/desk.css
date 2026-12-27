@@ -1733,6 +1733,8 @@
 .forenodDesk .deskMain:has(.begin) .askForenod, .forenodDesk .deskMain:has(.begin) .graphAdd, .forenodDesk .deskMain:has(.begin) .mapNode { visibility: hidden; }
 .forenodDesk .telling .diaryMessage { width: min(560px, calc(100vw - 32px)); align-items: flex-start; }
 .forenodDesk .telling .hearing { max-height: 5.6em; font-size: 16px; }
+/* On a phone the button stands beside it. */
+@media (max-width: 929px) { .forenodDesk .telling .diaryMessage { width: min(560px, calc(100vw - 98px)); } }
 .forenodDesk .diaryMessage .topics { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 7px 0 9px; font-size: 13px; color: #6f6f6f; }
 .forenodDesk .topics span { transition: color 0.5s; }
 .forenodDesk .topics .lit { color: #f1c09e; }

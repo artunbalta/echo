@@ -17,7 +17,11 @@
  */
 export function fromHere(req: Request): boolean {
   const type = (req.headers.get("content-type") ?? "").toLowerCase();
-  if (!type.startsWith("application/json")) return false;
+  return type.startsWith("application/json") && ours(req);
+}
+
+/** The second check by itself, for a body that is a recording: that too is a type no page may send elsewhere without asking. */
+export function ours(req: Request): boolean {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") return false;
   const origin = req.headers.get("origin");

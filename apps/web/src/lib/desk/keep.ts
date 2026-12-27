@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { clientIp, hashIp } from '@/lib/rateLimit';
 import { back, secret, type Back, type Person } from './back';
+import { earOn } from './hearing';
 import { arrived, current, sells } from './paid';
 import { DESK, LISTEN, type Me } from './plans';
 import { taken, unseal } from './session';
@@ -64,8 +65,10 @@ export async function asking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan
 }
 
 /** What reading cost, written down for them and for all together (C158), also where the reading failed: it was paid for. Not being able to write it down stops nobody. */
-export async function book(db: Pick<Back, 'hit'>, p: Pick<Person, 'id'>, u: Use, now = Date.now(), chance = Math.random()): Promise<void> {
-  const n = Math.min(200, tenths(microsOf(u), chance));
+export const book = (db: Pick<Back, 'hit'>, p: Pick<Person, 'id'>, u: Use, now = Date.now(), chance = Math.random()): Promise<void> => bill(db, p, microsOf(u), now, chance);
+/** The same for what is not counted in words: listening (C168). */
+export async function bill(db: Pick<Back, 'hit'>, p: Pick<Person, 'id'>, micros: number, now = Date.now(), chance = Math.random()): Promise<void> {
+  const n = Math.min(200, tenths(micros, chance));
   await Promise.all(Array.from({ length: n }, () => [hidden(p.id), 'hepsi'].map((k) => db.hit('masa-para', k, month(now)).catch(() => 0))).flat());
 }
 /** Dollars, this month: their own, and everybody's. */
@@ -91,5 +94,5 @@ export async function kept(db: Back, id: string, profile: unknown, rev: number):
 }
 export async function about(db: Back, who: Person, reader: boolean): Promise<Me> {
   const p = await arrived(db, who), cost = DESK[p.plan].credits === null ? await spent(db, p).catch(() => undefined) : undefined;
-  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, asked: p.asked, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, ear: earOn(), asked: p.asked, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
 }

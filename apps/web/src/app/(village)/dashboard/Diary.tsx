@@ -6,7 +6,7 @@ import { TOPICS, type Past, type Topic } from './past';
 import { online } from './account';
 import { saying, type Half } from './place';
 import { useVoice } from './useVoice';
-import { whose } from './voice';
+import { asks, during, why } from './far';
 import type { Card } from './ahead';
 import type { End } from './Now';
 
@@ -248,14 +248,12 @@ export function Diary({
                       ? 'Türkçe ses paketi iniyor. Bir kez gerekiyor.'
                       : 'Mikrofon açılıyor…'
                     : state === 'asking'
-                      ? 'Sesini ' + whose() + ' yazıya çevirecek'
+                      ? asks(voice.way)
                       : voice.error}
             </strong>
             {active && (
               <small>
-                {voice.way === 'browser'
-                    ? 'Sesini ' + whose() + ' yazıya çeviriyor. ' + (online() ? 'Yazısı hesabına yazılıyor.' : 'Yazısı bu tarayıcıda kalıyor.')
-                    : 'Sesin bu cihazdan çıkmıyor.'}
+                {during(voice.way, online() ? 'Yazısı hesabına yazılıyor.' : 'Yazısı bu tarayıcıda kalıyor.')}
               </small>
             )}
             {active && story && (
@@ -270,7 +268,7 @@ export function Diary({
             )}
             {state === 'asking' && (
               <>
-                <small>Bu tarayıcı bunu cihazın içinde yapamıyor. {online() ? 'Yazısı hesabına yazılır.' : 'Yazısı yalnız bu tarayıcıda kalır.'} Bir kez soruyorum.</small>
+                <small>{why(voice.way, online() ? 'Yazısı hesabına yazılır.' : 'Yazısı yalnız bu tarayıcıda kalır.')} <a href="/privacy#voice" target="_blank">Gizlilik</a></small>
                 <div className="flexLine">
                   <button onClick={voice.agree}>Konuş</button>
                   <button onClick={type}>Yaz</button>

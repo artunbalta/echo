@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Download, LogOut, Trash2 } from 'lucide-react';
 import { COMPANIES, DESK, dollars, renews, share, type Buy, type Me } from '@/lib/desk/plans';
 import { tell, toStripe } from './account';
+import { choice, choose, type Choice } from './far';
 
 /** What went wrong, in a sentence somebody can do something with. */
 export const WRONG: Record<string, string> = {
@@ -68,6 +69,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
     const r = await tell(make(new FormData(form))); work(false);
     if (!r.ok) return say({ at, text: said(r.error) }); if (r.data.me) know(r.data.me); say({ at, text: done }); if (at === 'sifre') form.reset();
   }
+  const [ear, turnTo] = useState<Choice | null>(null); useEffect(() => turnTo(choice()), []);
   const line = (at: string) => note?.at === at && <small role="status">{note.text}</small>;
   return (
     <div className="sheet settings">
@@ -90,7 +92,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
               <h2>Plan</h2>
               <div className="plan">
                 <strong>{plan.name}{plan.month > 0 && <small> · ayda {dollars(plan.month)}</small>}</strong>
-                {left === null ? <><span>Kredi sınırın yok.</span>{me.spent && <span>Bu ay okumanın bize tuttuğu: seninki {money(me.spent.mine)}, herkesinki {money(me.spent.all)}.</span>}</> : (
+                {left === null ? <><span>Kredi sınırın yok.</span>{me.spent && <span>Bu ay okumanın ve dinlemenin bize tuttuğu: seninki {money(me.spent.mine)}, herkesinki {money(me.spent.all)}.</span>}</> : (
                   <>
                     <span>{plan.once ? (left ? `Ücretsiz ${left} anlatışın kaldı.` : 'Ücretsiz anlatışların bitti.') : `Bu ay ${left} anlatışın kaldı. ${back} günü ${plan.credits} olur.`}</span>
                     <i className="meter"><i style={{ width: share(me) + '%' }} /></i>
@@ -152,6 +154,15 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
               </form>
             </>
           )}
+        </>
+      )}
+      {me?.ear && !sample && (
+        <>
+          <h2>Sesin</h2>
+          <p>{ear === 'tarayici' ? 'Sesini yalnız tarayıcın yazıya çeviriyor. Daha çok yanlış duyar.' : 'Sesini Groq yazıya çeviriyor. Kaydını saklamıyoruz.'} <a href="/privacy#voice" target="_blank">Gizlilik</a></p>
+          <div className="flexLine">
+            {(['groq', 'tarayici'] as const).map((c) => <button key={c} className={(ear === 'tarayici') === (c === 'tarayici') ? 'solid' : 'subtle'} aria-pressed={(ear === 'tarayici') === (c === 'tarayici')} onClick={() => { choose(c); turnTo(c); }}>{c === 'groq' ? 'Groq' : 'Yalnız tarayıcım'}</button>)}
+          </div>
         </>
       )}
       <h2>Verilerin</h2>

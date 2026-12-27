@@ -4,6 +4,7 @@ import { here } from '@/server/lang';
 import { site } from '@/server/api';
 import { me, Paper } from '@/components/Site';
 import { readerOn } from '@/lib/desk/cloud';
+import { earOn } from '@/lib/desk/hearing';
 import { LEGAL, legalDay } from '@/lib/legal';
 import Blackout from '@/components/check/Blackout';
 import p from '@/components/Paper.module.css';
@@ -74,6 +75,14 @@ export default async function Page() {
       !!env.anthropic || readerOn(),
     ],
     [
+      'Groq',
+      t(
+        'Writes down what you say aloud at your desk, from the recording and the names of the people and places on it. Only if you say yes.',
+        'Masanda sesli söylediğini yazıya çevirir; kaydı ve masandaki kişi ve yer adlarını görür. Yalnız evet dersen.',
+      ),
+      earOn(),
+    ],
+    [
       'ElevenLabs',
       t(
         'Only if you say yes to hearing the villagers: the words they say, and your voice when you speak instead of typing.',
@@ -96,8 +105,8 @@ export default async function Page() {
           <h2>{t('Your desk', 'Masan')}</h2>
           <p>
             {t(
-              'We keep your name, your address, what you told in writing, what was understood from it, how many tellings you used and what reading them cost us. Your password is kept only as a scramble nobody can read back. A copy of your desk is also in the browser you use; signing out takes it away.',
-              'Adını, adresini, anlattıklarının yazısını, onlardan anlaşılanı, kaç anlatış kullandığını ve bunları okumanın bize ne tuttuğunu tutarız. Şifren kimsenin geri okuyamayacağı bir karışım olarak durur. Masanın bir kopyası kullandığın tarayıcıdadır; çıkış yapınca oradan gider.',
+              'We keep your name, your address, what you told in writing, what was understood from it, how many tellings you used and what reading and hearing them cost us. Your password is kept only as a scramble nobody can read back. A copy of your desk is also in the browser you use; signing out takes it away.',
+              'Adını, adresini, anlattıklarının yazısını, onlardan anlaşılanı, kaç anlatış kullandığını ve bunları okuyup dinlemenin bize ne tuttuğunu tutarız. Şifren kimsenin geri okuyamayacağı bir karışım olarak durur. Masanın bir kopyası kullandığın tarayıcıdadır; çıkış yapınca oradan gider.',
             )}
           </p>
           <p>
@@ -106,11 +115,16 @@ export default async function Page() {
               'Anlaşılması için anlattığın ve sorduğun soru Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Yirmi hayat, harita ve öneriler kendi tarayıcında hesaplanır.',
             )}
           </p>
-          <p>
-            {t(
-              'We never get your voice. Your browser turns it into words, on your own device where it can. Where it can’t, it asks you first and then uses the service of whoever made the browser.',
-              'Sesin bize hiç gelmez. Onu yazıya tarayıcın çevirir; yapabiliyorsa cihazının içinde. Yapamıyorsa önce sana sorar, sonra tarayıcıyı yapan şirketin hizmetini kullanır.',
-            )}
+          <p id="voice">
+            {earOn()
+              ? t(
+                  'When you speak, the recording goes through our server to Groq in the United States, whose model turns it into words. The names of the people and places on your desk go with it, so that they are spelled right. We keep the words, never the recording. By its own terms Groq does not learn from it and does not keep it, except for up to 30 days if it has to look into a fault or misuse. On a computer, in Chrome or Edge, the words you see while you speak come from whoever made the browser, or from your own device where it can. If Groq has no room, your browser does all of it. You are asked first, and in Settings you can leave it to your browser alone.',
+                  'Konuştuğunda kaydın sunucumuzdan geçip ABD’deki Groq’a gider, modeli onu yazıya çevirir. Adlar doğru yazılsın diye masandaki kişi ve yer adları da birlikte gider. Biz yazısını tutarız, kaydı hiç tutmayız. Groq kendi koşullarına göre ondan öğrenmez ve onu saklamaz; yalnız bir arızayı ya da kötüye kullanımı incelemesi gerekirse en çok 30 gün tutabilir. Bilgisayarda Chrome ya da Edge ile konuşurken gördüğün sözler tarayıcıyı yapan şirketten gelir, yapabiliyorsa kendi cihazından. Groq’ta yer yoksa hepsini tarayıcın yapar. Önce sana sorulur; Ayarlar’dan yalnız tarayıcına bırakabilirsin.',
+                )
+              : t(
+                  'We never get your voice. Your browser turns it into words, on your own device where it can. Where it can’t, it asks you first and then uses the service of whoever made the browser.',
+                  'Sesin bize hiç gelmez. Onu yazıya tarayıcın çevirir; yapabiliyorsa cihazının içinde. Yapamıyorsa önce sana sorar, sonra tarayıcıyı yapan şirketin hizmetini kullanır.',
+                )}
           </p>
           <p>
             {t(
