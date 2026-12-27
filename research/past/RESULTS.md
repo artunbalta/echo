@@ -91,5 +91,19 @@ Her gün konuşan biri için, kart kesintisi ve sunucu payı içinde, ayda dolar
 
 Yani ayda 5–6 dolar sınırı ancak küçük modelle tutuyor, o da günde yaklaşık yarım saate kadar. **Haiku bu sınavlara henüz girmedi**; yukarıdaki puanlar bu bilgisayardaki 12 milyarlık modelin.
 
+## Bulut modeli, tek okumada (27 Aralık)
+
+Bu bilgisayardaki model her kişi ve yer için ayrı ayrı soruluyor. Daha güçlü bir model aynı metni bir kez okuyup hepsini birden yazabilir mi? Ayrı tutulan üç uzun hikâye, anahtarı görmeden, tek okumada:
+
+| Okuyan | şey (70) | bağ (78) | yanlış ya da çift | anahtarda olmayan bağ |
+|---|---|---|---|---|
+| Bu bilgisayardaki 12 milyarlık model, ilk görüşte | 68 | 67 | 4 | 12 |
+| Claude Haiku 5.5, tek okuma | 70 | 72 | 1 | 0 |
+| Claude Sonnet 5.6, tek okuma | 70 | 72 | 0 | 3 |
+
+Soru metni (`once.md`) önceki yanlışlar bilinerek yazıldı, yani karşılaştırma tam eşit değil. Üç hikâye az. Takvim ve sonuçlar bu yolla sınanmadı. Modeller bir yardımcı programın içinden çalıştı, doğrudan servisten değil.
+
+Haiku üç hikâye (8.588 harf) için düşünmesiyle birlikte 58.753, Sonnet 7.509 parça yazdı. Bundan hesaplanan aylık tutar, ses (Groq, Whisper large-v3, saati 0,111 dolar), sohbet, kart ve sunucu içinde: Haiku ile her gün 15 dakika 3,97, 30 dakika 6,25 dolar; Sonnet ile 7,76 ve 13,31. Geçmişini anlatmak günlük konuşmadan daha yoğundur, yani gerçek tutar daha az olabilir. Hesaptır, fatura değil.
+
 Yeniden saymak: `npx tsx research/past/exam.mts`; bağlar için bir `llama-server` açıp `npx tsx research/past/messy.mts held <port>`
 Uzun hikâyeler `messy.mts long-held <port>`, yanlış duyulan adlar `names.mts`, takvim `plans.mts held <port>`, istekler `goals.mts held http://localhost:4747`, maliyet `cost.mts`.

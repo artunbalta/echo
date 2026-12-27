@@ -1,0 +1,4 @@
+/** What one reading of a long telling by a cloud model finds (`once.md` is what it was asked), counted with the same key: `npx tsx research/past/once.mts <answer.json>`. */
+import { readFileSync } from 'node:fs';
+import { long, mark } from './messy.mts';
+for (const f of process.argv.slice(2)) { const d = JSON.parse(readFileSync(f, 'utf8')), sum = [0, 0, 0, 0, 0, 0]; for (const s of long('long-held')) { const m = mark(s, d[s.id]); [m.nodes, m.allNodes, m.ties, m.allTies, m.never.length + m.twice.length, m.more.length].forEach((n, i) => (sum[i] += n)); console.log(s.id, 'missing', m.missing.join(', '), '| wrong', m.never.join(), m.twice.join(), '| untied', m.untied.join('; ')); } console.log(f.split('/').pop(), `things ${sum[0]}/${sum[1]}, ties ${sum[2]}/${sum[3]}, wrong or double ${sum[4]}, beyond ${sum[5]}, letters written ${readFileSync(f, 'utf8').length}`); }
