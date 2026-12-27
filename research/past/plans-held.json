@@ -1,0 +1,1771 @@
+{
+ "people": [
+  {
+   "id": "meral",
+   "about": "Meral Aksoylu, 52, Eskişehir'de lise matematik öğretmeni, emekliliği yaklaşıyor",
+   "known": [
+    [
+     "Cemil",
+     "eşin"
+    ],
+    [
+     "Ezgi",
+     "kızın"
+    ],
+    [
+     "Nurten",
+     "ablan"
+    ],
+    [
+     "Handan",
+     "okuldan arkadaşın"
+    ],
+    [
+     "Rıfat Bey",
+     "okul müdürün"
+    ],
+    [
+     "Kılıçoğlu Anadolu Lisesi",
+     "çalıştığı okul"
+    ]
+   ],
+   "pages": [
+    {
+     "at": "2026-10-12T21:15",
+     "text": "Bugün okul yine çok gürültülüydü, dokuzuncu sınıflar pazartesiyi bizden beter yaşıyor galiba. Eve gelince mercimek çorbası yaptım, Cemil iki tabak içti, keyfi yerinde. Şey, dizim yine ağrıyor, merdiven inerken falan fena oluyor, sonunda aradım ortopediden randevu aldım, perşembe günü sabah dokuz buçukta. İnşallah ameliyat falan demezler. Ezgi aradı akşamüstü, onun da vizeleri başlıyormuş haftaya, sesi yorgundu kızımın. Handanla da kaç zamandır konuşamıyoruz doğru düzgün, koridorda ayaküstü olmuyor, çarşamba çıkışta dörtte Porsuk kenarındaki kahvede oturalım dedik. Bir de söyleyeyim de içimde kalmasın, şu soru kitabını bitirmek istiyorum artık, yani yıllardır fotokopiyle dağıttığım soruları toplayıp doğru düzgün bir kitap haline getireceğim, bahara kadar bitsin istiyorum. Hava da birden soğudu, kaloriferi yaktık.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "ortoped",
+        "diz",
+        "randevu"
+       ],
+       "day": "2026-10-15",
+       "time": "09:30",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "handan",
+        "kahve"
+       ],
+       "day": "2026-10-14",
+       "time": "16:00",
+       "who": [
+        "Handan"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "kita",
+        "soru"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [
+      "ezgi"
+     ],
+     "not": [
+      "ameliyat",
+      "vize"
+     ]
+    },
+    {
+     "at": "2026-10-16T22:00",
+     "text": "Dün dizimi gösterdim nihayet, kibar bir adamdı doktor, menisküs başlangıcı varmış ama korkulacak bir şey yok dedi, egzersiz verdi bir kağıt dolusu. İçim rahatladı. Kendime de söz verdim, yaza kadar on kilo vereceğim, bu diz bu yükü taşımaz. Handanla da oturduk o gün uzun uzun, iki kahve içtik, meğer o dilekçesini vermiş bile, ocakta Bodrum'a taşınıyorlarmış, şaşırdım kaldım. Eve yürürken düşündüm düşündüm, kararımı verdim, haziranda emekli oluyorum ben de, uzatmayacağım artık. Cemil'e söyledim, hayırlısı dedi, televizyona döndü. Yalnız önce şu yazılı kağıtları var, ayın yirmi altısına kadar notları sisteme girmem lazım, yüz kırk kağıt, bakamıyorum bile yığına. Pazar günü ablam Nurten kahvaltıya geliyor, su böreği istemiş, el açması tabii, hamuru akşamdan yoğururum artık. Dışarıda rüzgar var, çamaşır uçacak.",
+     "new": [
+      {
+       "sort": "hedef",
+       "key": [
+        "kilo"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "emekli"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "takvim",
+       "key": [
+        "not",
+        "yazılı",
+        "kağıt"
+       ],
+       "day": "2026-10-26",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "nurten",
+        "kahvaltı"
+       ],
+       "day": "2026-10-18",
+       "time": null,
+       "who": [
+        "Nurten"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "ortoped",
+        "diz",
+        "randevu"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      },
+      {
+       "key": [
+        "handan",
+        "kahve"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birlikte"
+      }
+     ],
+     "maybe": [
+      "böre",
+      "hamur",
+      "egzersiz"
+     ],
+     "not": [
+      "bodrum"
+     ]
+    },
+    {
+     "at": "2026-10-20T21:50",
+     "text": "Bugün bir garip geçti, sebebini de bilmiyorum. Sabah durakta beklerken yağmur bastırdı, şemsiye evde kalmış tabii. Sınıfta çocuklar sessizdi, hava kapalı olunca onlar da çöküyor, ben de tahtaya bir problem yazıp yarım bıraktım, silgiyle oynadım durdum. Öğle arasında Handan poğaça getirmiş, peynirli, sıcacıktı. Rahmetli annem geldi aklıma, salı günleri elimden tutar pazara götürürdü beni, dönüşte bir külah çekirdek alırdı, o kokuyu hâlâ bilirim. Yani insan elli iki yaşında da annesini özlüyormuş. Akşam Cemil maç izledi, ben çayımı alıp pencerenin önünde oturdum, karşı apartmanın ışıkları bir bir yandı söndü. Canım da bir baklava çekti ki sorma, yok evde. Öyle işte, gözlerim kapanıyor.",
+     "new": [],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "pazar",
+      "baklava"
+     ]
+    },
+    {
+     "at": "2026-10-28T20:40",
+     "text": "Notları son gün gece on birde girdim sisteme, gözüm çıktı ekrana bakmaktan ama bitti çok şükür. Ablamın kahvaltısı kaldı bu arada, o sabah tansiyonu fırlamış, gelemedi, 1 Kasım'a attık, yine pazar. Börekler de bize kaldı, üç gün börek yedik. Yarın Cumhuriyet Bayramı, tören var, sabah dokuzda çocuklarla stadyumda olacağım, yağmasa bari. Bugün derste aklıma bir şey geldi, bu çocuklara matematiği dışarıda anlatsam ya, yani sınıfı alıp Odunpazarı'na götürsem, evlerin açılarını ölçseler, kilimlerde simetri arasalar, çok hoş olur gibi geldi. Koridorda Rıfat Bey durdurdu beni, cuma öğlen odama gelin bir konuşalım Meral Hanım dedi, konu belli herhalde. Cemil de yine araba bakıyor internette, alacakmış da satacakmış da, her sonbahar aynı hikaye, gülüp geçiyorum.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "tören",
+        "bayram",
+        "cumhuriyet"
+       ],
+       "day": "2026-10-29",
+       "time": "09:00",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "fikir",
+       "key": [
+        "odunpazar",
+        "matemati",
+        "simetri"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "rıfat",
+        "müdür"
+       ],
+       "day": "2026-10-30",
+       "time": null,
+       "who": [
+        "Rıfat Bey"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "not",
+        "yazılı",
+        "kağıt"
+       ],
+       "page": 1,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      },
+      {
+       "key": [
+        "nurten",
+        "kahvaltı"
+       ],
+       "page": 1,
+       "state": "ertelendi",
+       "day": "2026-11-01",
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "emekli"
+     ],
+     "not": [
+      "araba"
+     ]
+    },
+    {
+     "at": "2026-11-08T19:30",
+     "text": "Pazar akşamları bana hep bir hüzün çöker, ütü kokusundan herhalde. Müdürle o görüşmeyi yaptık, oturduk karşılıklı yarım saat, beni vazgeçirmeye çalıştı, bir sene daha durun hocam falan dedi, ben de haziran dedim, dönmedim yani sözümden. Soru kitabına da ucundan başladım, kırk soru dizdim bilgisayara. Yirmi dört Kasım'da öğretmenler günü yemeği varmış, okulca, akşam yedi buçukta, ne giyeceğimi bilmiyorum, dolapta hiçbir şey olmuyor. Ezgi önümüzdeki hafta sonu geliyor, çok özledim, sevdiği mantıyı açarım, konuşuruz ana kız. Handan'lar Bodrum'da ev tutmuşlar, fotoğrafını gösterdi, balkondan deniz görünüyor. Ah keşke ben de bir hafta deniz kenarında otursam dedim içimden. Neyse, çay koyayım, Cemil sesleniyor.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "öğretmen",
+        "yeme"
+       ],
+       "day": "2026-11-24",
+       "time": "19:30",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "ezgi"
+       ],
+       "day": "2026-11-14",
+       "time": null,
+       "who": [
+        "Ezgi"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "rıfat",
+        "müdür"
+       ],
+       "page": 3,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birlikte"
+      }
+     ],
+     "maybe": [
+      "kita",
+      "soru",
+      "mantı",
+      "emekli"
+     ],
+     "not": [
+      "bodrum",
+      "deniz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kaan",
+   "about": "Kaan Ersöz, 24, İzmir'de barista, klasik gitar mezunu, yüksek lisansa hazırlanıyor",
+   "known": [
+    [
+     "Melis",
+     "kız arkadaşın"
+    ],
+    [
+     "Onur",
+     "ev arkadaşın"
+    ],
+    [
+     "Serpil Hoca",
+     "gitar hocan"
+    ],
+    [
+     "Dokuz Eylül",
+     "mezun olduğun üniversite"
+    ],
+    [
+     "Pikap Kahve",
+     "çalıştığın kafe"
+    ],
+    [
+     "Tarık",
+     "kafenin sahibi"
+    ]
+   ],
+   "pages": [
+    {
+     "at": "2026-11-03T23:40",
+     "text": "ya bugün kafede makine bozuldu iki saat filtreyle idare ettik millet laf etti falan neyse. şey diyecektim yarın üçte Serpil hocayla prova var, ikinci parçayı hala temiz çalamıyorum rezil olucam. yüksek lisans sınavı da açıklandı 27 Kasım'daymış cuma günü sabah onda, üç parça istiyorlar, okuyunca karnıma ağrı girdi. ha bir de enerji içeceğini bıraktım ben, yani kesin karar, bugün üçüncü gün, çalarken elim titriyordu çünkü. Onur cumartesi Çeşme'ye gidiyomuş sörfe, gel dedi, yok abi dedim param yok benim. dışarıda da deli lodos var camlar zangırdıyo. canım aşırı kokoreç istiyo bu saatte, hayır yani niye. neyse yatıyorum ben",
+     "new": [
+      {
+       "sort": "gorusme",
+       "key": [
+        "prova",
+        "serpil"
+       ],
+       "day": "2026-11-04",
+       "time": "15:00",
+       "who": [
+        "Serpil Hoca"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "takvim",
+       "key": [
+        "lisans",
+        "sınav"
+       ],
+       "day": "2026-11-27",
+       "time": "10:00",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "enerji"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "oldu"
+      }
+     ],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "çeşme",
+      "kokore"
+     ]
+    },
+    {
+     "at": "2026-11-09T22:10",
+     "text": "bugün Kordon'da beş kilometre koştum ciğerim yandı ama güzeldi hava, deniz çarşaf gibi. bi şey diycem gülme, nisana kadar yarı maraton koşmak istiyorum ben, cidden yani, 21 kilometre, program falan indirdim. öbür gün Melis'in doğum günü, akşam sekizde Alsancak'ta yemeğe götürcem onu, yer ayırttım, hediye hala yok tabi. gitarın tel yüksekliği bozuldu bi de, perşembe on birde lutiyere götürüyorum, adam eski usul, radyo açık çalışıyo falan seviyorum orayı. Tarık abi Bornova'da ikinci şubeyi açacakmış, herkese müdürlük dağıtıyo ama hepsi laf bence. Onur yine bulaşıkları bırakmış, kokuyo mutfak, konuşmıycam bu sefer kendisi görsün",
+     "new": [
+      {
+       "sort": "hedef",
+       "key": [
+        "maraton",
+        "koş"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "melis",
+        "doğum"
+       ],
+       "day": "2026-11-11",
+       "time": "20:00",
+       "who": [
+        "Melis"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "takvim",
+       "key": [
+        "gitar",
+        "lutiye",
+        "luthier"
+       ],
+       "day": "2026-11-12",
+       "time": "11:00",
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [
+      "hediye"
+     ],
+     "not": [
+      "şube"
+     ]
+    },
+    {
+     "at": "2026-11-16T23:05",
+     "text": "kafa kazan gibi, bugün sekiz saat ayaktaydım. gitar işi geçen hafta olmadı ya, adam hastalanmış dükkanı açmamış, aradım haftaya salı gel dedi, mecbur öyle tıngırdatıyorum. bu arada kafede şunu düşündüm, pazartesi akşamları bomboş ya orası, küçük bi canlı müzik gecesi yapsak mesela, konservatuvardan iki üç öğrenci çalsa, şapka dolaştırsak, hem bize pratik olur. bilmiyorum güzel geldi bana. yarın sabah yedide açılış bende, uyumam lazım aslında. karşı komşu köpek alıyomuş, çocuk haber verdi asansörde, sevinçten zıplıyodu. bi de yağmur başladı, balkonda çamaşır var, of. neyse toplıyım bari şunları",
+     "new": [
+      {
+       "sort": "fikir",
+       "key": [
+        "müzi",
+        "canlı",
+        "gece"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "gitar",
+        "lutiye",
+        "luthier"
+       ],
+       "page": 1,
+       "state": "ertelendi",
+       "day": "2026-11-24",
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "açılış",
+      "vardiya",
+      "kafe"
+     ],
+     "not": [
+      "köpe"
+     ]
+    },
+    {
+     "at": "2026-11-28T14:20",
+     "text": "dün girdim. ilk parçada parmaklarım buz gibiydi, jüride biri sürekli kağıda bakıyo falan, sonra açıldım ama, son parça bayağı iyiydi yani. sonuçlar ayın sekizinde açıklanıyomuş, o güne kadar düşünmücem diyorum ama düşünüyorum. şu müzik gecesi olayını Tarık abiye anlattım, yok olmaz dedi komşular şikayet eder dedi, kapandı yani konu. gece Onur'la balkonda kira hesabı yaptık, bu ev bizi batırıyo, karar verdik ocakta çıkıyoruz buradan, Buca taraflarında daha ucuz bi yere taşınıcaz. Melis'in ablası evleniyomuş yazın, bütün aile ayakta, elbise melbise. bugün hava tam balık havası, küçükken dedemle iskeleye inerdik böyle günlerde, oltayı bana tuttururdu. özledim valla",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "sonuç",
+        "sınav"
+       ],
+       "day": "2026-12-08",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "taşın",
+        "evden",
+        "çık"
+       ],
+       "day": null,
+       "time": null,
+       "who": [
+        "Onur"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "lisans",
+        "sınav"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      },
+      {
+       "key": [
+        "müzi",
+        "canlı",
+        "gece"
+       ],
+       "page": 2,
+       "state": "olmadi",
+       "day": null,
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "kira"
+     ],
+     "not": [
+      "evlen",
+      "balı"
+     ]
+    },
+    {
+     "at": "2026-12-08T21:30",
+     "text": "abi kazandım. kazandım ya, ikinci sıradan. listeyi kafede gördüm elimdeki sütü döktüm, millet alkışladı falan. çıkar çıkmaz Serpil hocayı aradım, on dakika konuştuk, kadın ağladı ben ağladım. kayıt 14 Aralık'a kadarmış, diploma sağlık raporu bi sürü evrak istiyolar. yarın akşam dokuzda Onur'la Melis'le kutluyoruz, yer belli değil ama kutluyoruz. bi itirafım var bu arada, enerji içeceğine geri döndüm, sınav haftası dayanamadım, günde iki tane, neyse. şunu da söyliyim, bir yıl içinde kendi konser gitarımı almak istiyorum, el yapımı, seksen bin lira falan, her ay kenara koycam. Tarık abi yılbaşında Selanik'e gidiyomuş, magnet getir dedim. mutluyum ya",
+     "new": [
+      {
+       "sort": "gorusme",
+       "key": [
+        "serpil"
+       ],
+       "day": "2026-12-08",
+       "time": null,
+       "who": [
+        "Serpil Hoca"
+       ],
+       "state": "oldu"
+      },
+      {
+       "sort": "takvim",
+       "key": [
+        "kayıt",
+        "kayd",
+        "evrak"
+       ],
+       "day": "2026-12-14",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "kutla",
+        "onur",
+        "melis"
+       ],
+       "day": "2026-12-09",
+       "time": "21:00",
+       "who": [
+        "Onur",
+        "Melis"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "gitar",
+        "birik"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "sonuç",
+        "sınav"
+       ],
+       "page": 3,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": null
+      },
+      {
+       "key": [
+        "enerji"
+       ],
+       "page": 0,
+       "state": "olmadi",
+       "day": null,
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [],
+     "not": [
+      "selanik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "feride",
+   "about": "Feride Çınarcı, 36, Ankara'da avukat, bir çocuk annesi",
+   "known": [
+    [
+     "Barış",
+     "eşin"
+    ],
+    [
+     "Duru",
+     "kızın"
+    ],
+    [
+     "Levent",
+     "büro ortağın"
+    ],
+    [
+     "Nazan",
+     "annen"
+    ],
+    [
+     "Şebnem",
+     "üniversiteden arkadaşın"
+    ],
+    [
+     "Yelkovan İnşaat",
+     "müvekkilin"
+    ]
+   ],
+   "pages": [
+    {
+     "at": "2026-10-05T22:30",
+     "text": "Duru nihayet uyudu, mutfakta tek başıma oturuyorum, bulaşık makinesinin sesi dışında çıt yok. Bugün adliyede üç saat bekledim, içerideki iş yirmi dakika sürdü, böyle bir meslek işte. Yelkovan İnşaat'ın duruşması da ayın on dokuzuna verildi, 10.30'da, tanık dinlenecek. Levent o hafta Konya'da olacakmış kendi dosyası için, yani o gün tek başımayım. Yemekte Barış'la yine ev meselesini açtık, kira artık canımızı sıkıyor, iki sene içinde kendi evimizi almak istiyoruz, bunun için de peşinatı biriktirmemiz gerekiyor, önce dışarıdan kahveyi kessek yeter diye güldük. Şebnem mesaj atmış, cuma akşamı yedide Tunalı'da buluşalım diyor, tamam dedim, en son yazın görmüştüm onu. Annemi de aramam lazım bir ara, ilacını değiştirmişler. Neyse, ıhlamurum soğudu.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "duruşma",
+        "yelkovan"
+       ],
+       "day": "2026-10-19",
+       "time": "10:30",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "ev",
+        "peşinat"
+       ],
+       "day": null,
+       "time": null,
+       "who": [
+        "Barış"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "şebnem"
+       ],
+       "day": "2026-10-09",
+       "time": "19:00",
+       "who": [
+        "Şebnem"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [
+      "anne",
+      "nazan"
+     ],
+     "not": [
+      "konya"
+     ]
+    },
+    {
+     "at": "2026-10-10T10:20",
+     "text": "Cumartesi sabahı, ev sessiz, bir tek ben ayaktayım. Dün akşam Şebnem'le görüşemedik maalesef, tam kapıdan çıkarken Duru'nun ateşi otuz dokuza vurdu, haber verdim, anlayışla karşıladı, başka bir gün de konuşmadık. Geceyi acilde geçirdik Barış'la, boğaz enfeksiyonuymuş. Salı günü ikide kontrole götüreceğiz Duru'yu, doktor öyle istedi. Koridorda o plastik sandalyede otururken bir şeye karar verdim, bundan sonra cumartesileri büroya gitmiyorum, nokta, dosya da beklesin müvekkil de. Levent pazartesi sabah dokuzda Yelkovan dosyası için oturalım demiş, ona evet dedim, o ayrı. Üst kattakiler tadilata başlayacakmış bir de, matkap sesi çekeceğiz desene. Ekmek kızarttım, kokusu bütün evi sardı, birazdan uyanırlar herhalde.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "kontrol",
+        "duru",
+        "doktor"
+       ],
+       "day": "2026-10-13",
+       "time": "14:00",
+       "who": [
+        "Duru"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "cumartesi",
+        "büro"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "oldu"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "levent",
+        "yelkovan"
+       ],
+       "day": "2026-10-12",
+       "time": "09:00",
+       "who": [
+        "Levent"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "şebnem"
+       ],
+       "page": 0,
+       "state": "olmadi",
+       "day": null,
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "acil",
+      "ateş"
+     ],
+     "not": [
+      "tadilat"
+     ]
+    },
+    {
+     "at": "2026-10-17T21:00",
+     "text": "Haftanın yorgunluğu bugün çıktı, öğleden sonra koltukta sızmışım, uyandığımda hava kararmıştı. Duru iyi, kontrolüne Barış götürdü, ben gidemedim işten, tertemiz çıkmış boğazı, dönüşte de balon almışlar. Yelkovan duruşması pazartesi olmuyor bu arada, karşı tarafın avukatı mazeret dilekçesi vermiş, 9 Kasım'a atıldı, saat on bire. Bir bakıma iyi oldu, tanıkla ilgili içime sinmeyen şeyler var. Geçen gün adliyenin önünde bir kadın yol sordu, elinde bir tomar kağıt, hiçbirini anlamamış. O zamandan beri aklımda, büroda haftada bir öğleden sonrayı ücretsiz danışmaya ayırsak mı, muhtarlıkla falan konuşarak, böyle kadınlar gelse. Olur mu bilmem, içimden geçti. Canım şöyle bir hafta tatil istiyor, telefonsuz, sadece uyumak. Mandalina çıkmış pazarda, kabukları hâlâ masada duruyor.",
+     "new": [
+      {
+       "sort": "fikir",
+       "key": [
+        "ücretsiz",
+        "danış"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "kontrol",
+        "duru",
+        "doktor"
+       ],
+       "page": 1,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birakti"
+      },
+      {
+       "key": [
+        "duruşma",
+        "yelkovan"
+       ],
+       "page": 0,
+       "state": "ertelendi",
+       "day": "2026-11-09",
+       "time": "11:00",
+       "how": null
+      }
+     ],
+     "maybe": [],
+     "not": [
+      "tatil"
+     ]
+    },
+    {
+     "at": "2026-10-27T23:00",
+     "text": "Geç oldu ama yazmasam uyuyamam, daha doğrusu söylemesem. Bugün Barış'la uzun uzun hesap yaptık ve arabayı satmaya karar verdik, zaten hafta içi kapıda yatıyor, sigortası bakımı derken yazık. Hafifledim valla. Annem perşembe geliyor, Nazan Sultan'ı akşam beşte AŞTİ'den alacağım, Duru şimdiden resim yapıyor anneannesine. Duru'nun öğretmeni Aysun Hanım bizi görmek istiyormuş, 6 Kasım cuma günü üç buçukta okulda olacağız, inşallah kötü bir şey değildir. Muhasebeciye de evrakları ay sonunda teslim etmem gerekiyor, fişler torbada, torba nerede belli değil. Levent çoluk çocuk Kapadokya'ya gidiyormuş bayramda, balona bineceklermiş, imrendim. Biz küçükken 29 Ekim'de babamla Anıtkabir'e yürürdük, elimde kağıt bayrak, ayaklarım su toplardı. Neyse, sokakta bir kedi bağırıyor, pencereyi kapatayım.",
+     "new": [
+      {
+       "sort": "karar",
+       "key": [
+        "araba"
+       ],
+       "day": null,
+       "time": null,
+       "who": [
+        "Barış"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "anne",
+        "nazan"
+       ],
+       "day": "2026-10-29",
+       "time": "17:00",
+       "who": [
+        "Nazan"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "öğretmen",
+        "aysun",
+        "okul"
+       ],
+       "day": "2026-11-06",
+       "time": "15:30",
+       "who": [
+        "Aysun Hanım"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "takvim",
+       "key": [
+        "muhasebe",
+        "evrak"
+       ],
+       "day": "2026-10-31",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "kapadokya",
+      "anıtkabir"
+     ]
+    },
+    {
+     "at": "2026-11-09T20:15",
+     "text": "Bugün nihayet hakimin karşısına çıktık Yelkovan işinde, tanık söylediklerini karıştırdı, ben de fırsatı kaçırmadım, içim rahat yani, iyi geçti. Cuma günü Barış'la okula gittik, Aysun Hanım Duru için çok sessiz dedi, sınıfta parmak kaldırmıyormuş, eve gelene kadar konuşmadık yolda, düşündürdü beni. Muhasebecinin evrakları yetişmedi, itiraf edeyim, bu cumaya bıraktım, adam da haklı olarak söylendi. İki hafta sonra baronun seminerinde konuşmacıyım, kira hukuku anlatacağım, slaytlara elimi sürmedim henüz. Peşinat için hesap açtık bu arada, içinde komik bir para var ama olsun. Alt komşunun kızı piyano çalıyor şu an, keşke ben de çalabilsem diyorum her seferinde. Ankara'nın ayazı başladı, eldivenlerimi bulamıyorum.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "baro",
+        "seminer"
+       ],
+       "day": "2026-11-23",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "duruşma",
+        "yelkovan"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      },
+      {
+       "key": [
+        "öğretmen",
+        "aysun",
+        "okul"
+       ],
+       "page": 3,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birlikte"
+      },
+      {
+       "key": [
+        "muhasebe",
+        "evrak"
+       ],
+       "page": 3,
+       "state": "ertelendi",
+       "day": "2026-11-13",
+       "time": null,
+       "how": "birakti"
+      }
+     ],
+     "maybe": [
+      "peşinat",
+      "hesap",
+      "slayt"
+     ],
+     "not": [
+      "piyano"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yusuf",
+   "about": "Yusuf Karadere, 44, İnegöl'de mobilya atölyesi sahibi",
+   "known": [
+    [
+     "Hülya",
+     "eşin"
+    ],
+    [
+     "Emirhan",
+     "oğlun"
+    ],
+    [
+     "Sabri Usta",
+     "atölyedeki ustabaşın"
+    ],
+    [
+     "Kadir",
+     "kayınbiraderin"
+    ],
+    [
+     "Karadere Mobilya",
+     "kendi atölyen"
+    ],
+    [
+     "Volkan Bey",
+     "otel müşterin"
+    ],
+    [
+     "Ziraat Bankası",
+     "çalıştığın banka"
+    ]
+   ],
+   "pages": [
+    {
+     "at": "2026-11-12T19:20",
+     "text": "Yorgunum vallahi. Sabahın köründe açtım dükkanı, talaşın içinde kahvaltı ettik Sabri Ustayla, zeytin peynir. Bu otel işi büyüdü be. Yüz yirmi sandalye kırk masa, hepsinin teslimi ayın yirmi yedisinde. Yetişir mi, yetişir inşallah. Yarın öğlen Ziraat'e gidiyorum, müdürle kredi konuşacağız, faiz almış başını gitmiş. Kadir Almanya'dan kesin dönüş yapacakmış yazın, hanım sevindi, ben de sevindim de hayırlısı. Sigarayı bıraktım bu arada. Dört gün oldu, kimseye söylemedim, bu sefer kesin, paketi sobaya attım. Çıraklıkta bu saatlerde arkadaki arsada maç yapardık, şimdi orası apartman. Hülya lahana sarmış, kokusu merdivenden geliyordu. Yedim, ağırlık çöktü. Bu kadar.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "teslim",
+        "otel",
+        "sandalye"
+       ],
+       "day": "2026-11-27",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "kredi",
+        "banka",
+        "ziraat"
+       ],
+       "day": "2026-11-13",
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "sigara"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "oldu"
+      }
+     ],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "almanya",
+      "maç"
+     ]
+    },
+    {
+     "at": "2026-11-18T20:50",
+     "text": "Bugün tezgahın bıçağı kırıldı, Allah korudu, kimseye bir şey olmadı. Volkan Bey cumartesi on birde atölyeye gelecek, sandalyenin numunesine bakacak, beğenirse seri başlarız. Emirhan'ın deneme sınavı varmış pazar günü, stresli çocuk, ben karışmıyorum, kendi gidip geliyor. Benim kafamda ne zamandır bir şey dönüyor, bu artan meşe parçalarından oyuncak yapsak diyorum, küçük araba, tren falan, kasa kasa yakıyoruz o canım ağacı, günah. Bir de şunu koydum kafaya, seneye İstanbul'daki mobilya fuarına kendi standımla çıkacağım, Karadere Mobilya yazacak kocaman, babam görseydi keşke. Çocuklar cuma akşamı halı sahaya çağırdı, yok dedim, bende diz kalmadı. Çay içtim dört bardak, uyku tutmaz şimdi.",
+     "new": [
+      {
+       "sort": "gorusme",
+       "key": [
+        "volkan",
+        "numune"
+       ],
+       "day": "2026-11-21",
+       "time": "11:00",
+       "who": [
+        "Volkan Bey"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "fikir",
+       "key": [
+        "oyunca",
+        "meşe"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "fuar",
+        "stand"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "deneme",
+      "halı"
+     ]
+    },
+    {
+     "at": "2026-11-24T21:40",
+     "text": "Volkan Bey geldi gitti, beraber baktık sandalyeye, ayağını beğenmedi, kalınlaştırın dedi. E o zaman bu tarih olmaz dedim, sağ olsun anladı, malların teslimini 4 Aralık'a aldık. Bir hafta nefes yani. Yarın kereste geliyor Bolu'dan, yok yanlış söyledim, öbür gün, sabah sekizde, indirirken başında durmam lazım yoksa ıslağını veriyorlar. Sabri Usta memlekete gidiyormuş birkaç gün, torunu olmuş, gözleri parlıyor adamın. Cuma bizim evlilik yıl dönümü, on dokuz sene, unutsam keser beni Hülya, akşam sekizde Bursa'ya inip yemek yiyeceğiz baş başa. Sigara mı, duruyorum hâlâ, sakız çiğniyorum çene kalmadı. Kar gelecek diyorlar, dağ bembeyaz zaten. Soba çıtırdıyor, güzel ses.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "kereste"
+       ],
+       "day": "2026-11-26",
+       "time": "08:00",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "evlilik",
+        "yıl",
+        "yeme"
+       ],
+       "day": "2026-11-27",
+       "time": "20:00",
+       "who": [
+        "Hülya"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "volkan",
+        "numune"
+       ],
+       "page": 1,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birlikte"
+      },
+      {
+       "key": [
+        "teslim",
+        "otel",
+        "sandalye"
+       ],
+       "page": 0,
+       "state": "ertelendi",
+       "day": "2026-12-04",
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "sigara"
+     ],
+     "not": [
+      "memleket"
+     ]
+    },
+    {
+     "at": "2026-11-30T20:05",
+     "text": "Kar yağdı bugün, ilk kar. Atölyenin camı buğulandı, dışarıyı göremedik, iyi de oldu, işe baktık. Elim yarıldı soğuktan, Hülya krem sürdü, çocuk gibi azarladı da. Radyoda eski bir türkü çaldı, Neşet Baba, makineyi kapattım dinledim sonuna kadar, kimse ses etmedi. Kadir aradı öğlen, Passat alacakmış, bana soruyor beyazı mı grisi mi, ne bileyim ben kardeşim. Canım kestane çekti eve gelirken, satan adam da yoktu köşede. Emirhan odasında, ışığı açık, ben de bu saatte kalktım bir baktım, kitabın üstüne uyumuş. Üstünü örttüm. Babam da bana böyle yapar mıydı acaba, hatırlamıyorum. İnsan böyle akşamlarda bir tuhaf oluyor işte. Neyse.",
+     "new": [],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "passat",
+      "kestane"
+     ]
+    },
+    {
+     "at": "2026-12-06T18:30",
+     "text": "Bitti. Cuma gece on ikide son kamyon çıktı, Sabri Ustayla kapının önüne çöktük, konuşmadık bile, omuzum hâlâ ağrıyor. Otel tarafı memnunmuş, eksik yok dediler. Evlilik yıl dönümü yemeği güme gitti ama, o akşam atölyeden çıkamadım, Hülya iki gün yüzüme bakmadı. Gönlünü almak için 19 Aralık'a Uludağ'da oda ayırttım, cumartesi çıkıp pazar döneceğiz, daha söylemedim, sürpriz. Ustayla bir karar aldık, kaporasız iş almıyoruz bundan sonra, bu sefer malzemeyi cebimden döndürdüm, canım çıktı. Dün Kadir'le görüntülü konuştuk yarım saat, saçı dökülmüş, güldük. Yan atölye devrediyormuş, adam otuz senelik, üzüldüm. Bugün hiçbir şey yapmadım, turşu suyu içtim, yattım.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "uludağ"
+       ],
+       "day": "2026-12-19",
+       "time": null,
+       "who": [
+        "Hülya"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "kapora"
+       ],
+       "day": null,
+       "time": null,
+       "who": [
+        "Sabri Usta"
+       ],
+       "state": "oldu"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "kadir"
+       ],
+       "day": "2026-12-05",
+       "time": null,
+       "who": [
+        "Kadir"
+       ],
+       "state": "oldu"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "teslim",
+        "otel",
+        "sandalye"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birlikte"
+      },
+      {
+       "key": [
+        "evlilik",
+        "yıl",
+        "yeme"
+       ],
+       "page": 2,
+       "state": "olmadi",
+       "day": null,
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [],
+     "not": [
+      "devr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "defne",
+   "about": "Defne Oruç, 20, İstanbul'da tıp öğrencisi, yurtta kalıyor, tiyatro kulübünde",
+   "known": [
+    [
+     "Irmak",
+     "yurttan oda arkadaşın"
+    ],
+    [
+     "Mert",
+     "abin"
+    ],
+    [
+     "Gülşen Hoca",
+     "anatomi hocan"
+    ],
+    [
+     "Cerrahpaşa",
+     "okuduğun fakülte"
+    ],
+    [
+     "Ata",
+     "tiyatro kulübünden arkadaşın"
+    ],
+    [
+     "Zerrin",
+     "annen"
+    ]
+   ],
+   "pages": [
+    {
+     "at": "2026-10-14T23:30",
+     "text": "Komite yaklaşıyor ve ben hâlâ kaslardayım yani ağlicam. Sınav 2 Kasım'da, pazartesi, sabah dokuzda, on dokuz gün var, saydım evet. Irmak horluyor şu an, belki duyuyorsundur hahaha. Bu dönem ortalamamı üç buçuğun üstüne çıkarmak istiyorum, geçen sene iki doksanda kaldı, çok içime oturdu. Erasmus falan da konuşuluyor ama daha oralara gelmedik. Cuma ders çıkışı, beşte, Ata'yla kulübün afişini konuşucaz Beyazıt'ta, onun çizimleri çok güzel. Abim yine ehliyet sınavına giriyomuş, dördüncü kez ya, annem artık gülmekten soramıyor. Yemekhanede bugün kabak vardı, yemedim, şimdi de açım. Canım çiğ köfte istiyo saat olmuş on bir buçuk. Neyse bir sayfa daha okuyup yatıcam, söz.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "komite",
+        "sınav"
+       ],
+       "day": "2026-11-02",
+       "time": "09:00",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "ortalama"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "ata",
+        "afiş",
+        "kulü"
+       ],
+       "day": "2026-10-16",
+       "time": "17:00",
+       "who": [
+        "Ata"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [
+      "erasmus"
+     ],
+     "not": [
+      "ehliyet",
+      "köfte"
+     ]
+    },
+    {
+     "at": "2026-10-19T22:20",
+     "text": "Bugün anatomide maketi düşürdüm, kafatası yuvarlandı gitti sıraların altına, herkes koptu, ben yerin dibine girdim. Sonra çocuk servisinin önünden geçerken bir şey geldi aklıma, hani biz kulüpçe oraya gölge oyunu götürsek, Karagöz falan, perde küçücük bir şey zaten, çocuklar serumla otururken izlese. Bilmiyorum, düşünürken bile tüylerim diken diken oldu. Gülşen Hoca'dan da randevu kaptım, çarşamba öğlen odasında, araştırma projesine beni alır mı diye sorucam, ne diyeceğimi aynada çalışıyorum hahaha. Annem kış lastiklerini taktırıyormuş bu hafta, bana da mont al diyo durmadan. Irmak vegan olmuş bugün itibarıyla, üç saat sürdü, akşam tost yedi. Hava ne güzeldi ama, ekim gibi değil.",
+     "new": [
+      {
+       "sort": "fikir",
+       "key": [
+        "gölge",
+        "karagöz",
+        "çocuk"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "gülşen",
+        "araştırma"
+       ],
+       "day": "2026-10-21",
+       "time": null,
+       "who": [
+        "Gülşen Hoca"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "lasti",
+      "vegan"
+     ]
+    },
+    {
+     "at": "2026-10-25T21:45",
+     "text": "Pazar gecesi sendromu tam gaz. Hocayla görüşmem kaydı bu arada, ameliyattan çıkamamış çarşamba, asistanı yazdı, haftaya cuma dörtte gel dedi, yani bir hafta daha mide ağrısı. Perşembe Ata'yla sinemaya gidecektik ama iptal oldu, kız arkadaşı gelmiş, olsun. Bugün bütün gün yatakta düşündüm, tavana bakarak, ve karar verdim, ben çocuk doktoru olucam. Cerrahi istiyordum hep, artık istemiyorum, o kadar net ki garip hissettim. Yarın akşam dokuzda abimle görüntülü konuşucaz, Mert bilgisayarıma uzaktan bakacak, yine mavi ekran veriyo çünkü. Babam yine tekne bakıyomuş, alamayacağını kendi de biliyo ama bakıyo işte, seviyorum o halini. Irmak kestane getirmiş, sobasız kestane oluyomuş demek ki.",
+     "new": [
+      {
+       "sort": "karar",
+       "key": [
+        "çocuk",
+        "pediatri",
+        "doktor"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "mert",
+        "abi",
+        "bilgisayar"
+       ],
+       "day": "2026-10-26",
+       "time": "21:00",
+       "who": [
+        "Mert"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "gülşen",
+        "araştırma"
+       ],
+       "page": 1,
+       "state": "ertelendi",
+       "day": "2026-10-30",
+       "time": "16:00",
+       "how": null
+      }
+     ],
+     "maybe": [
+      "sinema"
+     ],
+     "not": [
+      "tekne"
+     ]
+    },
+    {
+     "at": "2026-10-31T20:10",
+     "text": "Çığlık atmak istiyorum ama kütüphanedeyim, kısık sesle söylüyorum, Gülşen Hoca beni aldı! Dün girdim odasına, elim ayağım titredi, beş dakika sürdü sürmedi, peki dedi. Laboratuvarda ilk günüm 5 Kasım, perşembe, saat onda, önlük lazımmış. Şimdiden hayal kuruyorum, yaza kadar hocayla bir makale çıkarmak istiyorum, adım en sonda olsun razıyım. Komiteye iki gün kaldı, kanımda kahve dolaşıyo. Yarın Irmak'la sabah onda burada buluşup akşama kadar çalışıcaz, sandviç yapıyo o, veganlık bitti tabi. Yan odadakiler Cadılar Bayramı partisi yapıyo bu gece, yüzlerini boyuyolardı ben çıkarken, hiç bana göre değil. Dışarda sis var, köprü görünmüyomuş, vapurlar da çalışmıyo galiba.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "lab"
+       ],
+       "day": "2026-11-05",
+       "time": "10:00",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "makale",
+        "yayın"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "ırmak",
+        "kütüphane",
+        "çalış"
+       ],
+       "day": "2026-11-01",
+       "time": "10:00",
+       "who": [
+        "Irmak"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "gülşen",
+        "araştırma"
+       ],
+       "page": 1,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "komite",
+      "önlü"
+     ],
+     "not": [
+      "cadı"
+     ]
+    },
+    {
+     "at": "2026-11-12T22:40",
+     "text": "Komiteden yetmiş sekiz aldım, fena değil dimi, kasları yaptım sinirlerde battım. Bitti ya önemli olan o. Labda iki saat pipet tuttum bugün, elim kramp girdi ama çok havalı hissettim yalan yok. Kulübün oyunu 28 Kasım'da, cumartesi, akşam yedi buçukta, ben ışıktayım, sahneye çıkmak yok bu sefer. Annem pazar günü geliyo, öğlen Karaköy'de balık yicez, Zerrin Hanım balıksız dönmez İstanbul'dan. Irmak yılbaşı için Barselona bileti almış, ucuza bulmuş, kıskandım ama yüzüne gülümsedim. Üç gündür boğazım kaşınıyo, hasta olmam inşallah, yurtta herkes öksürüyo zaten. Bir de bugün bir amca bana doktor hanım dedi, metroda, kartımı görmüş. Bütün yol sırıttım.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "oyun",
+        "tiyatro",
+        "kulü"
+       ],
+       "day": "2026-11-28",
+       "time": "19:30",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "anne",
+        "zerrin",
+        "balı"
+       ],
+       "day": "2026-11-15",
+       "time": null,
+       "who": [
+        "Zerrin"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "komite",
+        "sınav"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      }
+     ],
+     "maybe": [
+      "lab"
+     ],
+     "not": [
+      "barselona"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nejat",
+   "about": "Nejat Sönmezer, 68, Antalya'da emekli gemi makine mühendisi, kalp hastası, iki torunu var",
+   "known": [
+    [
+     "Perihan",
+     "eşin"
+    ],
+    [
+     "Cenk",
+     "oğlun"
+    ],
+    [
+     "Lale",
+     "torunun"
+    ],
+    [
+     "Muzaffer",
+     "eski gemi arkadaşın"
+    ],
+    [
+     "Sevgi Hanım",
+     "kardiyoloğun"
+    ],
+    [
+     "Akdeniz Üniversitesi Hastanesi",
+     "takip edildiğin hastane"
+    ]
+   ],
+   "pages": [
+    {
+     "at": "2026-11-20T18:00",
+     "text": "Efendim bugün bahçedeydim, domateslerin kurusunu söktüm, belim tutuldu ama içim açıldı doğrusu. Perihan yaşına bak diye söylendi, haklı da. Önümüzdeki perşembe kalp kontrolüm var, Akdeniz Üniversitesi Hastanesi'nde, Sevgi Hanım 8.45'te aç karnına gelin dedi, ben de not ettim takvimin üstüne. Şimdi size bir şey söyleyeyim, benim bir niyetim var, bu denizcilik hatıralarını yazmak istiyorum, bir defterde toplayıp gelecek yaza kadar bitireyim, torunlara kalsın. Mesela seksen dokuzda Süveyş'te üç gün bekledik, su bitti, kaptan şarkı söyledi, bunu kim bilecek ben yazmazsam. Cenk arabasını satıyormuş, ona da akıl vermedim, büyüdü artık. Portakallar da sarardı, dalında durması ne güzel, koparmaya kıyamıyorum.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "kalp",
+        "kontrol",
+        "hastane"
+       ],
+       "day": "2026-11-26",
+       "time": "08:45",
+       "who": [
+        "Sevgi Hanım"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "hedef",
+       "key": [
+        "hatıra",
+        "anı",
+        "defter"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [],
+     "not": [
+      "süveyş",
+      "araba"
+     ]
+    },
+    {
+     "at": "2026-11-25T10:30",
+     "text": "Günaydın diyeyim, kahvemi içiyorum, sütsüz şekersiz, ilaç gibi. Bu akşam Muzaffer geliyor, sekizde, tavla oynayacağız, geçen sefer mars etti beni, unutmadım. Yarın da hastane malum, erken yatmak lazımdı aslında. Cumartesi günü Lale'nin bale gösterisi var dört buçukta, Perihan'la en önden yer ayırttık. Dün gece eve dönerken karşıdan gelenin farı gözümü aldı, az daha kaldırıma çıkıyordum, artık gece araba kullanmıyorum, kesin karardır bu, Perihan da duydu. Bir de şöyle bir şey düşündüm efendim, bizim sitenin sığınağı boş duruyor, orada çocuklara gemi maketi yaptırsam, kontrplak tutkal zımpara, haftada iki saat, telefondan başlarını kaldırırlar. Komşu Fikret Bey umreye gidiyormuş ocakta, helalleşti bizimle. Canım da künefe çekti ama şeker yasak.",
+     "new": [
+      {
+       "sort": "gorusme",
+       "key": [
+        "muzaffer",
+        "tavla"
+       ],
+       "day": "2026-11-25",
+       "time": "20:00",
+       "who": [
+        "Muzaffer"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "takvim",
+       "key": [
+        "lale",
+        "bale",
+        "gösteri"
+       ],
+       "day": "2026-11-28",
+       "time": "16:30",
+       "who": [
+        "Lale",
+        "Perihan"
+       ],
+       "state": "olacak"
+      },
+      {
+       "sort": "karar",
+       "key": [
+        "gece",
+        "araba"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "oldu"
+      },
+      {
+       "sort": "fikir",
+       "key": [
+        "maket",
+        "gemi"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [],
+     "maybe": [
+      "hastane",
+      "kalp",
+      "kontrol"
+     ],
+     "not": [
+      "umre",
+      "künefe"
+     ]
+    },
+    {
+     "at": "2026-12-02T19:10",
+     "text": "Rüzgar palmiyeleri yatırıyor bugün, deniz kudurmuş, eski günler gibi. Geçen perşembe Sevgi Hanım'a göründüm, tansiyonu pek beğenmedi, ilacın dozunu artırdı, bir de efor testi istedi, ayın 15'inde öğleden sonra iki buçukta gireceğim. Bizim Lale'nin gösterisi olmadı o cumartesi, öğretmenleri grip olmuş, 12 Aralık'a kalmış, çocuk pek ağladı telefonda, ben de avuttum. Cuma akşamı Cenk gelecek, sekiz buçukta, yalnız gel dedim, baba oğul iki çift laf edelim, bir derdi var söylemiyor. Muzaffer Mersin'e yerleşecekmiş kızının yanına, içim burkuldu, koca Antalya'da kaç kişi kaldık şunun şurasında. Perihan tarhana yaptı, üstüne nane yaktı, işte o koku var ya, insanı kırk sene geriye götürüyor.",
+     "new": [
+      {
+       "sort": "takvim",
+       "key": [
+        "efor",
+        "test"
+       ],
+       "day": "2026-12-15",
+       "time": "14:30",
+       "who": [],
+       "state": "olacak"
+      },
+      {
+       "sort": "gorusme",
+       "key": [
+        "cenk"
+       ],
+       "day": "2026-12-04",
+       "time": "20:30",
+       "who": [
+        "Cenk"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "kalp",
+        "kontrol",
+        "hastane"
+       ],
+       "page": 0,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      },
+      {
+       "key": [
+        "lale",
+        "bale",
+        "gösteri"
+       ],
+       "page": 1,
+       "state": "ertelendi",
+       "day": "2026-12-12",
+       "time": null,
+       "how": null
+      }
+     ],
+     "maybe": [
+      "ilaç",
+      "ilac"
+     ],
+     "not": [
+      "mersin"
+     ]
+    },
+    {
+     "at": "2026-12-09T17:25",
+     "text": "Yönetime sordum bizim şu gemi maketi meselesini, sığınağı veremeyiz Nejat Bey dediler, depo olacakmış, o iş yattı yani, canım sıkıldı biraz. Olsun. Cuma gecesi Cenk'le karşılıklı oturduk, iki kadeh, işyerinde huzuru yokmuş meğer, dinledim sadece, bazen en iyisi o. Bu sabah sahilde yürürken bir hedef koydum kendime, baharda Likya Yolu'nun on beş kilometresini yürüyeceğim, gençler gibi çantayla, doktor izin verirse tabii, o zamana kadar her sabah biraz daha uzatacağım. Perihan briç turnuvasına yazılmış hanımlarla, evde sürekli kağıt sesi. Ortalık mis gibi yağmur koktu ikindi vakti, limonların altında durdum bir süre, hiçbir şey düşünmedim. Kediler de geldi yanıma, üç tane oldular.",
+     "new": [
+      {
+       "sort": "hedef",
+       "key": [
+        "likya",
+        "yürü"
+       ],
+       "day": null,
+       "time": null,
+       "who": [],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "maket",
+        "gemi"
+       ],
+       "page": 1,
+       "state": "olmadi",
+       "day": null,
+       "time": null,
+       "how": null
+      },
+      {
+       "key": [
+        "cenk"
+       ],
+       "page": 2,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "birlikte"
+      }
+     ],
+     "maybe": [],
+     "not": [
+      "briç"
+     ]
+    },
+    {
+     "at": "2026-12-16T20:35",
+     "text": "Dün bantta koşturdular beni, göğsüme kablolar bağladılar, hanım kız hızlandırıyor ben terliyorum, neyse temiz çıktı, damarlar yerindeymiş, eve gelince bir oh çektim. Hatıralar kırk sayfayı buldu efendim, el yazım bozulmuş, bazısını kendim okuyamıyorum. Muzaffer'le haftaya salı Kaleiçi'nde balıkçıda öğlen yemeği yiyeceğiz, gitmeden doya doya görelim birbirimizi. Cenk'ler yılbaşında kayağa gidiyormuş Erciyes'e, bize de gelin dediler, bu yaşta ne işim var karda, siz gidin dedim. Portakalları topladım nihayet, iki kasa çıktı, birini komşulara dağıttım. Perihan reçel kaynatıyor, bütün ev portakal kabuğu kokuyor, camlar buğulu. Televizyonda eski bir film var, sesi kapalı, öylece bakıyorum. İyiyim yani, şükür.",
+     "new": [
+      {
+       "sort": "gorusme",
+       "key": [
+        "muzaffer",
+        "balı",
+        "yeme"
+       ],
+       "day": "2026-12-22",
+       "time": null,
+       "who": [
+        "Muzaffer"
+       ],
+       "state": "olacak"
+      }
+     ],
+     "old": [
+      {
+       "key": [
+        "efor",
+        "test"
+       ],
+       "page": 2,
+       "state": "oldu",
+       "day": null,
+       "time": null,
+       "how": "kendi"
+      }
+     ],
+     "maybe": [
+      "hatıra",
+      "defter",
+      "anı"
+     ],
+     "not": [
+      "kaya"
+     ]
+    }
+   ]
+  }
+ ]
+}

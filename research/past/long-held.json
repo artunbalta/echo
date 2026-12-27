@@ -1,0 +1,1240 @@
+{
+ "note": "'held' half, to be counted once at first sight. Invented people, long rambling tellings as a machine would leave them. 'ties' must be found. 'also' is true or defensible and is neither rewarded nor punished; anything else between two things is a mistake. 'never' are names that show a misunderstanding. 'ignore' are names (flat) that may be recorded or left out, with or without ties, at no cost: famous names, countries passed through, a trade that could be read as a field of study, parents without a name. The teller's own school, programme and the pair programme-school are required, past and present; the pair programme-school of somebody else is in 'also'. Teller-person ties are always in 'also'.",
+ "stories": [
+  {
+   "id": "hazal",
+   "text": "Şimdi ben Hazal. Yirmi dokuz yaşındayım. Tarlalarda dron uçuruyorum, işim bu benim. Şaka değil, bundan para kazanıyorum. Çekirge Tarım diye bir şirket kurduk, beş yıl oluyor. Çekirgeyi Volkan'la beraber kurduk. Volkan üniversiteden, aynı bölümdeydik. Önce ondan başlayayım. Yok, önce çocukluk. Antalya'da büyüdüm, serada. Babamın domatesleri vardı, bir de biberler. Her sene böcek yerdi. Ben o böceklere çok kızardım. Bir kardeşim var, Gizem. Benden dört yaş küçük. O kaldı orada, babamla seraya bakıyor. Ben kaçtım. Ege Üniversitesi'ni kazandım. Ziraat mühendisliği, tabii ki. Babam çok sevindi, bütün köye baklava dağıttı. Yurtta iki kızla kalıyordum. Pelin Ilgaz. Biri gece çalışır, biri gündüz. Yani ben o odada hiç uyuyamazdım. Ama ikisi çok iyi anlaşırdı. Hala her yaz beraber tatile gidiyorlar. Pelin veteriner şimdi. Ilgaz işi gücü bıraktı, bisikletle geziyor. Bir de halk oyunları vardı. Egenin halk oyunları topluluğu yani. Ben zeybek oynardım, inanır mısın. Ozan, Sude, bir de Fırat. Onlarla aynı ekipteydim orada. Fırat davul çalardı, yurdu ayağa kaldırırdı. Dizimi orada sakatladım zaten. Ozan'la Sude evlendi geçen yaz. Düğünde yine oynadık, bu sefer yavaş yavaş. Neyse, şirket. İlk dronu Volkan'ın garajında yaptık. Düştü. İkincisi de düştü, komşunun arabasına. Üçüncüsü uçtu, ağladık sevinçten. Sonra Cihan geldi. Cihan Uslu. Yazılımcıydı, bizi o toparladı. Hala bizde, her şeyi o bilir. Ülkü de ilk ekiptendi. Satışa bakardı, taşı bile satardı o. Artık bizde değil. Ovatek'te şimdi, müdür olmuş. Kırgın değilim, yani biraz. İlk müşterimiz Kızılova Kooperatifi'ydi. Kızıl. Ova pamuk ekiyor, Manisa'da. Başkanları da bir Cihan. Cihan Toraman. Bizim Cihan değil, altmış yaşında amca. Çayı çok güzeldir, üç bardaktan az içirmez. Bize ilk o inandı. Öbür çiftçiler oyuncak sandı bizim aleti. Çekirke adını da o sevdi. Böceklere karşı böcek dedi, güldü. Ofis hala İzmir'de. Ben pek yokum ama, ekrandan bağlanıyorum. Geçen seneden beri Almanya'dayım. Soğuk, herkes erken yatıyor, pazar günü market bile kapalı. Hohenheim Üniversitesi'nde bitki koruma doktorası yapıyorum, bursu görünce dayanamadım, öyle. Haftada bir Volkan arıyor. Kavga ediyoruz, barış yapıyoruz. İş ortaklığı evlilik gibi. Burada kimsem yoktu başta. Hala yok aslında, bir tek kütüphaneci tanıyor beni. En çok Alperen'le konuşuyorum. O da uzakta. Avustralya'da, Melburn Üniversitesi'nde. Böcek sesleri dinliyor, doktorası o. Lisede yan sınıftaydı. Saat farkı öldürüyor bizi, o kahvaltıda ben yataktayım. Ha, Yağmur'u unuttum. Yağmur bizde uçuşları planlıyor. Adı Yağmur, yağmurda uçamıyoruz, hep gülüyoruz. Cihan'la çok iyi çalışırlar. Hangi Cihan, bizimki. Onu işe ben aldım, mülakata çamurlu botla gelmişti. İyi ki almışım. Bill Gates gelse satmam bu şirketi. Şaka şaka, satarım. Gizem de gelsin istiyorum yanıma. Gelmez, biliyorum. Domatesleri bırakmaz o, babama çekmiş. Dizim hala ağrıyor bu arada. Öyle işte, daha ne diyeyim.",
+   "truth": {
+    "nodes": {
+     "Antalya": [
+      "yer",
+      "antalya"
+     ],
+     "Gizem": [
+      "kisi",
+      "gizem"
+     ],
+     "Ege Üniversitesi": [
+      "okul",
+      "ege"
+     ],
+     "Ziraat mühendisliği": [
+      "alan",
+      "(ege (universitesi )?)?ziraat"
+     ],
+     "Pelin": [
+      "kisi",
+      "pelin"
+     ],
+     "Ilgaz": [
+      "kisi",
+      "ilgaz"
+     ],
+     "Halk Oyunları Topluluğu": [
+      "topluluk",
+      "(ege (nin )?|egenin |ege universitesi )?halk oyun"
+     ],
+     "Ozan": [
+      "kisi",
+      "ozan"
+     ],
+     "Sude": [
+      "kisi",
+      "sude"
+     ],
+     "Fırat": [
+      "kisi",
+      "firat"
+     ],
+     "Çekirge Tarım": [
+      "is",
+      "cekirge"
+     ],
+     "Volkan": [
+      "kisi",
+      "volkan"
+     ],
+     "Cihan Uslu": [
+      "kisi",
+      "cihan uslu"
+     ],
+     "Ülkü": [
+      "kisi",
+      "ulku"
+     ],
+     "Ovatek": [
+      "is",
+      "ovatek"
+     ],
+     "Kızılova Kooperatifi": [
+      "is",
+      "kizilova|kizil ova"
+     ],
+     "Manisa": [
+      "yer",
+      "manisa"
+     ],
+     "Cihan Toraman": [
+      "kisi",
+      "cihan toraman|cihan amca|cihan bey"
+     ],
+     "İzmir": [
+      "yer",
+      "izmir"
+     ],
+     "Hohenheim Üniversitesi": [
+      "okul",
+      "hohenheim|university of hohenheim|universitat hohenheim"
+     ],
+     "Bitki koruma": [
+      "alan",
+      "(hohenheim (universitesi )?)?bitki"
+     ],
+     "Alperen": [
+      "kisi",
+      "alperen"
+     ],
+     "Melbourne Üniversitesi": [
+      "okul",
+      "melburn|melbourne|university of melbourne"
+     ],
+     "Yağmur": [
+      "kisi",
+      "yagmur"
+     ]
+    },
+    "ties": [
+     [
+      "ben",
+      "Çekirge Tarım"
+     ],
+     [
+      "Volkan",
+      "Çekirge Tarım"
+     ],
+     [
+      "Volkan",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Gizem",
+      "Antalya"
+     ],
+     [
+      "ben",
+      "Ege Üniversitesi"
+     ],
+     [
+      "ben",
+      "Ziraat mühendisliği"
+     ],
+     [
+      "Ziraat mühendisliği",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Pelin",
+      "Ilgaz"
+     ],
+     [
+      "ben",
+      "Halk Oyunları Topluluğu"
+     ],
+     [
+      "Ozan",
+      "Halk Oyunları Topluluğu"
+     ],
+     [
+      "Sude",
+      "Halk Oyunları Topluluğu"
+     ],
+     [
+      "Fırat",
+      "Halk Oyunları Topluluğu"
+     ],
+     [
+      "Ozan",
+      "Sude"
+     ],
+     [
+      "Cihan Uslu",
+      "Çekirge Tarım"
+     ],
+     [
+      "Ülkü",
+      "Çekirge Tarım"
+     ],
+     [
+      "Ülkü",
+      "Ovatek"
+     ],
+     [
+      "Kızılova Kooperatifi",
+      "Çekirge Tarım"
+     ],
+     [
+      "Kızılova Kooperatifi",
+      "Manisa"
+     ],
+     [
+      "Cihan Toraman",
+      "Kızılova Kooperatifi"
+     ],
+     [
+      "Çekirge Tarım",
+      "İzmir"
+     ],
+     [
+      "ben",
+      "Hohenheim Üniversitesi"
+     ],
+     [
+      "ben",
+      "Bitki koruma"
+     ],
+     [
+      "Bitki koruma",
+      "Hohenheim Üniversitesi"
+     ],
+     [
+      "Alperen",
+      "Melbourne Üniversitesi"
+     ],
+     [
+      "Yağmur",
+      "Çekirge Tarım"
+     ],
+     [
+      "Yağmur",
+      "Cihan Uslu"
+     ]
+    ],
+    "also": [
+     [
+      "ben",
+      "Gizem"
+     ],
+     [
+      "ben",
+      "Pelin"
+     ],
+     [
+      "ben",
+      "Ilgaz"
+     ],
+     [
+      "ben",
+      "Ozan"
+     ],
+     [
+      "ben",
+      "Sude"
+     ],
+     [
+      "ben",
+      "Fırat"
+     ],
+     [
+      "ben",
+      "Volkan"
+     ],
+     [
+      "ben",
+      "Cihan Uslu"
+     ],
+     [
+      "ben",
+      "Ülkü"
+     ],
+     [
+      "ben",
+      "Cihan Toraman"
+     ],
+     [
+      "ben",
+      "Alperen"
+     ],
+     [
+      "ben",
+      "Yağmur"
+     ],
+     [
+      "ben",
+      "Antalya"
+     ],
+     [
+      "ben",
+      "İzmir"
+     ],
+     [
+      "ben",
+      "Manisa"
+     ],
+     [
+      "ben",
+      "Kızılova Kooperatifi"
+     ],
+     [
+      "Volkan",
+      "Ziraat mühendisliği"
+     ],
+     [
+      "Pelin",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Pelin",
+      "İzmir"
+     ],
+     [
+      "Ilgaz",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Ilgaz",
+      "İzmir"
+     ],
+     [
+      "Ozan",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Ozan",
+      "İzmir"
+     ],
+     [
+      "Sude",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Sude",
+      "İzmir"
+     ],
+     [
+      "Fırat",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Fırat",
+      "İzmir"
+     ],
+     [
+      "Halk Oyunları Topluluğu",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Halk Oyunları Topluluğu",
+      "İzmir"
+     ],
+     [
+      "Volkan",
+      "İzmir"
+     ],
+     [
+      "Cihan Uslu",
+      "İzmir"
+     ],
+     [
+      "Ülkü",
+      "İzmir"
+     ],
+     [
+      "Yağmur",
+      "İzmir"
+     ],
+     [
+      "Ege Üniversitesi",
+      "İzmir"
+     ],
+     [
+      "Volkan",
+      "Cihan Uslu"
+     ],
+     [
+      "Volkan",
+      "Ülkü"
+     ],
+     [
+      "Volkan",
+      "Yağmur"
+     ],
+     [
+      "Cihan Uslu",
+      "Ülkü"
+     ],
+     [
+      "Ülkü",
+      "Yağmur"
+     ],
+     [
+      "Ozan",
+      "Fırat"
+     ],
+     [
+      "Sude",
+      "Fırat"
+     ],
+     [
+      "Cihan Toraman",
+      "Çekirge Tarım"
+     ],
+     [
+      "Cihan Toraman",
+      "Manisa"
+     ],
+     [
+      "Cihan Toraman",
+      "Volkan"
+     ],
+     [
+      "Çekirge Tarım",
+      "Manisa"
+     ],
+     [
+      "Çekirge Tarım",
+      "Ege Üniversitesi"
+     ],
+     [
+      "Çekirge Tarım",
+      "Ziraat mühendisliği"
+     ],
+     [
+      "Alperen",
+      "Antalya"
+     ]
+    ],
+    "never": [
+     "pelin ilgaz",
+     "ozan sude",
+     "cekirke",
+     "cekirgeyi",
+     "kizil",
+     "ova",
+     "ova pamuk",
+     "baris",
+     "egenin",
+     "bocek",
+     "dron",
+     "tarim"
+    ],
+    "ignore": [
+     "annem",
+     "babam",
+     "anne",
+     "baba",
+     "bill gates",
+     "almanya",
+     "avustralya",
+     "veterinerlik",
+     "veteriner",
+     "zeybek"
+    ]
+   }
+  },
+  {
+   "id": "levent",
+   "text": "Selam. Şey, adım Levent. Yirmi altı oldum geçen hafta. Pasta bile kesmedim, unuttum resmen. Mersin'de doğdum, limanın dibinde. Babam vinç kullanırdı, eve hep yağ kokusuyla gelirdi. Bir ablam var, Defne. O hala Mersin'de, avukat. Geçen sene Kıvanç'la evlendi. Kıvanç da avukat, bütün gün tartışıyorlar, yemekte bile. Ben oyun yapıyorum. Bilgisayar oyunu yani, kumar değil. Stüdyonun adı Kuytu. Kuytu Oyun diye geçiyor resmi adı. Ama dur, karıştırmayayım, sırayla gideyim. Liseyi Toros Fen'de okudum. Toros Fen Lisesi'nde satranç takımı vardı. Takımda ben, Savaş, Bengü, bir de Umut. Türkiye üçüncüsü olduk bir sene, kupa hala annemde. Umut hep uyuyakalırdı, her yerde ama. Bir keresinde tahtanın üstünde uyudu. Bengü en iyimizdi. Savaş'la Bengü hiç geçinemezdi. Şimdi evliler, hayat işte. Sezgin de o liseden. Ama o satranç oynamazdı, bahçede top oynardı. Kuytuyu Sezginle kurduk sonra. Oraya geleceğim. Sonra üniversite. Boğaziçi'nde fizik okudum. Bogaziçinde manzara güzel, dersler değil. İkinci sınıfta kaldım mesela, aileme altı ay söylemedim. Orada Deniz'le tanıştım. Kütüphanede yanıma oturdu. Kalemimi istedi, aldı, bir daha geri vermedi. Beş senedir sevgiliyiz. O hala orada, doktora yapıyor. Çok özlüyorum, her akşam konuşuyoruz. Stüdyo da o yıllarda başladı. Yurt odasında yani. Sezgin kod yazıyordu, ben hikaye. Çizimleri de Deniz yapıyordu. Sevgilim değil, başka Deniz. Deniz Karaca. Çok iyi çizerdi. Sonra o işten ayrıldı. Kendi sergisini açtı, gazeteye bile çıktı. Hala selamlaşırız, kavga yok yani. İlk oyunumuz battı. Toplam on iki kişi oynadı, saydım. Dördü annem. İkinci oyun tuttu ama. Lamba diye bir yayıncı aldı onu. Lamba Yayıncılık'tan Rüya aradı bir gece. Ağladım telefonda, hiç de utanmadım. Rüya hala orada, bize o bakıyor. Şu an Finlandiya'dayım. Karanlık, üçte gece oluyor. Güneş çıkınca fotoğrafını çekiyorum. Aalto Üniversitesi'nde oyun tasarımı yüksek lisansı yapıyorum bir yandan, hocalar iyi, kahve bedava. Kiralar korkunç ama, tek başına mümkün değil. İki kişiyle kalıyorum. Bahar Onur. Bahar dansçı, Onur aşçı. İkisi aynı mahallede büyümüş. Onur yemek yapınca bütün kat geliyor. Bahar hiç yemez, sadece koklar. Geçen şubatta İtalya'ya gittim. Naz'ı görmeye. Naz Boğaziçi'nden, sınıf arkadaşım. Universita di Bolonyada şimdi. Fiziği bırakmış, eski kitapları onarıyor. Üç gün boyunca makarna yedik, başka şey yemedik. Umut da gelecekti, uyuyakaldı. Stüdyoya dönersem. Volkan'ı söylemedim. Müzikleri yapıyor bizde. Savaş'ın kardeşi kendisi. Sağ kulağı duymuyor, yine de en iyisi. Sezgin onunla her gün kavga eder. Sonra beraber maça giderler, hiçbir şey olmamış gibi. Kutu'nun yeni oyunu marta çıkıyor. Kuytu yani, kutu değil. Bir deniz feneri hakkında. Minecraft gibi bir şey değil, sakin. Annem yine oynayacak, söz verdi. İnşallah bu sefer on üç kişi olur. Bu kadar, dağıldım biraz.",
+   "truth": {
+    "nodes": {
+     "Mersin": [
+      "yer",
+      "mersin"
+     ],
+     "Defne": [
+      "kisi",
+      "defne"
+     ],
+     "Kıvanç": [
+      "kisi",
+      "kivanc"
+     ],
+     "Kuytu Oyun": [
+      "is",
+      "kuytu"
+     ],
+     "Toros Fen Lisesi": [
+      "okul",
+      "(mersin )?toros"
+     ],
+     "Satranç takımı": [
+      "topluluk",
+      "(toros (fen )?(lisesi )?)?satranc"
+     ],
+     "Savaş": [
+      "kisi",
+      "savas"
+     ],
+     "Bengü": [
+      "kisi",
+      "bengu"
+     ],
+     "Umut": [
+      "kisi",
+      "umut"
+     ],
+     "Sezgin": [
+      "kisi",
+      "sezgin"
+     ],
+     "Boğaziçi Üniversitesi": [
+      "okul",
+      "bogazici"
+     ],
+     "Fizik": [
+      "alan",
+      "(bogazici (universitesi )?)?fizi"
+     ],
+     "Deniz": [
+      "kisi",
+      "deniz"
+     ],
+     "Deniz Karaca": [
+      "kisi",
+      "deniz karaca"
+     ],
+     "Lamba Yayıncılık": [
+      "is",
+      "lamba"
+     ],
+     "Rüya": [
+      "kisi",
+      "ruya"
+     ],
+     "Aalto Üniversitesi": [
+      "okul",
+      "aalto|alto"
+     ],
+     "Oyun tasarımı": [
+      "alan",
+      "(aalto (universitesi )?)?oyun tasarim"
+     ],
+     "Bahar": [
+      "kisi",
+      "bahar"
+     ],
+     "Onur": [
+      "kisi",
+      "onur"
+     ],
+     "Naz": [
+      "kisi",
+      "naz"
+     ],
+     "Bologna Üniversitesi": [
+      "okul",
+      "bolonya|bologna|universita di bolo"
+     ],
+     "Volkan": [
+      "kisi",
+      "volkan"
+     ]
+    },
+    "ties": [
+     [
+      "Defne",
+      "Mersin"
+     ],
+     [
+      "Defne",
+      "Kıvanç"
+     ],
+     [
+      "ben",
+      "Kuytu Oyun"
+     ],
+     [
+      "ben",
+      "Toros Fen Lisesi"
+     ],
+     [
+      "ben",
+      "Satranç takımı"
+     ],
+     [
+      "Savaş",
+      "Satranç takımı"
+     ],
+     [
+      "Bengü",
+      "Satranç takımı"
+     ],
+     [
+      "Umut",
+      "Satranç takımı"
+     ],
+     [
+      "Savaş",
+      "Bengü"
+     ],
+     [
+      "Sezgin",
+      "Toros Fen Lisesi"
+     ],
+     [
+      "Sezgin",
+      "Kuytu Oyun"
+     ],
+     [
+      "ben",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "ben",
+      "Fizik"
+     ],
+     [
+      "Fizik",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "Deniz",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "Deniz Karaca",
+      "Kuytu Oyun"
+     ],
+     [
+      "Lamba Yayıncılık",
+      "Kuytu Oyun"
+     ],
+     [
+      "Rüya",
+      "Lamba Yayıncılık"
+     ],
+     [
+      "ben",
+      "Aalto Üniversitesi"
+     ],
+     [
+      "ben",
+      "Oyun tasarımı"
+     ],
+     [
+      "Oyun tasarımı",
+      "Aalto Üniversitesi"
+     ],
+     [
+      "Bahar",
+      "Onur"
+     ],
+     [
+      "Naz",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "Naz",
+      "Bologna Üniversitesi"
+     ],
+     [
+      "Volkan",
+      "Kuytu Oyun"
+     ],
+     [
+      "Volkan",
+      "Savaş"
+     ]
+    ],
+    "also": [
+     [
+      "ben",
+      "Defne"
+     ],
+     [
+      "ben",
+      "Kıvanç"
+     ],
+     [
+      "ben",
+      "Savaş"
+     ],
+     [
+      "ben",
+      "Bengü"
+     ],
+     [
+      "ben",
+      "Umut"
+     ],
+     [
+      "ben",
+      "Sezgin"
+     ],
+     [
+      "ben",
+      "Deniz"
+     ],
+     [
+      "ben",
+      "Deniz Karaca"
+     ],
+     [
+      "ben",
+      "Rüya"
+     ],
+     [
+      "ben",
+      "Bahar"
+     ],
+     [
+      "ben",
+      "Onur"
+     ],
+     [
+      "ben",
+      "Naz"
+     ],
+     [
+      "ben",
+      "Volkan"
+     ],
+     [
+      "ben",
+      "Mersin"
+     ],
+     [
+      "ben",
+      "Lamba Yayıncılık"
+     ],
+     [
+      "ben",
+      "Bologna Üniversitesi"
+     ],
+     [
+      "Kıvanç",
+      "Mersin"
+     ],
+     [
+      "Satranç takımı",
+      "Toros Fen Lisesi"
+     ],
+     [
+      "Toros Fen Lisesi",
+      "Mersin"
+     ],
+     [
+      "Satranç takımı",
+      "Mersin"
+     ],
+     [
+      "Savaş",
+      "Toros Fen Lisesi"
+     ],
+     [
+      "Bengü",
+      "Toros Fen Lisesi"
+     ],
+     [
+      "Umut",
+      "Toros Fen Lisesi"
+     ],
+     [
+      "Savaş",
+      "Mersin"
+     ],
+     [
+      "Bengü",
+      "Mersin"
+     ],
+     [
+      "Umut",
+      "Mersin"
+     ],
+     [
+      "Sezgin",
+      "Mersin"
+     ],
+     [
+      "Savaş",
+      "Umut"
+     ],
+     [
+      "Savaş",
+      "Sezgin"
+     ],
+     [
+      "Bengü",
+      "Umut"
+     ],
+     [
+      "Bengü",
+      "Sezgin"
+     ],
+     [
+      "Umut",
+      "Sezgin"
+     ],
+     [
+      "Volkan",
+      "Bengü"
+     ],
+     [
+      "Sezgin",
+      "Deniz Karaca"
+     ],
+     [
+      "Sezgin",
+      "Volkan"
+     ],
+     [
+      "Deniz Karaca",
+      "Volkan"
+     ],
+     [
+      "Rüya",
+      "Kuytu Oyun"
+     ],
+     [
+      "Sezgin",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "Deniz Karaca",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "Kuytu Oyun",
+      "Boğaziçi Üniversitesi"
+     ],
+     [
+      "Kuytu Oyun",
+      "Oyun tasarımı"
+     ],
+     [
+      "Naz",
+      "Fizik"
+     ],
+     [
+      "Umut",
+      "Naz"
+     ],
+     [
+      "Sezgin",
+      "Lamba Yayıncılık"
+     ]
+    ],
+    "never": [
+     "kutu",
+     "kuytuyu",
+     "bahar onur",
+     "savas bengu",
+     "bengu umut",
+     "gunes",
+     "bogazicinde",
+     "deniz feneri",
+     "bolonyada",
+     "marta",
+     "sezginle",
+     "ablam",
+     "abla"
+    ],
+    "ignore": [
+     "annem",
+     "babam",
+     "anne",
+     "baba",
+     "minecraft",
+     "finlandiya",
+     "italya",
+     "turkiye",
+     "hukuk",
+     "avukatlik",
+     "bilgisayar oyunu",
+     "dans",
+     "ascilik"
+    ]
+   }
+  },
+  {
+   "id": "tarik",
+   "text": "Merhaba merhaba. Ses geliyor mu? İyi. Ben Tarık, otuz sekiz yaşındayım. Marangozum. Ama eskiden mühendistim. Garip bir hikaye, anlatayım. Kayseri'de doğdum, kalabalık bir evde. Kardeşim Barış'la aynı odadaydık. Kendisi şimdi Japonya'da. Kiyoto Üniversitesi'nde, ahşap tapınakları inceliyor. Senede bir kere görüşüyoruz, o da bayramda. Annem her akşam arar onu. Beni aramaz, neyse. Ben on sekizimde ayrıldım evden. Yıldız Teknik'e geldim. Endüstri mühendisliği okudum dört sene. Yıldızda çok arkadaşım olmadı. Bir tek Sarp. Sarp Ulusoy. Kantinde tavla oynardık. Mezun olunca bir fabrikaya girdim, beyaz eşya. Sekiz sene çalıştım. Her gün aynı servis, aynı çorba. Bir gün Sarp aradı. Ben bunaldım dedi. Ben de dedim. O akşam ikimiz de istifa ettik, konuşmadan yani. Yonga böyle çıktı. Yonga bizim atölye, masa sandalye yapıyoruz. Yongayı Sarpla iki makineyle açtık. Yeri Balat'ta, eski bir fırın. Duvarlar hala ekmek kokuyor, yemin ederim. İlk ay topu topu bir tabure sattık. Onu da Umay aldı. Umay benim karım, o zaman değildi tabii. Tabureyi hala saklıyor. Çocuk doktoru kendisi. Bir kızımız var, Doğa. Altı yaşında, her şeye soru sorar. Baba, ağaçlar acır mı diyor. Ne diyeyim çocuğa, bilmiyorum ki. Sonra işler büyüdü. İlk büyük işi Tolga getirdi. Yok yok, Tolga değil, Doğa. Kızım değil tabii, mimar olan. Doğa Taşkın. Kule Mimarlık'ın ortağı. Bir otel yapıyorlardı. Kırk masa istediler bizden. Kule. Mimarlık olmasa kapanmıştık. Geceleri ders çalışıyorum bir de. Umay gülüyor buna. Anadolu Üniversitesi'nde sanat tarihi okuyorum, açıktan, üçüncü sınıfım, bitecek inşallah. Bizans'ta takıldım kaldım, isimler birbirine giriyor. Sınavlar hafta sonu oluyor. Pazartesileri koro var. Moda Korosu. Oraya dört kişi gideriz. Ben, Zerrin, Gizem, bir de Tolga. Benim sesim kötü aslında, onu da biliyorlar. Arkada duruyorum, kimse duymuyor. Zerrin'le Gizem kardeş, sesleri aynı. Tolga sadece börek için geliyor, saklamıyor da. Atölye diyordum. Şimdi altı kişiyiz. Fırat vardı, ilk ustamız. Bana zımparayı o öğretti, elime vura vura. İki sene önce ayrıldı bizden. Bodrum'a yerleşti, tekne yapıyor. Arada balık yolluyor. Kargo kokuyor tabii. Yeni gelenler Melis Alperen. İkisi de okuldan yeni çıktı. Melis çizer, Alperen keser. Daha ilk hafta kavga ettiler, tezgah devrildi. Sonra sevgili oldular, ben anlamadım. Güneş de bizde, cilaya o bakıyor. Güneşi Fırat yetiştirdi. Elleri altın yani, dokunduğu şey parlıyor. Atölyeye güneş girince orada oturur, kedi gibi. Geçen hafta Yonca'ya dergi geldi. Yonga'ya yani. Fotoğrafımızı çektiler. Sarp kravat taktı, gözlerime inanamadım. IKEA gibi olacak mısınız dediler. Yok dedim. Altı kişi yeter. Barış diyor ki bana Japonya'ya gel. Orada çivisiz ev yapıyorlarmış. Belki giderim seneye, parayı denkleştirirsem. Doğa da uçağa binmek istiyor. Hangisi, kızım. Umut işte, insan umutla yaşıyor, öyle derler. Kapatıyorum, tutkal kuruyacak.",
+   "truth": {
+    "nodes": {
+     "Kayseri": [
+      "yer",
+      "kayseri"
+     ],
+     "Barış": [
+      "kisi",
+      "baris"
+     ],
+     "Kyoto Üniversitesi": [
+      "okul",
+      "kiyoto|kyoto|university of kyoto"
+     ],
+     "Yıldız Teknik Üniversitesi": [
+      "okul",
+      "yildiz|ytu"
+     ],
+     "Endüstri mühendisliği": [
+      "alan",
+      "(yildiz (teknik )?(universitesi )?)?endustri"
+     ],
+     "Sarp Ulusoy": [
+      "kisi",
+      "sarp"
+     ],
+     "Yonga": [
+      "is",
+      "yonga"
+     ],
+     "Balat": [
+      "yer",
+      "balat"
+     ],
+     "Umay": [
+      "kisi",
+      "umay"
+     ],
+     "Doğa": [
+      "kisi",
+      "doga"
+     ],
+     "Doğa Taşkın": [
+      "kisi",
+      "doga taskin"
+     ],
+     "Kule Mimarlık": [
+      "is",
+      "kule"
+     ],
+     "Anadolu Üniversitesi": [
+      "okul",
+      "anadolu"
+     ],
+     "Sanat tarihi": [
+      "alan",
+      "(anadolu (universitesi )?)?sanat tarih"
+     ],
+     "Moda Korosu": [
+      "topluluk",
+      "(moda )?koro"
+     ],
+     "Zerrin": [
+      "kisi",
+      "zerrin"
+     ],
+     "Gizem": [
+      "kisi",
+      "gizem"
+     ],
+     "Tolga": [
+      "kisi",
+      "tolga"
+     ],
+     "Fırat": [
+      "kisi",
+      "firat"
+     ],
+     "Bodrum": [
+      "yer",
+      "bodrum"
+     ],
+     "Melis": [
+      "kisi",
+      "melis"
+     ],
+     "Alperen": [
+      "kisi",
+      "alperen"
+     ],
+     "Güneş": [
+      "kisi",
+      "gunes"
+     ]
+    },
+    "ties": [
+     [
+      "Barış",
+      "Kyoto Üniversitesi"
+     ],
+     [
+      "ben",
+      "Yıldız Teknik Üniversitesi"
+     ],
+     [
+      "ben",
+      "Endüstri mühendisliği"
+     ],
+     [
+      "Endüstri mühendisliği",
+      "Yıldız Teknik Üniversitesi"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Yıldız Teknik Üniversitesi"
+     ],
+     [
+      "ben",
+      "Yonga"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Yonga"
+     ],
+     [
+      "Yonga",
+      "Balat"
+     ],
+     [
+      "Umay",
+      "Doğa"
+     ],
+     [
+      "Doğa Taşkın",
+      "Kule Mimarlık"
+     ],
+     [
+      "Kule Mimarlık",
+      "Yonga"
+     ],
+     [
+      "ben",
+      "Anadolu Üniversitesi"
+     ],
+     [
+      "ben",
+      "Sanat tarihi"
+     ],
+     [
+      "Sanat tarihi",
+      "Anadolu Üniversitesi"
+     ],
+     [
+      "ben",
+      "Moda Korosu"
+     ],
+     [
+      "Zerrin",
+      "Moda Korosu"
+     ],
+     [
+      "Gizem",
+      "Moda Korosu"
+     ],
+     [
+      "Tolga",
+      "Moda Korosu"
+     ],
+     [
+      "Zerrin",
+      "Gizem"
+     ],
+     [
+      "Fırat",
+      "Yonga"
+     ],
+     [
+      "Fırat",
+      "Bodrum"
+     ],
+     [
+      "Melis",
+      "Yonga"
+     ],
+     [
+      "Alperen",
+      "Yonga"
+     ],
+     [
+      "Melis",
+      "Alperen"
+     ],
+     [
+      "Güneş",
+      "Yonga"
+     ],
+     [
+      "Güneş",
+      "Fırat"
+     ]
+    ],
+    "also": [
+     [
+      "ben",
+      "Barış"
+     ],
+     [
+      "ben",
+      "Sarp Ulusoy"
+     ],
+     [
+      "ben",
+      "Umay"
+     ],
+     [
+      "ben",
+      "Doğa"
+     ],
+     [
+      "ben",
+      "Doğa Taşkın"
+     ],
+     [
+      "ben",
+      "Zerrin"
+     ],
+     [
+      "ben",
+      "Gizem"
+     ],
+     [
+      "ben",
+      "Tolga"
+     ],
+     [
+      "ben",
+      "Fırat"
+     ],
+     [
+      "ben",
+      "Melis"
+     ],
+     [
+      "ben",
+      "Alperen"
+     ],
+     [
+      "ben",
+      "Güneş"
+     ],
+     [
+      "ben",
+      "Kayseri"
+     ],
+     [
+      "ben",
+      "Balat"
+     ],
+     [
+      "ben",
+      "Kule Mimarlık"
+     ],
+     [
+      "Barış",
+      "Kayseri"
+     ],
+     [
+      "Doğa Taşkın",
+      "Yonga"
+     ],
+     [
+      "Umay",
+      "Yonga"
+     ],
+     [
+      "Barış",
+      "Umay"
+     ],
+     [
+      "Barış",
+      "Doğa"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Endüstri mühendisliği"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Kule Mimarlık"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Doğa Taşkın"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Fırat"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Melis"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Alperen"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Güneş"
+     ],
+     [
+      "Fırat",
+      "Melis"
+     ],
+     [
+      "Fırat",
+      "Alperen"
+     ],
+     [
+      "Melis",
+      "Güneş"
+     ],
+     [
+      "Alperen",
+      "Güneş"
+     ],
+     [
+      "Sarp Ulusoy",
+      "Balat"
+     ],
+     [
+      "Fırat",
+      "Balat"
+     ],
+     [
+      "Melis",
+      "Balat"
+     ],
+     [
+      "Alperen",
+      "Balat"
+     ],
+     [
+      "Güneş",
+      "Balat"
+     ],
+     [
+      "Zerrin",
+      "Tolga"
+     ],
+     [
+      "Gizem",
+      "Tolga"
+     ]
+    ],
+    "never": [
+     "melis alperen",
+     "zerrin gizem",
+     "yonca",
+     "yongayi",
+     "karim",
+     "kizim",
+     "umut",
+     "yildizda",
+     "gunesi",
+     "altin",
+     "teknik",
+     "sarpla"
+    ],
+    "ignore": [
+     "annem",
+     "babam",
+     "anne",
+     "baba",
+     "ikea",
+     "mimarlik",
+     "pediatri",
+     "japonya",
+     "bizans",
+     "moda",
+     "tip",
+     "cocuk doktorlugu",
+     "marangozluk",
+     "tekne",
+     "ahsap tapinaklar"
+    ]
+   }
+  }
+ ]
+}

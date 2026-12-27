@@ -1,0 +1,47 @@
+{
+ "note": "Invented people, written the way a transcriber leaves speech: names misheard, split or run together, sentences left open. Nobody real. 'practice' was looked at while the reader was made, 'held' was counted once at first sight.",
+ "practice": [
+  {
+   "id": "tuna", "text": "Ben Tuna 21 yaşındayım. İzmir'de doğdum. Liseyi Namık Kemalet okudum. Namık Kemal çok iyi bir okuldu orada Sarp Kaan ile tanıştım, ikisi de hala en yakın arkadaşlarım. Kendi aralarında da çok iyi arkadaşlar. Sonra New York'a geldim, Columbia'da makine mühendisliği okuyorum. Makine okumak aslında babamın fikriydi. Ece Boston University'ye gidiyor, onu her ay görüyorum. Bir de şirketimiz var Meltem diye Rüzgar enerjisi üzerine. Meltemi Oğuz Demirtaş'la kurduk. Oğuz yazılım tarafına bakıyor, Pelin de tasarım yapıyor Meltem'de. Geçen yaz Hong Kong'a gittim. Hong. Kong çok güzeldi, orada bir yatırımcıyla tanıştık Mister Chen. Oğuz Emre Yıldıran var bir de, o başka bir Oğuz, liseden, Namık'tan. Şu an İzmir'de tıp okuyor.",
+   "truth": {
+    "nodes": { "Namık Kemal": ["okul", "namik kemal"], "Sarp": ["kisi", "sarp"], "Kaan": ["kisi", "kaan"], "New York": ["yer", "new york"], "Columbia": ["okul", "columbia"], "Makine mühendisliği": ["alan", "makine"], "Ece": ["kisi", "ece"], "Boston University": ["okul", "boston univers"], "Meltem": ["is", "meltem"], "Oğuz Demirtaş": ["kisi", "oguz demirtas"], "Pelin": ["kisi", "pelin"], "Hong Kong": ["yer", "hong kong"], "Chen": ["kisi", "chen"], "Oğuz Emre Yıldıran": ["kisi", "oguz emre"], "İzmir": ["yer", "izmir"] },
+    "ties": [["Sarp", "Kaan"], ["ben", "Namık Kemal"], ["Sarp", "Namık Kemal"], ["Kaan", "Namık Kemal"], ["ben", "Columbia"], ["Ece", "Boston University"], ["ben", "Meltem"], ["Oğuz Demirtaş", "Meltem"], ["Pelin", "Meltem"], ["Chen", "Hong Kong"], ["Oğuz Emre Yıldıran", "Namık Kemal"], ["Oğuz Emre Yıldıran", "İzmir"]],
+    "never": ["namik kemalet", "sarp kaan", "hong", "kong", "namik", "makine okumak", "ruzgar", "mister", "liseden"]
+   }
+  },
+  {
+   "id": "asya", "text": "Selam ben Asya. Bursa'da büyüdüm, annem Nurhan eczacı, babam Tekin inşaatçı. Ablam Selin evli, kocası Volkan'la Eskişehir'de yaşıyorlar. Üniversiteyi Orta Doğu Teknik'te okudum, ODTÜ'de yani, mimarlık. Orada Derin'le ev arkadaşıydık. Derin şimdi Kopenhag'da bir ofiste çalışıyor, Bjarke'nin ofisinde. Ben de mezun olunca Ankara'da kaldım, Atölye Kırk'ta çalışıyorum. Patronum Haluk Bey, bir de Mina var aynı masadayız, Mina Haluk Bey'in kızı. Sevgilim Bora, Bora Hacettepe'de asistan. Bora'yla Mina liseden arkadaş zaten beni onlar tanıştırdı. Bu sene Koç Holding'in yarışmasına giriyoruz Mina'yla. Bir de köpeğim var Fıstık.",
+   "truth": {
+    "nodes": { "Bursa": ["yer", "bursa"], "Nurhan": ["kisi", "nurhan"], "Tekin": ["kisi", "tekin"], "Selin": ["kisi", "selin"], "Volkan": ["kisi", "volkan"], "Eskişehir": ["yer", "eskisehir"], "ODTÜ": ["okul", "odtu|orta dogu"], "Mimarlık": ["alan", "mimarlik"], "Derin": ["kisi", "derin"], "Kopenhag": ["yer", "kopenhag"], "Atölye Kırk": ["is", "atolye kirk"], "Haluk": ["kisi", "haluk"], "Mina": ["kisi", "mina"], "Bora": ["kisi", "bora"], "Hacettepe": ["okul", "hacettepe"], "Ankara": ["yer", "ankara"] },
+    "ties": [["Selin", "Volkan"], ["Selin", "Eskişehir"], ["Volkan", "Eskişehir"], ["ben", "ODTÜ"], ["Derin", "ODTÜ"], ["Derin", "Kopenhag"], ["ben", "Atölye Kırk"], ["Haluk", "Atölye Kırk"], ["Mina", "Atölye Kırk"], ["Mina", "Haluk"], ["ben", "Bora"], ["Bora", "Hacettepe"], ["Bora", "Mina"]],
+    "never": ["orta", "dogu", "teknik", "ablam", "bey", "kirk", "liseden"]
+   }
+  }
+ ],
+ "held": [
+  {
+   "id": "mirac", "text": "Adım Miraç yirmi dört yaşındayım. Gaziantep'te doğdum, sekiz yaşında İstanbul'a taşındık. Kabataş Erkek'te okudum liseyi. Kabataş'ta üç kişiydik hep, ben Taylan Alp. Taylan Alp birbirini ilkokuldan tanıyor. Sonra Almanya'ya gittim, Technische Universität München'de elektrik elektronik okudum. Elektrik zor bölüm ama sevdim. Teknik. Üniversite'de Lena'yla tanıştım, Lena şu an sevgilim, o Siemens'te çalışıyor. Alp de Siemens'e girdi geçen sene. Taylan Londra'da King's College'a gidiyor, hukuk okuyor. Ben şimdi bir şey kuruyorum adı Volta. Voltayı Yunus Emre Kaplan'la yapıyoruz. Yunus çok iyi mühendis. Bir de Yunus hocam vardı lisede, Yunus Akıncı, bana elektroniği sevdiren odur. Volta'nın ilk müşterisi Bosch oldu.",
+   "truth": {
+    "nodes": { "Gaziantep": ["yer", "gaziantep"], "İstanbul": ["yer", "istanbul"], "Kabataş": ["okul", "kabatas"], "Taylan": ["kisi", "taylan"], "Alp": ["kisi", "alp"], "TUM": ["okul", "technische|teknik univers|tum"], "Elektrik elektronik": ["alan", "elektrik"], "Lena": ["kisi", "lena"], "Siemens": ["is", "siemens"], "King's College": ["okul", "king"], "Londra": ["yer", "londra"], "Volta": ["is", "volta"], "Yunus Emre Kaplan": ["kisi", "yunus emre"], "Yunus Akıncı": ["kisi", "yunus akinci|yunus hoca"], "Bosch": ["is", "bosch"] },
+    "ties": [["ben", "Kabataş"], ["Taylan", "Alp"], ["Taylan", "Kabataş"], ["Alp", "Kabataş"], ["ben", "TUM"], ["ben", "Lena"], ["Lena", "Siemens"], ["Alp", "Siemens"], ["Taylan", "King's College"], ["Taylan", "Londra"], ["ben", "Volta"], ["Yunus Emre Kaplan", "Volta"], ["Yunus Akıncı", "Kabataş"], ["Volta", "Bosch"]],
+    "never": ["taylan alp", "teknik", "kabatas erkek te", "elektrik zor", "munchen de"]
+   }
+  },
+  {
+   "id": "zeyno", "text": "Merhaba ben Zeynep, otuz iki yaşındayım, Adana'lıyım. İki kardeşiz, abim Koray Mersin'de avukat. Boğaziçin'de psikoloji okudum. Boğaziçi'nde bir tiyatro kulübü vardı Boğaziçi Oyuncuları, orada Nehir Defne Can hep beraberdik. Can Nehir evlendiler sonra. Defne Berlin'e taşındı, Zalando'da çalışıyor. Mezun olunca Darüşşafaka'da öğretmenlik yaptım iki sene. Şimdi bir klinikte çalışıyorum, Pusula Psikoloji, kurucusu Aslı Hanım. Aslı Tuncer benim üniversiteden hocam aynı zamanda. Eşim Onur Garanti'de çalışıyor. Onur'un kardeşi Barış'la da çok iyi anlaşırız, Barış Can'ın iş ortağı, beraber bir kahveci açtılar Moda'da, Kırlangıç. Moda'da oturuyoruz biz de.",
+   "truth": {
+    "nodes": { "Adana": ["yer", "adana"], "Koray": ["kisi", "koray"], "Mersin": ["yer", "mersin"], "Boğaziçi": ["okul", "bogazici"], "Psikoloji": ["alan", "psikoloji"], "Boğaziçi Oyuncuları": ["topluluk", "bogazici oyunculari"], "Nehir": ["kisi", "nehir"], "Defne": ["kisi", "defne"], "Can": ["kisi", "can"], "Berlin": ["yer", "berlin"], "Zalando": ["is", "zalando"], "Darüşşafaka": ["okul", "darussafaka"], "Pusula Psikoloji": ["is", "pusula"], "Aslı Tuncer": ["kisi", "asli"], "Onur": ["kisi", "onur"], "Garanti": ["is", "garanti"], "Barış": ["kisi", "baris"], "Kırlangıç": ["is", "kirlangic"], "Moda": ["yer", "moda"] },
+    "ties": [["Koray", "Mersin"], ["ben", "Boğaziçi"], ["ben", "Boğaziçi Oyuncuları"], ["Nehir", "Boğaziçi Oyuncuları"], ["Defne", "Boğaziçi Oyuncuları"], ["Can", "Boğaziçi Oyuncuları"], ["Can", "Nehir"], ["Defne", "Berlin"], ["Defne", "Zalando"], ["ben", "Darüşşafaka"], ["ben", "Pusula Psikoloji"], ["Aslı Tuncer", "Pusula Psikoloji"], ["ben", "Onur"], ["Onur", "Garanti"], ["Onur", "Barış"], ["Barış", "Can"], ["Barış", "Kırlangıç"], ["Can", "Kırlangıç"], ["Kırlangıç", "Moda"]],
+    "never": ["bogazicin", "nehir defne", "can nehir", "nehir defne can", "asli hanim"]
+   }
+  },
+  {
+   "id": "kuzey", "text": "Ben Kuzey, on dokuz yaşındayım, Ankara. Annem babam ayrı, annemle yaşıyorum. Atatürk Anadolu'da okudum Atatürk Anadolu Lisesi yani. Basketbol oynuyorum TED'de, takımda en yakınım Berkay Doruk. Berkay kaptan. Doruk'la aynı mahalledeyiz, Çayyolu'nda. Üniversiteye bu sene başladım Bilkent, Bilkent Üniversitesi bilgisayar mühendisliği. Yurtta oda arkadaşım Samet, Samet Trabzonlu. Bir oyun yapıyoruz Samet Irmak ben, adı Karanfil Sokak. Irmak çizimleri yapıyor Hacettepe Güzel Sanatlar'da okuyor. Irmak'a biraz aşığım galiba. Karanfil. Sokak bitince Steam'e koyacağız. Berkay da Bilkent'te, burslu geldi.",
+   "truth": {
+    "nodes": { "Ankara": ["yer", "ankara"], "Atatürk Anadolu Lisesi": ["okul", "ataturk anadolu"], "TED": ["topluluk", "ted"], "Berkay": ["kisi", "berkay"], "Doruk": ["kisi", "doruk"], "Çayyolu": ["yer", "cayyolu"], "Bilkent": ["okul", "bilkent"], "Bilgisayar mühendisliği": ["alan", "bilgisayar"], "Samet": ["kisi", "samet"], "Irmak": ["kisi", "irmak"], "Karanfil Sokak": ["is", "karanfil sokak"], "Hacettepe": ["okul", "hacettepe"] },
+    "ties": [["ben", "Atatürk Anadolu Lisesi"], ["ben", "TED"], ["Berkay", "TED"], ["Doruk", "TED"], ["Doruk", "Çayyolu"], ["ben", "Bilkent"], ["ben", "Samet"], ["Samet", "Bilkent"], ["ben", "Karanfil Sokak"], ["Samet", "Karanfil Sokak"], ["Irmak", "Karanfil Sokak"], ["Irmak", "Hacettepe"], ["Berkay", "Bilkent"]],
+    "never": ["berkay doruk", "samet irmak", "karanfil", "sokak", "ataturk"]
+   }
+  }
+ ]
+}

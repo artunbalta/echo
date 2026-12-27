@@ -1,0 +1,34 @@
+{
+ "note": "A name the desk knows, heard wrong on a later day, and names that only sound like one it knows (C148). Everybody is invented. 'is' is who it really is, or null for somebody new. 'held' was written before the code and counted once at first sight.",
+ "practice": [
+  {"known": ["Defne (ablan; Mersin)", "Kıvanç (ablanın eşi; Mersin)"], "text": "Dün Define aradı. Mersin'de hava çok sıcakmış.", "heard": "Define", "is": "Defne"},
+  {"known": ["Koray (ortağın; Martaval)", "Martaval (kurduğun şirket)"], "text": "Koryay'la bölümü bitirdik. Martaval yarın çıkıyor.", "heard": "Koryay", "is": "Koray"},
+  {"known": ["Selin (üniversiteden arkadaşın; ODTÜ)"], "text": "Kursta Selim diye biriyle tanıştım. Marangozmuş.", "heard": "Selim", "is": null},
+  {"known": ["Çınar (liseden arkadaşın; Eskişehir)"], "text": "Çinar yine babasının dükkanında. Eskişehir'e uğradım bugün.", "heard": "Çinar", "is": "Çınar"},
+  {"known": ["Umay (eşin)"], "text": "Umay'la parka gittik. Komşunun oğlu Umut da geldi, çok tatlı çocuk.", "heard": "Umut", "is": null},
+  {"known": ["Rüya (yayıncın; Lamba Yayıncılık)"], "text": "Rüva mail attı. Yayınevi kapağı beğenmiş.", "heard": "Rüva", "is": "Rüya"},
+  {"known": ["Deniz (sevgilin; Boğaziçi Üniversitesi)"], "text": "Akşam Dennis'le konuştuk. Doktorası uzuyormuş, çok özledim.", "heard": "Dennis", "is": "Deniz"},
+  {"known": ["Barış (kardeşin; Kiyoto Üniversitesi)"], "text": "Yeni komşumuz Barık Bey geldi. Emekli öğretmenmiş.", "heard": "Barık", "is": null},
+  {"known": ["Martaval (kurduğun şirket)", "Koray (ortağın; Martaval)"], "text": "Marteval için yeni stüdyo tuttuk. Koray çok sevindi.", "heard": "Marteval", "is": "Martaval"}
+ ],
+ "held": [
+  {"known": ["Volkan (ortağın; Çekirge Tarım)", "Çekirge Tarım (kurduğun şirket)"], "text": "Volga bugün yine garajda dron düşürdü. Şirket için moral bozucu.", "heard": "Volga", "is": "Volkan"},
+  {"known": ["Gizem (kardeşin; Antalya)"], "text": "Gizen seradan fotoğraf attı. Babam iyiymiş.", "heard": "Gizen", "is": "Gizem"},
+  {"known": ["Tolga (kulüpten arkadaşın; Dağcılık Kulübü)"], "text": "İş yerinde yeni müdür geldi, Tolgay Bey. Yarın ilk toplantımız.", "heard": "Tolgay", "is": null},
+  {"known": ["Melis (ortağın; Martaval)", "Martaval (kurduğun şirket)"], "text": "Melih başladı bugün, yeni stajyer. Üniversite ikideymiş.", "heard": "Melih", "is": null},
+  {"known": ["Alperen (liseden arkadaşın; Melbourne Üniversitesi)"], "text": "Alperin'le konuştuk uzun uzun. Avustralya'da yaz gelmiş.", "heard": "Alperin", "is": "Alperen"},
+  {"known": ["Sezgin (ortağın; Kuytu Oyun)", "Kuytu Oyun (kurduğun şirket)"], "text": "Sezen'le kodu bitirdik. Stüdyoda sabahladık yine.", "heard": "Sezen", "is": "Sezgin"},
+  {"known": ["Pelin (yurttan arkadaşın)"], "text": "Pelin geldi, yanında Selin de vardı. Ablasıymış, ilk kez gördüm.", "heard": "Selin", "is": null},
+  {"known": ["Umay (eşin; çocuk doktoru)"], "text": "Umai nöbetten geç geldi. Bütün çocuklar hastaymış.", "heard": "Umai", "is": "Umay"},
+  {"known": ["Kıvanç (ortağın; Çakıl)", "Çakıl (kurduğun şirket)"], "text": "Kıvanş yazılımı yine değiştirdi. Çakıl'ın sensörleri çalışmadı bütün gün.", "heard": "Kıvanş", "is": "Kıvanç"},
+  {"known": ["Fırat (eski ustan; Bodrum)"], "text": "Ferhat diye bir müşteri geldi. Altı kişilik masa istiyor.", "heard": "Ferhat", "is": null},
+  {"known": ["Zerrin (ablan; Samsun)"], "text": "Zerin eczaneyi kapatıp geldi. Üç gün kalacak bizde.", "heard": "Zerin", "is": "Zerrin"},
+  {"known": ["Onur (ev arkadaşın)", "Bahar (ev arkadaşın)"], "text": "Onor akşama balık yaptı. Bahar yine yemedi.", "heard": "Onor", "is": "Onur"},
+  {"known": ["Ozan (halk oyunlarından arkadaşın; Sude)"], "text": "Kapıcımız Özcan abi kapıyı tamir etti. Para da almadı.", "heard": "Özcan", "is": null},
+  {"known": ["Bahar (kuzenin; Edinburgh Üniversitesi)"], "text": "Bahri dayı aradı. Köyde kar varmış.", "heard": "Bahri", "is": null},
+  {"known": ["İlker (abin; Trabzon)"], "text": "Sınıfa yeni biri geldi, İlkay. Adana'dan taşınmışlar.", "heard": "İlkay", "is": null},
+  {"known": ["Derya (liseden arkadaşın; Sarp)", "Sarp (liseden arkadaşın; Derya)"], "text": "Deria nöbetteymiş. Sarp yalnız geldi.", "heard": "Deria", "is": "Derya"},
+  {"known": ["Çakıl (kurduğun şirket)"], "text": "Çakal için yeni ofis bakıyoruz. Ekip büyüdü, sığmıyoruz artık.", "heard": "Çakal", "is": "Çakıl"},
+  {"known": ["Yonga (kurduğun atölye)"], "text": "Sokağa bir kafe açılmış, adı Yonca. Kahvesi güzelmiş.", "heard": "Yonca", "is": null}
+ ]
+}

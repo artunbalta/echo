@@ -1,0 +1,308 @@
+{
+ "note": "Invented people. No real person told any of these. \"held\" was counted once before anything was changed for it.",
+ "practice": [
+  {
+   "id": "baran",
+   "year": 2026,
+   "truth": {
+    "born": 2003,
+    "city": "londra",
+    "land": "GB",
+    "from": "ankara",
+    "field": "bilgisayar",
+    "studies": true,
+    "works": false,
+    "love": false,
+    "wants": [
+     "kendi",
+     "doktora"
+    ],
+    "people": [
+     "Cem",
+     "Defne",
+     "Tolga"
+    ],
+    "projects": [
+     "Pusula"
+    ]
+   },
+   "text": "Ben Baran, 23 yaşındayım. Ankara'da doğdum büyüdüm, annem öğretmen babam elektrik mühendisi. Bir ablam var, Defne, o İzmir'de doktorluk yapıyor. Lisede matematik olimpiyatlarına girdim, ikinci sınıfta bronz madalya aldım. Sonra 2021'de Londra'ya geldim, üniversitede bilgisayar bilimi okuyorum, şu an son sınıftayım. İlk yıl çok zordu, kimseyi tanımıyordum, neredeyse geri dönüyordum. Sonra Cem'le tanıştım, aynı evde kaldık iki yıl. İkinci sınıfın yazında bir bankada staj yaptım ama hiç sevmedim, dedim ki ben böyle bir yerde çalışamam. Geçen sene Tolga'yla Pusula diye bir uygulama yapmaya başladık, insanlara yön bulduran bir şey, şu an iki yüz kullanıcımız var. Onu büyütmek istiyorum, asıl hayalim kendi şirketimi kurmak. Ama bir yandan da hocam doktora yap diyor, onu da düşünüyorum, kararsızım açıkçası. En çok korktuğum şey bir şeye başlayıp yarım bırakmak. Bunu çok yaptım çünkü, gitara başladım bıraktım, blog açtım bıraktım. Sabahları kalkamıyorum, gece üçe dörde kadar çalışıyorum. Bir de vizem mezun olunca bitiyor, onu halletmem lazım."
+  },
+  {
+   "id": "gulsum",
+   "year": 2026,
+   "truth": {
+    "born": 1989,
+    "city": "bursa",
+    "land": "TR",
+    "field": "egitim",
+    "studies": false,
+    "works": true,
+    "home": true,
+    "kids": 2,
+    "wants": [
+     "kendi"
+    ],
+    "people": [
+     "Hakan",
+     "Nehir",
+     "Sevim"
+    ],
+    "projects": []
+   },
+   "text": "Merhaba, adım Gülsüm. 1989 doğumluyum, Bursa'da yaşıyorum. Aslen Eskişehirliyim, üniversiteyi de orada okudum, sınıf öğretmenliği. 2012'de mezun oldum, atandım, üç yıl Van'da çalıştım. Orası bana çok şey öğretti. Sonra Hakan'la evlendik 2015'te, Bursa'ya taşındık. İki çocuğumuz var, Nehir dokuz yaşında, küçük de beş. Hâlâ öğretmenlik yapıyorum ama son yıllarda çok yoruldum, sabah altıda kalkıyorum akşam ders hazırlığı derken gece on bir oluyor. Evde pasta yapıp satıyorum hafta sonları, komşum Sevim de yardım ediyor, talep epey arttı. Aklımda küçük bir pastane açmak var, yıllardır var aslında. Eşim önce para biriktirelim diyor. Kredimiz var, 2029'a kadar sürecek. Annem geçen yıl ameliyat oldu, ona da ben bakıyorum. Kendime hiç vakit ayıramıyorum, eskiden yüzmeye giderdim, onu özledim."
+  },
+  {
+   "id": "murat",
+   "year": 2026,
+   "truth": {
+    "born": 1996,
+    "city": "istanbul",
+    "land": "TR",
+    "field": "muhendislik",
+    "works": true,
+    "studies": false,
+    "love": true,
+    "wants": [
+     "is",
+     "tasinma"
+    ],
+    "people": [
+     "Selin",
+     "Okan"
+    ],
+    "projects": []
+   },
+   "text": "Şimdi ben otuz yaşındayım, makine mühendisiyim. Kayseri'de büyüdüm, dört kardeşiz. Babamı on altı yaşımda kaybettim, o zaman abim baktı bize. Üniversiteyi İTÜ'de okudum, burslu, akşamları garsonluk yaptım. Mezun olunca otomotivde bir firmaya girdim, altı yıldır oradayım, kalite bölümünde takım lideriyim. İstanbul'da Kartal'da oturuyorum. Selin'le üç yıldır birlikteyiz, o mimar. Bu aralar çok sıkıldım işten, her gün aynı şey. Almanya'dan bir teklif geldi, Stuttgart'ta, ciddi düşünüyorum. Selin gelir mi bilmiyorum, onunla konuşmadım daha. Almancam B1 seviyesinde, kursa gidiyordum bıraktım, tekrar başlamam lazım. En yakın arkadaşım Okan geçen sene gitti Hollanda'ya, çok mutlu. Haftada iki gün halı saha oynarım, sigarayı da bıraktım altı ay oldu."
+  },
+  {
+   "id": "ipek",
+   "year": 2026,
+   "truth": {
+    "born": 2000,
+    "city": "izmir",
+    "land": "TR",
+    "field": "toplum",
+    "works": true,
+    "studies": false,
+    "love": false,
+    "wants": [
+     "yukseklisans",
+     "tasinma"
+    ],
+    "people": [
+     "Melis",
+     "Kaan"
+    ],
+    "projects": []
+   },
+   "text": "Ben İpek yirmi altı yaşındayım psikoloji mezunuyum İzmir'de yaşıyorum annemlerle beraber. Mezun olalı üç yıl oldu bir özel okulda rehberlik yapıyorum maaş az ama çocukları seviyorum. Üniversitede Melis'le çok yakındık şimdi o Berlin'de her hafta görüntülü konuşuyoruz. Kaan'la iki yıl çıktık geçen kış ayrıldık zor bir dönemdi hâlâ tam atlattım diyemem. Klinik psikoloji yüksek lisansı yapmak istiyorum iki kere başvurdum kabul alamadım bu sene son kez deneyeceğim. Olmazsa yurt dışına bakarım Hollanda'da programlar var. Kendi evime çıkmak istiyorum ama kiralar çok yüksek. Resim yapıyorum sulu boya onu hiç bırakmadım. İnsanlara hayır diyemiyorum en büyük sorunum o."
+  },
+  {
+   "id": "cemal",
+   "year": 2026,
+   "truth": {
+    "born": 1981,
+    "city": "antalya",
+    "land": "TR",
+    "field": "isletme",
+    "works": true,
+    "studies": false,
+    "home": true,
+    "kids": 1,
+    "wants": [],
+    "people": [
+     "Filiz",
+     "Arda",
+     "Rıza"
+    ],
+    "projects": []
+   },
+   "text": "Kırk beş yaşındayım, adım Cemal. Antalya'da küçük bir otelde müdürüm. İşletme okudum Akdeniz Üniversitesi'nde ama asıl mesleği garsonluktan öğrendim, on dokuz yaşımda başladım. 2008'de kendi restoranımı açtım, krizde battı, üç yıl borç ödedim. O yüzden bir daha kendi işimi kurmam diyorum. Eşim Filiz muhasebeci, oğlum Arda üniversite sınavına hazırlanıyor bu sene. Ortağım Rıza'yla hâlâ dostuz, borcu beraber kapattık. Kışın işler durunca balığa çıkarım. Tansiyonum var, doktor kilo ver dedi, yürüyüşe başladım ama sürdüremiyorum. Arda İstanbul'u istiyor, evde yalnız kalacağız Filiz'le, ne yapacağımızı bilmiyoruz."
+  }
+ ],
+ "held": [
+  {
+   "id": "deniz",
+   "year": 2026,
+   "truth": {
+    "born": 2004,
+    "city": "londra",
+    "land": "GB",
+    "field": "muhendislik",
+    "studies": true,
+    "works": false,
+    "love": true,
+    "wants": [
+     "doktora",
+     "kendi"
+    ],
+    "people": [
+     "Lara",
+     "Emir"
+    ],
+    "projects": [
+     "Kovan"
+    ]
+   },
+   "text": "Selam, ben Deniz. İstanbul'da doğdum, Kadıköy'de büyüdüm. 22 yaşındayım. Liseyi Robert'te okudum, orası beni çok değiştirdi. Şu an Londra'da Imperial'da makine mühendisliği okuyorum, üçüncü sınıftayım. Bir yandan da kendi projemi yapıyorum, Kovan diye bir şirket kurmaya çalışıyorum, arı kovanlarına sensör takıyoruz. Emir'le beraber yapıyoruz, o benim liseden arkadaşım. Yatırımcılarla görüşüyoruz ama daha para bulamadık. Aslında PhD de düşünüyorum, bir hocayla konuştum, eylülde başvurular açılıyor. Kız arkadaşım Lara Paris'te, uzak ilişki, zor oluyor. Çok hızlı heyecanlanıyorum, çok hızlı da sıkılıyorum. Babam mühendis, hep sağlam iş bul der. Bir işi sonuna kadar götürememekten korkuyorum."
+  },
+  {
+   "id": "hatice",
+   "year": 2026,
+   "truth": {
+    "born": 1971,
+    "city": "konya",
+    "land": "TR",
+    "studies": false,
+    "works": false,
+    "home": true,
+    "kids": 3,
+    "wants": [],
+    "people": [
+     "Mustafa",
+     "Esra"
+    ],
+    "projects": []
+   },
+   "text": "Adım Hatice, elli beş yaşındayım. Konya'da yaşıyorum, burada doğdum burada büyüdüm. İlkokuldan sonra okutmadılar beni, içimde hep ukde kaldı. On dokuz yaşımda evlendim. Üç çocuğum var, üçü de okudu çok şükür. Büyük kızım Esra hemşire oldu, Ankara'da. Ev hanımıyım. Kocam Mustafa emekli oldu iki sene önce, bütün gün evde, alışamadık birbirimize. Açık liseye yazıldım geçen sene, dört dersim kaldı, bitireceğim inşallah. Dizlerim ağrıyor, merdiven çıkamıyorum. Torunumu çok özlüyorum, ayda bir görüyorum ancak."
+  },
+  {
+   "id": "onur",
+   "year": 2026,
+   "truth": {
+    "born": 1993,
+    "city": "berlin",
+    "land": "DE",
+    "field": "bilgisayar",
+    "studies": false,
+    "works": true,
+    "home": true,
+    "kids": 0,
+    "wants": [
+     "tasinma",
+     "kendi"
+    ],
+    "people": [
+     "Ceren",
+     "Batu"
+    ],
+    "projects": []
+   },
+   "text": "Ben Onur, otuz üç yaşındayım, yazılımcıyım. ODTÜ bilgisayar mezunuyum. 2019'da Berlin'e taşındım, burada bir fintech şirketinde çalışıyorum. Eşim Ceren de burada, o tasarımcı. Aslında iyi kazanıyoruz ama mutlu değiliz tam olarak. Burada altı yıl oldu hâlâ üç arkadaşım var. Türkiye'ye dönmek istiyoruz, ama ne yapacağız orada bilmiyorum. Üniversite arkadaşım Batu'yla küçük bir ajans kurmak gibi bir fikrimiz var, uzaktan başlayabiliriz diyoruz. Babam geçen yıl kalp krizi geçirdi, yanında olamadım, o çok koydu bana. Koşuyorum, geçen ay ilk maratonumu bitirdim. Almanca öğrenmeyi iki kere bıraktım."
+  },
+  {
+   "id": "zeliha",
+   "year": 2026,
+   "truth": {
+    "born": 1998,
+    "city": "trabzon",
+    "land": "TR",
+    "field": "saglik",
+    "studies": false,
+    "works": true,
+    "love": false,
+    "wants": [
+     "yukseklisans",
+     "is"
+    ],
+    "people": [
+     "Gonca"
+    ],
+    "projects": []
+   },
+   "text": "Yirmi sekiz yaşındayım, hemşireyim, Trabzon'da devlet hastanesinde çalışıyorum. Rizeliyim aslen. Beş yıldır acildeyim, nöbetler çok ağır. Annemle yaşıyorum, babamı kaybettik ben küçükken. Geceleri uyuyamıyorum nöbet çıkışı. Başka bir işe geçmek istiyorum ama ne olur bilmiyorum, belki okul hemşireliği. Yüksek lisansa başvurmayı düşünüyorum halk sağlığında. Arkadaşım Gonca yaptı, bana da yap diyor. Hiç evlenmedim, şu an hayatımda kimse yok. Kemençe çalıyordum küçükken, onu özlüyorum. Para biriktiremiyorum, ayın sonunu zor getiriyorum."
+  },
+  {
+   "id": "tarik",
+   "year": 2026,
+   "truth": {
+    "born": 2006,
+    "city": "ankara",
+    "land": "TR",
+    "field": "isletme",
+    "studies": true,
+    "works": false,
+    "love": false,
+    "wants": [
+     "tasinma"
+    ],
+    "people": [
+     "Efe"
+    ],
+    "projects": [
+     "Kırıntı"
+    ]
+   },
+   "text": "Ya ben Tarık 20 yaşındayım Ankara'da okuyorum işletme ikinci sınıf. Aslen Mersinliyim ailem orada. Yurtta kalıyorum oda arkadaşım Efe çok iyi çocuk. Okulu pek sevmiyorum açıkçası derslere girmiyorum genelde. Kırıntı diye bir podcast yapıyorum yemek üzerine otuz bölüm oldu bin beş yüz dinleyen var. Erasmusla İtalya'ya gitmek istiyorum başvurular martta. Babam işin başına geç diyor bizim nakliye şirketi var ama ben istemiyorum. Telefonda çok vakit geçiriyorum günde yedi saat falan. Spora yazıldım iki hafta gittim bıraktım. Diyete başladım onu da bıraktım. İngilizcemi geliştirmem lazım."
+  },
+  {
+   "id": "selma",
+   "year": 2026,
+   "truth": {
+    "born": 1985,
+    "city": "izmir",
+    "land": "TR",
+    "field": "toplum",
+    "studies": false,
+    "works": true,
+    "home": false,
+    "love": false,
+    "kids": 1,
+    "wants": [
+     "kendi"
+    ],
+    "people": [
+     "Poyraz",
+     "Figen"
+    ],
+    "projects": []
+   },
+   "text": "Merhaba ben Selma, kırk bir yaşındayım, avukatım. İzmir'de Karşıyaka'da oturuyorum. Hukuku Ankara'da okudum. On bir yıl evli kaldım, üç yıl önce boşandık. Oğlum Poyraz dokuz yaşında, hafta içi bende. Bir büroda çalışıyorum, ortak değilim, on iki yıldır aynı yer. Kendi büromu açmak istiyorum ama kira, sekreter derken gözüm korkuyor. Arkadaşım Figen de avukat, beraber açalım diyor. Akşamları Poyraz'ın ödevi, yemek derken kendime vakit kalmıyor. Boşandıktan sonra psikoloğa gittim, çok iyi geldi. Eskiden tango yapardım, çok özledim."
+  },
+  {
+   "id": "yavuz",
+   "year": 2026,
+   "truth": {
+    "born": 1990,
+    "city": "kayseri",
+    "land": "TR",
+    "studies": false,
+    "works": true,
+    "home": true,
+    "kids": 2,
+    "wants": [
+     "is"
+    ],
+    "people": [
+     "Songül"
+    ],
+    "projects": []
+   },
+   "text": "Otuz altı yaşındayım ismim Yavuz. Kayseri'de bir mobilya fabrikasında çalışıyorum, ustabaşıyım. Liseden sonra askere gittim, geldim aynı fabrikaya girdim, on beş sene oldu. Songül'le evliyiz, iki kızım var. Ev kredisi ödüyoruz, 2031'de bitecek. Fabrika küçülüyor diyorlar, çıkarırlarsa ne yaparım bilmiyorum. Başka fabrikaya başvurdum, haber bekliyorum. Kaynak sertifikası alacağım bu kış, usta öğretici belgesi de istiyorum. Belim tutuluyor. Pazarları dağa çıkarım, tek kafamı dağıttığım yer orası. Abimle miras yüzünden konuşmuyoruz üç yıldır."
+  },
+  {
+   "id": "nisan",
+   "year": 2026,
+   "truth": {
+    "born": 2001,
+    "city": "eskisehir",
+    "land": "TR",
+    "field": "yasam",
+    "studies": true,
+    "works": false,
+    "love": true,
+    "wants": [
+     "doktora",
+     "tasinma"
+    ],
+    "people": [
+     "Utku",
+     "Nermin"
+    ],
+    "projects": []
+   },
+   "text": "Nisan ben, 25 yaşındayım. Eskişehir'de yaşıyorum, burada yüksek lisans yapıyorum moleküler biyolojide. Lisansı Çanakkale'de bitirdim. Hocam Nermin Hanım çok destek oluyor. Tezimi haziranda vermem lazım ama deneyler tutmuyor, üç aydır aynı yerdeyim. Sonrasında yurt dışında doktora yapmak istiyorum, İsveç ya da Hollanda. Sevgilim Utku burada bir kafede çalışıyor, o gelmek istemiyor, bunu konuşamıyoruz bile. Ailem Balıkesir'de, babam çiftçi. Laboratuvarda gece on ikiye kadar kalıyorum bazen. Sabahları kalkamıyorum. En çok yalnız kalmaktan korkuyorum. Yazı yazıyorum, bir öyküm dergide yayınlandı."
+  }
+ ]
+}

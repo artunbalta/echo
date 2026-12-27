@@ -1,0 +1,909 @@
+{
+ "note": "'practice' half. Invented people, long rambling tellings as a machine would leave them. 'ties' must be found. 'also' is true or defensible and is neither rewarded nor punished; anything else between two things is a mistake. 'never' are names that show a misunderstanding. 'ignore' are names (flat) that may be recorded or left out, with or without ties, at no cost: famous names, countries passed through, a trade that could be read as a field of study, parents without a name. The teller's own school, programme and the pair programme-school are required, past and present; the pair programme-school of somebody else is in 'also'. Teller-person ties are always in 'also'.",
+ "stories": [
+  {
+   "id": "beren",
+   "text": "Ya nereden başlasam bilmiyorum. Adım Beren, yirmi dört yaşındayım. Eskişehir'de doğdum büyüdüm. Annem öğretmen, babam demiryolcu, ikisi de emekli şimdi. Liseyi Fatih Fen'de okudum. Fatih Fende okumak zordu, çok ders vardı. Orada iki kişi kazandım hayatıma. Rüya Çınar. İkisi de hala en yakınlarım. Rüya çok konuşur, susturamazsın, Çınar hiç konuşmaz. Ama birbirlerini çok severler. Kardeş gibiler yani, ben arada kalıyorum. Neyse. Sonra Ankara'ya gittim, ODTÜ'ye. İnşaat okudum orada. İnşaat mühendisliği yani. İlk sene berbattı, yurtta her gece ağladım. Sonra dağcılık kulübüne girdim. Şey diyeyim, o kulüp beni kurtardı resmen. Tolga, Naz, bir de Savaş. Hepsini kulüpten tanıyorum. Savaş başkandı o zaman. Tolga'yla Naz sevgiliydi, sonra ayrıldılar. Hala aynı ipe giriyorlar ama, bence çok acayip bir şey. Üçüncü sınıfta bir şirket kurduk. Adı Çakıl. Binalara küçük sensörler takıyoruz, deprem için yani. Çakılı Kıvançla kurduk. Kıvanç sınıf arkadaşım, o da ODTÜ'lü. Yazılımı o yapıyor. İlk başta kimse inanmadı bize, haklılardı belki. Babam bile güldü, taş mı satıyorsunuz dedi. Şey, Umut vardı bir de. Umut Sarıkaya. Eskiden bizdeydi, devreleri o çizerdi. Sonra ayrıldı, kavga falan yok. Şimdi Hollanda'da doktora yapıyor. Delf Teknik'te. Delft Teknik Üniversitesi yani. Arada yazışıyoruz, özlüyorum onu, şakaları çok kötüydü. Ben de geçen eylül taşındım. Burada hava çok kötü, içim kararıyor. Her gün yağmur var. Yemekler de kötü, annemin mantısını rüyamda görüyorum. Bristol Üniversitesi'nde deprem mühendisliği yüksek lisansı yapıyorum, annem hala kızgın bana. Ev bulmak bir ay sürdü, bavulla gezdim. Sonra Deniz çıktı karşıma. Ev arkadaşım oldu. O da aynı üniversitede, ama doktorada. Çok düzenli biri, ben değilim, bulaşık yüzünden tartışıyoruz bazen. Geçen ay kuzenimin yanına gittim. Kuzenim Bahar. Edinburg Üniversitesi'nde okuyor, veteriner olacak. Trenle altı saat sürdü. Orası masal gibi, kale falan var. Harry Potter orada yazılmış galiba. İşe dönersek. Şu an altı kişiyiz. Güneş bizde tasarıma bakıyor. Onu Kıvanç buldu, eski ev arkadaşı. Çok iyi çizer, çok da titizdir. Bir de Umut Hoca var. Umut Erden, o başka Umut, karışmasın. ODTÜ'de profesör, bize danışmanlık yapıyor. İlk parayı da o verdi. Kendi cebinden yani. İlk müşterimiz Bozdağ Yapı oldu. Bozdağın üç binasına taktık. Oranın müdürü Sezgin Bey. Çok sabırlı adam, üç ay bizi bekledi. O olmasa batardık, açık söyleyeyim. Çakal'ın ofisi hala Ankara'da. Çakıl'ın yani, telefon yanlış yazıyor. Her sabah toplantı yapıyoruz internetten, saat farkı var bir de. İki yerde birden yaşıyorum sanki. Yoruluyorum bazen, ama seviyorum da. Çınar'la dün konuştuk. Askerdeydi. Yok yok, askerden döndü. Eskişehir'de babasının dükkanında şimdi. Rüya da onun yanına uğruyormuş. Yazın hep beraber Kaçkar'a çıkacağız. Kulüptekiler de gelecek. Naz söz verdi, Savaş bilmiyorum. Benim hayatım böyle işte. Biraz dağınık anlattım, kusura bakma.",
+   "truth": {
+    "nodes": {
+     "Eskişehir": [
+      "yer",
+      "eskisehir"
+     ],
+     "Fatih Fen Lisesi": [
+      "okul",
+      "(eskisehir )?fatih fen"
+     ],
+     "Rüya": [
+      "kisi",
+      "ruya"
+     ],
+     "Çınar": [
+      "kisi",
+      "cinar"
+     ],
+     "Ankara": [
+      "yer",
+      "ankara"
+     ],
+     "ODTÜ": [
+      "okul",
+      "odtu|orta dogu"
+     ],
+     "İnşaat mühendisliği": [
+      "alan",
+      "(odtu |orta dogu teknik (universitesi )?)?insaat"
+     ],
+     "Dağcılık Kulübü": [
+      "topluluk",
+      "(odtu |orta dogu teknik (universitesi )?)?dagcilik"
+     ],
+     "Tolga": [
+      "kisi",
+      "tolga"
+     ],
+     "Naz": [
+      "kisi",
+      "naz"
+     ],
+     "Savaş": [
+      "kisi",
+      "savas"
+     ],
+     "Çakıl": [
+      "is",
+      "cakil"
+     ],
+     "Kıvanç": [
+      "kisi",
+      "kivanc"
+     ],
+     "Umut Sarıkaya": [
+      "kisi",
+      "umut sarikaya"
+     ],
+     "Delft Teknik Üniversitesi": [
+      "okul",
+      "delf|tu delft"
+     ],
+     "Bristol Üniversitesi": [
+      "okul",
+      "bristol|university of bristol"
+     ],
+     "Deprem mühendisliği": [
+      "alan",
+      "(bristol (universitesi )?)?deprem"
+     ],
+     "Deniz": [
+      "kisi",
+      "deniz"
+     ],
+     "Bahar": [
+      "kisi",
+      "bahar"
+     ],
+     "Edinburgh Üniversitesi": [
+      "okul",
+      "edinburg|university of edinburg"
+     ],
+     "Güneş": [
+      "kisi",
+      "gunes"
+     ],
+     "Umut Erden": [
+      "kisi",
+      "umut erden|umut hoca"
+     ],
+     "Bozdağ Yapı": [
+      "is",
+      "bozdag"
+     ],
+     "Sezgin": [
+      "kisi",
+      "sezgin"
+     ]
+    },
+    "ties": [
+     [
+      "ben",
+      "Fatih Fen Lisesi"
+     ],
+     [
+      "Rüya",
+      "Fatih Fen Lisesi"
+     ],
+     [
+      "Çınar",
+      "Fatih Fen Lisesi"
+     ],
+     [
+      "Rüya",
+      "Çınar"
+     ],
+     [
+      "ben",
+      "ODTÜ"
+     ],
+     [
+      "ben",
+      "İnşaat mühendisliği"
+     ],
+     [
+      "İnşaat mühendisliği",
+      "ODTÜ"
+     ],
+     [
+      "ben",
+      "Dağcılık Kulübü"
+     ],
+     [
+      "Tolga",
+      "Dağcılık Kulübü"
+     ],
+     [
+      "Naz",
+      "Dağcılık Kulübü"
+     ],
+     [
+      "Savaş",
+      "Dağcılık Kulübü"
+     ],
+     [
+      "ben",
+      "Çakıl"
+     ],
+     [
+      "Kıvanç",
+      "Çakıl"
+     ],
+     [
+      "Kıvanç",
+      "ODTÜ"
+     ],
+     [
+      "Umut Sarıkaya",
+      "Çakıl"
+     ],
+     [
+      "Umut Sarıkaya",
+      "Delft Teknik Üniversitesi"
+     ],
+     [
+      "ben",
+      "Bristol Üniversitesi"
+     ],
+     [
+      "ben",
+      "Deprem mühendisliği"
+     ],
+     [
+      "Deprem mühendisliği",
+      "Bristol Üniversitesi"
+     ],
+     [
+      "Deniz",
+      "Bristol Üniversitesi"
+     ],
+     [
+      "Bahar",
+      "Edinburgh Üniversitesi"
+     ],
+     [
+      "Güneş",
+      "Çakıl"
+     ],
+     [
+      "Güneş",
+      "Kıvanç"
+     ],
+     [
+      "Umut Erden",
+      "ODTÜ"
+     ],
+     [
+      "Umut Erden",
+      "Çakıl"
+     ],
+     [
+      "Bozdağ Yapı",
+      "Çakıl"
+     ],
+     [
+      "Sezgin",
+      "Bozdağ Yapı"
+     ],
+     [
+      "Çakıl",
+      "Ankara"
+     ],
+     [
+      "Çınar",
+      "Eskişehir"
+     ]
+    ],
+    "also": [
+     [
+      "ben",
+      "Rüya"
+     ],
+     [
+      "ben",
+      "Çınar"
+     ],
+     [
+      "ben",
+      "Tolga"
+     ],
+     [
+      "ben",
+      "Naz"
+     ],
+     [
+      "ben",
+      "Savaş"
+     ],
+     [
+      "ben",
+      "Kıvanç"
+     ],
+     [
+      "ben",
+      "Umut Sarıkaya"
+     ],
+     [
+      "ben",
+      "Deniz"
+     ],
+     [
+      "ben",
+      "Bahar"
+     ],
+     [
+      "ben",
+      "Güneş"
+     ],
+     [
+      "ben",
+      "Umut Erden"
+     ],
+     [
+      "ben",
+      "Sezgin"
+     ],
+     [
+      "ben",
+      "Eskişehir"
+     ],
+     [
+      "ben",
+      "Ankara"
+     ],
+     [
+      "ben",
+      "Bozdağ Yapı"
+     ],
+     [
+      "ben",
+      "Edinburgh Üniversitesi"
+     ],
+     [
+      "Tolga",
+      "Naz"
+     ],
+     [
+      "Tolga",
+      "Savaş"
+     ],
+     [
+      "Naz",
+      "Savaş"
+     ],
+     [
+      "Tolga",
+      "ODTÜ"
+     ],
+     [
+      "Tolga",
+      "Ankara"
+     ],
+     [
+      "Naz",
+      "ODTÜ"
+     ],
+     [
+      "Naz",
+      "Ankara"
+     ],
+     [
+      "Savaş",
+      "ODTÜ"
+     ],
+     [
+      "Savaş",
+      "Ankara"
+     ],
+     [
+      "Dağcılık Kulübü",
+      "ODTÜ"
+     ],
+     [
+      "Dağcılık Kulübü",
+      "Ankara"
+     ],
+     [
+      "ODTÜ",
+      "Ankara"
+     ],
+     [
+      "Fatih Fen Lisesi",
+      "Eskişehir"
+     ],
+     [
+      "Rüya",
+      "Eskişehir"
+     ],
+     [
+      "Kıvanç",
+      "İnşaat mühendisliği"
+     ],
+     [
+      "Kıvanç",
+      "Umut Sarıkaya"
+     ],
+     [
+      "Kıvanç",
+      "Umut Erden"
+     ],
+     [
+      "Umut Sarıkaya",
+      "Güneş"
+     ],
+     [
+      "Umut Sarıkaya",
+      "Umut Erden"
+     ],
+     [
+      "Güneş",
+      "Umut Erden"
+     ],
+     [
+      "Kıvanç",
+      "Ankara"
+     ],
+     [
+      "Umut Sarıkaya",
+      "Ankara"
+     ],
+     [
+      "Güneş",
+      "Ankara"
+     ],
+     [
+      "Umut Erden",
+      "Ankara"
+     ],
+     [
+      "Çakıl",
+      "ODTÜ"
+     ],
+     [
+      "Çakıl",
+      "Deprem mühendisliği"
+     ],
+     [
+      "Çakıl",
+      "İnşaat mühendisliği"
+     ],
+     [
+      "Sezgin",
+      "Çakıl"
+     ]
+    ],
+    "never": [
+     "ruya cinar",
+     "cakal",
+     "cakili",
+     "kivancla",
+     "tolga naz",
+     "naz savas",
+     "yagmur",
+     "fatih",
+     "fatih fende",
+     "teknik",
+     "yapi",
+     "bozdagin"
+    ],
+    "ignore": [
+     "annem",
+     "babam",
+     "anne",
+     "baba",
+     "harry potter",
+     "hollanda",
+     "kackar",
+     "kackarlar",
+     "kackar daglari",
+     "veterinerlik",
+     "veteriner",
+     "ingiltere"
+    ]
+   }
+  },
+  {
+   "id": "ilker",
+   "text": "Tamam, kaydediyor mu bu? Kaydediyor. Ben İlker, yirmi yedi yaşındayım. Podcast işi yapıyorum. Martaval diye bir şirketimiz var. Martavalı üç sene önce Melis'le açtık. Hikaye anlatıyoruz, insanlar da yolda falan dinliyor. Yani basit bir şey aslında. Ama en baştan anlatayım. Trabzon'da doğdum ben. Evimiz denize bakardı, kışın dalga sesinden uyunmazdı. Babam balıkçıydı, ben hiç sevmedim balığı. Bir ablam var, Zerrin. O şimdi Samsun'da, eczanesi var. Eşi de Barış. Barış abi bana araba kullanmayı öğretti. İyi adamdır, biraz fazla şaka yapar. Liseyi Kanuni'de okudum. Kanuni Anadolu Lisesi. Oradan üç kişi kaldı elimde. Onur, Derya, bir de Sarp. Onur hala Trabzon'da, öğretmenlik yapıyor. Derya hemşire oldu. Sarp'ı birazdan anlatırım. Barış da o sınıftaydı tabii. Barış Aksoylu, eniştem değil bu. Çok zekiydi, hep uyurdu derste, yine de birinci olurdu. Şimdi Kanada'da, University of Torontoda. Beyin falan çalışıyor. Yılda bir geliyor, o da kar yağmazsa. Sonra üniversite. Karadeniz Teknik'e girdim. Evden çıkamadım yani, annem çok sevindi. Makine mühendisliği okudum, hiç sevmedim. Ama radyo topluluğu vardı. Bütün günüm orada geçti, derslere pek uğramadım. KTÜ'nün radyosu küçücük bir odaydı. Melis'i orada tanıdım. Gece programı yapıyordu, şiir okuyordu filan. Sesi çok güzeldir. Sesleri Sarp ayarlardı. Yok yok, Sarp değil Koray. Sarp radyoya hiç gelmedi. Koray'la Melis kuzen zaten. Mezun olunca İstanbul'a geldik. Üçümüz bir evde kaldık. Ev rutubetliydi, aldığımız kedi bile durmadı, kaçtı. Mikrofonu taksitle aldık, dolabın içinde kayıt yapıyorduk. Marta. Val ilk sene hiç para kazanmadı. Sonra Rauf Bey çıktı. Rauf Dikmen. Bize yatırım yaptı. Adam podcast nedir bilmiyordu, radyo mu bu dedi. Yine de güvendi, Allah razı olsun. Şimdi sekiz kişiyiz. Koray hala bizde, sesin başında. Umay da bizdeydi, metin yazardı. Geçen kış ayrıldı. Fısıltı'ya geçti. Fısıltı bizim rakip. Biraz kırıldım açıkçası, haber de vermedi doğru düzgün. Ama hayat bu. Yerine iki kişi aldık. Doğa Toprak. Doğa yazıyor, Toprak kurguluyor. İkisi çocukluktan arkadaş. Toprak çok sessizdir, bir hafta sesini duymadım. Bu arada ben tekrar okula başladım. Akşamları gidiyorum, trafik berbat, Kadir Has'ta medya çalışmaları yüksek lisansı, haftada iki gün. Tez konusu bulamadım, her hafta değiştiriyorum. Melis dalga geçiyor benimle. Joe Rogan mı olacaksın diyor. Hocalar iyi ama. Yaşlı hissediyorum sınıfta, bana abi diyorlar. Ha, Sarp. Sarp'ı söyleyecektim. O bizde müzikleri yapıyor. Dışarıdan yapıyor, maaşlı değil. Derya'yla nişanlandılar geçen ay. Düğün eylülde. Barış da gelecek, ta Kanada'dan. Enişte değil, öbürü. Gerçi enişte de gelir. Annem şimdiden elbise bakıyor, her gün fotoğraf atıyor. Umudum var yani. İşler fena değil, kirayı ödüyoruz en azından. Martavalın yüzüncü bölümü haftaya çıkıyor. Dinlersin belki. Başka ne anlatayım. Balık hala yemiyorum, onu da söyleyeyim. Bu kadar galiba.",
+   "truth": {
+    "nodes": {
+     "Trabzon": [
+      "yer",
+      "trabzon"
+     ],
+     "Zerrin": [
+      "kisi",
+      "zerrin"
+     ],
+     "Samsun": [
+      "yer",
+      "samsun"
+     ],
+     "Barış": [
+      "kisi",
+      "baris"
+     ],
+     "Kanuni Anadolu Lisesi": [
+      "okul",
+      "(trabzon )?kanuni"
+     ],
+     "Onur": [
+      "kisi",
+      "onur"
+     ],
+     "Derya": [
+      "kisi",
+      "derya"
+     ],
+     "Sarp": [
+      "kisi",
+      "sarp"
+     ],
+     "Barış Aksoylu": [
+      "kisi",
+      "baris aksoylu"
+     ],
+     "Toronto Üniversitesi": [
+      "okul",
+      "university of toronto|toronto"
+     ],
+     "KTÜ": [
+      "okul",
+      "ktu|karadeniz teknik"
+     ],
+     "Makine mühendisliği": [
+      "alan",
+      "(ktu |karadeniz teknik (universitesi )?)?makin"
+     ],
+     "Radyo Topluluğu": [
+      "topluluk",
+      "(ktu |ktu nun |karadeniz teknik (universitesi )?)?radyo"
+     ],
+     "Martaval": [
+      "is",
+      "martaval"
+     ],
+     "Melis": [
+      "kisi",
+      "melis"
+     ],
+     "Koray": [
+      "kisi",
+      "koray"
+     ],
+     "İstanbul": [
+      "yer",
+      "istanbul"
+     ],
+     "Rauf Dikmen": [
+      "kisi",
+      "rauf"
+     ],
+     "Umay": [
+      "kisi",
+      "umay"
+     ],
+     "Fısıltı": [
+      "is",
+      "fisilti"
+     ],
+     "Doğa": [
+      "kisi",
+      "doga"
+     ],
+     "Toprak": [
+      "kisi",
+      "toprak"
+     ],
+     "Kadir Has Üniversitesi": [
+      "okul",
+      "kadir has"
+     ],
+     "Medya çalışmaları": [
+      "alan",
+      "(kadir has (universitesi )?)?medya"
+     ]
+    },
+    "ties": [
+     [
+      "ben",
+      "Martaval"
+     ],
+     [
+      "Melis",
+      "Martaval"
+     ],
+     [
+      "Zerrin",
+      "Samsun"
+     ],
+     [
+      "Zerrin",
+      "Barış"
+     ],
+     [
+      "ben",
+      "Kanuni Anadolu Lisesi"
+     ],
+     [
+      "Onur",
+      "Kanuni Anadolu Lisesi"
+     ],
+     [
+      "Derya",
+      "Kanuni Anadolu Lisesi"
+     ],
+     [
+      "Sarp",
+      "Kanuni Anadolu Lisesi"
+     ],
+     [
+      "Onur",
+      "Trabzon"
+     ],
+     [
+      "Barış Aksoylu",
+      "Kanuni Anadolu Lisesi"
+     ],
+     [
+      "Barış Aksoylu",
+      "Toronto Üniversitesi"
+     ],
+     [
+      "ben",
+      "KTÜ"
+     ],
+     [
+      "ben",
+      "Makine mühendisliği"
+     ],
+     [
+      "Makine mühendisliği",
+      "KTÜ"
+     ],
+     [
+      "ben",
+      "Radyo Topluluğu"
+     ],
+     [
+      "Melis",
+      "Radyo Topluluğu"
+     ],
+     [
+      "Koray",
+      "Radyo Topluluğu"
+     ],
+     [
+      "Koray",
+      "Melis"
+     ],
+     [
+      "Rauf Dikmen",
+      "Martaval"
+     ],
+     [
+      "Koray",
+      "Martaval"
+     ],
+     [
+      "Umay",
+      "Martaval"
+     ],
+     [
+      "Umay",
+      "Fısıltı"
+     ],
+     [
+      "Doğa",
+      "Martaval"
+     ],
+     [
+      "Toprak",
+      "Martaval"
+     ],
+     [
+      "Doğa",
+      "Toprak"
+     ],
+     [
+      "ben",
+      "Kadir Has Üniversitesi"
+     ],
+     [
+      "ben",
+      "Medya çalışmaları"
+     ],
+     [
+      "Medya çalışmaları",
+      "Kadir Has Üniversitesi"
+     ],
+     [
+      "Sarp",
+      "Martaval"
+     ],
+     [
+      "Sarp",
+      "Derya"
+     ]
+    ],
+    "also": [
+     [
+      "ben",
+      "Zerrin"
+     ],
+     [
+      "ben",
+      "Barış"
+     ],
+     [
+      "ben",
+      "Onur"
+     ],
+     [
+      "ben",
+      "Derya"
+     ],
+     [
+      "ben",
+      "Sarp"
+     ],
+     [
+      "ben",
+      "Barış Aksoylu"
+     ],
+     [
+      "ben",
+      "Melis"
+     ],
+     [
+      "ben",
+      "Koray"
+     ],
+     [
+      "ben",
+      "Rauf Dikmen"
+     ],
+     [
+      "ben",
+      "Umay"
+     ],
+     [
+      "ben",
+      "Doğa"
+     ],
+     [
+      "ben",
+      "Toprak"
+     ],
+     [
+      "ben",
+      "Trabzon"
+     ],
+     [
+      "ben",
+      "İstanbul"
+     ],
+     [
+      "ben",
+      "Samsun"
+     ],
+     [
+      "Barış",
+      "Samsun"
+     ],
+     [
+      "Zerrin",
+      "Trabzon"
+     ],
+     [
+      "Fısıltı",
+      "Martaval"
+     ],
+     [
+      "Radyo Topluluğu",
+      "KTÜ"
+     ],
+     [
+      "Koray",
+      "KTÜ"
+     ],
+     [
+      "Melis",
+      "KTÜ"
+     ],
+     [
+      "Melis",
+      "İstanbul"
+     ],
+     [
+      "Koray",
+      "İstanbul"
+     ],
+     [
+      "Martaval",
+      "İstanbul"
+     ],
+     [
+      "Kadir Has Üniversitesi",
+      "İstanbul"
+     ],
+     [
+      "KTÜ",
+      "Trabzon"
+     ],
+     [
+      "Kanuni Anadolu Lisesi",
+      "Trabzon"
+     ],
+     [
+      "Radyo Topluluğu",
+      "Trabzon"
+     ],
+     [
+      "Onur",
+      "Derya"
+     ],
+     [
+      "Onur",
+      "Sarp"
+     ],
+     [
+      "Onur",
+      "Barış Aksoylu"
+     ],
+     [
+      "Derya",
+      "Barış Aksoylu"
+     ],
+     [
+      "Sarp",
+      "Barış Aksoylu"
+     ],
+     [
+      "Derya",
+      "Trabzon"
+     ],
+     [
+      "Sarp",
+      "Trabzon"
+     ],
+     [
+      "Barış Aksoylu",
+      "Trabzon"
+     ],
+     [
+      "Melis",
+      "Trabzon"
+     ],
+     [
+      "Koray",
+      "Trabzon"
+     ],
+     [
+      "Melis",
+      "Umay"
+     ],
+     [
+      "Melis",
+      "Doğa"
+     ],
+     [
+      "Melis",
+      "Toprak"
+     ],
+     [
+      "Melis",
+      "Sarp"
+     ],
+     [
+      "Koray",
+      "Umay"
+     ],
+     [
+      "Koray",
+      "Doğa"
+     ],
+     [
+      "Koray",
+      "Toprak"
+     ],
+     [
+      "Koray",
+      "Sarp"
+     ],
+     [
+      "Umay",
+      "Doğa"
+     ],
+     [
+      "Umay",
+      "Toprak"
+     ],
+     [
+      "Umay",
+      "Sarp"
+     ],
+     [
+      "Doğa",
+      "Sarp"
+     ],
+     [
+      "Toprak",
+      "Sarp"
+     ],
+     [
+      "Rauf Dikmen",
+      "Melis"
+     ],
+     [
+      "Rauf Dikmen",
+      "Koray"
+     ]
+    ],
+    "never": [
+     "marta",
+     "val",
+     "martavali",
+     "martavalin",
+     "doga toprak",
+     "onur derya",
+     "deniz",
+     "kadir",
+     "karadeniz",
+     "teknik",
+     "umud",
+     "umut",
+     "torontoda",
+     "eniste",
+     "enistem",
+     "ablam",
+     "abla"
+    ],
+    "ignore": [
+     "annem",
+     "babam",
+     "anne",
+     "baba",
+     "joe rogan",
+     "norobilim",
+     "sinirbilim",
+     "beyin",
+     "beyin bilimi",
+     "kanada",
+     "hemsirelik",
+     "eczacilik",
+     "eczane",
+     "ogretmenlik",
+     "podcast"
+    ]
+   }
+  }
+ ]
+}
