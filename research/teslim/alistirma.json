@@ -1,0 +1,1980 @@
+[
+ {
+  "id": "c01",
+  "units": [],
+  "people": [
+   {
+    "name": "Olesya",
+    "unit": null,
+    "role": "site işleri sorumlusu"
+   },
+   {
+    "name": "Fikret",
+    "unit": null,
+    "role": "fayans ustası"
+   },
+   {
+    "name": "Ramazan",
+    "unit": null,
+    "role": "fayansçı"
+   }
+  ],
+  "told": [
+   {
+    "by": "Olesya",
+    "day": "2027-05-04",
+    "text": "Site yönetimi havuzu 21 Mayıs'ta açıyor, o güne hazır olacak dedim. Geçen yaz iki ay gecikmişlerdi, millet denize gitti hep."
+   },
+   {
+    "by": "Fikret",
+    "day": "2027-05-05",
+    "text": "Fayansları yapıştırmak on beş saat, orası bana emanet. Derzi fayanstan sonra Ramazan çeker, o da altı saat."
+   },
+   {
+    "by": "Ramazan",
+    "day": "2027-05-06",
+    "text": "Derz altıda bitmez, benim hesabım dokuz saat."
+   },
+   {
+    "by": "Fikret",
+    "day": "2027-05-07",
+    "text": "Pazartesi sabah ondan önce gelemem, çocuğun okul kaydı var."
+   }
+  ],
+  "now": "2027-05-08",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Havuz",
+     "due": "2027-05-21",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "fayans",
+       "who": "Fikret",
+       "min": 900,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "derz",
+       "who": "Ramazan",
+       "min": 540,
+       "done": false,
+       "after": [
+        "fayans"
+       ]
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [
+    {
+     "who": "Fikret",
+     "from": "2027-05-10",
+     "to": "2027-05-10",
+     "start": null,
+     "end": "10:00"
+    }
+   ],
+   "other": [
+    {
+     "what": "derz",
+     "by": "Fikret",
+     "min": 360
+    }
+   ]
+  }
+ },
+ {
+  "id": "c02",
+  "units": [
+   "Hekimler",
+   "Hemşirelik",
+   "İdari"
+  ],
+  "people": [
+   {
+    "name": "Dr. Berrak Sönmez",
+    "unit": "Hekimler",
+    "role": "çocuk hekimi"
+   },
+   {
+    "name": "Kadriye",
+    "unit": "Hemşirelik",
+    "role": "hemşire"
+   },
+   {
+    "name": "Ufuk",
+    "unit": "İdari",
+    "role": "klinik sorumlusu"
+   }
+  ],
+  "told": [
+   {
+    "by": "Dr. Berrak Sönmez",
+    "day": "2027-02-08",
+    "text": "Üç Akasya Koleji'nin tarama raporu 19 Şubat'ta müdürün masasında olmalı arkadaşlar."
+   },
+   {
+    "by": "Kadriye",
+    "day": "2027-02-08",
+    "text": "Formları sisteme ben giriyorum malum, beş yüz küsur form var. Bu işe günde en fazla iki saat ayırabilirim, polikliniği boş bırakamam."
+   },
+   {
+    "by": "Dr. Berrak Sönmez",
+    "day": "2027-02-09",
+    "text": "Ölçümleri yorumlamak bana ait, altı saat kâfi. Perşembe dişçiye gidiyorum, o gün klinikte değilim."
+   },
+   {
+    "by": "Ufuk",
+    "day": "2027-02-10",
+    "text": "Kadriye Hanım'ın form girişi bence on altı saati bulur"
+   },
+   {
+    "by": "Kadriye",
+    "day": "2027-02-10",
+    "text": "Yok ya, on iki saatte biter Ufuk Bey, elim hızlandı."
+   }
+  ],
+  "now": "2027-02-10",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Üç Akasya Koleji",
+     "due": "2027-02-19",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "form girişi",
+       "who": "Kadriye",
+       "min": 720,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "ölçümlerin yorumu",
+       "who": "Dr. Berrak Sönmez",
+       "min": 360,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [
+    {
+     "who": "Kadriye",
+     "min": 120,
+     "delivery": "Üç Akasya Koleji"
+    }
+   ],
+   "shut": [
+    {
+     "who": "Dr. Berrak Sönmez",
+     "from": "2027-02-11",
+     "to": "2027-02-11",
+     "start": null,
+     "end": null
+    }
+   ],
+   "other": [
+    {
+     "what": "form girişi",
+     "by": "Ufuk",
+     "min": 960
+    }
+   ]
+  }
+ },
+ {
+  "id": "c03",
+  "units": [
+   "Tasarım",
+   "Atölye",
+   "Satış"
+  ],
+  "people": [
+   {
+    "name": "Müge",
+    "unit": "Satış",
+    "role": "fuar sorumlusu"
+   },
+   {
+    "name": "Lale",
+    "unit": "Tasarım",
+    "role": "iç mimar"
+   },
+   {
+    "name": "Tibet",
+    "unit": "Atölye",
+    "role": "marangoz"
+   },
+   {
+    "name": "Kıvanç",
+    "unit": "Satış",
+    "role": "satışçı"
+   }
+  ],
+  "told": [
+   {
+    "by": "Müge",
+    "day": "2026-10-20",
+    "text": "Frankfurt standı 6 Kasım'da kurulmuş olacak, Hannover'inki de bir hafta sonra, 13'ünde."
+   },
+   {
+    "by": "Lale",
+    "day": "2026-10-20",
+    "text": "İki standı da ben çiziyorum. Frankfurt on saat, Hannover'e dört yeter, aynısını küçültüyorum çünkü."
+   },
+   {
+    "by": "Tibet",
+    "day": "2026-10-21",
+    "text": "marangozluk bende işte Frankfurt'ta on sekiz Hannover'de on bir saat keser biçerim bi de Frankfurt için günde dört saat verebiliyorum söyleyeyim"
+   },
+   {
+    "by": "Kıvanç",
+    "day": "2026-10-22",
+    "text": "Konsoloslukta üç saat sıra bekledim bugün, evlere şenlik."
+   },
+   {
+    "by": "Lale",
+    "day": "2026-10-23",
+    "text": "Frankfurt'un çizimi bitti, Tibet'e yolladım."
+   },
+   {
+    "by": "Müge",
+    "day": "2026-10-26",
+    "text": "Hannover'i organizatör iptal etti arkadaşlar, o standı yapmıyoruz."
+   }
+  ],
+  "now": "2026-10-26",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Frankfurt standı",
+     "due": "2026-11-06",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "çizim",
+       "who": "Lale",
+       "min": 0,
+       "done": true,
+       "after": []
+      },
+      {
+       "what": "marangozluk",
+       "who": "Tibet",
+       "min": 1080,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    },
+    {
+     "name": "Hannover standı",
+     "due": "2026-11-13",
+     "delivered": null,
+     "cancelled": true,
+     "jobs": [
+      {
+       "what": "çizim",
+       "who": "Lale",
+       "min": 240,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "marangozluk",
+       "who": "Tibet",
+       "min": 660,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [
+    {
+     "who": "Tibet",
+     "min": 240,
+     "delivery": "Frankfurt standı"
+    }
+   ],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c04",
+  "units": [],
+  "people": [
+   {
+    "name": "Derya",
+    "unit": null,
+    "role": "marina temsilcisi"
+   },
+   {
+    "name": "Ümran Usta",
+    "unit": null,
+    "role": "yelken ustası"
+   },
+   {
+    "name": "Ateş",
+    "unit": null,
+    "role": "kalfa"
+   }
+  ],
+  "told": [
+   {
+    "by": "Derya",
+    "day": "2027-04-05",
+    "text": "Hollandalı çiftin ana yelkeni için 16 Nisan'a söz çıktı ağzımızdan."
+   },
+   {
+    "by": "Ümran Usta",
+    "day": "2027-04-06",
+    "text": "Dikişi on bir saat, kendim dikerim. Halkaları Ateş çaksın, ona da iki saat."
+   },
+   {
+    "by": "Ateş",
+    "day": "2027-04-12",
+    "text": "halkaları çaktım usta bitti"
+   },
+   {
+    "by": "Ümran Usta",
+    "day": "2027-04-15",
+    "text": "Dikiş yarına yetişmiyor, müşteriyle konuştum, yelkeni ayın on dokuzunda vereceğiz."
+   },
+   {
+    "by": "Ümran Usta",
+    "day": "2027-04-19",
+    "text": "Dikiş bu sabah bitti, yelkeni de akşamüstü teknede teslim ettik. Rüzgârları bol olsun."
+   }
+  ],
+  "now": "2027-04-20",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Hollandalı çiftin yelkeni",
+     "due": "2027-04-19",
+     "delivered": "2027-04-19",
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "dikiş",
+       "who": "Ümran Usta",
+       "min": 0,
+       "done": true,
+       "after": []
+      },
+      {
+       "what": "halkalar",
+       "who": "Ateş",
+       "min": 0,
+       "done": true,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c05",
+  "units": [],
+  "people": [
+   {
+    "name": "Av. Serpil",
+    "unit": null,
+    "role": "avukat"
+   },
+   {
+    "name": "Av. Tahir",
+    "unit": null,
+    "role": "avukat"
+   }
+  ],
+  "told": [
+   {
+    "by": "Av. Serpil",
+    "day": "2026-10-06",
+    "text": "Duruşma salonunda klima çalışmıyordu, bir buçuk saat ter döktük resmen."
+   },
+   {
+    "by": "Av. Tahir",
+    "day": "2026-10-07",
+    "text": "Yirmi yıldır aynı koridordayız, insan alışıyor. Dünkü karar da bizim lehimize çıktı, müvekkil ağladı sevincinden."
+   }
+  ],
+  "now": "2026-10-07",
+  "gold": {
+   "deliveries": [],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c06",
+  "units": [],
+  "people": [
+   {
+    "name": "Gülbahar",
+    "unit": null,
+    "role": "mandıra sahibi"
+   },
+   {
+    "name": "Yavuz",
+    "unit": null,
+    "role": "peynir ustası"
+   }
+  ],
+  "told": [
+   {
+    "by": "Gülbahar",
+    "day": "2027-04-20",
+    "text": "Ankara'daki şarküteri kaşarları 7 Mayıs'a bekliyor, sözümüz söz."
+   },
+   {
+    "by": "Yavuz",
+    "day": "2027-04-21",
+    "text": "Vakumlamanın hakkından gelirim, altı saatlik. O bitince nakliyeciyi arayacağız, çağırdıktan iki iş günü sonra geliyor adam."
+   },
+   {
+    "by": "Gülbahar",
+    "day": "2027-04-22",
+    "text": "Faturayla irsaliye bana ait, kırk beş dakika. İneklerden biri buzağıladı dün gece, ikisi de iyi çok şükür."
+   },
+   {
+    "by": "Yavuz",
+    "day": "2027-04-26",
+    "text": "Vakum makinesinin biri yattı. Vakumlamaya altı demiştim, dokuz saat olacak."
+   }
+  ],
+  "now": "2027-04-26",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Ankara'daki şarküteri",
+     "due": "2027-05-07",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "vakumlama",
+       "who": "Yavuz",
+       "min": 540,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "fatura ve irsaliye",
+       "who": "Gülbahar",
+       "min": 45,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [
+      {
+       "what": "nakliyeci",
+       "days": 2,
+       "after": [
+        "vakumlama"
+       ]
+      }
+     ],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c07",
+  "units": [],
+  "people": [
+   {
+    "name": "Eftelya",
+    "unit": null,
+    "role": "peyzaj mimarı"
+   },
+   {
+    "name": "Kâmil",
+    "unit": null,
+    "role": "tesisatçı"
+   },
+   {
+    "name": "Dursun",
+    "unit": null,
+    "role": "bahçıvan"
+   }
+  ],
+  "told": [
+   {
+    "by": "Eftelya",
+    "day": "2027-03-22",
+    "text": "Begonvil Villa'nın bahçesini 9 Nisan'a toparlıyoruz, ev sahibi ertesi gün uçaktan iniyor."
+   },
+   {
+    "by": "Kâmil",
+    "day": "2027-03-23",
+    "text": "Sulama borularını döşemek benim işim, on saat kadar uğraşırım. Boru döşenmeden çim serilmez."
+   },
+   {
+    "by": "Dursun",
+    "day": "2027-03-23",
+    "text": "çim serme bana yazılsın beş saat yalnız şöyle bi durum var rulolar Denizli'den geliyor üç iş günü bekleyeceğiz onlar gelmeden de seremem yani"
+   },
+   {
+    "by": "Kâmil",
+    "day": "2027-03-25",
+    "text": "Boruların altı saati geride kaldı. Toprak taş gibi, kazma kırıldı kazma."
+   }
+  ],
+  "now": "2027-03-26",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Begonvil Villa",
+     "due": "2027-04-09",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "sulama boruları",
+       "who": "Kâmil",
+       "min": 240,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "çim serme",
+       "who": "Dursun",
+       "min": 300,
+       "done": false,
+       "after": [
+        "sulama boruları",
+        "çim ruloları"
+       ]
+      }
+     ],
+     "wait": [
+      {
+       "what": "çim ruloları",
+       "days": 3,
+       "after": []
+      }
+     ],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c08",
+  "units": [],
+  "people": [
+   {
+    "name": "Nergis",
+    "unit": null,
+    "role": "kurs müdürü"
+   },
+   {
+    "name": "Ahmet Sali",
+    "unit": null,
+    "role": "öğretmen"
+   }
+  ],
+  "told": [
+   {
+    "by": "Nergis",
+    "day": "2026-11-30",
+    "text": "Almanca kursunun videoları 15 Aralık'ta sitede olacak, öğrencilere duyurduk bile."
+   },
+   {
+    "by": "Ahmet Sali",
+    "day": "2026-12-01",
+    "text": "Kameranın karşısına da arkasına da ben geçiyorum, çekimlerin hepsi toplasan dokuz saat."
+   },
+   {
+    "by": "Nergis",
+    "day": "2026-12-02",
+    "text": "Altyazıları yazmak benlik, beş saat derim."
+   },
+   {
+    "by": "Nergis",
+    "day": "2026-12-03",
+    "text": "Öğrenciler videoların yanına alıştırma kâğıdı da istiyor, ne yapsak?"
+   },
+   {
+    "by": "Ahmet Sali",
+    "day": "2026-12-04",
+    "text": "Dört saatte hazırlarım kâğıtları. Videolarla aynı gün yüklensin, karar verdik gitti."
+   },
+   {
+    "by": "Nergis",
+    "day": "2026-12-07",
+    "text": "altyazı beş değil dört buçuk saat, bir program buldum yazıyı kendi çıkarıyor"
+   }
+  ],
+  "now": "2026-12-08",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Almanca kursu",
+     "due": "2026-12-15",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "çekim",
+       "who": "Ahmet Sali",
+       "min": 540,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "altyazı",
+       "who": "Nergis",
+       "min": 270,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": {
+      "what": "alıştırma kâğıdı",
+      "who": "Ahmet Sali",
+      "min": 240,
+      "accepted": "with"
+     }
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c09",
+  "units": [
+   "Sahne"
+  ],
+  "people": [
+   {
+    "name": "Bora",
+    "unit": "Sahne",
+    "role": "oyuncu"
+   },
+   {
+    "name": "Süheyla",
+    "unit": "Sahne",
+    "role": "ışıkçı"
+   },
+   {
+    "name": "Ergin Hoca",
+    "unit": null,
+    "role": "yönetmen"
+   },
+   {
+    "name": "Mısra",
+    "unit": "Sahne",
+    "role": "oyuncu"
+   }
+  ],
+  "told": [
+   {
+    "by": "Bora",
+    "day": "2026-12-19",
+    "text": "Dün gece salon tıklım tıklımdı, oyun iki saat kırk dakika sürdü kimse kalkmadı."
+   },
+   {
+    "by": "Süheyla",
+    "day": "2026-12-19",
+    "text": "İkinci perdede ışık iki saniye geç geldi, ama kimse fark etmedi."
+   },
+   {
+    "by": "Ergin Hoca",
+    "day": "2026-12-20",
+    "text": "Elli yıldır bu işteyim, böyle alkış az duydum. Hepinizi öpüyorum."
+   },
+   {
+    "by": "Mısra",
+    "day": "2026-12-20",
+    "text": "eleştirmen de yazmış, bizi övüyor, son cümlesi çok güzel"
+   }
+  ],
+  "now": "2026-12-21",
+  "gold": {
+   "deliveries": [],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c10",
+  "units": [],
+  "people": [
+   {
+    "name": "Hilal",
+    "unit": null,
+    "role": "ortak"
+   },
+   {
+    "name": "Betül",
+    "unit": null,
+    "role": "ortak"
+   }
+  ],
+  "told": [
+   {
+    "by": "Hilal",
+    "day": "2026-10-28",
+    "text": "Ferda Hanım'ın nikâh şekerleri 7 Kasım cumartesi hazır olacak."
+   },
+   {
+    "by": "Betül",
+    "day": "2026-10-29",
+    "text": "Tülleri bağlamak sekiz saat tutuyor, hepsine tek tek isim yazılıyor çünkü. Neyse ki severek yapıyorum."
+   },
+   {
+    "by": "Hilal",
+    "day": "2026-10-30",
+    "text": "Uyku tutmadı gece, tüllerin üç saatlik kısmını ben aradan çıkardım. Sana beş saat kaldı Betül."
+   },
+   {
+    "by": "Betül",
+    "day": "2026-11-02",
+    "text": "Canım benim! Bu arada yarın akşamüstü beşten sonra yokum."
+   }
+  ],
+  "now": "2026-11-02",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Ferda Hanım'ın nikâh şekerleri",
+     "due": "2026-11-07",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "tüller",
+       "who": "Betül",
+       "min": 300,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [
+    {
+     "who": "Betül",
+     "from": "2026-11-03",
+     "to": "2026-11-03",
+     "start": "17:00",
+     "end": null
+    }
+   ],
+   "other": []
+  }
+ },
+ {
+  "id": "c11",
+  "units": [],
+  "people": [
+   {
+    "name": "Tamer",
+    "unit": null,
+    "role": "danışman"
+   },
+   {
+    "name": "Nadia",
+    "unit": null,
+    "role": "asistan"
+   },
+   {
+    "name": "Reyhan",
+    "unit": null,
+    "role": "ortak"
+   }
+  ],
+  "told": [
+   {
+    "by": "Tamer",
+    "day": "2027-04-27",
+    "text": "Uçak altı saat rötar yaptı, havaalanında yerde uyudum."
+   },
+   {
+    "by": "Nadia",
+    "day": "2027-04-27",
+    "text": "Geçmiş olsun, en azından döndün. Dirhem de bu hafta biraz oynadı, gördün mü?"
+   },
+   {
+    "by": "Reyhan",
+    "day": "2027-04-28",
+    "text": "Müşteri geçen ayki sunumumuzu yönetim kuruluna örnek diye göstermiş, gurur duydum sizinle."
+   },
+   {
+    "by": "Tamer",
+    "day": "2027-04-28",
+    "text": "O sunuma kırk saatten fazla gömmüştük, helal olsun bize."
+   },
+   {
+    "by": "Nadia",
+    "day": "2027-04-29",
+    "text": "bu arada valizim hâlâ kayıp, içindeki çikolatalara yanıyorum"
+   }
+  ],
+  "now": "2027-04-29",
+  "gold": {
+   "deliveries": [],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c12",
+  "units": [
+   "Çeviri",
+   "Redaksiyon"
+  ],
+  "people": [
+   {
+    "name": "Zeynel",
+    "unit": null,
+    "role": "büro yöneticisi"
+   },
+   {
+    "name": "Defne Aksungur",
+    "unit": "Çeviri",
+    "role": "çevirmen"
+   },
+   {
+    "name": "Susanne",
+    "unit": "Redaksiyon",
+    "role": "redaktör"
+   }
+  ],
+  "told": [
+   {
+    "by": "Zeynel",
+    "day": "2027-02-15",
+    "text": "İki işimiz var: cihaz kılavuzu 26 Şubat'ta, belediye broşürü ondan iki gün önce teslim. Çeviriler Defne'nin."
+   },
+   {
+    "by": "Defne Aksungur",
+    "day": "2027-02-15",
+    "text": "Kılavuzun çevirisini 22 saat olarak düşünün, broşür kısa, beş saatte hallolur. İkisine birden günde altı saat çalışabilirim, akşamları çocuk var."
+   },
+   {
+    "by": "Susanne",
+    "day": "2027-02-17",
+    "text": "Redaksiyonları ben okuyorum; kılavuzda dört, broşürde bir buçuk saat isterim. Çeviri bitmiş gelsin lütfen, yarım metin okumam."
+   },
+   {
+    "by": "Defne Aksungur",
+    "day": "2027-02-18",
+    "text": "broşürün çevirisinde üç saat gitti, ikisi duruyor"
+   }
+  ],
+  "now": "2027-02-18",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Cihaz kılavuzu",
+     "due": "2027-02-26",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "çeviri",
+       "who": "Defne Aksungur",
+       "min": 1320,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "redaksiyon",
+       "who": "Susanne",
+       "min": 240,
+       "done": false,
+       "after": [
+        "çeviri"
+       ]
+      }
+     ],
+     "wait": [],
+     "extra": null
+    },
+    {
+     "name": "Belediye broşürü",
+     "due": "2027-02-24",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "çeviri",
+       "who": "Defne Aksungur",
+       "min": 120,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "redaksiyon",
+       "who": "Susanne",
+       "min": 90,
+       "done": false,
+       "after": [
+        "çeviri"
+       ]
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [
+    {
+     "who": "Defne Aksungur",
+     "min": 360,
+     "delivery": null
+    }
+   ],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c13",
+  "units": [
+   "Grafik",
+   "Baskı"
+  ],
+  "people": [
+   {
+    "name": "Rıdvan Bey",
+    "unit": null,
+    "role": "matbaanın sahibi"
+   },
+   {
+    "name": "Oğuzhan Usta",
+    "unit": "Baskı",
+    "role": "ofset ustası"
+   },
+   {
+    "name": "Melis Tan",
+    "unit": "Grafik",
+    "role": "grafiker"
+   }
+  ],
+  "told": [
+   {
+    "by": "Rıdvan Bey",
+    "day": "2026-10-12",
+    "text": "Paytak Kitabevi'nin kataloğu perşembeye yetişecek, Dişçi Levent'in kartvizitleri cumaya. Makinenin başında ikisinde de Oğuzhan Usta olacak."
+   },
+   {
+    "by": "Oğuzhan Usta",
+    "day": "2026-10-12",
+    "text": "Kataloğu basmak yedi saat çeker patron. Kartvizit dediğin bir saatlik iş, lafı olmaz."
+   },
+   {
+    "by": "Melis Tan",
+    "day": "2026-10-13",
+    "text": "Kataloğun kapağında hâlâ renk düzeltiyorum, iki saatlik işim kaldı orada. Kapak çıkmadan usta makineye kâğıt koymasın."
+   },
+   {
+    "by": "Rıdvan Bey",
+    "day": "2026-10-14",
+    "text": "Levent Bey aradı, kartvizitleri pazartesi alsam da olur dedi. O halde cuma değil pazartesi. Adam yeni muayenehane açmış, maşallah."
+   }
+  ],
+  "now": "2026-10-15",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Paytak Kitabevi",
+     "due": "2026-10-15",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "katalog baskısı",
+       "who": "Oğuzhan Usta",
+       "min": 420,
+       "done": false,
+       "after": [
+        "kapak düzeltmesi"
+       ]
+      },
+      {
+       "what": "kapak düzeltmesi",
+       "who": "Melis Tan",
+       "min": 120,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    },
+    {
+     "name": "Dişçi Levent",
+     "due": "2026-10-19",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "kartvizit baskısı",
+       "who": "Oğuzhan Usta",
+       "min": 60,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c14",
+  "units": [
+   "Proje",
+   "İmalat",
+   "Montaj"
+  ],
+  "people": [
+   {
+    "name": "Şule",
+    "unit": "Proje",
+    "role": "proje sorumlusu"
+   },
+   {
+    "name": "Gürkan",
+    "unit": "İmalat",
+    "role": "makine operatörü"
+   },
+   {
+    "name": "Ersin",
+    "unit": "Montaj",
+    "role": "montajcı"
+   }
+  ],
+  "told": [
+   {
+    "by": "Şule",
+    "day": "2027-04-26",
+    "text": "Devlet hastanesinin tabelaları için verdiğimiz gün 14 Mayıs."
+   },
+   {
+    "by": "Gürkan",
+    "day": "2027-04-27",
+    "text": "Harfleri ben kesiyorum, on dokuz saat makine başındayım."
+   },
+   {
+    "by": "Şule",
+    "day": "2027-04-28",
+    "text": "Harf kesiminden önce başhekimin tasarımı onaylaması lazım. Adam yavaş, altı iş günü koyun oraya."
+   },
+   {
+    "by": "Gürkan",
+    "day": "2027-04-29",
+    "text": "Yeni bıçak geldi! Harf kesimi on beş saate indi."
+   },
+   {
+    "by": "Ersin",
+    "day": "2027-04-30",
+    "text": "Montaja ben çıkacağım, süreyi hastaneyi gezince söylerim."
+   },
+   {
+    "by": "Şule",
+    "day": "2027-05-03",
+    "text": "Hastane açılışı ertelemiş, tabelalar 21 Mayıs'a kaldı. Otoparkları da rezalet, bugün yarım saat yer aradım."
+   }
+  ],
+  "now": "2027-05-04",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Hastane tabelaları",
+     "due": "2027-05-21",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "harf kesimi",
+       "who": "Gürkan",
+       "min": 900,
+       "done": false,
+       "after": [
+        "başhekim onayı"
+       ]
+      },
+      {
+       "what": "montaj",
+       "who": "Ersin",
+       "min": null,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [
+      {
+       "what": "başhekim onayı",
+       "days": 6,
+       "after": []
+      }
+     ],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c15",
+  "units": [],
+  "people": [
+   {
+    "name": "Ebru",
+    "unit": null,
+    "role": "ortak"
+   },
+   {
+    "name": "Zülal",
+    "unit": null,
+    "role": "ortak"
+   }
+  ],
+  "told": [
+   {
+    "by": "Ebru",
+    "day": "2026-12-08",
+    "text": "Uykulu Kozalak Kafe'nin yılbaşı kutuları 22 Aralık'ta orada olmalı, sözleştik."
+   },
+   {
+    "by": "Zülal",
+    "day": "2026-12-08",
+    "text": "mumları dökerim on saatte, etiketleri de sen yapıştır ebru"
+   },
+   {
+    "by": "Ebru",
+    "day": "2026-12-09",
+    "text": "Olur, etiketler iki saat oyalar beni."
+   },
+   {
+    "by": "Ebru",
+    "day": "2026-12-14",
+    "text": "Kafe elli tane de sabun istiyor."
+   },
+   {
+    "by": "Zülal",
+    "day": "2026-12-14",
+    "text": "Sabunun kuruması uzun, bu kutulara girmez. Ocakta ayrıca yollarız dedim, tamam dediler."
+   },
+   {
+    "by": "Zülal",
+    "day": "2026-12-15",
+    "text": "Mumlar bitti, ev lavanta kokuyor."
+   },
+   {
+    "by": "Ebru",
+    "day": "2026-12-21",
+    "text": "Etiketleri de bitirdim, kutuları öğlen kafeye bıraktık. Hayırlı olsun."
+   }
+  ],
+  "now": "2026-12-22",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Uykulu Kozalak Kafe",
+     "due": "2026-12-22",
+     "delivered": "2026-12-21",
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "mumlar",
+       "who": "Zülal",
+       "min": 0,
+       "done": true,
+       "after": []
+      },
+      {
+       "what": "etiketler",
+       "who": "Ebru",
+       "min": 0,
+       "done": true,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": {
+      "what": "sabun",
+      "who": null,
+      "min": null,
+      "accepted": "apart"
+     }
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c16",
+  "units": [
+   "Servis"
+  ],
+  "people": [
+   {
+    "name": "Gülay",
+    "unit": null,
+    "role": "ön büro"
+   },
+   {
+    "name": "Sedat Usta",
+    "unit": "Servis",
+    "role": "motor ustası"
+   },
+   {
+    "name": "Mirza",
+    "unit": "Servis",
+    "role": "kalfa"
+   }
+  ],
+  "told": [
+   {
+    "by": "Gülay",
+    "day": "2027-03-16",
+    "text": "Çırak adayıyla perşembe on birde görüşüyoruz, adı Ensar."
+   },
+   {
+    "by": "Sedat Usta",
+    "day": "2027-03-16",
+    "text": "Önceki çocuk iki hafta dayandı, inşallah bu kalır. Gençler yağ kokusunu sevmiyor."
+   },
+   {
+    "by": "Mirza",
+    "day": "2027-03-17",
+    "text": "Yan sanayiden gelen balatalar beş para etmez, söyleyeyim. Orijinali iki katı ama ona değer."
+   }
+  ],
+  "now": "2027-03-17",
+  "gold": {
+   "deliveries": [],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c17",
+  "units": [
+   "Kesim",
+   "Dikim"
+  ],
+  "people": [
+   {
+    "name": "Cihan Bey",
+    "unit": null,
+    "role": "atölye sahibi"
+   },
+   {
+    "name": "Zeliha",
+    "unit": "Kesim",
+    "role": "kesimci"
+   },
+   {
+    "name": "Hacer Yurdagül",
+    "unit": "Dikim",
+    "role": "ustabaşı"
+   }
+  ],
+  "told": [
+   {
+    "by": "Cihan Bey",
+    "day": "2026-11-02",
+    "text": "Lodosçu Butik üç yüz gömleği ayın yirmisinde istiyor, anlaştık. Kesim Zeliha'da. Zeliha kaç saat tutar bu?"
+   },
+   {
+    "by": "Zeliha",
+    "day": "2026-11-03",
+    "text": "on bir cihan bey, kumaş kaymazsa"
+   },
+   {
+    "by": "Hacer Yurdagül",
+    "day": "2026-11-03",
+    "text": "Dikim ekibi olarak biz bunu kırk saatte bitiririz, kesilmiş parçalar önümüze gelsin yeter ki. Önce kesim yani."
+   },
+   {
+    "by": "Cihan Bey",
+    "day": "2026-11-05",
+    "text": "Butik yakalara bir de nakış istiyor, parasını ayrıca ödeyecekmiş. Hacer Hanım ne dersiniz?"
+   },
+   {
+    "by": "Hacer Yurdagül",
+    "day": "2026-11-06",
+    "text": "Nakışı ben işlerim, sekiz saat eklenir. Aynı partiyle gitsin, ikinci kere koli yapmayalım."
+   },
+   {
+    "by": "Cihan Bey",
+    "day": "2026-11-06",
+    "text": "Tamam, butiğe de öyle söyledim, nakışlı gidiyor."
+   }
+  ],
+  "now": "2026-11-07",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Lodosçu Butik",
+     "due": "2026-11-20",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "kesim",
+       "who": "Zeliha",
+       "min": 660,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "dikim",
+       "who": "Dikim",
+       "min": 2400,
+       "done": false,
+       "after": [
+        "kesim"
+       ]
+      }
+     ],
+     "wait": [],
+     "extra": {
+      "what": "yaka nakışı",
+      "who": "Hacer Yurdagül",
+      "min": 480,
+      "accepted": "with"
+     }
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c18",
+  "units": [
+   "Gönüllüler"
+  ],
+  "people": [
+   {
+    "name": "Bahar",
+    "unit": null,
+    "role": "dernek başkanı"
+   },
+   {
+    "name": "Harun",
+    "unit": "Gönüllüler",
+    "role": "gönüllü"
+   },
+   {
+    "name": "Eylül",
+    "unit": "Gönüllüler",
+    "role": "gönüllü"
+   }
+  ],
+  "told": [
+   {
+    "by": "Bahar",
+    "day": "2027-06-07",
+    "text": "Dünkü sahil temizliği için hepinize teşekkür ederim, kırk torba çöp toplamışız."
+   },
+   {
+    "by": "Harun",
+    "day": "2027-06-07",
+    "text": "Dört saat güneşin altında durduk, ensem yandı ama değdi be."
+   },
+   {
+    "by": "Eylül",
+    "day": "2027-06-08",
+    "text": "yerel gazete haber yapmış bizi, üçüncü sayfadayız"
+   }
+  ],
+  "now": "2027-06-09",
+  "gold": {
+   "deliveries": [],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c19",
+  "units": [
+   "Proje",
+   "Muhasebe"
+  ],
+  "people": [
+   {
+    "name": "Rojda",
+    "unit": "Proje",
+    "role": "koordinatör"
+   },
+   {
+    "name": "Selahattin",
+    "unit": "Muhasebe",
+    "role": "muhasebeci"
+   },
+   {
+    "name": "Ilgın",
+    "unit": "Proje",
+    "role": "proje asistanı"
+   }
+  ],
+  "told": [
+   {
+    "by": "Rojda",
+    "day": "2027-04-05",
+    "text": "Vakıfla konuştum, hibe raporunun son günü 22 Nisan'mış, ertesi gün bayram çünkü. Peki dedim, o güne veriyoruz."
+   },
+   {
+    "by": "Selahattin",
+    "day": "2027-04-06",
+    "text": "Mali tablolar için kolları sıvadım, dokuz saatlik emek var içinde."
+   },
+   {
+    "by": "Ilgın",
+    "day": "2027-04-07",
+    "text": "fotoğraf seçimini bana bırakın, iki saat yeter"
+   },
+   {
+    "by": "Rojda",
+    "day": "2027-04-12",
+    "text": "Selahattin abinin annesi hastaneye yatmış, çok geçmiş olsun. Mali tabloları Ilgın devralıyor."
+   },
+   {
+    "by": "Ilgın",
+    "day": "2027-04-13",
+    "text": "Aldım. Yalnız çarşamba, perşembe, cuma Erciş'te sahadayım, masa başına geçemem."
+   }
+  ],
+  "now": "2027-04-13",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Hibe raporu",
+     "due": "2027-04-22",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "mali tablolar",
+       "who": "Ilgın",
+       "min": 540,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "fotoğraf seçimi",
+       "who": "Ilgın",
+       "min": 120,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [
+    {
+     "who": "Ilgın",
+     "from": "2027-04-14",
+     "to": "2027-04-16",
+     "start": null,
+     "end": null
+    }
+   ],
+   "other": []
+  }
+ },
+ {
+  "id": "c20",
+  "units": [
+   "Öğretmenler",
+   "İdare"
+  ],
+  "people": [
+   {
+    "name": "Sevinç Hoca",
+    "unit": "İdare",
+    "role": "müdür yardımcısı"
+   },
+   {
+    "name": "Taylan Hoca",
+    "unit": "Öğretmenler",
+    "role": "resim öğretmeni"
+   },
+   {
+    "name": "Gökçe Hoca",
+    "unit": "Öğretmenler",
+    "role": "müzik öğretmeni"
+   }
+  ],
+  "told": [
+   {
+    "by": "Sevinç Hoca",
+    "day": "2027-04-19",
+    "text": "Bahar şenliği 7 Mayıs cuma, okulun bahçesinde. Dekor Taylan Hoca'nın, koro provası Gökçe Hoca'nın."
+   },
+   {
+    "by": "Taylan Hoca",
+    "day": "2027-04-20",
+    "text": "Dekoru on beş saatte boyarım. Derslerim var biliyorsunuz, şenliğe günde iki buçuk saatten fazlasını veremiyorum."
+   },
+   {
+    "by": "Gökçe Hoca",
+    "day": "2027-04-21",
+    "text": "koroyla toplam sekiz saat prova yapacağız, çocuklar çok hevesli, biri solo diye tutturdu"
+   },
+   {
+    "by": "Sevinç Hoca",
+    "day": "2027-04-26",
+    "text": "Arkadaşlar üzgünüm, şenlik iptal. Bahçeye kazı yapılacakmış, ilçeden yazı geldi."
+   }
+  ],
+  "now": "2027-04-27",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Bahar şenliği",
+     "due": "2027-05-07",
+     "delivered": null,
+     "cancelled": true,
+     "jobs": [
+      {
+       "what": "dekor",
+       "who": "Taylan Hoca",
+       "min": 900,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "koro provası",
+       "who": "Gökçe Hoca",
+       "min": 480,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [
+    {
+     "who": "Taylan Hoca",
+     "min": 150,
+     "delivery": "Bahar şenliği"
+    }
+   ],
+   "shut": [],
+   "other": []
+  }
+ },
+ {
+  "id": "c21",
+  "units": [
+   "Saha",
+   "Analiz"
+  ],
+  "people": [
+   {
+    "name": "Feyza",
+    "unit": null,
+    "role": "proje yürütücüsü"
+   },
+   {
+    "name": "Murathan",
+    "unit": "Saha",
+    "role": "saha sorumlusu"
+   },
+   {
+    "name": "Doğa",
+    "unit": "Analiz",
+    "role": "istatistikçi"
+   },
+   {
+    "name": "Yunus Emre",
+    "unit": "Analiz",
+    "role": "araştırmacı"
+   }
+  ],
+  "told": [
+   {
+    "by": "Feyza",
+    "day": "2027-03-29",
+    "text": "Bakanlığa anket raporunu 16 Nisan'da teslim edeceğiz, bugün resmî yazısı geldi."
+   },
+   {
+    "by": "Murathan",
+    "day": "2027-03-30",
+    "text": "telefon görüşmeleri Saha'nın bildiğiniz gibi ekip olarak yirmi altı saatte tamamlarız inşallah millet telefonu açarsa"
+   },
+   {
+    "by": "Doğa",
+    "day": "2027-03-31",
+    "text": "Görüşmeler bitmeden analiz yapılmaz. Bitince de on iki saat ben uğraşırım."
+   },
+   {
+    "by": "Yunus Emre",
+    "day": "2027-03-31",
+    "text": "Telefon görüşmeleri yirmi altıda bitmez bence, 34 saat koymak lazım."
+   },
+   {
+    "by": "Feyza",
+    "day": "2027-04-01",
+    "text": "Raporu yazmayı ben üstleniyorum, kaç saat tutar sonra söylerim."
+   },
+   {
+    "by": "Feyza",
+    "day": "2027-04-05",
+    "text": "Benim tez savunması araya girdi, o yüzden rapor yazımı Yunus Emre'ye geçti. Hakkını helal et Yunus."
+   }
+  ],
+  "now": "2027-04-05",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Anket raporu",
+     "due": "2027-04-16",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "telefon görüşmeleri",
+       "who": "Saha",
+       "min": 1560,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "analiz",
+       "who": "Doğa",
+       "min": 720,
+       "done": false,
+       "after": [
+        "telefon görüşmeleri"
+       ]
+      },
+      {
+       "what": "rapor yazımı",
+       "who": "Yunus Emre",
+       "min": null,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [],
+   "other": [
+    {
+     "what": "telefon görüşmeleri",
+     "by": "Yunus Emre",
+     "min": 2040
+    }
+   ]
+  }
+ },
+ {
+  "id": "c22",
+  "units": [
+   "Saha",
+   "Ofis"
+  ],
+  "people": [
+   {
+    "name": "Tülay",
+    "unit": "Ofis",
+    "role": "müdür"
+   },
+   {
+    "name": "Alperen",
+    "unit": "Saha",
+    "role": "teknisyen"
+   },
+   {
+    "name": "Cengiz",
+    "unit": "Saha",
+    "role": "teknisyen"
+   }
+  ],
+  "told": [
+   {
+    "by": "Tülay",
+    "day": "2026-11-09",
+    "text": "Sanayi odasının ağ kurulumu bu ayın 24'ünde teslim."
+   },
+   {
+    "by": "Alperen",
+    "day": "2026-11-10",
+    "text": "Kabloları ben çekerim, on dört saatlik iş görünüyor."
+   },
+   {
+    "by": "Cengiz",
+    "day": "2026-11-10",
+    "text": "Kabini de ben monte edeyim. Kablolar çekildikten sonra hani iki saatte bağlarım."
+   },
+   {
+    "by": "Tülay",
+    "day": "2026-11-12",
+    "text": "Alperen başka ekibe geçti arkadaşlar, kabloları Cengiz çekecek."
+   },
+   {
+    "by": "Cengiz",
+    "day": "2026-11-13",
+    "text": "eyvallah. ama ayın 16'sı izinliyim, onu unutmayın"
+   },
+   {
+    "by": "Tülay",
+    "day": "2026-11-17",
+    "text": "Oda bir de güvenlik kamerası istiyor. Cengiz altı saatte takarım dedi, ama kabul eder miyiz etmez miyiz henüz karar vermedim."
+   }
+  ],
+  "now": "2026-11-17",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Sanayi odası",
+     "due": "2026-11-24",
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "kablolar",
+       "who": "Cengiz",
+       "min": 840,
+       "done": false,
+       "after": []
+      },
+      {
+       "what": "kabin montajı",
+       "who": "Cengiz",
+       "min": 120,
+       "done": false,
+       "after": [
+        "kablolar"
+       ]
+      }
+     ],
+     "wait": [],
+     "extra": {
+      "what": "güvenlik kamerası",
+      "who": "Cengiz",
+      "min": 360,
+      "accepted": null
+     }
+    }
+   ],
+   "daily": [],
+   "shut": [
+    {
+     "who": "Cengiz",
+     "from": "2026-11-16",
+     "to": "2026-11-16",
+     "start": null,
+     "end": null
+    }
+   ],
+   "other": []
+  }
+ },
+ {
+  "id": "c23",
+  "units": [],
+  "people": [
+   {
+    "name": "Kerem",
+    "unit": null,
+    "role": "dükkân sahibi"
+   },
+   {
+    "name": "İdil",
+    "unit": null,
+    "role": "tamirci"
+   },
+   {
+    "name": "Joris",
+    "unit": null,
+    "role": "tamirci"
+   }
+  ],
+  "told": [
+   {
+    "by": "Kerem",
+    "day": "2027-03-15",
+    "text": "Belediyenin kırk bisikletinin bakımını biz alıyoruz, oldu bu iş! Hangi gün veririz diye sordular, daha bir şey demedim."
+   },
+   {
+    "by": "İdil",
+    "day": "2027-03-16",
+    "text": "Frenleri ayarlamak bana kalsın, on üç saat. Zincirlere dokunmam, onu Joris yapsın."
+   },
+   {
+    "by": "Kerem",
+    "day": "2027-03-16",
+    "text": "Joris zincirleri alıyor, kendi dediğine göre sekiz saat."
+   },
+   {
+    "by": "İdil",
+    "day": "2027-03-18",
+    "text": "Bütün frenler ayarlandı, bitti! Parmaklarım simsiyah."
+   },
+   {
+    "by": "Kerem",
+    "day": "2027-03-19",
+    "text": "Joris 23'ünden 25'ine kadar Groningen'de kursta, dükkâna gelmeyecek."
+   }
+  ],
+  "now": "2027-03-20",
+  "gold": {
+   "deliveries": [
+    {
+     "name": "Belediyenin bisikletleri",
+     "due": null,
+     "delivered": null,
+     "cancelled": false,
+     "jobs": [
+      {
+       "what": "fren ayarı",
+       "who": "İdil",
+       "min": 0,
+       "done": true,
+       "after": []
+      },
+      {
+       "what": "zincirler",
+       "who": "Joris",
+       "min": 480,
+       "done": false,
+       "after": []
+      }
+     ],
+     "wait": [],
+     "extra": null
+    }
+   ],
+   "daily": [],
+   "shut": [
+    {
+     "who": "Joris",
+     "from": "2027-03-23",
+     "to": "2027-03-25",
+     "start": null,
+     "end": null
+    }
+   ],
+   "other": []
+  }
+ },
+ {
+  "id": "c24",
+  "units": [],
+  "people": [
+   {
+    "name": "Şebnem",
+    "unit": null,
+    "role": "ortak"
+   },
+   {
+    "name": "Derin",
+    "unit": null,
+    "role": "barista"
+   },
+   {
+    "name": "Onat",
+    "unit": null,
+    "role": "garson"
+   }
+  ],
+  "told": [
+   {
+    "by": "Şebnem",
+    "day": "2026-11-11",
+    "text": "Sütün litresi yine artmış, kahveye zam yapsak mı diyorum."
+   },
+   {
+    "by": "Derin",
+    "day": "2026-11-11",
+    "text": "Bence beklesin biraz, karşıdaki yeni yer hâlâ ucuza satıyor."
+   },
+   {
+    "by": "Onat",
+    "day": "2026-11-12",
+    "text": "Dün üç saat hiç oturmadım desem yeri var. Kuyruk kapının dışına taştı, güzel günler bunlar."
+   },
+   {
+    "by": "Şebnem",
+    "day": "2026-11-12",
+    "text": "Çekirdekçi cumartesi dokuzda uğrayacakmış, yeni kavurduklarını tattırmaya."
+   },
+   {
+    "by": "Derin",
+    "day": "2026-11-13",
+    "text": "Geçen getirdiği kömür gibiydi, umarım bu sefer içilir bir şeydir."
+   }
+  ],
+  "now": "2026-11-13",
+  "gold": {
+   "deliveries": [],
+   "daily": [],
+   "shut": [],
+   "other": []
+  }
+ }
+]

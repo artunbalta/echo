@@ -1,0 +1,5 @@
+/** Two programs written apart from the same rules, side by side. `node karsilastir.mjs planlar.json bizim.json cevap.json` */
+import { readFileSync } from 'node:fs';
+const [plans, a, b] = process.argv.slice(2, 5).map((f) => JSON.parse(readFileSync(f, 'utf8'))), kinds = { deals: 0, jobs: 0, used: 0 }, bad = [];
+plans.forEach((p, i) => { const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), sorted = (o) => Object.fromEntries(Object.entries(o).sort(([x], [y]) => (x < y ? -1 : 1))), own = new Set(p.jobs.map((j) => j.deal)), wrong = []; if (!same(sorted(Object.fromEntries(Object.entries(a[i].deals).filter(([d]) => own.has(d)))), sorted(b[i].deals))) wrong.push('deals'); if (!same(sorted(a[i].jobs), sorted(b[i].jobs))) wrong.push('jobs'); if (!same(sorted(a[i].used), sorted(b[i].used))) wrong.push('used'); for (const w of wrong) kinds[w]++; if (wrong.length) bad.push(i); });
+console.log(`${plans.length} plans, ${plans.length - bad.length} the same in every day, job and minute`); if (bad.length) console.log(kinds, bad.slice(0, 40).join(' '));

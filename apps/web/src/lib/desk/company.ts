@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import type { Back, Person } from './back';
-import { above, seen, type Company, type Mate, type Told, type Unit } from './people';
+import { above, seen, type Company, type Line, type Mate, type Told, type Unit } from './people';
 
 /** Where a company is kept (C152): one file for who runs it and its units, one for each person, so that two people telling at once never write over each other. */
 const root = (id: string) => `sirket/${id}/kurum.json`, folder = (id: string) => `sirket/${id}/kisi`, page = (id: string, who: string) => `${folder(id)}/${who}.json`;
@@ -68,8 +68,8 @@ export async function parted(db: Back, p: Person): Promise<Person | null> {
   if (p.company) await left(db, p.company, p.id);
   return db.change(p.id, { company: null, ...(p.plan === 'company' ? { plan: 'free' as const } : {}) });
 }
-export async function told(db: Back, c: Company, p: Person, text: string, all: boolean): Promise<Company> {
-  const own = c.people.find((m) => m.id === p.id)!, t: Told = { id: fresh(), text, at: Date.now(), unit: all || !own.unit ? null : own.unit };
+export async function told(db: Back, c: Company, p: Person, text: string, all: boolean, /** What was heard in it, where the company lets its words be read. */ work?: Line[]): Promise<Company> {
+  const own = c.people.find((m) => m.id === p.id)!, t: Told = { id: fresh(), text, at: Date.now(), unit: all || !own.unit ? null : own.unit, ...(work ? { work } : {}) };
   await save(db, page(c.id, p.id), { ...own, told: [t, ...own.told].slice(0, 400) });
   return (await whole(db, c.id))!;
 }
@@ -85,14 +85,14 @@ export async function placed(db: Back, c: Company, by: Person, who: string, unit
   await save(db, page(c.id, who), { ...m, ...(who === by.id ? { name: by.name } : {}), unit: c.units.some((u) => u.id === unit) ? unit : null, role });
   return whole(db, c.id);
 }
-export async function arranged(db: Back, c: Company, by: Person, change: { add?: { name: string; in?: string }[]; drop?: string; code?: boolean }): Promise<Company | null> {
+export async function arranged(db: Back, c: Company, by: Person, change: { add?: { name: string; in?: string }[]; drop?: string; code?: boolean; /** Whether what is told may be read. */ reads?: boolean }): Promise<Company | null> {
   if (by.id !== c.owner) return null;
   let units = c.units, now = c.code;
   if (change.add) units = grown(units, change.add);
   // What was inside of it is then inside of whatever it was in itself.
   if (change.drop) { const up = units.find((u) => u.id === change.drop)?.in; units = units.filter((u) => u.id !== change.drop).map((u) => (u.in === change.drop ? { id: u.id, name: u.name, ...(up ? { in: up } : {}) } : u)); }
   if (change.code) { now = fresh(); await save(db, code(now), { id: c.id }); if (c.code) await db.drop([code(c.code)]); }
-  await save(db, root(c.id), { id: c.id, name: c.name, owner: c.owner, code: now, units } satisfies Root);
+  await save(db, root(c.id), { id: c.id, name: c.name, owner: c.owner, code: now, units, ...((change.reads ?? c.reads) ? { reads: true } : {}) } satisfies Root);
   if (change.drop) { const up = c.units.find((u) => u.id === change.drop)?.in ?? null; await Promise.all(c.people.filter((m) => m.unit === change.drop).map((m) => save(db, page(c.id, m.id), { ...m, unit: up }))); }
   return whole(db, c.id);
 }

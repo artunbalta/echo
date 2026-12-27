@@ -1,0 +1,37 @@
+import { useMemo } from 'react';
+import { ChevronRight, X } from 'lucide-react';
+import { inLine, seen, unitName, type Company } from '@/lib/desk/people';
+import { HOLIDAYS, ledger, live, story, view } from './deals';
+import { asks, date, row, went } from './dealsays';
+
+/** The company's deliveries in one list: what was promised, and what the hours say (C163). Nobody fills one in: they are made of what was told. */
+export function Deals({ c: all, own, now, open, answer }: { c: Company; own: string; now: number; open: (id: string) => void; /** They want to say what is missing. */ answer: (ask: string) => void }) {
+  const c = useMemo(() => seen(all, own), [all, own]), minute = Math.floor(now / 36e5), { L, list, over } = useMemo(() => { const L = ledger(c, now), list = L.deals.filter(live).map((d) => view(L, c, d.id, now)!).filter(Boolean).sort((a, b) => (a.deal.due?.day ?? '9').localeCompare(b.deal.due?.day ?? '9')), over = L.deals.filter((d) => d.delivered && now - d.delivered.by.at < 14 * 864e5).slice(-3).map((d) => ({ d, before: story(all, own, d.id, d.delivered!.by.at - 1).at(-1)?.day })); return { L, list, over }; }, [c, minute]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!list.length && !over.length) return null;
+  return (
+    <section className="firmDeals">
+      <header><h2>Teslimler</h2></header>
+      {list.map((v) => {
+        const g = v.gaps.find((x) => 'who' in x && x.who === own), late = !!v.late && v.ways.length > 0;
+        return (
+          <article key={v.deal.id} className={late ? 'late' : ''}>
+            <button disabled={!v.ways.length} onClick={() => open(v.deal.id)}><b>{v.deal.name}</b><span>{v.deal.due ? 'Söz ' + date(v.deal.due.day) : 'Gün söylenmedi'}</span><em>{v.ways.length ? row(L, c, v, own) : v.gaps.some((x) => x.kind === 'saat' && x.who !== own) ? 'Ortak tahmin için yeterli veri yok' : row(L, c, v, own)}</em>{v.ways.length > 0 && <ChevronRight />}</button>
+            {!v.ways.length && v.gaps.filter((x) => x.kind !== 'tarih' && x !== g).slice(0, 2).map((x, i) => <small key={i}>{asks(L, c, v.deal, x, own)}</small>)}
+            {g && <button className="firmAsk" onClick={() => answer(asks(L, c, v.deal, g, own))}>{asks(L, c, v.deal, g, own)} Söyle</button>}
+          </article>
+        );
+      })}
+      {over.map(({ d, before }) => <article key={d.id}><p><b>{d.name}</b><em>{went(d, { holidays: HOLIDAYS(d.delivered!.day) }, before)}</em></p></article>)}
+    </section>
+  );
+}
+/** Hours of their own calendar that a delivery does not know of. Only the hours are said, and only by their own press; what it is stays on their desk. */
+export function Busy({ c, own, items, say, no }: { c: Company; own: string; items: { id: string; text: string }[]; say: (text: string, all: boolean) => void; no: (id: string) => void }) {
+  const x = items[0], mine = c.people.find((m) => m.id === own); if (!x) return null; const near = mine?.unit ? c.units.filter((u) => inLine(c.units, mine.unit, u.id)).map((u) => u.name).join(', ') : '';
+  return (
+    <div className="firmBusy">
+      <p>{x.text}</p><small>Teslim hesabı bunu bilmiyor. Yalnız bu cümle söylenir, nedeni sende kalır.{near && ` Birime söylersen ${near} duyar.`}</small>
+      <div>{mine?.unit && <button className="solid" onClick={() => say(x.text, false)}>{unitName(c, mine.unit)} duysun</button>}<button className={mine?.unit ? '' : 'solid'} onClick={() => say(x.text, true)}>Herkes duysun</button><button onClick={() => no(x.id)}><X /> Söyleme</button></div>
+    </div>
+  );
+}

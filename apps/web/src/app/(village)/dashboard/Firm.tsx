@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronRight, Link2, Lock, LogOut, PenLine, RefreshCw, Trash2, X } from 'lucide-react';
 import { above, doing, feed, inLine, place, unitName, unitsIn, type Company, type Mate, type Unit, type Word } from '@/lib/desk/people';
+import { Busy, Deals } from './FirmDeals';
 import { firmMap } from './mates';
 import { Graph } from './Graph';
 import { me as centre } from './memory';
@@ -61,11 +62,11 @@ function Door({ invite, name, order, decline, already }: { invite: Invite | null
   );
 }
 /** The company's memory: who is where, what they do, and what was told to it. Of anybody's own desk there is nothing here. */
-export function Firm({ c, own, now, sample, invite, decline, order, name, words, ask, look }: {
+export function Firm({ c, own, now, sample, invite, decline, order, name, words, ask, look, deliver, busy: taken, hush }: {
   c: Company | null; /** Who of them is looking. */ own: string; now: number; sample: boolean; invite: Invite | null; decline: () => void; order: Order; name: string;
-  /** What of their last day the company may want to hear: it stands ready, and is told by their own press. */ words: { text: string; used: () => void } | null; ask: () => void; look: () => void;
+  /** What of their last day the company may want to hear: it stands ready, and is told by their own press. */ words: { text: string; used: () => void } | null; ask: () => void; look: () => void; /** One delivery, lived in the village. */ deliver: (id: string) => void; /** Hours of their calendar a delivery does not know of, as they would be said. */ busy: { id: string; text: string }[]; hush: (id: string) => void;
 }) {
-  const [at, go] = useState(''), [side, flip] = useState<'kim' | 'ne'>('kim'), [text, write] = useState(''), [note, say] = useState(''), [busy, work] = useState(false), [sure, ask_] = useState(''), [fixing, fix] = useState(false), [more, few] = useState(20), box = useRef<HTMLTextAreaElement>(null);
+  const [at, go] = useState(''), [side, flip] = useState<'kim' | 'ne'>('kim'), [text, write] = useState(''), [note, say] = useState(''), [busy, work] = useState(false), [sure, ask_] = useState(''), [fixing, fix] = useState(false), [more, few] = useState(20), [asked, wonder] = useState(''), box = useRef<HTMLTextAreaElement>(null);
   useEffect(look, []);
   useEffect(() => { if (words?.text) { write(words.text); flip('ne'); } }, [words?.text]);
   const map = useMemo(() => c && firmMap(c), [c]);
@@ -73,7 +74,7 @@ export function Firm({ c, own, now, sample, invite, decline, order, name, words,
   const mine = c.people.find((m) => m.id === own), lead = !sample && own === c.owner, unit = at.startsWith('b.') ? c.units.find((u) => 'b.' + u.id === at) : undefined, who = c.people.find((m) => m.id === at);
   const go_ = (id: string) => { go(id === at ? '' : id); fix(false); ask_(''); few(20); if (id !== at) flip('ne'); };
   const run = async (body: object, done = '') => { if (busy) return false; work(true); const w = await order(body); work(false); say(w ? wrong(w) : done); if (done && !w) setTimeout(() => say((n) => (n === done ? '' : n)), 4000); return !w; };
-  const tell = async (all: boolean) => { if (!text.trim()) return box.current?.focus(); if (await run({ op: 'anlat', text, all }, all || !mine?.unit ? 'Herkes duydu.' : unitName(c, mine.unit) + ' duydu.')) { write(''); words?.used(); } };
+  const tell = async (all: boolean) => { if (!text.trim()) return box.current?.focus(); if (await run({ op: 'anlat', text, all }, all || !mine?.unit ? 'Herkes duydu.' : unitName(c, mine.unit) + ' duydu.')) { write(''); wonder(''); words?.used(); } };
   /** Whoever hears what is told to their own unit: the units inside of it and around it. */
   const near = mine?.unit ? c.units.filter((u) => inLine(c.units, mine.unit, u.id)).map((u) => u.name) : [];
   const shown = who ? doing(c, who.id) : unit ? feed({ ...c, people: c.people.filter((m) => above(c.units, m.unit).includes(unit.id)) }) : feed(c);
@@ -102,6 +103,9 @@ export function Firm({ c, own, now, sample, invite, decline, order, name, words,
       </header>
       <div className="youSides" role="tablist"><button role="tab" aria-selected={side === 'kim'} onClick={() => flip('kim')}>Kim nerede</button><button role="tab" aria-selected={side === 'ne'} onClick={() => flip('ne')}>Ne oldu</button></div>
       <div className="youMain">
+        <Deals c={c} own={own} now={now} open={deliver} answer={(q) => { wonder(q); go(''); flip('ne'); setTimeout(() => box.current?.focus(), 60); }} />
+        {!sample && <Busy c={c} own={own} items={taken} no={hush} say={(text, all) => void run({ op: 'anlat', text, all }, all || !mine?.unit ? 'Herkes duydu.' : unitName(c, mine.unit) + ' duydu.')} />}
+        {lead && !sample && (sure === 'oku' ? <div className="firmSure"><p>Şirkete söylenen her cümle, söylendiği an okunmak için Anthropic’e gider. Kişisel masalar gitmez. İstediğin gün kapatırsın.</p><button onClick={() => ask_('')}>Vazgeç</button><button className="solid" disabled={busy} onClick={async () => { if (await run({ op: 'oku', on: true }, 'Bundan sonra söylenenleri okuyorum.')) ask_(''); }}>Okusun</button></div> : <button className="youMore" disabled={busy} onClick={() => (c.reads ? void run({ op: 'oku', on: false }, 'Artık okumuyorum.') : ask_('oku'))}>{c.reads ? 'Söylenenleri okumayı kapat' : 'Teslimleri daha iyi duyayım mı?'}</button>)}
         <div className="firmMap"><Graph profile={map} centre="Şirket" selected={at} open={(n) => go_(n.id === centre ? '' : n.id)} /></div>
         {c.people.length < 2 && call && <section className="firmDo">{call}</section>}
         {branch(undefined)}
@@ -128,9 +132,9 @@ export function Firm({ c, own, now, sample, invite, decline, order, name, words,
         {fixing && who && <Place key={who.id} units={c.units} unit={who.unit} role={who.role} busy={busy} label="Kaydet" done={async (unit, role) => { if (await run({ op: 'yer', who: who.id, unit, role })) fix(false); }}><button type="button" onClick={() => fix(false)}>Vazgeç</button></Place>}
         {!who && !unit && !sample && (
           <div className="firmTell">
-            <textarea ref={box} rows={text.length > 160 ? 6 : 3} maxLength={4000} value={text} onChange={(e) => write(e.target.value)} aria-label="Şirkete söyle" placeholder="İşte ne oldu?" />
+            <textarea ref={box} rows={text.length > 160 ? 6 : 3} maxLength={4000} value={text} onChange={(e) => write(e.target.value)} aria-label="Şirkete söyle" placeholder={asked || 'İşte ne oldu?'} />
             <div><Say done={(s) => write((t) => (t.trim() ? t.trim() + ' ' : '') + s + '.')} /><button className="solid" disabled={busy || !text.trim()} onClick={() => void tell(false)}>{mine?.unit ? unitName(c, mine.unit) + ' duysun' : 'Herkes duysun'}</button>{mine?.unit && <button disabled={busy || !text.trim()} onClick={() => void tell(true)}>Herkes duysun</button>}{words?.text && <button onClick={() => { write(''); words.used(); }}>Vazgeç</button>}</div>
-            <small>{words?.text ? 'Gününden işle ilgili olanı ayırdım. Söylemek istemediğini sil. ' : ''}{near.length > 0 && 'Birime söylediğini yalnız ' + (near.length > 1 ? near.slice(0, -1).join(', ') + ' ve ' + near.at(-1) : near[0]) + ' duyar.'}</small>
+            <small>{words?.text ? 'Söylenmeden önce bak, istemediğini sil. ' : ''}{c.reads ? 'Söylediğini Forenod okur. ' : ''}{near.length > 0 && 'Birime söylediğini yalnız ' + (near.length > 1 ? near.slice(0, -1).join(', ') + ' ve ' + near.at(-1) : near[0]) + ' duyar.'}</small>
           </div>
         )}
         {note && <small className="firmNote" role="status">{note}</small>}

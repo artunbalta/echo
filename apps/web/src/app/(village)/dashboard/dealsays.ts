@@ -1,0 +1,80 @@
+/** What is said of a delivery, in few words (C163). Everything here is read off the count in `deals.ts`; nothing is worked out in it. */
+import type { Company, Word } from '@/lib/desk/people';
+import { between, plus, works, type Day } from '@/lib/desk/teslim';
+import { spell, upper } from './choice';
+import { left, noon, SEP, type By, type Deal, type Gap, type Ledger, type View, type Way } from './deals';
+
+export const date = (d: Day, long = false) => new Date(noon(d)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(long ? { weekday: 'long' } : {}) });
+const last = (s: string) => [...s.toLocaleLowerCase('tr-TR')].filter((c) => 'aıoueiöü'.includes(c)).at(-1) ?? 'e', open = (s: string) => /[aıoueiöü]$/i.test(s), four = (s: string) => ({ a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' })[last(s)]!, back = (s: string) => 'aıou'.includes(last(s));
+/** "Mert’in", "Ece’nin". */
+export const of = (n: string) => `${n}’${open(n) ? 'n' : ''}${four(n)}n`;
+/** "18 Ocak’a", "19 Ocak’ı": a day with its ending. */
+export const toDay = (d: Day) => { const s = date(d); return s + '’' + (open(s) ? 'y' : '') + (back(s) ? 'a' : 'e'); }, theDay = (d: Day) => { const s = date(d); return s + '’' + (open(s) ? 'y' : '') + four(s); };
+/** "veri bağlantısından", "kapsamdan": less of it. */
+const less = (w: string) => w + (/[ıiuü]$/.test(w) && w.includes(' ') ? 'n' : '') + (/[fstkçşhp]$/.test(w) ? 't' : 'd') + (back(w) ? 'an' : 'en');
+export function who(L: Ledger, c: Pick<Company, 'people' | 'units'>, id: string | null | undefined, me = ''): string {
+  if (!id) return ''; if (id === me) return 'Sen'; if (id.startsWith('b.')) return c.units.find((u) => 'b.' + u.id === id)?.name ?? ''; if (id.startsWith('x.')) return L.outside[id] ?? ''; const m = c.people.find((x) => x.id === id); if (!m) return '';
+  const first = m.name.split(' ')[0]; return c.people.filter((x) => x.name.split(' ')[0] === first).length > 1 ? m.name : first;
+}
+export const piece = (d: Deal, id: string | undefined) => d.pieces.find((p) => p.id === id);
+/** Working days between the promised one and the one it is done on. */
+export const lateBy = (v: View, w: Way): number => { const due = v.deal.due?.day, day = w.end.day; if (!due || !day || day <= due) return 0; return Math.max(1, between(v.plan, plus(due, 1), day)); };
+export function stands(v: View, w: Way): string { if (!w.end.day) return 'Bu işler böyle bitmiyor'; const n = lateBy(v, w), t = v.deal.due ? (n ? `${date(w.end.day)}, ${n} gün geç` : `${date(w.end.day)}, yetişiyor`) : date(w.end.day); return w.end.n === 0 ? 'Bütün işler bitti' : t + (w.later ? ', ek ' + date(w.later) : ''); }
+export function wayName(v: View, w: Way, name: (id?: string | null) => string): string {
+  const p = piece(v.deal, w.piece); switch (w.id) {
+    case 'simdi': return 'Şimdiki plan'; case 'ek': return 'Eki alın, yazışarak'; case 'konus': return 'Eki alın, bugün konuşarak'; case 'ayri': return 'Eki ayrı verin';
+    case 'saat': return `${name(w.who)} günde ${spell(w.min!)} ayırırsa`; case 'kis': return `${upper(less(p?.what ?? 'iş'))} ${spell(w.min!)} çıkarsa`; case 'paylas': return `Yarısını ${name(w.who)} alırsa`; case 'yok': return `${name(w.who)} bir gün yoksa`; case 'dusunce': return `${name(w.who)} haklıysa, ${spell(w.min!)}`;
+  }
+}
+/** What is missing, asked of whoever can say it. */
+export function asks(L: Ledger, c: Company, d: Deal, g: Gap, me: string): string {
+  const n = who(L, c, 'who' in g ? g.who : null, me), p = 'piece' in g ? piece(d, g.piece)?.what : '';
+  switch (g.kind) { case 'saat': return n === 'Sen' ? 'Günde kaç saat ayırabiliyorsun?' : `${n} günde kaç saat ayırabiliyor?`; case 'sure': return n === 'Sen' ? `${upper(p!)} kaç saatini alır?` : `${upper(p!)} kaç saat sürer?`; case 'kim': return `${upper(p!)} kimde?`; case 'dis': return `${upper(p!)} kaç gün sürer?`; case 'tarih': return 'Hangi güne söz verildi?'; }
+}
+/** One line for the list. */
+export function row(L: Ledger, c: Company, v: View, me: string): string {
+  const g = v.gaps.find((x) => x.kind !== 'tarih') ?? v.gaps[0]; if (!v.ways.length) return g ? asks(L, c, v.deal, g, me) : 'Ne yapılacağı söylenmedi'; const extra = v.deal.pieces.find((p) => p.extra === 'acik' && !p.off); return stands(v, v.ways[0]) + (extra ? '. Müşteri ek istedi' : '');
+}
+/** Which piece breaks the day first. */
+export function tight(v: View): string {
+  if (!v.tight || !v.deal.due) return ''; const p = piece(v.deal, v.tight.piece), all = v.deal.pieces.filter((x) => !x.off && !x.finished && !x.wait && x.extra !== 'acik' && x.extra !== 'ayri').length; if (!p) return '';
+  return v.tight.min === 0 ? `${upper(p.what)} yarım saat bile uzarsa ${date(v.deal.due.day)} kaçar.` : v.tight.min >= 1200 ? '' : `${upper(p.what)} ${spell(v.tight.min)} uzayabilir, fazlası ${theDay(v.deal.due.day)} kaçırır.${all > 1 ? ' Ötekilerin payı daha geniş.' : ''}`;
+}
+/** What was taken for granted, said out loud. */
+export function granted(L: Ledger, c: Company, v: View, w: Way, me: string, now: number): string[] {
+  const out: string[] = [], n = (id?: string | null) => who(L, c, id, me), own = v.deal.pieces.filter((p) => !p.off && !p.finished && p.extra !== 'acik'), doer = piece(v.deal, w.piece)?.who;
+  if (w.id === 'ek') out.push('Müşterinin yanıtı ertesi iş günü gelir saydım.');
+  if (w.id === 'konus') { out.push(`${[n(w.who), n(doer)].join(' ve ')} bugün bir saat oturur, ek o gün onaylanır saydım.`); for (const p of own) if (p.quick) out.push(`${upper(p.what)} konuşunca ${spell(p.quick.min).replace(/saat$/, 'saate').replace(/dakika$/, 'dakikaya')} iner: bunu ${n(p.quick.by.who)} söyledi${n(p.quick.by.who) === 'Sen' ? 'n' : ''}.`); }
+  if (w.id === 'ayri') out.push('Ek, asıl iş bittikten sonra yapılır saydım.');
+  if (w.id === 'paylas') out.push(`${n(w.who)} bu işi yapabilir mi, söylenmedi.`);
+  if (v.guessed) out.push('Sırayı kimse söylemedi. Böyle saydım: ' + [...own].sort((a, b) => (w.run.jobs[a.id]?.from ?? 99) - (w.run.jobs[b.id]?.from ?? 99)).map((p) => p.what).join(', ') + '.');
+  for (const p of own) if (p.lent && p.who && p.min) out.push(`${upper(p.what)} için ${spell(p.min)} diyen ${n(p.by.who)}. ${n(p.who) === 'Sen' ? 'Sen bir şey demedin.' : of(n(p.who)) + ' sözü yok.'}`);
+  const quiet = own.filter((p) => p.who && !p.wait && between(v.plan, new Date(p.by.at).toISOString().slice(0, 10), v.plan.start) > 2 && !own.some((q) => q.who === p.who && q.by.at > now - 2 * 864e5)); if (quiet.length) out.push(`${[...new Set(quiet.map((p) => n(p.who)))].join(', ')} birkaç gündür bir şey söylemedi. Hiç ilerlemedi saydım.`);
+  out.push('Hafta sonu ve 1 Ocak kapalı saydım. Öbür resmî tatilleri bilmiyorum.'); return out;
+}
+/** A message they may send themselves. The desk sends nothing. */
+export function draft(L: Ledger, c: Company, v: View, w: Way, me: string): { to: string; text: string } | null {
+  const e = v.deal.pieces.find((p) => p.extra && !p.off), n = (id?: string | null) => who(L, c, id), to = w.id === 'konus' && e?.who === me ? w.who : e?.who, due = v.deal.due?.day; if (!e || !to || to === me || !w.end.day || !due || !['ek', 'konus', 'ayri'].includes(w.id)) return null; const day = w.end.day;
+  const what = e.what === 'ek istek' ? 'bir şey daha' : 'ek olarak ' + e.what;
+  if (w.id === 'konus') return { to: n(to), text: `${n(to)}, ${v.deal.name} ${what} istiyor. Bugün bir saat oturup netleştirirsek ${day <= due ? `${theDay(due)} koruyabiliyoruz` : `en erken ${toDay(day)} yetişiyor`}. Bugün bir saatin var mı? Yoksa eki ayrı teslim etmeyi önereceğim.` };
+  if (w.id === 'ek') return { to: n(to), text: `${n(to)}, ${v.deal.name} ${what} istiyor. Alırsak teslim ${day <= due ? 'yine ' + toDay(due) + ' yetişiyor' : toDay(day) + ' kalıyor'}. Sence alalım mı?` };
+  return { to: n(to), text: `${n(to)}, ${v.deal.name} ${what} istiyor. Asıl işi ${toDay(day)} yetiştirip eki ${w.later ? toDay(w.later) : 'sonraya'} bırakmayı öneriyorum. Sana uyar mı?` };
+}
+/** The way that was chosen, as they would say it to the company. It stands in the box and is said by their own press. */
+export function decision(v: View, w: Way): { label: string; text: string } | null {
+  const d = v.deal; if (w.id === 'ek' || w.id === 'konus') return { label: 'Eki alıyoruz', text: `${of(d.name)} ekini kabul ettik, aynı teslime giriyor.` }; if (w.id === 'ayri') return { label: 'Eki ayrı veriyoruz', text: `${of(d.name)} ekini ayrı teslim edeceğiz.` };
+  if (w.id === 'simdi' && lateBy(v, w)) return { label: `Tarihi ${date(w.end.day!)} yap`, text: `${d.name} teslimi ${toDay(w.end.day!)} alındı.` }; return null;
+}
+/** Who does what of it on the nth working day; and where nobody does, why. */
+export function onDay(L: Ledger, v: View, w: Way, n: number, name: (id?: string | null) => string): { hands: string[]; text: string } {
+  const ours = (deal: string) => deal === v.deal.id || deal === v.deal.id + SEP + 'ek', used = w.run.used.filter((u) => u.n === n && ours(u.deal)), hands = [...new Set(used.map((u) => u.hand))], what = (id: string) => piece(v.deal, id.split(SEP)[0])?.what ?? '', done = Math.max(w.end.n ?? 0, ...w.run.used.filter((u) => ours(u.deal)).map((u) => u.n)); if (n > done) return { hands: [], text: 'Bitti' };
+  if (used.some((u) => u.job === 'konus') && hands.length > 1) return { hands, text: `${hands.map(name).join(' ve ')}: konuşuyor` };
+  if (hands.length) return { hands, text: hands.map((h) => `${name(h)}: ${[...new Set(used.filter((u) => u.hand === h).map((u) => what(u.job)))].filter(Boolean).join(', ')}`).join('; ') };
+  const jobs = w.plan.jobs.filter((j) => ours(j.deal) && !j.off), next = jobs.find((j) => (w.run.jobs[j.id]?.to ?? 1e9) >= n && (j.after ?? []).every((a) => (w.run.jobs[a]?.to ?? 1e9) < n)); if (next?.wait) return { hands: [], text: next.id === 'soru' ? 'Yanıt bekleniyor' : upper(what(next.id)) + ' bekleniyor' };
+  const h = next?.hands[0]; if (h) return { hands: [], text: w.run.used.some((u) => u.n === n && u.hand === h) ? `${name(h)}: başka teslimde` : `${name(h)}: yok` }; return { hands: [], text: 'Bekliyor' };
+}
+/** The words it stands on, for the list of what was told. */
+export const sources = (c: Company, d: Deal): Word[] => { const by = [...d.words, ...d.pieces.flatMap((p) => [p.by, ...p.others.map((o) => o.by)]), ...(d.due ? [d.due.by] : [])], seen = new Set<string>(); return by.filter((b: By) => !seen.has(b.told + b.quote) && seen.add(b.told + b.quote)).flatMap((b) => { const m = c.people.find((x) => x.id === b.who), t = m?.told.find((x) => x.id === b.told); return m && t ? [{ by: m, told: t, line: b.quote }] : []; }).sort((a, b) => b.told.at - a.told.at); };
+/** How a delivery that is over went, against what was promised and against what was last thought. */
+export function went(d: Deal, plan: { weekend?: number[]; holidays?: Day[] }, before?: Day): string { const at = d.delivered!.day, off = (a: Day, b: Day) => (a === b ? 0 : a < b ? between(plan, plus(a, 1), b) : -between(plan, plus(b, 1), a)), n = d.due ? off(d.due.day, at) : 0, k = before ? off(before, at) : 0; return `${date(at)} günü verildi.` + (d.due ? (n > 0 ? ` Sözden ${n} gün geç.` : n < 0 ? ` Sözden ${-n} gün önce.` : ' Tam gününde.') : '') + (before ? (k ? ` Son hesap ${date(before)} diyordu, ${Math.abs(k)} gün şaştı.` : ' Son hesap da bunu diyordu.') : ''); }
+export { left, works };

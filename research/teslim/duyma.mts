@@ -1,0 +1,62 @@
+/**
+ * How well is it heard what people tell their company about a delivery (C163)? Every company in it is made up.
+ *
+ *   cd apps/web
+ *   node --conditions=react-server --import tsx ../../research/teslim/duyma.mts <file.json> kural            # by the rules alone
+ *   node --conditions=react-server --import tsx ../../research/teslim/duyma.mts <file.json> bulut <kept.json> # with the reader (a few cents)
+ *
+ * Counted for each case: the days that were promised, who does what for how long, how long a day they have, when they are away; and what it
+ * is for: does the plan that was heard end on the same day as the plan that was meant?
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import type { Company, Line } from '../../apps/web/src/lib/desk/people';
+import { ledger, live, view, type Ledger, type Piece, type Deal, type By } from '../../apps/web/src/app/(village)/dashboard/deals';
+import { alike, noon } from '../../apps/web/src/app/(village)/dashboard/said';
+import type { Shut } from '../../apps/web/src/lib/desk/teslim';
+type GJob = { what: string; who: string | null; min: number | null; done?: boolean; after?: string[] };
+type GDeal = { name: string; due: string | null; delivered: string | null; cancelled: boolean; jobs: GJob[]; wait?: { what: string; days: number; after?: string[] }[]; extra: null | { what: string; who: string | null; min: number | null; accepted: null | 'with' | 'apart' } };
+export type Case = { id: string; units: string[]; people: { name: string; unit: string | null; role: string }[]; told: { by: string; day: string; text: string }[]; now: string; gold: { deliveries: GDeal[]; daily: { who: string; min: number; delivery: string | null }[]; shut: { who: string; from: string; to: string; start: string | null; end: string | null }[]; other: { what: string; by: string; min: number }[] } };
+export const companyOf = (k: Case, work: Record<string, Line[]> = {}): Company => ({ id: k.id, name: 'Şirket', owner: 'p0', units: k.units.map((name, i) => ({ id: 'u' + i, name })), people: k.people.map((p, i) => ({ id: 'p' + i, name: p.name, unit: k.units.includes(p.unit ?? '') ? 'u' + k.units.indexOf(p.unit!) : null, role: p.role, told: k.told.flatMap((t, n) => (t.by === p.name ? [{ id: k.id + '-' + String(n).padStart(2, '0'), text: t.text, at: noon(t.day) - 3 * 36e5 + n * 6e4, unit: null, ...(work[k.id + '-' + n] ? { work: work[k.id + '-' + n] } : {}) }] : [])) })) });
+const idOf = (k: Case, n: string | null) => { if (!n) return null; const p = k.people.findIndex((x) => x.name === n); return p >= 0 ? 'p' + p : k.units.includes(n) ? 'b.u' + k.units.indexOf(n) : 'x.' + n; }, mins = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+/** What was meant, in the same shape as what was heard, so that one program counts both. */
+export function meant(k: Case): Ledger {
+  const by: By = { who: 'p0', told: '', at: 0, quote: '' }, deals = k.gold.deliveries.map((d, i): Deal => { const id = (w: string) => { const n = d.jobs.findIndex((j) => j.what === w); if (n >= 0) return `g${i}.${n}`; const m = (d.wait ?? []).findIndex((x) => x.what === w); return m >= 0 ? `g${i}.w${m}` : ''; }; return { id: 'g' + i, name: d.name, off: d.cancelled || undefined, ...(d.due ? { due: { day: d.due, by } } : {}), ...(d.delivered ? { delivered: { day: d.delivered, by } } : {}), spend: [], words: [], pieces: [...d.jobs.map((j, n): Piece => ({ id: `g${i}.${n}`, what: j.what, who: idOf(k, j.who), min: j.min, done: 0, after: (j.after ?? []).map(id).filter(Boolean), by, others: [], ...(j.done ? { finished: k.now } : {}) })), ...(d.wait ?? []).map((w, n): Piece => ({ id: `g${i}.w${n}`, what: w.what, who: null, min: 0, done: 0, wait: w.days, after: (w.after ?? []).map(id).filter(Boolean), by: { ...by, at: noon((k.told.find((t) => alike(w.what, t.text)) ?? k.told.at(-1)!).day) - 3 * 36e5 }, others: [] })), ...(d.extra ? [{ id: `g${i}.e`, what: d.extra.what, who: idOf(k, d.extra.who), min: d.extra.min, done: 0, after: [], by, others: [], extra: d.extra.accepted === 'with' ? 'icinde' : d.extra.accepted === 'apart' ? 'ayri' : 'acik' } as Piece] : [])] }; });
+  return { deals, give: k.gold.daily.map((g) => ({ who: idOf(k, g.who)!, min: g.min, ...(g.delivery && deals.find((d) => d.name === g.delivery) ? { deal: deals.find((d) => d.name === g.delivery)!.id } : {}), by })), away: k.gold.shut.map((s) => ({ who: idOf(k, s.who)!, shut: { day: s.from, ...(s.to !== s.from ? { to: s.to } : {}), ...(s.start || s.end ? { from: s.start ? mins(s.start) : 0, till: s.end ? mins(s.end) : 1440 } : {}) } as Shut, by })), rates: [], outside: {} };
+}
+type Mark = { ok: number; all: number; said: number }; const mark = (): Mark => ({ ok: 0, all: 0, said: 0 });
+export const KINDS = ['teslim', 'is', 'saat', 'kim', 'gun', 'yok', 'ek', 'bekle'] as const;
+export function score(k: Case, L: Ledger): { marks: Record<(typeof KINDS)[number], Mark>; day: { ok: number; all: number; open: number; made: number; ok4: number; all4: number; ask4: number }; wrong: string[]; lines: number } {
+  const G = meant(k), M = Object.fromEntries(KINDS.map((x) => [x, mark()])) as Record<(typeof KINDS)[number], Mark>, wrong: string[] = [], tell = (s: string) => wrong.push(k.id + ' ' + s), name = (id: string | null) => (id === null ? '-' : id.startsWith('p') ? k.people[+id.slice(1)]?.name : id), pair = new Map<string, Deal>(), left = [...L.deals], day = { ok: 0, all: 0, open: 0, made: 0, ok4: 0, all4: 0, ask4: 0 }, now = noon(k.now) - 3 * 36e5, c = companyOf(k);
+  const till = (s: Shut) => `${s.day} ${s.to ?? s.day} ${s.from ?? '-'} ${s.till ?? '-'}`;
+  for (const g of G.deals) { const x = left.map((d) => ({ d, n: alike(d.name, g.name) })).filter((y) => y.n).sort((a, b) => b.n - a.n)[0]?.d; if (x) { pair.set(g.id, x); left.splice(left.indexOf(x), 1); } }
+  for (const g of G.deals) {
+    const d = pair.get(g.id), s = (x?: Deal) => (x ? [x.due?.day ?? '-', x.delivered?.day ?? '-', x.off ? 'x' : ''].join(' ') : 'none'); M.teslim.all++; if (d) M.teslim.said++; if (s(d) === s(g)) M.teslim.ok++; else tell(`teslim ${g.name}: ${s(d)} ≠ ${s(g)}`);
+    const own = (d?.pieces ?? []).filter((p) => !p.off), rest = own.filter((p) => !p.wait && !p.extra), take = (p: Piece, from: Piece[]) => { const x = from.map((q) => ({ q, n: alike(q.what, p.what) * 2 + (q.who === p.who ? 1 : 0) + (q.min !== null && q.min - q.done === p.min ? 1 : 0) })).filter((y) => y.n > 1).sort((a, b) => b.n - a.n)[0]?.q; if (x) from.splice(from.indexOf(x), 1); return x; };
+    for (const p of g.pieces.filter((x) => !x.wait && !x.extra)) { const q = take(p, rest), l = (x?: Piece) => (!x ? 'none' : x.finished ? 'bitti' : x.min === null ? '?' : String(x.min - x.done)); M.is.all++; M.saat.all++; M.kim.all++; if (q) { M.is.ok++; M.is.said++; M.saat.said++; M.kim.said++; } else tell(`is ${g.name}/${p.what}: yok`); if (q && l(q) === l(p)) M.saat.ok++; else if (q) tell(`saat ${g.name}/${p.what}: ${l(q)} ≠ ${l(p)}`); if (q && (q.who === p.who || p.finished)) M.kim.ok++; else if (q) tell(`kim ${g.name}/${p.what}: ${name(q.who)} ≠ ${name(p.who)}`); }
+    for (const q of rest) { M.is.said++; M.saat.said++; M.kim.said++; tell(`is fazladan ${g.name}/${q.what} ${name(q.who)} ${q.min} «${q.by.quote}»`); }
+    const w = own.filter((p) => p.wait); for (const p of g.pieces.filter((x) => x.wait)) { M.bekle.all++; const q = w.find((x) => x.wait === p.wait); if (q) { M.bekle.ok++; w.splice(w.indexOf(q), 1); M.bekle.said++; } else tell(`bekle ${g.name}/${p.what} ${p.wait}: yok`); } for (const q of w) { M.bekle.said++; tell(`bekle fazladan ${g.name}/${q.what} ${q.wait}`); }
+    const e = own.filter((p) => p.extra), ge = g.pieces.find((p) => p.extra), es = (x?: Piece) => (x ? `${x.who ?? '-'} ${x.min} ${x.extra}` : 'none'); if (ge) M.ek.all++; if (e.length) M.ek.said++; if (ge && es(e.at(-1)) === es(ge)) M.ek.ok++; else if (ge || e.length) tell(`ek ${g.name}: ${es(e.at(-1))} ≠ ${es(ge)}`);
+    // What it is all for: the day.
+    if (live(g)) {
+      const f = (L: Ledger): Ledger => ({ ...L, give: [...L.give, ...[...k.people.map((_, i) => 'p' + i), ...k.units.map((_, i) => 'b.u' + i)].filter((w) => !L.give.some((x) => x.who === w && !x.deal)).map((who) => ({ who, min: 240, by: { who, told: '', at: 0, quote: '' } }))] }), a4 = view(f(G), c, g.id, now)?.ways[0]?.end.day ?? '?', b4 = (d && view(f(L), c, d.id, now)?.ways[0]?.end.day) ?? '?'; if (a4 !== '?') { day.all4++; if (a4 === b4) day.ok4++; else if (b4 === '?') day.ask4++; if (a4 !== b4) tell(`GÜN(4) ${g.name}: ${b4} ≠ ${a4}`); } const a = view(G, c, g.id, now), b = d && view(L, c, d.id, now), x = a?.ways[0]?.end.day ?? '?', y = b?.ways[0]?.end.day ?? '?'; if (x === '?') { day.open++; if (y !== '?') day.made++; } else { day.all++; if (x === y) day.ok++; } if (x !== y) tell(`GÜN ${g.name}: ${y} ≠ ${x}`); }
+  }
+  for (const d of left) { M.teslim.said++; tell(`teslim fazladan ${d.name} ${d.due?.day ?? ''} «${d.words[0]?.quote}»`); for (const p of d.pieces) if (!p.off) M[p.extra ? 'ek' : p.wait ? 'bekle' : 'is'].said++; }
+  const bag = (kind: 'gun' | 'yok', a: string[], b: string[]) => { M[kind].all += a.length; M[kind].said += b.length; for (const x of a) { const i = b.indexOf(x); if (i >= 0) { M[kind].ok++; b.splice(i, 1); } else tell(`${kind} yok: ${x}`); } for (const x of b) tell(`${kind} fazladan: ${x}`); };
+  bag('gun', G.give.map((g) => `${name(g.who)} ${g.min} ${g.deal ? G.deals.find((d) => d.id === g.deal)!.name : '-'}`), L.give.map((g) => `${name(g.who)} ${g.min} ${g.deal ? ([...pair].find(([, d]) => d.id === g.deal)?.[0] ? G.deals.find((d) => d.id === [...pair].find(([, x]) => x.id === g.deal)![0])!.name : '?') : '-'}`));
+  bag('yok', G.away.map((a) => `${name(a.who)} ${till(a.shut)}`), L.away.map((a) => `${name(a.who)} ${till(a.shut)}`));
+  return { marks: M, day, wrong, lines: L.deals.length + L.give.length + L.away.length };
+}
+export function report(cases: Case[], heard: (k: Case) => Ledger, show = true): string {
+  const all = Object.fromEntries(KINDS.map((x) => [x, mark()])) as Record<(typeof KINDS)[number], Mark>, day = { ok: 0, all: 0, open: 0, made: 0, ok4: 0, all4: 0, ask4: 0 }, out: string[] = []; let quiet = 0, still = 0, whole = 0;
+  for (const k of cases) { const s = score(k, heard(k)); for (const x of KINDS) for (const y of ['ok', 'all', 'said'] as const) all[x][y] += s.marks[x][y]; for (const y of ['ok', 'all', 'open', 'made', 'ok4', 'all4', 'ask4'] as const) day[y] += s.day[y]; const none = !k.gold.deliveries.length && !k.gold.daily.length && !k.gold.shut.length; if (none) { quiet++; if (!s.lines) still++; } if (!s.wrong.length) whole++; if (show) out.push(...s.wrong); }
+  out.push('', ...KINDS.map((x) => `${x.padEnd(7)} doğru ${all[x].ok}/${all[x].all}   söylenen ${all[x].said}, yanlış ya da fazla ${all[x].said - all[x].ok}`), `GÜN     hesaplanabilen teslimde aynı gün ${day.ok}/${day.all}; bilinemeyecek günü uydurduğu ${day.made}/${day.open}`, `GÜN(4)  günde kaç saat dendiği bilinmeyen herkese 4 saat konursa aynı gün ${day.ok4}/${day.all4}, eksik deyip sorduğu ${day.ask4}, yanlış gün ${day.all4 - day.ok4 - day.ask4}`, `boş     hiçbir şey uydurmadığı ${still}/${quiet}`, `bütün   baştan sona doğru ${whole}/${cases.length}`); return out.join('\n');
+}
+if (process.argv[1]?.endsWith('duyma.mts')) {
+  const [, , file, arm, keep] = process.argv, cases = JSON.parse(readFileSync(file, 'utf8')) as Case[], quiet = process.argv.includes('--yalniz-toplam');
+  if (arm === 'kural') console.log(report(cases, (k) => ledger(companyOf(k)), !quiet));
+  else {
+    const { around, readWork } = await import('../../apps/web/src/app/api/dashboard/work'), { askCloud } = await import('../../apps/web/src/lib/desk/cloud'), { microsOf } = await import('../../apps/web/src/lib/desk/spent'), had: Record<string, Line[]> = keep && existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}; let paid = 0;
+    await Promise.all(cases.map(async (k) => { for (const [n, t] of k.told.entries()) { const id = k.id + '-' + n; if (had[id]) continue; had[id] = await readWork(t.text, around(companyOf({ ...k, told: k.told.slice(0, n) }, had), 'p' + k.people.findIndex((p) => p.name === t.by)), (s, turns, tokens) => askCloud(s, turns, tokens, undefined, process.argv.includes('--dusun'), (u) => { paid += microsOf(u); })); } }));
+    if (keep) writeFileSync(keep, JSON.stringify(had, null, 1)); console.log(report(cases, (k) => ledger(companyOf(k, had)), !quiet)); if (paid) console.log('~$' + (paid / 1e6).toFixed(4));
+  }
+}

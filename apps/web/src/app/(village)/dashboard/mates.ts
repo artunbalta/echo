@@ -1,5 +1,7 @@
 import { feed, meant, named, place, type Company, type Mate } from '@/lib/desk/people';
+import { nth } from '@/lib/desk/teslim';
 import type { Ask } from './asks';
+import { begins, HOLIDAYS, noon } from './deals';
 import { clean } from './hear';
 import { empty, me, type Item, type Profile } from './memory';
 
@@ -101,17 +103,17 @@ export function firmMap(c: Company): Profile {
 
 /** The company of the made-up life, with two of one name in it and somebody who has the teller's own. */
 export function exampleFirm(now: number): Company {
-  const HOUR = 36e5, u = (id: string, name: string, up?: string) => ({ id, name, ...(up ? { in: up } : {}) }), m = (id: string, name: string, unit: string, role: string, ...told: [number, string, boolean?][]): Mate => ({ id, name, unit, role, told: told.map(([h, text, all], i) => ({ id: id + i, text, at: now - h * HOUR, unit: all ? null : unit })) });
+  const start = begins(now), due = new Date(noon(nth({ start, holidays: HOLIDAYS(start) }, 6))).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }), HOUR = 36e5, u = (id: string, name: string, up?: string) => ({ id, name, ...(up ? { in: up } : {}) }), m = (id: string, name: string, unit: string, role: string, ...told: [number, string, boolean?][]): Mate => ({ id, name, unit, role, told: told.map(([h, text, all], i) => ({ id: id + i, text, at: now - h * HOUR, unit: all ? null : unit })) });
   return {
     id: 'ornek', name: 'Forenod Lab', owner: 'o-deniz', units: [u('o-fin', 'Finans'), u('o-sat', 'Satış'), u('o-uru', 'Ürün'), u('o-muh', 'Mühendislik', 'o-uru'), u('o-tas', 'Tasarım', 'o-uru')],
     people: [
       m('o-ben', 'Efe Demir', 'o-muh', 'sahneler', [5, 'Sahne akışını bitirdim, Arda deniyor.']),
       m('o-efe', 'Efe Tunç', 'o-fin', 'bütçe', [3, 'Yılın bütçesini kapattım. Tasarımın payı aynı kaldı.', true], [50, 'Salı günü denetçiler geliyor.', true]),
       m('o-ece', 'Ece Kaya', 'o-tas', 'sunum', [2, 'Yarınki sunumun ilk bölümü bende. Deniz’e gösterdim, onayladı.'], [28, 'Açılış ekranını yeniden çizdim.']),
-      m('o-ece2', 'Ece Aydın', 'o-sat', 'büyük müşteriler', [7, 'Liman Otel sözleşmeyi imzaladı, şubatta başlıyoruz.', true]),
-      m('o-arda', 'Arda Tan', 'o-muh', 'test', [1, 'Efe Demir’in sahne akışında iki hata buldum, akşama düzelir.']),
-      m('o-mert', 'Mert Ceylan', 'o-muh', 'veri', [26, 'Yeni kayıtlar geldi, Arda’ya aktardım.']),
-      { ...m('o-deniz', 'Deniz Yalçın', 'o-uru', 'ürün başı', [20, 'Şubat sürümünü ayın dokuzuna aldık.', true]), lead: true },
+      m('o-ece2', 'Ece Aydın', 'o-sat', 'büyük müşteriler', [4, 'Liman Otel bir oda haritası daha istedi.', true], [60, `Liman Otel sözleşmeyi imzaladı. Liman Otel teslimi ${due}, söz verdik.`, true]),
+      m('o-arda', 'Arda Tan', 'o-muh', 'test', [1, 'Efe Demir’in sahne akışında iki hata buldum, akşama düzelir.'], [55, 'Liman Otel’in kabul testi bende, dört saat sürer. Günde iki saat ayırabilirim.', true]),
+      m('o-mert', 'Mert Ceylan', 'o-muh', 'veri', [3, 'Liman Otel’in oda haritasını ben yaparım, beş saat sürer.', true], [26, 'Yeni kayıtlar geldi, Arda’ya aktardım.'], [56, 'Liman Otel’in veri bağlantısını ben yapıyorum, on saat sürer. Günde beş saatim var.', true]),
+      { ...m('o-deniz', 'Deniz Yalçın', 'o-uru', 'ürün başı', [20, 'Şubat sürümünü ayın dokuzuna aldık.', true], [57, 'Liman Otel’in kapsamını ben yazıyorum, dört saat sürer. Günde iki saat ayırabilirim. Mert’le birlikte oturursak kapsam iki saatte biter.', true]), lead: true },
     ],
   };
 }

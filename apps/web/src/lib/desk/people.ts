@@ -5,9 +5,17 @@
  * which unit, what they do, and what somebody told their unit or everybody on purpose.
  */
 export interface Unit { id: string; name: string; /** The unit it is part of. */ in?: string }
-export interface Told { id: string; text: string; at: number; /** The unit it was told to; everybody where there is none. */ unit: string | null }
+/**
+ * One thing a sentence says that a delivery can be counted from (C163), in the teller's own words: `long` for how long, `when` for the day.
+ * teslim: promised for that day. is: work to be done. kalan: that much of it is left. bitti: done, or that much of it. gun: so long a day they can give.
+ * yok: not there. bekle: waiting for somebody outside. ek: asked for on top; ekal: taken in, ekayri: apart and later, ekyok: not at all. verildi: handed over. iptal: called off.
+ * birlikte: how long that work takes if they sit down together first. ucret: what an hour of them costs. gider: money that leaves the till.
+ */
+export const LINES = ['teslim', 'is', 'kalan', 'bitti', 'gun', 'yok', 'bekle', 'ek', 'ekal', 'ekayri', 'ekyok', 'verildi', 'iptal', 'birlikte', 'ucret', 'gider'] as const;
+export interface Line { sort: (typeof LINES)[number]; deal: string; what: string; /** "ben", a name, a unit, or nobody. */ who: string; long: string; when: string; /** What has to be done before it. */ after: string; quote: string }
+export interface Told { id: string; text: string; at: number; /** The unit it was told to; everybody where there is none. */ unit: string | null; /** What whoever reads heard in it, where the company lets its words be read. */ work?: Line[] }
 export interface Mate { id: string; name: string; unit: string | null; role: string; lead?: boolean; told: Told[] }
-export interface Company { id: string; name: string; owner: string; units: Unit[]; people: Mate[]; /** Only whoever runs it is told the code. */ code?: string }
+export interface Company { id: string; name: string; owner: string; units: Unit[]; people: Mate[]; /** Only whoever runs it is told the code. */ code?: string; /** Whoever runs it said that what is told may be read by the reader, so that deliveries are heard better. */ reads?: boolean }
 
 const fold = (s: string) => s.toLocaleLowerCase('tr-TR').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replaceAll('ı', 'i').replace(/['’`]\p{L}*/gu, '').replace(/[^\p{L}\d]+/gu, ' ').trim();
 /** A unit and every unit it is inside of, the nearest first. */
@@ -22,6 +30,8 @@ export const inLine = (units: Unit[], a: string | null, b: string | null) => !!a
 export const hears = (c: Pick<Company, 'units'>, who: Pick<Mate, 'id' | 'unit'>, by: string, t: Told) => who.id === by || t.unit === null || inLine(c.units, who.unit, t.unit);
 /** The company as one of its people may see it. */
 export const seen = (c: Company, who: string): Company => { const own = c.people.find((m) => m.id === who); return { ...c, code: who === c.owner ? c.code : undefined, people: c.people.map((m) => ({ ...m, told: own ? m.told.filter((t) => hears(c, own, m.id, t)) : [] })) }; };
+/** Of what somebody may hear, only what everybody hears whom they are about to tell something: what is written beside their words must not name what a listener was never told. */
+export const shared = (c: Company, who: string, all: boolean): Company => { const own = seen(c, who), to = all ? null : (c.people.find((m) => m.id === who)?.unit ?? null); return { ...own, people: own.people.map((m) => ({ ...m, told: m.told.filter((t) => t.unit === null || t.unit === to) })) }; };
 export const unitName = (c: Pick<Company, 'units'>, id: string | null) => c.units.find((u) => u.id === id)?.name ?? '';
 /** "Finans, bütçe" */
 export const place = (c: Pick<Company, 'units'>, m: Pick<Mate, 'unit' | 'role'>) => [unitName(c, m.unit), m.role].filter(Boolean).join(', ');

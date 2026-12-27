@@ -1,9 +1,11 @@
 import { fromHere } from '@/lib/fromHere';
 import { back, type Person } from '@/lib/desk/back';
-import { readerOn } from '@/lib/desk/cloud';
+import { around, readWork } from '@/app/api/dashboard/work';
+import { askCloud, readerOn } from '@/lib/desk/cloud';
 import { arranged, companyOf, founded, invited, joined, parted, placed, sent, told, untold } from '@/lib/desk/company';
-import { about, answer, hidden, whoIs, within } from '@/lib/desk/keep';
-import { seen, unitsIn, type Company } from '@/lib/desk/people';
+import { about, answer, asking, book, hidden, whoIs, within } from '@/lib/desk/keep';
+import { seen, shared, unitsIn, type Company, type Line } from '@/lib/desk/people';
+import { none, plus } from '@/lib/desk/spent';
 
 /**
  * A company's memory (C152). Everybody in it is given what they may hear and nothing else (`seen`), and nothing of anybody's own desk is in
@@ -12,6 +14,17 @@ import { seen, unitsIn, type Company } from '@/lib/desk/people';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 const line = (x: unknown, most: number) => (typeof x === 'string' ? x.replace(/[\p{C}<>]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, most) : '');
+/**
+ * What in it a delivery can be counted from, read as it is told and never later: only where whoever runs the company said so, and only this
+ * one sentence, with the names and the deliveries its teller may see. Where it cannot be read the rules hear it, and it is told all the same.
+ */
+async function heard(db: NonNullable<ReturnType<typeof back>>, c: Company, p: Person, words: string, all: boolean, signal: AbortSignal): Promise<Line[] | undefined> {
+  if (!c.reads || !readerOn() || !(await asking(db, p)).ok) return undefined;
+  let use = none();
+  try {
+    return await readWork(words, around(shared(c, p.id, all), p.id), (system, turns, tokens) => askCloud(system, turns, tokens, AbortSignal.any([signal, AbortSignal.timeout(20_000)]), false, (u) => (use = plus(use, u))));
+  } catch { return undefined; } finally { await book(db, p, use); }
+}
 const some = (x: unknown) => (typeof x === 'string' && /^\w{4,40}$/.test(x) ? x : null);
 
 export async function POST(req: Request) {
@@ -53,7 +66,7 @@ export async function POST(req: Request) {
       const words = typeof body.text === 'string' ? body.text.replace(/[^\S\n]+/g, ' ').trim().slice(0, 4000) : '';
       if (!words) return answer({ error: 'eksik' }, 400);
       if (!(await within(db, 'anlat', hidden(p.id), 120))) return answer({ error: 'yavas' }, 429);
-      return await show(await told(db, c, p, words, body.all === true));
+      return await show(await told(db, c, p, words, body.all === true, await heard(db, c, p, words, body.all === true, req.signal)));
     }
     if (op === 'geri') return await show(await untold(db, c, p, String(body.id ?? '')));
     if (op === 'yer') { const now = await placed(db, c, p, some(body.who) ?? (typeof body.who === 'string' && /^[\w-]{8,64}$/.test(body.who) ? body.who : p.id), some(body.unit), line(body.role, 60)); return now ? await show(now) : answer({ error: 'izin' }, 403); }
@@ -63,6 +76,7 @@ export async function POST(req: Request) {
       const now = await arranged(db, c, p, op === 'kod' ? { code: true } : drop ? { drop } : { add });
       return now ? await show(now) : answer({ error: 'izin' }, 403);
     }
+    if (op === 'oku') { const now = await arranged(db, c, p, { reads: body.on === true }); return now ? await show(now) : answer({ error: 'izin' }, 403); }
     if (op === 'cikar') { const now = await sent(db, c, p, String(body.who ?? '')); return now ? await show(now) : answer({ error: 'izin' }, 403); }
     return answer({ error: 'eksik' }, 400);
   } catch {

@@ -1,0 +1,64 @@
+import { useMemo, useRef, useState } from 'react';
+import { Copy, Pause, Play, X } from 'lucide-react';
+import { createTouchControls } from '@/game/world/touchInput';
+import { coarsePointer } from '@/lib/pointerKind';
+import { seen, type Company } from '@/lib/desk/people';
+import { crew, DAY, lastOf, type Crew } from './crew';
+import { ledger, nth, story, view, type Way } from './deals';
+import { asks, date, decision, draft, granted, onDay, sources, stands, tight, wayName, who } from './dealsays';
+import { Words } from './Firm';
+import type { Village } from './stage';
+import { useWays } from './ways';
+
+/**
+ * A delivery, lived in the village (C163): each way it could go in a window of its own, all of them on the same working day. Whoever looks
+ * sees only what may be counted from what they may hear. Nothing is sent, booked or decided here: what they choose stands ready in the
+ * company's box, and is said by their own press.
+ */
+export default function Deliver({ c: all, own, id, place, home, now, sample, close, say }: { c: Company; own: string; id: string; place: Village; home: string; now: number; sample: boolean; close: () => void; /** Lays a sentence ready for the company. */ say: (text: string) => void }) {
+  const clock = useRef(1), going = useRef(true), [pick, choose] = useState<Way['id'] | null>(null), [then, back] = useState<number | null>(null), [playing, play] = useState(true), [n, tell] = useState(1), [copied, copy] = useState(false), touch = useMemo(() => createTouchControls(), []), finger = useMemo(() => coarsePointer(), []);
+  const c = useMemo(() => seen(all, own), [all, own]), L = useMemo(() => ledger(c, then ?? now), [c, then, now]), v = useMemo(() => view(L, c, id, then ?? now), [L, c, id, then, now]), steps = useMemo(() => story(all, own, id, now), [all, own, id, now]);
+  const ways = v?.ways ?? [], w = ways.find((x) => x.id === pick) ?? ways[0], name = (x?: string | null) => who(L, c, x, own), long = Math.max(1, ...ways.map((x) => (v ? lastOf(v, x) : 1))), run = useRef(long); run.current = long; going.current = playing;
+  // Whoever has a part in any of the ways has a place in all of them.
+  const cast = [...new Set(ways.flatMap((x) => x.plan.jobs.filter((j) => j.deal.startsWith(id) && !j.off).flatMap((j) => j.hands)))], pals = useRef<string[]>([]); pals.current = cast.filter((h) => h !== own).slice(0, 5).map((h) => who(L, c, h));
+  const as = Object.fromEntries(cast.filter((h) => h !== own).slice(0, 5).map((h, i): [string, string] => [h, 'p' + i]).concat(cast.includes(own) ? [[own, 'me']] : []));
+  const crews = useRef(new Map<string, Crew>()); crews.current = new Map(v ? ways.map((x) => [x.id, { id: id + x.id, w: x, v, as, sign: (d: number, over: boolean) => { const at = nth(v.plan, d), late = v.deal.due && at > v.deal.due.day; return over ? { text: 'Teslime hazır', on: true } : late ? { text: 'Söz verilen gün geçti', on: true } : { text: onDay(L, v, x, d, name).hands.length ? '' : onDay(L, v, x, d, name).text }; } }]) : []); const cur = useRef(''); cur.current = w?.id ?? '';
+  const last = useRef(-1), { host, stage, ready, failed, name: tag, sign, tile } = useWays({
+    key: id, place, home, pals: pals.current, touch, finger, test: () => ({ clock }),
+    tick: (_, dt) => { if (going.current) { clock.current += dt / DAY; if (clock.current > run.current + 1.6) clock.current = 1; } const d = Math.min(run.current, Math.floor(clock.current)); if (d !== last.current) tell((last.current = d)); },
+    main: (m) => { const x = crews.current.get(cur.current); return x ? crew(x, clock.current, m.lands[0]) : null; },
+    small: () => [...crews.current.keys()].map((k) => [k, (m) => { const x = crews.current.get(k); return x ? crew(x, clock.current, m.lands[0]) : null; }]),
+  });
+  if (!v || !w) return <p className="worldWait">Bu teslim artık açık değil. <button className="subtle" onClick={close}>Geri dön</button></p>;
+  const day = nth(v.plan, n), here = onDay(L, v, w, n, name), note = draft(L, c, v, w, own), done = decision(v, w), words = sources(c, v.deal), hang = tight(v), days = Array.from({ length: Math.min(long, 15) }, (_, i) => i + 1), rows = cast.map((h) => ({ h, cells: days.map((d) => w.run.used.filter((u) => u.n === d && u.hand === h)) })).filter((r) => r.cells.some((x) => x.length));
+  const go = (d: number) => { clock.current = d + 0.5; tell((last.current = d)); play(false); };
+  return (
+    <div className={'worlds choose deliver' + (finger ? ' touch' : '')}>
+      <div className="worldsCanvas" ref={host} aria-hidden="true" />
+      <div className="worldMain" ref={stage}>
+        {ready && <>{['Sen', ...pals.current].map((x, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={tag(i)} aria-hidden="true">{x}</span>)}<span className="worldSign" ref={sign} aria-hidden="true" /></>}
+        <header className="worldHead"><small>{v.deal.name}{v.deal.due ? ', söz ' + date(v.deal.due.day, true) : ''}{then !== null ? '. ' + new Date(then).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' günü bilinenle' : ''}</small><strong>{wayName(v, w, name)}: {stands(v, w)}</strong></header>
+        <div className="worldYear"><strong>{date(day, true)}</strong><span>{here.text}</span></div>
+        <footer className="worldFoot"><button className="lifeGo" onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button><input type="range" min={1} max={long} value={n} aria-label="Gün" aria-valuetext={date(day, true) + ', ' + here.text} onChange={(e) => go(Number(e.target.value))} /></footer>
+      </div>
+      <aside className="worldSide">
+        <header><strong>{v.deal.name}</strong><span>{v.deal.due ? date(v.deal.due.day, true) + ' için söz verildi' : 'Söz verilen gün söylenmedi'}</span><div><button className="subtle" onClick={close}><X /> Kapat</button></div></header>
+        <div className="worldTiles">{ways.map((x) => <button key={x.id} ref={tile(x.id)} className={x === w ? 'on' : ''} aria-pressed={x === w} onClick={() => choose(x.id)}><b>{wayName(v, x, name)}</b><span>{stands(v, x)}</span></button>)}</div>
+        <div className="chooseWhy">
+          <table className="crewDays"><thead><tr><th />{days.map((d) => { const at = nth(v.plan, d); return <th key={d} className={(d === n ? 'on' : '') + (at === v.deal.due?.day ? ' due' : '')}><button onClick={() => go(d)} aria-label={date(at, true)}>{Number(at.slice(8))}</button></th>; })}</tr></thead><tbody>{rows.map((r) => <tr key={r.h}><th scope="row">{name(r.h)}</th>{r.cells.map((x, i) => { const mine = x.filter((u) => u.deal.startsWith(id)).reduce((s, u) => s + u.min, 0), more = x.reduce((s, u) => s + u.min, 0) - mine, most = Math.max(60, w.plan.hands.find((h) => h.id === r.h)?.min ?? 0, mine + more); return <td key={i} title={mine ? `${name(r.h)}, ${date(nth(v.plan, i + 1))}: ${Math.round(mine / 6) / 10} saat` : undefined}>{mine > 0 && <i style={{ height: (100 * mine) / most + '%' }} />}{more > 0 && <u style={{ height: (100 * more) / most + '%' }} />}</td>; })}</tr>)}</tbody></table>
+          {v.gaps.map((g, i) => <p key={i}>{asks(L, c, v.deal, g, own)}</p>)}
+          {hang && w.id === 'simdi' && <p>{hang}</p>}
+          {done && !sample && then === null && <button className="solid" onClick={() => say(done.text)}>{done.label}</button>}
+          {note && <><h3>{note.to} için mesaj</h3><p className="crewNote">{note.text}</p><button className="subtle" onClick={() => void navigator.clipboard.writeText(note.text).then(() => { copy(true); setTimeout(() => copy(false), 2500); }, () => {})}><Copy /> {copied ? 'Kopyalandı' : 'Kopyala, sen gönder'}</button></>}
+          <h3>Neyi varsaydım?</h3>
+          <ul className="crewTaken">{granted(L, c, v, w, own, then ?? now).map((s) => <li key={s}>{s}</li>)}</ul>
+          {steps.length > 1 && <><h3>Ne zaman ne biliyordum?</h3><ol>{steps.map((s, i) => { const now_ = i === steps.length - 1, is = now_ ? then === null : then === s.at; return <li key={s.told}><button aria-pressed={is} onClick={() => { back(now_ ? null : s.at); choose(null); }}><time>{new Date(s.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</time><span>{s.day ? date(s.day) + ' diyordum' : 'Henüz sayılamıyordu'}</span></button></li>; })}</ol></>}
+          <h3>Neye dayanıyor?</h3>
+          <Words words={words.slice(0, 12)} c={c} now={now} />
+          <p className="crewMoney">{Math.round(w.end.min / 6) / 10} saat iş{w.end.hours !== undefined ? ', ' + Math.round(w.end.hours).toLocaleString('tr-TR') + ' ' + (L.rates[0]?.money ?? '') : ''}{w.end.spent ? '; ayrıca ' + w.end.spent.toLocaleString('tr-TR') + ' ' + (v.deal.spend[0]?.money ?? '') + ' masraf' : ''}.</p>
+        </div>
+      </aside>
+      {failed ? <p className="worldWait">Köy bu tarayıcıda açılamadı. <button className="subtle" onClick={close}>Kapat</button></p> : !ready && <p className="worldWait">Köy kuruluyor…</p>}
+    </div>
+  );
+}

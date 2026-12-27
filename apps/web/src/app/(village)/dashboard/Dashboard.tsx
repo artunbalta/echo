@@ -9,6 +9,7 @@ import { glance, met, read as readEntry, READER, remembered, weave, withoutItem,
 import { doing, place as placeOf, unitName } from '@/lib/desk/people';
 import { colleague, forWork, NOT, which, whose } from './mates';
 import { Firm, Words } from './Firm';
+import { busy } from './busy';
 import { useFirm } from './useFirm';
 import { answer as answered, type Ask, FEW, needed, standing, toward } from './asks';
 import { choices, dayOf, verdict } from './choice';
@@ -138,6 +139,10 @@ const Away: Lazy<typeof import('./Away').default> = dynamic(() => import('./Away
 const Moving: Lazy<typeof import('./Moving').default> = dynamic(() => import('./Moving'), {
   ssr: false,
   loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
+});
+const Deliver: Lazy<typeof import('./Deliver').default> = dynamic(() => import('./Deliver'), {
+  ssr: false,
+  loading: () => <div className="vLoading">Köy kuruluyor…</div>,
 });
 const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
 type Page = Kind | 'graph' | 'sen' | 'game' | 'sirket' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
@@ -1182,6 +1187,24 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           }}
         />
       );
+    if (page === 'sirket' && firm && weighing.startsWith('teslim.'))
+      return (
+        <Deliver
+          key={weighing}
+          c={firm}
+          own={own}
+          id={weighing.slice(7)}
+          place={place}
+          home={homeCity(p, listen(p, Date.now()))}
+          now={now}
+          sample={sample}
+          close={() => weigh('')}
+          say={(text) => {
+            weigh('');
+            pass(text);
+          }}
+        />
+      );
     if (page === 'sirket')
       return (
         ready && (
@@ -1201,6 +1224,9 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             words={passing ? { text: passing, used: () => pass('') } : null}
             ask={() => panel('ask')}
             look={look}
+            deliver={(id) => weigh('teslim.' + id)}
+            busy={sample ? [] : busy(p, firm, own, now)}
+            hush={(id) => persist({ ...p, deaf: { ...p.deaf, ['mesgul.' + id]: Date.now() } })}
           />
         )
       );
