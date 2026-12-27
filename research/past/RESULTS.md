@@ -105,5 +105,42 @@ Soru metni (`once.md`) önceki yanlışlar bilinerek yazıldı, yani karşılaş
 
 Haiku üç hikâye (8.588 harf) için düşünmesiyle birlikte 58.753, Sonnet 7.509 parça yazdı. Bundan hesaplanan aylık tutar, ses (Groq, Whisper large-v3, saati 0,111 dolar), sohbet, kart ve sunucu içinde: Haiku ile her gün 15 dakika 3,97, 30 dakika 6,25 dolar; Sonnet ile 7,76 ve 13,31. Geçmişini anlatmak günlük konuşmadan daha yoğundur, yani gerçek tutar daha az olabilir. Hesaptır, fatura değil.
 
+## Kim nerede, ve neyi sormalı (27 Aralık, C150)
+
+İlk gerçek insanın iki isteği. Biri: "Bu okulun İngiltere'de olduğunu, oradan tanıdığım arkadaşımın da orada olduğunu ben söylemeden anlaması lazım." Öteki: "Kafası karışınca sorsun, ama yalnız gerçekten önemli şeyleri."
+
+**Kim nerede.** Altı yeni uydurma hikâye, hiçbirinde "falanca şurada yaşıyor" diye söylenmiyor. İlk görüşte:
+
+| | doğru |
+|---|---|
+| Okul ve şirketin şehri, ülkesi | 24/24 |
+| Anlatanın şu an yaşadığı yer | 5/6 |
+| İnsanların şu an yaşadığı yer (söylenmeden anlaşılan) | 29/38 |
+| Bilinemeyecek olanı boş bırakmak | 12/12 |
+| Yanlış bir yere koymak | 2 |
+| Nereden tanıştıkları | 28/29 |
+
+Bir kural denendi ve geri alındı: okuyucunun yerini boş bıraktığı kişiyi çalıştığı yere koymak. Üç kişiyi yanlış yere koydu, kimseyi doğru yere koymadı.
+
+Bundan önce, yalnız kurallarla, insanların yeri alıştırmada 12'de 0'dı. Yanlışların ikisi ve eksiklerin çoğu tek bir hikâyeden geliyor: yıllarca yurt dışında çalışıp memleketine dönen adam. Bunun üzerine okuyucuya dönüşü söyleyen cümleler gösterildi. Dönen iki kişinin hikâyesi yeniden okununca ikisi de döndüğü şehirde bulundu, insanların yeri bu ikisinde 14'te 11, yanlış 1. Bu artık görülmüş hikâyelerin sonucu.
+
+**Neyi sormalı.** Uydurma hikâyelerde bilerek boşluk bırakıldı (görüşüp görüşmedikleri söylenmeyen yakın arkadaş, sonu söylenmeyen kavga, sonuçlanmayan başvuru, birbirini tutmayan iki cümle) ve yanına cevabı ileride, başka sözcüklerle verilmiş tuzaklar kondu. İki ayrı altılı grup, ikisi de ilk görüşte bir kez sayıldı:
+
+| | sorulan açık nokta | soru | yersiz soru | canını yakacak soru | hiçbir şey açık değilken susmak |
+|---|---|---|---|---|---|
+| İlk sürüm | 7/15 | 11 | 4 | 0 | 0/1 |
+| Son sürüm, yeni hikâyeler | 7/15 | 11 | 2 | 0 | 0/1 |
+
+Yani sorduklarının çoğu yerinde, ama açık kalanın yarısını kaçırıyor. En çok kaçırdığı: kimin nerede oturduğu konusunda birbirini tutmayan iki cümle. Bunlar görüldükten sonra üç şey değişti: bir zamanlar ayrıldıkları ve şimdi aynı şehirde olan arkadaş, "zamanla değişti" ile "ikisi birden olamaz" ayrımı, borç ve hibe gibi atlanan işler. Görülmüş hikâyelerde yalnız iki şeye yeniden bakıldı: hiçbir şeyin açık olmadığı hikâyede artık susuyor, aynı şehre düşen arkadaşı kural artık buluyor. Bütünü yeni hikâyelerle bir daha sayılmadı.
+
+- Kişi ve bağ sınavı bu değişikliklerle bozulmadı: aynı üç uzun hikâyede 70 şeyin 69'u, 78 bağın 70'i, 1 yanlış.
+- En çok üç soru görünür. Ölmüş biri hiç sorulmaz.
+- Hikâyelerin hepsini biz yazdık. Gerçek bir anlatışta puan düşebilir.
+- Yalnız soruları çıkarmak bu bilgisayardaki modelle, başka işler de çalışırken, bir sayfada 74 saniye sürdü. Bulut modeliyle sınanmadı.
+- Sayımdan sonra bir kural daha eklendi: "falanca şu an ne yapıyor?" gibi yalnız haber soran cümleler sorulmaz.
+- Gerçek bir anlatışta görülen iki yanlış da sayımdan sonra düzeldi, yalnız testle denetlendi: "o da orada okuyor" cümlesi en son anılan okula bağlanıyordu; anlatanın hiç okumadığı bir okul, tanıştıkları yer sanılıyordu.
+
+Yeniden saymak: `npx tsx research/past/where.mts held <port>`, `npx tsx research/past/asks.mts held2 <port>`
+
 Yeniden saymak: `npx tsx research/past/exam.mts`; bağlar için bir `llama-server` açıp `npx tsx research/past/messy.mts held <port>`
 Uzun hikâyeler `messy.mts long-held <port>`, yanlış duyulan adlar `names.mts`, takvim `plans.mts held <port>`, istekler `goals.mts held http://localhost:4747`, maliyet `cost.mts`.

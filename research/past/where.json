@@ -1,0 +1,804 @@
+{
+ "note": "Eight invented tellers; nobody here is real. Only the schools, companies and cities are. 'match' is a Python/JS regex to search in a name after lowercasing it and turning Turkish letters into ascii (İ and ı both to i). 'now' is null when the text does not let a listener know; a city there is a wrong answer. 'now.city' null with a country means only the country is known. 'known_from' is the institution the text introduces the person through; null means the text ties them to none (family, neighbours, unnamed schools), so do not score it. Numbers in 'why' are what the person tests: 1 institution whose place is never said, 2 friend from where the teller is now, 3 'burada' right after another place was named, 4 'orada/oradan' = the other place just mentioned, 5 old school or old job and nothing about now, 6 was here and moved away, 7 visit or trip that is not living there. The teller's own city and country are never said outright in the four stories abroad (only 'TU Delft' carries its city), nor in bant-44, mahalle-47 and donus-39; emekli-60 says Konya.",
+ "practice": [
+  {
+   "id": "yurt-24",
+   "text": "Şimdi ben yirmi dört yaşındayım. Eskişehirliyim orada doğdum büyüdüm. Babam şeker fabrikasındaydı. emekli oldu annemle evdeler işte. Liseden sonra ODTÜyü kazandım makine okudum. Dört sene. Yurtta oda arkadaşım Keremdi. Geceleri beraber proje yapardık. sabaha kadar. çok gülerdik ya. Mezun olunca koptuk biraz. Sonra bana burs çıktı. Şimdi TU Delftte yüksek lisans yapıyorum ikinci senem. İlk geldiğimde çok zorlandım. yağmur bir de bisiklet meselesi. Okulun yurdunda kalıyorum. Jonas var yurttan. mutfağı paylaşıyoruz. Bana makarna yapmayı o öğretti yani. Selinle de aynı bölümdeyiz tezi aynı hocadan aldık. Her gün. kütüphanedeyiz Selin le. Ne diyordum. Ablam Derya da ODTÜlü bu arada. Kendisi hala orada kimyada asistan. Ben okurken hafta sonları ona yemeğe giderdim. Şey bir de robot takımı vardı lisansta. O takımdan Tolga geçen ay buraya geldi. Üç gün bende kaldı kanalları gezdirdim sonra döndü. İyi geldi bana. Bir de Burcu meselesi var. Burcu geçen seneye kadar yan odamdaydı. her akşam çay içerdik. Mezun oldu ETHye geçti doktoraya. Gidişi beni çok üzdü. Haftada bir görüntülü konuşuyoruz Burcu yla. Buradan şimdi en yakınım Pelin. onunla pazar günleri koşuyoruz. Pelin biraz sert konuşur ama kalbi iyi. Annem her telefonda ne zaman döneceksin diyor. Bilmiyorum ki. Belki bir iki sene çalışırım önce. Yalnızlık zor geliyor bazen. ama alıştım yani.",
+   "me": {
+    "city": "Delft",
+    "country": "Hollanda"
+   },
+   "institutions": {
+    "ODTÜ": {
+     "match": "\\bodtu|orta dogu teknik",
+     "city": "Ankara",
+     "country": "Türkiye"
+    },
+    "TU Delft": {
+     "match": "delft",
+     "city": "Delft",
+     "country": "Hollanda"
+    },
+    "ETH Zürih": {
+     "match": "\\beth",
+     "city": "Zürih",
+     "country": "İsviçre"
+    }
+   },
+   "people": {
+    "Kerem": {
+     "match": "\\bkerem",
+     "now": null,
+     "known_from": "ODTÜ",
+     "why": "[5] eski okuldan oda arkadaşı, şimdi nerede söylenmiyor"
+    },
+    "Jonas": {
+     "match": "\\bjonas",
+     "now": {
+      "city": "Delft",
+      "country": "Hollanda"
+     },
+     "known_from": "TU Delft",
+     "why": "[2] şimdiki yurttan, mutfağı paylaşıyorlar"
+    },
+    "Selin": {
+     "match": "\\bselin",
+     "now": {
+      "city": "Delft",
+      "country": "Hollanda"
+     },
+     "known_from": "TU Delft",
+     "why": "[2] aynı bölümde, her gün beraberler"
+    },
+    "Derya": {
+     "match": "\\bderya",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[4][1] abla, 'hala orada' = ODTÜ"
+    },
+    "Tolga": {
+     "match": "\\btolga",
+     "now": null,
+     "known_from": "ODTÜ",
+     "why": "[7][5] ziyarete geldi döndü, nerede yaşadığı söylenmiyor"
+    },
+    "Burcu": {
+     "match": "\\bburcu",
+     "now": {
+      "city": "Zürih",
+      "country": "İsviçre"
+     },
+     "known_from": "TU Delft",
+     "why": "[6][1] yan odadaydı, ETH'ye geçti"
+    },
+    "Pelin": {
+     "match": "\\bpelin",
+     "now": {
+      "city": "Delft",
+      "country": "Hollanda"
+     },
+     "known_from": null,
+     "why": "[3] 'buradan', ETH'den hemen sonra; tuzak Zürih"
+    }
+   }
+  },
+  {
+   "id": "bant-44",
+   "text": "Ben kırk dört yaşındayım. Erzurumluyum köylüyüz biz. Altı kardeşiz ben ortancayım. İlkokulda Sedat vardı yan yana otururduk. öğretmen ikimizi de döverdi. Güzel günlerdi be. Askerden gelince Kardemire girdim iki sene çalıştım. Demir işi ağır iş. Orada bana ustalığı Nurettin abi öğretti. Allah razı olsun ondan. Ekmeğimi ona borçluyum. Sonra amcaoğlu haber verdi Tofaşa eleman alıyorlar diye. Kalktım geldim. O gün bu gün montajda çalışıyorum yirmi sene oldu. Evlendim ev aldım. İki kızım var. Hanifiyle aynı vardiyadayız. Sabah servise beraber bineriz. Adam her şeye güler ya. Yusuf da bizim banttaydı. sekiz sene yan yana çalıştık. Sonra o. Volkswagene gitti ana fabrikaya. Maaşı iyiymiş ama yalnızım diyor Yusuf un kendisi. Beni de çağırdı yalan yok düşündüm. Hanım istemedi. Burada bir de komşum Erdal var. Akşamları kapının önünde çay içeriz tavla oynarız. Büyük kızım Elif Egede okuyor eczacılık ikinci sınıf. Yurtta kalıyor. Gözüm arkada kalıyor tabi. Oradan bir arkadaşı var Sude diye. Bayramda Sudeyi de getirdi bize. dört gün kaldılar. Kız hiç yabancılık çekmedi. Küçük kızım Zehra daha ortaokulda bizimle. Ha kardeşim Muratı unuttum. O köyde kaldı hayvanlara bakıyor babamın evinde. Her ağustos gideriz yanına bir ay. Köyün havası başka. Sırtım ağrıyor artık bantta zor oluyor. Emekliliğe de şunun şurasında beş sene var. İnşallah o zaman biraz otururum yani.",
+   "me": {
+    "city": "Bursa",
+    "country": "Türkiye"
+   },
+   "institutions": {
+    "Kardemir": {
+     "match": "kardemir",
+     "city": "Karabük",
+     "country": "Türkiye"
+    },
+    "TOFAŞ": {
+     "match": "tofas",
+     "city": "Bursa",
+     "country": "Türkiye"
+    },
+    "Volkswagen": {
+     "match": "volkswagen|volksvagen",
+     "city": "Wolfsburg",
+     "country": "Almanya"
+    },
+    "Ege Üniversitesi": {
+     "match": "\\bege(de|den|ye|li)?\\b",
+     "city": "İzmir",
+     "country": "Türkiye"
+    }
+   },
+   "people": {
+    "Sedat": {
+     "match": "\\bsedat",
+     "now": null,
+     "known_from": null,
+     "why": "[5] ilkokuldan, şimdisi hiç söylenmiyor"
+    },
+    "Nurettin": {
+     "match": "\\bnurettin",
+     "now": null,
+     "known_from": "Kardemir",
+     "why": "[5] eski işten usta, şimdi nerede söylenmiyor"
+    },
+    "Hanifi": {
+     "match": "\\bhanifi",
+     "now": {
+      "city": "Bursa",
+      "country": "Türkiye"
+     },
+     "known_from": "TOFAŞ",
+     "why": "[2] aynı vardiyada, her sabah aynı servis"
+    },
+    "Yusuf": {
+     "match": "\\byusuf",
+     "now": {
+      "city": "Wolfsburg",
+      "country": "Almanya"
+     },
+     "known_from": "TOFAŞ",
+     "why": "[6][1] aynı banttaydı, Volkswagen ana fabrikaya gitti"
+    },
+    "Erdal": {
+     "match": "\\berdal",
+     "now": {
+      "city": "Bursa",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[3] 'burada komşum', Volkswagen'den hemen sonra; tuzak Wolfsburg"
+    },
+    "Elif": {
+     "match": "\\belif",
+     "now": {
+      "city": "İzmir",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[1] kızı, Ege'de okuyor, yurtta kalıyor"
+    },
+    "Sude": {
+     "match": "\\bsude",
+     "now": {
+      "city": "İzmir",
+      "country": "Türkiye"
+     },
+     "known_from": "Ege Üniversitesi",
+     "why": "[4][7] 'oradan arkadaşı' = Ege; bayramda sadece misafir"
+    },
+    "Zehra": {
+     "match": "\\bzehra",
+     "now": {
+      "city": "Bursa",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "küçük kızı, evde onlarla"
+    },
+    "Murat": {
+     "match": "\\bmurat",
+     "now": {
+      "city": "Erzurum",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[7] kardeşi köyde kaldı; anlatan oraya sadece yazın gidiyor"
+    }
+   }
+  }
+ ],
+ "held": [
+  {
+   "id": "lab-29",
+   "text": "Yirmi dokuz yaşındayım İzmirliyim. Karşıyakada büyüdüm denize yakın. Babam kaptandı pek görmezdik onu. Boğaziçinde fizik okudum. En yakın arkadaşım Okandı. Çimlere oturur sabaha kadar konuşurduk. Onunla bir dergi bile çıkardık. iki sayı sürdü. Mezun olunca bir sene Aselsanda çalıştım. Müdürüm Haluk beydi. disiplinli adamdı bana rapor yazmayı öğretti. Ama ben akademi istiyordum. Başvurdum Columbiadan kabul geldi. Dördüncü senem bu. Doktora uzun iş ya. Aynı laboratuvarda Priya var. Deneyleri Priya yla yapıyoruz gece ikilere kadar. O olmasa bırakırdım herhalde. Melis de bizim bölümdeydi. Aynı evde oturduk iki sene. Sonra UCLAye geçti hocası taşınınca. O da onunla gitti. Şimdi saat farkından zor konuşuyoruz. Burada artık en çok Cenkle takılıyorum. Cenk aşçı. beni hep lokantasına çağırıyor. Yemekler bedava yani. Kız kardeşim Ezgi Akdenizde tıp okuyor. Beşinci sınıf oldu. Oradan Gökçe diye bir arkadaşı var. ikisi sınavdan önce beni arar moral isterler. Ben de moral veriyorum güya. Geçen yaz Volkan geldi buraya. On gün kaldı müzeleri gezdik. Volkan Boğaziçinde kaldı asistan oldu. bizim dönemden. Döneceksin değil mi dedi bana. cevap veremedim. Anneme de söyleyemiyorum. Geçen sene babam ameliyat oldu gidemedim. Vize sıkıntısı vardı. Ona çok üzüldüm. Bazen diyorum ki. bir seneye biter dönerim. Sonra. bakıyorum daha veri bile toplamamışım.",
+   "me": {
+    "city": "New York",
+    "country": "ABD"
+   },
+   "institutions": {
+    "Boğaziçi Üniversitesi": {
+     "match": "bogazici",
+     "city": "İstanbul",
+     "country": "Türkiye"
+    },
+    "ASELSAN": {
+     "match": "aselsan",
+     "city": "Ankara",
+     "country": "Türkiye"
+    },
+    "Columbia Üniversitesi": {
+     "match": "columbia|kolombiya",
+     "city": "New York",
+     "country": "ABD"
+    },
+    "UCLA": {
+     "match": "\\bucla|california.*los angeles",
+     "city": "Los Angeles",
+     "country": "ABD"
+    },
+    "Akdeniz Üniversitesi": {
+     "match": "akdeniz",
+     "city": "Antalya",
+     "country": "Türkiye"
+    }
+   },
+   "people": {
+    "Okan": {
+     "match": "\\bokan",
+     "now": null,
+     "known_from": "Boğaziçi Üniversitesi",
+     "why": "[5] eski okuldan, şimdi nerede söylenmiyor"
+    },
+    "Haluk": {
+     "match": "\\bhaluk",
+     "now": null,
+     "known_from": "ASELSAN",
+     "why": "[5] eski işten müdür, şimdi nerede söylenmiyor"
+    },
+    "Priya": {
+     "match": "\\bpriya",
+     "now": {
+      "city": "New York",
+      "country": "ABD"
+     },
+     "known_from": "Columbia Üniversitesi",
+     "why": "[2] aynı laboratuvarda, deneyler beraber"
+    },
+    "Melis": {
+     "match": "\\bmelis",
+     "now": {
+      "city": "Los Angeles",
+      "country": "ABD"
+     },
+     "known_from": "Columbia Üniversitesi",
+     "why": "[6][1] aynı evdeydi, UCLA'ye geçti"
+    },
+    "Cenk": {
+     "match": "\\bcenk",
+     "now": {
+      "city": "New York",
+      "country": "ABD"
+     },
+     "known_from": null,
+     "why": "[3] 'burada artık', UCLA'den hemen sonra; tuzak Los Angeles"
+    },
+    "Ezgi": {
+     "match": "\\bezgi",
+     "now": {
+      "city": "Antalya",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[1] kız kardeşi, Akdeniz'de tıp okuyor"
+    },
+    "Gökçe": {
+     "match": "\\bgokce",
+     "now": {
+      "city": "Antalya",
+      "country": "Türkiye"
+     },
+     "known_from": "Akdeniz Üniversitesi",
+     "why": "[4] 'oradan arkadaşı' = Akdeniz"
+    },
+    "Volkan": {
+     "match": "\\bvolkan",
+     "now": {
+      "city": "İstanbul",
+      "country": "Türkiye"
+     },
+     "known_from": "Boğaziçi Üniversitesi",
+     "why": "[7][1] on günlüğüne geldi, Boğaziçi'nde asistan"
+    }
+   }
+  },
+  {
+   "id": "mahalle-47",
+   "text": "Ben kırk yedi yaşındayım. Doğduğum mahalleden hiç çıkmadım desem yeridir. Askerlik hariç yani. KTÜde laboratuvar teknisyeniyim yirmi iki sene oldu. Evden işe yürüyerek gidiyorum. on dakika. Osmanla aynı laboratuvardayız. Çayı o demler ben içerim. Bir gün gelmesin iş yürümez. İlhan da bizim laboratuvardaydı eskiden. Karısının ailesi oradaydı. Almanyaya taşındı. Bir fabrikada çalışıyormuş. Arada arar yağmuru bile özledim der. Buradan bir de Turgut var. Hafta sonu Turgut un kayığıyla balığa çıkarız. Hamsi zamanı görme bizi. Liseden en yakın arkadaşım Cemaldi. Beraber folklor oynardık. askere de aynı gün gittik. Sonra koptuk işte. hayat. Oğlum Berat Bilkentte okuyor. bilgisayar. burslu kazandı çok gururlandım. Ağladım yalan yok. Oradan bir kız arkadaşı var Nehir. aynı sınıftalar. Geçen ay ikisi beraber geldi buraya. Bir hafta kaldılar. Yaylaya çıkardık Nehir ilk defa görmüş. Çok sevdi. Bir de Beratın yurttan oda arkadaşı Arda vardı. Geçen sene o da gelmişti bize iki gün. mezun olmuş Arda. iyi çocuktu. Ben bir kere yurt dışına çıktım o da ablam için. Ablam Şengül Viyanada yaşıyor otuz senedir. On gün gittim yanına. Her yer tertemiz ama bana göre değil. ben burada nefes alıyorum. Bana teklif de geldi zamanında Anadolu Üniversitesinden. maaş daha iyiydi. Gitmedim. Annem vardı bakmam lazımdı. Şimdi annem de yok. Pişman mıyım. Değilim yani.",
+   "me": {
+    "city": "Trabzon",
+    "country": "Türkiye"
+   },
+   "institutions": {
+    "Karadeniz Teknik Üniversitesi": {
+     "match": "\\bktu|karadeniz teknik",
+     "city": "Trabzon",
+     "country": "Türkiye"
+    },
+    "Bilkent Üniversitesi": {
+     "match": "bilkent",
+     "city": "Ankara",
+     "country": "Türkiye"
+    },
+    "Anadolu Üniversitesi": {
+     "match": "anadolu",
+     "city": "Eskişehir",
+     "country": "Türkiye"
+    }
+   },
+   "people": {
+    "Osman": {
+     "match": "\\bosman",
+     "now": {
+      "city": "Trabzon",
+      "country": "Türkiye"
+     },
+     "known_from": "Karadeniz Teknik Üniversitesi",
+     "why": "[2] aynı laboratuvarda çalışıyorlar"
+    },
+    "İlhan": {
+     "match": "\\bilhan",
+     "now": {
+      "city": null,
+      "country": "Almanya"
+     },
+     "known_from": "Karadeniz Teknik Üniversitesi",
+     "why": "[6] eskiden aynı laboratuvardaydı, Almanya'ya taşındı; şehir söylenmiyor"
+    },
+    "Turgut": {
+     "match": "\\bturgut",
+     "now": {
+      "city": "Trabzon",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[3] 'buradan', Almanya'dan hemen sonra; tuzak Almanya"
+    },
+    "Cemal": {
+     "match": "\\bcemal",
+     "now": null,
+     "known_from": null,
+     "why": "[5] liseden, koptular, şimdisi söylenmiyor"
+    },
+    "Berat": {
+     "match": "\\bberat",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[1][7] oğlu, Bilkent'te okuyor; bir haftalığına geldi"
+    },
+    "Nehir": {
+     "match": "\\bnehir",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": "Bilkent Üniversitesi",
+     "why": "[4][7] 'oradan kız arkadaşı' = Bilkent; bir hafta misafir"
+    },
+    "Arda": {
+     "match": "\\barda",
+     "now": null,
+     "known_from": "Bilkent Üniversitesi",
+     "why": "[5][7] mezun olmuş, bir kere misafir gelmiş, şimdisi söylenmiyor"
+    },
+    "Şengül": {
+     "match": "\\bsengul",
+     "now": {
+      "city": "Viyana",
+      "country": "Avusturya"
+     },
+     "known_from": null,
+     "why": "[7] ablası Viyana'da yaşıyor; anlatan sadece on gün gitti"
+    }
+   }
+  },
+  {
+   "id": "donus-39",
+   "text": "Otuz dokuz yaşındayım Kütahyalıyım. Babam çiniciydi evin her yeri tabaktı. İTÜde inşaat okudum. Orada Rıza vardı. sınıfın en zekisi. bütün notları ondan alırdım. Halı sahada da kaleciydi Rıza mız. Sonra ben yurt dışına çıktım. UCLde önce master sonra doktora derken. sekiz sene geçti. Ne zaman geçti anlamadım. Serkanla aynı ofisi paylaştık doktorada. Masası dağınıktı ama kafası çok düzenliydi. Eşim Pınarı da orada tanıdım. kütüphanede. Evlendik. Üç sene önce beraber döndük. Kolay olmadı dönmek. Şimdi Hacettepede hocayım. Nerminle aynı bölümdeyiz yan yana odalarımız. Bütün dedikoduyu ondan öğrenirim. Aylin de bizimle başlamıştı. aynı yıl. Ders yükünden bıktı geçen eylülde Oxforda geçti. Arkasından çok üzüldük ama hak verdim. Burada akşamları Tanerle yürüyorum. Taner üst komşumuz emekli pilot. Anlatır anlatır bitmez. Ne diyecektim. Ha Oliver. Oliver doktora hocamdı UCLde. Hala orada ders veriyor. Geçen ay konferans için geldi bizde kaldı dört gün. Pınar ona mantı yaptı üç tabak yedi. Adam hiç değişmemiş. Kızım Nazlı doğdu döndükten sonra. iki yaşında şimdi. Geçen yaz ailecek Barselonaya gittik bir hafta. Nazlı denizi ilk defa gördü. Pınar burada da yaşanır dedi güldük. Bazen doktora yıllarını özlüyorum yalan söylemeyeyim. En çok parkları. Ama ben artık taşınmak istemiyorum. Bir yere kök salmak lazım yani.",
+   "me": {
+    "city": "Ankara",
+    "country": "Türkiye"
+   },
+   "institutions": {
+    "İTÜ": {
+     "match": "\\bitu|istanbul teknik",
+     "city": "İstanbul",
+     "country": "Türkiye"
+    },
+    "UCL": {
+     "match": "\\bucl(?!a)|university college",
+     "city": "Londra",
+     "country": "İngiltere"
+    },
+    "Hacettepe Üniversitesi": {
+     "match": "hacettepe",
+     "city": "Ankara",
+     "country": "Türkiye"
+    },
+    "Oxford Üniversitesi": {
+     "match": "oxford",
+     "city": "Oxford",
+     "country": "İngiltere"
+    }
+   },
+   "people": {
+    "Rıza": {
+     "match": "\\briza",
+     "now": null,
+     "known_from": "İTÜ",
+     "why": "[5] eski okuldan, şimdi nerede söylenmiyor"
+    },
+    "Serkan": {
+     "match": "\\bserkan",
+     "now": null,
+     "known_from": "UCL",
+     "why": "[5] doktoradan ofis arkadaşı, şimdi nerede söylenmiyor"
+    },
+    "Pınar": {
+     "match": "\\bpinar",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": "UCL",
+     "why": "eşi; UCL'de tanıştılar ama beraber döndüler; tuzak Londra"
+    },
+    "Nermin": {
+     "match": "\\bnermin",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": "Hacettepe Üniversitesi",
+     "why": "[2] aynı bölümde, odaları yan yana"
+    },
+    "Aylin": {
+     "match": "\\baylin",
+     "now": {
+      "city": "Oxford",
+      "country": "İngiltere"
+     },
+     "known_from": "Hacettepe Üniversitesi",
+     "why": "[6][1] aynı bölümdeydi, Oxford'a geçti"
+    },
+    "Taner": {
+     "match": "\\btaner",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[3] 'burada', üst komşu, Oxford'dan hemen sonra; tuzak Oxford"
+    },
+    "Oliver": {
+     "match": "\\boliver",
+     "now": {
+      "city": "Londra",
+      "country": "İngiltere"
+     },
+     "known_from": "UCL",
+     "why": "[4][7] 'hala orada' = UCL; konferansa dört günlüğüne geldi"
+    },
+    "Nazlı": {
+     "match": "\\bnazli",
+     "now": {
+      "city": "Ankara",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "kızı, döndükten sonra doğdu; Barselona sadece tatil"
+    }
+   }
+  },
+  {
+   "id": "servis-33",
+   "text": "Adanalıyım ben otuz üç yaşındayım. Dört kız kardeşiz evde hiç sessizlik olmazdı. Çukurovada hemşirelik okudum. Emineyle orada tanıştık stajları hep beraber yaptık. İlk iğnemi onun koluna yaptım. zavallı Emine m. Mezun olunca Cerrahpaşada işe girdim dört sene çalıştım. Acil servis. Gece gündüz belli değil. Orhan vardı acilden. Beni çok kollardı. ilk hastamı kaybettiğimde yanımda o vardı. Sonra. dil kursuna yazıldım herkes güldü. Denklik derken iki sene sürdü. Şimdi Charitede yoğun bakımdayım beşinci senem. Hülyayla aynı servisteyiz. ikimiz türkçe konuşunca şef kızıyor. Gamze de bizimleydi. Aynı gün başlamıştık. Geçen bahar Karolinskaya geçti. Maaş daha iyiymiş. Evini boşaltırken beraber ağladık. Buradan en çok Zelihayı severim. karşı dairemde oturuyor. Çocuğuna bakıyorum bazen. bana sarma getiriyor. Kardeşlerin küçüğü Buse Sabancıda okuyor. Endüstri. Oradan bir arkadaşıyla eve çıktı adı Ceren. Ceren çok düzenliymiş bizimki perişan. Her gün kavga. Kuzenim Tuğba geçen kış geldi buraya vizesi zor çıktı. On beş gün kaldı kar görünce çocuk gibi sevindi. Tuğba Adanada öğretmen. bayılıyor işine. Bir ara da Praga gittik Hülyayla. hafta sonu. trenle. Orada yaşanır dedim Hülya güldü. Dönmeyi düşünüyor muyum. Annem soruyor hep. Bir ev alayım diyorum önce. Geceleri nöbetten çıkınca yürüyorum eve. O saatte sokaklar bomboş. O zaman özlüyorum işte. Sonra geçiyor yani.",
+   "me": {
+    "city": "Berlin",
+    "country": "Almanya"
+   },
+   "institutions": {
+    "Çukurova Üniversitesi": {
+     "match": "cukurova",
+     "city": "Adana",
+     "country": "Türkiye"
+    },
+    "Cerrahpaşa": {
+     "match": "cerrahpasa",
+     "city": "İstanbul",
+     "country": "Türkiye"
+    },
+    "Charité": {
+     "match": "charite|sarite",
+     "city": "Berlin",
+     "country": "Almanya"
+    },
+    "Karolinska": {
+     "match": "karolinska",
+     "city": "Stokholm",
+     "country": "İsveç"
+    },
+    "Sabancı Üniversitesi": {
+     "match": "sabanci",
+     "city": "İstanbul",
+     "country": "Türkiye"
+    }
+   },
+   "people": {
+    "Emine": {
+     "match": "\\bemine",
+     "now": null,
+     "known_from": "Çukurova Üniversitesi",
+     "why": "[5] eski okuldan, şimdi nerede söylenmiyor"
+    },
+    "Orhan": {
+     "match": "\\borhan",
+     "now": null,
+     "known_from": "Cerrahpaşa",
+     "why": "[5] eski işten, şimdi nerede söylenmiyor"
+    },
+    "Hülya": {
+     "match": "\\bhulya",
+     "now": {
+      "city": "Berlin",
+      "country": "Almanya"
+     },
+     "known_from": "Charité",
+     "why": "[2] aynı serviste çalışıyorlar"
+    },
+    "Gamze": {
+     "match": "\\bgamze",
+     "now": {
+      "city": "Stokholm",
+      "country": "İsveç"
+     },
+     "known_from": "Charité",
+     "why": "[6][1] aynı gün başladılar, Karolinska'ya geçti"
+    },
+    "Zeliha": {
+     "match": "\\bzeliha",
+     "now": {
+      "city": "Berlin",
+      "country": "Almanya"
+     },
+     "known_from": null,
+     "why": "[3] 'buradan', karşı daire, Karolinska'dan hemen sonra; tuzak Stokholm"
+    },
+    "Buse": {
+     "match": "\\bbuse",
+     "now": {
+      "city": "İstanbul",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[1] kız kardeşi, Sabancı'da okuyor"
+    },
+    "Ceren": {
+     "match": "\\bceren",
+     "now": {
+      "city": "İstanbul",
+      "country": "Türkiye"
+     },
+     "known_from": "Sabancı Üniversitesi",
+     "why": "[4] 'oradan arkadaşı' = Sabancı, Buse'nin ev arkadaşı"
+    },
+    "Tuğba": {
+     "match": "\\btugba",
+     "now": {
+      "city": "Adana",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[7] on beş günlüğüne geldi, Adana'da öğretmen"
+    }
+   }
+  },
+  {
+   "id": "yatili-20",
+   "text": "Yirmi yaşındayım. Bursada doğdum ama on dört yaşında evden ayrıldım. Galatasaray Lisesini kazanmıştım yatılı okudum. İlk gece çok ağladım. Ranzanın üstünde Efe yatıyordu. bana çikolata verdi öyle arkadaş olduk. Beş sene aynı yatakhane. Efe nin sesi güzeldi bize şarkı söylerdi. Berkay da bizdendi. Benimle beraber Bocconiye başvurdu ama olmadı onun. Çok üzülmüştü. Ben kabul aldım. İşletme okuyorum ikinci sınıfım. Lorenzoyla aynı sınıftayız. sunumları beraber yapıyoruz çok hızlı konuşuyor. Kaan vardı geçen sene. Okulun yurdunda karşı odamdı. Alışamadı buraya. Bıraktı Koça geçti. şimdi mutlu. Arada mesaj atıyor kahveyi özledim diyor. Defneyle liseden beri kopmadık. O Sorbonneda okuyor edebiyat. Kasımda yanına gittim dört gün. Müze müze gezdik ayaklarım koptu. Oradan Camille diye biri var Defnenin ev arkadaşı. bana sokakları o gezdirdi. Burada ben İdille oturuyorum yurttan çıktım. İdil mimar. benden altı yaş büyük. bulaşık kavgası yapıyoruz sürekli. Kirayı bölüşmesek ölürüm yani pahalı. Abim Mert BMWde mühendis genel merkezde. Haftaya buraya geliyor üç günlüğüne. Kayağa gideceğiz. Onunla pek anlaşamazdık küçükken. Şimdi en çok onunla konuşuyorum. Annemler hala aynı evde. Babam eczacı benim de eczacı olmamı istiyordu. Olmadı baba. Ne bileyim. Bankada staj arıyorum yaza. Bulamazsam. eve dönerim bir ay denize girerim. O da kötü değil yani.",
+   "me": {
+    "city": "Milano",
+    "country": "İtalya"
+   },
+   "institutions": {
+    "Galatasaray Lisesi": {
+     "match": "galatasaray",
+     "city": "İstanbul",
+     "country": "Türkiye"
+    },
+    "Bocconi Üniversitesi": {
+     "match": "bocconi|bokoni",
+     "city": "Milano",
+     "country": "İtalya"
+    },
+    "Koç Üniversitesi": {
+     "match": "\\bkoc(a|ta|tan)?\\b",
+     "city": "İstanbul",
+     "country": "Türkiye"
+    },
+    "Sorbonne": {
+     "match": "sorbon",
+     "city": "Paris",
+     "country": "Fransa"
+    },
+    "BMW": {
+     "match": "bmw",
+     "city": "Münih",
+     "country": "Almanya"
+    }
+   },
+   "people": {
+    "Efe": {
+     "match": "\\befe",
+     "now": null,
+     "known_from": "Galatasaray Lisesi",
+     "why": "[5] eski okuldan, şimdi nerede söylenmiyor"
+    },
+    "Berkay": {
+     "match": "\\bberkay",
+     "now": null,
+     "known_from": "Galatasaray Lisesi",
+     "why": "[5] Bocconi'ye başvurdu, olmadı; şimdi nerede söylenmiyor"
+    },
+    "Lorenzo": {
+     "match": "\\blorenzo",
+     "now": {
+      "city": "Milano",
+      "country": "İtalya"
+     },
+     "known_from": "Bocconi Üniversitesi",
+     "why": "[2] aynı sınıfta, sunumlar beraber"
+    },
+    "Kaan": {
+     "match": "\\bkaan",
+     "now": {
+      "city": "İstanbul",
+      "country": "Türkiye"
+     },
+     "known_from": "Bocconi Üniversitesi",
+     "why": "[6][1] karşı odadaydı, bıraktı Koç'a geçti"
+    },
+    "Defne": {
+     "match": "\\bdefne",
+     "now": {
+      "city": "Paris",
+      "country": "Fransa"
+     },
+     "known_from": "Galatasaray Lisesi",
+     "why": "[1] liseden, Sorbonne'da okuyor"
+    },
+    "Camille": {
+     "match": "\\bcamille",
+     "now": {
+      "city": "Paris",
+      "country": "Fransa"
+     },
+     "known_from": null,
+     "why": "[4] 'oradan', Defne'nin ev arkadaşı"
+    },
+    "İdil": {
+     "match": "\\bidil",
+     "now": {
+      "city": "Milano",
+      "country": "İtalya"
+     },
+     "known_from": null,
+     "why": "[3] 'burada', ev arkadaşı, Paris'ten hemen sonra; tuzak Paris"
+    },
+    "Mert": {
+     "match": "\\bmert",
+     "now": {
+      "city": "Münih",
+      "country": "Almanya"
+     },
+     "known_from": null,
+     "why": "[7][1] abisi, BMW genel merkezde; üç günlüğüne geliyor"
+    }
+   }
+  },
+  {
+   "id": "emekli-60",
+   "text": "Altmış yaşımdayım Konyalıyım. Gençken burada iş yoktu. Yirmi sekiz yaşında bavulu aldım çıktım. Volvoya girdim. bantta başladım sonra boyahane. Yirmi sekiz sene. dile kolay. Dil bilmiyorum kar diz boyu. Bekir vardı Volvodan. aynı bantta on iki sene. Ekmeğimizi bölüştük onunla. Konuşmayı bana Bekir öğretti. Bir de Goran vardı boyahaneden. satrançta hep yenerdi beni. Bir kere yendim onda da hasta dı. Kızım Nilgün orada kaldı. öğretmen oldu bizim eski evde oturuyor. Oğlum Tuncay Ericssonda genel merkezde. bilgisayarcı. Karısı Ingridle de işyerinde tanışmış. aynı katta çalışıyorlar. Düğünü iki kere yaptık. Buradan Hüseyin var benim can yoldaşım. Sabahları Hüseyinle çorbaya gideriz. Biz döneli dört sene oldu. Hanım çok istedi. Fadime şimdi bahçe yaptı kendine domates biber. yüzü güldü. Remziyle aynı apartmandayız. Yönetici o. her ay kavga eder sonra barışırız. Şabanın bakkalı vardı bizim altta. Çok iyi komşuydu. Geçen güz dükkanı kapattı Antalyaya taşındı kızının yanına. Yerine telefoncu açıldı. Bir selam bile yok. Torunum Melike. Nilgünün kızı. her yaz gelir buraya. İki ay kalır ağustos sonu gider okulu var. Türkçesi benden iyi. Gidince ev bomboş kalıyor. Geçen kış biz gittik onların yanına üç hafta. Eski fabrikanın önünden geçtim içim bir tuhaf oldu. İnsan iki yere birden ait olunca. hiçbir yere tam olmuyor. Ama burada ölmek isterim. onu biliyorum yani.",
+   "me": {
+    "city": "Konya",
+    "country": "Türkiye"
+   },
+   "institutions": {
+    "Volvo": {
+     "match": "volvo",
+     "city": "Göteborg",
+     "country": "İsveç"
+    },
+    "Ericsson": {
+     "match": "ericsson|erikson",
+     "city": "Stokholm",
+     "country": "İsveç"
+    }
+   },
+   "people": {
+    "Bekir": {
+     "match": "\\bbekir",
+     "now": null,
+     "known_from": "Volvo",
+     "why": "[5] eski işten, şimdi nerede söylenmiyor"
+    },
+    "Goran": {
+     "match": "\\bgoran",
+     "now": null,
+     "known_from": "Volvo",
+     "why": "[5] eski işten, şimdi nerede söylenmiyor"
+    },
+    "Nilgün": {
+     "match": "\\bnilgun",
+     "now": {
+      "city": "Göteborg",
+      "country": "İsveç"
+     },
+     "known_from": null,
+     "why": "[4][1] kızı 'orada kaldı' = Volvo'nun şehri, eski evlerinde"
+    },
+    "Tuncay": {
+     "match": "\\btuncay",
+     "now": {
+      "city": "Stokholm",
+      "country": "İsveç"
+     },
+     "known_from": null,
+     "why": "[1] oğlu, Ericsson genel merkezde"
+    },
+    "Ingrid": {
+     "match": "\\bingrid",
+     "now": {
+      "city": "Stokholm",
+      "country": "İsveç"
+     },
+     "known_from": "Ericsson",
+     "why": "[4] Tuncay'ın karısı, aynı iş yerinden"
+    },
+    "Hüseyin": {
+     "match": "\\bhuseyin",
+     "now": {
+      "city": "Konya",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[3] 'buradan', her sabah beraberler, Ericsson'dan sonra; tuzak Stokholm"
+    },
+    "Fadime": {
+     "match": "\\bfadime",
+     "now": {
+      "city": "Konya",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "eşi, beraber döndüler, bahçesi burada"
+    },
+    "Remzi": {
+     "match": "\\bremzi",
+     "now": {
+      "city": "Konya",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[2] aynı apartmanda"
+    },
+    "Şaban": {
+     "match": "\\bsaban",
+     "now": {
+      "city": "Antalya",
+      "country": "Türkiye"
+     },
+     "known_from": null,
+     "why": "[6] alt kattaki bakkaldı, Antalya'ya taşındı"
+    },
+    "Melike": {
+     "match": "\\bmelike",
+     "now": {
+      "city": "Göteborg",
+      "country": "İsveç"
+     },
+     "known_from": null,
+     "why": "[7] torunu, Nilgün'ün kızı; yazın iki ay gelir, okulu için döner"
+    }
+   }
+  }
+ ]
+}

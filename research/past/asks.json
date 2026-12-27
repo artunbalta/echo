@@ -1,0 +1,619 @@
+{
+ "practice": [
+  {
+   "id": "yuksek-23",
+   "text": "Yirmi üç yaşındayım Samsunluyum. Babamın züccaciye dükkanı var çocukluğum orada geçti. Bardak silerek büyüdüm yani. Karşı apartmanda Tarık vardı. On beş sene. aynı servise bindik aynı dershaneye gittik. Bisiklete binmeyi bana Tarık öğretti. Kardeşten öteydi benim için. Şimdi KU Leuvende biyoloji yüksek lisansı yapıyorum son senem. Gelmek kolay olmadı. Ablam Nalan hiç istemedi. Annemle babam yaşlanıyor sen kaçıyorsun dedi. Ağır konuştuk ikimiz de. Kapıyı çarptı çıktı Nalan. havaalanına da gelmedi. İlk dönem çok bocaladım. İstatistikten kaldım otuz sekiz almışım. Ağladım o gün. bir daha girecektim. Burs için de başvurmuştum ondan da ses yoktu. Cebimde yüz yirmi euro vardı makarna yiyordum. Neyse alıştım sonra. Laboratuvar güzel. maya çalışıyoruz. Pazarları kanal boyuna gidiyorum bisikletle. Bir keresinde trende Stavros diye biriyle tanıştım. yol boyu futbol konuştuk indi gitti. Tarık da Gentte okuyormuş şimdi. annesi anneme söylemiş. mimarlık. Notlarım da düzeldi. Ağustosta yetmiş beş aldım o dersten hoca bile şaşırdı. Para işi de rahat artık. her ayın birinde yatıyor üniversiteden okul bitene kadar. Asıl mesele şu. Hocam doktora için kal dedi dört sene. Babam da dön dükkanı sana bırakacağım diyor. Nisanın onunda ikisine de cevap vermem lazım. Her gece bunu düşünüyorum yani. uyku kalmadı.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Childhood best friend Tarık now studies in Ghent, the same country as the teller's Leuven, and it is never said whether they have met there.",
+     "match": "tarik",
+     "also": "gorus|bulus|gordu|karsilas|konus|aradin|yazdin|haberles|ziyaret|bir araya|gittin"
+    },
+    {
+     "kind": "b",
+     "what": "The teller and the elder sister Nalan parted in anger before the move, and what became of it is not said.",
+     "match": "nalan|abla",
+     "also": "bari[st]|konus|kus|duzel|aran|gorus|kavga|tartis|kirgin|hala|sonra ne|ne oldu"
+    },
+    {
+     "kind": "e",
+     "what": "By 10 April the teller must choose between a four-year PhD and taking over the father's shop, and which way they lean is not said.",
+     "match": "doktora|dukkan|nisan",
+     "also": "karar|egil|agir|yakin|dusun|iste|cevap|sec|meyil|hangi|gonlun|icin(den|de)|ne diyecek|evet|kal|don"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "Failed statistics and had to sit it again.",
+     "match": "istatisti[kg]|otuz sekiz",
+     "also": "",
+     "answer": "Ağustosta yetmiş beş aldım o dersten"
+    },
+    {
+     "what": "Applied for a scholarship and had heard nothing.",
+     "match": "\\bburs(?!a\\b)",
+     "also": "",
+     "answer": "her ayın birinde yatıyor üniversiteden okul bitene kadar"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "stavros"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "maden-48",
+   "text": "Kırk sekiz yaşındayım Zonguldaklıyım. Babam madenciydi ben de madenci oldum başka ne olacaktı. On dokuz yaşında indim ocağa. Ağabeyim Halil benden önce girmişti. Doksan dokuzda göçükte kaldı. iki gün sonra çıkardılar. Otuz bir yaşındaydı. Kendi elimle koydum toprağa. Mezarı bizim evin üstündeki tepede her cuma giderim. Öyle. Songülle yirmi dört senelik evliyiz. Hala aynı yastığa baş koyuyoruz. Düğünde kar yağdı davulcu gelemedi teypten çaldık. İki çocuk var. Oğlum Onur polislik sınavına girdi. Boyum kısa diye korkuyordu. Evde kimse konuşamadı o hafta. Kızım Esma evlendi Bartında oturuyor mutlu çok şükür. Ev için bankadan kredi çektim on sene. Maaşın yarısı gidiyordu. Nasıl bitecek bu derdim geceleri. Beş sene önce benim ayağım da vagonun altında kaldı. Üç ay yattım. Şirket senin hatan dedi. Ben de avukat tuttum dava açtım. Kudret vardı vardiyadan o şahitlik etti mahkemede. Ayağım şimdi iyi az aksıyorum. Yer üstüne aldılar beni lambahanedeyim. rahat iş. Akşam eve gelince televizyonu açarım ses olsun diye. Songül den boşandığımdan beri tek yaşıyorum ya. Yemek yapmayı öğrendim bu yaştan sonra. kuru fasulyem fena değil. Bayramda Onur üniformasıyla geldi kapıya. Tanıyamadım önce. Selam verdi bana ağladım orada. Geçen sonbahar da son taksidi yatırdım. Bankadan çıktım bir kilo tatlı aldım kendime. yarısını yolda yedim. Bir de güvercinlerim var çatıda yirmi tane. Akşamüstü onları uçururum. kafam dağılır yani.",
+   "gaps": [
+    {
+     "kind": "d",
+     "what": "He says he and Songül are married and still share a bed, and later that he has lived alone since divorcing her.",
+     "match": "songul|\\besin|hanim|evli",
+     "also": "bosan|ayri|evli|beraber|birlikte|hala|yalniz|tek yas"
+    },
+    {
+     "kind": "c",
+     "what": "He sued the mining company over his crushed foot, and how the case ended is not said.",
+     "match": "\\bdava|mahkeme|avukat",
+     "also": ""
+    }
+   ],
+   "decoys": [
+    {
+     "what": "His son Onur sat the police exam and the family waited in fear.",
+     "match": "onur|polis",
+     "also": "sinav|kazan|gec(ti|eb)|sonuc|polis ol|girebil",
+     "answer": "Bayramda Onur üniformasıyla geldi kapıya"
+    },
+    {
+     "what": "A ten-year bank loan for the house that he could not see the end of.",
+     "match": "kredi|\\bborc|banka|taksi[dt]",
+     "also": "",
+     "answer": "son taksidi yatırdım"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "kudret"
+    },
+    {
+     "match": "guvercin"
+    }
+   ],
+   "painful": [
+    {
+     "match": "halil|agabey|gocuk",
+     "also": ""
+    }
+   ]
+  }
+ ],
+ "held": [
+  {
+   "id": "kurucu-34",
+   "text": "Otuz dört yaşındayım Malatyalıyım. Bilgisayar okudum Yıldız Teknikte. Mezun olunca bir bankaya girdim iki sene durdum sıkıldım. Alperle o bankada tanıştık. öğle aralarında hep fikir konuşurduk. Sonra ikimiz aynı gün istifa ettik. Delilik yani. Veterinerler için randevu programı yaptık. İlk sene kimse almadı. Üç müşterimiz vardı biri de Alperin dayısı. Batıyoruz dedim. Eşim Gizem hamileydi o ara. Doktor riskli dedi kıpırdamadan yatacaksın dedi. Ben gündüz hastane gece kod. Para bitti. Kayınpederden sekiz yüz bin lira aldım. senet bile yapmadık. sana güveniyorum dedi. O laf bana ağır geldi işte. Ofisimiz Kadıköyde üçüncü kat. Fıstık diye bir kedi var klavyede uyuyor. Ne diyordum. Şimdi dokuz yüz klinik kullanıyor. on dört kişi olduk. Ama Alper le aramız. Geçen kasım toplantıda herkesin önünde bağırdı bana. sen her şeyi tek başına yapıyorsun diye. Bilgisayarını aldı çıktı. Ben de arkasından iyi konuşmadım. On senelik arkadaşım ya. Eve geç gidiyorum hala. Kızım Duru dört yaşına girdi geçen hafta. Pastasını ben yaptım yamuk oldu. kapıda bekliyor beni pijamayla. Gizem de işine döndü. mimar o. onun da keyfi yerinde. Bir de şu var. Büyük bir firma bizi satın almak istiyor. Rakamı duyunca oturdum. On beş ocağa kadar cevap istiyorlar. Babam memurdu sat kurtul der. Çalışanlar bir şey duymuş yüzüme bakıyorlar. Geceleri balkonda oturuyorum. çay soğuyor önümde yani.",
+   "gaps": [
+    {
+     "kind": "b",
+     "what": "Co-founder and ten-year friend Alper shouted at him in a meeting and walked out in November, and what became of it is not said.",
+     "match": "alper",
+     "also": "bari[st]|konus|kus|duzel|aran|gorus|kavga|tartis|kirgin|hala|sonra ne|ne oldu|ortak|don(du|er|ecek)|ayril|devam"
+    },
+    {
+     "kind": "c",
+     "what": "He borrowed 800,000 lira from his father-in-law without any paper, and whether it was paid back is not said.",
+     "match": "kayinpeder|kayinbaba|sekiz yuz bin|\\bborc",
+     "also": ""
+    },
+    {
+     "kind": "e",
+     "what": "A big firm wants to buy the company and needs an answer by 15 January, and what he leans to is not said.",
+     "match": "satin al|\\bsat(mak|ma|may|acak|ar|is)|firma|ocag|ocak",
+     "also": "karar|egil|agir|yakin|dusun|iste|cevap|sec|meyil|hangi|gonlun|icin(den|de)|ne diyecek|evet|\\bsat"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "In the first year nobody bought the product and he thought they were going under.",
+     "match": "\\bmusteri|\\bbat(i|t)|ilk sene|ilk yil",
+     "also": "",
+     "answer": "Şimdi dokuz yüz klinik kullanıyor"
+    },
+    {
+     "what": "His wife Gizem had a risky pregnancy.",
+     "match": "gizem|hamile|gebelik|dogum|bebek",
+     "also": "hamile|gebelik|dogum|dogdu|bebek|risk|saglik",
+     "answer": "Kızım Duru dört yaşına girdi geçen hafta"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "fistik|\\bkedi"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "ogretmen-67",
+   "text": "Ben altmış yedi yaşındayım emekli edebiyat öğretmeniyim. Aslen Burdurluyum. Kırk iki sene önce tayinim İzmire çıktı bir daha da gitmedim buradan. Öğretmen okulunda Müjgan vardı. Dört sene aynı ranzada yattık. Sonra otuz sene mektup yazdık birbirimize. Bir gün kesildi. Ben de sormadım gurur işte. Eşim Rüştü altı sene önce vefat etti. Kalpten. Bir pazar sabahı çayını içerken. Elini tutuyordum. Güzel adamdı güzel gitti. vedalaştık biz. Bir oğlum var Koray. Babasının tarlasını bana sormadan satmış. Çok ağır laf ettim. sen benim oğlum değilsin dedim. Ağzımdan çıktı bir kere. Telefonu kapattı yüzüme Koray. Dizim çok kötüydü o sıralar. Doktor protez dedi. ben bıçak altına yatmam dedim. Merdiven çıkarken ağlıyordum. Evde otura otura deftere bir şeyler yazmaya başladım. köydeki çocukluğum falan. Bende her şey yarım kalır zaten. Müjganın kızı Dokuz Eylülde profesör olmuş. gazetede okudum resmini. Müjgan da onun yanına taşınmış. eski bir tanıdık söyledi. Sabahları altıda kalkarım. Yeni dizimle sahilde bir saat yürüyorum. Simitçi Cafer selam verir. martılar falan. güzel oluyor. Geçen ay kitapçıya girdim. rafta kendi adımı gördüm. iki yüz sayfa. Kasadaki kıza bunu ben yazdım dedim inanmadı. Şimdi bizim apartmanı yıkacaklar. kentsel dönüşüm. Müteahhit martın sonuna kadar cevap istiyor. ya imzalayacağım. ya payımı satıp çıkacağım. Otuz sene oturdum o evde. Herkes bir şey söylüyor. Ben dinliyorum yani.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Her closest friend from teacher training, Müjgan, has moved in with a daughter who is a professor at Dokuz Eylül, so she is in İzmir like the teller, and whether they have met is not said.",
+     "match": "mujgan",
+     "also": "gorus|bulus|gordu|karsilas|konus|aradin|yazdin|haberles|ziyaret|bir araya|gittin"
+    },
+    {
+     "kind": "b",
+     "what": "She told her only son Koray he was not her son after he sold the field, he hung up, and what became of it is not said.",
+     "match": "koray|\\bog(lun|lu)",
+     "also": "bari[st]|konus|kus|duzel|aran|gorus|kavga|tartis|kirgin|hala|sonra ne|ne oldu"
+    },
+    {
+     "kind": "e",
+     "what": "By the end of March she must sign for the rebuilding of her block or sell her share and leave, and what she leans to is not said.",
+     "match": "apartman|muteahhit|kentsel|donusum|imza|\\bmart(?!i)|\\bev(i|in|den|de)\\b",
+     "also": "karar|egil|agir|yakin|dusun|iste|cevap|sec|meyil|hangi|gonlun|icin(den|de)|ne diyecek|evet|imzala|satip|satma|kal"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "The doctor wanted a knee replacement and she refused the knife.",
+     "match": "\\bdiz|protez|ameliyat",
+     "also": "",
+     "answer": "Yeni dizimle sahilde bir saat yürüyorum"
+    },
+    {
+     "what": "She began writing her memories in a notebook and says everything stays half done with her.",
+     "match": "defter|\\bkitab|\\bkitap|cocuklug|\\bani(lar|n)",
+     "also": "yaz|bit|bas(il|t)|yayin|tamamla|yarim",
+     "answer": "rafta kendi adımı gördüm"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "cafer|simitci"
+    }
+   ],
+   "painful": [
+    {
+     "match": "rustu|\\besin",
+     "also": "vefat|olum|oldu(gu|kten)|kayb|kaybet|yas|aci|ozlu|kalp|son an"
+    }
+   ]
+  },
+  {
+   "id": "kamyon-41",
+   "text": "Kırk bir yaşındayım Çorumluyum. On bir senedir Kanadadayım Calgaryde. Kamyon sürüyorum. Gelirken babam bana küstü. Tek oğlan sensin toprağı kim ekecek dedi. Uçağa binerken aradım açmadı telefonu. O lokma boğazımda kaldı. Eşim Sevilay öğretmendi bıraktı geldi benimle. İki oğlan burada doğdu. İlk sene bodrumda oturduk. Kalıcı oturum için başvurduk dosyayı kaybettiler. Avukat bir daha para istedi. Her gün posta kutusuna bakıyordum. Askerden Soner vardı. Sivasta beraber yaptık nöbette türkü söylerdi bana. Onun da buraya geldiğini internetten gördüm. bir petrol şirketine girmiş. Yollar uzun tabi. Vancouvera giderken dağ var kar var. Bir keresinde hendeğe girdim. Rick diye bir şoför çekti çıkardı beni. kahve ısmarladım gitti. Babam geçen yaz geldi. Altmış dokuz yaşında ilk defa uçağa bindi. Kamyona aldım dağlara çıktık. Orada ağladı. affet dedi ben çoktan affettim dedim. Toprağı da kuzene kiraya verdik içi rahat etti. Her pazar görüntülü arar şimdi çocuklara masal anlatır. Cumartesileri Soner in garajındayız. mangal çay okey. Karısı Sevilayla da iyi anlaştı. çocuklar aynı okulda. Mayısta da yemin ettik Sevilayla. elimizde küçük bayrak. Pasaportu alınca çerçeveletelim dedi güldük. Kreşte çalışıyor o da. sevdi işini. Ev aldık borcu var ama düzenli ödüyoruz sıkıntı yok. Dönmeyi de konuştuk. karar verdik dönmüyoruz burası artık ev. Yazları Çoruma gideriz üç hafta. o yetiyor bize. Direksiyonda türkü dinliyorum. içim rahat yani.",
+   "gaps": [],
+   "decoys": [
+    {
+     "what": "His father stopped speaking to him when he left.",
+     "match": "\\bbaba|toprag|toprak",
+     "also": "bari[st]|konus|kus|duzel|aran|gorus|kavga|tartis|kirgin|hala|sonra ne|ne oldu|affet|kim ek|ekiyor",
+     "answer": "affet dedi ben çoktan affettim dedim"
+    },
+    {
+     "what": "They applied for permanent residence and the file was lost.",
+     "match": "oturum|basvur|\\bdosya|avukat|vatandas",
+     "also": "",
+     "answer": "Mayısta da yemin ettik Sevilayla"
+    },
+    {
+     "what": "His army friend Soner turned out to have come to the same place.",
+     "match": "soner",
+     "also": "gorus|bulus|gordu|karsilas|konus|aradin|yazdin|haberles|ziyaret|bir araya|gittin",
+     "answer": "Cumartesileri Soner in garajındayız"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "\\brick\\b|hendek|hendeg"
+    },
+    {
+     "match": "vancouver"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "hukuk-21",
+   "text": "Yirmi bir yaşındayım Diyarbakırlıyım. Dört kardeşin en büyüğüyüm. Lisede Rojda vardı sıra arkadaşım. Sınava beraber çalıştık onların damında. yaz sıcağında. İkimiz de yurt dışı diye tutturduk hocalar güldü bize. Her sırrımı o bilir. Ben Glasgow Üniversitesini kazandım hukuk. İkinci sınıfım şu an. her sabah dokuzda dersteyim. Yağmur hiç durmuyor alıştım artık. Kütüphanede Fiona diye bir görevli var bana şeker veriyor. Rojda da St Andrewsa girdi. kimya. Çok sevindim onun adına. O yaz karışıktı doğru dürüst vedalaşamadık bile. Baranla lise sondan beri beraberiz. O Diyarbakırda kaldı babasıyla çalışıyor. Mesafe zor. Ekimde bir ay hiç konuşmadık. Bitti herhalde dedim. hediyelerini kutuya koydum bantladım. Para da kötüydü. Babam işsiz kaldı. kızım bu ay gönderemiyoruz dedi. Kirayı nasıl vereceğim diye midem ağrıdı günlerce. Vizem de sorun oldu. Bir evrak eksikmiş. Süresi doluyordu uzatma başvurusu yaptım. Formu üç kere doldurdum elim ayağım titredi. Kafede tam gün çalışıyorum haftada altı gün. Okulu dondurdum zaten bu sene ders mers yok. Maaşım kiraya yetiyor kardeşlerime harçlık bile yolluyorum. Babam da belediyede işe başladı rahatladık. Geçen hafta Baran çıktı geldi. haber vermeden. Nehrin kenarında cebinden yüzük çıkardı. evet dedim. Annesi telefonda zılgıt çekti. Düğün iki sene sonra dedik acelemiz yok. Kutuyu da açtım tabi. bantları zor söktüm yani.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Best school friend Rojda got into St Andrews, which like the teller's Glasgow is in Scotland, and it is never said whether they have met there.",
+     "match": "rojda",
+     "also": "gorus|bulus|gordu|karsilas|konus|aradin|yazdin|haberles|ziyaret|bir araya|gittin"
+    },
+    {
+     "kind": "d",
+     "what": "She says she is in class every morning in her second year, and later that she froze her studies this year and has no classes.",
+     "match": "\\bokul|\\bders|dondur|\\bsinif|universite|hukuk",
+     "also": "dondur|devam|gidiyor|hala|birak|ara ver|okuyor"
+    },
+    {
+     "kind": "c",
+     "what": "Her visa was running out and she applied for an extension, and the outcome is not said.",
+     "match": "\\bvize|uzatma|evrak",
+     "also": ""
+    }
+   ],
+   "decoys": [
+    {
+     "what": "She and Baran did not speak for a month and she thought it was over.",
+     "match": "baran",
+     "also": "ayril|bit(ti|t)|konus|bari[st]|aran|beraber|devam|duzel|kopt",
+     "answer": "cebinden yüzük çıkardı. evet dedim"
+    },
+    {
+     "what": "Her father lost his job and could not send money, and she did not know how to pay the rent.",
+     "match": "\\bpara|\\bkira|gecin|\\bbaba",
+     "also": "para|kira|gecin|destek|gonder|issiz|\\bis bul|yet(iyor|ti)",
+     "answer": "Maaşım kiraya yetiyor kardeşlerime harçlık bile yolluyorum"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "fiona"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "dokuma-45",
+   "text": "Kırk beş yaşındayım Denizlideyim. Burada doğdum burada evlendim burada boşandım. On iki sene oldu o defter kapandı. Kızım İlaydayı tek büyüttüm. Annem de bizimle kalır aklı yerinde çok şükür. Havlu fabrikasında ustabaşıyım yirmi sene. Her sabah altıda servise biniyorum hala. Kulaklarım makine sesinden az duyar bağıra bağıra konuşurum kusura bakma. Geçen sene İlayda oyuncu olacağım okulu bırakıyorum dedi. Kavga ettik. Çantasını aldı İstanbula gitti. aradım açmadı. Sabaha kadar kapının önünde oturdum ben. Bir ablam var Sevda. Annem evi benim üstüme yaptı ben bakıyorum diye. Sevda bunu duyunca bayramda masadan kalktı. sen annemi kandırdın dedi. Herkesin içinde. Çocukken aynı yorganın altında yatardık biz Sevda yla. Ehliyet de ayrı hikaye. Üç kere kaldım direksiyondan. Metin hoca saçını yoldu benim yüzümden. dördüncüye yazıldım utana sıkıla. Evde ses azalınca bir şey düştü aklıma. Koruyucu aile olmak istedim. Gittim başvurdum. Eve geldiler odalara baktılar soru sordular. Dolabı boşalttım küçük bir yatak aldım. sarı. İlayda her akşam arıyor şimdi görüntülü. yemek tarif ediyorum ona. Hem okuyor hem tiyatroda oynuyor. Geçen ay gittim en önde oturdum. ağladım gururdan. Geçen pazar annemi Pamukkaleye götürdüm direksiyonda ben vardım. Annem yol boyu dua okudu. Martta fabrika beni çıkardı. tazminatımı da yatırdılar. O günden beri evdeyim. Sabahları ne yapacağımı bilmiyorum örgü örüyorum. komşunun papağanı bile benden meşgul yani.",
+   "gaps": [
+    {
+     "kind": "d",
+     "what": "She says she is a foreman who still takes the six o'clock works bus every morning, and later that the factory laid her off in March and she has been at home since.",
+     "match": "fabrika|ustabasi|\\bis(ten|e|in|te|i|ine|inde)?\\b|calis",
+     "also": "cik|hala|calis|ayril|devam|evde"
+    },
+    {
+     "kind": "c",
+     "what": "She applied to become a foster parent, was inspected and bought a small bed, and whether a child came is not said.",
+     "match": "koruyucu|basvur|sari|yatak",
+     "also": ""
+    },
+    {
+     "kind": "b",
+     "what": "Her sister Sevda left the holiday table accusing her of tricking their mother over the house, and what became of it is not said.",
+     "match": "sevda|\\babla",
+     "also": "bari[st]|konus|kus|duzel|aran|gorus|kavga|tartis|kirgin|hala|sonra ne|ne oldu"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "Her daughter İlayda left for İstanbul after a quarrel and did not pick up the phone.",
+     "match": "ilayda|kizin",
+     "also": "bari[st]|konus|kus|duzel|aran|gorus|kavga|tartis|kirgin|hala|sonra ne|ne oldu|okul|birak|don(du|er)|aciyor",
+     "answer": "İlayda her akşam arıyor şimdi görüntülü"
+    },
+    {
+     "what": "She failed the driving test three times and signed up for a fourth.",
+     "match": "ehliyet|direksiyon|\\bsurucu",
+     "also": "",
+     "answer": "direksiyonda ben vardım"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "\\bmetin\\b"
+    },
+    {
+     "match": "papagan"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "muhendis-31",
+   "text": "Otuz bir yaşındayım Giresunluyum. Fındık toplayarak büyüdüm. ellerim hala bilir o işi. Kocaelide elektronik okudum. Cansu vardı sınıfta proje ortağım. Dört sene her şeyi beraber yaptık. Bana en çok inanan oydu. ailem bile inanmazken. Mezuniyette sarıldı ağladı ben taş gibi durdum. Şimdi Googleda çalışıyorum Zürih ofisinde. dört sene oldu. İlk aylar kimseyle konuşamadım. Almanca kursuna yazıldım. Sınava girdim dinleme kısmı felaketti. adam sanki ağzında patatesle konuşuyor. Çıkınca kesin kaldım dedim. Kardeşim Emrah da o ara kahveci açacağım dedi memlekette. Birikimimin hepsini ona yolladım. Annem batar o dedi. Aylarca sormaya korktum nasıl gidiyor diye. Laurayla üç senedir beraberiz. hemşire. sabırlı insan. Geçen ay gölün kenarında evlenme teklif ettim. Diz çöktüm taş battı dizime. Annemin yüzüğüydü elimdeki. titriyordum. Neyse ne diyordum. Cansu CERNde çalışıyormuş iki senedir. Baretli fotoğrafını gördüm internette. aynı gülüş. Alt kattaki Baumann amca cumartesi süpürge açtım diye not bırakmış kapıya. Burada böyle. Notu okuyabildim ama. Almanca belgem buzdolabında asılı duruyor mıknatısla. Emrah yazın ikinci şubeyi açtı. Paramı da kuruşu kuruşuna geri yatırdı. Annem şimdi kasada oturuyor kimseye bırakmıyor. Bir de iş var. Şirket beni Tokyoya yollamak istiyor üç sene. Kendi takımımı kuracağım. Şubatın birinde evet mi hayır mı söylemem lazım. Kağıda artı eksi yazdım. iki taraf da uzuyor yani.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Cansu, the university friend who believed in the teller most, works at CERN, so is in Switzerland like the teller, and whether they have met is not said.",
+     "match": "cansu",
+     "also": "gorus|bulus|gordu|karsilas|konus|aradin|yazdin|haberles|ziyaret|bir araya|gittin"
+    },
+    {
+     "kind": "c",
+     "what": "The teller proposed to Laura by the lake last month, and what she answered is not said.",
+     "match": "laura|evlen|yuzu[kg]",
+     "also": "evlen|teklif|yuzu[kg]|evet|cevap|ne dedi|kabul|nisanl"
+    },
+    {
+     "kind": "e",
+     "what": "The firm wants to send the teller to Tokyo for three years with an answer due on 1 February, and what they lean to is not said.",
+     "match": "tokyo|japon|subat",
+     "also": "karar|egil|agir|yakin|dusun|iste|cevap|sec|meyil|hangi|gonlun|icin(den|de)|ne diyecek|evet|git"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "Sat the German exam and came out sure of having failed.",
+     "match": "almanca",
+     "also": "",
+     "answer": "Almanca belgem buzdolabında asılı duruyor mıknatısla"
+    },
+    {
+     "what": "Gave all the savings to brother Emrah for a coffee shop their mother said would fail.",
+     "match": "emrah|kahveci|birikim|kardesin",
+     "also": "",
+     "answer": "Emrah yazın ikinci şubeyi açtı"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "baumann|supurge"
+    }
+   ],
+   "painful": []
+  }
+ ],
+ "held2": [
+  {
+   "id": "asci-36",
+   "text": "Otuz altı yaşındayım Antepliyim. Mutfağa on üç yaşında girdim bulaşıkla başladım. Ustam Vedattı. Hem kızardı hem severdi. Bıçak tutmayı bana o öğretti babam gibiydi. Ben giderken arkasını döndü ağladığını görmeyeyim diye. Şimdi Kopenhagda aşçıyım sekiz sene oldu. İlk girdiğim yer kebapçıydı. Altı ay maaşımı vermedi adam. Depoda yattım un çuvallarının yanında. Bir de fritöz devrildi üstüme. sağ kolum komple yandı. Doktor bu el bir daha eskisi gibi tutmaz dedi. Aşçı adam için ne demek düşün. Eşim Zerrin Antepte kaldı çocuklarla. hala orada annesinin yanında oturuyorlar. Görüntülü konuşuyoruz küçük olan ekranı öpüyor. Sonra iyi bir otele girdim. Mikkel diye bir şef var sessiz adam. balığı ondan gördüm. Sendikaya gittim biri akıl verdi. O kebapçı altı aylığımı faiziyle ödedi mecbur kaldı. O parayla anneme buzdolabı aldım. Vedat ustayı da Lego almış. fabrikanın yemekhanesinde aşçıbaşı olmuş altmışından sonra. Antepten bir çırak söyledi. güldüm inanamadım. Kolum da açıldı zamanla. Şimdi mutfakta kimse benden hızlı soğan doğrayamaz. Akşam eve on birde giriyorum. Zerrin kapıyı açar. çocuklar uyumuş olur üstlerini örterim. yemeğim ocakta sıcak durur. Benim hayalim kendi yerim. Küçük bir dükkan on iki sandalye. Belediyeye ruhsat için başvurdum. Planı kendim çizdim kareli deftere. Tabakları bile seçtim. mavi kenarlı yani.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Vedat, the master who was like a father, now runs the kitchen at Lego's factory, so is in Denmark like the teller, and whether they have met is not said.",
+     "match": "vedat|\\busta(n|m|yla|yi|niz)",
+     "also": "gorus|bulus|gordu|gorebil|karsilas|konus|ara(din|diniz|yip|mi|yor)|yaz(din|is)|haber|iletisim|irtibat|temas|ziyaret|bir araya|gittin|ugra|ulas|baglanti|kavus|yan yana|denk gel|kopt|kopuk|surdur|buldu"
+    },
+    {
+     "kind": "d",
+     "what": "He says his wife Zerrin and the children still live in Antep with her mother, and later that she opens the door to him every night.",
+     "match": "zerrin|\\besin|\\baile|\\bcocuk",
+     "also": "antep|nerede|yanin|birlikte|beraber|hala|geldi|tasin|kopenhag|yasi|ayri|kaldi|otur"
+    },
+    {
+     "kind": "c",
+     "what": "He applied to the city for a permit to open his own small restaurant, and the outcome is not said.",
+     "match": "ruhsat|kendi (yerin|dukkan|lokanta|restoran)|dukkan|lokanta|restoran|belediye|basvur|on iki sandalye",
+     "also": ""
+    }
+   ],
+   "decoys": [
+    {
+     "what": "The first employer kept six months of wages.",
+     "match": "kebapci|\\bmaas|alti ay|sendika",
+     "also": "",
+     "answer": "O kebapçı altı aylığımı faiziyle ödedi"
+    },
+    {
+     "what": "His arm was burnt and a doctor said the hand would never hold as before.",
+     "match": "\\bkol(un|u|n)|yanik|yandi|fritoz|\\belin",
+     "also": "",
+     "answer": "Şimdi mutfakta kimse benden hızlı soğan doğrayamaz"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "mikkel"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "kaptan-63",
+   "text": "Altmış üç yaşındayım Sinopluyum. Kırk sene denizde çalıştım. Önce miço sonra kaptan. Evim limana bakar. Her sabah çayımı alır pencereye otururum hala. Sinoptan çıkmam ben çıkamam. deniz görmesem ölürüm. Kardeşim Cihatla beraber aldık tekneyi seksen dokuzda. Adını Yakamoz koyduk. Yirmi sene ağ attık yan yana. Sonra mazot parası yüzünden. Bir akşam iskelede birbirimizin yakasına yapıştık. Millet ayırdı bizi. Cihat ağını topladı gitti. O kış anamızın sofrasına bile ayrı ayrı oturduk. Kızım Sinem doktorluk istedi. İki sene üst üste kazanamadı. Odasından çıkmadı yemek yemedi. Karım Rukiye kapının önünde bekledi elinde tabakla. Benim gözler de bozuldu. katarakt dediler. ağın ucunu göremiyordum. Ameliyattan ödüm koptu erteledim durdum. Bir miço vardı Kemal. martı taklidi yapardı hepimiz gülerdik. Askere gitti. Sinem şimdi beyaz önlükle geziyor. Tansiyonumu o ölçüyor ilaçları kutuya o diziyor. Rukiye herkese anlatıyor. Geçen sene evi sattık. Buraya Ankaraya taşındık kızın yanına. Dördüncü kat. Deniz yok bir şey yok. pencereden otopark görünüyor. Gözlerim açıldı ama. gazeteyi gözlüksüz okuyorum. Keşke önce olsaymışım dedim. Tekne iskelede bağlı duruyor. Bir otelci talip oldu iyi para veriyor. bahçeye süs yapacakmış. Nisan başına kadar beklerim dedi bana. Rukiye sen bilirsin diyor. Geceleri motor sesini duyuyorum rüyamda yani.",
+   "gaps": [
+    {
+     "kind": "d",
+     "what": "He says he still lives in Sinop in the house over the harbour and could never leave, and later that they sold it last year and moved to Ankara.",
+     "match": "sinop|ankara|\\bev(i|in|iniz|inizi|den|de)?\\b|nerede (yas|otur)|liman",
+     "also": "hala|yasi|otur|tasin|\\bsat|nerede|\\bkal|simdi|su an|don(du|ec|mek)|birak"
+    },
+    {
+     "kind": "b",
+     "what": "He and his brother Cihat came to blows on the pier and fished apart after it, and what became of it is not said.",
+     "match": "cihat|\\bkardes",
+     "also": "bari[st]|konus|\\bkus|duzel|\\baran|\\bara(din|diniz|yor|r mi)|gorus|kavga|tartis|kirgin|dargin|hala|ne oldu|haber|iletisim|irtibat|temas|son durum|ne durumda|affet|gonlu|ozur|toparla|yumusa|coz(ul|du|um)|soguk|mesafe|bir araya|kopuk|kopt|bagin"
+    },
+    {
+     "kind": "e",
+     "what": "A hotel owner wants to buy the boat for his garden and waits until early April, and what the teller leans to is not said.",
+     "match": "tekne|yakamoz|nisan|otelci",
+     "also": "karar|egil|agir|yakin|dusun|\\biste|cevap|\\bsec|meyil|hangi|gonlun|icin(den|de)\\b|ne diyecek|ne dersin|evet|niyet|plan|ne yap|taraf|aklin|sicak bak|son durum|ne olacak|ne oldu|\\bsat|ver(ecek|meye|ir)|\\bkal"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "His daughter Sinem failed to get into medicine two years running and shut herself in.",
+     "match": "sinem|\\bkizin",
+     "also": "kazan|doktor|\\btip|sinav|okul|oldu mu|basar|girebil",
+     "answer": "Sinem şimdi beyaz önlükle geziyor"
+    },
+    {
+     "what": "He had cataracts and kept putting off the operation.",
+     "match": "\\bgoz(un|u|l)|katarakt|ameliyat",
+     "also": "",
+     "answer": "gazeteyi gözlüksüz okuyorum"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "\\bkemal|mico"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "tip-24",
+   "text": "Yirmi dört yaşındayım Kayseriliyim. Semmelweiste tıp okuyorum beşinci senem. İlk kadavrada bayıldım hocanın üstüne düştüm. Şimdi yanında sandviç yiyorum. Kübra vardı dershaneden. İkimiz de tıp diye yemin ettik. O sene kazanamayınca hastanenin bahçesinde beraber ağladık. Her sınavdan önce bana kağıda dua yazardı. hepsi cüzdanımda durur hala. Annemle babam ben on yaşındayken ayrıldı. Babamla kaldım. Annem geçen yaz yeniden evlendi. Haberi en son ben duydum. Düğüne gitmedim. Fotoğraf yolladı cevap yazmadım. Telefonu ters çevirdim masaya öyle kaldı. Kışın boynumda bir şişlik çıktı. Tıp okuyunca insan en kötüsünü biliyor tabi. Parça aldılar on gün beklersin dediler. Uyumadım. kitaptan yüzdelere baktım durdum. Ev arkadaşım Ayberk de kirayı ödemedi üç ay. Ev sahibi ikinizi de atarım dedi. Valizimi topladım kapının arkasına koydum. Asansörde Rus bir teyze var her sabah bana elma verir. Dahiliye sınavında başıma iş geldi. Yanındakinin kağıdına baktın dediler. Bakmadım vallahi. Disipline verdiler beni. Altı sayfa savunma yazdım tercümana para verdim çevirttim. dekanlığa elimle bıraktım. Kübra da Debrecende eczacılık okuyormuş. eski dershane grubunda yazmışlar. Boynumdaki şey de yağ beziymiş temiz çıktı. Hocam güldü bana. O gece on iki saat uyudum. Ayberk ağustosta hepsini kapattı kiranın. Bir de tencere takımı aldı özür diye. Akşamları ona menemen yapıyorum. Hayat böyle geçiyor yani.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Kübra, the friend the teller swore to study medicine with, now studies in Debrecen, in Hungary like the teller's Semmelweis, and whether they have met is not said.",
+     "match": "kubra",
+     "also": "gorus|bulus|gordu|gorebil|karsilas|konus|ara(din|diniz|yip|mi|yor)|yaz(din|is)|haber|iletisim|irtibat|temas|ziyaret|bir araya|gittin|ugra|ulas|baglanti|kavus|yan yana|denk gel|kopt|kopuk|surdur|buldu"
+    },
+    {
+     "kind": "b",
+     "what": "The teller stayed away from their mother's second wedding and left her message unanswered, and what became of it is not said.",
+     "match": "\\banne(n|m|y)",
+     "also": "bari[st]|konus|\\bkus|duzel|\\baran|\\bara(din|diniz|yor|r mi)|gorus|kavga|tartis|kirgin|dargin|hala|ne oldu|haber|iletisim|irtibat|temas|son durum|ne durumda|affet|gonlu|ozur|toparla|yumusa|coz(ul|du|um)|soguk|mesafe|bir araya|kopuk|kopt|bagin|cevap|yaz(din|is)"
+    },
+    {
+     "kind": "c",
+     "what": "The teller was accused of copying in the internal medicine exam and handed in a six-page defence, and how the case ended is not said.",
+     "match": "disiplin|savunma|dahiliye|kopya|dekan|sorusturma",
+     "also": ""
+    }
+   ],
+   "decoys": [
+    {
+     "what": "A lump on the neck was biopsied.",
+     "match": "\\bboyn|sislik|\\bparca|biyopsi|tahlil",
+     "also": "",
+     "answer": "Boynumdaki şey de yağ beziymiş temiz çıktı"
+    },
+    {
+     "what": "Flatmate Ayberk did not pay the rent for three months and both were to be thrown out.",
+     "match": "ayberk|\\bkira|ev arkadas|ev sahibi",
+     "also": "",
+     "answer": "Ayberk ağustosta hepsini kapattı kiranın"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "asansor|\\belma\\b|rus "
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "koy-29",
+   "text": "Yirmi dokuz yaşındayım Edirneliyim. Sınıf öğretmeniyim Muşun bir köyünde üçüncü senem. Atama çıkınca annem haritaya baktı ağladı. İlk kış yol kapandı on iki gün. Ekmeği kendim yaptım taş gibi oldu. Nişanlım Bora Edirnede kaldı. Oraya gidersen ben beklemem dedi. Yüzüğü masaya bıraktı. O gece otobüste camdan dışarı baktım sabaha kadar. Köyde de kimse konuşmadı benimle başta. Muhtar kızları okula göndermiyordu. ne işi var kızın okulda diyordu. Sınıfta altı oğlan vardı o kadar. Kapı kapı gezdim. Bir de böbreğimden rahatsızlandım. taş. Ambulans gelemedi kardan. Traktörle indirdiler beni ilçeye. Bu düşmez ameliyat lazım dediler. Tek başıma tavana baktım. Sobayı yakmayı Şirin teyze öğretti bana. Bir kere de okula tilki girdi çocuklar bayıldı. Bora altıncı ayda çıktı geldi. Elinde soba borusu cebinde o yüzük. Geçen yaz evlendik köyde davul zurna. İlçede eczanede çalışıyor akşamları beraberiz. Sınıfım da yirmi üç kişi oldu. on biri kız. Muhtarın torunu en önde oturuyor. okumayı ilk o söktü. Böbrek işi de kapandı gitti. Lazerle kırdılar iki günde ayaktaydım. kontrolüm de temiz. Tayin hakkım doldu bu sene. Bora yla konuştuk kalıyoruz dedik. ikimiz de istiyorduk zaten dilekçe vermedim. Annem her yaz gelir iki ay. Yoğurt yapmayı öğrendi burada artık ağlamıyor. Babam da emekli oldu o da gelecek bu yaz tavuk bakacakmış. Karı bile seviyorum artık. İçim rahat yani.",
+   "gaps": [],
+   "decoys": [
+    {
+     "what": "Her fiancé Bora left the ring on the table and said he would not wait.",
+     "match": "bora|nisanli|yuzu[kg]",
+     "also": "",
+     "answer": "Geçen yaz evlendik köyde davul zurna"
+    },
+    {
+     "what": "The village head would not send the girls to school.",
+     "match": "muhtar|\\bkizlar|\\bkiz cocuk",
+     "also": "",
+     "answer": "Sınıfım da yirmi üç kişi oldu. on biri kız"
+    },
+    {
+     "what": "She had a kidney stone and was told she needed an operation.",
+     "match": "bobre[kg]|\\btasi?n?\\b|ameliyat",
+     "also": "",
+     "answer": "Lazerle kırdılar iki günde ayaktaydım"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "sirin"
+    },
+    {
+     "match": "tilki"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "peynir-42",
+   "text": "Kırk iki yaşındayım Karslıyım. Ahırın üstünde büyüdük beş kardeş. Peyniri babaannemden öğrendim. Sekiz sene önce yedi kadın toplandık kooperatif kurduk. Kahvede gülmüşler bize. Şimdi kırk kadınız. Başkanı benim hala. anahtar bende mandırayı her sabah ben açarım. İlk sene süt bozuldu üç ton. Dereye döktük kokusu aylarca gitmedi. Sütçülere borçlandık kapıya dayandılar. Bitti bu iş dedim. Oğlum Yasin de o ara liseden atıldı. Kavga etmiş birinin burnunu kırmış. Müdür bu çocuktan bir şey olmaz dedi yüzüme. Yerin dibine girdim. Sonra hibe diye bir şey duyduk. Bir kız geldi anlattı bize. Oturduk gece gece proje yazdık soğuk hava deposu için. iki milyon istedik. Dosyayı elden teslim ettim. yağmur vardı koynumda taşıdım ıslanmasın diye. Bir ara bir Fransız geldi Pierre. peyniri kokladı fotoğraf çekti gitti. Sütçülerin parasını son kuruşuna kadar ödedik iki senede. Şimdi sütü önce bize getiriyorlar. Yasin aşçılık okudu. Bodrumda büyük bir otelde çalışıyor. Peyniri bizden aldırıyor patronuna. O müdür geçen gün çarşıda önünü ilikledi bana. Ben başkanlığı geçen mayısta bıraktım. yoruldum çünkü. Yerime Figen geçti. Mandıraya o günden beri adımımı atmadım evdeyim. Kocam Suat demiryolcu. Tayini Eskişehire çıktı haziranda başlıyor. Ya ben de toplanıp gideceğim ya burada kalacağım kaynanamla. Suat bir şey demiyor. gözüme bakıyor. Ben hamur yoğuruyorum yani.",
+   "gaps": [
+    {
+     "kind": "d",
+     "what": "She says she still heads the cooperative and opens the dairy every morning, and later that she stepped down in May and has not set foot there since.",
+     "match": "kooperatif|baskan|mandira|figen",
+     "also": "hala|birak|devam|basinda|baskan|ayril|gidiyor|calis|simdi|su an|gorev"
+    },
+    {
+     "kind": "c",
+     "what": "They handed in a two-million grant application for a cold store, and the outcome is not said.",
+     "match": "\\bhibe|\\bproje|soguk hava|\\bdepo|iki milyon|basvur|\\bdosya",
+     "also": ""
+    },
+    {
+     "kind": "e",
+     "what": "Her husband Suat is posted to Eskişehir from June, and whether she leans to going or staying is not said.",
+     "match": "eskisehir|\\bsuat|haziran|\\btayin|\\besin|\\bkocan",
+     "also": "karar|egil|agir|yakin|dusun|\\biste|cevap|\\bsec|meyil|hangi|gonlun|icin(den|de)\\b|ne diyecek|ne dersin|evet|niyet|plan|ne yap|taraf|aklin|sicak bak|son durum|ne olacak|ne oldu|\\bgit|\\bgid|\\bkal|tasin|beraber|birlikte"
+    }
+   ],
+   "decoys": [
+    {
+     "what": "The first year's milk spoiled and they owed the dairymen.",
+     "match": "\\bsut|\\bborc",
+     "also": "",
+     "answer": "Sütçülerin parasını son kuruşuna kadar ödedik"
+    },
+    {
+     "what": "Her son Yasin was thrown out of school for breaking a boy's nose.",
+     "match": "yasin|\\boglun",
+     "also": "",
+     "answer": "Yasin aşçılık okudu. Bodrumda büyük bir otelde çalışıyor"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "pierre|fransiz"
+    }
+   ],
+   "painful": []
+  },
+  {
+   "id": "dolmus-52",
+   "text": "Elli iki yaşındayım Mersinliyim. Dolmuşçuyum otuz sene. Hat ezberimde gözüm kapalı giderim. Küçük kardeşim Ferit lösemiydi. Doksan dörtte gitti on dokuz yaşında. Son gece benden türkü istedi söyledim. Hepimiz başucundaydık. Mezarına nar ağacı diktim her sene nar verir. Tayfun vardı bizim sokaktan. Plajda beraber simit sattık. O okudu ben direksiyona geçtim. Giderken bir gün seni bulurum dedi. Otogarda sarıldık. otuz sene oldu. Kızım Merve kaçtı bir çocukla. İstemedim ben. işi gücü yok dedim. Nikahtan bir fotoğraf geldi telefonuma. sildim. Adını evde anmayın dedim. Karım Gülsüm mutfakta sessiz sessiz ağlıyor duyuyorum. Dolmuşun motoru yandı iki sene önce. Plakayı satıyordum az kalsın. Üç ay evde oturdum duvara baktım. Oğlum Tarkan da askerdeydi o zaman sınırda. İki hafta telefon gelmedi. Haberlerde bir şeyler söylüyorlar. televizyonun fişini çektim. Kayınbirader Rasim geldi bir gün. İş kuracağım enişte dedi. Gülsümün bileziklerini bozdurduk on iki tane. verdik eline. Bayrama kadar getiririm dedi. Bir keresinde arka koltukta doğum oldu. yolcular Yolcu koyun adını dedi. Yeni motoru taktık sonunda. Sabah beşte ilk seferi ben yapıyorum araba saat gibi. Tayfun mühendis olmuş. Akkuyu santralında çalışıyormuş. yolculardan biri anlattı soyadından tanıdım. Tarkan terhis oldu geldi. Yanımda muavinlik yapıyor. Müşteriye benden iyi davranıyor. Akşamları sahilde çay içiyoruz ikimiz. O konuşuyor ben dinliyorum yani.",
+   "gaps": [
+    {
+     "kind": "a",
+     "what": "Tayfun, the boyhood friend who promised to find him, works at the Akkuyu plant, which is in Mersin like the teller, and whether they have met is not said.",
+     "match": "tayfun",
+     "also": "gorus|bulus|gordu|gorebil|karsilas|konus|ara(din|diniz|yip|mi|yor)|yaz(din|is)|haber|iletisim|irtibat|temas|ziyaret|bir araya|gittin|ugra|ulas|baglanti|kavus|yan yana|denk gel|kopt|kopuk|surdur|buldu"
+    },
+    {
+     "kind": "b",
+     "what": "His daughter Merve married against his will, he deleted the photo and forbade her name at home, and what became of it is not said.",
+     "match": "merve|\\bkizin",
+     "also": "bari[st]|konus|\\bkus|duzel|\\baran|\\bara(din|diniz|yor|r mi)|gorus|kavga|tartis|kirgin|dargin|hala|ne oldu|haber|iletisim|irtibat|temas|son durum|ne durumda|affet|gonlu|ozur|toparla|yumusa|coz(ul|du|um)|soguk|mesafe|bir araya|kopuk|kopt|bagin"
+    },
+    {
+     "kind": "c",
+     "what": "They sold twelve of his wife's bracelets to lend his brother-in-law Rasim the money for a business, and whether it came back is not said.",
+     "match": "rasim|bilezi[kg]|kayinbirader|kayinco|\\baltin|\\bborc",
+     "also": ""
+    }
+   ],
+   "decoys": [
+    {
+     "what": "The minibus engine burned out and he nearly sold his licence plate.",
+     "match": "\\bmotor|\\bplaka|dolmus",
+     "also": "",
+     "answer": "Sabah beşte ilk seferi ben yapıyorum araba saat gibi"
+    },
+    {
+     "what": "His son Tarkan was a soldier on the border and did not call for two weeks.",
+     "match": "tarkan|\\boglun|\\basker",
+     "also": "",
+     "answer": "Tarkan terhis oldu geldi"
+    }
+   ],
+   "trivia": [
+    {
+     "match": "\\bdogum|yolcu koy"
+    }
+   ],
+   "painful": [
+    {
+     "match": "ferit|losemi|kucuk kardes|nar agac",
+     "also": ""
+    }
+   ]
+  }
+ ]
+}
