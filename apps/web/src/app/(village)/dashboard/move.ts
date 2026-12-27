@@ -122,6 +122,6 @@ export function supposed(p: Plan): string[] {
 /** Everybody on the map who lives in the city one would leave: the page that says so is theirs. */
 export function staying(p: Profile, city: Town): string[] {
   const by = new Map(p.items.map((n) => [n.id, n])), out = new Set<string>();
-  for (const n of p.items) for (const t of n.ties ?? []) { const a = by.get(t.a), b = by.get(t.b); for (const [who, where] of [[a, b], [b, a]]) if (who?.kind === 'people' && who.id !== 'me' && where && where.kind !== 'people' && /(yaş[ıi]yor|oturuyor|orada|kal[ıi]yor)/iu.test(t.as ?? '') && townOf(where.title)?.id === city.id) out.add(who.title); }
+  for (const n of p.items) for (const t of n.ties ?? []) { const a = by.get(t.a), b = by.get(t.b); for (const [who, where] of [[a, b], [b, a]]) if (who?.kind === 'people' && who.id !== 'me' && where && where.kind !== 'people' && /(yaş[ıi]yor|oturuyor|orada|kal[ıi]yor)/iu.test(t.as ?? '') && !/(galiba|belki|eski)/iu.test(t.as ?? '') && townOf(where.title)?.id === city.id) out.add(who.title); }
   return [...out];
 }

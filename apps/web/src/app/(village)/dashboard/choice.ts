@@ -7,6 +7,7 @@
 import { along, toward } from './asks';
 import { bits, clean, names, type Bit } from './hear';
 import { lower, type Item, type Profile } from './memory';
+import { inTurkish, shareOf } from './english';
 import { when } from './when';
 
 /** What a page can say of a choice. `want` is what the hours would go to, `back` that somebody cannot do what they had taken on, `did` that the teller has done some of it, `off` that it is called off. */
@@ -37,7 +38,7 @@ export function ways(c: Pick<Choice, 'now' | 'want'>): number[] {
 }
 
 // ─── What a sentence says of hours ───────────────────────────────────────────────────────────
-const ONES: Record<string, number> = { bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9 }, TENS: Record<string, number> = { on: 10, yirmi: 20, otuz: 30, kirk: 40, elli: 50, altmis: 60, doksan: 90 };
+const ONES: Record<string, number> = { bir: 1, iki: 2, uc: 3, dort: 4, dord: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9 }, TENS: Record<string, number> = { on: 10, yirmi: 20, otuz: 30, kirk: 40, elli: 50, altmis: 60, yetmis: 70, seksen: 80, doksan: 90 };
 const one = Object.keys(ONES).join('|'), ten = Object.keys(TENS).join('|'), N = `(?:\\d+(?:[.,]\\d+)?|yarim|ceyrek|(?:${ten})(?: (?:${one}))?|${one})`;
 /** An amount of time, with whatever ending stands on it. "Saat üçte" is not one, and neither is "üç saat sonra". */
 const SPAN = new RegExp(`(?<![a-z\\d.,])(?:(${N})(?: bucuk)?(?: ila | ile | |-))?(${N})( bucuk)? ?(saat|sa|dakika|dk)(?![a-z]*(?:te|ta) (?:bir|iki))([a-z]*)(?: (${N}) ?(?:dakika|dk)([a-z]*))?(?! (?:sonra|once|icinde|gec |erken|araligi))`);
@@ -48,6 +49,8 @@ export function span(t: string): Span | undefined {
   const m = SPAN.exec(t); if (!m) return; const unit = m[4][0] === 's' ? 60 : 1, part = m[3] ? 0.5 : 0, rest = m[6] ? num(m[6]) : 0, joined = !!m[1] && TENS[m[1]] !== undefined && ONES[m[2]] !== undefined, last = joined ? num(m[1]) + num(m[2]) : num(m[2]), high = Math.round((last + part) * unit + rest), before = m[1] && !joined ? num(m[1]) : NaN, two = before < last && before >= 1 && (last - before <= 3 || (unit === 1 && last - before <= 15));
   return { low: two ? Math.round((before + part) * unit) : high, high, end: m[6] ? m[7] : m[5], at: m.index, to: m.index + m[0].length };
 }
+/** Every length of time that stands in a text, in minutes. */
+export function minutesIn(text: string): number[] { const out: number[] = []; for (let t = inTurkish(flat(text)), s = span(t); s; s = span(t)) { out.push(s.high); t = ' ' + t.slice(s.to).trimStart(); } return out; }
 const has = (t: string, r: string) => new RegExp(`(?<![a-z\\d])(?:${r})(?![a-z\\d])`).test(t);
 const DATED = '(?:pazar|pazartesi|sali|carsamba|persembe|cuma|cumartesi)(?!a )\\w*|bugun\\w*|yarin\\w*|obur ?gun\\w*|hafta ?son\\w*|bu (?:aksam|gece|sabah|ogle\\w*)|ayin|(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)\\w*|(?:gun|hafta) sonra';
 const EVID = '(?:mis|mus)?', NOT = 'yok\\w*|vardi\\w*|olsa\\w*|olsaydi|varsa\\w*|lazimdi\\w*|gerekirdi\\w*|gerekiyordu\\w*|degil\\w*';
@@ -136,7 +139,7 @@ const SORT: Record<Pointed['sort'], Part> = { bos: 'capacity', is: 'need', istek
 export function counted(all: Pointed[], at: number): Hour[] {
   let on: number | undefined;
   return all.flatMap((x): Hour[] => {
-    const t = flat(x.said), s = span(t), part = SORT[x.sort], share = s ? undefined : has(t, ALL) || /(?:hepsi|tamam|tumu|butun)/.test(t) ? 1 : has(t, HALF) || /yaris/.test(t) ? 0.5 : undefined, gap = part === 'capacity' && !s ? between(t.replace(/ $/, ' bos ')) : undefined, w = x.when ? when(x.when, at) : undefined, day = w?.day ? new Date(w.at).setHours(0, 0, 0, 0) : undefined, kind = lower(x.what);
+    const t = inTurkish(flat(x.said)), s = span(t), part = SORT[x.sort], share = s ? undefined : shareOf(t) ? shareOf(t) : has(t, ALL) || /(?:hepsi|tamam|tumu|butun)/.test(t) ? 1 : has(t, HALF) || /yaris/.test(t) ? 0.5 : undefined, gap = part === 'capacity' && !s ? between(t.replace(/ $/, ' bos ')) : undefined, w = x.when ? when(x.when, at) : undefined, day = w?.day ? new Date(w.at).setHours(0, 0, 0, 0) : undefined, kind = lower(x.what);
     if ((part === 'capacity' || part === 'need' || part === 'travel') && !s && !gap) return []; if (part === 'taken' && !s && !share) return []; if (part === 'capacity') on = day ?? on;
     const way = part !== 'travel' ? undefined : /gidiş.*(dönüş|geliş)/u.test(kind) ? undefined : /dönüş|geliş/u.test(kind) ? ('back' as const) : /gidiş/u.test(kind) && all.some((y) => y.sort === 'yol' && y !== x && /^dönüş|^geliş/u.test(lower(y.what))) ? ('one' as const) : /gidiş/u.test(kind) ? ('one' as const) : undefined;
     return [{ part, min: gap ?? (s ? (part === 'capacity' ? s.low : s.high) : 0), quote: x.quote, ...(x.who ? { who: x.who } : {}), ...(x.what && part !== 'travel' && part !== 'capacity' ? { what: x.what } : {}), ...(share ? { share } : {}), ...(way ? { way } : {}), ...(day !== undefined ? { day } : {}) }];

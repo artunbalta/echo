@@ -21,10 +21,10 @@ export async function reading(type: Reading, body: any, ask: Ask): Promise<objec
   if (!body || typeof body.text !== 'string' || body.text.length > 9000) return null;
   const { text } = body as { text: string };
   if (type === 'anla') {
-    const { known, pairs, two, self, live, things } = body;
+    const { known, pairs, two, self, live, day, things } = body;
     // First who there is, and with that in hand what ties them.
     if (!Array.isArray(things)) return { things: await readThings(text, words(known, 160, 180), words(pairs, 120, 180), words(two, 120, 180), ask, typeof self === 'string' ? self.slice(0, 48) : '') };
-    const all = things.slice(0, 120).map((t: { name: unknown; as: unknown; sort: unknown; who: unknown }) => ({ who: typeof t.who === 'string' ? t.who.slice(0, 60) : undefined, name: String(t.name).slice(0, 90), as: words(t.as, 120, 180), sort: KINDS.find((k) => k === t.sort) })), seats = await readSeats(all, ask), ties = await readTies(text, all, words(two, 120, 180), ask, seats);
+    const all = things.slice(0, 120).map((t: { name: unknown; as: unknown; sort: unknown; who: unknown }) => ({ who: typeof t.who === 'string' ? t.who.slice(0, 60) : undefined, name: String(t.name).slice(0, 90), as: words(t.as, 120, 180), sort: KINDS.find((k) => k === t.sort) })), seats = await readSeats(all, ask), ties = await readTies(text, all, words(two, 120, 180), ask, seats, day === true);
     return { ties, seats, homes: await readHomes(text, all, seats, ask, typeof live === 'string' ? live.slice(0, 60) : '') };
   }
   if (type === 'soru') return text.trim() ? readAsked(text, ask) : null;

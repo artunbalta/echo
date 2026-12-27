@@ -89,7 +89,7 @@ export function dated(f: Found, at: number, open: { ids: string[]; about: string
   const news = f.news.flatMap(({ of, when: said, ...n }): News[] => {
     const o = open[of]; if (!o) return []; const t: { at?: number; clock?: true; loose?: string } = n.state === 'ertelendi' ? on(said, false, n.quote) : {}, row = { ...n, of: o.ids, about: o.about, ...(t.at !== undefined ? { at: t.at, ...(t.clock ? { clock: true as const } : {}) } : {}) };
     // "I could not go, they gave me the third": the same thing on another day, and not two things.
-    const again = n.state === 'oldu' ? -1 : plans.findIndex((p) => p.state === 'olacak' && p.at !== undefined && ['gorusme', 'takvim'].includes(p.sort) && near(bag(p.title, p.who), bag(o.about, p.who)) >= 0.6); if (again < 0) return [row];
+    const again = n.state === 'oldu' ? -1 : plans.findIndex((p) => p.state === 'olacak' && p.at !== undefined && ['gorusme', 'takvim'].includes(p.sort) && near(bag(p.title, p.who), bag(o.about, p.who)) >= (n.state === 'ertelendi' && t.at === undefined ? 0.5 : 0.6)); if (again < 0) return [row];
     const [p] = plans.splice(again, 1); return [{ ...row, state: 'ertelendi', at: p.at, ...(p.clock ? { clock: true as const } : {}) }];
   });
   return { plans, news };

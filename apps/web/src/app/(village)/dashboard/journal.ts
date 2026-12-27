@@ -205,9 +205,9 @@ export function comma(text: string, known: string[]) {
   return text.replace(new RegExp(`(?<![\\p{L}\\d])(${one}) (?=(${one})(?![\\p{L}\\d]))`, 'gu'), (m, a, b) => (a === b || whole.has(clean(a + ' ' + b)) ? m : a + ', '));
 }
 /** Where they live, as their story has it: an ordinary day says "here" and not where that is. */
-export function lives(p: Profile): string { const by = new Map(p.items.filter((n) => n.kind === 'places').map((n) => [n.id, n.title])); return (p.items.find((n) => n.story)?.ties ?? []).filter((t) => (t.a === me || t.b === me) && /(yaş|otur|taşın|yerleş)/i.test(t.as ?? '')).map((t) => by.get(t.a === me ? t.b : t.a)).filter((x): x is string => !!x && !!spot(x)).at(-1) ?? ''; }
+export function lives(p: Profile): string { const by = new Map(p.items.filter((n) => n.kind === 'places').map((n) => [n.id, n.title])); return (p.items.find((n) => n.story)?.ties ?? []).filter((t) => (t.a === me || t.b === me) && /(yaş|otur|taşın|yerleş)/i.test(t.as ?? '') && !/(acak|ecek|ist[ie]|düşün|galiba|belki|eski)/i.test(t.as ?? '')).map((t) => by.get(t.a === me ? t.b : t.a)).filter((x): x is string => !!x && !!spot(x)).at(-1) ?? ''; }
 /** The whole text read by the person's own computer, or nothing where there is no such reader. */
-export async function comprehend(text: string, signal: AbortSignal, known: string[], sofar: (u: Understood) => void, self = '', who: (name: string) => string = () => '', live = ''): Promise<Understood | null> {
+export async function comprehend(text: string, signal: AbortSignal, known: string[], sofar: (u: Understood) => void, self = '', who: (name: string) => string = () => '', live = '', day = false): Promise<Understood | null> {
   if (!reads()) return null;
   // Two names side by side may be two people, but not where that is somebody's whole name.
   const whole = new Set(known.map(clean)), both = (part: string) => pairs(part).filter((x) => !whole.has(clean(x)));
@@ -218,7 +218,7 @@ export async function comprehend(text: string, signal: AbortSignal, known: strin
     // Whoever is known goes along with who they are: "bizde" on an ordinary day is the company told about on the first.
     const { things } = (await ask({ text: part, known: [...new Map([...known.map((n) => [n, who(n)]), ...all.things.map((t) => [t.name, t.who ?? ''])] as [string, string][])].map(([n, w]) => (w ? `${n} (${w.replace(/[()]/g, '').slice(0, 90)})` : n)), pairs: both(part), two: both(part).filter((x) => apart(part, x)), self })) as Pick<Understood, 'things'>;
     for (const t of things) { const had = all.things.find((x) => x.name === t.name && x.sort === t.sort); if (had) { had.as = [...new Set([...had.as, ...t.as])]; had.who ||= t.who; } else all.things.push(t); }
-    sofar(all); const { ties, homes: h = [], seats: s = {} } = (await ask({ text: part, things, two: both(part).filter((x) => apart(part, x)), live })) as Pick<Understood, 'ties'> & { homes?: Home[]; seats?: Record<string, Spot> }; all.ties.push(...ties); homes = [...homes.filter((x) => !h.some((y) => y.who === x.who)), ...h]; Object.assign(seats, s); if (rest) sofar(all);
+    sofar(all); const { ties, homes: h = [], seats: s = {} } = (await ask({ text: part, things, two: both(part).filter((x) => apart(part, x)), live, day })) as Pick<Understood, 'ties'> & { homes?: Home[]; seats?: Record<string, Spot> }; all.ties.push(...ties); homes = [...homes.filter((x) => !h.some((y) => y.who === x.who)), ...h]; Object.assign(seats, s); if (rest) sofar(all);
   }
   return { ...all, homes, seats };
 }
@@ -325,7 +325,7 @@ export async function read(now: () => Profile, id: string, signal: AbortSignal, 
     };
     const wrote = await write(); if (signal.aborted) return;
     for (const job of jobs) {
-      const c = clear(job), read = await comprehend(c.text, signal, known, (u) => { if (again) return; const m = merge(all, plain(u, c.back)); save({ things: m.things, ties: [...m.ties, ...quick.ties] }, false); }, other ? '' : self, (n) => [whois(now(), n), work.get(n)].filter(Boolean).join('; '), live), more = read && plain(read, c.back);
+      const c = clear(job), read = await comprehend(c.text, signal, known, (u) => { if (again) return; const m = merge(all, plain(u, c.back)); save({ things: m.things, ties: [...m.ties, ...quick.ties] }, false); }, other ? '' : self, (n) => [whois(now(), n), work.get(n)].filter(Boolean).join('; '), live, !entry.story), more = read && plain(read, c.back);
       // No reader stands beside this page: what the rules see is all there is.
       if (!more) { save(dwell(quick), true); const p = now(); return put({ ...p, items: p.items.map((n) => (n.id === id ? { ...n, read: 0 } : n)) }); } all = merge(all, more); homes = [...homes.filter((h) => !more.homes?.some((x) => x.who === h.who)), ...(more.homes ?? [])]; Object.assign(seats, more.seats);
     }
