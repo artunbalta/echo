@@ -39,10 +39,11 @@ export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: 
           <ul>
             <li>{t('Everything in Pro, for everybody', 'Herkese Pro’nun hepsi')}</li>
             <li>{t('One memory for the company, with its departments and teams', 'Departmanları ve ekipleriyle tek bir şirket hafızası')}</li>
-            <li>{t('Say “Artun”, and it knows you mean Artun in Finance', '“Artun” de, finanstaki Artun’dan söz ettiğini bilsin')}</li>
-            <li>{t('Your own memory stays closed to everybody', 'Kendi hafızan herkese kapalı kalır')}</li>
+            <li>{t('Say “Ece”, and it knows you mean Ece in Finance', '“Ece” de, finanstaki Ece’den söz ettiğini bilsin')}</li>
+            <li>{t('Your own memory stays closed; you choose what the company hears', 'Kendi hafızan kapalı kalır, şirketin duyacağını sen seçersin')}</li>
           </ul>
-          <a className="btn plain" href="mailto:info@echovirtualworld.com?subject=Forenod">{t('Write to us', 'Bize yaz')} <Arrow /></a>
+          <Link className="btn plain" href="/dashboard?ornek#sirket">{t('See an example', 'Örneğe bak')} <Arrow /></Link>
+          <p className="note">{t('To open one for your company, write to', 'Şirketine açmak için yaz:')} <a href="mailto:info@echovirtualworld.com?subject=Forenod">info@echovirtualworld.com</a></p>
         </section>}
       </div>
       <p className="note">{t('One credit is one telling of up to seven minutes, understood from end to end.', 'Bir kredi, yedi dakikaya kadar bir anlatışın baştan sona anlaşılması.')}</p>

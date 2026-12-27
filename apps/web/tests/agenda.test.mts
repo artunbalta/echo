@@ -70,3 +70,15 @@ test('a row that points at the wrong sentence is put on the one that holds its w
   // One that is right stays, also where its time was said in the sentence before.
   assert.equal(spoken(['Cumartesi boş.', 'Kerem ile yemek yiyoruz.'], 2, 'Kerem ile yemek', 'cumartesi', 'Kerem'), 'Kerem ile yemek yiyoruz.');
 });
+
+test('what is still to come is asked after once it has been', async () => {
+  const { held, standing } = await import('../src/app/(village)/dashboard/asks.ts'), at = Date.parse('2026-12-27T09:00:00'), page = 'Lale ile toplantı yaptık, ayın dokuzunda çıkıyoruz. Cuma günü saat ikide müşteri sunumuna gireceğim. Salı günü denize girdim.', plans = [{ title: 'Müşteri sunumu', at: Date.parse('2027-01-01T14:00:00') }], on = (q: string) => { const t = held(q, page, plans, at); return t && new Date(t).toDateString(); };
+  assert.equal(on('Cuma günkü müşteri sunumu nasıl geçti?'), 'Fri Jan 01 2027');
+  assert.equal(on('Müşteri sunumu nasıl geçti?'), 'Fri Jan 01 2027');
+  assert.equal(on('Ayın dokuzunda sürüm çıktı mı?'), 'Sat Jan 09 2027');
+  assert.equal(on('Müşteri sunumuna hazır mısın?'), undefined, 'that can be asked before');
+  assert.equal(on('Salı günü denize kiminle girdin?'), undefined, 'told as something that has been');
+  assert.equal(on('Lale ile yeniden görüştün mü?'), undefined);
+  const p: any = { name: 'A', items: [{ id: 'g', kind: 'journal', title: '', text: '', links: [], at: '2026-12-27', asks: [{ id: 'q', text: 'Sunum nasıl geçti?', why: '', at, from: at + 5 }] }] };
+  assert.equal(standing(p, at).length, 0); assert.equal(standing(p, at + 6).length, 1);
+});

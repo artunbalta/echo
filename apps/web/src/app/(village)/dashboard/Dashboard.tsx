@@ -3,8 +3,12 @@ import { Diary } from './Diary';
 import { Say } from './Say';
 import { DESK, gives, type Gift, type Me } from '@/lib/desk/plans';
 import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell } from './account';
-import { glance, met, read as readEntry, READER, remembered, weave, withoutItem } from './journal';
-import { answer as answered, FEW, needed, standing } from './asks';
+import { glance, met, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
+import { about as inFirm, doing, place as placeOf, unitName } from '@/lib/desk/people';
+import { colleague, forWork, NOT, which, whose } from './mates';
+import { Firm, Words } from './Firm';
+import { useFirm } from './useFirm';
+import { answer as answered, FEW, needed, standing, toward } from './asks';
 import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
 import { You, type Spoken } from './You';
@@ -24,6 +28,7 @@ import dynamic from 'next/dynamic';
 import brand from '@/components/Site.module.css';
 import {
   BriefcaseBusiness,
+  Building2,
   GraduationCap,
   Shapes,
   Activity,
@@ -114,13 +119,14 @@ const Parallel: Lazy<typeof import('./Parallel').default> = dynamic(() => import
   loading: () => <div className="vLoading">Dünyalar kuruluyor…</div>,
 });
 const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
-type Page = Kind | 'graph' | 'sen' | 'game' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
+type Page = Kind | 'graph' | 'sen' | 'game' | 'sirket' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
 type Side = 'now' | 'notices' | 'detail' | 'ask' | 'saved' | 'history';
 const labels: Record<Page, string> = {
   ...kinds,
   graph: 'Grafik görünümü',
   sen: 'Sen',
   game: 'Dünyam',
+  sirket: 'Şirket',
   inbox: 'Gelen kutusu',
   metrics: 'Metrikler',
   all: 'Tüm kayıtlar',
@@ -135,6 +141,7 @@ const icons: Record<Page, LucideIcon> = {
   graph: Waypoints,
   sen: UserRound,
   game: Gamepad2,
+  sirket: Building2,
   inbox: Inbox,
   metrics: Activity,
   all: Database,
@@ -288,6 +295,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const el = useRef<HTMLDivElement>(null),
     noticeTimer = useRef(0),
     lent = useRef(false);
+  /** The company they are in, if any; whether there is a door to one for them. */
+  const { firm, own, invite, order, decline, look } = useFirm(acct, sample, know, () => open('sirket')),
+    office = !!firm || !!invite || (!!acct && !sample && (!!acct.company || acct.plan === 'company' || acct.plan === 'unlimited'));
+  const [passing, pass] = useState('');
+  useEffect(() => workWith(sample ? null : firm, own), [firm, own, sample]);
   const { seed, k, seaLevel, peakElevation, radiusKm, commons } = village,
     place = useRef({ seed, k, seaLevel, peakElevation, radiusKm, commons }).current;
   const items = p.items,
@@ -309,7 +321,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       : id === 'saved'
         ? items.filter((n) => p.saved.includes(n.id))
         : items.filter((n) => n.kind === id);
-  const count = (id: Page) => (id === 'metrics' || id === 'sen' ? null : id === 'inbox' ? notices.length : id === 'events' ? ahead(p, now).length : byPage(id).length);
+  const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : id === 'events' ? ahead(p, now).length : byPage(id).length);
   const connections = graphItems(p).reduce((s, n) => s + n.links.length, 0);
   function alertUser(text: string) {
     msg(text);
@@ -370,6 +382,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     }
     void wake();
     if (location.hash === '#sen') view('sen');
+    if (location.hash === '#sirket') open('sirket');
     if (location.hash === '#dunyam') {
       view('game');
       lent.current = true;
@@ -614,11 +627,17 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return true;
   }
   /** What it could not work out by itself; what a choice of theirs waits for comes first. */
-  const asks = sample || !may('asks') ? [] : [...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW);
+  const asks = sample || !may('asks') ? [] : [...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW);
+  /** Who somebody on their map is in the company, as they say it is. */
+  const meanFor = (item: string, who: string) => persist({ ...personal.current, team: { ...personal.current.team, [item]: who } }, false);
   /** What it asked to have cleared up, answered: kept with the question, where that came from, and not asked again. */
   function reply(id: string, said: string, src: Item['src']) {
     const a = asks.find((x) => x.id === id);
     if (!a || !said.trim()) return false;
+    if (a.pick) {
+      const who = firm && which(firm, own, items.find((n) => n.id === a.item)?.title ?? '', said);
+      return !!who && meanFor(a.item, who);
+    }
     const text = answered(a.text, said),
       ok = !a.item || personal.current.items.find((n) => n.id === a.item)?.story ? tellStory(text, src, true) : saveDiary(text, src);
     if (ok) persist({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.' + id]: Date.now() } }, false);
@@ -722,7 +741,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   useEffect(() => {
     el.current?.querySelector('.chosenTab')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [page]);
-  const tabList = Object.keys(labels) as Page[];
+  const tabList = (Object.keys(labels) as Page[]).filter((id) => office || id !== 'sirket');
   function nav(id: Page, amount = false) {
     return (
       <button key={id} className={'navItem ' + (page === id ? 'current' : '')} onClick={() => open(id)}>
@@ -807,10 +826,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       .filter((x) => x.s)
       .sort((a, b) => b.s - a.s)
       .map((x) => x.n);
-    const choices = items.filter((i) => i.kind === 'plays' && i.choice !== undefined);
+    const choices = items.filter((i) => i.kind === 'plays' && i.choice !== undefined),
+      there = firm && answer ? inFirm(firm, own, answer) : [];
     return (
       <div className="inside">
-        <p>Kişisel hafızanda ara veya oyun seçimlerini incele. Bu yanıtlar yerel kayıtlardan derlenir.</p>
+        <p>{firm ? 'Hafızanda ara ya da şirketten birini sor: “' + (firm.people.find((m) => m.id !== own)?.name.split(' ')[0] ?? 'Ece') + ' ne yapıyor?”' : 'Kişisel hafızanda ara veya oyun seçimlerini incele. Bu yanıtlar yerel kayıtlardan derlenir.'}</p>
         <form
           className="askForm"
           onSubmit={(e) => {
@@ -832,6 +852,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           />
           <button className="solid">Hafızada ara</button>
         </form>
+        {firm && there.map((x) => (
+          <section className="firmSays" key={x.title + x.under}>
+            <h3>{x.title}<small>{x.under}</small></h3>
+            {x.words.length ? <Words words={x.words} c={firm} now={now} /> : <p>Şirkete henüz bir şey söylememiş.</p>}
+          </section>
+        ))}
         <button className="rowItem" onClick={() => send('Oyun seçimlerim')}>
           Provalarda neyi seçtim?
           <ChevronRight />
@@ -862,8 +888,19 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       </div>
     );
   }
+  /** Their own unit, or the company where they sit in none: "Finans’a da", "Ürün’e de". */
+  const seatedIn = firm && (unitName(firm, firm.people.find((m) => m.id === own)?.unit ?? null) || firm.name),
+    team = seatedIn ? toward(seatedIn).replace(/([ae])$/, '$1 d$1') : '';
+  /** Whatever of a day is about work is laid ready on the company's page; it goes nowhere until they press there. */
+  function tellWork(text: string) {
+    pass(text);
+    open('sirket');
+  }
   function inspector(n: Item) {
-    const linked = [...neighbors(p, n), ...items.filter((x) => n.from?.includes(x.id) && !x.story)],
+    const mate = colleague(p, firm, own, n),
+      at = mate && ('one' in mate ? mate.one : 'maybe' in mate ? mate.maybe : null),
+      work = n.kind === 'journal' && !sample ? forWork(firm, own, n.text) : '',
+      linked = [...neighbors(p, n), ...items.filter((x) => n.from?.includes(x.id) && !x.story)],
       ties = tieWords(p),
       why = thoughts(p);
     return (
@@ -918,6 +955,21 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             </button>
           </div>
         ))}
+        {firm && at && mate && (
+          <section className="firmSays">
+            {'maybe' in mate ? <h3>{firm.name}: {at.name} mı?<small>{placeOf(firm, at)}</small></h3> : <h3>{firm.name}<small>{[at.name !== n.title && at.name, placeOf(firm, at)].filter(Boolean).join(' · ')}</small></h3>}
+            {'one' in mate && (doing(firm, at.id).length ? <Words words={doing(firm, at.id).slice(0, 3)} c={firm} now={now} /> : <p>Şirkete henüz bir şey söylememiş.</p>)}
+            {!sample && <div className="flexLine">{'maybe' in mate && <button className="solid" onClick={() => meanFor(n.id, at.id)}>Evet, o</button>}<button className="subtle" onClick={() => meanFor(n.id, NOT)}>Bu o değil</button></div>}
+          </section>
+        )}
+        {firm && mate && 'some' in mate && (
+          <section className="firmSays">
+            <h3>Şirkette hangisi?</h3>
+            {mate.some.map((m) => <button className="rowItem" key={m.id} disabled={sample} onClick={() => meanFor(n.id, m.id)}><span><strong>{m.name}</strong><small>{placeOf(firm, m)}</small></span></button>)}
+            {!sample && <button className="subtle" onClick={() => meanFor(n.id, NOT)}>Şirketten değil</button>}
+          </section>
+        )}
+        {work && <button className="subtle" onClick={() => tellWork(work)}><Building2 />{team} söyle</button>}
         {n.result && <p>{n.state === 'olmadi' ? 'Olmadı' : 'Ne oldu'} · “{n.result}”</p>}
         <div className="flexLine">
           {canPlay(n) && (
@@ -967,6 +1019,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         }}
         reset={() => dialog('reset')}
         leave={leave}
+        firm={firm && !sample ? { name: firm.name, open: () => open('sirket') } : undefined}
         move={async (mail, password) => {
           const r = await moveUp(mail, password, personal.current);
           if (typeof r === 'string') return r;
@@ -1006,6 +1059,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             write={(a, text) => put(a, text, 'El ile')}
             asks={asks}
             hush={(id) => persist({ ...p, deaf: { ...p.deaf, ['soru.' + id]: Date.now() } })}
+            choose={(a, who) => a.item && meanFor(a.item, who)}
             amend={(l, to) => persist(amend(personal.current, l, to), false)}
             rename={(id, name) => persist(rename(personal.current, id, name), false)}
             drop={(id) => persist(drop(personal.current, id), false)}
@@ -1063,6 +1117,28 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             return ok;
           }}
         />
+      );
+    if (page === 'sirket')
+      return (
+        ready && (
+          <Firm
+            key={sample ? 'ornek' : (firm?.id ?? 'yok')}
+            c={firm}
+            own={own}
+            now={now}
+            sample={sample}
+            invite={invite}
+            decline={() => {
+              decline();
+              if (!firm && !acct?.company) open('graph');
+            }}
+            order={order}
+            name={p.name}
+            words={passing ? { text: passing, used: () => pass('') } : null}
+            ask={() => panel('ask')}
+            look={look}
+          />
+        )
       );
     if (page === 'metrics') return <Metrics p={p} go={open} />;
     if (page === 'sources')
@@ -1144,7 +1220,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           <button title="Forenod’a sor" onClick={() => panel('ask')}>
             <MessageSquareText />
           </button>
-          {(['graph', 'sen', 'game', 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
+          {(['graph', 'sen', 'game', ...(office ? ['sirket'] : []), 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
             <button
               key={t}
               title={labels[t]}
@@ -1210,6 +1286,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               {nav('graph')}
               {nav('sen')}
               {nav('game')}
+              {office && nav('sirket')}
               {nav('inbox', true)}
               <a className="navItem" href="/dashboard/life">
                 <Film />
@@ -1364,7 +1441,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               entry={sample ? undefined : items.find((n) => n.id === recentDiary)}
               cards={mind.ahead?.cards.filter((c) => c.id === recentDiary) ?? []}
               more={() => panel('now')}
-              visible={!modal && page !== 'sen' && !(compact && (left || rightOpen))}
+              work={(() => {
+                const n = sample || !firm ? undefined : items.find((x) => x.id === recentDiary && x.kind === 'journal'),
+                  text = n && forWork(firm, own, n.text);
+                return text ? { label: team + ' söyle', go: () => tellWork(text) } : undefined;
+              })()}
+              visible={!modal && page !== 'sen' && page !== 'sirket' && !(compact && (left || rightOpen))}
               card={() => open('sen')}
               people={items.filter((n) => n.kind === 'people').length}
               names={() => vocabulary(personal.current)}
@@ -1423,6 +1505,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   asks={asks}
                   reply={(id) => {
                     open('sen');
+                    if (asks.find((a) => a.id === id)?.pick) return;
                     setAt(`soru.${id}`);
                     where.current = `soru.${id}`;
                     void mic.start();

@@ -19,8 +19,19 @@ async function whole(db: Back, id: string): Promise<Company | null> {
 }
 export async function companyOf(db: Back, p: Person): Promise<Company | null> { const c = p.company ? await whole(db, p.company) : null; return c && c.people.some((m) => m.id === p.id) ? c : null; }
 const mine = (p: Person, unit: string | null, role = ''): Mate => ({ id: p.id, name: p.name, unit, role, told: [] });
-export async function founded(db: Back, p: Person, name: string, units: string[]): Promise<Company> {
-  const id = fresh(), base: Root = { id, name, owner: p.id, code: fresh(), units: units.map((n) => ({ id: fresh(), name: n })) };
+/** More units, each inside of the one it was named under; a name that is there already is not made twice. */
+function grown(units: Unit[], more: { name: string; in?: string }[]): Unit[] {
+  const out = [...units], same = (a: string, b: string) => a.toLocaleLowerCase('tr-TR') === b.toLocaleLowerCase('tr-TR');
+  for (const u of more) {
+    const up = u.in ? (out.find((x) => same(x.name, u.in!) && !x.in) ?? out.find((x) => same(x.name, u.in!)))?.id : undefined;
+    if (out.length >= 80 || out.some((x) => same(x.name, u.name) && (x.in === up || !u.in)) || (up && above(out, up).length > 5)) continue;
+    out.push({ id: fresh(), name: u.name, ...(up ? { in: up } : {}) });
+  }
+  return out;
+}
+export async function founded(db: Back, p: Person, name: string, units: { name: string; in?: string }[]): Promise<Company> {
+  const made = grown([], units);
+  const id = fresh(), base: Root = { id, name, owner: p.id, code: fresh(), units: made };
   await save(db, root(id), base);
   await save(db, code(base.code!), { id });
   await save(db, page(id, p.id), { ...mine(p, null), lead: true });
@@ -36,7 +47,10 @@ export async function invited(db: Back, x: string): Promise<{ id: string; name: 
 export async function joined(db: Back, p: Person, x: string, unit: string | null, role: string): Promise<Company | 'dolu' | null> {
   const to = await invited(db, x);
   if (!to) return null;
-  if ((await db.list(folder(to.id))).length >= MOST) return 'dolu';
+  const there = await db.list(folder(to.id));
+  // Pressed twice, or come back to: they are in it already, with everything they told.
+  if (p.company === to.id && there.includes(p.id + '.json')) return whole(db, to.id);
+  if (there.length >= MOST) return 'dolu';
   if (p.company && p.company !== to.id) await left(db, p.company, p.id);
   await save(db, page(to.id, p.id), mine(p, to.units.some((u) => u.id === unit) ? unit : null, role));
   await db.change(p.id, { company: to.id, ...(p.plan === 'free' ? { plan: 'company' as const } : {}) });
@@ -48,6 +62,11 @@ export async function left(db: Back, id: string, who: string): Promise<void> {
   const base = await load<Root>(db, root(id)), rest = await db.list(folder(id));
   if (base && !rest.length) await db.drop([root(id), ...(base.code ? [code(base.code)] : [])]);
   else if (base?.owner === who) await save(db, root(id), { ...base, owner: rest[0].replace(/\.json$/, '') });
+}
+/** By their own press. A plan they had through it goes with it. */
+export async function parted(db: Back, p: Person): Promise<Person | null> {
+  if (p.company) await left(db, p.company, p.id);
+  return db.change(p.id, { company: null, ...(p.plan === 'company' ? { plan: 'free' as const } : {}) });
 }
 export async function told(db: Back, c: Company, p: Person, text: string, all: boolean): Promise<Company> {
   const own = c.people.find((m) => m.id === p.id)!, t: Told = { id: fresh(), text, at: Date.now(), unit: all || !own.unit ? null : own.unit };
@@ -66,10 +85,10 @@ export async function placed(db: Back, c: Company, by: Person, who: string, unit
   await save(db, page(c.id, who), { ...m, ...(who === by.id ? { name: by.name } : {}), unit: c.units.some((u) => u.id === unit) ? unit : null, role });
   return whole(db, c.id);
 }
-export async function arranged(db: Back, c: Company, by: Person, change: { add?: { name: string; in: string | null }; drop?: string; code?: boolean }): Promise<Company | null> {
+export async function arranged(db: Back, c: Company, by: Person, change: { add?: { name: string; in?: string }[]; drop?: string; code?: boolean }): Promise<Company | null> {
   if (by.id !== c.owner) return null;
   let units = c.units, now = c.code;
-  if (change.add && units.length < 80) units = [...units, { id: fresh(), name: change.add.name, ...(change.add.in && above(units, change.add.in).length && above(units, change.add.in).length < 5 ? { in: change.add.in } : {}) }];
+  if (change.add) units = grown(units, change.add);
   // What was inside of it is then inside of whatever it was in itself.
   if (change.drop) { const up = units.find((u) => u.id === change.drop)?.in; units = units.filter((u) => u.id !== change.drop).map((u) => (u.in === change.drop ? { id: u.id, name: u.name, ...(up ? { in: up } : {}) } : u)); }
   if (change.code) { now = fresh(); await save(db, code(now), { id: c.id }); if (c.code) await db.drop([code(c.code)]); }

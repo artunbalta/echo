@@ -28,7 +28,7 @@ export default function Start({ lang, way: first, token, invite }: { lang: Lang;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); if (busy) return;
     const f = new FormData(e.currentTarget), of = (k: string) => String(f.get(k) ?? '');
-    const body = way === 'up' ? { op: 'kayit', name: of('name'), mail: of('mail'), password: of('password') } : way === 'in' ? { op: 'gir', mail: of('mail'), password: of('password') } : way === 'lost' ? { op: 'unuttum', mail: of('mail') } : { op: 'yenile', token, password: of('password') };
+    const body = way === 'up' ? { op: 'kayit', name: of('name'), mail: of('mail'), password: of('password'), davet: invite?.code } : way === 'in' ? { op: 'gir', mail: of('mail'), password: of('password') } : way === 'lost' ? { op: 'unuttum', mail: of('mail') } : { op: 'yenile', token, password: of('password') };
     work(true); setBad('');
     try {
       const r = await fetch('/api/masa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), data = (await r.json().catch(() => ({}))) as { error?: string };

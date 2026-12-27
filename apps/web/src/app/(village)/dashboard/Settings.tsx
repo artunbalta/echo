@@ -1,6 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Check, Download, LogOut, Trash2 } from 'lucide-react';
-import { DESK, dollars, type Me } from '@/lib/desk/plans';
+import { COMPANIES, DESK, dollars, type Me } from '@/lib/desk/plans';
 import { tell } from './account';
 
 /** What went wrong, in a sentence somebody can do something with. */
@@ -13,13 +13,21 @@ export const WRONG: Record<string, string> = {
   baglanti: 'Bağlantı kurulamadı. Yeniden dene.',
   posta: 'E-posta adresini kontrol et.',
   kapali: 'Hesaplar şu an kapalı.',
+  davet: 'Bu davet artık geçerli değil. Yenisini iste.',
+  plan: 'Planında şirket kurmak yok.',
+  var: 'Zaten bir şirkettesin.',
+  dolu: 'Bu şirket dolu.',
+  yok: 'Artık bu şirkette değilsin. Sayfayı yenile.',
+  izin: 'Bunu şirketi yöneten yapabilir.',
+  eksik: 'Bir şey yaz.',
+  buyuk: 'Bu çok uzun. Kısaltıp yeniden dene.',
 };
-const said = (e: string) => WRONG[e] ?? 'Olmadı. Yeniden dene.';
+export const said = (e: string) => WRONG[e] ?? 'Olmadı. Yeniden dene.';
 /** What Pro adds, in the words of the desk. Only what is there. */
 export const PRO = ['Yirmi dünyanın hepsi, istediğine girip oynamak', 'Her yolun on yılı, sayılarıyla', 'Açıklanması gerekenler: önemli olanı sana sorar', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} kredi`];
 export const FREE = ['Ana kartın, günlüğün ve haritan', 'Takvim, görüşme ve hedeflerin kendiliğinden yazılır', 'Öneriler ve mühürlü tahminler', 'En olası üç dünyan, birincisine girip oynamak', `Ayda ${DESK.free.credits} kredi`];
 
-export function Settings({ me, know, local, sample, switchTo, name, rename, exportAll, reset, leave, move, company }: {
+export function Settings({ me, know, local, sample, switchTo, name, rename, exportAll, reset, leave, move, firm }: {
   me: Me | null;
   know: (me: Me) => void;
   /** The desk is on their own computer. */
@@ -34,7 +42,8 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
   leave: () => Promise<void>;
   /** From this computer into their account, by their own press. */
   move: (mail: string, password: string) => Promise<string>;
-  company?: ReactNode;
+  /** The company they are in. */
+  firm?: { name: string; open: () => void };
 }) {
   const [note, say] = useState<{ at: string; text: string } | null>(null), [busy, work] = useState(false), [sure, ask] = useState(false);
   const plan = me ? DESK[me.plan] : null, left = plan?.credits === null ? null : plan ? Math.max(0, plan.credits - me!.used) : null, day = new Date(), back = new Date(day.getFullYear(), day.getMonth() + 1, 1).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
@@ -82,7 +91,18 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
                   {line('pro')}
                 </div>
               )}
-              {company}
+              {firm ? (
+                <>
+                  <h2>Şirket</h2>
+                  <div className="plan"><strong>{firm.name}</strong><span>Şirket kişisel masanı görmez, yalnız oraya söylediklerini bilir.</span><button className="subtle" onClick={firm.open}>Şirketi aç</button></div>
+                </>
+              ) : COMPANIES && (me.plan === 'free' || me.plan === 'pro') && (
+                <div className="plan">
+                  <strong>Şirket<small> · kişi başı ayda {dollars(DESK.company.month)}</small></strong>
+                  <span>Şirketin tek bir hafızası olur. Ekibin kim ne yapıyor bilir, kişisel masalar kapalı kalır.</span>
+                  <a href={'mailto:info@echovirtualworld.com?subject=' + encodeURIComponent('Forenod şirket')}>Şirketin için yaz</a>
+                </div>
+              )}
               <h2>Şifre</h2>
               <form onSubmit={(e) => void send(e, 'sifre', (f) => ({ op: 'sifre', password: String(f.get('old')), fresh: String(f.get('fresh')) }), 'Değişti. Öbür cihazlardaki oturumların kapandı.')}>
                 <label>Şu anki<input name="old" type="password" autoComplete="current-password" required /></label>

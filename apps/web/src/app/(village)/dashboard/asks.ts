@@ -5,7 +5,8 @@
  */
 import { plainly, seat, spot, type Home, type Spot } from './atlas';
 import type { Item, Profile } from './memory';
-export type Ask = { id: string; text: string; why: string; at: number };
+import { when } from './when';
+export type Ask = { id: string; text: string; why: string; at: number; /** Not before then: what it asks after has yet to happen. */ from?: number; /** Where there are only so many answers, they are pressed: what each stands for, and how it reads. */ pick?: [string, string][] };
 /** `who` is whom it is about, so that nobody is asked about twice. */
 export type Own = Omit<Ask, 'at'> & { who: string };
 const GONE = /(?<!\p{L})(öl(dü|müş|ünce|üm|en(?!\p{L}))|vefat|rahmet|kaybett|kaybedince|mezar|toprağa|cenaze|başınız sağ|şehit|göçükte)/iu;
@@ -47,10 +48,18 @@ export function worth(q: string, seen: string, before: string[]): boolean {
   const n = q.split(/\s+/).length, known = ' ' + plainly(seen.replace(/['’]/g, ' ')) + ' '; if (!/\?$/.test(q) || (q.match(/\?/g) ?? []).length > 1 || n < 3 || n > 18 || q.length > 130) return false;
   const names = q.split(/\s+/).slice(1).map((w) => w.replace(/['’].*$/, '').replace(/[^\p{L}]/gu, '')).filter((w) => /^\p{Lu}/u.test(w)); return names.every((w) => known.includes(' ' + plainly(w))) && !before.some((b) => same(b, q));
 }
+/** "Cuma günkü sunum nasıl geçti?" is not asked before Friday is over. What the page tells of as still to come waits until it has been. */
+export function held(q: string, page: string, plans: { title: string; at?: number }[], now: number): number | undefined {
+  const flat = plainly(q.replace(/['’]/g, ' ')), past = /\b(gecti|oldu|nasildi)\b|(di|du|ti|tu)\w{0,3} (mi|mu)\b/.test(flat) || /(di|du|ti|tu)\w{0,2}\s*$/.test(flat), day = (t: number) => new Date(t).toDateString(), w = when(q, now); if (!past) return;
+  // The page tells it as something that has been: then its Friday is the last one.
+  const been = (s: string) => /(di|du|ti|tu)(m|n|k|niz|nuz|lar|ler)?\s*$/.test(plainly(s)), told = w?.day && w.at > now && page.split(/(?<=[.!?…])\s+|\n+/u).some((s) => { const x = when(s, now); return !!x && day(x.at) === day(w.at) && !been(s); });
+  if (told) return w.clock ? w.at + 36e5 : w.at + 6 * 36e5;
+  const plan = w ? undefined : plans.find((x) => x.at && x.at > now && plainly(x.title).split(' ').filter((t) => t.length > 3).every((t) => flat.includes(t.slice(0, 5)))); return plan?.at && plan.at + 36e5;
+}
 export const put = (list: { text: string; why: string; id?: string }[], at: number): Ask[] => list.map((x) => ({ id: x.id ?? 'u.' + plainly(x.text.replace(/['’]/g, ' ')).replaceAll(' ', '-').slice(0, 70), text: x.text, why: x.why, at }));
 /** What stands there now: not put away, not answered, the story first and then the newest page. */
-export function standing(p: Profile): (Ask & { item: string })[] {
-  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
+export function standing(p: Profile, now = Date.now()): (Ask & { item: string })[] {
+  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !((a.from ?? 0) > now) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
 }
 /** What the lives themselves lack: without an age or a field they are lived for six different people at once. */
 const LACK: Record<string, Omit<Ask, 'at'>> = { 'yaşın': { id: 'yas', text: 'Kaç yaşındasın?', why: 'Bilmediğim için on yılını farklı yaşlardan karışık yaşatıyorum.' }, 'okuduğun alan': { id: 'alan', text: 'Hangi bölümü okudun?', why: 'Bilmediğim için hayatlarını farklı alanlardan karışık yaşatıyorum.' } };

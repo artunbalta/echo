@@ -125,7 +125,7 @@ export function memory(): Back {
   const out = (p?: Person & { password: string }): Person | null => { if (!p) return null; const { password: _, ...rest } = p; return { ...rest }; };
   const by = (mail: string) => [...people.values()].find((p) => p.mail === tidy(mail));
   return {
-    async create(mail, password, name) { if (by(mail)) return 'taken'; const p = { id: randomUUID(), mail: tidy(mail), name, plan: 'free' as const, v: 0, asked: false, company: null, password }; people.set(p.id, p); return out(p); },
+    async create(mail, password, name) { if (by(mail)) return 'taken'; const p = { id: randomUUID(), mail: tidy(mail), name, /* To try a company with: `sirket@…` may found one. */ plan: tidy(mail).startsWith('sirket') ? ('company' as const) : ('free' as const), v: 0, asked: false, company: null, password }; people.set(p.id, p); return out(p); },
     async enter(mail, password) { const p = by(mail); return p?.password === password ? out(p) : null; },
     async person(id) { return out(people.get(id)); },
     async find(mail) { return out(by(mail)); },

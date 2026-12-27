@@ -4,7 +4,7 @@ import { readerOn } from '@/lib/desk/cloud';
 import { about, addressOf, answer, deskOf, hidden, whoIs, within } from '@/lib/desk/keep';
 import { post } from '@/lib/desk/letter';
 import { cookie, DAYS, seal, unseal } from '@/lib/desk/session';
-import { left } from '@/lib/desk/company';
+import { invited, left, MOST } from '@/lib/desk/company';
 
 /**
  * A desk of one's own (C151): signing up, coming in, going out, and what is changed of an account. One route, one word for what is
@@ -31,7 +31,9 @@ export async function POST(req: Request) {
     if (!name) return answer({ error: 'ad' }, 400);
     if (!mail) return answer({ error: 'posta' }, 400);
     if (!password) return answer({ error: 'kisa' }, 400);
-    if (!(await within(db, 'kayit', from, 12))) return answer({ error: 'yavas' }, 429);
+    // A whole office signs up from one address in one morning: whoever is called to a company is counted with that call.
+    const called = typeof body.davet === 'string' ? await invited(db, body.davet) : null;
+    if (!(await (called ? within(db, 'kayit-davet', called.id, MOST) : within(db, 'kayit', from, 12)))) return answer({ error: 'yavas' }, 429);
     const p = await db.create(mail, password, name);
     if (p === 'taken') return answer({ error: 'kayitli' }, 409);
     if (p === 'weak') return answer({ error: 'kisa' }, 400);

@@ -118,6 +118,12 @@ export default async function Page() {
               'Bir masada başkaları da vardır: arkadaşların, ailen. Onlar için söylediğin senin masanda kalır. Onlara haber verilmez, haklarında araştırma yapılmaz, başkasının masasıyla birleştirilmez.',
             )}
           </p>
+          <p id="company">
+            {t(
+              'If you join a company, it sees your name, your unit, what you do there and what you told it by your own press. It never sees your desk, and neither does whoever runs it. What you told a unit is heard by that unit, by those inside it and by those it is part of. You can take any of it back; leaving takes all of it back. When you speak of a colleague, their name, unit and work go to be read with your words, so that the right one is understood.',
+              'Bir şirkete katılırsan adını, birimini, orada ne yaptığını ve kendi basışınla söylediklerini görür. Masanı ne şirket görür ne de onu yöneten. Birimine söylediğini o birim, onun içindekiler ve bağlı olduğu birimler duyar. Söylediğini geri alabilirsin; ayrılınca hepsi silinir. Bir iş arkadaşından söz edince adı, birimi ve işi de sözlerinle birlikte okunmaya gider, doğru kişi anlaşılsın diye.',
+            )}
+          </p>
           <p>
             {t(
               'It is not locked against us: whoever runs the server could open it. We do so only if you ask us to, or if the law makes us. We don’t sell it and we don’t show you ads by it.',

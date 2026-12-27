@@ -40,8 +40,8 @@ function Said({ l, first, amend }: { l: Line; first: number; amend: (l: Line, to
   return <li><button title="Düzelt" onClick={() => type(l.text)}>{l.text}</button>{l.part > 0 && l.at - first > 6e5 && <small>{shortDate(new Date(l.at).toISOString())} ekledin</small>}</li>;
 }
 /** The card: on one side what does not change by the day, on the other the days. */
-export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, reading: read, hold: elsewhere, sample }: {
-  profile: Profile; line?: string; voice: Voice; /** Where what is being said will go. */ at: At; turn: (a: At) => void; say: (a: Spoken) => void; write: (a: Spoken, text: string) => boolean; /** What it could not work out by itself. */ asks: Ask[]; hush: (id: string) => void;
+export function You({ profile, line, voice, at, turn, say, write, asks, hush, amend, rename, drop, open, map, seals, again, choose, reading: read, hold: elsewhere, sample }: {
+  profile: Profile; line?: string; voice: Voice; /** Where what is being said will go. */ at: At; turn: (a: At) => void; say: (a: Spoken) => void; write: (a: Spoken, text: string) => boolean; /** What it could not work out by itself. */ asks: (Ask & { item?: string })[]; hush: (id: string) => void; /** One of the answers it holds out, pressed. */ choose: (a: Ask & { item?: string }, who: string) => void;
   amend: (l: Line, to: string) => void; rename: (id: string, name: string) => void; drop: (id: string) => void; open: (n: Item) => void; map: (n: Item) => void; seals: Opened[]; again: () => void; /** What is being read now. */ reading?: Item; /** They are speaking somewhere else on the desk. */ hold: boolean; sample: boolean;
 }) {
   const story = profile.items.find((n) => n.story), all = shelves(story), first = story?.parts?.[0]?.at ?? (Date.parse(story?.at ?? '') || 0), days = profile.items.filter((n) => n.kind === 'journal').sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
@@ -95,6 +95,7 @@ export function You({ profile, line, voice, at, turn, say, write, asks, hush, am
                   <li key={a.id}>
                     <div><b>{a.text}</b>{mic}{at !== `soru.${a.id}` && <button className="youHush" title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => hush(a.id)}><X /></button>}</div>
                     {a.why && <small>{a.why}</small>}
+                    {a.pick && <div className="youPick">{a.pick.map(([who, label]) => <button key={who} className="subtle" onClick={() => choose(a, who)}>{label}</button>)}</div>}
                     {fresh}
                   </li>
                 );

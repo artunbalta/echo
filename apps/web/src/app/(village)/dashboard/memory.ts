@@ -124,6 +124,8 @@ export type Profile = {
   /** Names they corrected, as they were heard and as they are; and what they said is not a thing at all. */
   fixes?: { from: string; to: string }[];
   not?: string[];
+  /** Who somebody on their map is in their company, where they said so themselves: a member's id, or '-' for nobody there (C152). */
+  team?: Record<string, string>;
 };
 export const me = 'me';
 export function empty(name: string): Profile {

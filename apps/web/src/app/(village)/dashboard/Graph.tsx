@@ -172,11 +172,14 @@ export function Graph({
   open,
   ask,
   selected,
+  centre = 'Ben',
 }: {
   profile: Profile;
   open: (n: Item) => void;
-  ask: () => void;
+  ask?: () => void;
   selected?: string;
+  /** What stands under the name in the middle. */
+  centre?: string;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const [size, resize] = useState([980, 810]),
@@ -251,7 +254,7 @@ export function Graph({
     <div className="graphArea">
       <svg
         ref={ref}
-        aria-label="Kişisel bağlantı haritası"
+        aria-label={centre === 'Ben' ? 'Kişisel bağlantı haritası' : centre + ' haritası'}
         className="graphSvg"
         viewBox={`0 0 ${w} ${h}`}
         onWheel={(e) => {
@@ -389,7 +392,7 @@ export function Graph({
                 )}
                 {hub && (
                   <text y="57" fontSize="10.6" textAnchor="middle" fill="#938e87">
-                    {item.id === me ? 'Ben' : 'Proje'}
+                    {item.id === me ? centre : 'Proje'}
                   </text>
                 )}
               </g>
@@ -461,7 +464,7 @@ export function Graph({
           <Scan />
         </button>
       </div>
-      <AskForenod ask={ask} />
+      {ask && <AskForenod ask={ask} />}
     </div>
   );
 }

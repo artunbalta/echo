@@ -53,6 +53,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
             </div>
             <div>
               <span>
+                {t('What a company sees', 'Şirket neyi görür')}
+                <small>
+                  {t(
+                    'Only what each person tells it by their own press. Not their desk, not even whoever runs the company.',
+                    'Yalnız herkesin kendi basışıyla söylediğini. Kimsenin masasını görmez, şirketi yöneten de görmez.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <div>
+              <span>
                 {t('Paying', 'Ödeme')}
                 <small>
                   {t(

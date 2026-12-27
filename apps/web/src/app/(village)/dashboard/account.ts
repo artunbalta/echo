@@ -59,9 +59,9 @@ export function flushAccount() { clearTimeout(wait); send(true); }
 /** Whatever is still waiting is sent, and it is known when it has gone. */
 export async function settleAccount() { clearTimeout(wait); send(); await busy; return !last; }
 
-/** One word to the account itself: a name, a password, going out. */
-export async function tell<T = { me: Me }>(body: object): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
-  try { const r = await fetch('/api/masa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body) }), data = await r.json().catch(() => ({})); return r.ok ? { ok: true, data: data as T } : { ok: false, error: String((data as { error?: string }).error ?? 'olmadi') }; } catch { return { ok: false, error: 'baglanti' }; }
+/** One word to the account itself: a name, a password, going out. `at` is the company beside it. */
+export async function tell<T = { me: Me }>(body: object, at: '' | '/sirket' = ''): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
+  try { const r = await fetch('/api/masa' + at, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body) }), data = await r.json().catch(() => ({})); return r.ok ? { ok: true, data: data as T } : { ok: false, error: String((data as { error?: string }).error ?? 'olmadi') }; } catch { return { ok: false, error: 'baglanti' }; }
 }
 /** From one's own computer into the account online, because its owner pressed for it: both are made one, and both places have it. */
 export async function moveUp(mail: string, password: string, p: Profile): Promise<{ profile: Profile } | string> {

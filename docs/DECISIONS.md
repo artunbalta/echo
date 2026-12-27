@@ -8726,3 +8726,39 @@ reads it, that it is not locked against us, and that closing an account deletes 
 **Found by walking the whole way with an invented person:** a meeting told in the past went missing now and then, because the small reader
 points at a sentence by its number and miscounts. A row is now put on the sentence that holds its time and its people. And "my advisor"
 was read as "I am an advisor".
+
+## C152 — A company has one memory, and everybody in it keeps their own
+
+**Asked for:** the same for a business. One memory for the company; everybody still has their own; departments are linked inside, and the
+smaller units inside of those; they know what the others do; and when somebody says a name, it is known that the one in finance is meant.
+
+**Two memories that never run into each other.** A desk stays its owner's, and neither the company nor whoever runs it can see it. The
+company knows who is in which unit, what they do there, and what somebody told it by their own press. After a day is told, whatever of it is
+about work is laid ready with one button ("tell Mobile too"); it is shown first, what they do not want said is rubbed out, and only then
+does it go. `lib/desk/people.ts` holds the rules, `lib/desk/company.ts` where it is kept: one file for the company, one for each person, so
+that two people speaking at once never write over each other.
+
+**Who hears what.** What was told to a unit is heard by that unit, by those inside of it and by those it is part of; what was told to
+everybody, by everybody. The one who runs it hears no more than anybody else in their place, and the page says who will hear before it is
+told. When a unit is taken away, what was said inside of it does not become everybody's. Whoever leaves takes what they said with them.
+
+**Which one is meant.** A whole name is its owner's. A first name that several have is whoever's unit or work the sentence speaks of; then
+whoever sits in the teller's own unit; and where nothing settles it, nobody is picked and it is asked, once, with the names to press. The
+teller is never meant by their own name: said by one Ece, "Ece sent the budget" is the Ece in finance. Before a page is read, such a name is
+written out whole, and what is quoted of it afterwards goes back into the teller's own words. What the calendar's reader took a sentence to
+be about counts as well, because it can know that from the sense where no single word says so.
+
+**Somebody from elsewhere is left alone.** A sister or a school friend with a colleague's name stays who they are. Where only the name
+says that somebody on the map is a colleague, it says "is this them?" and not that it is.
+
+**"What is Ece in finance doing?"** can be asked in the same place as everything else: what she told, and what others told of her.
+
+**Joining** is one link. Whoever is called gets all of Pro while they are in; it goes when they leave. An office signs up from one address in
+one morning, so whoever comes by an invitation is counted with that invitation and not with the address. Sixty people at most for now.
+$25 a person a month is a proposal, paying is not open, and a company is opened by writing to us.
+
+**Also mended:** a question about something still to come ("how did Friday's presentation go?") was asked the moment it was told of. It now
+waits until that day is over.
+
+**Checked by** `apps/web/tests/company.test.mts` and by walking four invented people, three of them called Ece, through founding, joining
+and telling with the real reader: the budget went to the Ece in finance, the client presentation to the one in sales.

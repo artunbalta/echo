@@ -14,8 +14,8 @@ export const DESK: Record<DeskPlan, { name: string; /** Cents a month; for a com
   company: { name: 'Şirket', month: 2500, credits: 500, worlds: 20, has: ['worlds', 'enter', 'roads', 'asks', 'apps'] },
   unlimited: { name: 'Sınırsız', month: 0, credits: null, worlds: 20, has: ['worlds', 'enter', 'roads', 'asks', 'apps'] },
 };
-/** Whether a company can be told of anywhere: only once there is one to open. */
-export const COMPANIES: boolean = false;
+/** Whether a company can be told of anywhere: only once there is one to open (C152). */
+export const COMPANIES: boolean = true;
 export const asPlan = (x: unknown): DeskPlan => (typeof x === 'string' && Object.hasOwn(DESK, x) ? (x as DeskPlan) : 'free');
 export const gives = (plan: DeskPlan, gift: Gift): boolean => DESK[plan].has.includes(gift);
 export const dollars = (cents: number): string => '$' + cents / 100;

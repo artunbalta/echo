@@ -31,6 +31,7 @@ export function Diary({
   example,
   middle,
   card,
+  work,
   people,
   names,
   talking,
@@ -64,6 +65,8 @@ export function Diary({
   example: () => void;
   /** On the map, where there is room to be asked in. */
   middle: boolean;
+  /** What of the day is about work, for the company they are in: shown there first, told only by their press. */
+  work?: { label: string; go: () => void };
   /** Everything of them on one page, where it is put right and added to. */
   card: () => void;
   people: number;
@@ -317,6 +320,7 @@ export function Diary({
               <div className="flexLine">
                 {(cards.length > 0 || entry.story) && <button onClick={more}>{entry.story ? 'Ne gördüm?' : 'Ne olur?'}</button>}
                 {entry.story && <button onClick={card}>Kartını aç</button>}
+                {work && <button onClick={() => { hide(entry.id); work.go(); }}>{work.label}</button>}
                 {!entry.story && <button onClick={() => show(entry)}>Günlüğü aç</button>}
                 {!entry.story && (
                   <button onClick={undo}>

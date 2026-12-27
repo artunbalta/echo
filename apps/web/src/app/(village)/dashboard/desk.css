@@ -1857,3 +1857,65 @@
 .forenodDesk .beginSteps li::before { content: counter(adim); width: 22px; height: 22px; border: 1px solid #f1c09e90; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #f1c09e; }
 .forenodDesk .beginNote { max-width: 34em; margin-top: 22px; font-size: 12.5px; line-height: 1.5; color: #a6a6a6; }
 .forenodDesk .beginNote a { color: #d6d6d6; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The company's memory (C152): the same page as one's own card, with a map of who sits where. */
+.forenodDesk .firm .youHead small svg { width: 13px; height: 13px; color: #f1c09e; }
+.forenodDesk .firmMap { position: relative; height: clamp(280px, 44vh, 430px); margin-bottom: 14px; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.forenodDesk .firmMap .graphArea { position: absolute; inset: 0; }
+.forenodDesk .firmMap .graphTools { display: none; }
+.forenodDesk .firm .youMain > section { padding-bottom: 9px; }
+.forenodDesk .firm section.inner { padding: 6px 0 4px 18px; border-left: 1px solid var(--edge); margin-left: 3px; }
+.forenodDesk .firm section.inner h2 { font-size: 15px; }
+.forenodDesk .firm section > header button { padding: 0; gap: 6px; justify-content: flex-start; }
+.forenodDesk .firm section > header button svg { width: 14px; height: 14px; color: #6f6f6f; }
+.forenodDesk .firm section > header button:hover h2, .forenodDesk .firm section > header button.on h2 { color: #f1c09e; }
+.forenodDesk .firm section > p { margin: 0 0 6px; font-size: 13.5px; color: #8a8a8a; }
+.forenodDesk .firmMates { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 22px; margin-bottom: 6px; }
+.forenodDesk .firmMate { display: grid; width: 100%; justify-content: start; align-content: start; justify-items: start; gap: 1px; padding: 6px 0; text-align: left; white-space: normal; min-width: 0; }
+.forenodDesk .firmMate b { font-size: 15px; font-weight: 500; color: #f1c09e; }
+.forenodDesk .firmMate b i { margin-left: 7px; font-style: normal; font-weight: 400; font-size: 12px; color: #a6a6a6; }
+.forenodDesk .firmMate span { font-size: 12.5px; color: #a6a6a6; }
+.forenodDesk .firmMate em { font-style: normal; font-size: 13.5px; line-height: 1.4; color: #d0d0d0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.forenodDesk .firmMate:hover b, .forenodDesk .firmMate.on b { color: #fff; }
+.forenodDesk .firmWord { position: relative; padding: 10px 0 11px; border-top: 1px solid #1c1c1c; }
+.forenodDesk .firmWord small { display: block; font-size: 12px; color: #a6a6a6; padding-right: 26px; }
+.forenodDesk .firmWord small b { font-weight: 500; color: #f1c09e; }
+.forenodDesk .firmWord p { display: block; margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; color: #e0e0e0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.forenodDesk .firmWord button { position: absolute; top: 6px; right: -6px; padding: 6px; color: #7c7c7c; }
+.forenodDesk .firmWord button:hover { color: #fff; }
+.forenodDesk .firmWord button svg { width: 13px; height: 13px; margin: 0; }
+.forenodDesk .firmWho > div { flex: 1; min-width: 0; padding-bottom: 8px; }
+.forenodDesk .firmWho small { color: #a6a6a6; font-size: 13px; }
+.forenodDesk .firmWho button { padding: 8px; color: #a6a6a6; }
+.forenodDesk .firmWho button:hover { color: #fff; }
+.forenodDesk .firmWho button svg { width: 15px; height: 15px; }
+.forenodDesk .firmTell { margin: 4px 0 14px; }
+.forenodDesk .firmTell textarea { width: 100%; padding: 9px 11px; border: 1px solid #3a3a3a; border-radius: 5px; background: #0c0c0c; font-size: 15px; line-height: 1.45; color: #fff; resize: vertical; }
+.forenodDesk .firmTell > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 7px; }
+.forenodDesk .firmTell > div > button:not(.solid):not(.sayMic) { padding: 0; min-height: 34px; color: #bdbdbd; }
+.forenodDesk .firmTell > div > button:not(.solid):not(.sayMic):hover { color: #fff; }
+.forenodDesk .firmTell > small, .forenodDesk .firmNote { display: block; margin: 7px 0; font-size: 12.5px; line-height: 1.45; color: #a6a6a6; }
+.forenodDesk .firmNote { color: #f1c09e; }
+.forenodDesk .firmDo p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: #a6a6a6; }
+.forenodDesk .firmLink { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.forenodDesk .firmLink input { flex: 1 1 240px; min-width: 0; padding: 8px 10px; border: 1px solid #3a3a3a; border-radius: 5px; background: #0c0c0c; font-size: 14px; color: #fff; }
+.forenodDesk .firmDo .youMore { display: inline-flex; gap: 7px; align-items: center; color: #a6a6a6; }
+.forenodDesk .firmDo .youMore svg { width: 14px; height: 14px; }
+.forenodDesk .firmSure { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 4px 0 12px; }
+.forenodDesk .firmSure p { flex: 1 1 100%; margin: 0; display: block; font-size: 13.5px; line-height: 1.5; color: #d0d0d0; }
+.forenodDesk .firm .youFix { margin: 2px 0 14px; display: grid; gap: 9px; }
+.forenodDesk .firm .youFix label, .forenodDesk .firmDoor label { display: grid; gap: 5px; font-size: 13px; color: #bdbdbd; }
+.forenodDesk .firm select, .forenodDesk .firmDoor select { width: 100%; padding: 8px 10px; border: 1px solid #3a3a3a; border-radius: 5px; background: #0c0c0c; font: inherit; font-size: 15px; color: #fff; }
+.forenodDesk .firmDoor form { display: grid; gap: 14px; justify-items: stretch; max-width: 460px; }
+.forenodDesk .firmDoor .solid { justify-self: start; }
+.forenodDesk .firmDoor .firmSay { display: flex; gap: 8px; align-items: center; } .forenodDesk .firmDoor .firmSay input { flex: 1; min-width: 0; }
+.forenodDesk .firmDoor .firmHeard { margin: -6px 0 0; font-size: 13px; color: #f1c09e; }
+.forenodDesk .firmSays { margin: 14px 0; padding: 12px 0 4px; border-top: 1px solid var(--edge); }
+.forenodDesk .firmSays h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; color: #fff; }
+.forenodDesk .firmSays h3 small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: #a6a6a6; }
+.forenodDesk .firmSays .firmWord:first-of-type { border-top: 0; }
+.forenodDesk .youPick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+@media (max-width: 929px) {
+  .forenodDesk .firmMap { height: 300px; } .forenodDesk .firm[data-side='gun'] .youDays { padding-top: 10px; } .forenodDesk .firmMates { grid-template-columns: 1fr; }
+  .forenodDesk .firmTell textarea, .forenodDesk .firmLink input, .forenodDesk .firm select, .forenodDesk .firmDoor select { font-size: 16px; } .forenodDesk .firmMate { padding: 9px 0; } .forenodDesk .firmWord button { top: 2px; padding: 10px; } .forenodDesk .firmTell > div > button, .forenodDesk .youPick button { min-height: 44px; }
+}
