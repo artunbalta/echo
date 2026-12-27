@@ -60,6 +60,8 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 
 Yirmi zor durum tek tek denendi (C169): tablo, ölçülenler ve yeniden koşma komutları `research/kabul/README.md` içinde. On dokuzu tutuyor. T09 (rakip ürününü incelemek) yapılmadı; rakip haberi izleyen bir parça yok.
 
+Masanın kısa bir anlatıdan ne anladığı 400 uydurma kayıtla ölçüldü (C171): `research/kayit400/`. Kapalı 280 kayıtta on altı eşiğin onu tuttu. En zayıf yer rüya, dizi ve düzeltilen ad; sonra bağlar ve sesten gelen yeni adlar.
+
 ## Bilinen sınırlar
 
 - Gerçek telefonda (iOS, Android) denenmedi; yalnız telefon genişliğinde tarayıcıda.

@@ -9164,3 +9164,17 @@ Three sources, in this order: their own words ("martta açıklanacak", also as a
 The list also holds for questions that already stood there. Something begun this very day is not asked after for a week.
 
 **Not known.** Whether the reader's months are right for places not on the list: seven invented pages were tried with the real reader, three times each, and one scholarship that answers in June was put in March. A month too early asks too soon, as before; a month too late asks later than it could. `tests/bekle.test.mts`; all 1,484 tests pass.
+
+## C171 — Four hundred short tellings: what the desk understands, and where it does not
+
+The founder's guide asks for a labelled exam of 400 short invented records, half in Turkish, a quarter in English, a quarter mixing the two (8). It is in `research/kayit400/`: how records are written and marked, the plan with sixteen bars, and what came out. 120 records were for practice and were read; 280 were kept shut, run once after the plan was committed, and only their totals were seen.
+
+**What practice found and what was changed.** English days and hours were hardly understood: "half five", "twenty to eight", "Friday'ki". They are now turned into the words the rules already know (`english.ts`), and compound Turkish hours with them ("altı kırkta", "beşe yirmi beş kala"). A plan on an English page was thrown away when its title came back in Turkish. A visit was written down as a place lived in. A name taken back ("Elif, sorry, Esra") was written, and so were people in dreams and series. A tie is now only what lasts.
+
+**What the shut half says.** Ten of the sixteen bars were met and six were not. People 93.5 (F1), places 90.8, the right day 98.4%, lengths 93.4, what became of a plan 92.8; without a model the rules alone get 63.6 for people and 44.1 for the calendar against 86.7. Not met: ties (72.6, the bar was 80), too much on the calendar (78.5% of what it writes, the bar was 80), ties on mixed pages 12.7 points behind Turkish, names heard wrongly in a clear voice (10.8%), people lost when it begins from the voice (13.4 points), and the traps.
+
+**The traps are the lesson.** What must not be written, a dream, a series, a name taken back, was written in 16.9% of the practice traps before the changes, in 5.6% after them, and in 24.2% on the shut half: 20 of 45 for dreams, series and jokes, 15 of 29 for names taken back. The changes had learned the practice sentences and not the thing itself. More patterns will not do it. The next try is a separate look at what was written, asking whether it is so in the teller's own life, measured on new records.
+
+**What follows from it, none of it built yet.** Suggestions must stop leaning on a tie as if it were certain. A new name that comes from the voice has to stop once and ask whether it was heard right. The desk keeps no sum of money that was said. What it writes on the calendar can be taken off, as before.
+
+**Not known.** The records are invented, the marks were made by the same kind of AI that made the records and were not checked by a person, and the voices are the computer's. A second marker agreed almost entirely (98 to 100), which shows that the rules are clear and not that the marks are right. Nothing here is said of real people, and no figure is shown in the desk. All 1,494 tests pass.
