@@ -8925,3 +8925,37 @@ Where the picture cannot be drawn, or is taken away in the middle, the same days
 who flies. The weather is nobody's measurement. It was tried at the width of a telephone on this computer, and not on a telephone in the hand. Moves are heard by rule, tried on sentences we wrote.
 
 **Checked by** `tests/tasinma.test.mts`, and in a browser: from the diary to the new door and back, 120 quick changes with the count of textures and shapes steady after the first twenty, 60 pictures a second on a Mac, and the picture taken away in the middle.
+
+## C160 — Official pages are watched, by leave, and what could not be seen is said
+
+Eight pages of GOV.UK are looked at: five visas, the list of changes to the immigration rules, and the two pages that say this may be done. It is stage 8 of the founder's guide:
+watching by leave, telling one kind of change from another, and one piece of news staying one.
+
+**Leave comes first** (`izin.ts`). Each source has its own record: whose it is, the only addresses there that are asked for, its terms, when they were read, when they must be read again, and what may be done, each thing by itself.
+What is not known is not done. GOV.UK writes that it may be read by machine and used again with its name on it, and those two sentences are themselves looked at every week: when one is gone, everything that rests on it stops.
+UKRI, which the guide proposes, gives its content for non-commercial use only, so it stays in the list with a no. The Oxford group's terms have not been read, so it is not looked at.
+
+**One door** (`getir.ts`). Only https, only a name on the list, only a path on the list, only where the name stands for public addresses. It is never sent on from there, reads the publisher's own rules at the door, stops at
+2 MB and ten seconds, and asks for at most 200 things a day. It says it is a machine, and not whose. No address comes from a page, a model or a diary, and nothing in the folder can reach a desk.
+The name is looked up before the page is asked for and once more by the machine itself; between the two it could in theory change. Only our own list can name a host, so this is accepted.
+
+**It is the sentence that is followed, not the page** (`resmi.ts`, `official.ts`). About fifteen sentences are read by their own wording. How long a graduate visa lasts stands on two of the pages and the health charge on three of them: a change
+is one piece of news with its pages under it, and pages of one publisher are one voice. If two pages still differ after two days, both are told and neither is chosen.
+A page written anew that comes to the same is not news. A price seen once waits for a second look. A paper put up again, or years old, is not a new one. A sentence that is gone is said to be gone, and what it said before stands.
+
+**Only for whom it changes something.** Who it touches is worked out in the browser from their own words. A master's student who wants to stay hears that the graduate visa goes from two years to eighteen months on the 1st of January 2027;
+a doctoral student, whose three years do not change, hears nothing. In Turkish the word for a visa is also the word for a midterm, and somebody else's visa is not theirs. Whether they may have one is never said.
+
+**What was not seen is seen.** Under the news stands how many pages were read, which could not be reached, since when, and for which countries we look nowhere. A card is as fresh as its oldest line.
+The publisher keeps a diary of the rule changes it puts up, and we are held to it: published, seen, missed, and how late. Where words changed in a part we do not read, that is counted too.
+
+**Nobody keeps a clock for it.** When a desk is opened and a page is due, it is looked at after the answer has gone out, once for everybody. The plan we are on allows a schedule only once a day, and this needs none; the price is that on a day when nobody comes nothing is looked at,
+and that shows as a gap. It is kept as one private file beside the desks: no migration. It is open on the live site and closed everywhere else (`FORENOD_DISARI`).
+
+**Measured** (`research/kapsam`): twelve years of the publisher's diary played back. All 60 papers in it are seen; the middle one 2.8 hours late when looked at every six hours, 8.5 when a desk is opened once a day. How often a look fails and when desks are opened were supposed, not measured.
+The live catch and delay have not been measured yet.
+
+**What this does not do yet:** it does not read what a rule change says, only that there is one. No prices, jobs, funds or start-ups are watched, and no country but the United Kingdom. Nobody is written to when a source breaks; it shows on the desk. A visa is heard by rule, tried on sentences we wrote.
+It is not lived in the village: it is a card. The two assessors and the four weeks the guide asks for have not happened.
+
+**Checked by** `tests/kapsam.test.mts` on the saved pages, without a network, and once against the real ones through the same door.

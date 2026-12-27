@@ -10,29 +10,33 @@ import type { Profile } from './memory';
 // ─── What is watched ─────────────────────────────────────────────────────────────────────────
 export type May = 'allowed' | 'denied' | 'unknown';
 /** Each thing that may be done with a source is allowed on its own. What is not known is not done. */
-export type Policy = { sourceId: string; publisher: string; origin: string; url: string; may: Record<'fetch' | 'extract' | 'keep' | 'show' | 'digest' | 'share' | 'model', May>; terms: string; notice?: string; reviewed: string; next: string; /** Hours between two looks. */ every: number; version: number };
+export type Policy = { sourceId: string; publisher: string; origin: string; url: string; may: Record<'fetch' | 'extract' | 'keep' | 'show' | 'digest' | 'share' | 'model', May>; terms: string; notice?: string; reviewed: string; next: string; /** Hours between two looks. */ every: number; version: number; /** The only addresses there that are ever asked for. */ paths?: string[]; format?: 'govuk.vize' | 'govuk.duyuru' | 'govuk.izin'; /** The pages that say this may be done. When the words are gone from there, this is not looked at either. */ rests?: string[]; /** Why it is not looked at. */ why?: string };
 /** Who or what it is about: every name it goes by, and what it is concerned with. */
 export type Entity = { id: string; name: string; names: string[]; topics: string[]; region: string; what: string };
-export type Fields = { onsiteDays?: number; /** A day, or a day and an hour where one is given: no midnight is made up. */ deadlineAt?: string; status: 'open' | 'withdrawn' };
-export type Field = keyof Fields;
-export type Version = { n: number; publishedAt: string | null; observedAt: string; knownAt: string; /** The look before this one: where no time is given it changed somewhere between the two. */ seenBefore: string | null; fields: Fields; /** The words each was read from. */ said: Partial<Record<Field, string>>; originId: string };
-export type Check = { at: string; result: 'new' | 'same' | 'failed' | 'parser' | 'denied'; why?: string };
-export type Source = { policy: Policy; entity: Entity; versions: Version[]; checks: Check[]; etag?: string; modified?: string; /** Not before this: the publisher asked for it, or it has failed too often. */ wait?: string };
-export type Change = { field: Field; unit?: string; oldValue: string | null; newValue: string | null };
+export type Fields = { onsiteDays?: number; /** A day, or a day and an hour where one is given: no midnight is made up. */ deadlineAt?: string; status: 'open' | 'withdrawn'; /** What an official page says, line by line, each by its own name (`official.ts`). */ facts?: Record<string, string> };
+export type Field = Exclude<keyof Fields, 'facts'>;
+export type Version = { n: number; publishedAt: string | null; observedAt: string; knownAt: string; /** The look before this one: where no time is given it changed somewhere between the two. */ seenBefore: string | null; fields: Fields; /** The words each was read from. */ said: Record<string, string>; originId: string; /** We began to read it another way: what differs from before is ours and not theirs. */ base?: true };
+export type Check = { at: string; result: 'new' | 'same' | 'failed' | 'parser' | 'denied'; why?: string; /** Lines that could not be found this time; what they said before still stands. */ lost?: string[]; /** Parts whose words changed where nothing of ours is read. */ touched?: string[] };
+export type Source = { policy: Policy; entity: Entity; versions: Version[]; checks: Check[]; etag?: string; modified?: string; /** Not before this: the publisher asked for it, or it has failed too often. */ wait?: string; /** What each part of the page looked like, as a number: the words are not kept. */ marks?: Record<string, string>; /** The way of reading it was last read with. */ readBy?: number; /** What the publisher itself says it published, and when: what we saw is held against it. */ log?: Told[] };
+export type Told = { at: string; no?: string; day?: string };
+export type Change = { field: string; unit?: string; oldValue: string | null; newValue: string | null };
 export type WorldEvent = {
-  eventId: string; version: number; eventType: 'conditionChanged' | 'deadlineMoved' | 'withdrawn' | 'reopened'; entityIds: string[]; topics: string[]; region: string; sourceId: string; sourceUrl: string; publishedAt: string | null; observedAt: string; knownAt: string; validFrom: string | null; validTo: string | null; expiresAt: string; asOf: string; status: 'verified' | 'stale'; changes: Change[];
+  eventId: string; version: number; eventType: 'conditionChanged' | 'deadlineMoved' | 'withdrawn' | 'reopened' | 'ruleChanged'; entityIds: string[]; topics: string[]; region: string; sourceId: string; sourceUrl: string; publishedAt: string | null; observedAt: string; knownAt: string; validFrom: string | null; validTo: string | null; expiresAt: string; asOf: string; status: 'verified' | 'stale'; changes: Change[];
   evidence: { evidenceId: string; sourceId: string; sourceUrl: string; sourceVersion: number; previousSourceVersion: number; locator: string; originId: string; observedAt: string; knownAt: string }[]; supersedesVersion: number | null; policyVersion: number;
 };
 const ms = (s: string) => Date.parse(s), DAY = 864e5;
 /** What was known of it at a moment, and never what was learned later. */
 export const known = (s: Source, at: number): Version[] => s.versions.filter((v) => ms(v.knownAt) <= at);
 const say = (v: Fields, f: Field): string | null => (v[f] === undefined ? null : String(v[f]));
-export function changes(was: Fields, now: Fields): Change[] { return (['onsiteDays', 'deadlineAt', 'status'] as const).filter((f) => say(was, f) !== say(now, f)).map((field) => ({ field, ...(field === 'onsiteDays' ? { unit: 'dayPerWeek' } : {}), oldValue: say(was, field), newValue: say(now, field) })); }
+export function changes(was: Fields, now: Fields): Change[] {
+  const a = was.facts ?? {}, b = now.facts ?? {}, rules = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((f) => a[f] !== b[f]).map((field) => ({ field, oldValue: a[field] ?? null, newValue: b[field] ?? null }));
+  return [...(['onsiteDays', 'deadlineAt', 'status'] as const).filter((f) => say(was, f) !== say(now, f)).map((field) => ({ field, ...(field === 'onsiteDays' ? { unit: 'dayPerWeek' } : {}), oldValue: say(was, field), newValue: say(now, field) })), ...rules];
+}
 /** Everything that happened to it, as it was known at `at`. One change is one event, however often it is looked at. */
 export function events(s: Source, at: number): WorldEvent[] {
   const all = known(s, at), look = s.checks.filter((c) => ms(c.at) <= at && (c.result === 'same' || c.result === 'new')).at(-1), fresh = look ? ms(look.at) + 3 * DAY : 0;
   return all.slice(1).map((v, i) => {
-    const was = all[i], c = changes(was.fields, v.fields), of = (f: Field) => c.some((x) => x.field === f), type = of('status') ? (v.fields.status === 'withdrawn' ? 'withdrawn' : 'reopened') : of('onsiteDays') ? 'conditionChanged' : 'deadlineMoved';
+    const was = all[i], c = changes(was.fields, v.fields), of = (f: Field) => c.some((x) => x.field === f), type = of('status') ? (v.fields.status === 'withdrawn' ? 'withdrawn' : 'reopened') : of('onsiteDays') ? 'conditionChanged' : of('deadlineAt') ? 'deadlineMoved' : 'ruleChanged';
     return { eventId: `${s.policy.sourceId}.${v.n}`, version: 1, eventType: type, entityIds: [s.entity.id], topics: s.entity.topics, region: s.entity.region, sourceId: s.policy.sourceId, sourceUrl: s.policy.url, publishedAt: v.publishedAt, observedAt: v.observedAt, knownAt: v.knownAt, validFrom: null, validTo: null, expiresAt: new Date(fresh).toISOString(), asOf: new Date(at).toISOString(), status: fresh > at ? 'verified' : 'stale', changes: c, evidence: c.map((x) => ({ evidenceId: `${s.policy.sourceId}.${v.n}.${x.field}`, sourceId: s.policy.sourceId, sourceUrl: s.policy.url, sourceVersion: v.n, previousSourceVersion: was.n, locator: x.field, originId: v.originId, observedAt: v.observedAt, knownAt: v.knownAt })), supersedesVersion: null, policyVersion: s.policy.version };
   });
 }
@@ -45,7 +49,7 @@ const DAYS: [RegExp, (m: RegExpExecArray) => number][] = [
   [new RegExp(`haftada (?:en fazla |en cok |ancak |sadece |yalniz(?:ca)? |anca |tas catlasa )?(${N})(?: gun(?:den)?)?(?: fazla\\w*)? .*?\\b${CAN}`), (m) => num(m[1])], [new RegExp(`(?:en fazla|en cok) haftada (${N}) gun\\w* .*?\\b${CAN}`), (m) => num(m[1])],
   [new RegExp(`\\bher gun .*?\\b${ABLE}`), () => 5], [/\b(?:hic|asla) .*?\b(?:gidemem|gelemem|gidemiyorum)|\b(?:sadece|yalniz(?:ca)?|ancak) uzaktan .*?\w*(?:abilir|ebilir)\w*/, () => 0],
 ];
-const own = (p: Profile, at: number) => p.items.filter((n) => (n.kind === 'journal' || n.story) && n.src !== 'Oyun' && !n.derived && (Date.parse(n.at) || 0) <= at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+export const own = (p: Profile, at: number) => p.items.filter((n) => (n.kind === 'journal' || n.story) && n.src !== 'Oyun' && !n.derived && (Date.parse(n.at) || 0) <= at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 /** How many days a week they can be somewhere. The last they said of it holds; a day's plan or a habit is not a limit. */
 export function limit(p: Profile, at: number): (Quote & { days: number }) | undefined {
   let out: (Quote & { days: number }) | undefined; for (const g of own(p, at)) for (const b of bits(g.text)) for (const [r, of] of DAYS) { const m = r.exec(b.t); if (!m || (!/uzaktan/.test(m[0]) && !new RegExp(`\\b${THERE}`).test(b.t))) continue; out = { days: of(m), quote: b.raw, page: g.id, at: Date.parse(g.at) }; break; } return out;
@@ -65,7 +69,7 @@ export const fits = (v: Fields, days: number | undefined): boolean | undefined =
 export type Review = { source: Source; event: WorldEvent | null; what: 'acildi' | 'kapandi' | 'cekildi' | 'tarih' | 'sigmiyor'; now: Version; was?: Version; days?: number; road: Road; limit?: Quote & { days: number }; instead?: Quote; score: number; /** When it was last seen for certain, and whether the last look failed. */ seen: number; missed: boolean };
 /** What it means for this one person, or nothing. Whoever it changes nothing for hears nothing of it. */
 export function review(p: Profile, s: Source, at: number): Review | null {
-  if (s.policy.may.show !== 'allowed') return null; const all = known(s, at), now = all.at(-1), r = road(p, s.entity, at); if (!now || !r || r.state === 'birakti' || (p.deaf?.['olay.' + s.policy.sourceId + '.' + now.n] ?? 0) > 0) return null;
+  if (s.policy.may.show !== 'allowed' || s.policy.format) return null; const all = known(s, at), now = all.at(-1), r = road(p, s.entity, at); if (!now || !r || r.state === 'birakti' || (p.deaf?.['olay.' + s.policy.sourceId + '.' + now.n] ?? 0) > 0) return null;
   const l = limit(p, at), was = all.at(-2), event = events(s, at).at(-1) ?? null, can = fits(now.fields, l?.days), could = was && fits(was.fields, l?.days), moved = !!was && was.fields.deadlineAt !== now.fields.deadlineAt;
   const what = now.fields.status === 'withdrawn' ? 'cekildi' : can === false ? (could === true ? 'kapandi' : 'sigmiyor') : can === true && could === false ? 'acildi' : moved ? 'tarih' : null; if (!what) return null;
   const looks = s.checks.filter((c) => ms(c.at) <= at), good = looks.filter((c) => c.result === 'same' || c.result === 'new').at(-1), due = now.fields.deadlineAt ? ms(now.fields.deadlineAt) - at : NaN, told = Number(l !== undefined) + Number(Number.isFinite(due));
@@ -91,4 +95,4 @@ export function chain(r: Review, now: number): string[] {
   return out;
 }
 /** Where the last look came back with nothing, what stands here may be old, and that is said. */
-export const doubt = (r: Review, now: number): string => (r.missed ? `Kaynağa şu an ulaşamıyorum. Son gördüğüm: ${day(r.seen, now)} ${clock(r.seen)}.` : `Son bakış: ${day(r.seen, now)} ${clock(r.seen)}.`);
+export const doubt = (r: { seen: number; missed: boolean }, now: number): string => (r.missed ? `Kaynağa şu an ulaşamıyorum. Son gördüğüm: ${day(r.seen, now)} ${clock(r.seen)}.` : `Son bakış: ${day(r.seen, now)} ${clock(r.seen)}.`);

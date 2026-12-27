@@ -18,3 +18,4 @@ Only the personal profile can read consented village signals. The scene worker d
 ## Verification
 
 Run `npm run typecheck -w @forenod/web`. From `apps/web`, run `node --import tsx --test tests/dashboard.test.mts tests/brain.test.mts tests/worldHud.test.mts tests/worldActs.test.mts`. These tests do not require microphone access or model downloads.
+- Official pages are watched on the live site only (`src/lib/disari`). To watch them from this computer set `FORENOD_DISARI=acik`; what was seen is then kept in `apps/web/.data/disari.json`. `FORENOD_DISARI=kapali` closes it on the live site too.

@@ -16,7 +16,9 @@ const NUM: Record<string, number> = { bir: 1, iki: 2, üç: 3, dört: 4, beş: 5
 const two = (n: number) => String(n).padStart(2, '0');
 /** A day, with its hour only where one is given. The offset is the source's own. */
 export function dayIn(s: string, offset = 'Z'): string | undefined { const m = /(\d{1,2}) (\p{L}+) (20\d\d)(?:\D+(\d{1,2})[.:](\d\d))?/u.exec(low(s)), i = m ? MONTHS.indexOf(m[2]) : -1; return !m || i < 0 ? undefined : `${m[3]}-${two(i + 1)}-${two(+m[1])}` + (m[4] ? `T${two(+m[4])}:${m[5]}:00${offset}` : ''); }
-export type Read = { fields: Fields; said: Version['said']; publishedAt: string | null };
+export type Read = { fields: Fields; said: Version['said']; publishedAt: string | null; lost?: string[]; marks?: Record<string, string>; /** Which part each line was read from. */ where?: Record<string, string>; log?: Source['log'] };
+/** Pages that are not a list of labelled lines bring their own way of being read. */
+export type Reader = (body: string) => Read | string;
 /** The agreed lines, or what is missing of them. */
 export function read(html: string, rows: Rows, offset = 'Z'): Read | string {
   const l = lines(html), of = (label?: string) => { if (!label) return undefined; const i = l.findIndex((x) => low(x) === low(label)); if (i >= 0) return l[i + 1]; const one = l.find((x) => low(x).startsWith(low(label) + ':') || low(x).startsWith(low(label) + ' ')); return one?.slice(label.length).replace(/^[:\s]+/, ''); };
@@ -27,19 +29,27 @@ export function read(html: string, rows: Rows, offset = 'Z'): Read | string {
   return { fields: out, said, publishedAt: (rows.publishedAt && dayIn(of(rows.publishedAt) ?? '', offset)) || null };
 }
 /** Whether it may be looked at now. What is not known to be allowed is not done. */
-export function due(s: Source, now: number): 'yes' | 'later' | 'denied' { if (s.policy.may.fetch !== 'allowed' || s.policy.may.extract !== 'allowed' || Date.parse(s.policy.next) < now) return 'denied'; const last = s.checks.at(-1); return (s.wait && Date.parse(s.wait) > now) || (last && Date.parse(last.at) + s.policy.every * 36e5 > now) ? 'later' : 'yes'; }
-const KEEP = 60;
+/** Turned away at the door three times running is an answer too: somebody has to look at it first. */
+const barred = (s: Source) => { const l = s.checks.slice(-3); return l.length === 3 && l.every((c) => c.result === 'failed' && /^(401|403|451)\b/.test(c.why ?? '')); };
+export function due(s: Source, now: number): 'yes' | 'later' | 'denied' { if (s.policy.may.fetch !== 'allowed' || s.policy.may.extract !== 'allowed' || Date.parse(s.policy.next) < now || barred(s)) return 'denied'; const last = s.checks.at(-1); return (s.wait ? Date.parse(s.wait) : last ? Date.parse(last.at) + s.policy.every * 36e5 : 0) > now ? 'later' : 'yes'; }
+const KEEP = 400;
 /** What a look makes of what was there. Nothing is written over: a version stays as it was seen. */
-export function take(s: Source, a: Answer, rows: Rows, seen: number, now = seen, offset = 'Z'): Source {
-  const at = new Date(seen).toISOString(), put = (result: Source['checks'][0]['result'], more: Partial<Source> = {}, why?: string): Source => ({ ...s, wait: undefined, ...more, checks: [...s.checks, { at, result, ...(why ? { why } : {}) }].slice(-KEEP) });
-  if (s.checks.at(-1)?.at === at) return s; if (a.ok === 'same') return put('same');
-  if (!a.ok) { const row = [...s.checks].reverse().findIndex((c) => c.result !== 'failed'), tries = row < 0 ? s.checks.length : row; return put('failed', { wait: new Date(seen + (a.wait ?? Math.min(48, s.policy.every * 2 ** tries) * 3600) * 1000).toISOString() }, a.why); }
-  const r = read(a.body, rows, offset); if (typeof r === 'string') return put('parser', {}, r);
-  const last = s.versions.at(-1), tags = { etag: a.etag, modified: a.modified }; if (last && !changes(last.fields, r.fields).length) return put('same', tags);
+export function take(s: Source, a: Answer, rows: Rows | Reader, seen: number, now = seen, offset = 'Z'): Source {
+  const at = new Date(seen).toISOString(), put = (result: Source['checks'][0]['result'], more: Partial<Source> = {}, why?: string, also: Partial<Source['checks'][0]> = {}): Source => ({ ...s, wait: undefined, ...more, checks: [...s.checks, { at, result, ...(why ? { why } : {}), ...also }].slice(-KEEP) });
+  if (s.checks.at(-1)?.at === at) return s;
+  // Unchanged is unchanged in what could not be found as well.
+  if (a.ok === 'same') { const lost = s.checks.findLast((c) => c.result === 'same' || c.result === 'new')?.lost; return put('same', {}, undefined, lost ? { lost } : {}); }
+  if (!a.ok) { const row = [...s.checks].reverse().findIndex((c) => c.result !== 'failed'), tries = row < 0 ? s.checks.length : row; return put('failed', { wait: new Date(seen + (a.wait ?? Math.min(48, Math.min(1, s.policy.every) * 2 ** tries) * 3600) * 1000).toISOString() }, a.why); }
+  const r = typeof rows === 'function' ? rows(a.body) : read(a.body, rows, offset); if (typeof r === 'string') return put('parser', {}, r);
+  const last = s.versions.at(-1), lost = r.lost ?? [], old = last?.fields.facts;
+  // A line that is not there this time is not a line that says nothing: what it said stands, and that it was not found is written down.
+  if (r.fields.facts && old) for (const f of lost) if (old[f] !== undefined) { r.fields.facts[f] = old[f]; r.said[f] = last!.said[f]; }
+  const moved = last ? changes(last.fields, r.fields) : [], read_ = new Set(moved.map((c) => r.where?.[c.field])), touched = s.marks && r.marks ? [...new Set([...Object.keys(s.marks), ...Object.keys(r.marks)])].filter((k) => s.marks![k] !== r.marks![k] && !read_.has(k)) : [];
+  const base = !!last && s.readBy !== undefined && s.readBy !== s.policy.version, tags = { etag: a.etag, modified: a.modified, ...(typeof rows === 'function' ? { readBy: s.policy.version } : {}), ...(r.marks ? { marks: r.marks } : {}), ...(r.log ? { log: r.log } : {}) }, also = { ...(lost.length ? { lost } : {}), ...(touched.length ? { touched } : {}) }; if (last && !moved.length) return put('same', tags, undefined, also);
   const before = [...s.checks].reverse().find((c) => c.result === 'same' || c.result === 'new')?.at ?? null;
-  return put('new', { ...tags, versions: [...s.versions, { n: (last?.n ?? 0) + 1, publishedAt: r.publishedAt, observedAt: at, knownAt: new Date(now).toISOString(), seenBefore: before, fields: r.fields, said: r.said, originId: s.policy.origin }] });
+  return put('new', { ...tags, versions: [...s.versions, { n: (last?.n ?? 0) + 1, publishedAt: r.publishedAt, observedAt: at, knownAt: new Date(now).toISOString(), seenBefore: before, fields: r.fields, said: r.said, originId: s.policy.origin, ...(base ? { base } : {}) }] }, undefined, also);
 }
 /** One round over what is due, one at a time. `get` is the only thing here that touches the world outside. */
-export async function round(all: { source: Source; rows: Rows; offset?: string }[], get: (s: Source) => Promise<Answer>, clock: () => number, most = 200): Promise<Source[]> {
+export async function round(all: { source: Source; rows: Rows | Reader; offset?: string }[], get: (s: Source) => Promise<Answer>, clock: () => number, most = 200): Promise<Source[]> {
   const out: Source[] = []; let asked = 0; for (const { source, rows, offset } of all) { const d = due(source, clock()); if (d !== 'yes' || asked >= most) { out.push(source); continue; } asked++; const seen = clock(), a = await get(source).catch((e): Answer => ({ ok: false, why: String((e as Error)?.message ?? e).slice(0, 120) })); out.push(take(source, a, rows, seen, clock(), offset)); } return out;
 }

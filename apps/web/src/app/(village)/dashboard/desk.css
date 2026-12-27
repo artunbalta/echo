@@ -1608,6 +1608,17 @@
 .forenodDesk .hang dd { color: #fff; text-align: right; }
 .forenodDesk .nowPanel .hang p { margin: 5px 0 0; color: var(--muted); }
 .forenodDesk .hang p a, .forenodDesk .chooseWhy p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.forenodDesk .nowWhere { margin: 12px 0 0; font-size: 12px; color: #a6a6a6; }
+.forenodDesk .nowWhere summary { cursor: pointer; }
+.forenodDesk .nowWhere summary:hover { color: #fff; }
+.forenodDesk .nowWhere ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.forenodDesk .nowWhere li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 5px 0; border-bottom: 1px solid var(--edge); }
+.forenodDesk .nowWhere li a { color: #d6d6d6; }
+.forenodDesk .nowWhere li a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.forenodDesk .nowWhere li small { flex-basis: 100%; color: var(--warm); font-size: 12px; }
+.forenodDesk .nowPanel .nowWhere p { margin: 8px 0 0; }
+.forenodDesk .nowNote a { color: inherit; }
+.forenodDesk .nowNote a:hover { color: #fff; }
 .forenodDesk .chooseWhy p a svg { display: inline; width: 11px; height: 11px; }
 .forenodDesk .chooseWhy li button:disabled { color: #8f8f8f; cursor: default; }
 .forenodDesk .worlds.choose .worldTiles { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: clamp(84px, 14vh, 132px); overflow: hidden; padding: 0; }

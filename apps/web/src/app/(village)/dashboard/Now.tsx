@@ -11,6 +11,8 @@ import { ahead, timed } from './agenda';
 import type { Ask } from './asks';
 import { cash, dayIn, gaps, moveName, type Plan } from './move';
 import { chain, doubt, heading, type Review } from './outside';
+import type { Cover, Notice } from './official';
+import { Rule, Where } from './Rules';
 import { dayOf, ends, most, news, spell, upper, verdict, wayName, ways, type Choice } from './choice';
 import { DESK, dollars, type DeskPlan } from '@/lib/desk/plans';
 
@@ -156,7 +158,7 @@ function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ news: found, hang, going, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { /** What changed out there and matters to them. */ news: Review[]; hang?: Choice; /** Where they are moving to, by what they said. */ going: Plan[]; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ news: found, rules, where, hush, hang, going, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { /** What changed out there and matters to them. */ news: Review[]; /** What official pages say that touches them, and where we look for it. */ rules: Notice[]; where: Cover | null; hush: (ids: string[]) => void; hang?: Choice; /** Where they are moving to, by what they said. */ going: Plan[]; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
   const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
@@ -175,8 +177,10 @@ export function Now({ news: found, hang, going, weigh, wall, said, lives, busy, 
       {hang && <><h3 className="nowHead">Vaktin yetmiyor</h3><Hang c={hang} now={now} open={go} watch={() => weigh(hang.id)} deaf={() => deaf('karar.' + hang.id)} /></>}
       {going.length > 0 && <h3 className="nowHead">Taşınma</h3>}
       {going.slice(0, 2).map((m) => <Move key={m.id} m={m} now={now} open={go} watch={() => weigh(m.id)} deaf={() => deaf(m.id)} />)}
-      {found.length > 0 && <h3 className="nowHead">Dışarıda değişen</h3>}
+      {(found.length > 0 || rules.length > 0) && <h3 className="nowHead">Dışarıda değişen</h3>}
+      {rules.map((n) => <Rule key={n.id} n={n} now={now} open={go} deaf={hush} />)}
       {found.map((r) => { const id = 'olay.' + r.source.policy.sourceId; return <Change key={id} r={r} now={now} open={go} watch={() => weigh(id)} deaf={() => deaf(id + '.' + r.now.n)} />; })}
+      {where && <Where c={where} told={rules.length > 0} now={now} />}
       {next.length > 0 && (
         <>
           <h3 className="nowHead">Sıradaki</h3>

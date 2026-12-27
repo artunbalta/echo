@@ -13,6 +13,7 @@ import { answer as answered, type Ask, FEW, needed, standing, toward } from './a
 import { choices, dayOf, verdict } from './choice';
 import { askRoad } from './value';
 import { heading, review, type Review, type Source as Watched } from './outside';
+import { cover, headline, matters } from './official';
 import { listen } from './ahead';
 import { dayIn, gaps, moveName, moves } from './move';
 import { homeCity } from './worlds';
@@ -692,10 +693,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   useEffect(() => {
     if (!ready || sample) return;
     let gone = false;
-    void fetch('/api/dashboard/disari').then((r) => (r.ok ? r.json() : [])).then((l) => { if (!gone && Array.isArray(l)) watch(l); }).catch(() => {});
-    return () => { gone = true; };
+    let later: ReturnType<typeof setTimeout> | undefined;
+    // Where a page was due it is being looked at now; what came of it is asked for once more.
+    const ask = (again: boolean) => void fetch('/api/dashboard/disari').then((r) => (r.ok ? r.json() : null)).then((l) => { if (gone || !Array.isArray(l?.sources)) return; watch(l.sources); if (l.looking && again) later = setTimeout(() => ask(false), 12_000); }).catch(() => {});
+    ask(true);
+    return () => { gone = true; clearTimeout(later); };
   }, [ready, sample]);
   const news = useMemo(() => (sample ? [] : watched.map((s) => review(p, s, Date.now())).filter((r): r is Review => !!r).sort((a, b) => b.score - a.score)), [p, watched, sample]);
+  const rules = useMemo(() => (sample || !watched.length ? [] : matters(p, watched, Date.now())), [p, watched, sample]), where_ = useMemo(() => (sample || !watched.length ? null : cover(p, watched, Date.now())), [p, watched, sample]);
   const going = useMemo(() => (sample ? [] : moves(p, Date.now(), homeCity(p, listen(p, Date.now())), Intl.DateTimeFormat().resolvedOptions().timeZone)), [p, sample]);
   const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
     // How long the way is, only where the answer would change what fits.
@@ -1546,6 +1551,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                       : 'Yazdıkların saklanır.'
                     : news[0]
                     ? news[0].source.entity.name + ': ' + heading(news[0])
+                    : rules[0]?.lines[0].turn
+                    ? rules[0].title + ': ' + headline(rules[0].lines[0], Date.now())
                     : hours[0]
                     ? (dayOf(hours[0]) ? dayOf(hours[0]) + ': ' : '') + verdict(hours[0])
                     : going[0]
@@ -1640,6 +1647,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               <div className="sideInner nowInner">
                 <Now
                   news={news}
+                  rules={rules}
+                  where={where_}
+                  hush={(ids) => {
+                    persist({ ...p, deaf: { ...p.deaf, ...Object.fromEntries(ids.map((i) => [i, Date.now()])) } });
+                    alertUser('Kaldırdım. Yeni bir şey değişirse tekrar söylerim.');
+                  }}
                   hang={hours[0]}
                   going={going}
                   weigh={(id) => {

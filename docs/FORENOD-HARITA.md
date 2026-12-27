@@ -13,6 +13,7 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Şu an | `Now.tsx`, `ahead.ts`, `seal.ts`, `settle.ts` | günlük sayfaları | `unasked`, `past`, `sonuc` |
 | Vaktin yetmiyor | `Choose.tsx`, `choice.ts`, `course.ts` | günlükte söylenen saatler | `karar`, `deger`, `kararsahne` |
 | Dışarıda değişen | `Away.tsx`, `outside.ts`, `week.ts` | `/api/dashboard/disari` | `disari` |
+| Resmî sayfalar | `Rules.tsx`, `official.ts`; dışarı çıkan: `src/lib/disari` (`izin` liste, `getir` kapı, `resmi` okuyucu, `nobet` tur, `depo` kayıt) | `/api/dashboard/disari` | `kapsam` |
 | Taşınma | `Moving.tsx`, `move.ts`, `days.ts`, `climate.ts`, `street.ts`, `coat.ts` | günlükte söylenen günler; hava uydurma | `tasinma` |
 | Dünyam | `Parallel.tsx`, `worlds.ts`, `stage.ts` | köyün kendisi, `research/` sayıları | `worlds`, `crossroads`, `yol` |
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
@@ -50,7 +51,7 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 | 5 İlk dış olay | Bitti, uydurma kaynakla (C156) | Ada'nınki değişiyor, Deniz'inki değişmiyor: `disari` |
 | 6 Kalite ve maliyet | Bitti (C158) | Bölüm 9 aynen çıkıyor: `maliyet`; dondurulmuş tahmin: `seal`, `sonuc` |
 | 7 Görsel çeşitlilik | Bitti (C159), gerçek telefonda denenmedi | Aynı an, nasıl gelinirse gelinsin aynı resim; anahtarsız ev yok; kar yalnız yağdığı yerde: `tasinma` |
-| 8 Kapsam | Başlanmadı | İlk gerçek kaynak seçilecek |
+| 8 Kapsam | Bitti (C160), canlı yakalama henüz ölçülmedi | İzin yoksa bakılmıyor, aynı haber bir kez, ulaşılamayan sayfa ve kaçan duyuru görünüyor: `kapsam`; 12 yıllık defter: `research/kapsam` |
 | 9 Deney | Bir bölümü bitti (C157) | `research/bilgi`; Graphiti kurulmadı. Sırada: kapalı seçimlerde Jev ile açık benzeri SemIf, bugünkü okuyucuya karşı, uydurma kişilerle ve Türkçe. Türkçe ölçümü yok; canlıda anlatılanlar üçüncü bir şirkete gideceği için önce izin sorulur |
 | 10 Ekip | Şirket hafızası var, teslim hesabı yok | |
 
