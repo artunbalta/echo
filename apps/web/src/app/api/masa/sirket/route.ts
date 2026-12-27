@@ -2,7 +2,8 @@ import { fromHere } from '@/lib/fromHere';
 import { back, type Person } from '@/lib/desk/back';
 import { around, readWork } from '@/app/api/dashboard/work';
 import { askCloud, readerOn } from '@/lib/desk/cloud';
-import { arranged, companyOf, founded, invited, joined, parted, placed, sent, told, untold } from '@/lib/desk/company';
+import { arranged, companyOf, founded, invited, joined, parted, placed, relistened, sent, told, untold } from '@/lib/desk/company';
+import { listen, round } from '@/app/(village)/dashboard/again';
 import { about, answer, asking, book, hidden, whoIs, within } from '@/lib/desk/keep';
 import { seen, shared, unitsIn, type Company, type Line } from '@/lib/desk/people';
 import { none, plus } from '@/lib/desk/spent';
@@ -24,6 +25,19 @@ async function heard(db: NonNullable<ReturnType<typeof back>>, c: Company, p: Pe
   try {
     return await readWork(words, around(shared(c, p.id, all), p.id), (system, turns, tokens) => askCloud(system, turns, tokens, AbortSignal.any([signal, AbortSignal.timeout(20_000)]), false, (u) => (use = plus(use, u))));
   } catch { return undefined; } finally { await book(db, p, use); }
+}
+/**
+ * Once more to what was told of a delivery, after something new was said of it (C165): the page asks for it, so nobody waits for it before they are heard. It is
+ * given only what whoever hears this one saying hears, and only words that were already read. Where it cannot be done, what was heard the first time stands.
+ */
+async function again(db: NonNullable<ReturnType<typeof back>>, c: Company, p: Person, id: string): Promise<Company> {
+  const by = seen(c, p.id).people.find((m) => m.told.some((t) => t.id === id)), t = by?.told.find((x) => x.id === id), r = c.reads && t && !t.again ? round(seen(c, p.id), id) : null;
+  if (!by || !r || !readerOn() || !(await asking(db, p)).ok) return c;
+  let use = none();
+  try {
+    const got = await listen(r, (system, turns, tokens) => askCloud(system, turns, tokens, AbortSignal.timeout(45_000), true, (u) => (use = plus(use, u))));
+    return got ? await relistened(db, c, by.id, id, got) : c;
+  } catch { return c; } finally { await book(db, p, use); }
 }
 const some = (x: unknown) => (typeof x === 'string' && /^\w{4,40}$/.test(x) ? x : null);
 
@@ -68,6 +82,7 @@ export async function POST(req: Request) {
       if (!(await within(db, 'anlat', hidden(p.id), 120))) return answer({ error: 'yavas' }, 429);
       return await show(await told(db, c, p, words, body.all === true, await heard(db, c, p, words, body.all === true, req.signal)));
     }
+    if (op === 'dinle') { if (!(await within(db, 'dinle', hidden(p.id), 120))) return answer({ error: 'yavas' }, 429); return await show(await again(db, c, p, some(body.id) ?? '')); }
     if (op === 'geri') return await show(await untold(db, c, p, String(body.id ?? '')));
     if (op === 'yer') { const now = await placed(db, c, p, some(body.who) ?? (typeof body.who === 'string' && /^[\w-]{8,64}$/.test(body.who) ? body.who : p.id), some(body.unit), line(body.role, 60)); return now ? await show(now) : answer({ error: 'izin' }, 403); }
     if (op === 'birim' || op === 'kod') {

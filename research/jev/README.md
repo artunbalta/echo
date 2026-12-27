@@ -4,6 +4,7 @@ Plan ve önceden verilen kararlar: `PLAN.md`. Sonuç: `RESULTS.md`. Bütün insa
 
 - `jev.py`: Jev’e soran tek yer. Anahtarı ortamdan okur, harcananı sayar, tavanı var. `kulak.py`: soru neyi istiyor? `dinle.py`: ikinci dinleyici.
 - `haiku.mts`: aynı işler canlıdaki okuyucuyla. `acik.py`: aynı işler bu bilgisayardaki açık modelle. `kural.mts`: kelime kuralı.
+- `urun.mts`: ürünün kendi ikinci dinleyicisi, yalnız alıştırma konuşmalarında (C165).
 - `duyulan.mts`: duyulanı tek tek cümleye çevirir, itiraz edileni çıkarır, günü yeniden hesaplar. `gun-puan.py`, `kulak-puan.py`: sayılar ve aralıklar.
 
 ```sh

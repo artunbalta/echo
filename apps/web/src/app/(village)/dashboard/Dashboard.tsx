@@ -324,7 +324,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     noticeTimer = useRef(0),
     lent = useRef(false);
   /** The company they are in, if any; whether there is a door to one for them. */
-  const { firm, own, invite, order, decline, look } = useFirm(acct, sample, know, () => open('sirket')),
+  const { firm, own, again, invite, order, decline, look } = useFirm(acct, sample, know, () => open('sirket')),
     office = !!firm || !!invite || (!!acct && !sample && (!!acct.company || acct.plan === 'company' || acct.plan === 'unlimited'));
   const [passing, pass] = useState('');
   useEffect(() => workWith(sample ? null : firm, own), [firm, own, sample]);
@@ -1220,6 +1220,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               if (!firm && !acct?.company) open('graph');
             }}
             order={order}
+            again={again}
             name={p.name}
             words={passing ? { text: passing, used: () => pass('') } : null}
             ask={() => panel('ask')}

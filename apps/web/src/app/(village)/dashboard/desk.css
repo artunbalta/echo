@@ -2018,6 +2018,9 @@
 .forenodDesk .firmDeals .late em { color: #fff; box-shadow: inset 2px 0 0 #f1c09e; padding-left: 9px; }
 .forenodDesk .firmDeals svg { width: 14px; height: 14px; align-self: center; color: #6f6f6f; }
 .forenodDesk .firmDeals article > button:first-child:hover:not(:disabled) b { color: #fff; }
+.forenodDesk .firmUnsure { display: flex; align-items: baseline; gap: 14px; margin-top: 5px; font-size: 13.5px; line-height: 1.45; }
+.forenodDesk .firmUnsure span { flex: 1; min-width: 0; font-size: 13.5px; color: #e0e0e0; }
+.forenodDesk .firmUnsure button { flex: none; width: auto; min-height: 0; padding: 4px 0; font-size: 13px; color: #f1c09e; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 .forenodDesk .firmDeals .firmAsk { margin-top: 5px; padding: 0; font-size: 13.5px; color: #f1c09e; text-align: left; white-space: normal; }
 .forenodDesk .firmBusy { padding: 12px 14px; margin: 0 0 14px; border: 1px solid var(--edge); border-radius: 6px; }
 .forenodDesk .firmBusy p { margin: 0 0 3px; font-size: 14.5px; color: #fff; } .forenodDesk .firmBusy small { font-size: 12.5px; line-height: 1.45; color: #a6a6a6; }

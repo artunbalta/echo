@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import type { Back, Person } from './back';
-import { above, seen, type Company, type Line, type Mate, type Told, type Unit } from './people';
+import { above, seen, type Again, type Company, type Line, type Mate, type Told, type Unit } from './people';
 
 /** Where a company is kept (C152): one file for who runs it and its units, one for each person, so that two people telling at once never write over each other. */
 const root = (id: string) => `sirket/${id}/kurum.json`, folder = (id: string) => `sirket/${id}/kisi`, page = (id: string, who: string) => `${folder(id)}/${who}.json`;
@@ -18,6 +18,8 @@ async function whole(db: Back, id: string): Promise<Company | null> {
   return { ...base, people: people.sort((a, b) => a.name.localeCompare(b.name, 'tr')) };
 }
 export async function companyOf(db: Back, p: Person): Promise<Company | null> { const c = p.company ? await whole(db, p.company) : null; return c && c.people.some((m) => m.id === p.id) ? c : null; }
+/** Somebody's own page as it is now, and not as it was when the asking began: the reading in between takes seconds, and something may have been told meanwhile. */
+const turned = async (db: Back, c: Company, who: string, f: (told: Told[]) => Told[]) => { const now = (await load<Mate>(db, page(c.id, who))) ?? c.people.find((m) => m.id === who)!; await save(db, page(c.id, who), { ...now, told: f(now.told) }); };
 const mine = (p: Person, unit: string | null, role = ''): Mate => ({ id: p.id, name: p.name, unit, role, told: [] });
 /** More units, each inside of the one it was named under; a name that is there already is not made twice. */
 function grown(units: Unit[], more: { name: string; in?: string }[]): Unit[] {
@@ -70,12 +72,16 @@ export async function parted(db: Back, p: Person): Promise<Person | null> {
 }
 export async function told(db: Back, c: Company, p: Person, text: string, all: boolean, /** What was heard in it, where the company lets its words be read. */ work?: Line[]): Promise<Company> {
   const own = c.people.find((m) => m.id === p.id)!, t: Told = { id: fresh(), text, at: Date.now(), unit: all || !own.unit ? null : own.unit, ...(work ? { work } : {}) };
-  await save(db, page(c.id, p.id), { ...own, told: [t, ...own.told].slice(0, 400) });
+  await turned(db, c, p.id, (all) => [t, ...all].slice(0, 400));
   return (await whole(db, c.id))!;
 }
 export async function untold(db: Back, c: Company, p: Person, id: string): Promise<Company> {
-  const own = c.people.find((m) => m.id === p.id)!;
-  await save(db, page(c.id, p.id), { ...own, told: own.told.filter((t) => t.id !== id) });
+  await turned(db, c, p.id, (all) => all.filter((t) => t.id !== id));
+  return (await whole(db, c.id))!;
+}
+/** What came of listening to it a second time (C165), beside the words it was asked after. Where they were taken back meanwhile there is nothing to write it beside. */
+export async function relistened(db: Back, c: Company, who: string, id: string, again: Again): Promise<Company> {
+  await turned(db, c, who, (all) => all.map((t) => (t.id === id ? { ...t, again } : t)));
   return (await whole(db, c.id))!;
 }
 /** Where they sit and what they do there: their own to say, or said by whoever runs the company. */

@@ -54,3 +54,15 @@ Orada 32 günün 5’i yanlış çıkmış, sınır (%20) tutmuştu. Bu yeni kon
 ## Sırada ne var?
 
 İkinci dinleyici ürüne girmeli. Düşünen Haiku ile yeni bir şirkete hiçbir şey gitmeden yapılabilir. Jev ile yapmak daha hızlı ve ucuz, soruyu dinlemede de kazandırır, ama anlatılanların üçüncü bir şirkete gitmesi demek: karar Artun’un.
+
+## Ürüne girdi (C165)
+
+Artun ikinci dinleyiciyi Haiku ile istedi. Üründe denemedekinden iki farkı var: her sözden sonra soruluyor (denemede bir kez, en sonda) ve herkes yalnız kendi duyabildiği sözlerle soruyor. `urun.mts` alıştırma konuşmalarını ürünün kendi koduyla baştan sona oynatır (24 konuşma, üçer okuma, 45 teslim):
+
+| | Doğru gün | Sordu | Yanlış gün |
+|---|---|---|---|
+| İkinci dinleyici olmadan | 24 | 13 | 8 |
+| Her sözden sonra, son cevap geçerli | 28 | 14 | 3 |
+| Her sözden sonra, bir kez doğru bulunan ancak üst üste iki itirazla çıkar | **30** | **13** | **2** |
+
+Üçüncü satırdaki kural bu konuşmalara bakılarak seçildi, yani bu tablo kanıt değil. Saklı konuşmalar bir kez okundu, yeniden okunmadı.

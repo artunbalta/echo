@@ -8,6 +8,7 @@ import { between, changed, end, enough, nth, plus, run, spare, works, type Chang
 import { clean } from './hear';
 import { alike, BARE, called, day, dayOf, minutes, noon, overheard, same, shut, waits } from './said';
 import { flat } from './choice';
+import { settle, type Doubt, type Kind } from './doubt';
 
 /** Whose word it is, and which. */
 export type By = { who: string; told: string; at: number; quote: string };
@@ -15,9 +16,10 @@ export interface Piece {
   id: string; what: string; /** A person, a unit, or somebody from outside; nobody where it was not said. */ who: string | null; /** Minutes in all, as whoever does it last said; what is done is taken off. Nothing where nobody said. */ min: number | null; done: number;
   /** Days it waits for somebody outside. */ wait?: number; /** It is somebody outside that is waited for, and nobody said for how long. */ out?: boolean; after: string[]; finished?: Day; off?: boolean; by: By; /** The hours are somebody else's word and not that of whoever does it. */ lent?: boolean;
   /** What others think it takes, where they think otherwise. */ others: { who: string; min: number; by: By }[]; /** Asked for on top: not decided, taken in, or for later. */ extra?: 'acik' | 'icinde' | 'ayri'; /** How long it takes if they sit down together first. */ quick?: { min: number; by: By };
+  /** When each thing about it was last said, and when it was last spoken of at all. */ said?: Partial<Record<Kind, number>>; last?: number;
 }
 export interface Deal { id: string; name: string; due?: { day: Day; by: By }; pieces: Piece[]; delivered?: { day: Day; by: By }; off?: boolean; spend: { sum: number; money: string; by: By }[]; words: By[] }
-export interface Ledger { deals: Deal[]; /** So many minutes a day, in all or for one delivery. */ give: { who: string; min: number; deal?: string; by: By }[]; away: { who: string; shut: Shut; by: By }[]; rates: { who: string; sum: number; money: string; by: By }[]; /** People who are not in the company. */ outside: Record<string, string> }
+export interface Ledger { deals: Deal[]; /** So many minutes a day, in all or for one delivery. */ give: { who: string; min: number; deal?: string; by: By }[]; away: { who: string; shut: Shut; by: By }[]; rates: { who: string; sum: number; money: string; by: By }[]; /** People who are not in the company. */ outside: Record<string, string>; /** What was heard once and denied by whoever listened again (C165). */ doubts: Doubt[] }
 
 const GENERIC = /(?<![\p{L}])(?:teslim\p{L}*|proje\p{L}*|sipariş\p{L}*|iş|işi|işin|işinin|müşteri\p{L}*)(?![\p{L}])/giu, bare = (s: string) => s.replace(GENERIC, ' ').replace(/['’]\p{L}+/gu, '').replace(/\s+/g, ' ').trim();
 /** What comes before what, where nobody said: it is first settled, then made, then looked over, then brought. */
@@ -27,9 +29,11 @@ const COIN: [RegExp, string][] = [[/dolar|\$|usd/i, '$'], [/euro|avro|€/i, '�
 /** "60 dolar", "bin beş yüz lira" only in figures: a sum that is guessed is worse than none. */
 export function sum(said: string): { sum: number; money: string } | undefined { const m = /(\d{1,3}(?:[. ]\d{3})+|\d+)(?:,(\d{1,2}))?\s*(bin)?/.exec(said), c = COIN.find(([r]) => r.test(said)); return m && c ? { sum: (Number(m[1].replace(/[. ]/g, '')) + (m[2] ? Number('0.' + m[2]) : 0)) * (m[3] ? 1000 : 1), money: c[1] } : undefined; }
 
-/** Everything told, in the order it was told, up to a moment of it. */
-export function ledger(c: Company, until = Infinity): Ledger {
-  const L: Ledger = { deals: [], give: [], away: [], rates: [], outside: {} }, all = c.people.flatMap((m) => m.told.map((t) => ({ m, t }))).filter((x) => x.t.at <= until).sort((a, b) => a.t.at - b.t.at || (a.t.id < b.t.id ? -1 : 1));
+/** Everything told, in the order it was told, up to a moment of it, with what the second listener said of it by then. */
+export const ledger = (c: Company, until = Infinity): Ledger => settle(first(c, until), c, until, live);
+/** The same as it was heard the first time. */
+export function first(c: Company, until = Infinity): Ledger {
+  const L: Ledger = { deals: [], give: [], away: [], rates: [], outside: {}, doubts: [] }, all = c.people.flatMap((m) => m.told.map((t) => ({ m, t }))).filter((x) => x.t.at <= until).sort((a, b) => a.t.at - b.t.at || (a.t.id < b.t.id ? -1 : 1));
   for (const { m, t } of all) {
     const lines = t.work ?? overheard(t.text, { people: c.people.map((x) => x.name), units: c.units.map((u) => u.name), teller: m.name, deals: L.deals.filter((d) => !d.delivered && !d.off).map((d) => d.name), pieces: L.deals.filter((d) => !d.delivered && !d.off).flatMap((d) => d.pieces.map((p) => ({ deal: d.name, what: p.what }))) });
     let last: Deal | undefined; for (const [i, l] of lines.entries()) last = put(L, c, m.id, t, l, t.id + '.' + i, last) ?? last;
@@ -69,13 +73,15 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
   const own = d.pieces.filter((p) => !p.off), hit = l.what ? own.map((p) => ({ p, n: alike(p.what, l.what) + (p.who && p.who === who ? 0.5 : 0) })).filter((x) => x.n >= 1).sort((a, b) => b.n - a.n)[0]?.p : undefined, asked = own.filter((p) => p.extra), extra = asked.find((p) => l.what && alike(p.what, l.what)) ?? asked.at(-1);
   if (l.what && !hit && !alike(l.what, t.text)) l = { ...l, what: '' };
   const loose = own.find((p) => p.what === 'iş' && p.min === null && p.who && (p.who === who || !who)); // "onu Kaan yapacak", and only later what it is
-  const fresh = (more: Partial<Piece> = {}): Piece => { if (loose && l.what && !more.wait && !more.extra && min !== undefined && who) { Object.assign(loose, { what: called(l.what), min, by, ...more }); return loose; } const p: Piece = { id, what: called(l.what) || 'iş', who, min: min ?? null, done: 0, after: [], by, others: [], ...more }; d!.pieces.push(p); return p; };
+  const spoken: Piece[] = []; // what this line speaks of
+  const fresh = (more: Partial<Piece> = {}): Piece => { if (loose && l.what && !more.wait && !more.extra && min !== undefined && who) { Object.assign(loose, { what: called(l.what), min, by, ...more }); spoken.push(loose); return loose; } const p: Piece = { id, what: called(l.what) || 'iş', who, min: min ?? null, done: 0, after: [], by, others: [], ...more }; d!.pieces.push(p); spoken.push(p); return p; };
   const before = (p: Piece) => { for (const a of l.after.split(/,| ve /).map((x) => x.trim()).filter(Boolean)) { const x = own.map((q) => ({ q, n: q === p ? 0 : alike(q.what, a) })).filter((y) => y.n).sort((u, v) => v.n - u.n)[0]?.q; if (x && !p.after.includes(x.id) && !leads(x, p)) p.after.push(x.id); } }, leads = (from: Piece, to: Piece, seen_ = new Set<string>()): boolean => from.after.some((a) => a === to.id || (!seen_.has(a) && !!seen_.add(a) && !!own.find((q) => q.id === a) && leads(own.find((q) => q.id === a)!, to, seen_))); // what was said first about the order stands: two things cannot each come before the other
   switch (l.sort) {
     case 'teslim': { const x = due(l.when, t.at, last?.due?.by.told === t.id ? last.due.day : undefined); if (x) d.due = { day: x, by }; break; }
     case 'is': case 'kalan': {
       if (!hit && !who && min === undefined && l.what && same(l.what, d.name)) break; // the delivery itself, and no part of it
       let p = hit ?? (l.sort === 'kalan' && !l.what && own.length === 1 ? own[0] : undefined); if (!p) { p = fresh({ lent: !!who && who !== teller && min !== undefined }); before(p); break; }
+      spoken.push(p);
       if (who && who !== p.who) { p.who = who; } if (p.finished && min) p.finished = undefined;
       if (min !== undefined) { // Whoever does it has the last word on how long it takes; what somebody else thinks is kept beside it.
         if (p.who === teller || !p.who || p.min === null || p.by.who === teller || l.sort === 'kalan') { if (p.who === teller && p.lent && p.min !== null && p.by.who !== teller && p.min !== min) p.others = [...p.others.filter((o) => o.who !== p!.by.who), { who: p.by.who, min: p.min, by: p.by }]; p.min = min; p.by = by; p.lent = !!p.who && p.who !== teller; if (l.sort === 'kalan') p.done = 0; p.others = p.others.filter((o) => o.who !== teller && o.min !== min); }
@@ -85,19 +91,21 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
     }
     case 'bitti': {
       // "Tabelaları astık" is the whole of it, and no piece: handed over where the words say so, else everything in it is done.
-      if (!hit && min === undefined && ((l.what && alike(l.what, d.name)) || (HANDING.test(flat(line.what).trim()) && HANDED.test(flat(l.quote)) && alike(d.name, l.quote)))) { if (HANDED.test(flat(l.quote))) d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; else for (const p of own) if (!p.wait && p.extra !== 'ayri' && p.extra !== 'acik') p.finished ??= dayOf(t.at); break; }
-      const p = hit ?? (own.filter((x) => x.who === (who ?? teller) && !x.finished).length === 1 ? own.find((x) => x.who === (who ?? teller) && !x.finished) : undefined); if (!p) { if (l.what) fresh({ finished: dayOf(t.at) }); break; } if (min !== undefined && p.min !== null && p.done + min < p.min) p.done += min; else if (min === undefined || p.min !== null) p.finished = dayOf(t.at); break; }
-    case 'bekle': { const on = l.when ? day(l.when, t.at) : undefined, n = waits(l.long) ?? waits(l.when) ?? (on && on > dayOf(t.at) ? between({}, plus(dayOf(t.at), 1), on) : undefined) ?? waits(l.quote), p = hit && (hit.wait || hit.out) ? hit : fresh({ who: null, min: 0, what: called(l.what) || 'yanıt' }); if (n) { p.wait = n; p.out = undefined; } else if (!p.wait) p.out = true;
+      if (!hit && min === undefined && ((l.what && alike(l.what, d.name)) || (HANDING.test(flat(line.what).trim()) && HANDED.test(flat(l.quote)) && alike(d.name, l.quote)))) { if (HANDED.test(flat(l.quote))) d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; else for (const p of own) if (!p.wait && p.extra !== 'ayri' && p.extra !== 'acik') { p.finished ??= dayOf(t.at); spoken.push(p); } break; }
+      const p = hit ?? (own.filter((x) => x.who === (who ?? teller) && !x.finished).length === 1 ? own.find((x) => x.who === (who ?? teller) && !x.finished) : undefined); if (!p) { if (l.what) fresh({ finished: dayOf(t.at) }); break; } spoken.push(p); if (min !== undefined && p.min !== null && p.done + min < p.min) p.done += min; else if (min === undefined || p.min !== null) p.finished = dayOf(t.at); break; }
+    case 'bekle': { const on = l.when ? day(l.when, t.at) : undefined, n = waits(l.long) ?? waits(l.when) ?? (on && on > dayOf(t.at) ? between({}, plus(dayOf(t.at), 1), on) : undefined) ?? waits(l.quote), p = hit && (hit.wait || hit.out) ? hit : fresh({ who: null, min: 0, what: called(l.what) || 'yanıt' }); spoken.push(p); if (n) { p.wait = n; p.out = undefined; } else if (!p.wait) p.out = true;
       // "Onlar gelmeden başlayamam" names what waits, "o bitince çağıracağız" what it comes after.
       const said = flat(l.quote), rest = l.after ? own.find((q) => q !== p && alike(q.what, l.after)) : undefined; if (rest && /(?:m[ae]d[ae]n|once)(?![a-z])/.test(said) && !/(?:ince|unca|kten sonra|ktan sonra)(?![a-z])/.test(said)) { if (!rest.after.includes(p.id) && !leads(p, rest)) rest.after.push(p.id); } else before(p);
       break; }
-    case 'ek': { const p = extra && (!l.what || l.what === 'ek istek' || alike(extra.what, l.what) || extra.what === 'ek istek') ? extra : fresh({ extra: 'acik', what: called(l.what) || 'ek istek' }); if (p === extra) { if (min !== undefined) { p.min = min; p.by = by; } if (who) p.who = who; if (l.what && p.what === 'ek istek') p.what = called(l.what); } break; }
-    case 'ekal': case 'ekayri': case 'ekyok': { const p = extra && (extra.extra === 'acik' || !hit) ? extra : (hit ?? (l.what ? fresh({ extra: 'acik' }) : undefined)); if (!p || (p === hit && !p.extra && l.sort === 'ekal')) break; if (l.sort === 'ekyok') p.off = true; else p.extra = l.sort === 'ekal' ? 'icinde' : 'ayri'; if (min !== undefined) p.min = min; if (who && !p.who) p.who = who; break; }
+    case 'ek': { const p = extra && (!l.what || l.what === 'ek istek' || alike(extra.what, l.what) || extra.what === 'ek istek') ? extra : fresh({ extra: 'acik', what: called(l.what) || 'ek istek' }); spoken.push(p); if (p === extra) { if (min !== undefined) { p.min = min; p.by = by; } if (who) p.who = who; if (l.what && p.what === 'ek istek') p.what = called(l.what); } break; }
+    case 'ekal': case 'ekayri': case 'ekyok': { const p = extra && (extra.extra === 'acik' || !hit) ? extra : (hit ?? (l.what ? fresh({ extra: 'acik' }) : undefined)); if (!p || (p === hit && !p.extra && l.sort === 'ekal')) break; spoken.push(p); if (l.sort === 'ekyok') p.off = true; else p.extra = l.sort === 'ekal' ? 'icinde' : 'ayri'; if (min !== undefined) p.min = min; if (who && !p.who) p.who = who; break; }
     case 'birlikte': { const p = hit ?? own.find((x) => stage(x.what) === 0); if (p && min !== undefined) p.quick = { min, by }; break; }
     case 'verildi': { d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; break; }
     case 'iptal': { if (hit) hit.off = true; else if (!l.what || alike(l.what, d.name)) d.off = true; break; }
     case 'gider': { const s = sum(l.long || l.quote); if (s) d.spend.push({ ...s, by }); break; }
   }
+  for (const p of spoken) p.last = t.at;
+  for (const p of spoken) p.said = { ...p.said, ...(who ? { kim: t.at } : {}), ...(min !== undefined ? { sure: t.at } : {}), ...(l.after ? { sira: t.at } : {}), ...(l.sort === 'bitti' || l.sort === 'bekle' ? { [l.sort]: t.at } : /^ek/.test(l.sort) ? { ek: t.at } : {}) };
   return d;
 }
 /** "Ondan iki gün önce", "bir hafta sonra", "13'ünde": counted from the day that was said just before it in the same breath. */
@@ -135,16 +143,17 @@ export function planned(L: Ledger, c: Pick<Company, 'units' | 'people'>, now: nu
 }
 
 /** What stands in the way of a day being counted, each asked of whoever can say it. */
-export type Gap = { kind: 'saat'; who: string } | { kind: 'sure'; piece: string; who: string | null } | { kind: 'kim'; piece: string } | { kind: 'dis'; piece: string } | { kind: 'tarih' };
+export type Gap = { kind: 'saat'; who: string } | { kind: 'sure'; piece: string; who: string | null } | { kind: 'kim'; piece: string } | { kind: 'dis'; piece: string } | { kind: 'ek'; piece: string } | { kind: 'tarih' };
 export interface Way { id: 'simdi' | 'ek' | 'konus' | 'ayri' | 'saat' | 'kis' | 'paylas' | 'yok' | 'dusunce'; /** What is taken for granted in it and nobody said. */ who?: string; piece?: string; min?: number; plan: Plan; run: Run; end: End; /** When what was asked for on top is there, where it goes apart. */ later?: Day }
 export interface View { deal: Deal; plan: Plan; ways: Way[]; gaps: Gap[]; /** Nobody said what comes first: the order is ours. */ guessed: boolean; /** Which piece breaks the day first, and by how much more. */ tight?: { piece: string; min: number }; /** Working days from the start to the promised day. */ room?: number; late?: number }
 const way = (id: Way['id'], p: Plan, deal: string, more: Partial<Way> = {}): Way => { const r = run(p); return { id, plan: p, run: r, end: end(p, r, deal), ...more }; };
 /** One delivery, looked at from every side that can be counted. */
 export function view(L: Ledger, c: Pick<Company, 'units' | 'people'>, deal: string, now: number): View | undefined {
-  const d = L.deals.find((x) => x.id === deal); if (!d || !live(d)) return; const plan = planned(L, c, now), own = d.pieces.filter((p) => !p.off), counted = own.filter((p) => p.extra !== 'acik'), open = own.find((p) => p.extra === 'acik'), gaps: Gap[] = [], hand = (id: string) => plan.hands.find((h) => h.id === id), can = (id: string) => { const h = hand(id); return !!h && (h.min !== null || h.share?.[d.id] !== undefined); };
+  const d = L.deals.find((x) => x.id === deal); if (!d || !live(d)) return; const plan = planned(L, c, now), own = d.pieces.filter((p) => !p.off), counted = own.filter((p) => p.extra !== 'acik'), open = own.find((p) => p.extra === 'acik'), gaps: Gap[] = [], hand = (id: string) => plan.hands.find((h) => h.id === id), can = (id: string) => { const h = hand(id); return !!h && (h.min !== null || h.share?.[d.id] !== undefined) && !L.doubts.some((x) => x.kind === 'gunluk' && x.who === id && (!x.deal || x.deal === d.id)); }, odd = (p: Piece) => L.doubts.some((x) => x.kind === 'ek' && x.piece === p.id);
   for (const p of own) { if (p.finished || p.wait) continue; if (p.out) { gaps.push({ kind: 'dis', piece: p.id }); continue; } if (p.min === null) gaps.push({ kind: 'sure', piece: p.id, who: p.who }); if (!p.who) gaps.push({ kind: 'kim', piece: p.id }); else if (!can(p.who) && !gaps.some((g) => g.kind === 'saat' && g.who === p.who)) gaps.push({ kind: 'saat', who: p.who }); }
+  for (const p of own) if (odd(p)) gaps.push({ kind: 'ek', piece: p.id });
   if (!d.due) gaps.push({ kind: 'tarih' });
-  const whole = counted.length > 0 && counted.every((p) => p.finished || p.wait || (p.min !== null && p.who && can(p.who))), ways: Way[] = [], guessed = own.filter((p) => !p.finished).length > 1 && own.some((p) => !p.after.length && !p.finished && own.some((x) => x !== p && !x.finished && stage(x.what) !== stage(p.what) && !x.after.includes(p.id)));
+  const whole = counted.length > 0 && !own.some(odd) && counted.every((p) => p.finished || p.wait || (p.min !== null && p.who && can(p.who))), ways: Way[] = [], guessed = own.filter((p) => !p.finished).length > 1 && own.some((p) => !p.after.length && !p.finished && own.some((x) => x !== p && !x.finished && stage(x.what) !== stage(p.what) && !x.after.includes(p.id)));
   if (!whole) return { deal: d, plan, ways, gaps, guessed };
   const base = way('simdi', plan, d.id); ways.push(d.pieces.some((p) => p.extra === 'ayri' && !p.off) ? { ...base, later: end(plan, base.run, d.id + SEP + 'ek').day } : base); const due = d.due?.day, late = (w: Way) => !!due && !!w.end.day && w.end.day > due;
   if (open && open.min !== null && open.who && can(open.who)) {

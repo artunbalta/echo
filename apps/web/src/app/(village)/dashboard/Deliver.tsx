@@ -5,8 +5,9 @@ import { coarsePointer } from '@/lib/pointerKind';
 import { seen, type Company } from '@/lib/desk/people';
 import { crew, DAY, lastOf, type Crew } from './crew';
 import { ledger, nth, story, view, type Way } from './deals';
-import { asks, date, decision, draft, granted, heard, onDay, sources, stands, tight, wayName, who } from './dealsays';
+import { asks, covered, date, decision, draft, granted, heard, onDay, sources, stands, tight, unsure, wayName, who } from './dealsays';
 import { Words } from './Firm';
+import { Unsure } from './FirmDeals';
 import type { Village } from './stage';
 import { useWays } from './ways';
 
@@ -30,7 +31,7 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
     small: () => [...crews.current.keys()].map((k) => [k, (m) => { const x = crews.current.get(k); return x ? crew(x, clock.current, m.lands[0]) : null; }]),
   });
   if (!v || !w) return <p className="worldWait">Bu teslim artık açık değil. <button className="subtle" onClick={close}>Geri dön</button></p>;
-  const day = nth(v.plan, n), here = onDay(L, v, w, n, name), note = draft(L, c, v, w, own), done = decision(v, w), words = sources(c, v.deal), hang = tight(v), days = Array.from({ length: Math.min(long, 15) }, (_, i) => i + 1), rows = cast.map((h) => ({ h, cells: days.map((d) => w.run.used.filter((u) => u.n === d && u.hand === h)) })).filter((r) => r.cells.some((x) => x.length));
+  const day = nth(v.plan, n), here = onDay(L, v, w, n, name), note = draft(L, c, v, w, own), done = decision(v, w), words = sources(c, v.deal), off = unsure(L, c, v.deal, own), hang = tight(v), days = Array.from({ length: Math.min(long, 15) }, (_, i) => i + 1), rows = cast.map((h) => ({ h, cells: days.map((d) => w.run.used.filter((u) => u.n === d && u.hand === h)) })).filter((r) => r.cells.some((x) => x.length));
   const go = (d: number) => { clock.current = d + 0.5; tell((last.current = d)); play(false); };
   return (
     <div className={'worlds choose deliver' + (finger ? ' touch' : '')}>
@@ -46,10 +47,11 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
         <div className="worldTiles">{ways.map((x) => <button key={x.id} ref={tile(x.id)} className={x === w ? 'on' : ''} aria-pressed={x === w} onClick={() => choose(x.id)}><b>{wayName(v, x, name)}</b><span>{stands(v, x)}</span></button>)}</div>
         <div className="chooseWhy">
           <table className="crewDays"><thead><tr><th />{days.map((d) => { const at = nth(v.plan, d); return <th key={d} className={(d === n ? 'on' : '') + (at === v.deal.due?.day ? ' due' : '')}><button onClick={() => go(d)} aria-label={date(at, true)}>{Number(at.slice(8))}</button></th>; })}</tr></thead><tbody>{rows.map((r) => <tr key={r.h}><th scope="row">{name(r.h)}</th>{r.cells.map((x, i) => { const mine = x.filter((u) => u.deal.startsWith(id)).reduce((s, u) => s + u.min, 0), more = x.reduce((s, u) => s + u.min, 0) - mine, most = Math.max(60, w.plan.hands.find((h) => h.id === r.h)?.min ?? 0, mine + more); return <td key={i} title={mine ? `${name(r.h)}, ${date(nth(v.plan, i + 1))}: ${Math.round(mine / 6) / 10} saat` : undefined}>{mine > 0 && <i style={{ height: (100 * mine) / most + '%' }} />}{more > 0 && <u style={{ height: (100 * more) / most + '%' }} />}</td>; })}</tr>)}</tbody></table>
-          {v.gaps.map((g, i) => <p key={i}>{asks(L, c, v.deal, g, own)}</p>)}
+          {v.gaps.filter((g) => !covered(g, off)).map((g, i) => <p key={i}>{asks(L, c, v.deal, g, own)}</p>)}
           {hang && w.id === 'simdi' && <p>{hang}</p>}
           {done && !sample && then === null && <button className="solid" onClick={() => say(done.text)}>{done.label}</button>}
           {note && <><h3>{note.to} için mesaj</h3><p className="crewNote">{note.text}</p><button className="subtle" onClick={() => void navigator.clipboard.writeText(note.text).then(() => { copy(true); setTimeout(() => copy(false), 2500); }, () => {})}><Copy /> {copied ? 'Kopyalandı' : 'Kopyala, sen gönder'}</button></>}
+          {off.length > 0 && !sample && then === null && <><h3>Emin değilim</h3><Unsure L={L} c={c} d={v.deal} own={own} say={say} /></>}
           <h3>Nasıl duydum?</h3>
           <ul className="crewTaken crewHeard">{heard(L, c, v.deal, own).map((x) => <li key={x.id}><span>{x.text}</span>{!sample && then === null && <button className="subtle" onClick={() => say(x.fix)}>Yanlış</button>}</li>)}</ul>
           <h3>Neyi varsaydım?</h3>

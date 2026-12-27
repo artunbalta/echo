@@ -13,7 +13,9 @@ export interface Unit { id: string; name: string; /** The unit it is part of. */
  */
 export const LINES = ['teslim', 'is', 'kalan', 'bitti', 'gun', 'yok', 'bekle', 'ek', 'ekal', 'ekayri', 'ekyok', 'verildi', 'iptal', 'birlikte', 'ucret', 'gider'] as const;
 export interface Line { sort: (typeof LINES)[number]; deal: string; what: string; /** "ben", a name, a unit, or nobody. */ who: string; long: string; when: string; /** What has to be done before it. */ after: string; quote: string }
-export interface Told { id: string; text: string; at: number; /** The unit it was told to; everybody where there is none. */ unit: string | null; /** What whoever reads heard in it, where the company lets its words be read. */ work?: Line[] }
+/** What a second listener made of everything heard up to a saying (C165): `from` the sayings it was given, `yes` and `no` marks of the sentences that were asked of, without a word of them. */
+export interface Again { from: string[]; yes: string; no: string }
+export interface Told { id: string; text: string; at: number; /** The unit it was told to; everybody where there is none. */ unit: string | null; /** What whoever reads heard in it, where the company lets its words be read. */ work?: Line[]; again?: Again }
 export interface Mate { id: string; name: string; unit: string | null; role: string; lead?: boolean; told: Told[] }
 export interface Company { id: string; name: string; owner: string; units: Unit[]; people: Mate[]; /** Only whoever runs it is told the code. */ code?: string; /** Whoever runs it said that what is told may be read by the reader, so that deliveries are heard better. */ reads?: boolean }
 
@@ -29,7 +31,11 @@ export const inLine = (units: Unit[], a: string | null, b: string | null) => !!a
 /** Who hears what was told: everybody, or the unit it was told to, with the units inside of it and the ones it is inside of. Whoever told it always does. */
 export const hears = (c: Pick<Company, 'units'>, who: Pick<Mate, 'id' | 'unit'>, by: string, t: Told) => who.id === by || t.unit === null || inLine(c.units, who.unit, t.unit);
 /** The company as one of its people may see it. */
-export const seen = (c: Company, who: string): Company => { const own = c.people.find((m) => m.id === who); return { ...c, code: who === c.owner ? c.code : undefined, people: c.people.map((m) => ({ ...m, told: own ? m.told.filter((t) => hears(c, own, m.id, t)) : [] })) }; };
+export const seen = (c: Company, who: string): Company => {
+  const own = c.people.find((m) => m.id === who), people = c.people.map((m) => ({ ...m, told: own ? m.told.filter((t) => hears(c, own, m.id, t)) : [] })), here = new Set(people.flatMap((m) => m.told.map((t) => t.id)));
+  // What was made of several sayings together is for whoever hears all of them, and is gone as soon as one of them is taken back.
+  return { ...c, code: who === c.owner ? c.code : undefined, people: people.map((m) => ({ ...m, told: m.told.map((t) => { if (!t.again || t.again.from.every((id) => here.has(id))) return t; const { again: _, ...rest } = t; return rest; }) })) };
+};
 /** Of what somebody may hear, only what everybody hears whom they are about to tell something: what is written beside their words must not name what a listener was never told. */
 export const shared = (c: Company, who: string, all: boolean): Company => { const own = seen(c, who), to = all ? null : (c.people.find((m) => m.id === who)?.unit ?? null); return { ...own, people: own.people.map((m) => ({ ...m, told: m.told.filter((t) => t.unit === null || t.unit === to) })) }; };
 export const unitName = (c: Pick<Company, 'units'>, id: string | null) => c.units.find((u) => u.id === id)?.name ?? '';

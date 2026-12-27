@@ -1,8 +1,9 @@
 /** What is said of a delivery, in few words (C163). Everything here is read off the count in `deals.ts`; nothing is worked out in it. */
-import type { Company, Word } from '@/lib/desk/people';
+import { seen, type Company, type Word } from '@/lib/desk/people';
 import { between, plus, works, type Day } from '@/lib/desk/teslim';
 import { spell, upper } from './choice';
-import { left, noon, SEP, type By, type Deal, type Gap, type Ledger, type View, type Way } from './deals';
+import { ledger, left, noon, SEP, type By, type Deal, type Gap, type Ledger, type View, type Way } from './deals';
+import type { Doubt, Kind } from './doubt';
 
 export const date = (d: Day, long = false) => new Date(noon(d)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(long ? { weekday: 'long' } : {}) });
 const last = (s: string) => [...s.toLocaleLowerCase('tr-TR')].filter((c) => 'aıoueiöü'.includes(c)).at(-1) ?? 'e', open = (s: string) => /[aıoueiöü]$/i.test(s), four = (s: string) => ({ a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' })[last(s)]!, back = (s: string) => 'aıou'.includes(last(s));
@@ -28,12 +29,26 @@ export function wayName(v: View, w: Way, name: (id?: string | null) => string): 
 }
 /** Each piece as it was heard, and how a word that sets it right would begin. What was heard wrong is seen here before it is believed. */
 export function heard(L: Ledger, c: Company, d: Deal, me: string): { id: string; text: string; fix: string }[] {
-  return d.pieces.filter((p) => !p.off).map((p) => { const n = who(L, c, p.who, me), rest = left(p), first = p.after.map((a) => piece(d, a)?.what).filter(Boolean).join(', '); return { id: p.id, fix: `${of(d.name)} ${p.what} işini yanlış duydun: `, text: `${upper(p.what)}: ` + (p.finished ? 'bitti' : p.wait ? `${p.wait} iş günü bekleniyor` : p.out ? 'bekleniyor' : [n || 'kimde belli değil', rest === null ? 'süresi yok' : spell(rest) + (p.done ? ' kaldı' : '')].join(', ')) + (first && !p.finished ? `. Önce ${first}` : '') + (p.extra === 'acik' ? '. Sonradan istendi' : '') }; });
+  return d.pieces.filter((p) => !p.off).map((p) => { const n = who(L, c, p.who, me), rest = left(p), first = p.after.map((a) => piece(d, a)?.what).filter(Boolean).join(', '); return { id: p.id, fix: `${of(d.name)} ${p.what} işini yanlış duydun: `, text: `${upper(p.what)}: ` + (p.finished ? 'bitti' : p.wait ? `${p.wait} iş günü bekleniyor` : p.out ? 'bekleniyor' : [n || 'kimde belli değil', rest === null ? 'süresi belli değil' : spell(rest) + (p.done ? ' kaldı' : '')].join(', ')) + (first && !p.finished ? `. Önce ${first}` : '') + (p.extra === 'acik' ? '. Sonradan istendi' : '') }; });
 }
+/** What was heard and then not believed (C165): the sentence as it was heard, to be said by whoever knows that it is so, and the beginning of one that sets it right. */
+export function unsure(L: Ledger, c: Company, d: Deal, me: string): { key: string; kind: Kind; piece?: string; text: string; fix: string }[] {
+  const mine = L.doubts.filter((x) => !x.over && (x.deal ? x.deal === d.id : d.pieces.some((p) => !p.off && p.who === x.who)) || (x.kind === 'gunluk' && !x.deal && L.doubts.some((y) => y.kind === 'kim' && y.deal === d.id && y.who === x.who))), full = (id?: string) => (id === me ? 'Ben' : who(L, c, id)), D = of(d.name);
+  const say = (x: Doubt): string => {
+    const p = piece(d, x.piece), w = p?.what ?? '', n = full(x.who), self = x.who === me;
+    switch (x.kind) {
+      case 'gun': return `${d.name} için ${toDay(x.day!)} söz verdik.`; case 'kim': return self ? `${D} ${w} işini ben yapacağım.` : `${D} ${w} işini ${n} yapacak.`; case 'sure': return `${D} ${w} işi için ${spell(x.n!)} kaldı.`; case 'bitti': return `${D} ${w} işi bitti.`; case 'bekle': return `${D} ${w} işi için ${x.n} iş günü bekleyeceğiz.`;
+      case 'ek': return `${D} ${w} isteği ${p?.extra === 'ayri' ? 'ayrı teslim edilecek' : p?.extra === 'icinde' ? 'aynı teslime alındı' : 'sonradan geldi, daha karar vermedik'}.`; case 'gunluk': return `${self ? '' : n + ' '}${x.deal ? d.name + ' için ' : ''}günde ${spell(x.n!)} ayırabiliyor${self ? 'um' : ''}.`.replace(/^g/, 'G'); case 'yok': return self ? `${date(x.day!)} günü yokum.` : `${n} ${date(x.day!)} günü yok.`; case 'sira': return '';
+    }
+  };
+  return mine.map((x) => { const text = say(x), w = piece(d, x.piece)?.what; return { key: [x.kind, x.piece, x.who, x.n, x.day].join(' '), kind: x.kind, piece: x.piece, text, fix: w ? `${D} ${w} işini yanlış duydun: ` : `${text.replace(/\.$/, '')} demedik. Doğrusu: ` }; });
+}
+/** Whether what is missing is missing because it was not believed: then that is asked, and not the open question. */
+export const covered = (g: Gap, u: { kind: Kind; piece?: string }[]): boolean => u.some((x) => ('piece' in g ? x.piece === g.piece && { sure: ['sure', 'bitti'], kim: ['kim'], dis: ['bekle'], ek: ['ek'] }[g.kind].includes(x.kind) : x.kind === (g.kind === 'saat' ? 'gunluk' : 'gun')));
 /** What is missing, asked of whoever can say it. */
 export function asks(L: Ledger, c: Company, d: Deal, g: Gap, me: string): string {
   const n = who(L, c, 'who' in g ? g.who : null, me), p = 'piece' in g ? piece(d, g.piece)?.what : '';
-  switch (g.kind) { case 'saat': return n === 'Sen' ? 'Günde kaç saat ayırabiliyorsun?' : `${n} günde kaç saat ayırabiliyor?`; case 'sure': return n === 'Sen' ? `${upper(p!)} kaç saatini alır?` : `${upper(p!)} kaç saat sürer?`; case 'kim': return `${upper(p!)} kimde?`; case 'dis': return `${upper(p!)} kaç gün sürer?`; case 'tarih': return 'Hangi güne söz verildi?'; }
+  switch (g.kind) { case 'saat': return n === 'Sen' ? 'Günde kaç saat ayırabiliyorsun?' : `${n} günde kaç saat ayırabiliyor?`; case 'sure': return n === 'Sen' ? `${upper(p!)} kaç saatini alır?` : `${upper(p!)} kaç saat sürer?`; case 'kim': return `${upper(p!)} kimde?`; case 'dis': return `${upper(p!)} kaç gün sürer?`; case 'ek': return `${upper(p!)} aynı teslime giriyor mu?`; case 'tarih': return 'Hangi güne söz verildi?'; }
 }
 /** One line for the list. */
 export function row(L: Ledger, c: Company, v: View, me: string): string {
@@ -82,3 +97,5 @@ export const sources = (c: Company, d: Deal): Word[] => { const by = [...d.words
 /** How a delivery that is over went, against what was promised and against what was last thought. */
 export function went(d: Deal, plan: { weekend?: number[]; holidays?: Day[] }, before?: Day): string { const at = d.delivered!.day, off = (a: Day, b: Day) => (a === b ? 0 : a < b ? between(plan, plus(a, 1), b) : -between(plan, plus(b, 1), a)), n = d.due ? off(d.due.day, at) : 0, k = before ? off(before, at) : 0; return `${date(at)} günü verildi.` + (d.due ? (n > 0 ? ` Sözden ${n} gün geç.` : n < 0 ? ` Sözden ${-n} gün önce.` : ' Tam gününde.') : '') + (before ? (k ? ` Son hesap ${date(before)} diyordu, ${Math.abs(k)} gün şaştı.` : ' Son hesap da bunu diyordu.') : ''); }
 export { left, works };
+/** What somebody speaking to the company is likely to name: who is in it, its parts, its deliveries and the work in them, of what they hear themselves. */
+export const named = (c: Company, own: string, now: number) => { const deals = ledger(seen(c, own), now).deals.slice(-12); return [...new Set([...c.people.flatMap((m) => m.name.split(' ')[0]), ...deals.map((d) => d.name), ...c.units.map((u) => u.name), ...deals.flatMap((d) => d.pieces.filter((p) => !p.off).map((p) => p.what))])].filter((x) => x.length < 60).slice(0, 45); };

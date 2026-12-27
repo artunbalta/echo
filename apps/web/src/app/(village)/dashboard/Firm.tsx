@@ -62,8 +62,8 @@ function Door({ invite, name, order, decline, already }: { invite: Invite | null
   );
 }
 /** The company's memory: who is where, what they do, and what was told to it. Of anybody's own desk there is nothing here. */
-export function Firm({ c, own, now, sample, invite, decline, order, name, words, ask, look, deliver, busy: taken, hush }: {
-  c: Company | null; /** Who of them is looking. */ own: string; now: number; sample: boolean; invite: Invite | null; decline: () => void; order: Order; name: string;
+export function Firm({ c, own, now, sample, invite, decline, order, name, words, ask, look, deliver, busy: taken, hush, again }: {
+  c: Company | null; /** What is being listened to a second time. */ again: string; /** Who of them is looking. */ own: string; now: number; sample: boolean; invite: Invite | null; decline: () => void; order: Order; name: string;
   /** What of their last day the company may want to hear: it stands ready, and is told by their own press. */ words: { text: string; used: () => void } | null; ask: () => void; look: () => void; /** One delivery, lived in the village. */ deliver: (id: string) => void; /** Hours of their calendar a delivery does not know of, as they would be said. */ busy: { id: string; text: string }[]; hush: (id: string) => void;
 }) {
   const [at, go] = useState(''), [side, flip] = useState<'kim' | 'ne'>('kim'), [text, write] = useState(''), [note, say] = useState(''), [busy, work] = useState(false), [sure, ask_] = useState(''), [fixing, fix] = useState(false), [more, few] = useState(20), [asked, wonder] = useState(''), box = useRef<HTMLTextAreaElement>(null);
@@ -103,9 +103,9 @@ export function Firm({ c, own, now, sample, invite, decline, order, name, words,
       </header>
       <div className="youSides" role="tablist"><button role="tab" aria-selected={side === 'kim'} onClick={() => flip('kim')}>Kim nerede</button><button role="tab" aria-selected={side === 'ne'} onClick={() => flip('ne')}>Ne oldu</button></div>
       <div className="youMain">
-        <Deals c={c} own={own} now={now} open={deliver} answer={(q) => { wonder(q); go(''); flip('ne'); setTimeout(() => box.current?.focus(), 60); }} />
+        <Deals c={c} own={own} now={now} again={again} open={deliver} answer={(q) => { wonder(q); go(''); flip('ne'); setTimeout(() => box.current?.focus(), 60); }} say={(s) => { if (sample) return; write(s); go(''); flip('ne'); setTimeout(() => box.current?.focus(), 60); }} />
         {!sample && <Busy c={c} own={own} items={taken} no={hush} say={(text, all) => void run({ op: 'anlat', text, all }, all || !mine?.unit ? 'Herkes duydu.' : unitName(c, mine.unit) + ' duydu.')} />}
-        {lead && !sample && (sure === 'oku' ? <div className="firmSure"><p>Şimdi yalnız açık söylenen teslimi duyuyorum. Açarsan şirkete söylenen her cümle, söylendiği an, önceki birkaç sözle birlikte okunmak için Anthropic’e gider. Kişisel masalar gitmez. İstediğin gün kapatırsın.</p><button onClick={() => ask_('')}>Vazgeç</button><button className="solid" disabled={busy} onClick={async () => { if (await run({ op: 'oku', on: true }, 'Bundan sonra söylenenleri okuyorum.')) ask_(''); }}>Okusun</button></div> : <button className="youMore" disabled={busy} onClick={() => (c.reads ? void run({ op: 'oku', on: false }, 'Artık okumuyorum.') : ask_('oku'))}>{c.reads ? 'Söylenenleri okumayı kapat' : 'Teslimleri daha iyi duyayım mı?'}</button>)}
+        {lead && !sample && (sure === 'oku' ? <div className="firmSure"><p>Şimdi yalnız açık söylenen teslimi duyuyorum. Açarsan şirkete söylenen her cümle, söylendiği an, önceki birkaç sözle birlikte okunmak için Anthropic’e gider. Yanlış duymayayım diye aynı teslim için söylenenler bir kez daha gider. Kişisel masalar gitmez. İstediğin gün kapatırsın.</p><button onClick={() => ask_('')}>Vazgeç</button><button className="solid" disabled={busy} onClick={async () => { if (await run({ op: 'oku', on: true }, 'Bundan sonra söylenenleri okuyorum.')) ask_(''); }}>Okusun</button></div> : <button className="youMore" disabled={busy} onClick={() => (c.reads ? void run({ op: 'oku', on: false }, 'Artık okumuyorum.') : ask_('oku'))}>{c.reads ? 'Söylenenleri okumayı kapat' : 'Teslimleri daha iyi duyayım mı?'}</button>)}
         <div className="firmMap"><Graph profile={map} centre="Şirket" selected={at} open={(n) => go_(n.id === centre ? '' : n.id)} /></div>
         {c.people.length < 2 && call && <section className="firmDo">{call}</section>}
         {branch(undefined)}
