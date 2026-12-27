@@ -62,21 +62,26 @@ export function rename(p: Profile, id: string, name: string): Profile {
   const items = p.items.filter((n) => n.id !== id || !twin).map((n): Item => ({
     ...n, links: once(n.links).filter((x) => x !== n.id), autoLinks: n.autoLinks && once(n.autoLinks), ties: n.ties?.map((t) => ({ ...t, a: at(t.a), b: at(t.b), quote: put(t.quote) })).filter((t, i, all) => t.a !== t.b && all.findIndex((x) => (x.a === t.a && x.b === t.b) || (x.a === t.b && x.b === t.a)) === i),
     ...(n.id === keep ? { title: to, named: true as const, text: n.text || node.text, aka: [...new Set([...(n.aka ?? []), node.title, ...(node.aka ?? []), to])] } : {}),
-    ...(n.story || n.kind === 'journal' ? { text: put(n.text), parts: n.parts?.map((x) => ({ ...x, text: put(x.text) })) } : {}),
+    ...(n.story || n.kind === 'journal' ? respelt(n, put) : {}),
   }));
   return { ...p, items, saved: once(p.saved), fixes: [...(p.fixes ?? []).filter((f) => !wrong.includes(f.from)), ...wrong.map((from) => ({ from, to }))].slice(-200) };
 }
+/** Everything a page holds of what was said on it, under the right name: what stands on a sentence is known by the sentence, and would be lost with the old spelling. What it put on the calendar is put right where the calendar is made. */
+const respelt = (n: Item, put: (s: string) => string): Partial<Item> => ({
+  text: put(n.text), parts: n.parts?.map((x) => ({ ...x, text: put(x.text) })), ...(n.autoTitle ? { title: put(n.title) } : {}), ...(n.todo ? { todo: n.todo.map(put) } : {}), ...(n.asks ? { asks: n.asks.map((x) => ({ ...x, text: put(x.text), why: put(x.why) })) } : {}),
+  ...(n.hours ? { hours: n.hours.map((x) => ({ ...x, quote: put(x.quote), ...(x.who ? { who: put(x.who) } : {}), ...(x.what ? { what: put(x.what) } : {}) })) } : {}), ...(n.seals ? { seals: n.seals.map((x) => ({ ...x, text: put(x.text) })) } : {}),
+});
 /** One they took for two: everybody named, each with all the ties the one had, and with one another where they are said to be. */
 function divide(p: Profile, id: string, names: string[]): Profile {
   const node = p.items.find((n) => n.id === id)!, from = node.title, to = names.length > 2 ? names.slice(0, -1).join(', ') + ' ve ' + names.at(-1) : names.join(' ve '), first = (n: string) => p.items.find((x) => x.id !== id && x.kind === 'people' && plain(x.title) === plain(n)), ids = names.map((n, i) => first(n)?.id ?? (i ? newId() : id)), on = (xs?: string[]) => xs && [...new Set(xs.flatMap((x) => (x === id ? ids : [x])))];
   const put = (s: string) => s.replace(new RegExp(`(?<![\\p{L}\\d])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'gu'), to), made = names.flatMap((title, i): Item[] => (first(title) ? [] : [{ ...node, id: ids[i], title, named: true, derived: true, aka: [title] }]));
-  const items = p.items.filter((n) => n.id !== id).map((n): Item => ({ ...n, links: on(n.links)!, autoLinks: on(n.autoLinks), ties: n.ties?.flatMap((t) => (t.a === id ? ids.map((a) => ({ ...t, a, quote: put(t.quote) })) : t.b === id ? ids.map((b) => ({ ...t, b, quote: put(t.quote) })) : [t])).filter((t, i, all) => t.a !== t.b && all.findIndex((x) => tieKey(x.a, x.b) === tieKey(t.a, t.b)) === i), ...(n.story || n.kind === 'journal' ? { text: put(n.text), parts: n.parts?.map((x) => ({ ...x, text: put(x.text) })) } : {}) }));
+  const items = p.items.filter((n) => n.id !== id).map((n): Item => ({ ...n, links: on(n.links)!, autoLinks: on(n.autoLinks), ties: n.ties?.flatMap((t) => (t.a === id ? ids.map((a) => ({ ...t, a, quote: put(t.quote) })) : t.b === id ? ids.map((b) => ({ ...t, b, quote: put(t.quote) })) : [t])).filter((t, i, all) => t.a !== t.b && all.findIndex((x) => tieKey(x.a, x.b) === tieKey(t.a, t.b)) === i), ...(n.story || n.kind === 'journal' ? respelt(n, put) : {}) }));
   return { ...p, items: [...made, ...items], fixes: [...(p.fixes ?? []).filter((f) => f.from !== from), { from, to }].slice(-200) };
 }
 /** It is nobody and nothing: gone, and not made again. */
 export function drop(p: Profile, id: string): Profile {
-  const node = p.items.find((n) => n.id === id); if (!node) return p; const off = (xs?: string[]) => xs?.filter((x) => x !== id);
-  return { ...p, not: [...new Set([...(p.not ?? []), node.title])], saved: off(p.saved)!, items: p.items.filter((n) => n.id !== id).map((n) => ({ ...n, links: off(n.links)!, autoLinks: off(n.autoLinks), ties: n.ties?.filter((t) => t.a !== id && t.b !== id) })) };
+  const node = p.items.find((n) => n.id === id); if (!node) return p; const off = (xs?: string[]) => xs?.filter((x) => x !== id), named = (s: string) => (' ' + clean(s.replace(/['’]/g, ' ')) + ' ').includes(' ' + clean(node.title) + ' ');
+  return { ...p, not: [...new Set([...(p.not ?? []), node.title])], saved: off(p.saved)!, items: p.items.filter((n) => n.id !== id).map((n) => ({ ...n, links: off(n.links)!, autoLinks: off(n.autoLinks), ties: n.ties?.filter((t) => t.a !== id && t.b !== id), ...(n.hours ? { hours: n.hours.filter((h) => !h.who || !named(h.who)) } : {}), ...(n.asks ? { asks: n.asks.filter((a) => !named(a.text)) } : {}) })) };
 }
 /** Two of theirs, tied by hand. */
 export function link(p: Profile, a: string, b: string, as: string): Profile { const story = p.items.find((n) => n.story) ?? p.items[0]; return story ? { ...p, items: p.items.map((n) => (n.id === story.id ? { ...n, ties: [...(n.ties ?? []).filter((t) => !((t.a === a && t.b === b) || (t.a === b && t.b === a))), { a, b, quote: '', as }] } : n)) } : p; }

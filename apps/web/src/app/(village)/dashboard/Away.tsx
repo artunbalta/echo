@@ -25,11 +25,12 @@ export default function Away({ profile, source, place, home, close, show }: { pr
     <div className={'worlds choose watch' + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={v.host} aria-hidden="true" />
       <div className="worldMain" ref={v.stage}>
-        {v.ready && <><span className="worldMe" ref={v.name(0)} aria-hidden="true">Ekon</span><span className="worldSign" ref={v.sign} aria-hidden="true" /></>}
+        {v.failed && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
+        {v.ready && !v.failed && <><span className="worldMe" ref={v.name(0)} aria-hidden="true">Ekon</span><span className="worldSign" ref={v.sign} aria-hidden="true" /></>}
         <header className="worldHead"><small>{on[0] === 'orada' ? (r.road.state === 'girdi' ? 'Bir haftan' : 'Kabul edilirsen bir haftan') : 'Bir haftan'}{then !== null ? ', ' + new Date(then).toLocaleDateString('tr-TR', DATE) + ' günü bildiğimle' : ''}</small><strong>{on[1]}</strong></header>
         <div className="worldYear"><strong>{name}</strong><span>{on[2]}</span></div>
         <footer className="worldFoot">
-          <button className="lifeGo" onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
+          <button className="lifeGo" disabled={v.failed} onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
           <input type="range" min={0} max={WEEK - 0.01} step={0.25} value={day} aria-label="Gün" aria-valuetext={name} onChange={(e) => { clock.current = Number(e.target.value); tell(clock.current); play(false); }} />
         </footer>
       </div>
@@ -47,7 +48,7 @@ export default function Away({ profile, source, place, home, close, show }: { pr
           <p>{r.road.state === 'girdi' ? '' : 'Seni kabul edip etmeyeceklerini. '}{open && days ? 'Hangi günler olduğunu; haftaya yaydım.' : ''}{r.now.fields.deadlineAt && open ? ` Son başvuru ${dated(r.now.fields.deadlineAt)}.` : ''}</p>
         </div>
       </aside>
-      {v.failed ? <p className="worldWait">Dünyan bu tarayıcıda açılamadı. <button className="subtle" onClick={close}>Kapat</button></p> : !v.ready && <p className="worldWait">Dünyan kuruluyor…</p>}
+      {!v.ready && !v.failed && <p className="worldWait">Dünyan kuruluyor…</p>}
     </div>
   );
 }

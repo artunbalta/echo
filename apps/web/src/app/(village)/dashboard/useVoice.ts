@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { listenLong, LONG, once, parroted, type Ear } from './ear';
+import { hollow, listenLong, LONG, once, parroted, type Ear } from './ear';
 import { choice, choose, far, fuller, room, writeFar } from './far';
 import { transcribe, transcribeAll } from './imports';
 import { saying } from './place';
 import { dictate, fetchPack, shows, wayHere, wayNow, type Way } from './voice';
 
-const YES = 'forenod.voice.1';
+const YES = 'forenod.voice.1', /** What was written down, unless it is what a listener writes where nobody spoke. */ heard = (s: string, names: string[], seconds: number) => (parroted(s, names) || hollow(s, names, seconds) ? '' : s);
 export type Voice = ReturnType<typeof useVoice>;
 /** One press to speak, one to finish. `done` is given the words and answers whether they could be kept; `piece` is given what there is of them so far, while they are still being said. */
 export function useVoice(done: (text: string, by: 'Whisper' | 'Ses') => boolean, piece?: (text: string) => void, careful?: { names: () => string[]; /** Where it is going: what is half said is there again when the page is opened afresh. */ slot?: () => string }) {
@@ -29,7 +29,7 @@ export function useVoice(done: (text: string, by: 'Whisper' | 'Ses') => boolean,
     set('waiting'); let input: MediaStream | undefined; const mine = turn.current;
     try {
       const stream = (input = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })); if (!live.current || mine !== turn.current) return stream.getTracks().forEach((t) => t.stop());
-      hear(''); ear.current = listenLong(stream, (b) => transcribe(b, true, careful?.names()).then((s) => (parroted(s, careful?.names() ?? []) ? '' : s)), more, careful && ((all) => transcribeAll(all, careful.names()))); set('recording'); count(3600, () => void hush());
+      hear(''); ear.current = listenLong(stream, (b, n) => transcribe(b, true, careful?.names()).then((s) => heard(s, careful?.names() ?? [], n)), more, careful && ((all, n) => transcribeAll(all, careful.names()).then((s) => heard(s, careful.names(), n)))); set('recording'); count(3600, () => void hush());
     } catch { input?.getTracks().forEach((t) => t.stop()); lost('Mikrofon açılamadı. Tarayıcıdan mikrofon izni ver.'); }
   }
   /** What could be written is kept even where a part of it could not. */
@@ -41,7 +41,7 @@ export function useVoice(done: (text: string, by: 'Whisper' | 'Ses') => boolean,
     try {
       const stream = (input = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })); if (stale()) return stream.getTracks().forEach((t) => t.stop());
       hear(''); along.current = ''; const names = careful?.names() ?? [];
-      ear.current = listenLong(stream, (b) => writeFar(b, names).then((s) => (parroted(s, names) ? '' : once(s))), (s) => { if (!talk.current && !along.current) more(s); }, undefined, LONG);
+      ear.current = listenLong(stream, (b, n) => writeFar(b, names).then((s) => once(heard(s, names, n))), (s) => { if (!talk.current && !along.current) more(s); }, undefined, LONG);
       if (w === 'device' || shows()) talk.current = dictate({ local: w === 'device', track: stream.getAudioTracks()[0], say: (s) => { along.current = s; more(s); }, fail: () => { talk.current = null; along.current = ''; } });
       set('recording'); count(3600, () => void hush());
     } catch { input?.getTracks().forEach((t) => t.stop()); lost('Mikrofon açılamadı. Tarayıcıdan mikrofon izni ver.'); }

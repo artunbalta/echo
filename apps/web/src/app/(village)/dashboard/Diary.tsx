@@ -32,6 +32,7 @@ export function Diary({
   lives,
   example,
   middle,
+  quiet,
   card,
   work,
   people,
@@ -74,6 +75,8 @@ export function Diary({
   example: () => void;
   /** On the map, where there is room to be asked in. */
   middle: boolean;
+  /** A scene has the whole of a small screen. */
+  quiet?: boolean;
   /** What of the day is about work, for the company they are in: shown there first, told only by their press. */
   work?: { label: string; go: () => void };
   /** Everything of them on one page, where it is put right and added to. */
@@ -126,6 +129,10 @@ export function Diary({
   }
   const { state, seconds, active, busy } = voice;
   useEffect(() => talking(active || busy), [active || busy]);
+  // A scene is opened: what was said of the last telling does not stand over it.
+  useEffect(() => {
+    if (quiet && entry) hide(entry.id);
+  }, [quiet]); // eslint-disable-line react-hooks/exhaustive-deps
   const saved = entry && entry.analysis !== 'pending' && !cards.length ? entry.id : '';
   useEffect(() => {
     if (!saved) return;

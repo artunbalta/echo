@@ -52,6 +52,8 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
   }
   const told = (g: Game): string[] => { const x = win.current!, rest = Math.max(0, Math.round(x.need - x.taken - g.work)); return [g.with >= 1 ? `${mate ? upper(withWhom(mate)) + ' ' : 'Ona '}${spell(Math.round(g.with))} ayırdın.` : 'Bütün vaktini işe ayırdın.', rest ? `${upper(spell(rest))} iş kaldı.` : 'İş bitti.']; };
   function leave() { game.current = null; village.current?.leave(); setMode('watch'); clock.current = 0; again((n) => n + 1); }
+  // The picture went while they were in it: nobody is left standing in a village that is not there.
+  useEffect(() => { if (mode === 'play' && (!ready || failed)) leave(); }, [ready, failed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mode === 'watch') return; const down = (e: KeyboardEvent) => { if (e.code === 'Escape') leave(); }; addEventListener('keydown', down); return () => removeEventListener('keydown', down); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!latest || !c || !w) return <p className="worldWait">Bu karar artık açık değil. <button className="subtle" onClick={close}>Dünyana dön</button></p>;
@@ -60,7 +62,8 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
     <div className={'worlds choose ' + mode + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
-        {ready && (
+        {failed && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
+        {ready && !failed && (
           <>
             {[mode === 'watch' ? 'Ekon' : 'Sen', ...pals.current].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}
             {mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}
@@ -71,9 +74,9 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
             <header className="worldHead"><small>{dayOf(c) || 'Bu karar'}{then !== null ? ', ' + new Date(then).toLocaleDateString('tr-TR', DATE) + ' akşamı bildiğimle' : ''}{!sure ? ', ' + upper(helper) + ' yapamazsa' : ''}</small><strong>{wayName(c, on)}: {ends(w, on).toLocaleLowerCase('tr-TR')}</strong></header>
             <div className="worldYear"><strong>{spell(Math.min(minute, w.capacity))}</strong><span>{doing}</span></div>
             <footer className="worldFoot">
-              <button className="lifeGo" onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
+              <button className="lifeGo" disabled={failed} onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
               <input type="range" min={0} max={w.capacity} step={5} value={Math.min(minute, w.capacity)} aria-label="Dakika" aria-valuetext={spell(Math.min(minute, w.capacity)) + ', ' + doing} onChange={(e) => { clock.current = Number(e.target.value); tell(Number(e.target.value)); play(false); }} />
-              <button className="solid" disabled={!ready} onClick={enter}><Footprints /> Buradan sen oyna</button>
+              <button className="solid" disabled={!ready || failed} onClick={enter}><Footprints /> Buradan sen oyna</button>
             </footer>
           </>
         )}
@@ -104,7 +107,7 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
           </div>
         </aside>
       )}
-      {failed ? <p className="worldWait">Dünyan bu tarayıcıda açılamadı. <button className="subtle" onClick={close}>Kapat</button></p> : !ready && <p className="worldWait">Dünyan kuruluyor…</p>}
+      {!ready && !failed && <p className="worldWait">Dünyan kuruluyor…</p>}
     </div>
   );
 }

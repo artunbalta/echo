@@ -41,30 +41,31 @@ export function fill(p: Profile): Profile {
   // What another calendar already holds is not written twice.
   const given = rest.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && n.external);
   const who = (name: string) => people.find((n) => clean(n.title) === clean(name) || n.aka?.some((x) => clean(x) === clean(name))) ?? (() => { const l = people.filter((n) => person(n.title, name)); return l.length === 1 ? l[0] : undefined; })();
-  const right = (x: string) => written(x, p.fixes);
+  const right = (x: string) => written(x, p.fixes), no = new Set((p.not ?? []).map(clean)), once = new Map<string, string>(), known = (r: Item) => [r.id, once.get(r.id) ?? r.id];
   for (const g of pages) {
     // A sentence taken out of the page takes with it what stood on it, and a name put right is right here too.
     const text = clean(g.text), stands = (q: string) => text.includes(clean(right(q)).slice(0, 200));
     for (const n of g.news ?? []) {
       if (!stands(n.quote)) continue;
-      const r = all.find((x) => n.of.includes(x.id)) ?? all.find((x) => x.title === n.about); if (!r) continue; r.from!.push(g.id);
+      const r = all.find((x) => known(x).some((id) => n.of.includes(id))) ?? all.find((x) => x.title === right(n.about)); if (!r) continue; r.from!.push(g.id);
       if (n.state === 'ertelendi') { if (n.at !== undefined) { const t = new Date(n.at), was = new Date(time(r)); r.at = new Date(n.clock || !r.clock ? n.at : t.setHours(was.getHours(), was.getMinutes(), 0, 0)).toISOString(); r.day = true; r.clock ||= n.clock; r.loose = undefined; } else { r.day = r.clock = undefined; r.loose = 'ertelendi'; } r.state = 'olacak'; continue; }
       r.state = n.state; r.result = n.quote; r.over = time(g); if (n.how !== undefined) r.actualChoice = n.how;
     }
     for (const raw of g.plans ?? []) {
-      if (!stands(raw.quote)) continue; const w = { ...raw, title: right(raw.title), quote: right(raw.quote), who: raw.who.map(right) }, at = w.at, r = all.find((x) => same(x, w, time(g)));
+      if (!stands(raw.quote)) continue; const w = { ...raw, title: right(raw.title), quote: right(raw.quote), who: raw.who.map(right).filter((x) => !no.has(clean(x))) }; /* A meeting with somebody who, they said, is nobody. */ if (w.sort === 'gorusme' && raw.who.length && !w.who.length) continue; const at = w.at, r = all.find((x) => same(x, w, time(g)));
       if (r) {
         r.from!.push(g.id); for (const x of w.who) if (!r.who!.some((y) => person(x, y))) r.who!.push(x);
         if (at !== undefined && w.state === 'olacak' && r.state === 'olacak' && !(r.day && sameDay(time(r), at) && !w.clock)) { r.at = new Date(at).toISOString(); r.day = true; r.clock = w.clock ?? (r.day && sameDay(time(r), at) ? r.clock : undefined); r.loose = undefined; } else if (w.loose && !r.day) r.loose = w.loose;
         if (w.state === 'oldu' && r.state === 'olacak' && w.sort !== 'karar') { r.state = 'oldu'; r.over = time(g); r.result ??= w.quote; } continue;
       }
       if (at !== undefined && given.some((x) => sameDay(time(x), at) && (near(bag(x.title), bag(w.title)) >= 0.5 || w.who.some((a) => clean(x.title + ' ' + x.text).includes(clean(a).split(' ')[0]))))) continue;
-      const root = 'u-p.' + g.id + '.' + w.sort + '.' + (bag(w.title).slice(0, 2).join('-') || clean(w.title).slice(0, 8)); let id = root; for (let i = 2; took.has(id); i++) id = root + '.' + i; took.add(id);
+      // It is known by its name as it was first heard: a name put right later is not another meeting, and what came of it, or was put right in it, stays with it.
+      const from = (x: string) => 'u-p.' + g.id + '.' + w.sort + '.' + (bag(x).slice(0, 2).join('-') || clean(x).slice(0, 8)), root = from(raw.title); let id = root, i = 2; for (; took.has(id); i++) id = root + '.' + i; took.add(id); if (w.title !== raw.title) once.set(id, from(w.title) + (i > 2 ? '.' + (i - 1) : ''));
       all.push({ id, title: w.title, kind: SHELF[w.sort], text: w.quote, at: new Date(at ?? time(g)).toISOString(), src: g.src, links: [], derived: true, filled: true, who: [...w.who], from: [g.id], state: w.state, ...(at !== undefined ? { day: true as const } : {}), ...(w.clock ? { clock: true as const } : {}), ...(w.loose ? { loose: w.loose } : {}) });
     }
   }
-  const out = all.filter((r) => !(p.deaf?.['plan.' + r.id])).map((r): Item => {
-    const own = had.get(r.id), ids = [...new Set(r.who!.map((x) => who(x)?.id).filter((x): x is string => !!x))]; r.links = ids.length ? ids : [me]; r.from = [...new Set(r.from)];
+  const out = all.filter((r) => !known(r).some((id) => p.deaf?.['plan.' + id])).map((r): Item => {
+    const own = known(r).map((id) => had.get(id)).find((x) => x?.named) ?? had.get(r.id), ids = [...new Set(r.who!.map((x) => who(x)?.id).filter((x): x is string => !!x))]; r.links = ids.length ? ids : [me]; r.from = [...new Set(r.from)];
     return own?.named ? { ...r, named: true, title: own.title, ...(own.moved ? { moved: true as const, at: own.at, day: own.day, clock: own.clock, loose: undefined } : {}) } : r;
   });
   return { ...p, items: [...out, ...rest] };

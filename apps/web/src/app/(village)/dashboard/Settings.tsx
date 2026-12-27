@@ -49,7 +49,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
   exportAll: () => void;
   reset: () => void;
   /** Out of the account: everything of it goes from this browser. */
-  leave: () => Promise<void>;
+  leave: (closed?: boolean) => Promise<void>;
   /** From this computer into their account, by their own press. */
   move: (mail: string, password: string) => Promise<string>;
   /** The company they are in. */
@@ -176,7 +176,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
         <>
           <h2>Hesabı kapat</h2>
           {!sure ? <button className="subtle" onClick={() => ask(true)}>Hesabımı sil</button> : (
-            <form onSubmit={async (e) => { e.preventDefault(); if (busy) return; const f = new FormData(e.currentTarget); work(true); const r = await tell({ op: 'sil', password: String(f.get('password')) }); work(false); if (!r.ok) return say({ at: 'sil', text: said(r.error) }); await leave(); }}>
+            <form onSubmit={async (e) => { e.preventDefault(); if (busy) return; const f = new FormData(e.currentTarget); work(true); const r = await tell({ op: 'sil', password: String(f.get('password')) }); work(false); if (!r.ok) return say({ at: 'sil', text: said(r.error) }); await leave(true); }}>
               <p>Hesabın ve anlattığın her şey silinir. Geri getiremem.{me.paid && ' Aboneliğin de hemen biter, bir daha para çekilmez.'}</p>
               <label>Şifren<input name="password" type="password" autoComplete="current-password" required /></label>
               <button type="button" className="subtle" onClick={() => ask(false)}>Vazgeç</button> <button className="solid" disabled={busy}>Hepsini sil</button> {line('sil')}

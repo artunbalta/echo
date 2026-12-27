@@ -6,8 +6,8 @@ import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
 import { leavePlace, resume, saying, stand, type Half } from './place';
-import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
-import { glance, met, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
+import { againAccount, flushAccount, forget, keepAccount, meet, moveUp, newer, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
+import { glance, met, nextUp, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
 import { doing, place as placeOf, unitName } from '@/lib/desk/people';
 import { colleague, forWork, NOT, which, whose } from './mates';
 import { Firm, Words } from './Firm';
@@ -328,7 +328,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const [half, halve] = useState<Half>();
   const el = useRef<HTMLDivElement>(null),
     noticeTimer = useRef(0),
-    lent = useRef(false);
+    lent = useRef(false),
+    came = useRef(false);
   /** The company they are in, if any; whether there is a door to one for them. */
   const { firm, own, again, invite, order, decline, look } = useFirm(acct, sample, know, () => open('sirket')),
     office = !!firm || !!invite || (!!acct && !sample && (!!acct.company || acct.plan === 'company' || acct.plan === 'unlimited'));
@@ -390,7 +391,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         alertUser('Yerel hafıza okunamadı.');
       }
       // On their own computer the desk is also a file, and any browser there opens onto the same person.
-      signedIn(guest ? null : given, { elsewhere: (theirs) => void persist(join(theirs, personal.current)!, false), trouble: setTrouble });
+      signedIn(guest ? null : given, { elsewhere: (theirs) => { const [now, had] = meet(theirs, personal.current, ...(before.current ? [before.current] : [])); if (had) before.current = had; persist(now, false); }, trouble: setTrouble });
       hearBy(!guest && !!given?.ear);
       readBy(!guest && !!given?.reader, (used) => {
         know((m) => m && { ...m, used: used ?? DESK[m.plan].credits ?? m.used });
@@ -410,12 +411,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               : n,
           ),
         };
-      // What could not be read before is read now; so is a desk that had only the rules before it had an account, its story and its last days.
+      // What could not be read before is read now; so is what only the rules have read, before there was an account or while no reader stood by: the story and the last days.
       else if (given?.reader && leftOver(given) > 0) {
         const days = new Set(personal.current.items.filter((n) => n.kind === 'journal').slice(0, 5).map((n) => n.id));
         personal.current = {
           ...personal.current,
-          items: personal.current.items.map((n) => (n.analysis === 'failed' || (n.analysis && first && (n.story || days.has(n.id))) ? { ...n, analysis: 'pending', ...(n.waits ? { waits: undefined } : { read: undefined, todo: undefined }) } : n)),
+          items: personal.current.items.map((n) => (n.analysis === 'failed' || (n.analysis && (first || n.read === 0) && (n.story || days.has(n.id))) ? { ...n, analysis: 'pending', ...(n.waits ? { waits: undefined } : { read: undefined, todo: undefined }) } : n)),
         };
       }
       // A story that was being told when the page went is finished where it was cut; a day or an answer waits in its box.
@@ -470,8 +471,15 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     time(Date.now());
     const t = window.setInterval(() => time(Date.now()), 30000);
     window.addEventListener('pagehide', flushAccount);
+    // What was told with no line goes, and is read, when there is one again.
+    const back = () => {
+      againAccount();
+      if (reads() && personal.current.items.some((n) => n.analysis === 'failed' && !n.waits)) persist({ ...personal.current, items: personal.current.items.map((n) => (n.analysis === 'failed' && !n.waits ? { ...n, analysis: 'pending' } : n)) }, false);
+    };
+    window.addEventListener('online', back);
     return () => {
       gone = true;
+      window.removeEventListener('online', back);
       window.removeEventListener('pagehide', flushAccount);
       window.removeEventListener('resize', fit);
       clearInterval(t);
@@ -485,7 +493,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }, [ready, half, page]);
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
-    const updated = { ...fill(data), updated: Date.now() };
+    const updated = newer(fill(data));
     try {
       localStorage.setItem(key + (demo ? 'example' : 'self'), JSON.stringify(updated));
       if (!demo) {
@@ -521,6 +529,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     change('Tümü');
     expand(!compact);
     leftOpen(!compact);
+  }
+  /** A choice is closed where it was opened: on the map, if that is where they were. */
+  function shut() {
+    if (came.current && page === 'game' && past.length) back();
+    else weigh('');
   }
   function open(id: Page, history = true) {
     if (id !== 'game' && page === 'game') {
@@ -624,9 +637,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   useEffect(() => {
     if (ready && !sample && acct && !out && personal.current.items.some((n) => n.waits)) persist({ ...personal.current, items: personal.current.items.map((n) => (n.waits ? { ...n, waits: undefined, analysis: 'pending' } : n)) }, false);
   }, [out, ready, sample]);
-  const pending = sample ? undefined : (items.find((n) => n.story && n.analysis === 'pending') ?? items.findLast((n) => n.analysis === 'pending'));
+  const pending = sample ? undefined : nextUp(items), begun = useRef(new Map<string, number>());
   useEffect(() => {
     if (!pending) return;
+    // Begun over and over without an end: it is left as it is, and read again when they press for it.
+    const mark = pending.id + pending.text, times = (begun.current.get(mark) ?? 0) + 1;
+    begun.current.set(mark, times > 8 ? 0 : times);
+    if (times > 8) return void persist({ ...personal.current, items: personal.current.items.map((n) => (n.id === pending.id ? { ...n, analysis: 'failed' as const } : n)) }, false);
     const ctl = new AbortController();
     void readEntry(() => personal.current, pending.id, ctl.signal, (now) => persist(now, false));
     return () => ctl.abort();
@@ -1034,8 +1051,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       </div>
     );
   }
-  async function leave() {
-    await settleAccount();
+  const [unsent, warn] = useState(false);
+  async function leave(closed = false) {
+    // Going out empties this browser: what has not reached the account would be gone with it.
+    if (!closed && !(await settleAccount()) && !unsent) {
+      warn(true);
+      return alertUser('Son yazdıkların hesabına gitmedi, çıkarsan silinir. Yine de çıkmak için bir daha bas.', 9000);
+    }
     await tell({ op: 'cik' });
     forget();
     leavePlace();
@@ -1134,7 +1156,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           source={away}
           place={place}
           home={homeCity(p, listen(p, Date.now()))}
-          close={() => weigh('')}
+          close={shut}
           show={(id: string) => {
             const n = items.find((x) => x.id === id);
             if (n) detail(n);
@@ -1152,7 +1174,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             place={place}
             home={homeCity(p, l)}
             works={!!l.self.works}
-            close={() => weigh('')}
+            close={shut}
             show={(id: string) => {
               const n = items.find((x) => x.id === id);
               if (n) detail(n);
@@ -1171,7 +1193,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             id={weighing}
             place={place}
             home={homeCity(p, listen(p, Date.now()))}
-            close={() => weigh('')}
+            close={shut}
             show={(id: string) => {
               const n = items.find((x) => x.id === id);
               if (n) detail(n);
@@ -1233,7 +1255,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           home={homeCity(p, listen(p, Date.now()))}
           now={now}
           sample={sample}
-          close={() => weigh('')}
+          close={shut}
           say={(text) => {
             weigh('');
             pass(text);
@@ -1575,6 +1597,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               lives={mind.lives}
               example={() => switchTo(true)}
               middle={page === 'graph'}
+              quiet={compact && page === 'game'}
               undo={() => {
                 const n = items.find((x) => x.id === recentDiary);
                 if (n) remove(n);
@@ -1643,6 +1666,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   hang={hours[0]}
                   going={going}
                   weigh={(id) => {
+                    came.current = page !== 'game';
                     weigh(id);
                     choose('');
                     walk(false);

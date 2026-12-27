@@ -112,6 +112,7 @@
 import * as THREE from "three";
 import type { AssetClassId } from "@echo/planet";
 
+import { lasting } from "./lasting";
 import { SCATTER_GEOMETRY } from "./scatterGeometry";
 import { skyState, type SkyState } from "./skyLayer";
 
@@ -651,6 +652,7 @@ export function impostorFor(id: AssetClassId): Impostor {
   const form = builder();
   try {
     const made = deriveImpostor(form);
+    lasting(made.geometry);
     cache.set(id, made);
     return made;
   } finally {

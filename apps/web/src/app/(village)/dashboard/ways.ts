@@ -9,10 +9,18 @@ export type Ways = {
   tick: (m: Stage, dt: number) => void; /** What the large window shows. */ main: (m: Stage) => Shot | null; /** The small ones beside it, by name. */ small: () => [string, (m: Stage) => Shot | null][];
   /** Where there is somewhere to go to on foot. */ goals?: (m: Stage) => V[] | null; test?: () => object;
 };
+/** The machine took the picture away: a phone does it to a page that was left for a while. It is drawn anew when the page is looked at again; taken away twice in a minute, it is said in words instead. */
+export function useAgain(fail: () => void) {
+  const [n, again] = useState(0), last = useRef(0), waits = useRef<(() => void) | null>(null); useEffect(() => () => waits.current?.(), []);
+  return { n, failed: (e: unknown) => {
+    if (!(e instanceof Event) || Date.now() - last.current < 60_000) return fail(); last.current = Date.now(); if (!document.hidden) return again((x) => x + 1);
+    const seen = () => { if (document.hidden) return; waits.current?.(); again((x) => x + 1); }; waits.current = () => { document.removeEventListener('visibilitychange', seen); waits.current = null; }; document.addEventListener('visibilitychange', seen);
+  } };
+}
 /** The same village in one large window and a small one for each way of doing something, with the names over whoever is in it (C155, C156). */
 export function useWays(o: Ways) {
   const host = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), tiles = useRef(new Map<string, HTMLElement>()), village = useRef<Stage | null>(null), names = useRef<(HTMLElement | null)[]>([]), goals = useRef<(HTMLElement | null)[]>([]), sign = useRef<HTMLElement | null>(null), last = useRef<Shot | null>(null), live = useRef(o); live.current = o;
-  const [ready, drawn] = useState(false), [failed, fail] = useState(false), list = o.small().map(([k]) => k).join();
+  const [ready, drawn] = useState(false), [failed, fail] = useState(false), list = o.small().map(([k]) => k).join(), again = useAgain(() => fail(true));
   function show() {
     const m = village.current; if (!m || !stage.current) return;
     const small = live.current.small().flatMap(([k]): Window[] => { const el = tiles.current.get(k); return el ? [{ el, read: () => (m.ready ? (live.current.small().find(([x]) => x === k)?.[1](m) ?? null) : null) }] : []; });
@@ -21,7 +29,7 @@ export function useWays(o: Ways) {
   useEffect(() => {
     if (!host.current || !o.key) return; let gone = false, m: Stage | null = null; const el = host.current;
     void import('./stage').then(({ Stage }) => {
-      if (gone) return; try { m = village.current = new Stage(el, live.current.place, live.current.away === undefined ? [villagesOf(live.current.home, '')[0], null] : villagesOf(live.current.home, live.current.away), live.current.pals, live.current.touch, live.current.seasons); } catch { fail(true); return; } const s = m; s.onFirst = () => drawn(true); s.onFail = () => fail(true); s.tick = (dt) => live.current.tick(s, dt); s.onBlank = () => { for (const e of [...names.current, ...goals.current, sign.current]) if (e) e.style.opacity = '0'; };
+      if (gone) return; try { m = village.current = new Stage(el, live.current.place, live.current.away === undefined ? [villagesOf(live.current.home, '')[0], null] : villagesOf(live.current.home, live.current.away), live.current.pals, live.current.touch, live.current.seasons); } catch { fail(true); return; } const s = m; s.onFirst = () => drawn(true); s.onFail = again.failed; s.tick = (dt) => live.current.tick(s, dt); s.onBlank = () => { for (const e of [...names.current, ...goals.current, sign.current]) if (e) e.style.opacity = '0'; };
       s.onMain = (put) => {
         const shot = last.current, box = stage.current!, W = box.clientWidth, H = box.clientHeight, tags: [number, number, number][] = [], heads = [...box.querySelectorAll<HTMLElement>('.worldHead, .worldYear')].map((h) => [h.offsetLeft, h.offsetLeft + h.offsetWidth, h.offsetTop + h.offsetHeight]), move = (e: HTMLElement | null | undefined, p: V | null, up: number, keep = false) => {
           if (!e) return; let shows = !!p, x = 0, y = 0, way = ''; if (p) {
@@ -38,7 +46,7 @@ export function useWays(o: Ways) {
       show(); if (process.env.NODE_ENV !== 'production' || location.hash === '#test') Object.assign(window, { __choose: { stage: s, last, ...live.current.test?.() } });
     }).catch(() => { if (!gone) fail(true); });
     return () => { gone = true; m?.dispose(); village.current = null; drawn(false); };
-  }, [o.key, o.home, o.away]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [o.key, o.home, o.away, again.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(show, [list, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return { host, stage, village, ready, failed, name: (i: number) => (el: HTMLElement | null) => { names.current[i] = el; }, goal: (i: number) => (el: HTMLElement | null) => { goals.current[i] = el; }, sign: (el: HTMLElement | null) => { sign.current = el; }, tile: (k: string) => (el: HTMLElement | null) => { if (el) tiles.current.set(k, el); else tiles.current.delete(k); } };
 }

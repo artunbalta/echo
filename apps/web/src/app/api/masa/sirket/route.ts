@@ -2,7 +2,7 @@ import { fromHere } from '@/lib/fromHere';
 import { back, type Person } from '@/lib/desk/back';
 import { around, readWork } from '@/app/api/dashboard/work';
 import { askCloud, readerOn } from '@/lib/desk/cloud';
-import { arranged, companyOf, founded, invited, joined, parted, placed, relistened, sent, told, untold } from '@/lib/desk/company';
+import { arranged, companyOf, founded, invited, joined, nameOf, parted, placed, relistened, sent, told, untold } from '@/lib/desk/company';
 import { listen, round } from '@/app/(village)/dashboard/again';
 import { about, answer, asking, book, hidden, whoIs, within } from '@/lib/desk/keep';
 import { seen, shared, unitsIn, type Company, type Line } from '@/lib/desk/people';
@@ -80,7 +80,11 @@ export async function POST(req: Request) {
       const words = typeof body.text === 'string' ? body.text.replace(/[^\S\n]+/g, ' ').trim().slice(0, 4000) : '';
       if (!words) return answer({ error: 'eksik' }, 400);
       if (!(await within(db, 'anlat', hidden(p.id), 120))) return answer({ error: 'yavas' }, 429);
-      return await show(await told(db, c, p, words, body.all === true, await heard(db, c, p, words, body.all === true, req.signal)));
+      // Told once already, and only the answer was lost: it is not read a second time either.
+      const key = some(body.key), id = key ? nameOf(p, key) : undefined;
+      if (id && c.people.some((m) => m.id === p.id && m.told.some((t) => t.id === id))) return await show(c);
+      const now = await told(db, c, p, words, body.all === true, await heard(db, c, p, words, body.all === true, req.signal), id);
+      return now ? await show(now) : answer({ error: 'yok' }, 404);
     }
     if (op === 'dinle') { if (!(await within(db, 'dinle', hidden(p.id), 120))) return answer({ error: 'yavas' }, 429); return await show(await again(db, c, p, some(body.id) ?? '')); }
     if (op === 'geri') return await show(await untold(db, c, p, String(body.id ?? '')));

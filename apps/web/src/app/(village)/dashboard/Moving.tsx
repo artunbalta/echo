@@ -72,6 +72,7 @@ export default function Moving({ profile, id, place, home, works, close, show, s
   const told = (g: Game): string => { const p = plan!, n = nights(p); return `${p.same ? 'Yeni evindesin.' : upper(where(p.to.city)) + 'sın.'}${n > 0 ? ` Arada ${n} gece anahtarsız kaldın.` : ''}${g.bye ? ` ${upper(withWhom(friends[0].split(' ')[0]))} vedalaştın.` : ''}`; };
   function finish(g: Game, m: Stage) { g.over = true; g.at = plan!.key + 25 * MIN; m.go(null); tell(g.at); setMode('end'); save({ id: 'u-' + crypto.randomUUID(), kind: 'plays', src: 'Oyun', at: new Date().toISOString(), title: upper(moveName(plan!)) + ' oynandı', text: told(g), links: [me] }); }
   function leave() { const g = game.current; game.current = null; village.current?.leave(); setMode('watch'); if (g) go(g.back, true); setTimeout(() => press.current?.focus(), 0); }
+  useEffect(() => { if (mode === 'play' && (!ready || failed)) leave(); }, [ready, failed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mode === 'watch') return; const down = (e: KeyboardEvent) => { if (e.code === 'Escape') leave(); }; addEventListener('keydown', down); return () => removeEventListener('keydown', down); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const l = life(way); if (!plan || !l) return <p className="worldWait">Bu taşınma artık açık değil. <button className="subtle" onClick={close}>Dünyana dön</button></p>;
@@ -82,6 +83,7 @@ export default function Moving({ profile, id, place, home, works, close, show, s
     <div className={'worlds choose moving ' + mode + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
+        {failed && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
         {ready && !failed && <>{[mode === 'watch' ? 'Ekon' : 'Sen', ...friends.map((f) => f.split(' ')[0])].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}{mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}</>}
         {mode === 'watch' && (
           <>
@@ -90,7 +92,7 @@ export default function Moving({ profile, id, place, home, works, close, show, s
             {s.leg.doing === 'yolda' && <p className="roadCard"><strong>{plan.from.city} → {plan.to.city}</strong><span>{plan.km >= 20 ? 'Yaklaşık ' + (Math.round(plan.km / 10) * 10).toLocaleString('tr-TR') + ' km' : ''}{plan.guess.yol ? ', süresi tahmin' : ''}</span></p>}
             {ready && !there && <p className="roadCard" role="status"><strong>{plan.to.city} kuruluyor…</strong></p>}
             <footer className="worldFoot">
-              <button className="lifeGo" onClick={() => { if (!playing && at >= (days.at(-1)?.at ?? 0) + 6 * HOUR) go(days[0].at); play(!playing); }} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
+              <button className="lifeGo" onClick={() => { if (!playing && at >= (days.at(-1)?.at ?? 0) + 6 * HOUR) go(days[0].at); play(!playing); }} disabled={failed} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
               <button className="lifeGo" onClick={() => go(later(s.clock.zone, at, -1), true)} disabled={at < days[0].at + DAY / 2} aria-label="Bir gün geri"><ChevronLeft /></button>
               <input type="range" min={0} max={Math.round((end - begin) / MIN) - 5} step={5} value={Math.round((at - begin) / MIN)} aria-label="Saat" aria-valuetext={`${w.day} ${w.clock}, ${w.city}, ${w.doing}`} onChange={(e) => go(begin + Number(e.target.value) * MIN, true)} />
               <button className="lifeGo" onClick={() => go(later(s.clock.zone, at, 1), true)} disabled={at > plan.key + 400 * DAY} aria-label="Bir gün ileri"><ChevronRight /></button>
@@ -113,7 +115,6 @@ export default function Moving({ profile, id, place, home, works, close, show, s
           <header><strong>{moveName(plan)}</strong><span>{plan.sure ? '' : 'Düşünüyorsun. '}{dayIn(plan.from, plan.leave, { year: 'numeric', weekday: 'long' })}</span><div><button className="subtle" onClick={close}><X /> Kapat</button></div></header>
           <div className="worldTiles">{(['tasin', 'kal'] as const).map((k) => { const x = inWords(life(k)!, at); return <button key={k} ref={tile(k)} className={k === way ? 'on' : ''} aria-pressed={k === way} onClick={() => { choose(k); seen.current = 0; }}><b>{k === 'tasin' ? 'Taşınırsan' : 'Kalırsan'}</b><span>{x.city === 'Yolda' ? x.doing : x.city + ', ' + x.doing[0].toLocaleLowerCase('tr-TR') + x.doing.slice(1)}</span></button>; })}</div>
           <div className="chooseWhy">
-            {failed && <p role="status">Dünyan bu tarayıcıda açılamadı. Aynı günler yazıyla burada.</p>}
             <h3>Günler</h3>
             {stopList}
             {ways[1].length > 0 && <><h3>Dikkat</h3>{ways[1].map((x) => <p key={x}>{x}</p>)}</>}

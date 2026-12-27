@@ -22,6 +22,7 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Açıklanması gerekenler | `asks.ts`, `value.ts` | açık kalan sorular | `past`, `deger` |
 | Şirket | `Firm.tsx`, `mates.ts`, `lib/desk/company.ts` | herkesin kendi bastığı düğme | `company` |
 | Ayarlar, plan, halka | `Settings.tsx`, `Limit.tsx`, `lib/desk/` | hesap, sayaçlar | `desk`, `paid` |
+| Kaydetme, iki sayfa | `account.ts`, `joined.ts`; sunucu: `lib/desk/order.ts`, `keep.ts`, `back.ts` | tarayıcıdaki ve hesaptaki masa | `kabul`, `ikisayfa` |
 
 Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/masa/oku` (sitede) → `api/dashboard/readers.ts` → `lib/desk/cloud.ts` (Claude Haiku 5.5). Okuyucu yoksa yalnız kurallar okur.
 
@@ -54,6 +55,10 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 | 8 Kapsam | Bitti (C160, C161), canlı yakalama henüz ölçülmedi | İzin yoksa bakılmıyor, aynı haber bir kez, ulaşılamayan sayfa ve kaçan duyuru görünüyor: `kapsam`; Türkiye, Amerika, Avrupa, Hollanda, Almanya, İngiltere: `ulkeler`; 12 yıllık defter: `research/kapsam` |
 | 9 Deney | Bitti (C157, C162) | Hangi sayfaya bakmalı: `research/bilgi`. SQL/Graphiti ve soruyu kim anlasın (kural, anlam modeli, SemIf yöntemi, okuyucu): `research/hafiza`, plan ve kilit önce kaydedildi, aynı girdilerle yeniden koşulur. Kendi defterimizde kaldık. Jev denendi (C164, `research/jev`): soruyu bugünkü okuyucudan iyi dinliyor, duyulanı denetlemede düşünen okuyucuyla başa baş. Ürüne girmedi: anlatılanlar üçüncü bir şirkete gider, önce izin sorulur |
 | 10 Ekip | Bitti (C163, C165) | Teslim günü ve seçenekler şirkete söylenenlerden sayılıyor: `research/teslim`. İkinci program 10.000 planda aynı sonucu buldu. Duyma ilk sınavdan kaldı, ikincisinden geçti (32 günde 5 yanlış), daha zor yazılmış 80 konuşmada kaldı (252 günde 62 yanlış, C164). İkinci bir dinleyici bunu 18’e indiriyor; C165’ten beri üründe, emin olmadığını “Doğru / Yanlış” diye soruyor. Gerçek teslimle doğrulanmadı, o yüzden yüzde yok. Resmî tatiller (1 Ocak dışında) ve teslimin içinde yürümek yok |
+
+## Kabul listesi (rehber 11.4)
+
+Yirmi zor durum tek tek denendi (C169): tablo, ölçülenler ve yeniden koşma komutları `research/kabul/README.md` içinde. On dokuzu tutuyor. T09 (rakip ürününü incelemek) yapılmadı; rakip haberi izleyen bir parça yok.
 
 ## Bilinen sınırlar
 

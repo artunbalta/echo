@@ -186,5 +186,5 @@ export class Stage {
     R.setScissorTest(false); if (!this.shownFirst && main && shot) { this.shownFirst = true; this.onFirst?.(); }
   }
   private readonly v = new THREE.Vector3();
-  dispose() { this.gone = true; this.places[1]?.world.dispose(); this.places[0].world.dispose(); this.handle.renderer.forceContextLoss(); this.handle.dispose(); }
+  dispose() { this.gone = true; this.places[1]?.world.dispose(); this.places[0].world.dispose(); this.handle.canvas.removeEventListener('webglcontextlost', this.lost); this.handle.renderer.forceContextLoss(); this.handle.dispose(); }
 }

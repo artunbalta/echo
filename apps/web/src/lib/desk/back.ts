@@ -31,6 +31,8 @@ export interface Back {
   count(bucket: string, key: string, from: string): Promise<number>;
   /** Takes one back: the listening did not happen. */
   back(bucket: string, key: string, from: string): Promise<void>;
+  /** From `seen` to one more, for one of all who saw the same; the others are told no, and nothing is counted for them. */
+  step(bucket: string, key: string, from: string, seen: number): Promise<boolean>;
 }
 export const BUCKET = 'forenod-desks';
 const tidy = (mail: string) => mail.trim().toLowerCase();
@@ -115,8 +117,21 @@ function supabase(db: SupabaseClient): Back {
       return Number(data?.hits) || 0;
     },
     async back(bucket, key, window) {
-      const n = await this.count(bucket, key, window);
-      if (n) await db.from('rate_limit_hits').update({ hits: n - 1 }).eq('bucket', bucket).eq('ip_hash', key).eq('window_start', window).eq('hits', n);
+      // Two given back at one moment are two: whoever finds the number changed under them looks again.
+      for (let i = 0; i < 6; i++) {
+        const n = await this.count(bucket, key, window);
+        if (!n) return;
+        const { data, error } = await db.from('rate_limit_hits').update({ hits: n - 1 }).eq('bucket', bucket).eq('ip_hash', key).eq('window_start', window).eq('hits', n).select('hits');
+        if (error) throw Error('not counted');
+        if (data.length) return;
+      }
+    },
+    async step(bucket, key, window, seen) {
+      const at = db.from('rate_limit_hits'), { data, error } = seen
+        ? await at.update({ hits: seen + 1 }).eq('bucket', bucket).eq('ip_hash', key).eq('window_start', window).eq('hits', seen).select('hits')
+        : await at.upsert({ bucket, ip_hash: key, window_start: window, hits: 1 }, { onConflict: 'bucket,ip_hash,window_start', ignoreDuplicates: true }).select('hits');
+      if (error) throw Error('not counted');
+      return data.length === 1;
     },
   };
 }
@@ -140,6 +155,7 @@ export function memory(): Back {
     async hit(...k) { const n = (hits.get(at(...k)) ?? 0) + 1; hits.set(at(...k), n); return n; },
     async count(...k) { return hits.get(at(...k)) ?? 0; },
     async back(...k) { const n = hits.get(at(...k)) ?? 0; if (n) hits.set(at(...k), n - 1); },
+    async step(bucket, key, from, seen) { const k = at(bucket, key, from); if ((hits.get(k) ?? 0) !== seen) return false; hits.set(k, seen + 1); return true; },
   };
 }
 const G = globalThis as unknown as { __forenodDesks?: Back };

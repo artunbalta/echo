@@ -180,11 +180,12 @@ function told(g: Item, t: number, known: string[]): Heard[] {
 }
 /** Every choice that hangs on time, as it was known at `at`; the newest first. */
 export function choices(p: Profile, at: number): Choice[] {
-  const pages = p.items.filter((n) => (n.kind === 'journal' || n.story) && n.src !== 'Oyun' && !n.derived && (Date.parse(n.at) || 0) <= at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), known = p.items.filter((n) => n.kind === 'people' && Date.parse(n.at) <= at).flatMap((n) => [n.title, ...(n.aka ?? [])]), all: Draft[] = [];
+  const pages = p.items.filter((n) => (n.kind === 'journal' || n.story) && n.src !== 'Oyun' && !n.derived && (Date.parse(n.at) || 0) <= at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), known = p.items.filter((n) => n.kind === 'people' && Date.parse(n.at) <= at).flatMap((n) => [n.title, ...(n.aka ?? [])]), all: Draft[] = [], /* Who they said is nobody has taken nothing on. */ nobody = new Set((p.not ?? []).map((x) => flat(x).trim()));
   for (const g of pages) {
     const t = Date.parse(g.at), today = new Date(t).setHours(0, 0, 0, 0), open = all.filter((d) => (d.day !== undefined ? d.day >= today : t - d.touched < 7 * DAY)), changed = new Set<Draft>(); let here: Draft | undefined;
     known.push(...names(g.text, known).people.filter((x) => !known.includes(x)));
     for (const f of told(g, t, known)) {
+      if (f.who && nobody.has(flat(f.who).trim())) continue;
       const many = open.filter((x) => real(x, stand(x)));
       const fits = (d: Draft): number => {
         const near = d.facts.some((x) => x.part !== 'capacity' && alike(x.roots, f.roots)), by = f.who !== undefined && taken(d).some((x) => key(x.who) === key(f.who)), only = many.length === 1 && many[0] === d;

@@ -18,6 +18,7 @@
  * back to whoever had it before. A world built with a handle never disposes the renderer.
  */
 
+import { letGo } from "./lasting";
 import { VillageView } from "./visibility";
 import * as THREE from "three";
 import {
@@ -117,6 +118,7 @@ export function createRendererHandle(host: HTMLElement, options: { /** What was 
     },
     dispose() {
       owners.length = 0;
+      letGo();
       renderer.dispose();
       renderer.domElement.remove();
     },

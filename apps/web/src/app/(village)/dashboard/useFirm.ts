@@ -12,13 +12,20 @@ type Said = { company?: Company | null; me?: Me; invite?: Omit<Invite, 'code'> }
 /** The company they are in, asked for when the desk opens, when they come back to it, and with every word of their own to it (C152). */
 export function useFirm(me: Me | null, sample: boolean, know: (me: Me) => void, called: () => void) {
   const [real, put] = useState<Company | null>(null), [invite, offer] = useState<Invite | null>(null), [made, make] = useState<Company | null>(null), last = useRef(0), [again, listening] = useState(''), tried = useRef(new Set<string>()), asks = useRef(0);
-  const order: Order = async (body) => { asks.current++; const r = await tell<Said>(body, '/sirket'); if (!r.ok) return r.error; if (r.data.company !== undefined) put(r.data.company); if (r.data.me) know(r.data.me); return ''; };
+  const shown = useRef(0), sent = useRef({ body: '', key: '' });
+  /** What was asked for before and is answered only now shows a company as it was, or one they have left since: it is not put over what is there (C169). */
+  const take = (mine: number, d: Said, changed: boolean) => { if (mine < shown.current) return void (changed && order({ op: 'bak' })); shown.current = mine; if (d.company !== undefined) put(d.company); if (d.me) know(d.me); };
+  const order: Order = async (body) => {
+    // The same words sent again, because no answer came, are the same saying: it is told once.
+    const { op } = body as { op?: string }, words = JSON.stringify(body); if (op === 'anlat' && sent.current.body !== words) sent.current = { body: words, key: Math.random().toString(36).slice(2, 14) + Date.now().toString(36) };
+    const mine = ++asks.current, r = await tell<Said>(op === 'anlat' ? { ...body, key: sent.current.key } : body, '/sirket'); if (!r.ok) return r.error; if (op === 'anlat') sent.current = { body: '', key: '' }; take(mine, r.data, op !== 'bak'); return '';
+  };
   const look = () => { if (!me?.company || Date.now() - last.current < 20_000) return; last.current = Date.now(); void order({ op: 'bak' }); };
   /** After something was told, a second listener is asked once more about that delivery (C165). What was said meanwhile is not written over by what comes back. */
   useEffect(() => {
     if (!real || !me || again) return; const id = unheard(real, me.id, Date.now(), tried.current); if (!id) return;
     tried.current.add(id); listening(id); const mine = ++asks.current;
-    void tell<Said>({ op: 'dinle', id }, '/sirket').then((r) => { listening(''); if (!r.ok) return; if (mine !== asks.current) return void order({ op: 'bak' }); if (r.data.company !== undefined) put(r.data.company); if (r.data.me) know(r.data.me); });
+    void tell<Said>({ op: 'dinle', id }, '/sirket').then((r) => { listening(''); if (r.ok) take(mine, r.data, true); });
   }, [real, again]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { make(exampleFirm(Date.now())); }, []);
   useEffect(() => {

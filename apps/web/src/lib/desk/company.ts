@@ -1,6 +1,7 @@
 import 'server-only';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import type { Back, Person } from './back';
+import { amend, fileAt, lay, shut } from './order';
 import { above, seen, type Again, type Company, type Line, type Mate, type Told, type Unit } from './people';
 
 /** Where a company is kept (C152): one file for who runs it and its units, one for each person, so that two people telling at once never write over each other. */
@@ -8,8 +9,8 @@ const root = (id: string) => `sirket/${id}/kurum.json`, folder = (id: string) =>
 const code = (x: string) => `kod/${x}.json`, fresh = () => randomBytes(9).toString('base64url').replace(/[-_]/g, 'x').slice(0, 10);
 export const MOST = 60;
 type Root = Omit<Company, 'people'>;
-const load = async <T>(db: Back, path: string): Promise<T | null> => { const s = await db.read(path); return s ? (JSON.parse(s) as T) : null; };
-const save = (db: Back, path: string, x: unknown) => db.write(path, JSON.stringify(x));
+const load = async <T>(db: Back, path: string): Promise<T | null> => { const s = await db.read(path); if (!s) return null; const { rev: _, ...x } = JSON.parse(s); return x as T; };
+const save = (db: Back, path: string, x: object) => lay(db, fileAt(path), x);
 
 async function whole(db: Back, id: string): Promise<Company | null> {
   const base = await load<Root>(db, root(id));
@@ -18,8 +19,8 @@ async function whole(db: Back, id: string): Promise<Company | null> {
   return { ...base, people: people.sort((a, b) => a.name.localeCompare(b.name, 'tr')) };
 }
 export async function companyOf(db: Back, p: Person): Promise<Company | null> { const c = p.company ? await whole(db, p.company) : null; return c && c.people.some((m) => m.id === p.id) ? c : null; }
-/** Somebody's own page as it is now, and not as it was when the asking began: the reading in between takes seconds, and something may have been told meanwhile. */
-const turned = async (db: Back, c: Company, who: string, f: (told: Told[]) => Told[]) => { const now = (await load<Mate>(db, page(c.id, who))) ?? c.people.find((m) => m.id === who)!; await save(db, page(c.id, who), { ...now, told: f(now.told) }); };
+/** Somebody's own page as it is at that moment, and not as it was when the asking began: the reading in between takes seconds, and something may have been told meanwhile. Whoever has left meanwhile has no page, and is not given one back (C169). */
+const turned = (db: Back, c: Company, who: string, f: (told: Told[]) => Told[] | null) => amend<Mate>(db, fileAt(page(c.id, who)), (now) => { const told = f(now.told); return told && { ...now, told }; });
 const mine = (p: Person, unit: string | null, role = ''): Mate => ({ id: p.id, name: p.name, unit, role, told: [] });
 /** More units, each inside of the one it was named under; a name that is there already is not made twice. */
 function grown(units: Unit[], more: { name: string; in?: string }[]): Unit[] {
@@ -60,46 +61,51 @@ export async function joined(db: Back, p: Person, x: string, unit: string | null
 }
 /** Whoever leaves takes what they told with them. The last one out closes it. */
 export async function left(db: Back, id: string, who: string): Promise<void> {
-  await db.drop([page(id, who)]);
+  await shut(db, fileAt(page(id, who)));
   const base = await load<Root>(db, root(id)), rest = await db.list(folder(id));
-  if (base && !rest.length) await db.drop([root(id), ...(base.code ? [code(base.code)] : [])]);
-  else if (base?.owner === who) await save(db, root(id), { ...base, owner: rest[0].replace(/\.json$/, '') });
+  if (base && !rest.length) { await shut(db, fileAt(root(id))); if (base.code) await db.drop([code(base.code)]); }
+  else if (base?.owner === who) await amend<Root>(db, fileAt(root(id)), (now) => (now.owner === who ? { ...now, owner: rest[0].replace(/\.json$/, '') } : null));
 }
 /** By their own press. A plan they had through it goes with it. */
 export async function parted(db: Back, p: Person): Promise<Person | null> {
   if (p.company) await left(db, p.company, p.id);
   return db.change(p.id, { company: null, ...(p.plan === 'company' ? { plan: 'free' as const } : {}) });
 }
-export async function told(db: Back, c: Company, p: Person, text: string, all: boolean, /** What was heard in it, where the company lets its words be read. */ work?: Line[]): Promise<Company> {
-  const own = c.people.find((m) => m.id === p.id)!, t: Told = { id: fresh(), text, at: Date.now(), unit: all || !own.unit ? null : own.unit, ...(work ? { work } : {}) };
-  await turned(db, c, p.id, (all) => [t, ...all].slice(0, 400));
-  return (await whole(db, c.id))!;
+/** The name of a saying where its teller's page gave it one: sent again after a line that dropped it is the same saying, and no page can give it somebody else's (C169). */
+export const nameOf = (p: Pick<Person, 'id'>, key: string) => createHash('sha256').update(p.id + '\n' + key).digest('hex').slice(0, 12);
+/** Nothing where they are not in it any more by the time it could be written. */
+export async function told(db: Back, c: Company, p: Person, text: string, all: boolean, /** What was heard in it, where the company lets its words be read. */ work?: Line[], id = fresh()): Promise<Company | null> {
+  const now = await amend<Mate>(db, fileAt(page(c.id, p.id)), (own) => (own.told.some((t) => t.id === id) ? null : { ...own, told: [{ id, text, at: Date.now(), unit: all || !own.unit ? null : own.unit, ...(work ? { work } : {}) }, ...own.told].slice(0, 400) }));
+  return now && whole(db, c.id);
 }
 export async function untold(db: Back, c: Company, p: Person, id: string): Promise<Company> {
-  await turned(db, c, p.id, (all) => all.filter((t) => t.id !== id));
+  await turned(db, c, p.id, (all) => (all.some((t) => t.id === id) ? all.filter((t) => t.id !== id) : null));
   return (await whole(db, c.id))!;
 }
 /** What came of listening to it a second time (C165), beside the words it was asked after. Where they were taken back meanwhile there is nothing to write it beside. */
 export async function relistened(db: Back, c: Company, who: string, id: string, again: Again): Promise<Company> {
-  await turned(db, c, who, (all) => all.map((t) => (t.id === id ? { ...t, again } : t)));
+  await turned(db, c, who, (all) => (all.some((t) => t.id === id) ? all.map((t) => (t.id === id ? { ...t, again } : t)) : null));
   return (await whole(db, c.id))!;
 }
 /** Where they sit and what they do there: their own to say, or said by whoever runs the company. */
 export async function placed(db: Back, c: Company, by: Person, who: string, unit: string | null, role: string): Promise<Company | null> {
   const m = c.people.find((x) => x.id === who);
   if (!m || (who !== by.id && by.id !== c.owner)) return null;
-  await save(db, page(c.id, who), { ...m, ...(who === by.id ? { name: by.name } : {}), unit: c.units.some((u) => u.id === unit) ? unit : null, role });
+  await amend<Mate>(db, fileAt(page(c.id, who)), (now) => ({ ...now, ...(who === by.id ? { name: by.name } : {}), unit: c.units.some((u) => u.id === unit) ? unit : null, role }));
   return whole(db, c.id);
 }
 export async function arranged(db: Back, c: Company, by: Person, change: { add?: { name: string; in?: string }[]; drop?: string; code?: boolean; /** Whether what is told may be read. */ reads?: boolean }): Promise<Company | null> {
   if (by.id !== c.owner) return null;
-  let units = c.units, now = c.code;
-  if (change.add) units = grown(units, change.add);
-  // What was inside of it is then inside of whatever it was in itself.
-  if (change.drop) { const up = units.find((u) => u.id === change.drop)?.in; units = units.filter((u) => u.id !== change.drop).map((u) => (u.in === change.drop ? { id: u.id, name: u.name, ...(up ? { in: up } : {}) } : u)); }
-  if (change.code) { now = fresh(); await save(db, code(now), { id: c.id }); if (c.code) await db.drop([code(c.code)]); }
-  await save(db, root(c.id), { id: c.id, name: c.name, owner: c.owner, code: now, units, ...((change.reads ?? c.reads) ? { reads: true } : {}) } satisfies Root);
-  if (change.drop) { const up = c.units.find((u) => u.id === change.drop)?.in ?? null; await Promise.all(c.people.filter((m) => m.unit === change.drop).map((m) => save(db, page(c.id, m.id), { ...m, unit: up }))); }
+  const renewed = change.code ? fresh() : undefined, up = change.drop ? c.units.find((u) => u.id === change.drop)?.in : undefined;
+  if (renewed) await save(db, code(renewed), { id: c.id });
+  await amend<Root>(db, fileAt(root(c.id)), (now) => {
+    let units = change.add ? grown(now.units, change.add) : now.units;
+    // What was inside of it is then inside of whatever it was in itself.
+    if (change.drop) units = units.filter((u) => u.id !== change.drop).map((u) => (u.in === change.drop ? { id: u.id, name: u.name, ...(up ? { in: up } : {}) } : u));
+    return { id: now.id, name: now.name, owner: now.owner, code: renewed ?? now.code, units, ...((change.reads ?? now.reads) ? { reads: true } : {}) } satisfies Root;
+  });
+  if (renewed && c.code) await db.drop([code(c.code)]);
+  if (change.drop) await Promise.all(c.people.filter((m) => m.unit === change.drop).map((m) => amend<Mate>(db, fileAt(page(c.id, m.id)), (now) => (now.unit === change.drop ? { ...now, unit: up ?? null } : null))));
   return whole(db, c.id);
 }
 export async function sent(db: Back, c: Company, by: Person, who: string): Promise<Company | null> {

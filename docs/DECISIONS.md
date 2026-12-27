@@ -9132,3 +9132,23 @@ where there were none the recording is kept in the page and one press tries agai
 Trying it found that the screen said the voice stays on the device while Google was listening; it says whose ear it is now. Not tried: a real phone, a real person's voice, and a telling longer than four minutes.
 
 It is on where `GROQ_API_KEY` is set on the deployment. The privacy page changes with it, so that it says what is so either way.
+
+## C169 — The guide's twenty hard cases, one by one, and what they found
+
+The founder's guide ends with a list of what may go wrong (11.4). Each case was tried: by tests, in a real Chrome at the width of a phone and of a computer, and where reading matters with the live reader. The table, what was measured and what was only assumed, and how to run it again are in `research/kabul/README.md`. Nineteen hold now. T09, a rival's product looked into, is not built, and neither is following a rival's news at all.
+
+**Two tellings waiting to be read were read for ever.** A page half understood is put in front of the others, and whose turn it was went by where a page stood. So with two waiting each was left half read for the other, again and again: neither was ever finished, every round went to the reader, and on the live site every round took a listening from the person. Two things told one after the other were enough,
+and ten free tellings were gone in under a minute. Turns go by when a thing was told now (`nextUp`), a page begun eight times without an end is left as it is until they press, and the same words are one listening however often they come (`turn`).
+
+**What was told could be lost in the saving.** Five ways, each shown failing before it was mended: two servers writing one desk at the same moment; a queued copy sent under a newer number; a joining that kept what had been erased elsewhere, or dropped what had not; a desk made of two that carried the hour of one of them, so that the other page took it for unchanged and wrote over it; and that same desk, closed before it was sent, taken for sent when opened again.
+Writes are now ordered by a number that only one can take (`order.ts`), joining looks at what both sides last agreed on (`joined.ts`), and what is made of two is newer than both. Tried with two real pages in 280 random rounds, and against a real Postgres behind PostgREST.
+
+**A reader that says there is nobody here.** About one short page in eighty came back empty though names stood in it, and was then marked as read: whoever was on it never reached the map. It is asked once more, thought over that time. None in 240 pages since. It also put "again" into the mouth of somebody who had said "I did not go to Oxford, I am thinking of applying"; the word is only asked where it was said.
+
+**A closed scene stayed in memory.** The cards of far trees are shared by all worlds, and each held every renderer that had drawn it, with its whole village: 25 MB for every opening. They let go when a renderer goes (`lasting.ts`). The village at /village gains by it too.
+
+**A scene that cannot be drawn is still told.** Without WebGL the message covered the page and nothing could be pressed. Now the ways, the words and the line of time stay and only the picture is missing. A picture that is lost is drawn again once by itself. A choice is closed where it was opened, on the map, and no longer in the twenty worlds, which began to be worked out for nothing.
+
+**Smaller.** A month after 31 January is the end of February; 29 February goes to a year that has one. A name put right is put right in what they had taken on, in the hours and on the calendar too. A listener that writes only "Müzik" for a song has heard nobody. On one's own computer the desk opened the language model twice and closed neither, 14 GB between them; it opens one, and closes it after a minute and a half of rest.
+
+**Not tried:** a real phone, noise against Groq itself (its hundred requests of the day were used up, partly by this measuring), Supabase's own servers, more than three pages at once.

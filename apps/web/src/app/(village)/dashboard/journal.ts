@@ -300,6 +300,11 @@ async function wonder(p: Profile, entry: Item, text: string, on: boolean, u: Und
   const at = Date.parse(entry.at) || Date.now(), plans = p.items.find((n) => n.id === entry.id)?.plans ?? [];
   return { asks: asks.slice(0, MANY).map((a) => { const from = held(a.text, text, plans, at); return from ? { ...a, from } : a; }), closed };
 }
+/**
+ * Whose turn it is to be read: the story of their life, then whichever was told first. It goes by when it was told and never by where it stands: a page
+ * half understood is put in front of the others, and with two waiting each was left half read for the other, again and again, each time for a listening (C169).
+ */
+export const nextUp = (items: readonly Item[]): Item | undefined => { const all = items.filter((n) => n.analysis === 'pending'); return all.find((n) => n.story) ?? all.reduce<Item | undefined>((a, n) => (!a || n.at < a.at || (n.at === a.at && n.id < a.id) ? n : a), undefined); };
 /** An entry read to its end. `put` is given the memory as it stands whenever more of it is understood. */
 export async function read(now: () => Profile, id: string, signal: AbortSignal, put: (p: Profile) => void): Promise<void> {
   const at = () => now().items.find((n) => n.id === id), entry = at(); if (!entry) return;

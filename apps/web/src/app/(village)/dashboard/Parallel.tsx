@@ -7,6 +7,7 @@ import { dir, gap, turn as turned, villagesOf, type V } from './land';
 import { me, type Item, type Profile } from './memory';
 import { around, doorOf, LAST, shot, wanted, YEAR, type Build, type Shot } from './scenes';
 import type { Stage, Village, Window } from './stage';
+import { useAgain } from './ways';
 import { times, type Bundle } from './weigh';
 import { nameOf, NONE, TURNS, Walk, type Dealt, type Dilemma, type Fork, type Spot, type Step } from './worlds';
 import type { Told } from './worlds.worker';
@@ -22,22 +23,23 @@ type Game = { id: string; walk: Walk; up: Map<string, Build>; q: Dilemma | null;
  */
 export default function Parallel({ profile, sample, place, wish, save, forget, village, more, most = 20, enterAll = true, upgrade }: { /** How many of the twenty their plan opens, whether any of them can be stepped into, and where more of them is told of. */ most?: number; enterAll?: boolean; upgrade?: () => void; profile: Profile; sample: boolean; place: Village; /** The one of their plans to be shown come true first. */ wish?: string; save: (n: Item) => boolean; forget: (id: string) => void; village: () => void; /** All of it in numbers. */ more: () => void }) {
   const host = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), tiles = useRef(new Map<string, HTMLElement>()), show = useRef<Stage | null>(null), clock = useRef(0), going = useRef(true), told = useRef<Told | null>(null), marks = useRef<(HTMLElement | null)[]>([]), tags = useRef<(HTMLElement | null)[]>([]), names = useRef<(HTMLElement | null)[]>([]), curtain = useRef<HTMLDivElement>(null);
-  const [dealt, deal] = useState<Dealt | null>(null), [bundle, setBundle] = useState<Bundle | null>(null), [failed, fail] = useState(false), [ready, drawn] = useState(false), [pick, choose] = useState(''), [held, hold] = useState(false), [year, turn] = useState(0), [playing, play] = useState(true), [touch] = useState(() => (coarsePointer() ? createTouchControls() : undefined));
+  const [dealt, deal] = useState<Dealt | null>(null), [bundle, setBundle] = useState<Bundle | null>(null), [failed, fail] = useState<'' | 'hesap' | 'resim'>(''), [ready, drawn] = useState(false), [pick, choose] = useState(''), [held, hold] = useState(false), [year, turn] = useState(0), [playing, play] = useState(true), [touch] = useState(() => (coarsePointer() ? createTouchControls() : undefined));
+  const again = useAgain(() => fail('resim'));
   const game = useRef<Game | null>(null), [mode, setMode] = useState<'watch' | 'play' | 'end'>('watch'), [q, ask] = useState<Dilemma | null>(null), [step, tell] = useState<Step | null>(null);
   const opened = dealt?.worlds.slice(0, most), shut = (id: string) => !opened?.some((w) => w.id === id);
   const world = opened?.find((w) => w.id === pick) ?? opened?.find((w) => wish && w.events.some((e) => e.d === wish && e.yes)) ?? opened?.[0], current = useRef(world), worlds = useRef(opened ?? []); current.current = world; worlds.current = opened ?? []; going.current = playing;
   // Lived again whenever something is written or played.
   useEffect(() => {
-    const w = new Worker(new URL('./worlds.worker.ts', import.meta.url), { type: 'module' }); w.onmessage = ({ data }: MessageEvent<Told>) => { if ('failed' in data) return fail(true); told.current = data; deal(data.dealt); }; w.onerror = () => fail(true);
+    const w = new Worker(new URL('./worlds.worker.ts', import.meta.url), { type: 'module' }); w.onmessage = ({ data }: MessageEvent<Told>) => { if ('failed' in data) return fail('hesap'); told.current = data; deal(data.dealt); }; w.onerror = () => fail('hesap');
     w.postMessage({ p: profile, now: Date.now() }); return () => w.terminate();
   }, [profile.items, profile.deaf, sample]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { let gone = false; void fetch('/life/yol.json').then((r) => (r.ok ? r.json() : Promise.reject(Error('yol')))).then((b) => { if (!gone) setBundle(b); }).catch(() => { if (!gone) fail(true); }); return () => { gone = true; }; }, []);
+  useEffect(() => { let gone = false; void fetch('/life/yol.json').then((r) => (r.ok ? r.json() : Promise.reject(Error('yol')))).then((b) => { if (!gone) setBundle(b); }).catch(() => { /* they go on; none can be stepped into until it is there */ }); return () => { gone = true; }; }, []);
   // The village they live in, and the one for the city they may move to.
   const cells = dealt ? villagesOf(dealt.home, dealt.away).join() + (dealt.worlds.some((w) => w.moved < NONE) || dealt.away ? '' : ',') : '', pals = told.current && !('failed' in told.current) ? [...new Set([...told.current.listened.state.close.map((c) => c.name), ...profile.items.filter((n) => n.kind === 'people' && n.id !== me).sort((a, b) => b.links.length - a.links.length).map((n) => n.title)].map((n) => n.split(' ')[0]))].slice(0, 3) : [], friends = useRef(pals); friends.current = pals;
   useEffect(() => {
     if (!cells || !host.current) return; let gone = false, m: Stage | null = null; const el = host.current, stir = () => m?.stir(), [here, there, only] = cells.split(',');
     void import('./stage').then(({ Stage }) => {
-      if (gone) return; try { m = show.current = new Stage(el, place, [here, only === undefined ? there : null], friends.current, touch); } catch { fail(true); return; } m.onFirst = () => drawn(true); m.onFail = () => fail(true); let shown = 0;
+      if (gone) return; try { m = show.current = new Stage(el, place, [here, only === undefined ? there : null], friends.current, touch); } catch { fail('resim'); return; } m.onFirst = () => drawn(true); m.onFail = again.failed; let shown = 0;
       m.tick = (dt) => {
         if (game.current) return walkOn(game.current, m!, dt); if (!going.current || !worlds.current.length) return; clock.current += dt / YEAR;
         if (clock.current >= LAST + 0.98) { clock.current = 0; if (!holdRef.current) { const L = worlds.current, i = L.findIndex((w) => w.id === current.current?.id); choose(L[(i + 1) % L.length].id); } } const h = Math.min(LAST, Math.floor(clock.current)); if (h !== shown) turn((shown = h));
@@ -51,9 +53,9 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
         [0, 1].forEach((i) => { const e = marks.current[i], x = g ? null : s?.signs[i]; if (e && x && e.textContent !== x.text) e.textContent = x.text; if (e) e.classList.toggle('on', !!x?.on); move(e, x?.at ?? null, x?.up ?? 0); }); if (g?.q) { const land = m!.lands[g.land] ?? m!.lands[0]; [g.q.yes.at, g.q.no.at].forEach((k, i) => move(tags.current[i], doorOf(land, k), 3, true)); }
       };
       m.show(panes()); if (process.env.NODE_ENV !== 'production' || location.hash === '#test') Object.assign(window, { __worlds: { stage: m, clock, game, turn, last } });
-    }).catch(() => { if (!gone) fail(true); });
+    }).catch(() => { if (!gone) fail('resim'); });
     const box = el.parentElement!; box.addEventListener('scroll', stir, true); return () => { gone = true; box.removeEventListener('scroll', stir, true); m?.dispose(); show.current = null; drawn(false); };
-  }, [cells]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cells, again.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const holdRef = useRef(held); holdRef.current = held;
   const list = useMemo(() => (dealt?.worlds ?? []).map((w) => w.id).join('|'), [dealt]), last = useRef<Shot | null>(null);
   /** Every world is at its own hour of the year, so that twenty different things are going on; the one that is looked at sets the time. */
@@ -93,6 +95,7 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
     const want = new Set<string>(); for (const w of wanted(L, g.walk, g.q ? [g.q.yes.at, g.q.no.at] : [])) { const k = w.form + w.site.key; want.add(k); if (!g.up.has(k)) g.up.set(k, { ...w, g: 0 }); } for (const [k, x] of g.up) { const to = want.has(k) ? 1 : 0; x.g += (to - x.g) * (1 - Math.exp(-dt * 4)); if (!to && x.g < 0.02) g.up.delete(k); }
     if (g.q) g.from ??= b.at; if (g.q && g.since > 0.9 && gap(b.at, g.from!) > 0.8) for (const yes of [true, false]) if (gap(b.at, doorOf(L, (yes ? g.q.yes : g.q.no).at)) < 2.1) { decideRef.current(yes); break; }
   }
+  useEffect(() => { if (mode === 'play' && (!ready || failed)) leave(); }, [ready, failed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mode === 'watch') return; const down = (e: KeyboardEvent) => { if (e.code === 'Escape') leave(); }; addEventListener('keydown', down); return () => removeEventListener('keydown', down); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const born = dealt?.born ?? 0, g = game.current, h = mode === 'watch' ? year : (step?.h ?? g?.walk.h ?? 0), when = born ? born + h + ' yaş' : h === 0 ? 'Bugün' : h + ' yıl sonra', rank = world && dealt ? dealt.worlds.indexOf(world) + 1 : 0, now = world?.events.filter((e) => e.h === year) ?? [];
@@ -101,7 +104,8 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
     <div className={'worlds ' + mode + (touch ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
-        {ready && world && (
+        {failed === 'resim' && world && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
+        {ready && !failed && world && (
           <>
             {[mode === 'watch' ? 'Ekon' : 'Sen', ...pals].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={(el) => { names.current[i] = el; }} aria-hidden="true">{n}</span>)}
             {mode === 'watch' && [0, 1].map((i) => <span key={i} className="worldSign" ref={(el) => { marks.current[i] = el; }} aria-hidden="true" />)}
@@ -113,9 +117,9 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
             <div className="worldYear"><strong>{when}</strong><span>{times(world.pay[year]).replace('sıfıra yakın', '0')} kazanç</span><span>{Math.round(world.mood[year])} keyif</span></div>
             <p className="worldNow" aria-live="off">{now.map((e) => <span key={e.text}>{e.text}</span>)}</p>
             <footer className="worldFoot">
-              <button className="lifeGo" onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
+              <button className="lifeGo" disabled={!!failed} onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
               <input type="range" min={0} max={LAST} value={year} aria-label="Yıl" aria-valuetext={when} onChange={(e) => { clock.current = Number(e.target.value) + 0.02; turn(Number(e.target.value)); }} />
-              {enterAll || rank === 1 ? <button className="solid" disabled={!bundle} onClick={enter}><Footprints /> Buradan sen oyna</button> : <button className="subtle" onClick={upgrade}><Lock /> Buradan oynamak Pro’da</button>}
+              {enterAll || rank === 1 ? <button className="solid" disabled={!bundle || !ready || !!failed} onClick={enter}><Footprints /> Buradan sen oyna</button> : <button className="subtle" onClick={upgrade}><Lock /> Buradan oynamak Pro’da</button>}
             </footer>
           </>
         )}
@@ -149,7 +153,7 @@ export default function Parallel({ profile, sample, place, wish, save, forget, v
           </div>
         </aside>
       )}
-      {failed ? <p className="worldWait">Dünyalar bu tarayıcıda açılamadı. <button className="subtle" onClick={village}>Köyde gez</button></p> : !ready && <p className="worldWait">Dünyalar kuruluyor…</p>}
+      {failed === 'hesap' ? <p className="worldWait">Dünyalar bu tarayıcıda açılamadı. <button className="subtle" onClick={village}>Köyde gez</button></p> : !(failed ? world : ready) && <p className="worldWait">Dünyalar kuruluyor…</p>}
     </div>
   );
 }

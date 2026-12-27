@@ -16,11 +16,13 @@ const has = (t: string, r: string) => new RegExp(`(?<![\\p{L}\\d:])(?:${r})(?![\
 /** `back` is for what has already been: "cuma" is then the last one and not the next. */
 export function when(said: string, from: number, back = false): When | undefined {
   const t = flat(said), now = new Date(from), d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), week = (d.getDay() + 6) % 7; let day: Date | undefined, sure = true;
-  const plus = (n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), on = (m: number, n: number, y = d.getFullYear()) => new Date(y, m, n), month = MONTHS.map((m, i) => [has(t, `${m}(?:in|i|ta|da|a|taki|daki|tan|dan|ayi\\w*)?`), i] as const).find(([m]) => m), full = MONTHS.map((m, i) => [has(t, `${NUM}${END} ${m}\\w*|${m}(?:in|ayinin)? ${NUM}${END}`), i] as const).find(([m]) => m);
+  const plus = (n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), on = (m: number, n: number, y = d.getFullYear()) => new Date(y, m, n), /** That day of that month, and the last of it where the month is shorter: a month after the 31st of January is the 28th of February. */ least = (m: number, n: number, y = d.getFullYear()) => new Date(y, m, Math.min(n, new Date(y, m + 1, 0).getDate())), reach = (m: number, n: number, y = d.getFullYear()) => new Date(y, m + 1, 0).getDate() >= n, month = MONTHS.map((m, i) => [has(t, `${m}(?:in|i|ta|da|a|taki|daki|tan|dan|ayi\\w*)?`), i] as const).find(([m]) => m), full = MONTHS.map((m, i) => [has(t, `${NUM}${END} ${m}\\w*|${m}(?:in|ayinin)? ${NUM}${END}`), i] as const).find(([m]) => m);
   let m: RegExpExecArray | null; const next = has(t, 'haftaya|(?:gelecek|onumuzdeki|oteki) hafta(?:nin|ya)?'), end = '(?:ye|ya|yi|si|leri|den|dan|nin|yla|yle|ki|gunu|gunune|gunleri)?', name = DAYS.map((x, i) => [has(t, x + end), i] as const).find(([x]) => x), ago = back || !!has(t, 'gecen(?: hafta)?|gectigimiz');
-  if ((m = has(t, `(${NUM}) (gun|hafta|ay) (sonra\\w*|icinde|once\\w*|oncesi)`))) { const n = value(m[1]) * (/^once/.test(m[3]) ? -1 : 1); day = m[2] === 'gun' ? plus(n) : m[2] === 'hafta' ? plus(7 * n) : on(d.getMonth() + n, d.getDate()); }
-  else if (full && (m = has(t, `(${NUM})${END} ${MONTHS[full[1]]}\\w*`) ?? has(t, `${MONTHS[full[1]]}(?:in|ayinin)? (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) { const y = has(t, '(20\\d\\d)\\w*'), n = value(m[1]); day = on(full[1], n, y ? +y[1] : undefined); if (!y) { const gap = (+day - +d) / 864e5; if (!ago && gap < -45) day = on(full[1], n, d.getFullYear() + 1); if (ago && gap > 45) day = on(full[1], n, d.getFullYear() - 1); } }
-  else if ((m = has(t, `ayin (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) { const n = value(m[1]); day = on(d.getMonth(), n); if (!ago && day < d) day = on(d.getMonth() + 1, n); if (ago && day > d) day = on(d.getMonth() - 1, n); }
+  if ((m = has(t, `(${NUM}) (gun|hafta|ay) (sonra\\w*|icinde|once\\w*|oncesi)`))) { const n = value(m[1]) * (/^once/.test(m[3]) ? -1 : 1); day = m[2] === 'gun' ? plus(n) : m[2] === 'hafta' ? plus(7 * n) : least(d.getMonth() + n, d.getDate()); }
+  else if (full && (m = has(t, `(${NUM})${END} ${MONTHS[full[1]]}\\w*`) ?? has(t, `${MONTHS[full[1]]}(?:in|ayinin)? (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) { const y = has(t, '(20\\d\\d)\\w*'), n = value(m[1]); let of = y ? +y[1] : d.getFullYear(); const gap = (+on(full[1], n, of) - +d) / 864e5; if (!y) of += !ago && gap < -45 ? 1 : ago && gap > 45 ? -1 : 0;
+    // The 29th of February is in the next year that has one; the 31st of April is in none, and then only the month was said.
+    if (!y && full[1] === 1 && n === 29) while (!reach(1, 29, of)) of += ago ? -1 : 1; if (reach(full[1], n, of)) day = on(full[1], n, of); else { day = on(full[1], 1, of); sure = false; } }
+  else if ((m = has(t, `ayin (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) { const n = value(m[1]), to = ago ? -1 : 1; let k = d.getMonth(); while (!reach(k, n) || (ago ? on(k, n) > d : on(k, n) < d)) k += to; day = on(k, n); }
   else if (has(t, 'ay(?:in)? sonu\\w*')) day = on(d.getMonth() + (has(t, '(?:gelecek|onumuzdeki) ay(?:in)?') ? 2 : 1), 0);
   else if (has(t, 'yil ?sonu\\w*|yilbasi\\w*')) day = on(11, 31);
   else if (has(t, 'yarindan sonra|obur ?gun\\w*|yarin degil obur\\w*')) day = plus(2);
@@ -35,11 +37,11 @@ export function when(said: string, from: number, back = false): When | undefined
   else if (next) { day = plus(7); sure = false; }
   else if (has(t, 'bu hafta\\w*')) { day = plus(Math.max(1, 4 - week)); sure = false; }
   else if (has(t, '(?:gelecek|onumuzdeki) ay\\w*')) { day = on(d.getMonth() + 1, 1); sure = false; }
-  else if (has(t, 'seneye|gelecek (?:sene|yil)\\w*')) { day = on(d.getMonth(), d.getDate(), d.getFullYear() + 1); sure = false; }
+  else if (has(t, 'seneye|gelecek (?:sene|yil)\\w*')) { day = least(d.getMonth(), d.getDate(), d.getFullYear() + 1); sure = false; }
   else if (month) { day = on(month[1], 1); if (!ago && day < on(d.getMonth(), 1)) day = on(month[1], 1, d.getFullYear() + 1); sure = false; }
   const hour = clock(t);
   if (!day) { if (!hour) return undefined; day = d; }
-  if (!hour) return { at: +day + 12 * 36e5, clock: false, day: sure };
+  if (!hour) return { at: +new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12), clock: false, day: sure };
   return { at: +new Date(day.getFullYear(), day.getMonth(), day.getDate() + (hour[0] >= 24 ? 1 : 0), hour[0] % 24, hour[1]), clock: true, day: sure };
 }
 /** The words for the time, held against the sentence they come from: the date may stand there beside the weekday, and the hour after it. `alone` is that nothing else in the sentence has a time. */

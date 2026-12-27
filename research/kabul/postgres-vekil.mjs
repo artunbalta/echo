@@ -1,0 +1,12 @@
+// Stands in for Supabase: the tables are a real Postgres behind PostgREST, the files are kept here, and are slow to write.
+import http from 'node:http';
+const files = new Map(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+http.createServer(async (q, r) => {
+  const parts = []; for await (const c of q) parts.push(c); const body = Buffer.concat(parts), u = new URL(q.url, 'http://x');
+  if (u.pathname.startsWith('/rest/v1/')) { const h = { ...q.headers }; delete h.host; delete h.authorization; delete h.apikey; delete h['content-length']; delete h.connection; const a = await fetch('http://127.0.0.1:4802' + u.pathname.slice(8) + u.search, { method: q.method, headers: h, body: ['GET', 'HEAD'].includes(q.method) ? undefined : body }); r.writeHead(a.status, { 'content-type': a.headers.get('content-type') ?? 'application/json', ...(a.headers.get('content-range') ? { 'content-range': a.headers.get('content-range') } : {}) }); return r.end(Buffer.from(await a.arrayBuffer())); }
+  const at = u.pathname.replace(/^\/storage\/v1\/object\/(authenticated\/)?/, '');
+  if (q.method === 'GET') { await wait(20); if (!files.has(at)) { r.writeHead(400, { 'content-type': 'application/json' }); return r.end('{"statusCode":"404","error":"not_found","message":"Object not found"}'); } r.writeHead(200); return r.end(files.get(at)); }
+  if (['POST', 'PUT'].includes(q.method) && !at.startsWith('list/')) { await wait(80 + Math.random() * 120); let b = body; const m = /boundary=(.+)$/.exec(q.headers['content-type'] ?? ''); if (m) { const s = body.toString('utf8'), from = s.search(/\r\n\r\n[{[]/); b = Buffer.from(s.slice(from + 4, s.lastIndexOf('\r\n--' + m[1]))); if (!b.length || !/^[{[]/.test(b.toString())) console.log('?', s.slice(0, 300)); } files.set(at, b); r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ Key: at, Id: '1' })); }
+  if (q.method === 'DELETE') { for (const p of JSON.parse(body.toString()).prefixes ?? []) files.delete(at + '/' + p); r.writeHead(200, { 'content-type': 'application/json' }); return r.end('[]'); }
+  r.writeHead(200, { 'content-type': 'application/json' }); const b = JSON.parse(body.toString() || '{}'); r.end(JSON.stringify([...files.keys()].filter((k) => k.startsWith(at.slice(5) + '/' + (b.prefix ?? ''))).map((k) => ({ id: '1', name: k.split('/').pop() }))));
+}).listen(4801, '127.0.0.1', () => console.log('hazır'));

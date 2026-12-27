@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     const bytes = Number(req.headers.get('content-length'));
     if (!bytes || bytes > 12_000_000 || req.headers.get('content-type') !== 'application/json')
       return json({}, 400);
-    const { op, profile } = await req.json();
+    const { op, profile, over } = await req.json();
     if (op === 'oku')
       return json({
         profile: await readFile(account(), 'utf8')
@@ -42,21 +42,24 @@ export async function POST(req: Request) {
       });
     if (op !== 'yaz' || !profile || !Array.isArray(profile.items) || typeof profile.name !== 'string')
       return json({}, 400);
-    // One after another, and whole or not at all.
-    turn = turn
+    // One after another, and whole or not at all; and never over what another page here wrote that this one has not seen (C169).
+    const mine = turn
       .catch(() => {})
       .then(async () => {
         const file = account(),
           part = file + '.' + process.pid + '.part';
         await mkdir(join(file, '..'), { recursive: true });
         // Another browser may still be open on what was erased here: that part of it is not written back.
-        const gone = await readFile(file, 'utf8').then((s) => Number(JSON.parse(s).wiped) || 0, () => 0);
+        const there = await readFile(file, 'utf8').then((s) => JSON.parse(s) as { wiped?: number; updated?: number }, () => null), gone = Number(there?.wiped) || 0;
+        if (typeof over === 'number' && there && (there.updated ?? 0) !== over) return there;
         const kept = gone > (profile.wiped ?? 0) ? { ...profile, wiped: gone, items: profile.items.filter((n: { at: string }) => Date.parse(n.at) > gone) } : profile;
         await writeFile(part, JSON.stringify(kept), { mode: 0o600 });
         await rename(part, file);
+        return null;
       });
-    return turn.then(
-      () => json({ ok: true }),
+    turn = mine;
+    return mine.then(
+      (other) => (other ? json({ profile: other }, 409) : json({ ok: true })),
       () => json({ error: 'Hesap dosyası yazılamadı.' }, 500),
     );
   }

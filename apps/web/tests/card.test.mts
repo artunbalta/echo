@@ -61,6 +61,12 @@ test('on an ordinary day "bizde" is the company told about on the first', async 
   const things = await readThings(day, ['Taylan (liseden arkadaşın)', 'Volta (kurduğun şirket)', 'Koray (abin)'], [], [], ask); assert.deepEqual(things.map((t) => t.name), ['Taylan', 'Volta']); assert.deepEqual((await readTies(day, things, [], ask)).map((t) => t.a + '-' + t.b + ' ' + t.how), ['Taylan-Volta işi', 'ben-Taylan arkadaşın']);
   assert.deepEqual((await readThings('Bugün Taylan geldi.', ['Volta (kurduğun şirket)'], [], [], ask)).map((t) => t.name), ['Taylan']);
 });
+test('a page whose names were all passed over is asked about once more, and one without names is not', async () => {
+  const run = async (text: string, answers: string[]) => { const asked: boolean[] = [], things = await readThings(text, [], [], [], async (_: string, __: string[], ___: number, weigh?: boolean) => { asked.push(!!weigh); return answers[asked.length - 1] ?? 'yok'; }); return [things.map((t) => t.name), asked]; };
+  assert.deepEqual(await run('Dün akşam Deren ile uzun uzun konuştuk.', ['yok', 'yok', 'Deren | kisi | arkadaşın |']), [['Deren'], [false, false, true]]);
+  assert.deepEqual(await run('Dün akşam Deren ile uzun uzun konuştuk.', ['Deren | kisi | arkadaşın |']), [['Deren'], [false]]);
+  assert.deepEqual(await run('Bugün çok yoruldum, erken yattım.', []), [[], [false]]);
+});
 test('a full name is there where only its own part was said, and a word is nobody', async () => {
   const say = (answer: string) => async (_: string, turns: string[]) => (/listeye girmedi/.test(turns.at(-1)!) ? 'yok' : answer), names = async (text: string, answer: string) => (await readThings(text, [], [], [], say(answer))).map((t) => t.name);
   assert.deepEqual(await names("Şu an Warwick'teyim. Kedi bile durmadı, o kedi.", 'Warwick Üniversitesi | okul | okulun |\nLund Üniversitesi | okul | uydurma |\nKedi | kisi | kedin |'), ['Warwick Üniversitesi']);

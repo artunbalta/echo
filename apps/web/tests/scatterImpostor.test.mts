@@ -798,3 +798,13 @@ test("every matrix the far mesh draws is a matrix the placer produced, bit for b
     }
   }
 });
+
+test("(e) the card is shared, and yet it holds no renderer that has gone (C169)", async () => {
+  const { impostorFor } = await import("../src/game/world/scatterImpostor"), { letGo } = await import("../src/game/world/lasting");
+  // What three does for every renderer that draws a form: it listens for the form's end, and is held by it until then.
+  const id = Object.keys(SCATTER_GEOMETRY)[0] as Parameters<typeof impostorFor>[0], card = impostorFor(id).geometry, went: string[] = [];
+  for (const who of ["first", "second"]) { const end = () => { went.push(who); card.removeEventListener("dispose", end); }; card.addEventListener("dispose", end); letGo(); letGo(); }
+  assert.deepEqual(went, ["first", "second"]);
+  assert.equal(impostorFor(id).geometry, card, "the next world draws the same one");
+  assert.ok(card.getAttribute("position").count > 0);
+});

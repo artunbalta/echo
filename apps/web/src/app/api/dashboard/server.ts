@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 type Live = { child: ChildProcess; dir: string; socket: string; ready: Promise<void>; rest?: ReturnType<typeof setTimeout>; busy: number; gone?: boolean };
-const REST = 90_000, home = globalThis as { forenodMind?: Live }, there = (p: string) => access(p).then(() => true, () => false);
+const REST = Number(process.env.FORENOD_MIND_REST) || 90_000, home = globalThis as { forenodMind?: Live; forenodWaking?: Promise<Live> }, there = (p: string) => access(p).then(() => true, () => false);
 export async function modelHere() {
   const at = (f: string) => join(process.cwd(), '.data', f); if (process.env.FORENOD_MIND_MODEL) return process.env.FORENOD_MIND_MODEL;
   for (const f of ['gemma-4-12b-it-qat-q4_0.gguf', 'Qwen3.5-9B-Q4_K_M.gguf', 'Qwen3.5-4B-Q4_K_M.gguf']) if (await there(at(f))) return at(f); throw Error('model');
@@ -19,8 +19,9 @@ const call = (socket: string, path: string, body?: string, signal?: AbortSignal)
   const r = request({ socketPath: socket, path, method: body ? 'POST' : 'GET', signal, headers: body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {} }, (res) => { let s = ''; res.setEncoding('utf8'); res.on('data', (d) => (s += d)); res.on('end', () => ok({ status: res.statusCode ?? 0, text: s })); }); r.on('error', no); r.end(body);
 });
 function away(l: Live) { l.gone = true; clearTimeout(l.rest); if (home.forenodMind === l) home.forenodMind = undefined; l.child.kill('SIGKILL'); void rm(l.dir, { recursive: true, force: true }); }
-async function wake(): Promise<Live> {
-  const old = home.forenodMind; if (old && !old.gone) return old;
+/** A page's calendar is asked for in three questions at once. Each of them once opened a model of its own, and all but the last stayed open for good, seven gigabytes each (C169): now the first opens it and the others wait for that one. */
+function wake(): Promise<Live> { const old = home.forenodMind; return old && !old.gone ? Promise.resolve(old) : (home.forenodWaking ??= start().finally(() => (home.forenodWaking = undefined))); }
+async function start(): Promise<Live> {
   const model = await modelHere(), dir = await mkdtemp(join(tmpdir(), 'forenod-mind-')), socket = join(dir, 'm.sock');
   const child = spawn('llama-server', ['-m', model, '--host', socket, '-c', '16384', '-np', '1', '-ngl', '99', '--no-webui', '--no-slots'], { stdio: 'ignore' });
   const live: Live = { child, dir, socket, busy: 0, ready: Promise.resolve() };
@@ -38,5 +39,5 @@ export async function askMind(system: string, turns: string[], tokens: number, s
     // The line drops a moment before the news that it has closed.
     if (!live.gone && !signal?.aborted && (e as { code?: string }).code) await new Promise((r) => setTimeout(r, 500));
     if (live.gone && !second && !signal?.aborted && (e as Error).message !== 'late') return askMind(system, turns, tokens, signal, true); throw e;
-  } finally { live.busy--; if (!live.busy && home.forenodMind === live) live.rest = setTimeout(() => away(live), REST); }
+  } finally { live.busy--; if (!live.busy && !live.gone) { clearTimeout(live.rest); live.rest = setTimeout(() => away(live), REST); } }
 }

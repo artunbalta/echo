@@ -37,10 +37,11 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
     <div className={'worlds choose deliver' + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
-        {ready && <>{['Sen', ...pals.current].map((x, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={tag(i)} aria-hidden="true">{x}</span>)}<span className="worldSign" ref={sign} aria-hidden="true" /></>}
+        {failed && <p className="worldWait" role="status">Köy bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
+        {ready && !failed && <>{['Sen', ...pals.current].map((x, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={tag(i)} aria-hidden="true">{x}</span>)}<span className="worldSign" ref={sign} aria-hidden="true" /></>}
         <header className="worldHead"><small>{v.deal.name}{v.deal.due ? ', söz ' + date(v.deal.due.day, true) : ''}{then !== null ? '. ' + new Date(then).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' günü bilinenle' : ''}</small><strong>{wayName(v, w, name)}: {stands(v, w)}</strong></header>
         <div className="worldYear"><strong>{date(day, true)}</strong><span>{here.text}</span></div>
-        <footer className="worldFoot"><button className="lifeGo" onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button><input type="range" min={1} max={long} value={n} aria-label="Gün" aria-valuetext={date(day, true) + ', ' + here.text} onChange={(e) => go(Number(e.target.value))} /></footer>
+        <footer className="worldFoot"><button className="lifeGo" disabled={failed} onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button><input type="range" min={1} max={long} value={n} aria-label="Gün" aria-valuetext={date(day, true) + ', ' + here.text} onChange={(e) => go(Number(e.target.value))} /></footer>
       </div>
       <aside className="worldSide">
         <header><strong>{v.deal.name}</strong><span>{v.deal.due ? date(v.deal.due.day, true) + ' için söz verildi' : 'Söz verilen gün söylenmedi'}</span><div><button className="subtle" onClick={close}><X /> Kapat</button></div></header>
@@ -62,7 +63,7 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
           <p className="crewMoney">{Math.round(w.end.min / 6) / 10} saat iş{w.end.hours !== undefined ? ', ' + Math.round(w.end.hours).toLocaleString('tr-TR') + ' ' + (L.rates[0]?.money ?? '') : ''}{w.end.spent ? '; ayrıca ' + w.end.spent.toLocaleString('tr-TR') + ' ' + (v.deal.spend[0]?.money ?? '') + ' masraf' : ''}.</p>
         </div>
       </aside>
-      {failed ? <p className="worldWait">Köy bu tarayıcıda açılamadı. <button className="subtle" onClick={close}>Kapat</button></p> : !ready && <p className="worldWait">Köy kuruluyor…</p>}
+      {!ready && !failed && <p className="worldWait">Köy kuruluyor…</p>}
     </div>
   );
 }

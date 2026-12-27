@@ -1,7 +1,7 @@
 import { fromHere } from '@/lib/fromHere';
 import { back, secret, type Person } from '@/lib/desk/back';
 import { readerOn } from '@/lib/desk/cloud';
-import { about, addressOf, answer, deskOf, hidden, homeOf, whoIs, within } from '@/lib/desk/keep';
+import { about, addressOf, answer, closed, hidden, homeOf, whoIs, within } from '@/lib/desk/keep';
 import { post } from '@/lib/desk/letter';
 import { cookie, DAYS, seal, unseal } from '@/lib/desk/session';
 import { invited, left, MOST } from '@/lib/desk/company';
@@ -119,7 +119,7 @@ export async function POST(req: Request) {
       }
     try {
       if (p.company) await left(db, p.company, p.id);
-      await db.drop([deskOf(p.id)]);
+      await closed(db, p.id);
     } catch {
       return answer({ error: 'olmadi' }, 502);
     }
