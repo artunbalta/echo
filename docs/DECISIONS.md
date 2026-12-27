@@ -9043,3 +9043,17 @@ A decision is laid ready in the company's box and is told by their own press. A 
 
 **Not done, and said.** Walking about in a delivery on foot. Public holidays other than the first of January are not known, for any country, and the page says so. A price shows only where somebody said what an hour costs in words the rules know. The
 kept conversations were both written by one machine and read by no native speaker. How the reader does with a real company is not known.
+
+## C164 — A second listener, and whether it should be Jev
+
+The founder asked whether Jev, a model that only decides and says how sure it is, could be of use here. It was tried with invented people only, against the reader that is live, with the bars written down first (`research/jev`, plan at `a8c9985`).
+
+**Hearing a question.** Of 296 new questions Jev understood 97 of a hundred wholly, the reader 90, in a quarter of the time; where it was at least 0.8 sure it was right 99 times of a hundred. Part of that is what it was told to listen for: given the same descriptions the reader's ear for the subject
+is as good, and its ear for what was believed is still worse.
+
+**Checking what was heard.** Everything the reader took from a company's talk is said back one plain sentence at a time and somebody else is asked whether it is so. What is denied is taken out, an order that was missed is put in, and where something is then missing the page asks. Wrong days fell from 62 to 23
+of 252 with Jev and to 18 with the reader itself when it thinks first, and no right day was lost. So the gain is the second look's and not Jev's.
+
+**What it says of C163.** These talks were written to be hard, and on them the live reader is wrong in a quarter of the days, where a fifth was the bar. The second exam of C163 passed; this one it would not. A second listener has to go in before anybody leans on a day it gives.
+
+**Not decided here.** Neither is in the product. With Jev what people say would go to one more company, and that is the founder's to allow, with the privacy page changed first.

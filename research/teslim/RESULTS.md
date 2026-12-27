@@ -41,6 +41,8 @@ Bir sözü okumak yaklaşık 0,0001 dolar.
 
 **Puanlamada düzelttiğimiz bir yanlış.** Dışarıdan beklenen günler doğru cevap tarafında hep 1 gün sayılıyordu. İki tarafta da okunduğu günden sayılacak şekilde düzelttik (`level`) ve eski okumaları yeniden saydık, kimseye yeniden okutmadık. İkinci sınav aynı çıktı: 32 günün 22’si aynı, 5’i yanlış. Birinci sınavda yanlış gün 7’den 6’ya indi (o sayım kuralların bugünkü hâliyledir).
 
+**Daha zor konuşmalarda tutmadı (C164).** Jev denemesi için yazılan 80 yeni ve daha zor konuşmada aynı okuyucu 252 günün 62’sinde (%25) yanıldı, sınır %20 idi. İkinci bir dinleyici bunu 18–23’e indiriyor. Ayrıntısı `research/jev/RESULTS.md` içinde.
+
 ## Bunlar ne demek değil
 
 - **Gerçek bir şirketin gerçek teslimi yok.** Hesabın dediği günde gerçekten bitip bitmediği bilinmiyor. Bu yüzden sayfada yüzde ya da olasılık yok.
