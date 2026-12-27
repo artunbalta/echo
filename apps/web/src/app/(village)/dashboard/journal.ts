@@ -4,7 +4,8 @@ import { apart, pairs, past, type Past } from './past';
 import { gist, merge } from './gist';
 import { askNearby, askReader, nearby, reads, Spent } from './nearby';
 import { dwell, spot, type Home, type Spot } from './atlas';
-import { asked, held, MANY, put as posed, reunions, settled, standing, type Ask } from './asks';
+import { asked, held, MANY, put as posed, reunions, settled, standing, until, type Ask } from './asks';
+import { awaits, said as heardOf } from './due';
 import { dated, saidOn, waiting, type Found, type News, type Plan } from './agenda';
 import { around, spelled, twin } from './mates';
 import type { Company } from '@/lib/desk/people';
@@ -295,10 +296,12 @@ async function wonder(p: Profile, entry: Item, text: string, on: boolean, u: Und
   const facts = [live ? `ben: şimdi ${live}.` : '', ...met(p, { ...entry, autoLinks: [] }).slice(0, 50).map((n) => { const w = whois(p, n), h = u.homes?.find((x) => x.who === n)?.place; return w || h ? `${n}: ${[w, h && 'şimdi ' + h].filter(Boolean).join('; ')}.` : ''; })].filter(Boolean).map((f) => f.slice(0, 200));
   for (let rest = text.trim(); rest; ) {
     const end = rest.length <= 8500 ? rest.length : Math.max(rest.slice(0, 8500).lastIndexOf('. ') + 1, 5000), part = rest.slice(0, end); rest = rest.slice(end).trim();
-    const r = await askReader('sor', { text: part, facts, before: [...old, ...asks.map((o) => o.text)], first: own.splice(0), open: open.map(({ id, text }) => ({ id, text })) }, signal), got = (await r.json()) as { asks: { id?: string; text: string; why: string }[]; closed: string[] }; if (!r.ok || !Array.isArray(got.asks) || !Array.isArray(got.closed)) throw Error('sor'); asks.push(...posed(got.asks, Date.now())); closed.push(...got.closed);
+    const r = await askReader('sor', { text: part, facts, before: [...old, ...asks.map((o) => o.text)], first: own.splice(0), open: open.map(({ id, text }) => ({ id, text })), today: new Date(Date.parse(entry.at) || Date.now()).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) }, signal), got = (await r.json()) as { asks: { id?: string; text: string; why: string; due?: { of: string; month: string }; waits?: boolean }[]; closed: string[] }; if (!r.ok || !Array.isArray(got.asks) || !Array.isArray(got.closed)) throw Error('sor'); asks.push(...posed(got.asks, Date.now())); closed.push(...got.closed);
   }
   const at = Date.parse(entry.at) || Date.now(), plans = p.items.find((n) => n.id === entry.id)?.plans ?? [];
-  return { asks: asks.slice(0, MANY).map((a) => { const from = held(a.text, text, plans, at); return from ? { ...a, from } : a; }), closed };
+  // "They say in February": answered, and asked again when February is over.
+  for (const n of p.items) for (const o of n.asks ?? []) { const from = (o.waits || awaits(o.text)) && text.includes(o.text) ? heardOf(o.text, text, at) : undefined; if (from && !asks.some((a) => a.text === o.text)) asks.push({ id: `${o.id.replace(/\.\d{4}-\d\d$/, '')}.${new Date(from).toISOString().slice(0, 7)}`, text: o.text, why: o.why, at, from }); }
+  return { asks: asks.slice(0, MANY).map((a) => { const from = a.from ?? held(a.text, text, plans, at) ?? until(a, text, at, !entry.story); return from && from > at ? { ...a, from } : a; }), closed };
 }
 /**
  * Whose turn it is to be read: the story of their life, then whichever was told first. It goes by when it was told and never by where it stands: a page

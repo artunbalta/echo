@@ -9152,3 +9152,15 @@ Writes are now ordered by a number that only one can take (`order.ts`), joining 
 **Smaller.** A month after 31 January is the end of February; 29 February goes to a year that has one. A name put right is put right in what they had taken on, in the hours and on the calendar too. A listener that writes only "Müzik" for a song has heard nobody. On one's own computer the desk opened the language model twice and closed neither, 14 GB between them; it opens one, and closes it after a minute and a half of rest.
 
 **Not tried:** a real phone, noise against Groq itself (its hundred requests of the day were used up, partly by this measuring), Supabase's own servers, more than three pages at once.
+
+## C170 — A question after a result waits until the result can be there
+
+Seen on a desk in use: it asked in December whether a conference had written yet. That conference writes to everybody in February, and the desk should have known.
+
+**What was wrong.** A question was held back only where the page itself named the day. That somebody else decides, and makes it known in the same month every year, was never thought of.
+
+**What it does.** Whoever reads the page now also says, for each question, whether somebody else gives the answer and by which month (`readDue` in `mind.ts`). The question is asked from the first of the month after; until then one line stands there: "ICML sonucu Mayıs’ta açıklanıyor, sonra sorarım."
+Three sources, in this order: their own words ("martta açıklanacak", also as an answer to the question itself); a short list written down from official pages (`due.ts`, five rows, read on 27 December); what the reader knows. The last one is said softly ("Mart gibi belli olur") because it is not reliable: asked three times when one conference answers, it said January once and February twice.
+The list also holds for questions that already stood there. Something begun this very day is not asked after for a week.
+
+**Not known.** Whether the reader's months are right for places not on the list: seven invented pages were tried with the real reader, three times each, and one scholarship that answers in June was put in March. A month too early asks too soon, as before; a month too late asks later than it could. `tests/bekle.test.mts`; all 1,484 tests pass.

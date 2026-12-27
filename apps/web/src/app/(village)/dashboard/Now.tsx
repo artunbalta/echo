@@ -158,7 +158,7 @@ function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ news: found, rules, where, hush, hang, going, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks }: { /** What changed out there and matters to them. */ news: Review[]; /** What official pages say that touches them, and where we look for it. */ rules: Notice[]; where: Cover | null; hush: (ids: string[]) => void; hang?: Choice; /** Where they are moving to, by what they said. */ going: Plan[]; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ news: found, rules, where, hush, hang, going, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks, later }: { /** What they wait for and when it is known. */ later?: string; /** What changed out there and matters to them. */ news: Review[]; /** What official pages say that touches them, and where we look for it. */ rules: Notice[]; where: Cover | null; hush: (ids: string[]) => void; hang?: Choice; /** Where they are moving to, by what they said. */ going: Plan[]; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
   const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
   return (
@@ -168,10 +168,11 @@ export function Now({ news: found, rules, where, hush, hang, going, weigh, wall,
       <Curve points={state.curve} />
       {state.why.map((x) => <p key={x}>{x}</p>)}
       {said.quiet && <p>{said.quiet.line.replace(' İyi misiniz?', '').replace(/ aranız nasıl\?$/, ' bir süredir yazmadın.')} {said.quiet.why}</p>}
-      {asks.length > 0 && (
+      {(asks.length > 0 || later) && (
         <>
           <h3 className="nowHead">Açıklanması gerekenler</h3>
           <ul className="nowAsks">{asks.map((a) => <li key={a.id}><button onClick={() => reply(a.id)} title="Cevapla"><MessageCircle /><span>{a.text}</span></button><button title="Bunu sorma" aria-label={a.text + ' Bunu sorma'} onClick={() => deaf('soru.' + a.id)}><X /></button></li>)}</ul>
+          {later && <p>{later}</p>}
         </>
       )}
       {hang && <><h3 className="nowHead">Vaktin yetmiyor</h3><Hang c={hang} now={now} open={go} watch={() => weigh(hang.id)} deaf={() => deaf('karar.' + hang.id)} /></>}

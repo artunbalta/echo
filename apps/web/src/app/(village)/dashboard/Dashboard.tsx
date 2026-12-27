@@ -13,7 +13,7 @@ import { colleague, forWork, NOT, which, whose } from './mates';
 import { Firm, Words } from './Firm';
 import { busy } from './busy';
 import { useFirm } from './useFirm';
-import { answer as answered, type Ask, FEW, needed, standing, toward } from './asks';
+import { answer as answered, type Ask, expecting, FEW, needed, standing, toward } from './asks';
 import { choices, dayOf, verdict } from './choice';
 import { askRoad } from './value';
 import { heading, review, type Review, type Source as Watched } from './outside';
@@ -752,7 +752,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
   const open3 = sample || !may('asks') ? [] : [...road, ...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW),
     // An answer would only wait as well.
-    asks = out ? [] : open3;
+    asks = out ? [] : open3,
+    later = sample || out || !may('asks') ? undefined : expecting(p);
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
   const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
   /** Who somebody on their map is in the company, as they say it is. */
@@ -1126,6 +1127,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             }}
             write={(a, text) => put(a, text, 'El ile')}
             asks={asks}
+                  later={later}
             hush={(id) => persist({ ...p, deaf: { ...p.deaf, ['soru.' + id]: Date.now() } })}
             choose={(a, who) => a.item && meanFor(a.item, who)}
             amend={(l, to) => persist(amend(personal.current, l, to), false)}
@@ -1687,6 +1689,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   calendar={() => open('events')}
                   asks={asks}
+                  later={later}
                   reply={(id) => {
                     open('sen');
                     // It is only opened there; nothing is listened to before they press.

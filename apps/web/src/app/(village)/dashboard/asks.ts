@@ -4,9 +4,10 @@
  * the lives lived behind it go on guessing. A few such questions stand quietly in one place, each answered by speaking or put away.
  */
 import { plainly, seat, spot, type Home, type Spot } from './atlas';
+import { after, asksWhen, known, line, near, said, type Due } from './due';
 import type { Item, Profile } from './memory';
 import { when } from './when';
-export type Ask = { id: string; text: string; why: string; at: number; /** Not before then: what it asks after has yet to happen. */ from?: number; /** Where there are only so many answers, they are pressed: what each stands for, and how it reads. */ pick?: [string, string][] };
+export type Ask = { id: string; text: string; why: string; at: number; /** Not before then: what it asks after has yet to happen. */ from?: number; /** What it asks after is made known then (C170). */ due?: Due; /** Somebody else decides it and makes it known. */ waits?: true; /** Where there are only so many answers, they are pressed: what each stands for, and how it reads. */ pick?: [string, string][] };
 /** `who` is whom it is about, so that nobody is asked about twice. */
 export type Own = Omit<Ask, 'at'> & { who: string };
 const GONE = /(?<!\p{L})(öl(dü|müş|ünce|üm|en(?!\p{L}))|vefat|rahmet|kaybett|kaybedince|mezar|toprağa|cenaze|başınız sağ|şehit|göçükte)/iu;
@@ -56,10 +57,19 @@ export function held(q: string, page: string, plans: { title: string; at?: numbe
   if (told) return w.clock ? w.at + 36e5 : w.at + 6 * 36e5;
   const plan = w ? undefined : plans.find((x) => x.at && x.at > now && plainly(x.title).split(' ').filter((t) => t.length > 3).every((t) => flat.includes(t.slice(0, 5)))); return plan?.at && plan.at + 36e5;
 }
-export const put = (list: { text: string; why: string; id?: string }[], at: number): Ask[] => list.map((x) => ({ id: x.id ?? 'u.' + plainly(x.text.replace(/['’]/g, ' ')).replaceAll(' ', '-').slice(0, 70), text: x.text, why: x.why, at }));
+export const put = (list: { text: string; why: string; id?: string; due?: { of: string; month: string }; waits?: boolean }[], at: number): Ask[] => list.map((x) => ({ ...(x.waits ? { waits: true as const } : {}), ...(x.due && near(x.due.month, at) ? { due: { of: x.due.of, month: x.due.month, sure: false } } : {}), id: x.id ?? 'u.' + plainly(x.text.replace(/['’]/g, ' ')).replaceAll(' ', '-').slice(0, 70), text: x.text, why: x.why, at }));
+/** When what a question asks after can be known: by their own words, by what is written down, by what the reader knows. Asked on an ordinary day of something begun that very day, a week at the least. */
+export function until(a: Ask, page: string, at: number, day: boolean): number | undefined { const own = said(a.text, page, at), d = own ? undefined : known(a.text, at) ?? a.due; return own ?? (d ? after(d.month) : day && a.waits && !asksWhen(a.text) ? at + 7 * 864e5 : undefined); }
+/** What is written down here holds for a question that stood there before it was. */
+const early = (a: Ask, now: number) => { const d = known(a.text, a.at); return Math.max(a.from ?? 0, d ? after(d.month) : 0) > now; };
+/** The next result they wait for, said in a line: that the desk knows when, and asks then. */
+export function expecting(p: Profile, now = Date.now()): string | undefined {
+  const all = p.items.flatMap((n) => n.asks ?? []).filter((a) => !p.deaf?.['soru.' + a.id]).flatMap((a) => { const d = known(a.text, a.at) ?? a.due, end = d && after(d.month); return d && end! > now && (!a.from || a.from === end) ? [d] : []; });
+  return all.length ? line(all.sort((a, b) => a.month.localeCompare(b.month))[0]) : undefined;
+}
 /** What stands there now: not put away, not answered, the story first and then the newest page. */
 export function standing(p: Profile, now = Date.now()): (Ask & { item: string })[] {
-  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !((a.from ?? 0) > now) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
+  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !early(a, now) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
 }
 /** What the lives themselves lack: without an age or a field they are lived for six different people at once. */
 const LACK: Record<string, Omit<Ask, 'at'>> = { 'yaşın': { id: 'yas', text: 'Kaç yaşındasın?', why: 'Bilmediğim için on yılını farklı yaşlardan karışık yaşatıyorum.' }, 'okuduğun alan': { id: 'alan', text: 'Hangi bölümü okudun?', why: 'Bilmediğim için hayatlarını farklı alanlardan karışık yaşatıyorum.' } };
