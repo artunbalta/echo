@@ -8870,3 +8870,31 @@ A real source comes with its permission looked over, which is stage 8. The limit
 
 **Checked by** `tests/disari.test.mts`, by `research/olay/ornek.mts` (one command, no network), and by both people in a browser. The week was looked at in
 all four villages in `tests/kararsahne.test.mts`.
+
+## C157 — Which page is worth opening: the sums do no better than a straight line, and knowing the person does help
+
+The founder's guide (section 12) asks whether counting what an answer would change picks a better page to open than simpler ways. It was tried in made-up
+worlds, with the plan and the code committed before the kept worlds were run, once (`research/bilgi`).
+
+**It does not beat a simple rule.** In the worlds built to disagree with it, the sums lose 0.298 and a straight line that learned what pages had brought 0.302:
+0.004 apart, and the range takes in zero. The guide's bar was 0.05. Two other things did hold: choosing by somebody else's limits is worse (0.024), and
+so is not being able to see the list of what is new (0.017). Looking a step ahead and minding how old a page is added nothing and are left out.
+
+**What follows for the desk:** nothing is added. `value.ts` already is the plainest of these, and the line would want hundreds of decisions whose end is known. It
+is not to be said anywhere that our way of choosing is better than others. Whether knowing somebody's limits helps real people takes real people: thirty, then
+about two hundred.
+
+## C158 — What reading cost is written down, and the sums are held to what happened
+
+**What it cost.** Each answer of the reader says how much was read and written for it. That is turned into money there and then and counted by the month, for
+the person and for everybody (`spent.ts`, `book` in `keep.ts`), also where the reading failed, because it was paid for. It is a number and nothing of what was told. The counter
+the site has adds one at a time, so tenths of a cent are counted and what is left over counts as often as it is worth. Only the account nobody counts sees it, in
+Settings. A person on Pro who tells once a day costs 14 cents a month to read; what takes the money is the tax and the card (`research/maliyet`, where section 9 of the guide comes out figure for
+figure).
+
+**Whether the sums were right.** “With two hours of walking an hour is short” can be wrong. When the day is over and a page tells what was done and whether the work was finished, the two
+are put side by side under the envelopes (`settle.ts`). What counts is what the sums said before that page. If the pages do not say which way was gone and it would have mattered, nothing
+is said. Nobody is asked for any of it.
+
+**Checked by** `tests/sonuc.test.mts`, `tests/maliyet.test.mts` and `tests/desk.test.mts`, where four real bills of invented people come out to the hundredth of a cent. The map of the desk
+and of where the guide stands is `docs/FORENOD-HARITA.md`.

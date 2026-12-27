@@ -1,6 +1,7 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { keyOf } from '@/lib/sealed';
+import { useOf, type Use } from './spent';
 
 /**
  * THE READER OF THE LIVE SITE (C151). On one's own computer a model beside the page reads; here there is none, so the same questions,
@@ -27,8 +28,8 @@ export function messages(turns: string[]) {
   });
 }
 
-/** `think`: what is weighed and not only found (which question matters, what is really a plan) is thought over first. */
-export async function askCloud(system: string, turns: string[], tokens: number, signal?: AbortSignal, think = false): Promise<string> {
+/** `think`: what is weighed and not only found (which question matters, what is really a plan) is thought over first. `cost` hears what each answer used. */
+export async function askCloud(system: string, turns: string[], tokens: number, signal?: AbortSignal, think = false, cost?: (u: Use) => void): Promise<string> {
   // Trying it on one's own computer: the model beside the page answers in its place.
   if (spare()) return (await import('@/app/api/dashboard/server')).askMind(system, turns, tokens, signal ?? AbortSignal.timeout(300_000));
   const client = new Anthropic({ apiKey: keyOf('ANTHROPIC_API_KEY'), timeout: 40_000, maxRetries: 2 });
@@ -44,6 +45,7 @@ export async function askCloud(system: string, turns: string[], tokens: number, 
     },
     { signal },
   );
+  cost?.(useOf(r.usage));
   // Declined is not "there is nothing in it": the page then keeps what the rules saw.
   if (r.stop_reason === 'refusal') throw Error('declined');
   return r.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim();

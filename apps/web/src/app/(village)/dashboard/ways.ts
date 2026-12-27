@@ -23,11 +23,11 @@ export function useWays(o: Ways) {
     void import('./stage').then(({ Stage }) => {
       if (gone) return; try { m = village.current = new Stage(el, live.current.place, [villagesOf(live.current.home, '')[0], null], live.current.pals, live.current.touch); } catch { fail(true); return; } const s = m; s.onFirst = () => drawn(true); s.onFail = () => fail(true); s.tick = (dt) => live.current.tick(s, dt);
       s.onMain = (put) => {
-        const shot = last.current, box = stage.current!, W = box.clientWidth, H = box.clientHeight, tags: [number, number, number][] = [], move = (e: HTMLElement | null | undefined, p: V | null, up: number, keep = false) => {
+        const shot = last.current, box = stage.current!, W = box.clientWidth, H = box.clientHeight, tags: [number, number, number][] = [], heads = [...box.querySelectorAll<HTMLElement>('.worldHead, .worldYear')].map((h) => [h.offsetLeft, h.offsetLeft + h.offsetWidth, h.offsetTop + h.offsetHeight]), move = (e: HTMLElement | null | undefined, p: V | null, up: number, keep = false) => {
           if (!e) return; let shows = !!p, x = 0, y = 0, way = ''; if (p) {
             const q = put(p, up), half = e.offsetWidth / 2 + 10; x = q.ahead ? q.x : W - q.x; y = q.y;
             if (keep) { if (!q.ahead || x < half || x > W - half) way = x < W / 2 ? '‹' : '›'; x = Math.min(W - half, Math.max(half, x)); y = Math.min(H - 60, Math.max(live.current.finger ? 176 : 70, y)); }
-            else { shows = q.ahead && x > 0 && x < W && y > 0 && y < H; /* Two names never stand on each other. */ if (shows) { for (const [X, Y, other] of tags) if (Math.abs(X - x) < half + other - 14 && Math.abs(Y - y) < 20) y = Y - 21; tags.push([x, y, half]); } }
+            else { shows = q.ahead && x > 0 && x < W && y > 0 && y < H; /* What stands at the top is not written over, and two names never stand on each other. */ if (shows) { for (const [l, r, b] of heads) if (x + half > l && x - half < r && y - e.offsetHeight < b + 4) y = b + 6 + e.offsetHeight; for (const [X, Y, other] of tags) if (Math.abs(X - x) < half + other - 14 && Math.abs(Y - y) < 20) y = Y - 21; tags.push([x, y, half]); } }
           }
           e.style.opacity = shows ? '1' : '0'; if (keep) e.dataset.way = way; if (shows) e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         };

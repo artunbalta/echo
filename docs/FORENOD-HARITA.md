@@ -1,0 +1,60 @@
+# Forenod'un haritası
+
+27 Aralık 2026. Rehberin 0. aşaması: hangi ekran hangi koddan geliyor, hangi sayı gerçek, hangi aşama nerede.
+
+Bütün masa tek sayfadır (`/dashboard`). Durumun tamamı bir `Profile` nesnesidir (`dashboard/memory.ts`). Kendi bilgisayarında `.data/hesap.json` dosyasında, sitede Supabase'deki özel kovada (`kisi/<id>.json`) durur. Her şey bu nesneden yeniden hesaplanır; bir sayfa silinince ona dayanan her şey de gider.
+
+## Ekran → kod → kayıt → test
+
+Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
+
+| Ekran | Kod | Nereden besleniyor | Test |
+|---|---|---|---|
+| Şu an | `Now.tsx`, `ahead.ts`, `seal.ts`, `settle.ts` | günlük sayfaları | `unasked`, `past`, `sonuc` |
+| Vaktin yetmiyor | `Choose.tsx`, `choice.ts`, `course.ts` | günlükte söylenen saatler | `karar`, `deger`, `kararsahne` |
+| Dışarıda değişen | `Away.tsx`, `outside.ts`, `week.ts` | `/api/dashboard/disari` | `disari` |
+| Dünyam | `Parallel.tsx`, `worlds.ts`, `stage.ts` | köyün kendisi, `research/` sayıları | `worlds`, `crossroads`, `yol` |
+| Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
+| Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, bağlar | `place`, `dashboard` |
+| Günlük, takvim, hedefler | `Diary.tsx`, `agenda.ts`, `when.ts` | okuyucunun buldukları | `agenda` |
+| Açıklanması gerekenler | `asks.ts`, `value.ts` | açık kalan sorular | `past`, `deger` |
+| Şirket | `Firm.tsx`, `mates.ts`, `lib/desk/company.ts` | herkesin kendi bastığı düğme | `company` |
+| Ayarlar, plan, halka | `Settings.tsx`, `Limit.tsx`, `lib/desk/` | hesap, sayaçlar | `desk`, `paid` |
+
+Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/masa/oku` (sitede) → `api/dashboard/readers.ts` → `lib/desk/cloud.ts` (Claude Haiku 5.5). Okuyucu yoksa yalnız kurallar okur.
+
+## Ekrandaki yüzdeler neye dayanıyor
+
+| Nerede | Ne | Gerçek mi |
+|---|---|---|
+| Dünyam, her dünyanın payı | benzer hayatlardan kaçının böyle gittiği | 855 gerçek kişide sınandı: yirmi dünyanın içinde olma %86,5, söylenen %88,7 (`research/twenty`). O kişinin kendi günlüğüyle henüz sınanmadı. |
+| Şu an, "öğrenince %34 → %41" | bir haberin payı nasıl değiştirdiği | Aynı hesap. Yön doğru, büyüklüğü gerçek günlükte ölçülmedi. |
+| Zarflar | sözünü tutma tahmini | Yalnız açıldıktan sonra gösterilir, tuttu mu yanında yazar. |
+| Vaktin yetmiyor, Dışarıda değişen | yüzde yok | Yalnız dakika ve gün. Sonucu anlatılınca hesabın tutup tutmadığı yazılır. |
+| Halka | kalan anlatış | Sayaç. |
+
+## Ücretli dış hizmetler
+
+Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testler ağ olmadan çalışır.
+
+## Rehberin aşamaları
+
+| Aşama | Durum | Geçme koşulu nerede sınanıyor |
+|---|---|---|
+| 0 Keşif | Bitti | Dünkü sürümle dondurulmuş eski masa bugün aynı açılıyor: `eskimasa` |
+| 1 Kayıt | Vardı | `voice`, `speaking`, `desk`; onaysız dış çağrı yok |
+| 2 Hafıza | Vardı | `past`, `card`, `company` (iki ayrı Ece) |
+| 3 Karar | Bitti (C155) | 60 dakika devredilince sonuç değişiyor, yol 20 dakikaysa sınır 40: `karar` |
+| 4 Dünya | Bitti (C155) | Aynı köyde yan yana; oynanan gerçeğe yazılmıyor: `kararsahne` |
+| 5 İlk dış olay | Bitti, uydurma kaynakla (C156) | Ada'nınki değişiyor, Deniz'inki değişmiyor: `disari` |
+| 6 Kalite ve maliyet | Bitti (C158) | Bölüm 9 aynen çıkıyor: `maliyet`; dondurulmuş tahmin: `seal`, `sonuc` |
+| 7 Görsel çeşitlilik | Başlanmadı | |
+| 8 Kapsam | Başlanmadı | İlk gerçek kaynak seçilecek |
+| 9 Deney | Bir bölümü bitti (C157) | `research/bilgi`; Graphiti kurulmadı |
+| 10 Ekip | Şirket hafızası var, teslim hesabı yok | |
+
+## Bilinen sınırlar
+
+- Gerçek telefonda (iOS, Android) denenmedi; yalnız telefon genişliğinde tarayıcıda.
+- "Vaktin yetmiyor" ve "Dışarıda değişen" yalnız uydurma günlüklerle ölçüldü.
+- İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.

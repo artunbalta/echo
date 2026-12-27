@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Check, Mail, MailOpen, Mic, Play, X } from 'lucide-react';
 import type { Ahead, Card, Sum } from './ahead';
 import type { Item, Profile } from './memory';
@@ -5,6 +6,7 @@ import type { Wish } from './hear';
 import { nameOf } from './hear';
 import type { Moved } from './useAhead';
 import { envelopes, open, score, type Opened } from './seal';
+import { settled } from './settle';
 import { ahead, timed } from './agenda';
 import type { Ask } from './asks';
 import { chain, doubt, heading, type Review } from './outside';
@@ -80,12 +82,14 @@ function Change({ r, now, open, watch, deaf }: { r: Review; now: number; open: (
 }
 const until = (t: number, now: number) => { const d = Math.ceil((t - now) / DAY); return d <= 0 ? 'bugün' : d === 1 ? 'yarın' : d < 14 ? d + ' gün içinde' : Math.round(d / 7) + ' hafta içinde'; };
 /** What they said they would do, closed until a page says what came of it (C146). The number stays inside: a guess one has seen is no longer a guess. */
-function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: string) => void }) {
-  const shut = all.filter((o) => o.did === undefined), done = all.filter((o) => o.did !== undefined).reverse(), s = score(all); if (!all.length) return null;
+function Envelopes({ all, profile, now, open }: { all: Opened[]; profile: Profile; now: number; open: (id: string) => void }) {
+  // Choices whose end was told, beside what the sums had said (C158).
+  const sums = useMemo(() => settled(profile, Date.now()), [profile]), shut = all.filter((o) => o.did === undefined), done = all.filter((o) => o.did !== undefined).reverse(), s = score(all), right = sums.filter((x) => x.hit).length; if (!all.length && !sums.length) return null;
   return (
     <>
       <h3 className="nowHead">Zarflar</h3>
       {s.n > 0 && <p>{s.n} zarf açıldı, {s.hit} tanesini bildim. Seni tanımayan biri {s.base} tanesini bilirdi. Söylediğin {s.n} şeyin {s.did} tanesini yaptın.</p>}
+      {sums.length > 0 && <p>{sums.length} hesabın sonu belli oldu, {right === sums.length ? (right > 1 ? 'hepsi tuttu' : 'tuttu') : right ? right + ' tanesi tuttu' : 'tutmadı'}.</p>}
       <ul className="seals">
         {shut.map((o) => (
           <li key={o.id}>
@@ -99,6 +103,13 @@ function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: 
             <MailOpen aria-hidden="true" />
             <button onClick={() => open(o.item)}>{o.text}</button>
             <small>{o.did ? 'Yaptın' : 'Yapmadın'} · yaparsın dediğim ihtimal {pc(o.p)} · {o.p >= 0.5 === o.did ? 'bildim' : 'bilemedim'}</small>
+          </li>
+        ))}
+        {sums.slice(0, 4).map((x) => (
+          <li key={x.id} className="opened">
+            <MailOpen aria-hidden="true" />
+            <button onClick={() => open(x.by)}>{[dayOf(x.choice), x.min !== undefined ? wayName(x.choice, x.min) : ''].filter(Boolean).join(': ') || 'Vaktin yetmiyordu'}</button>
+            <small>“{x.short ? spell(x.short) + ' eksik kalır' : 'İş yetişir'}” demiştim · {x.did ? 'yetişti' : 'yetişmedi'} · {x.hit ? 'bildim' : 'bilemedim'}</small>
           </li>
         ))}
       </ul>
@@ -156,7 +167,7 @@ export function Now({ news: found, hang, weigh, wall, said, lives, busy, moved, 
       {most && top !== null && <p>Oyunda {plays.length} seçiminin {most[top]} tanesinde {['işi kendin üstlendin', 'işi devrettin ya da erteledin', 'birlikte denedin'][top]}.</p>}
       {said.hint && <div className="nowDo"><b>{said.hint.line}</b><span>{said.hint.why}</span></div>}
       {said.undone?.text && <div className="nowDo"><b>{said.undone.text[0].toLocaleUpperCase('tr-TR') + said.undone.text.slice(1)}</b><span>{said.undone.why.replace('.', '')}, hâlâ bekliyor.</span></div>}
-      <Envelopes all={envs} now={now} open={go} />
+      <Envelopes all={envs} profile={profile} now={now} open={go} />
       <h3 className="nowHead">Aklındakiler</h3>
       {said.cards.map((c) => <One key={c.wish} c={c} sums={said.sums} moved={moved[c.wish]} now={now} open={() => { const n = profile.items.find((x) => x.id === c.id); if (n) show(n); }} watch={() => watch(c.wish)} deaf={() => deaf(c.wish)} />)}
       {!said.cards.length && <p>Anlattıklarında bir niyet geçince burada iki yolunu da yaşatacağım. Sormana gerek yok.</p>}

@@ -9,7 +9,7 @@ process.env.FORENOD_DESKS = 'memory';
 const { DESK, asPlan, gives, dollars } = await import('../src/lib/desk/plans.ts');
 const { seal, unseal, cookie, taken, COOKIE } = await import('../src/lib/desk/session.ts');
 const { memory, back, secret } = await import('../src/lib/desk/back.ts');
-const { kept, opened, turn, used, month, within, whoIs } = await import('../src/lib/desk/keep.ts');
+const { book, kept, opened, spent, turn, used, month, within, whoIs } = await import('../src/lib/desk/keep.ts');
 const { POST: masa } = await import('../src/app/api/masa/route.ts');
 const { POST: defter } = await import('../src/app/api/masa/defter/route.ts');
 const { POST: oku } = await import('../src/app/api/masa/oku/route.ts');
@@ -112,6 +112,19 @@ test('nobody reads for nothing by never saying it is the first', async () => {
   assert.equal(await within(db, 'x', 'y', 1), true);
   assert.equal(await within(db, 'x', 'y', 1), false);
   assert.equal(await within({ ...db, hit: async () => { throw Error(); } }, 'x', 'y', 1), false, 'where tries cannot be counted nobody is let in');
+});
+
+test('what reading cost is written down in dollars, for them and for all, and shown only where nobody counts', async () => {
+  const { microsOf, tenths, plus, none, useOf } = await import('../src/lib/desk/spent.ts');
+  // Four readings of invented people as the live reader billed them on 27 December 2026.
+  for (const [u, dollars] of [[{ fresh: 4064, wrote: 16431, kept: 1225, out: 4528 }, 0.00474], [{ fresh: 4922, wrote: 8793, kept: 8640, out: 5128 }, 0.00424], [{ fresh: 19902, wrote: 12490, kept: 57160, out: 16649 }, 0.01245], [{ fresh: 39560, wrote: 39232, kept: 131388, out: 37389 }, 0.02887]] as const) assert.ok(Math.abs(microsOf(u) / 1e6 - dollars) < 6e-6, String(microsOf(u)));
+  assert.deepEqual(plus(none(), useOf({ input_tokens: 3, output_tokens: 4, cache_creation_input_tokens: null, cache_read_input_tokens: 5 })), { fresh: 3, wrote: 0, kept: 5, out: 4 });
+  assert.deepEqual([tenths(4740, 0.73), tenths(4740, 0.75), tenths(0, 0), tenths(999, 0.998)], [5, 4, 0, 1]);
+  let sum = 0; for (let i = 0; i < 1000; i++) sum += tenths(4740, i / 1000); assert.equal(sum, 4740, 'over many it is neither more nor less');
+  const db = memory(), a = (await db.create('para1@ornek.test', 'x', 'A')) as any, b = (await db.create('para2@ornek.test', 'x', 'B')) as any, now = Date.UTC(2027, 0, 9), use = { fresh: 0, wrote: 0, kept: 0, out: 6000 };
+  await book(db, a, use, now); await book(db, a, use, now); await book(db, b, use, now); assert.deepEqual(await spent(db, a, now), { mine: 0.006, all: 0.009 }); assert.deepEqual(await spent(db, a, now + 40 * 864e5), { mine: 0, all: 0 });
+  await book({ hit: async () => { throw Error(); } }, a, use, now);
+  const { about } = await import('../src/lib/desk/keep.ts'); assert.equal('spent' in (await about(db, a, true)), false); assert.deepEqual(Object.keys((await about(db, { ...a, plan: 'unlimited' }, true)).spent!), ['mine', 'all']);
 });
 
 test('nobody is read for without a session, and only what is a reading is read', async () => {

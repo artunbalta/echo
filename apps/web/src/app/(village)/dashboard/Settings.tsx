@@ -25,6 +25,8 @@ export const WRONG: Record<string, string> = {
   odeme: 'Ödeme sayfası açılmadı. Birazdan yeniden dene.',
   durmadi: 'Önce aboneliğini durdurmam gerek, şu an yapamadım. Hesabın duruyor. Birazdan yeniden dene.',
 };
+/** Dollars and cents, as they are written in Turkish. */
+const money = (x: number) => '$' + x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const said = (e: string) => WRONG[e] ?? 'Olmadı. Yeniden dene.';
 /** What Pro adds, in the words of the desk. Only what is there. */
 export const PRO = ['Yirmi dünyanın hepsi, istediğine girip oynamak', 'Her yolun on yılı, sayılarıyla', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} anlatış`];
@@ -88,7 +90,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
               <h2>Plan</h2>
               <div className="plan">
                 <strong>{plan.name}{plan.month > 0 && <small> · ayda {dollars(plan.month)}</small>}</strong>
-                {left === null ? <span>Kredi sınırın yok.</span> : (
+                {left === null ? <><span>Kredi sınırın yok.</span>{me.spent && <span>Bu ay okumanın bize tuttuğu: seninki {money(me.spent.mine)}, herkesinki {money(me.spent.all)}.</span>}</> : (
                   <>
                     <span>{plan.once ? (left ? `Ücretsiz ${left} anlatışın kaldı.` : 'Ücretsiz anlatışların bitti.') : `Bu ay ${left} anlatışın kaldı. ${back} günü ${plan.credits} olur.`}</span>
                     <i className="meter"><i style={{ width: share(me) + '%' }} /></i>

@@ -2,7 +2,8 @@ import { first, isReading, reading, READINGS } from '@/app/api/dashboard/readers
 import { fromHere } from '@/lib/fromHere';
 import { back } from '@/lib/desk/back';
 import { askCloud, readerOn } from '@/lib/desk/cloud';
-import { answer, turn, whoIs } from '@/lib/desk/keep';
+import { answer, book, turn, whoIs } from '@/lib/desk/keep';
+import { none, plus } from '@/lib/desk/spent';
 
 /** What a signed-in person told, read (C151). Counted before it is asked, and given back where it could not be answered. */
 export const runtime = 'nodejs';
@@ -19,8 +20,9 @@ export async function POST(req: Request) {
   try { body = JSON.parse(text); } catch { return answer({ error: 'eksik' }, 400); }
   const go = await turn(db, p, first(type, body), Date.now(), typeof body.text === 'string' ? body.text.length : 0);
   if (!go.ok) return answer({ error: go.why }, go.why === 'kredi' ? 402 : 429);
+  let use = none();
   try {
-    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || type !== 'anla'));
+    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || type !== 'anla', (u) => (use = plus(use, u))));
     if (read) return answer(read, 200, { 'X-Used': String(go.used) });
     await go.giveBack();
     return answer({ error: 'eksik' }, 400);
@@ -28,5 +30,7 @@ export async function POST(req: Request) {
     await go.giveBack();
     console.warn('[masa] reading failed', type, (e as { status?: number }).status ?? (e as Error).name);
     return answer({ error: 'okunamadi' }, 503);
+  } finally {
+    await book(db, p, use);
   }
 }

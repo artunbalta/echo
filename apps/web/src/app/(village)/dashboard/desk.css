@@ -1692,7 +1692,7 @@
 @media (max-width: 929px) {
   .forenodDesk .worlds.choose .worldTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); grid-auto-rows: 84px; }
   .forenodDesk .choose .worldTiles button:first-child:nth-last-child(odd) { grid-column: auto; }
-  .forenodDesk .chooseWhy { padding-bottom: 84px; }
+  .forenodDesk .chooseWhy { padding-bottom: 172px; }
   /* The microphone stands on the right. */
   .forenodDesk .chooseWhy li button { justify-content: flex-start; }
 }

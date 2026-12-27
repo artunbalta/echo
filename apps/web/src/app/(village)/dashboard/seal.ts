@@ -22,7 +22,7 @@ let today = '';
 const STILL = /^(ol|kal|bil|gor|iste|dusun|bekle|hisset|unut|ozle|sev|kork|san|um|bak|diyebil|de|yasa|yaslan|sikil|gec|ihtiyac|dayan|alis|devam)$/;
 const FILL = new Set('ben bana beni benim bir bu su o ve de da ki mi ile icin ama sonra artik kesin kesinlikle insallah galiba sanirim hemen biraz cok daha yine tekrar bir ara mutlaka bugun yarin aksam sabah gece ogle hafta haftaya sonu cumartesi pazar pazartesi sali carsamba persembe cuma gelecek onumuzdeki ay gun saat simdi once en de lazim gerek gerekiyor sart diye her onu onun bunu buna ona kendi kendime kadar cumaya pazartesiye saliya carsambaya persembeye'.split(' '));
 /** `gid` and `git`, `ed` and `et` are one verb. */
-const root = (s: string) => { const x = s.replace(/^(gid|ed|tad)$/, (m) => ({ gid: 'git', ed: 'et', tad: 'tat' })[m]!).replace(/(?<=\w{2})[iu]$/, ''); return x.slice(0, 6); }, stem = (w: string) => w.slice(0, 5), bag = (t: string) => t.split(' ').filter((w) => w.length > 2 && !FILL.has(w)).map(stem);
+export const root = (s: string) => { const x = s.replace(/^(gid|ed|tad)$/, (m) => ({ gid: 'git', ed: 'et', tad: 'tat' })[m]!).replace(/(?<=\w{2})[iu]$/, ''); return x.slice(0, 6); }, stem = (w: string) => w.slice(0, 5), bag = (t: string) => t.split(' ').filter((w) => w.length > 2 && !FILL.has(w)).map(stem);
 const actOf = (t: string) => DOES.find(([, r]) => r.test(t))?.[0];
 
 export type Word = Pick<Seal, 'text' | 'due' | 'verb' | 'words' | 'act'>;
@@ -43,7 +43,7 @@ export function promises(text: string, at: number, far = 14): Word[] {
 }
 const short = (s: string) => { const x = s.replace(/^(ama|fakat|ancak|sonra|çünkü|bir de)\s+/i, '').replace(/[.!…\s]+$/, ''), y = x.length > 90 ? '…' + x.slice(-88).replace(/^\S*\s/, '') : x; return y[0].toLocaleUpperCase('tr-TR') + y.slice(1); };
 
-const DID = /^(\w{2,}?)(d[iu]m|t[iu]m|d[iu]k|t[iu]k|mist[iu]m)$/, NOT = /^(\w{2,}?)(y?a|y?e)?(madim|medim|madik|medik|mamistim|memistim|miyorum|muyorum)$/, OVER = /^(hallet|bitir|tamamla|yap|yolla|gonder|ver|bak|basla|yetis|ugras)/, CAME = /^(bitti|tamamlandi|halloldu|cozuldu|onaylandi|cikti|gitti)$/, FELL = /^(bitmedi|olmadi|cozulmedi|cikmadi|gitmedi|yetismedi)$/;
+const DID = /^(\w{2,}?)(d[iu]m|t[iu]m|d[iu]k|t[iu]k|mist[iu]m)$/, NOT = /^(\w{2,}?)(y?a|y?e)?(madim|medim|madik|medik|mamistim|memistim|miyorum|muyorum)$/, OVER = /^(hallet|bitir|tamamla|yap|yolla|gonder|ver|bak|basla|yetis|ugras)/, CAME = /^(bitti|yetisti|hazirlandi|tamamlandi|halloldu|cozuldu|onaylandi|cikti|gitti)$/, FELL = /^(bitmedi|olmadi|cozulmedi|cikmadi|gitmedi|yetismedi)$/;
 /** Said with one verb and told with another. */
 const ALIKE: Record<string, RegExp> = { ara: /^(konus|gorus)/, bulus: /^(gorus|otur|ic|ye)/, konus: /^(gorus|anlat|soyle|ac)/, yolla: /^(gonder|at|ilet)/, gonder: /^(yolla|at|ilet)/, at: /^(yolla|gonder|yaz)/, calis: /^(otur|bitir)/ };
 /** What a later page says came of it: done, not done, or nothing. */

@@ -5,6 +5,7 @@ import { back, secret, type Back, type Person } from './back';
 import { arrived, current, sells } from './paid';
 import { DESK, LISTEN, type Me } from './plans';
 import { taken, unseal } from './session';
+import { microsOf, tenths, type Use } from './spent';
 
 /** WHO IS ASKING, WHAT THEY HAVE LEFT, AND THEIR DESK (C151). Every route of the desk goes through here. */
 export const answer = (data: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', ...headers } });
@@ -57,6 +58,17 @@ export async function turn(db: Back, p: Person, spend: boolean, now = Date.now()
   }
 }
 
+/** What reading cost, written down for them and for all together (C158), also where the reading failed: it was paid for. Not being able to write it down stops nobody. */
+export async function book(db: Pick<Back, 'hit'>, p: Pick<Person, 'id'>, u: Use, now = Date.now(), chance = Math.random()): Promise<void> {
+  const n = Math.min(200, tenths(microsOf(u), chance));
+  await Promise.all(Array.from({ length: n }, () => [hidden(p.id), 'hepsi'].map((k) => db.hit('masa-para', k, month(now)).catch(() => 0))).flat());
+}
+/** Dollars, this month: their own, and everybody's. */
+export async function spent(db: Pick<Back, 'count'>, p: Pick<Person, 'id'>, now = Date.now()): Promise<{ mine: number; all: number }> {
+  const [mine, all] = await Promise.all([hidden(p.id), 'hepsi'].map((k) => db.count('masa-para', k, month(now))));
+  return { mine: mine / 1000, all: all / 1000 };
+}
+
 export const deskOf = (id: string) => `kisi/${id}.json`;
 export interface Kept { profile: unknown; rev: number }
 /** A desk, and how many times it has been written. */
@@ -73,6 +85,6 @@ export async function kept(db: Back, id: string, profile: unknown, rev: number):
   return { ok: false, ...(await opened(db, id)) };
 }
 export async function about(db: Back, who: Person, reader: boolean): Promise<Me> {
-  const p = await arrived(db, who);
-  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, asked: p.asked, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late } };
+  const p = await arrived(db, who), cost = DESK[p.plan].credits === null ? await spent(db, p).catch(() => undefined) : undefined;
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, asked: p.asked, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
 }
