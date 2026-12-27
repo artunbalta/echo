@@ -5,7 +5,7 @@ import type { Actor, Shot } from './scenes';
 import type { Stage, Village, Window } from './stage';
 
 export type Ways = {
-  /** Another one is another village and begins anew. */ key: string; place: Village; home: string; pals: string[]; touch: ReturnType<typeof createTouchControls>; finger: boolean;
+  /** Another one is another village and begins anew. */ key: string; place: Village; home: string; /** The city of the second village, where there is one. */ away?: string; /** Days are shown: with their season and their weather. */ seasons?: boolean; pals: string[]; touch: ReturnType<typeof createTouchControls>; finger: boolean;
   tick: (m: Stage, dt: number) => void; /** What the large window shows. */ main: (m: Stage) => Shot | null; /** The small ones beside it, by name. */ small: () => [string, (m: Stage) => Shot | null][];
   /** Where there is somewhere to go to on foot. */ goals?: (m: Stage) => V[] | null; test?: () => object;
 };
@@ -21,7 +21,7 @@ export function useWays(o: Ways) {
   useEffect(() => {
     if (!host.current || !o.key) return; let gone = false, m: Stage | null = null; const el = host.current;
     void import('./stage').then(({ Stage }) => {
-      if (gone) return; try { m = village.current = new Stage(el, live.current.place, [villagesOf(live.current.home, '')[0], null], live.current.pals, live.current.touch); } catch { fail(true); return; } const s = m; s.onFirst = () => drawn(true); s.onFail = () => fail(true); s.tick = (dt) => live.current.tick(s, dt);
+      if (gone) return; try { m = village.current = new Stage(el, live.current.place, live.current.away === undefined ? [villagesOf(live.current.home, '')[0], null] : villagesOf(live.current.home, live.current.away), live.current.pals, live.current.touch, live.current.seasons); } catch { fail(true); return; } const s = m; s.onFirst = () => drawn(true); s.onFail = () => fail(true); s.tick = (dt) => live.current.tick(s, dt); s.onBlank = () => { for (const e of [...names.current, ...goals.current, sign.current]) if (e) e.style.opacity = '0'; };
       s.onMain = (put) => {
         const shot = last.current, box = stage.current!, W = box.clientWidth, H = box.clientHeight, tags: [number, number, number][] = [], heads = [...box.querySelectorAll<HTMLElement>('.worldHead, .worldYear')].map((h) => [h.offsetLeft, h.offsetLeft + h.offsetWidth, h.offsetTop + h.offsetHeight]), move = (e: HTMLElement | null | undefined, p: V | null, up: number, keep = false) => {
           if (!e) return; let shows = !!p, x = 0, y = 0, way = ''; if (p) {
@@ -38,7 +38,7 @@ export function useWays(o: Ways) {
       show(); if (process.env.NODE_ENV !== 'production' || location.hash === '#test') Object.assign(window, { __choose: { stage: s, last, ...live.current.test?.() } });
     }).catch(() => { if (!gone) fail(true); });
     return () => { gone = true; m?.dispose(); village.current = null; drawn(false); };
-  }, [o.key, o.home]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [o.key, o.home, o.away]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(show, [list, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return { host, stage, village, ready, failed, name: (i: number) => (el: HTMLElement | null) => { names.current[i] = el; }, goal: (i: number) => (el: HTMLElement | null) => { goals.current[i] = el; }, sign: (el: HTMLElement | null) => { sign.current = el; }, tile: (k: string) => (el: HTMLElement | null) => { if (el) tiles.current.set(k, el); else tiles.current.delete(k); } };
 }

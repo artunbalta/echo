@@ -18,6 +18,8 @@ import type { SkyLayer } from '@/game/world/skyLayer';
 import type { TouchControlHandle } from '@/game/world/touchInput';
 import { additionForms, boatForm, Mesher, placement, sailForm, stallForm, type Addition } from '@/game/world/villageGeometry';
 import { coarsePointer } from '@/lib/pointerKind';
+import { weatherLayer } from '@/game/world/weatherLayer';
+import { coat, dress, wear } from './coat';
 import { dir, from, gap, Land, type Eye, type Site, type V } from './land';
 import { stepSeat, TABLE, type Actor, type Build, type Shot } from './scenes';
 
@@ -30,8 +32,11 @@ type Tail = Omit<Addition, 'key' | 'depthM' | 'widthM' | 'door' | 'skirtM'>;
 const FORMS: Record<string, Tail> = {
   ev0: { tone: 3, storeys: 1, style: { roof: 'thatch' } }, ev1: { tone: 3, storeys: 1, style: { walls: 'wattle', roof: 'tile' } }, ev2: { tone: 3, storeys: 2, style: { walls: 'wattle', roof: 'tile' } },
   is: { tone: 2, storeys: 2, style: { walls: 'timber', roof: 'slate' }, more: 'sign' }, yeni: { tone: 1, storeys: 2, style: { walls: 'wattle', roof: 'shingle' }, more: 'sign' }, kampus: { tone: 4, storeys: 2, style: { walls: 'stone', roof: 'slate' }, more: 'bell' },
+  evtas: { tone: 2, storeys: 1, style: { walls: 'stone', roof: 'tile', pitch: 0.42 } }, evsiva: { tone: 1, storeys: 2, style: { walls: 'wattle', roof: 'slate', pitch: 0.7 } }, evahsap: { tone: 4, storeys: 1, style: { walls: 'timber', roof: 'shingle', pitch: 1.05 } }, evsaz: { tone: 3, storeys: 1, style: { walls: 'wattle', roof: 'thatch', pitch: 0.8 } },
   dukkan: { tone: 5, storeys: 1, style: { walls: 'timber', roof: 'tile' }, more: 'sign' }, kafe: { tone: 6, storeys: 1, style: { walls: 'wattle', roof: 'tile' } }, sahne: { tone: 0, storeys: 1, more: 'stage' }, salon: { tone: 7, storeys: 1, style: { walls: 'stone', roof: 'tile' }, more: 'sign' }, hastane: { tone: 9, storeys: 2, style: { walls: 'wattle', roof: 'slate' }, more: 'sign' },
 };
+/** A home with a table of its own in front of it. */
+const HOMES = /^ev(?:tas|siva|ahsap|saz)$/;
 const ORANGE = 0xe0713a, WOOD = [0.42, 0.27, 0.15] as const, LIGHT = [0.62, 0.43, 0.26] as const, clamp = (x: number) => Math.min(1, Math.max(0, x)), rise = (g: number) => 1 - (1 - clamp(g)) ** 3;
 type Obstacles = WorldLayer & { colliders?(): { querySegment(a: readonly [number, number], b: readonly [number, number], r: number): Collider[] } | null };
 
@@ -42,6 +47,9 @@ function tableForm(shade: boolean) {
   if (shade) { for (const z of [-1.35, 1.35]) for (const x of [-1.3, 1.3]) m.box(x, 1.2, z, 0.09, 2.4, 0.09, WOOD); for (let i = 0; i < 6; i++) { const z = -1.5 + i * 0.5, c = i % 2 ? ([0.93, 0.88, 0.76] as const) : ([0.75, 0.3, 0.2] as const); m.quad([-1.5, 2.62, z], [-1.5, 2.62, z + 0.5], [1.55, 2.2, z + 0.5], [1.55, 2.2, z], c); m.quad([1.55, 2.2, z], [1.55, 2.2, z + 0.5], [-1.5, 2.62, z + 0.5], [-1.5, 2.62, z], c); } } return m.geometry();
 }
 function benchForm() { const m = new Mesher(); m.box(0, 0.25, 0, 0.42, 0.1, 2.1, LIGHT); for (const z of [-0.8, 0.8]) m.box(0, 0.1, z, 0.36, 0.22, 0.12, WOOD); return m.geometry(); }
+/** What is packed, or not unpacked yet; and the one that is carried. */
+function boxesForm() { const m = new Mesher(), CARD = [0.5, 0.25, 0.09] as const, TAPE = [0.7, 0.48, 0.2] as const; for (const [x, y, z, a, h, b] of [[0, 0.3, 0, 0.62, 0.6, 0.7], [0.05, 0.24, 0.78, 0.55, 0.48, 0.6], [-0.03, 0.8, 0.12, 0.46, 0.4, 0.5], [0.55, 0.19, 0.3, 0.4, 0.38, 0.44]] as const) { m.box(x, y, z, a, h, b, CARD); m.box(x, y + h / 2 + 0.006, z, a * 0.18, 0.012, b * 1.004, TAPE); m.box(x + a / 2 + 0.004, y + h * 0.28, z, 0.01, h * 0.44, b * 0.2, TAPE); } return m.geometry(); }
+function bagForm() { const m = new Mesher(); m.box(0, 0.36, 0, 0.3, 0.62, 0.52, [0.36, 0.08, 0.04]); for (const z of [-0.16, 0.16]) m.box(0, 0.36, z, 0.32, 0.64, 0.05, [0.5, 0.27, 0.1]); m.box(0, 0.75, 0, 0.05, 0.05, 0.22, [0.12, 0.06, 0.03]); for (const z of [-0.12, 0.12]) m.box(0, 0.71, z, 0.05, 0.1, 0.04, [0.12, 0.06, 0.03]); return m.geometry(); }
 /** What takes one away where there is no sea. */
 function cartForm() { const m = new Mesher(); m.box(0, 0.95, 0, 2.5, 0.1, 1.35, LIGHT); for (const z of [-0.64, 0.64]) m.box(0, 1.2, z, 2.5, 0.42, 0.07, WOOD); m.box(-1.22, 1.2, 0, 0.07, 0.42, 1.3, WOOD); for (const z of [-0.45, 0.45]) m.box(1.95, 0.9, z, 1.7, 0.08, 0.08, WOOD); m.box(-0.5, 1.28, 0.1, 0.8, 0.56, 0.7, [0.55, 0.35, 0.2]); m.box(0.35, 1.2, -0.2, 0.55, 0.4, 0.5, [0.35, 0.42, 0.45]); for (const z of [-0.8, 0.8]) for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * Math.PI, b = a + Math.PI / 6, p = (t: number, r: number) => [Math.cos(t) * r - 0.1, 0.62 + Math.sin(t) * r, z] as const; for (const [s, q] of [[0.62, 0.5]] as const) { m.quad(p(a, s), p(b, s), p(b, q), p(a, q), WOOD); m.quad(p(a, q), p(b, q), p(b, s), p(a, s), WOOD); } if (i % 2 === 0) m.box(Math.cos(a) * 0.27 - 0.1, 0.62 + Math.sin(a) * 0.27, z, Math.abs(Math.cos(a)) * 0.5 + 0.05, Math.abs(Math.sin(a)) * 0.5 + 0.05, 0.05, WOOD); } return m.geometry(); }
 
@@ -57,14 +65,14 @@ function built(scene: THREE.Scene, land: Land): Land['solid'] {
 
 /** One of the two villages, and what the lives have added to it. */
 class Place {
-  readonly world: PlanetWorld; land!: Land; ready = false; private ctx!: LayerContext; private main!: Crowd; private small!: Crowd; private readonly group = new THREE.Group(); private readonly stood = new Map<string, THREE.Object3D>(); private wall!: THREE.MeshLambertMaterial; private readonly plain = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); private lent: THREE.Object3D[] = []; private hidden: THREE.Object3D[] = [];
+  readonly world: PlanetWorld; land!: Land; ready = false; private ctx!: LayerContext; private main!: Crowd; private small!: Crowd; private readonly group = new THREE.Group(); private readonly stood = new Map<string, THREE.Object3D>(); private wall!: THREE.MeshLambertMaterial; private readonly plain = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); private readonly lamp = new THREE.MeshBasicMaterial({ vertexColors: true }); private lent: THREE.Object3D[] = []; private hidden: THREE.Object3D[] = [];
   /** The life this village is showing in the big window, or the one the next small windows are of. */
-  shot: Shot | null = null; big = false; private seen = '';
+  shot: Shot | null = null; big = false; private seen = ''; /** The year over this village, where a day is shown and not only a life. */ private readonly year = coat(); private checked = -9;
   constructor(private readonly stage: Stage, world: PlanetWorld) { this.world = world; for (const l of this.layers()) world.addLayer(l); }
   get player() { return this.ctx.layer<PlayerLayer>('player')!; }
   private layers(): WorldLayer[] {
     // Everything the parcel has but a market in the middle of the green and a weather of its own: the sky is the life's.
-    const all = parcelEnvironmentLayers({ clock: this.stage.clock, touch: this.stage.touch, game: true }).filter((l) => l.name !== 'weather' && l.name !== 'market'), i = all.findIndex((l) => l.name === 'player'); all.splice(i + 1, 0, this.layer()); return all;
+    const all = parcelEnvironmentLayers({ clock: this.stage.clock, touch: this.stage.touch, game: true }).filter((l) => l.name !== 'weather' && l.name !== 'market'), i = all.findIndex((l) => l.name === 'player'); all.splice(i + 1, 0, this.layer()); if (this.stage.seasons) all.push(weatherLayer({ clock: this.stage.clock, given: () => { const a = this.shot?.air; return a ? { kind: a.kind === 'kar' ? 'snow' : a.fall > 0 ? 'rain' : a.fog > 0.3 ? 'fog' : a.cloud > 0.45 ? 'cloudy' : 'clear', cloud: a.cloud, fall: this.big ? a.fall * this.stage.fine : 0, wind: a.wind, fog: a.fog } : null; } })); return all;
   }
   /** Named as somebody's own house is (C59), so the grass and the walker know what stands here. */
   private layer(): WorldLayer & { blockedTile(x: number, y: number, r: number): boolean; clears(x: number, y: number): boolean; boom: BoomObstacleLimit } {
@@ -79,29 +87,32 @@ class Place {
       },
       update: (_dt, ctx) => {
         const s = this.shot, cut = s ? s.id + s.cut + Number(this.big) : ''; if (cut !== this.seen) { this.seen = cut; this.main.cut(); } this.lent = []; this.main.begin(); if (!s) { this.main.end(); return; }
-        const sky = ctx.layer<SkyLayer>('sky')!, bad = clamp((66 - s.mood) / 26); sky.setRate(0); sky.setTimeOfDay(s.hour); sky.setWeather({ cloud: bad * 0.8, fog: bad * 0.12 }); this.set(s.build);
+        const sky = ctx.layer<SkyLayer>('sky')!, bad = clamp((66 - s.mood) / 26); sky.setRate(0); sky.setTimeOfDay(s.hour); sky.setWeather(s.air ? { cloud: s.air.cloud, fog: s.air.fog } : { cloud: bad * 0.8, fog: bad * 0.12 }); this.set(s.build, s.air?.light);
+        if (this.stage.seasons) { wear(this.year, s.air); if (this.stage.time - this.checked > 1.5) { this.checked = this.stage.time; dress(ctx.scene, this.year); } }
         if (!this.stage.playing || !this.big) { const me = s.cast.find((a) => a.who === 'me')?.at ?? s.eye.aim, [x, y] = ctx.frame.fromLocalM(me.x, me.y); this.player.setPosition(x, y); }
         if (this.big) { const a = this.stage.aspect; if (this.stage.playing) { if (Math.abs(ctx.camera.aspect - a) > 1e-3 || ctx.camera.fov !== 50) { ctx.camera.fov = 50; ctx.camera.aspect = a; ctx.camera.updateProjectionMatrix(); } } else this.look(ctx.camera, s, a); /* Who is near enough to be drawn in full is judged from where the picture is taken. */ this.cast(s, this.main, true); } this.main.end(); if (this.big) this.small.group.visible = false;
       },
-      blockedTile: (x, y, r) => { const [mx, my] = this.ctx.frame.toLocalM(x, y), p = { x: mx, y: my }; return !!this.shot?.build.some((b) => b.g > 0.4 && (b.form === 'sahne' ? false : Land.within(b.site, p, r) || this.solid(b, p, r))); },
+      blockedTile: (x, y, r) => { const [mx, my] = this.ctx.frame.toLocalM(x, y), p = { x: mx, y: my }; return !!this.shot?.build.some((b) => b.g > 0.4 && (b.form === 'sahne' || b.form === 'kutular' || b.form === 'bavul' ? false : Land.within(b.site, p, r) || this.solid(b, p, r))); },
       clears: (x, y) => this.land.free.some((s) => Land.within(s, { x, y }, 0.8) || gap(from(s, s.depthM / 2 + TABLE, 0), { x, y }) < 2.3),
       // The eye behind them stays out of what a life has built, and from under the porches that were here before.
       boom: (a, d, wanted) => {
-        const land = this.land, boxes = (this.shot?.build ?? []).filter((b) => b.g > 0.4 && b.form !== 'sahne').flatMap((b) => { const s = b.site, floor = land.high(s), box = (c: V, u: number, v: number, state: string, h: number) => ({ x: c.x, y: c.y, heading: s.facing, halfAlong: u, halfAcross: v, house: { state, floor: h } }), roofed = b.form === 'dukkan' ? 2.1 : 0; return [box(s, s.depthM / 2, s.widthM / 2, 'lived', floor), ...(roofed ? [box(from(s, s.depthM / 2 + roofed, 0), 1.5, 1.5, 'ruin', floor + 1.4)] : [])]; });
+        const land = this.land, boxes = (this.shot?.build ?? []).filter((b) => b.g > 0.4 && !['sahne', 'kutular', 'bavul'].includes(b.form)).flatMap((b) => { const s = b.site, floor = land.high(s), box = (c: V, u: number, v: number, state: string, h: number) => ({ x: c.x, y: c.y, heading: s.facing, halfAlong: u, halfAcross: v, house: { state, floor: h } }), roofed = b.form === 'dukkan' ? 2.1 : 0; return [box(s, s.depthM / 2, s.widthM / 2, 'lived', floor), ...(roofed ? [box(from(s, s.depthM / 2 + roofed, 0), 1.5, 1.5, 'ruin', floor + 1.4)] : [])]; });
         let w = wallBoomLimit(a, d, wanted, boxes); const flat = Math.hypot(d[0], d[2]) || 1, sx = -d[2] / flat, sz = d[0] / flat; if (land.solid) for (let m = 0.6; m < w; m += 0.25) { const x = a[0] + d[0] * m, h = a[1] + d[1] * m, y = -(a[2] + d[2] * m); if ([-0.35, 0, 0.35].every((q) => land.solid!(x + sx * q, y - sz * q, h))) { w = Math.max(0.4, m - 0.35); break; } } return w;
       },
-      dispose: () => { this.main?.dispose(); this.small?.dispose(); this.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.wall?.dispose(); this.plain.dispose(); this.group.removeFromParent(); },
+      dispose: () => { this.main?.dispose(); this.small?.dispose(); this.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.wall?.dispose(); this.plain.dispose(); this.lamp.dispose(); this.group.removeFromParent(); },
     };
   }
   /** A table or a stall is walked round. */
-  private solid(b: Build, p: V, r: number) { const s = b.site, out = ['kafe', 'is', 'kampus', 'yeni'].includes(b.form) ? [TABLE, 1.2, 1.1] : b.form === 'dukkan' ? [2.1, 0.45, 1.3] : null; if (!out) return false; const c = from(s, s.depthM / 2 + out[0], 0), dx = p.x - c.x, dy = p.y - c.y, u = Math.cos(s.facing), q = Math.sin(s.facing); return Math.abs(dx * u + dy * q) < out[1] + r && Math.abs(-dx * q + dy * u) < out[2] + r; }
+  private solid(b: Build, p: V, r: number) { const s = b.site, out = ['kafe', 'is', 'kampus', 'yeni'].includes(b.form) || HOMES.test(b.form) ? [TABLE, 1.2, 1.1] : b.form === 'dukkan' ? [2.1, 0.45, 1.3] : null; if (!out) return false; const c = from(s, s.depthM / 2 + out[0], 0), dx = p.x - c.x, dy = p.y - c.y, u = Math.cos(s.facing), q = Math.sin(s.facing); return Math.abs(dx * u + dy * q) < out[1] + r && Math.abs(-dx * q + dy * u) < out[2] + r; }
   private raise(b: Build) {
+    if (b.form === 'kutular' || b.form === 'bavul') { const k = b.form + '/' + b.site.key, had = this.stood.get(k); if (had) return had; const g = new THREE.Group(), o = new THREE.Mesh(b.form === 'bavul' ? bagForm() : boxesForm(), this.plain); o.applyMatrix4(placement(this.ctx.frame, b.site.x, b.site.y, b.site.facing, this.land.high(b.site))); o.castShadow = o.receiveShadow = true; g.add(o); this.group.add(g); this.stood.set(k, g); return g; }
     const s = b.site, key = b.form + '/' + s.key, had = this.stood.get(key); if (had) return had; const F = this.ctx.frame, land = this.land, g = new THREE.Group(), hs = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, c]) => { const p = from(s, (a * s.depthM) / 2, (c * s.widthM) / 2); return land.height(p.x, p.y); }), floor = Math.max(0, ...hs) + 0.12, form = FORMS[b.form] ?? FORMS.ev1;
-    const { built, glow } = additionForms(land.plan.style, { ...form, key: s.key, depthM: s.depthM, widthM: s.widthM, door: s.door, skirtM: floor - Math.min(...hs) + 0.4 }), add = (geometry: THREE.BufferGeometry, material: THREE.Material, m: THREE.Matrix4) => { const o = new THREE.Mesh(geometry, material); o.applyMatrix4(m); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, body = add(built, this.wall, placement(F, s.x, s.y, s.facing, floor)); body.name = 'wall'; glow.dispose();
+    const { built, glow } = additionForms(land.plan.style, { ...form, key: s.key, depthM: s.depthM, widthM: s.widthM, door: s.door, skirtM: floor - Math.min(...hs) + 0.4 }), add = (geometry: THREE.BufferGeometry, material: THREE.Material, m: THREE.Matrix4) => { const o = new THREE.Mesh(geometry, material); o.applyMatrix4(m); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, body = add(built, this.wall, placement(F, s.x, s.y, s.facing, floor)); body.name = 'wall'; const lit = add(glow, this.lamp, placement(F, s.x, s.y, s.facing, floor)); lit.name = 'isik'; lit.castShadow = lit.receiveShadow = false; lit.visible = false;
     const put = (geometry: THREE.BufferGeometry, along: number, across: number, turn = 0) => { const p = from(s, s.depthM / 2 + along, across); add(geometry, this.plain, placement(F, p.x, p.y, s.facing + turn, land.high(p))); };
-    if (b.form === 'kafe') put(tableForm(true), TABLE, 0); else if (['is', 'yeni', 'kampus'].includes(b.form)) put(tableForm(false), TABLE, 0); else if (b.form === 'dukkan') put(stallForm(['bread', 'pot', 'cloth']), 2.1, 0); else if (b.form.startsWith('ev')) put(benchForm(), 0.75, stepSeat(s)); this.group.add(g); this.stood.set(key, g); return g;
+    if (b.form === 'kafe' || (HOMES.test(b.form))) put(tableForm(true), TABLE, 0); else if (['is', 'yeni', 'kampus'].includes(b.form)) put(tableForm(false), TABLE, 0); else if (b.form === 'dukkan') put(stallForm(['bread', 'pot', 'cloth']), 2.1, 0); if (b.form.startsWith('ev')) put(benchForm(), 0.75, stepSeat(s)); this.group.add(g); this.stood.set(key, g); return g;
   }
-  private set(build: Build[]) { for (const o of this.stood.values()) o.visible = false; for (const b of build) { if (b.g < 0.01) continue; const o = this.raise(b), k = rise(b.g); o.visible = true; o.children.forEach((c) => c.scale.set(c.name === 'wall' ? 0.96 + 0.04 * k : 0.5 + 0.5 * k, Math.max(0.01, k), c.name === 'wall' ? 0.96 + 0.04 * k : 0.5 + 0.5 * k)); } }
+  /** `light` is the hour of the sky where it is known: from dusk until midnight, and before the sun is up, there is a light in the windows. */
+  private set(build: Build[], light?: number) { const lit = light !== undefined && (light > 0.735 && light < 0.93 || light > 0.215 && light < 0.262); for (const o of this.stood.values()) o.visible = false; for (const b of build) { if (b.g < 0.01) continue; const o = this.raise(b), k = rise(b.g); o.visible = true; o.children.forEach((c) => c.name === 'isik' ? void (c.visible = lit) : c.scale.set(c.name === 'wall' ? 0.96 + 0.04 * k : 0.5 + 0.5 * k, Math.max(0.01, k), c.name === 'wall' ? 0.96 + 0.04 * k : 0.5 + 0.5 * k)); } }
   private cast(s: Shot, crowd: Crowd, near: boolean) {
     const F = this.ctx.frame, T = this.stage.time, deck = this.player.deckAt; for (const a of s.cast) { if (this.stage.playing && this.big && near && a.who === 'me') continue; const [tx, ty] = F.fromLocalM(a.at.x, a.at.y), y = Math.max(0, F.heightAtTile(tx, ty), deck?.(tx, ty) ?? -Infinity) + (a.on ?? 0);
       crowd.pose({ x: tx * F.tileM, y, z: ty * F.tileM, yaw: a.to + Math.PI / 2, activity: a.act, speed: a.go ?? 0, time: T, phase0: hashUnit(a.who) * 6.28, talk: a.talk ?? 0, wave: a.wave ? clamp(a.wave) : 0, seatM: a.seat, task: a.task, load: a.load, ...(!near || a.who === 'me' ? { echo: 1 } : {}) }, this.stage.look(a.who, s.id)); }
@@ -114,7 +125,7 @@ class Place {
   /** What one stands on there: the ground, or the boards of the dock. */
   floor(p: V) { return Math.max(this.land.high(p), this.player.deckAt?.(...this.ctx.frame.fromLocalM(p.x, p.y)) ?? -Infinity); }
   /** Draw a small window: everybody of the big one steps out, and this life's people step in. */
-  tile(s: Shot, cam: THREE.PerspectiveCamera, aspect: number, shade: boolean) { this.set(s.build); this.small.group.visible = true; this.small.begin(); this.cast(s, this.small, false); this.small.end(); this.look(cam, s, aspect); this.world.seen(cam, shade); }
+  tile(s: Shot, cam: THREE.PerspectiveCamera, aspect: number, shade: boolean) { this.set(s.build, s.air?.light); this.small.group.visible = true; this.small.begin(); this.cast(s, this.small, false); this.small.end(); this.look(cam, s, aspect); this.world.seen(cam, shade); }
   /** Out of the way of the small windows, and back. */
   step(out: boolean) { if (out) { this.main.group.visible = false; this.hidden = this.lent.filter((o) => o.visible); for (const o of this.hidden) o.visible = false; } else { this.main.group.visible = true; this.small.group.visible = false; for (const o of this.hidden) o.visible = true; this.hidden = []; } }
 }
@@ -122,12 +133,16 @@ class Place {
 export class Stage {
   readonly clock: { epochMs: number }; time = 0; aspect = 1.6; playing = false; private readonly handle: RendererHandle; private readonly places: [Place, Place | null]; private windows: Window[] = []; private all = true; private next = 0; private pace = 1 / 60; private wide = 0; private tall = 0; private readonly cam = new THREE.PerspectiveCamera(40, 1, 0.1, 6000); private readonly looks = new Map<string, Look>(); private gone = false; private owed = 0; private shownFirst = false;
   /** Once a frame, before anything is drawn. */
-  tick?: (dt: number) => void; onFirst?: () => void; onFail?: (e: unknown) => void; /** Right after the big window: where a point of the village is in it, in the page's own pixels. */ onMain?: (put: (p: V, up: number) => { x: number; y: number; ahead: boolean }) => void;
-  constructor(host: HTMLElement, options: Village, cells: readonly [string, string | null], private readonly friends: readonly (string | Friend)[], readonly touch?: TouchControlHandle) {
+  tick?: (dt: number) => void; onFirst?: () => void; onFail?: (e: unknown) => void; /** There is nothing to show in the big window: what was in it is wiped, and never left standing for something else. */ onBlank?: () => void; /** Right after the big window: where a point of the village is in it, in the page's own pixels. */ onMain?: (put: (p: V, up: number) => { x: number; y: number; ahead: boolean }) => void;
+  constructor(host: HTMLElement, options: Village, cells: readonly [string, string | null], private readonly friends: readonly (string | Friend)[], readonly touch?: TouchControlHandle, /** Days are shown here, with their season and their weather. */ readonly seasons = false) {
     // A morning of this world's today, so that everybody is up.
-    const now = Date.now(), long = 720e3; this.clock = { epochMs: now - (worldDayIndex(worldClock(WORLD_EPOCH), now) + 0.36) * long }; this.handle = createRendererHandle(host, { keep: true }); const first = new PlanetWorld(host, { ...options, cell: cells[0], handle: this.handle }); this.places = [new Place(this, first), null];
+    const now = Date.now(), long = 720e3; this.clock = { epochMs: now - (worldDayIndex(worldClock(WORLD_EPOCH), now) + 0.36) * long }; this.handle = createRendererHandle(host, { keep: true }); this.handle.canvas.addEventListener('webglcontextlost', this.lost); const first = new PlanetWorld(host, { ...options, cell: cells[0], handle: this.handle }); this.places = [new Place(this, first), null];
     first.present = (dt) => this.draw(dt); first.start().then(() => { this.places[0].ready = true; if (!cells[1] || this.gone) return; const w = first.successor({ cell: cells[1] }), p = (this.places[1] = new Place(this, w)); return w.start().then(() => { p.ready = true; }); }).catch((e) => { if (!this.gone) this.onFail?.(e); });
   }
+  /** The machine took the picture away: whoever asked says it in words instead. */
+  private readonly lost = (e: Event) => { e.preventDefault(); if (!this.gone) this.onFail?.(e); };
+  /** How much of the rain and the snow is drawn, by what the machine has time for. What is there is never fewer for it. */
+  get fine() { return coarsePointer() ? 0.45 : this.pace < 0.02 ? 1 : this.pace < 0.03 ? 0.6 : 0.3; }
   get lands(): [Land, Land | null] { return [this.places[0].land, this.places[1]?.ready ? this.places[1].land : null]; }
   get ready() { return this.places[0].ready; }
   show(w: Window[]) { this.windows = w; this.all = true; }
@@ -162,9 +177,10 @@ export class Stage {
     const port = (el: HTMLElement): number | null => { const r = el.getBoundingClientRect(), c = el.parentElement!.getBoundingClientRect(), x0 = Math.max(r.left, c.left, box.left), x1 = Math.min(r.right, c.right, box.right), y0 = Math.max(r.top, c.top, box.top), y1 = Math.min(r.bottom, c.bottom, box.bottom); if (x1 - x0 < 4 || y1 - y0 < 4) return null; R.setViewport((r.left - box.left) / k, (box.bottom - r.bottom) / k, r.width / k, r.height / k); R.setScissor((x0 - box.left) / k, (box.bottom - y1) / k, (x1 - x0) / k, (y1 - y0) / k); R.setScissorTest(true); return r.width / r.height; };
     const main = this.windows.find((w) => w.main), shot = main?.read() ?? null, at = (this.playing ? this.on : shot && this.places[shot.land]?.ready ? this.places[shot.land] : a) ?? a; for (const p of [a, b]) if (p) p.big = p === at && !!shot; if (shot) at.shot = shot;
     if (main && shot) { const w = port(main.el); if (w) { this.aspect = w; if (at === b) { b.world.live(dt); } R.render(at.world.scene, at.world.camera); const c = at.world.camera, W = main.el.clientWidth, H = main.el.clientHeight, v = this.v; this.onMain?.((p, up) => { v.set(p.x, at.floor(p) + up, -p.y).project(c); return { x: (v.x + 1) * 0.5 * W, y: (1 - v.y) * 0.5 * H, ahead: v.z < 1 }; }); } }
+    const wiped = (el: HTMLElement) => { if (port(el) === null) return; R.setClearColor(0x0c0c0c, 1); R.clear(); }; if (main && !shot) { wiped(main.el); this.onBlank?.(); }
     const small = this.windows.filter((w) => !w.main); if (small.length) {
       // As many as the machine has time for: a slow one paints them less often.
-      const room = coarsePointer() ? 1 : this.pace < 0.0185 ? 5 : this.pace < 0.026 ? 3 : 1, due: { w: Window; s: Shot }[] = []; for (let i = 0; i < small.length && due.length < (wipe ? small.length : room); i++) { this.next = (this.next + 1) % small.length; const w = small[this.next], s = w.el.offsetParent && w.read(); if (s) due.push({ w, s }); } this.owed += dt;
+      const room = coarsePointer() ? 1 : this.pace < 0.0185 ? 5 : this.pace < 0.026 ? 3 : 1, due: { w: Window; s: Shot }[] = []; for (let i = 0; i < small.length && due.length < (wipe ? small.length : room); i++) { this.next = (this.next + 1) % small.length; const w = small[this.next], s = w.el.offsetParent && w.read(); if (s) due.push({ w, s }); else if (w.el.offsetParent) wiped(w.el); } this.owed += dt;
       for (const p of [a, b]) { if (!p?.ready) continue; const mine = due.filter((d) => (this.places[d.s.land]?.ready ? this.places[d.s.land] : a) === p); if (!mine.length) continue; if (p !== at) { p.shot = mine[0].s; if (p === b) { p.world.live(Math.min(0.1, this.owed)); this.owed = 0; } } p.step(true); mine.forEach((d, i) => { const w = port(d.w.el); if (w) p.tile(d.s, this.cam, w, p !== at && !i); }); p.step(false); }
     }
     R.setScissorTest(false); if (!this.shownFirst && main && shot) { this.shownFirst = true; this.onFirst?.(); }

@@ -13,6 +13,7 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Şu an | `Now.tsx`, `ahead.ts`, `seal.ts`, `settle.ts` | günlük sayfaları | `unasked`, `past`, `sonuc` |
 | Vaktin yetmiyor | `Choose.tsx`, `choice.ts`, `course.ts` | günlükte söylenen saatler | `karar`, `deger`, `kararsahne` |
 | Dışarıda değişen | `Away.tsx`, `outside.ts`, `week.ts` | `/api/dashboard/disari` | `disari` |
+| Taşınma | `Moving.tsx`, `move.ts`, `days.ts`, `climate.ts`, `street.ts`, `coat.ts` | günlükte söylenen günler; hava uydurma | `tasinma` |
 | Dünyam | `Parallel.tsx`, `worlds.ts`, `stage.ts` | köyün kendisi, `research/` sayıları | `worlds`, `crossroads`, `yol` |
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
 | Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, bağlar | `place`, `dashboard` |
@@ -30,7 +31,7 @@ Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/
 | Dünyam, her dünyanın payı | benzer hayatlardan kaçının böyle gittiği | 855 gerçek kişide sınandı: yirmi dünyanın içinde olma %86,5, söylenen %88,7 (`research/twenty`). O kişinin kendi günlüğüyle henüz sınanmadı. |
 | Şu an, "öğrenince %34 → %41" | bir haberin payı nasıl değiştirdiği | Aynı hesap. Yön doğru, büyüklüğü gerçek günlükte ölçülmedi. |
 | Zarflar | sözünü tutma tahmini | Yalnız açıldıktan sonra gösterilir, tuttu mu yanında yazar. |
-| Vaktin yetmiyor, Dışarıda değişen | yüzde yok | Yalnız dakika ve gün. Sonucu anlatılınca hesabın tutup tutmadığı yazılır. |
+| Vaktin yetmiyor, Dışarıda değişen, Taşınma | yüzde yok | Yalnız dakika ve gün. Sonucu anlatılınca hesabın tutup tutmadığı yazılır. |
 | Halka | kalan anlatış | Sayaç. |
 
 ## Ücretli dış hizmetler
@@ -48,13 +49,13 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 | 4 Dünya | Bitti (C155) | Aynı köyde yan yana; oynanan gerçeğe yazılmıyor: `kararsahne` |
 | 5 İlk dış olay | Bitti, uydurma kaynakla (C156) | Ada'nınki değişiyor, Deniz'inki değişmiyor: `disari` |
 | 6 Kalite ve maliyet | Bitti (C158) | Bölüm 9 aynen çıkıyor: `maliyet`; dondurulmuş tahmin: `seal`, `sonuc` |
-| 7 Görsel çeşitlilik | Başlanmadı | |
+| 7 Görsel çeşitlilik | Bitti (C159), gerçek telefonda denenmedi | Aynı an, nasıl gelinirse gelinsin aynı resim; anahtarsız ev yok; kar yalnız yağdığı yerde: `tasinma` |
 | 8 Kapsam | Başlanmadı | İlk gerçek kaynak seçilecek |
-| 9 Deney | Bir bölümü bitti (C157) | `research/bilgi`; Graphiti kurulmadı |
+| 9 Deney | Bir bölümü bitti (C157) | `research/bilgi`; Graphiti kurulmadı. Sırada: kapalı seçimlerde Jev ile açık benzeri SemIf, bugünkü okuyucuya karşı, uydurma kişilerle ve Türkçe. Türkçe ölçümü yok; canlıda anlatılanlar üçüncü bir şirkete gideceği için önce izin sorulur |
 | 10 Ekip | Şirket hafızası var, teslim hesabı yok | |
 
 ## Bilinen sınırlar
 
 - Gerçek telefonda (iOS, Android) denenmedi; yalnız telefon genişliğinde tarayıcıda.
-- "Vaktin yetmiyor" ve "Dışarıda değişen" yalnız uydurma günlüklerle ölçüldü.
+- "Vaktin yetmiyor", "Dışarıda değişen" ve "Taşınma" yalnız uydurma günlüklerle ölçüldü.
 - İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.

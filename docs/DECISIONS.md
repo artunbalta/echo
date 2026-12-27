@@ -8898,3 +8898,30 @@ is said. Nobody is asked for any of it.
 
 **Checked by** `tests/sonuc.test.mts`, `tests/maliyet.test.mts` and `tests/desk.test.mts`, where four real bills of invented people come out to the hundredth of a cent. The map of the desk
 and of where the guide stands is `docs/FORENOD-HARITA.md`.
+
+## C159 — A move, lived before it happens: two villages, two clocks, one year each
+
+“I am moving to London on the 12th of January. I get the key on the 15th” is heard in the diary, and the move can be walked through day by day before it comes.
+It is stage 7 of the founder's guide: two cities, homes that differ, climates that differ, and one move.
+
+**Four days stay four.** The day one leaves, the day of the key, the day the lease begins and the day the work begins are kept apart (`move.ts`). What was not said is taken to be
+something so that there is a day to look at, and the screen says what was taken to be so. Rent and deposit stand as they were said, in their own money, each with its page. Nothing is added up.
+What does not fit is said on the card: “You arrive on the 12th, the key is on the 15th. There are three nights between.”
+
+**One moment is one picture.** Where somebody is and what they do is folded up from the list of what happens (`days.ts`), and the picture is worked out from that and the hour (`street.ts`). Played slowly,
+played fast or gone to straight away, it comes out the same, on any machine. Between two cities they are in neither. Without the key they have no home to go into, and where they sleep is said to be unknown.
+A slow machine draws less rain and fewer dots, never fewer people.
+
+**The year goes by where on the earth it is** (`climate.ts`). Each city has its own clock, its own sun, and one of nine kinds of weather. The weather is made up for the season and the screen says so. Snow is what fell and has not
+melted, counted from the summer before, and not from how long the page has been open. January is summer in Sydney, and no snow falls in İzmir or Dubai. Both ways of living it have the same sky.
+
+**It is all in the one world.** The city one leaves and the city one goes to are two villages of the planet that were there already. The season is a colour laid over their ground, trees and roofs (`coat.ts`): nothing is planted, loaded
+or drawn for it. There are four kinds of home, given by the weather of the city. A house says nothing of what one earns.
+
+**It can be walked.** Say goodbye, leave, wait for the key, go in. It is a game: it is kept as a game and never written in the diary, and one comes back to the moment one left.
+Where the picture cannot be drawn, or is taken away in the middle, the same days stay as a list that can be gone through.
+
+**What this does not do yet:** homes have no inside, so breakfast is in front of the house, or a line says they are inside. Plants change colour and not kind: Erzurum has the trees of its village. The way out is a dock or a road, also for
+who flies. The weather is nobody's measurement. It was tried at the width of a telephone on this computer, and not on a telephone in the hand. Moves are heard by rule, tried on sentences we wrote.
+
+**Checked by** `tests/tasinma.test.mts`, and in a browser: from the diary to the new door and back, 120 quick changes with the count of textures and shapes steady after the first twenty, 60 pictures a second on a Mac, and the picture taken away in the middle.

@@ -33,7 +33,7 @@ const SNOW_MAX = 1400;
 const BOX_HALF = 18;
 const BOX_H = 16;
 
-export function weatherLayer(options: { clock: WorldClock }): WeatherLayer {
+export function weatherLayer(options: { clock: WorldClock; /** The weather of a day somebody is shown, in place of the planet's own; nothing where there is none to show (C159). */ given?: () => Weather | null }): WeatherLayer {
   let current: Weather | null = null;
   let since = Infinity;
   let rain: THREE.LineSegments | null = null;
@@ -74,7 +74,8 @@ export function weatherLayer(options: { clock: WorldClock }): WeatherLayer {
       elapsed += dt;
       since += dt;
       // The planet's weather, a few times a second: it changes over minutes, not frames.
-      if (since > 0.25) {
+      if (options.given) current = options.given();
+      else if (since > 0.25) {
         since = 0;
         const geo = ctx.region.geography;
         if (geo) {
@@ -83,7 +84,10 @@ export function weatherLayer(options: { clock: WorldClock }): WeatherLayer {
         }
       }
       const w = current;
-      if (!w) return;
+      if (!w) {
+        rain.visible = snow.visible = false;
+        return;
+      }
 
       // Lightning, in a storm only: this browser's own, never the world's.
       if (w.kind === "storm") {

@@ -14,6 +14,7 @@ import { choices, dayOf, verdict } from './choice';
 import { askRoad } from './value';
 import { heading, review, type Review, type Source as Watched } from './outside';
 import { listen } from './ahead';
+import { dayIn, gaps, moveName, moves } from './move';
 import { homeCity } from './worlds';
 import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
@@ -129,6 +130,10 @@ const Choose: Lazy<typeof import('./Choose').default> = dynamic(() => import('./
   loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
 });
 const Away: Lazy<typeof import('./Away').default> = dynamic(() => import('./Away'), {
+  ssr: false,
+  loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
+});
+const Moving: Lazy<typeof import('./Moving').default> = dynamic(() => import('./Moving'), {
   ssr: false,
   loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
 });
@@ -691,6 +696,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return () => { gone = true; };
   }, [ready, sample]);
   const news = useMemo(() => (sample ? [] : watched.map((s) => review(p, s, Date.now())).filter((r): r is Review => !!r).sort((a, b) => b.score - a.score)), [p, watched, sample]);
+  const going = useMemo(() => (sample ? [] : moves(p, Date.now(), homeCity(p, listen(p, Date.now())), Intl.DateTimeFormat().resolvedOptions().timeZone)), [p, sample]);
   const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
@@ -1166,6 +1172,27 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           }}
         />
       );
+    if (page === 'game' && !scene && !walking && weighing.startsWith('tasin.')) {
+      const l = listen(p, Date.now());
+      return (
+        ready && (
+          <Moving
+            key={weighing}
+            profile={p}
+            id={weighing}
+            place={place}
+            home={homeCity(p, l)}
+            works={!!l.self.works}
+            close={() => weigh('')}
+            show={(id: string) => {
+              const n = items.find((x) => x.id === id);
+              if (n) detail(n);
+            }}
+            save={(i: Item) => persist(addBatch(p, [i]))}
+          />
+        )
+      );
+    }
     if (page === 'game' && !scene && !walking && weighing)
       return (
         ready && (
@@ -1521,6 +1548,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     ? news[0].source.entity.name + ': ' + heading(news[0])
                     : hours[0]
                     ? (dayOf(hours[0]) ? dayOf(hours[0]) + ': ' : '') + verdict(hours[0])
+                    : going[0]
+                    ? moveName(going[0]) + ': ' + (gaps(going[0])[0] ?? dayIn(going[0].from, going[0].leave))
                     : mind.ahead.cards[0]
                     ? mind.ahead.cards[0].name + ': ' + mind.ahead.cards[0].head
                     : mind.ahead.state.why[0]}
@@ -1612,6 +1641,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 <Now
                   news={news}
                   hang={hours[0]}
+                  going={going}
                   weigh={(id) => {
                     weigh(id);
                     choose('');
@@ -1649,7 +1679,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : w.startsWith('olay.') ? 'Kaldırdım. Yeniden değişirse söylerim.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') || w.startsWith('tasin.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : w.startsWith('olay.') ? 'Kaldırdım. Yeniden değişirse söylerim.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
                   }}
                 />
               </div>

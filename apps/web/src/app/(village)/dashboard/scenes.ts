@@ -7,6 +7,7 @@
 import type { Pose } from '@/game/world/crowd';
 import { benchSeat } from '@echo/planet';
 import { behind, dir, from, walk, type Eye, type Land, type Site, type V } from './land';
+import type { Air } from './climate';
 import { NONE, type Spot, type World } from './worlds';
 
 /** How long a year lasts on the screen, in seconds. */
@@ -17,7 +18,7 @@ export type Actor = { who: string; at: V; /** The way they face, 0 east and a qu
 export type Build = { form: string; site: Site; g: number };
 export type Sign = { text: string; at: V; up: number; on?: boolean };
 /** All there is to know to draw one window: `land` 0 is where they live now, 1 where they moved to. */
-export type Shot = { id: string; land: 0 | 1; cut: string; build: Build[]; cast: Actor[]; eye: Eye; /** The camera slides this many metres to the side. */ slide: number; hour: number; mood: number; signs: Sign[] };
+export type Shot = { id: string; land: 0 | 1; cut: string; build: Build[]; cast: Actor[]; eye: Eye; /** The camera slides this many metres to the side. */ slide: number; hour: number; mood: number; signs: Sign[]; /** The day it is and what it is like there; without one the sky is only how the year went. */ air?: Air };
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x)), smooth = (x: number) => { const v = clamp(x); return v * v * (3 - 2 * v); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const WALK = 1.45, WORKS: Spot[] = ['is', 'kampus', 'kampus', 'dukkan', 'ev'];

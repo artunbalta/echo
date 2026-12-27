@@ -1622,6 +1622,15 @@
 .forenodDesk .chooseWhy li button[aria-pressed='true'] { box-shadow: inset 2px 0 0 #f1c09e; padding-left: 9px; }
 .forenodDesk .chooseWhy small, .forenodDesk .chooseWhy time { flex: none; font-size: 12px; color: #a6a6a6; }
 
+/* A move, day by day (C159): what is said over the window while nobody is anywhere, and the days worth going to. */
+.forenodDesk .worldMain > .roadCard { left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; margin: 0; padding: 16px 22px; background: #121212f2; text-align: center; pointer-events: none; }
+.forenodDesk .roadCard strong { font-size: 17px; font-weight: 500; color: #fff; }
+.forenodDesk .roadCard span { color: #bdbdbd; }
+.forenodDesk .moving .chooseWhy ol button { justify-content: flex-start; }
+.forenodDesk .moving .chooseWhy ol time { width: 74px; }
+.forenodDesk .moving .chooseWhy ol small { display: block; margin-top: 2px; }
+.forenodDesk .moving .worldFoot { gap: 6px; }
+
 /* Twenty worlds at once, and the one that is being looked at (C145). */
 .forenodDesk .deskView.view-game { overflow: hidden; }
 .forenodDesk .worlds { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 36%); gap: 8px; padding: 6px 8px 8px; background: #0c0c0c; font-size: 13px; color: #d6d6d6; }
