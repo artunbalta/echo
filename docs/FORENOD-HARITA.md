@@ -51,7 +51,7 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 | 5 İlk dış olay | Bitti, uydurma kaynakla (C156) | Ada'nınki değişiyor, Deniz'inki değişmiyor: `disari` |
 | 6 Kalite ve maliyet | Bitti (C158) | Bölüm 9 aynen çıkıyor: `maliyet`; dondurulmuş tahmin: `seal`, `sonuc` |
 | 7 Görsel çeşitlilik | Bitti (C159), gerçek telefonda denenmedi | Aynı an, nasıl gelinirse gelinsin aynı resim; anahtarsız ev yok; kar yalnız yağdığı yerde: `tasinma` |
-| 8 Kapsam | Bitti (C160), canlı yakalama henüz ölçülmedi | İzin yoksa bakılmıyor, aynı haber bir kez, ulaşılamayan sayfa ve kaçan duyuru görünüyor: `kapsam`; 12 yıllık defter: `research/kapsam` |
+| 8 Kapsam | Bitti (C160, C161), canlı yakalama henüz ölçülmedi | İzin yoksa bakılmıyor, aynı haber bir kez, ulaşılamayan sayfa ve kaçan duyuru görünüyor: `kapsam`; Türkiye, Amerika, Avrupa, Hollanda, Almanya, İngiltere: `ulkeler`; 12 yıllık defter: `research/kapsam` |
 | 9 Deney | Bir bölümü bitti (C157) | `research/bilgi`; Graphiti kurulmadı. Sırada: kapalı seçimlerde Jev ile açık benzeri SemIf, bugünkü okuyucuya karşı, uydurma kişilerle ve Türkçe. Türkçe ölçümü yok; canlıda anlatılanlar üçüncü bir şirkete gideceği için önce izin sorulur |
 | 10 Ekip | Şirket hafızası var, teslim hesabı yok | |
 

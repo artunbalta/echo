@@ -9,7 +9,7 @@ import type { Policy, Source } from '@/app/(village)/dashboard/outside';
 import type { Answer } from './kaynak';
 
 /** Says that it is a machine and what it does, and nothing of who runs it or for whom. */
-export const AGENT = 'public-page-watcher', MOST = { bytes: 2 * 1024 * 1024, wait: 10_000, day: 200, dayBytes: 100 * 1024 * 1024 };
+export const AGENT = 'public-page-watcher', MOST = { bytes: 2 * 1024 * 1024, wait: 10_000, day: 300, dayBytes: 100 * 1024 * 1024 };
 export type Net = { fetch: (url: string, init: RequestInit) => Promise<Response>; resolve: (host: string) => Promise<string[]>; pause?: (ms: number) => Promise<void> };
 export type Spent = { day: string; asked: number; bytes: number };
 
@@ -20,21 +20,29 @@ for (const [a, n] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff
 /** An address of the public network. Whatever is not known to be one is not one. */
 export const isPublic = (ip: string): boolean => { const v = isIP(ip.split('%')[0]); return v === 4 ? !OWN.check(ip, 'ipv4') : v === 6 ? !ip.includes('%') && OPEN6.check(ip, 'ipv6') && !OWN.check(ip, 'ipv6') : false; };
 
+/** One day's issue in the addresses that have a place for it. Nothing but a day, and which extra issue of it, fits there. */
+export const LEAF = /^\d{8}(M[1-5])?$/, filled = (path: string, leaf?: string) => (leaf && LEAF.test(leaf) ? path.replace('{y}', leaf.slice(0, 4)).replace('{m}', leaf.slice(4, 6)).replace('{leaf}', leaf) : path);
 /** Why this address is not gone to, or nothing. */
-export function refused(address: string, p: Pick<Policy, 'origin' | 'paths'>): string | null {
+export function refused(address: string, p: Pick<Policy, 'origin' | 'paths'>, leaf?: string): string | null {
   let u: URL; try { u = new URL(address); } catch { return 'adres bozuk'; }
   if (u.protocol !== 'https:') return 'https değil'; if (u.username || u.password) return 'adreste kimlik bilgisi var'; if (u.port) return 'alışılmadık kapı'; if (isIP(u.hostname.replace(/^\[|\]$/g, ''))) return 'ad yerine sayı';
-  if (u.hostname !== p.origin) return 'başka bir yer'; if (u.search || u.hash) return 'adreste ek var'; return (p.paths ?? []).includes(u.pathname) ? null : 'izinli yollardan değil';
+  if (u.hostname !== p.origin) return 'başka bir yer'; if (u.search || u.hash) return 'adreste ek var'; return (p.paths ?? []).some((x) => { const y = filled(x, leaf); return !y.includes('{') && y === u.pathname; }) ? null : 'izinli yollardan değil';
 }
 
-/** The rules at the door (RFC 9309): the group that names us, else the one for everybody; the longest line that fits decides, and where two are as long, leave does. */
-export function robots(txt: string, path: string, agent = AGENT): boolean {
-  const groups: { who: string[]; rules: [boolean, string][] }[] = []; let open = false;
+/** The lines at the door that are for us. */
+function mine(txt: string, agent: string) {
+  const groups: { who: string[]; rules: [boolean, string][]; pace: number }[] = []; let open = false;
   for (const raw of txt.slice(0, 512 * 1024).split(/\r\n|\r|\n/)) {
     const m = /^\s*([\w-]+)\s*:\s*(.*?)\s*$/.exec(raw.replace(/#.*/, '')); if (!m) continue; const k = m[1].toLowerCase();
-    if (k === 'user-agent') { if (!open) groups.push({ who: [], rules: [] }); groups.at(-1)!.who.push(m[2].toLowerCase()); open = true; } else if (k === 'allow' || k === 'disallow') { open = false; if (m[2]) groups.at(-1)?.rules.push([k === 'allow', m[2]]); }
+    if (k === 'user-agent') { if (!open) groups.push({ who: [], rules: [], pace: 0 }); groups.at(-1)!.who.push(m[2].toLowerCase()); open = true; } else if (k === 'allow' || k === 'disallow') { open = false; if (m[2]) groups.at(-1)?.rules.push([k === 'allow', m[2]]); } else if (k === 'crawl-delay' && groups.length) { open = false; groups.at(-1)!.pace = Math.max(0, Number(m[2]) || 0); }
   }
-  const mine = groups.filter((g) => g.who.includes(agent)), rules = (mine.length ? mine : groups.filter((g) => g.who.includes('*'))).flatMap((g) => g.rules);
+  const own = groups.filter((g) => g.who.includes(agent)); return own.length ? own : groups.filter((g) => g.who.includes('*'));
+}
+/** How many seconds they ask to be left between two pages. */
+export const pace = (txt: string, agent = AGENT) => Math.max(0, ...mine(txt, agent).map((g) => g.pace));
+/** The rules at the door (RFC 9309): the group that names us, else the one for everybody; the longest line that fits decides, and where two are as long, leave does. */
+export function robots(txt: string, path: string, agent = AGENT): boolean {
+  const rules = mine(txt, agent).flatMap((g) => g.rules);
   const fits = (r: string) => new RegExp('^' + r.replace(/\$$/, '').split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + (r.endsWith('$') ? '$' : '')).test(path);
   const best = rules.filter(([, r]) => fits(r)).sort((a, b) => b[1].length - a[1].length || Number(b[0]) - Number(a[0]))[0]; return best ? best[0] : true;
 }
@@ -43,7 +51,7 @@ const later = (r: Response, now: number): number | undefined => { const h = r.he
 
 /** One round's way out. `spent` is counted here and kept by whoever called. */
 export function door(net: Net, spent: Spent, clock: () => number) {
-  const rules = new Map<string, string | null>(), sure = new Map<string, string | null>();
+  const rules = new Map<string, string | null>(), last = new Map<string, number>(), sure = new Map<string, string | null>();
   /** Every address the name stands for has to be a public one. */
   const known = async (host: string) => { if (!sure.has(host)) { const l = await net.resolve(host).catch(() => []); sure.set(host, !l.length ? 'ad çözülemedi' : l.every(isPublic) ? null : 'iç ağ adresi'); } return sure.get(host)!; };
   async function ask(url: string, headers: Record<string, string>): Promise<{ r: Response; body: string } | string> {
@@ -53,17 +61,24 @@ export function door(net: Net, spent: Spent, clock: () => number) {
     const r = await net.fetch(url, { redirect: 'manual', credentials: 'omit', cache: 'no-store', headers: { 'User-Agent': AGENT + '/1.0', ...headers }, signal: AbortSignal.timeout(MOST.wait) });
     if (Number(r.headers.get('content-length')) > MOST.bytes) { await r.body?.cancel().catch(() => {}); return 'sayfa çok büyük'; }
     const parts: Uint8Array[] = []; let n = 0; if (r.body) { const read = r.body.getReader(); for (;;) { const { done, value } = await read.read(); if (done) break; n += value.length; spent.bytes += value.length; if (n > MOST.bytes) { await read.cancel().catch(() => {}); return 'sayfa çok büyük'; } parts.push(value); } }
-    return { r, body: Buffer.concat(parts).toString('utf8') };
+    const all = Buffer.concat(parts), of = /charset="?([\w-]+)/i.exec(r.headers.get('content-type') ?? '')?.[1] ?? /<meta[^>]+charset="?([\w-]+)/i.exec(all.subarray(0, 2048).toString('latin1'))?.[1] ?? 'utf-8';
+    let body: string; try { body = new TextDecoder(of).decode(all); } catch { body = all.toString('utf8'); } return { r, body };
   }
-  return async (s: Source): Promise<Answer> => {
-    const p = s.policy, url = `https://${p.origin}${p.paths?.[0] ?? ''}`, no = refused(url, p) ?? (await known(p.origin)); if (no) return { ok: false, why: no };
-    if (!rules.has(p.origin)) { const a = await ask(`https://${p.origin}/robots.txt`, {}).catch(() => 'kapı kuralları okunamadı'); rules.set(p.origin, typeof a === 'string' ? null : a.r.status === 200 ? a.body : a.r.status >= 400 && a.r.status < 500 && a.r.status !== 429 ? '' : null); }
-    const at = rules.get(p.origin); if (at === null || at === undefined) return { ok: false, why: 'kapı kuralları okunamadı' }; if (!robots(at, p.paths![0])) return { ok: false, why: '403 kapı kuralı istemiyor' };
+  /** The rules, wherever on the same machine they are kept. */
+  async function posted(origin: string): Promise<string | null> {
+    let url = `https://${origin}/robots.txt`; for (let i = 0; i < 4; i++) { const a = await ask(url, {}).catch(() => null); if (!a || typeof a === 'string') return null; const c = a.r.status; if (c === 200) return a.body; if (c >= 400 && c < 500 && c !== 429) return ''; let to: URL; try { to = new URL(a.r.headers.get('location') ?? '', url); } catch { return null; } if (c < 300 || c >= 400 || to.origin !== `https://${origin}` || to.username) return null; url = to.href; } return null;
+  }
+  return async (s: Source, leaf?: string): Promise<Answer> => {
+    const p = s.policy, path = filled(p.paths?.[0] ?? '', leaf), url = `https://${p.origin}${path}`, no = refused(url, p, leaf) ?? (await known(p.origin)); if (no) return { ok: false, why: no };
+    if (!rules.has(p.origin)) rules.set(p.origin, await posted(p.origin));
+    const at = rules.get(p.origin); if (at === null || at === undefined) return { ok: false, why: 'kapı kuralları okunamadı' }; if (!robots(at, path)) return { ok: false, why: '403 kapı kuralı istemiyor' };
+    // A publisher that asks for time between two pages gets it; where that is longer than we can stay, the page waits for another round.
+    const rest = (last.get(p.origin) ?? -Infinity) + pace(at) * 1000 - clock(); if (rest > 12_000) return { ok: 'later' }; if (rest > 0) await net.pause?.(rest);
     // Where a line could not be found last time, or is read another way now, the page is asked for whole.
     const whole = !!s.checks.findLast((c) => c.result !== 'failed')?.lost || s.checks.findLast((c) => c.result !== 'failed')?.result === 'parser' || s.readBy !== p.version;
-    const a = await ask(url, { Accept: 'application/json', ...(!whole && s.etag ? { 'If-None-Match': s.etag } : {}), ...(!whole && s.modified ? { 'If-Modified-Since': s.modified } : {}) }); if (typeof a === 'string') return { ok: false, why: a };
+    const a = await ask(url, { Accept: p.takes === 'html' ? 'text/html' : 'application/json', ...(!whole && s.etag ? { 'If-None-Match': s.etag } : {}), ...(!whole && s.modified ? { 'If-Modified-Since': s.modified } : {}) }).finally(() => last.set(p.origin, clock())); if (typeof a === 'string') return { ok: false, why: a };
     const { r, body } = a, code = r.status; if (code === 304) return { ok: 'same' }; if (code >= 300 && code < 400) return { ok: false, why: `${code} başka adrese yolluyor` }; if (code !== 200) return { ok: false, why: String(code), ...((w) => (w ? { wait: w } : {}))(later(r, clock())) };
-    if (!/^application\/(?:[\w.+-]*\+)?json\b/i.test(r.headers.get('content-type') ?? '')) return { ok: false, why: 'beklenen biçim değil' };
+    if (!(p.takes === 'html' ? /^(text\/html|application\/xhtml\+xml)\b/i : /^application\/(?:[\w.+-]*\+)?json\b/i).test(r.headers.get('content-type') ?? '')) return { ok: false, why: 'beklenen biçim değil' };
     return { ok: true, body, ...((e) => (e ? { etag: e } : {}))(r.headers.get('etag')), ...((m) => (m ? { modified: m } : {}))(r.headers.get('last-modified')) };
   };
 }

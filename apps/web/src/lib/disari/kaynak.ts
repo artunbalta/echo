@@ -6,7 +6,7 @@
 import { changes, type Fields, type Source, type Version } from '@/app/(village)/dashboard/outside';
 
 /** What came back. `gone` is the page saying itself that it is no longer there. */
-export type Answer = { ok: true; body: string; etag?: string; modified?: string } | { ok: 'same' } | { ok: false; why: string; wait?: number };
+export type Answer = { ok: true; body: string; etag?: string; modified?: string } | { ok: 'same' } | /** Asked to wait longer than we can stay: nothing has happened. */ { ok: 'later' } | { ok: false; why: string; wait?: number };
 export type Rows = { onsiteDays?: string; deadlineAt?: string; status?: string; publishedAt?: string };
 /** Another page may have been the first to say it: five that copy one announcement are one voice. */
 const flat = (s: string) => s.replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/\s+/g, ' ').trim();
@@ -36,7 +36,7 @@ const KEEP = 400;
 /** What a look makes of what was there. Nothing is written over: a version stays as it was seen. */
 export function take(s: Source, a: Answer, rows: Rows | Reader, seen: number, now = seen, offset = 'Z'): Source {
   const at = new Date(seen).toISOString(), put = (result: Source['checks'][0]['result'], more: Partial<Source> = {}, why?: string, also: Partial<Source['checks'][0]> = {}): Source => ({ ...s, wait: undefined, ...more, checks: [...s.checks, { at, result, ...(why ? { why } : {}), ...also }].slice(-KEEP) });
-  if (s.checks.at(-1)?.at === at) return s;
+  if (s.checks.at(-1)?.at === at || a.ok === 'later') return s;
   // Unchanged is unchanged in what could not be found as well.
   if (a.ok === 'same') { const lost = s.checks.findLast((c) => c.result === 'same' || c.result === 'new')?.lost; return put('same', {}, undefined, lost ? { lost } : {}); }
   if (!a.ok) { const row = [...s.checks].reverse().findIndex((c) => c.result !== 'failed'), tries = row < 0 ? s.checks.length : row; return put('failed', { wait: new Date(seen + (a.wait ?? Math.min(48, Math.min(1, s.policy.every) * 2 ** tries) * 3600) * 1000).toISOString() }, a.why); }
@@ -49,7 +49,32 @@ export function take(s: Source, a: Answer, rows: Rows | Reader, seen: number, no
   const before = [...s.checks].reverse().find((c) => c.result === 'same' || c.result === 'new')?.at ?? null;
   return put('new', { ...tags, versions: [...s.versions, { n: (last?.n ?? 0) + 1, publishedAt: r.publishedAt, observedAt: at, knownAt: new Date(now).toISOString(), seenBefore: before, fields: r.fields, said: r.said, originId: s.policy.origin, ...(base ? { base } : {}) }] }, undefined, also);
 }
-/** One round over what is due, one at a time. `get` is the only thing here that touches the world outside. */
-export async function round(all: { source: Source; rows: Rows | Reader; offset?: string }[], get: (s: Source) => Promise<Answer>, clock: () => number, most = 200): Promise<Source[]> {
-  const out: Source[] = []; let asked = 0; for (const { source, rows, offset } of all) { const d = due(source, clock()); if (d !== 'yes' || asked >= most) { out.push(source); continue; } asked++; const seen = clock(), a = await get(source).catch((e): Answer => ({ ok: false, why: String((e as Error)?.message ?? e).slice(0, 120) })); out.push(take(source, a, rows, seen, clock(), offset)); } return out;
+const step = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+export type Leaves = { zone: string; find: (html: string, day: string) => { key: string; topic: string; day: string; path: string; title: string }[] | string };
+/** How far back it goes at the first look, and at most after a long silence. */
+export const FIRST = 14, MOST_BACK = 60;
+/**
+ * What comes out every day under its own date (C161). The days since the last one read are read one by one, with their extra issues, so nothing is missed
+ * because nobody came for a week. Today is read again until it is over. Where the way is cut, it goes on from there the next time.
+ */
+export async function leaf(s: Source, get: (s: Source, leaf?: string) => Promise<Answer>, l: Leaves, clock: () => number, until = Infinity): Promise<Source> {
+  const seen = clock(), today = new Date(seen).toLocaleDateString('en-CA', { timeZone: l.zone }), first = step(today, s.upTo ? -MOST_BACK : -FIRST), facts: Record<string, string> = {}, said: Record<string, string> = {}; let upTo = s.upTo, bad: Answer | string | undefined, read_ = 0;
+  days: for (let day = s.upTo && step(s.upTo, 1) > first ? step(s.upTo, 1) : first; day <= today; day = step(day, 1)) {
+    for (const more of ['', ...(day < today ? ['M1', 'M2', 'M3', 'M4', 'M5'] : [])]) {
+      if (clock() > until) break days; const a = await get(s, day.replaceAll('-', '') + more).catch((e): Answer => ({ ok: false, why: String((e as Error)?.message ?? e).slice(0, 120) }));
+      // A day without an issue may still have an extra one.
+      if (a.ok === false && a.why === '404') { if (more) break; continue; } if (a.ok !== true) { bad = a; break days; } const r = l.find(a.body, day); if (typeof r === 'string') { bad = r; break days; } read_++; for (const h of r) { facts[h.key] = ['', h.day, h.path, '', h.topic].join('|'); said[h.key] = h.title; }
+    }
+    if (day < today) upTo = day;
+  }
+  if (bad && upTo === s.upTo && !Object.keys(facts).length) return typeof bad === 'string' ? take(s, { ok: true, body: '' }, () => bad as string, seen, clock()) : take(s, bad, () => '', seen, clock());
+  const old = s.versions.at(-1), keep = Object.fromEntries(Object.entries(old?.fields.facts ?? {}).filter(([, v]) => v.split('|')[1] > step(today, -400))), fresh = Object.keys(facts).some((k) => keep[k] !== facts[k]), out = take(s, { ok: true, body: '' }, () => ({ fields: { status: 'open', facts: { ...keep, ...facts } }, said: { ...old?.said, ...said }, publishedAt: null, where: {} }), seen, clock());
+  return { ...(fresh || !old ? out : { ...out, versions: s.versions }), upTo, ...(bad || upTo !== step(today, -1) ? { wait: new Date(seen + 36e5 / 4).toISOString() } : {}) };
+}
+/** One round over what is due, one at a time. `get` is the only thing here that touches the world outside. `until` is when we have to be home. */
+export async function round(all: { source: Source; rows: Rows | Reader | Leaves; offset?: string }[], get: (s: Source, leaf?: string) => Promise<Answer>, clock: () => number, most = 200, until = Infinity): Promise<Source[]> {
+  const out: Source[] = []; let asked = 0; for (const { source, rows, offset } of all) {
+    const d = due(source, clock()); if (d !== 'yes' || asked >= most || clock() > until) { out.push(source); continue; } asked++; if (typeof rows === 'object' && 'find' in rows) { out.push(await leaf(source, get, rows, clock, until)); continue; }
+    const seen = clock(), a = await get(source).catch((e): Answer => ({ ok: false, why: String((e as Error)?.message ?? e).slice(0, 120) })); out.push(take(source, a, rows, seen, clock(), offset));
+  } return out;
 }

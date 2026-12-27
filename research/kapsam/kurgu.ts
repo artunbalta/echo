@@ -1,12 +1,18 @@
-/** The saved pages of GOV.UK, what they would look like changed, and the made-up people they are held against (C160). Nobody here exists. */
-import { readFileSync } from 'node:fs';
+/** The saved official pages, what they would look like changed, and the made-up people they are held against (C160, C161). Nobody here exists. */
+import { existsSync, readFileSync } from 'node:fs';
 import { empty, type Item, type Profile } from '../../apps/web/src/app/(village)/dashboard/memory';
 import type { Source } from '../../apps/web/src/app/(village)/dashboard/outside';
 import { fresh, LIST } from '../../apps/web/src/lib/disari/izin';
-import { take, type Answer } from '../../apps/web/src/lib/disari/kaynak';
+import { leaf, take, type Answer } from '../../apps/web/src/lib/disari/kaynak';
 
-export const body = (id: string): string => readFileSync(new URL(`./kaynak/${id}.json`, import.meta.url), 'utf8');
+const at_ = (name: string) => new URL('./kaynak/' + name, import.meta.url);
+export const body = (id: string): string => readFileSync(existsSync(at_(id + '.json')) ? at_(id + '.json') : at_(id + '.html'), 'utf8');
 export const IDS = LIST.filter((w) => w.read).map((w) => w.policy.sourceId);
+/** The gazette of a day, as saved; a day that is not saved had nothing out. `extra` puts more issues or other words in. */
+export const issue = (extra: Record<string, Answer> = {}) => async (_: Source, day = ''): Promise<Answer> => extra[day] ?? (existsSync(at_(`tr.gazete.${day}.html`)) ? { ok: true, body: readFileSync(at_(`tr.gazete.${day}.html`), 'utf8') } : { ok: false, why: '404' });
+export const GAZETTE = LIST.find((w) => w.leaves)!;
+/** The gazette read up to a moment. */
+export const gazetted = (when: number, was: Source[], extra: Record<string, Answer> = {}) => Promise.all(was.map((s) => (s.policy.daily ? leaf(s, issue(extra), GAZETTE.leaves!, () => when) : s)));
 export const at = (month: number, day: number, hour = 9, min = 0) => Date.UTC(month > 6 ? 2026 : 2027, month - 1, day, hour, min);
 /** A page as it is, with some words of it changed. */
 export const page = (id: string, ...swap: [string | RegExp, string][]): Answer => ({ ok: true, body: swap.reduce((s, [a, b]) => { const n = s.replaceAll(a as string, b); if (n === s) throw Error('not on the page: ' + a); return n; }, body(id)) });
@@ -31,4 +37,18 @@ export const PEOPLE = {
   kaya: desk('Almanya vizesine başvuracağım, Berlin’e taşınıyorum.'),
   /** Has a company in mind. */
   ozan: desk('Londra’da şirket kurmak için kurucu vizesine başvurmayı düşünüyorum.'),
+  /** Lives in Ankara on the minimum wage, and wants to go nowhere. */
+  defne: desk('Ankara’da yaşıyorum, bir kafede asgari ücretle çalışıyorum.'),
+  /** Works in New York: a tax return and health insurance, like everybody there. */
+  noah: desk('New York’ta yaşıyorum.', 'Vergi beyanımı bu yıl kendim yapacağım.', 'Sağlık sigortamı yenilemem lazım.'),
+  /** Is about to finish in Boston and wants to stay for a job. */
+  aras: desk('Boston’da yüksek lisans yapıyorum, öğrenci vizem var.', 'Şirket H-1B için başvurabilirmiş, düşünüyorum.', 'Mezun olunca burada kalıp çalışmak istiyorum.'),
+  /** Has a job offer in Amsterdam. */
+  selin: desk('İzmir’de yaşıyorum.', 'Amsterdam’daki şirket çalışma izni için başvuracak.'),
+  /** A few days in Paris. */
+  bora: desk('Bursa’da oturuyorum.', 'Schengen vizesi alacağım, baharda Paris’e gideceğiz.'),
+  /** Has lived in Cologne for years. */
+  emine: desk('Köln’de yaşıyorum, bir markette çalışıyorum.', 'Asgari ücretle geçinmek zor.'),
+  /** Works for himself in Leeds. */
+  owen: desk('Leeds’te yaşıyorum.', 'Self assessment beyanımı daha vermedim.', 'Yanımdaki çocuk asgari ücret alıyor.'),
 };

@@ -8,11 +8,12 @@
 import type { Read, Reader } from './kaynak';
 import type { Told } from '@/app/(village)/dashboard/outside';
 
-const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', pound: '£', rsquo: '’', lsquo: '‘', ndash: '–' };
+const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', pound: '£', rsquo: '’', lsquo: '‘', ndash: "–", mdash: "—", euro: "€" };
 const text = (s: string) => s.replace(/<[^>]*>/g, '').replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, d, x, n) => (d || x ? String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(x, 16))) : ENT[n] ?? all)).replace(/\s+/g, ' ').trim();
 /** Sentence by sentence and point by point. A link in the middle of a sentence does not cut it in two. */
 export const blocks = (html: string): string[] => html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, '').replace(/<\/?(?:p|li|ul|ol|h[1-6]|table|thead|tbody|tr|td|th|div|dl|dt|dd|blockquote|section|br)\b[^>]*>/gi, '\n').split('\n').map(text).filter(Boolean);
-const mark = (l: string[]) => { let h = 0x811c9dc5; for (const c of l.join('\n')) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193); return (h >>> 0).toString(36); };
+/** What a part of a page looked like, as a number. */
+export const mark = (l: string[]) => { let h = 0x811c9dc5; for (const c of l.join('\n')) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193); return (h >>> 0).toString(36); };
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], MON = `(${MONTHS.join('|')})`, two = (n: number) => String(n).padStart(2, '0');
 /** "10 December 2026", or "July 2008" where no day is given: none is made up. */

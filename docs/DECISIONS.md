@@ -8959,3 +8959,38 @@ The live catch and delay have not been measured yet.
 It is not lived in the village: it is a card. The two assessors and the four weeks the guide asks for have not happened.
 
 **Checked by** `tests/kapsam.test.mts` on the saved pages, without a network, and once against the real ones through the same door.
+
+## C161 — Nobody's life is an English one by default
+
+What was watched in C160 was GOV.UK and nothing else, as if everybody were moving to England. The founder: people come from Turkey, from America, from anywhere, and live their own lives. So the watch now goes by where somebody lives
+and what they want, and most of it is not about visas at all.
+
+**What is looked at.** America: the H-1B registration and its fee, work after a degree (OPT), the day the tax return is due, enrolment for health insurance. Turkey: the minimum wage, and every day's Resmî Gazete for what touches an ordinary
+life: military service, student loans and dormitories, income tax, card interest, social housing, birth allowance, passports. Europe: the Schengen fee, the Dutch salary a work permit asks for, the minimum wage in the Netherlands, Germany and
+the United Kingdom, and the British tax return. Twelve new pages of ten publishers, and five more that say it may be done, read by their own wording as before (`ulkeler.ts`).
+
+**Where somebody lives is heard** (`topics.ts`). It comes from the diary, never from a question. "Asgari ücret" said in Berlin is the German one. Where nobody has said where they live, Turkish is taken to mean Turkey and marked as taken; as
+soon as another country is heard, that is what counts. A country we have no page for is named: "Portekiz asgari ücreti için baktığım bir yer yok." An everyday matter is on somebody's mind for four hundred days after it was last said.
+
+**On whose leave.** Two kinds, and each record says which. Some publishers write that their pages may be used: USCIS, HealthCare.gov, the European Commission (CC BY 4.0), the Dutch immigration service, government.nl (CC0). Those sentences are
+looked at every week like GOV.UK's. For the others the law is relied on: works of the United States government have no copyright (17 U.S.C. § 105), nor do official announcements in Germany (§ 5 UrhG), and in Turkey what is officially published
+may be reproduced (5846, article 31). That is our reading of the law and not a lawyer's. The gazette names a notice of use at its foot that could not be found.
+
+**Where it is no, it stays no.** The Turkish central bank wants written permission for commercial use. The German site for skilled workers turns machines away. ÖSYM's terms could not be found, and what is not known is not done. All three are in the
+list with their reason, and whoever has them on their mind is told so. Australia, Canada, Ireland, the State Department and the Turkish statistics office could not be read by a machine and are not worked around. The European immigration
+portal may be read, but its salary figures for Germany are from 2024 and for France from 2017, so it is left out: an official page can be out of date, and then it is worse than none.
+
+**A gazette is not a page.** It comes out every day under its own address. The days since the last one read are read one by one with their extra issues, up to sixty; a day that could not be read stops there and is taken up the next time; the desk says
+until which day every issue was read. A holiday without an issue is not an error. Only headings are read, and one about a single plot of land is nobody's news.
+
+**Days and money.** A stretch opens and closes, and is told when it is near: sixty days before it opens, forty-five before it ends. A wage turns on its day in its own country, so at ten in the evening in Greenwich it is already the new year in
+Ankara. HealthCare.gov gives the 31st of January at the head of the page and the 15th in its list; the earlier one is taken and the other is shown.
+
+**The door learnt to be patient.** Two publishers ask for ten seconds and three minutes between pages. It waits where it can, and where it cannot it leaves without counting that as a failure. Rules that a publisher keeps at another address of its
+own are followed there. At most three hundred things a day are asked for, everybody together.
+
+**Looked at for real once**, on the 27th of December: 43 requests, 2.8 MB, every line found. 127 days of the gazette were read as a check. A test found that every heading with "İlişkin" in it was being taken for "İli" and thrown away, which would
+have hidden decisions from everybody; that is mended.
+
+**Not known.** How often a change is caught, and how late, on any of these. Whether the headings chosen from the gazette are the right ones: they were picked by reading 127 days, and not by asking people. And the desk itself still speaks and
+hears Turkish only, so somebody in Ohio who speaks English cannot use any of this yet.

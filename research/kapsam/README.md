@@ -1,4 +1,4 @@
-# Kapsam: hangi resmî sayfaya bakıyoruz, neyi kaçırırdık (C160)
+# Kapsam: hangi resmî sayfaya bakıyoruz, neyi kaçırırdık (C160, C161)
 
 - `al.mts`: izinli sayfaları canlıdaki kapıdan geçerek bir kez alır ve `kaynak/` içine koyar. Bu klasörde ağa çıkan tek dosya budur.
 - `tekrar.mts`: göç kuralı duyurularının 2014–2026 defterini baştan oynatır, izlemeyi üzerinde çalıştırır. Ağ istemez, bir saniye sürer.
@@ -24,7 +24,32 @@ Varsayılan, ölçülmeyen: bakışların yüzde 3'ü boşa çıkıyor, yılda i
 Vize sayfalarının herkese açık bir defteri yok; onlarda iki bakış arasında gelip geçen bir değişikliği kaç kez kaçırdığımız ölçülemez.
 Canlıdaki gerçek yakalama ve gecikme **henüz ölçülmedi**.
 
+## Diğer ülkeler (C161)
+
+27 Aralık 2026'da her sayfaya canlıdaki kapıdan bir kez bakıldı: 43 istek, 2,8 MB, aranan her satır bulundu. Resmî Gazete'nin 127 günü ayrıca okundu; hepsi anlaşıldı, 11 başlık sıradan bir hayata dokunuyordu.
+Bu sayfalarda değişikliklerin kaçının yakalandığı **ölçülmedi**; 127 günün başlıklarını elle seçtik, insanlara sormadık.
+
+| Nerede | Neye bakılıyor | Neye dayanarak |
+|---|---|---|
+| Amerika, USCIS | H-1B kaydı ve ücreti, OPT | Kendi sayfası: "public information", kopyalanabilir |
+| Amerika, IRS | Vergi beyanının son günü | 17 U.S.C. § 105: devletin eserinde telif yok |
+| Amerika, HealthCare.gov | Sağlık sigortası kaydı | Kendi sayfası: içeriği herkes kullanabilir |
+| Avrupa Komisyonu | Schengen ücreti | CC BY 4.0, değişiklik belirtilerek |
+| Hollanda, IND | Çalışma izninin istediği maaş | Kendi sayfası: kaynak gösterilerek |
+| Hollanda, government.nl | Asgari ücret | CC0 |
+| Almanya, BMAS | Asgari ücret | § 5 UrhG, kaynak gösterilerek |
+| Türkiye, ÇSGB ve Resmî Gazete | Asgari ücret; her günün sayısı | 5846 sayılı Kanun, madde 31 |
+| İngiltere, GOV.UK | Vizeler, asgari ücret, vergi beyanı | Open Government Licence v3.0 |
+
+Kanuna dayananlar bizim okumamız, avukat görüşü değil. Resmî Gazete'nin sayfa altında adı geçen kullanım duyurusunu bulamadık.
+
+**Bakılmayanlar:** TCMB (ticari kullanım yazılı izin istiyor), make-it-in-germany.com (makineleri geri çeviriyor), ÖSYM (kullanım koşulu bulunamadı). Avustralya, Kanada, İrlanda, travel.state.gov, dol.gov ve TÜİK makineyle okunamadı.
+Avrupa göç portalı okunabiliyor ama Almanya rakamı 2024'ten, Fransa rakamı 2017'den kaldığı için kullanılmıyor.
+
 ## Kaynak ve lisans
 
-`kaynak/` içindeki metinler GOV.UK sayfalarından alınmış, okunan bölümlere kısaltılmıştır.
-Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+`kaynak/` içindeki metinler yukarıdaki yayıncıların sayfalarından alınmış, okunan bölümlere kısaltılmıştır.
+
+- GOV.UK: Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- European Commission: © European Union, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kısaltıldı.
+- Kaynaklar: USCIS, IRS, HealthCare.gov, IND, government.nl, Bundesministerium für Arbeit und Soziales, T.C. Resmî Gazete, T.C. Çalışma ve Sosyal Güvenlik Bakanlığı.
