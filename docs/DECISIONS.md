@@ -9093,23 +9093,23 @@ In a room with an echo and two people talking the local one gets 15 wrong. What 
 company's box, and a listener that only recites the names back is not believed. A Turkish-trained model (Bitig) was better in the noise and worse at names in the quiet, so it was not taken. The browser's hearing on the device could not be measured: the Turkish pack did not install in a test browser. The live site stays as it was: a better ear there means
 sending the voice to one more company, which is the founder's to allow, with the privacy page changed first.
 
-## C167 — Three ears for the live site, measured; which one is still open
+## C167 — Four ears for the live site, measured; which one is still open
 
 Same recordings as C166: 48 pieces of real Turkish lectures, 24 synthetic sentences full of invented names, each also in a bad room. Nobody's own voice was sent anywhere. Words wrong in a hundred:
 
-| | The browser (live now) | Whisper turbo (on one's own computer now) | ElevenLabs Scribe v3 |
-|---|---|---|---|
-| 26 lecture pieces all three heard | 12.5 | 5.8 | 4.6 |
-| All 48 | not run | 6.6 | 5.2 |
-| All 48, bad room | not run | 15.1 | 10.4 |
-| Names right of 54, told the names | not run | 52 | 54 |
-| Names right of 54, told the names, bad room | not run | 39 | 46 |
+| | The browser (live now) | Whisper turbo (on one's own computer now) | The same turbo at Groq | ElevenLabs Scribe v3 |
+|---|---|---|---|---|
+| 26 lecture pieces all four heard | 12.5 | 5.8 | 6.0 | 4.6 |
+| All 48 | not run | 6.6 | not run | 5.2 |
+| All 48, bad room | not run | 15.1 | 14.7 | 10.4 |
+| Names right of 54, told the names | not run | 52 | not run | 54 |
+| Names right of 54, told the names, bad room | not run | 39 | 37 | 46 |
 
-ElevenLabs against the browser: 7.9 fewer (95%: 4.8 to 12.4). Against turbo: 1.3 fewer in the quiet (0.2 to 2.7), 4.8 fewer in the bad room (2.5 to 7.6). It answers in 0.6 seconds. The recordings are public, so any of the models may have met them before.
+ElevenLabs against the browser: 7.9 fewer (95%: 4.8 to 12.4). Against turbo: 1.3 fewer in the quiet (0.2 to 2.7), 4.8 fewer in the bad room (2.5 to 7.6). It answers in 0.6 seconds. Groq against the browser: 6.5 fewer (3.9 to 10.4), no measurable difference from the same model here, 0.2 seconds. The larger Whisper at Groq was no better (6.5, 16.1, 31 names) and costs nearly three times as much. The account allowed 100 requests a day for each model, so 98 recordings were chosen before any result was seen; that is why two boxes are empty. The recordings are public, so any of the models may have met them before.
 
 **What it costs.** With names $0.25 an hour: about 40 cents a month for somebody who talks three minutes a day. All 5,000 tellings of Ultra at two minutes each would be $42, more than the $12.5 that stays (C154), so Ultra could not have it without a limit on hours.
 
 **What happens to the voice**, by their own pages on 2026-12-27. ElevenLabs keeps it by default, in the United States, may improve its models with it unless that is switched off in the account, and gives zero retention only to enterprise customers. Groq runs the same open Whisper turbo at $0.04 an hour, does not keep what is sent by default,
-may log it for up to 30 days when it looks into a fault or abuse unless that is switched off, and its agreement forbids training on it. All of Ultra would be about $7 there. Turbo was measured here on our own computer and not at Groq.
+may log it for up to 30 days when it looks into a fault or abuse unless that is switched off, and its agreement forbids training on it. All of Ultra would be about $7 there. But the limit is for everybody on the site together: 10 requests a minute, 100 a day and, by its page, two hours of sound a day. That is enough for a beginning and not for many people, so whatever is built on it goes back to the browser's hearing when the day's share is gone.
 
 Nothing is built. Whichever it is, the privacy page says first that the voice leaves the device and where it goes.
