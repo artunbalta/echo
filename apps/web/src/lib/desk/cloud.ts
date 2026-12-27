@@ -12,6 +12,21 @@ export const MODEL = 'claude-haiku-5-5';
 export const readerOn = (): boolean => !!keyOf('ANTHROPIC_API_KEY') || spare() !== null;
 const spare = () => (process.env.NODE_ENV !== 'production' && process.env.FORENOD_DESKS === 'memory' && process.env.FORENOD_READER === 'local' ? true : null);
 
+const KEEP = { cache_control: { type: 'ephemeral' as const } };
+/** Where the page ends and what is asked of it this time begins. */
+const ASKED = /\n\n(?=(?:Sorulan cümleler|Şimdiye kadar bulunanlar|İnsanlar): )/;
+/**
+ * A page is asked about twenty times over, and most of what is sent is the same each time: what is wanted, the examples, the page. Those are
+ * kept where they were read for five minutes and cost a tenth there (C154). The words are the same, only where they are cut is not.
+ */
+export function messages(turns: string[]) {
+  return turns.map((text, i) => {
+    const role = i % 2 ? ('assistant' as const) : ('user' as const), last = i === turns.length - 1, at = last ? text.search(ASKED) : -1;
+    if (at > 0) return { role, content: [{ type: 'text' as const, text: text.slice(0, at), ...KEEP }, { type: 'text' as const, text: text.slice(at) }] };
+    return { role, content: [{ type: 'text' as const, text, ...(i === turns.length - 2 ? KEEP : {}) }] };
+  });
+}
+
 /** `think`: what is weighed and not only found (which question matters, what is really a plan) is thought over first. */
 export async function askCloud(system: string, turns: string[], tokens: number, signal?: AbortSignal, think = false): Promise<string> {
   // Trying it on one's own computer: the model beside the page answers in its place.
@@ -24,8 +39,8 @@ export async function askCloud(system: string, turns: string[], tokens: number, 
       max_tokens: Math.max(600, tokens * 3) + (think ? 4000 : 0),
       thinking: think ? { type: 'adaptive' } : { type: 'disabled' },
       output_config: { effort: 'low' },
-      system,
-      messages: turns.map((content, i) => ({ role: i % 2 ? ('assistant' as const) : ('user' as const), content })),
+      system: [{ type: 'text', text: system, ...(turns.length > 1 ? {} : KEEP) }],
+      messages: messages(turns),
     },
     { signal },
   );

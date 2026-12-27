@@ -15,9 +15,9 @@ export async function POST(req: Request) {
   if (!isReading(type)) return answer({ error: 'eksik' }, 400);
   const text = await req.text();
   if (Buffer.byteLength(text) > READINGS[type]) return answer({ error: 'buyuk' }, 413);
-  let body: { things?: unknown };
+  let body: { things?: unknown; text?: unknown };
   try { body = JSON.parse(text); } catch { return answer({ error: 'eksik' }, 400); }
-  const go = await turn(db, p, first(type, body));
+  const go = await turn(db, p, first(type, body), Date.now(), typeof body.text === 'string' ? body.text.length : 0);
   if (!go.ok) return answer({ error: go.why }, go.why === 'kredi' ? 402 : 429);
   try {
     const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || type !== 'anla'));

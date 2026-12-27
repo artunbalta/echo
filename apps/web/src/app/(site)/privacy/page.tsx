@@ -44,8 +44,8 @@ export default async function Page() {
     [
       'Stripe',
       t(
-        'Sells the plans and takes the payment. We never see your card.',
-        'Planları satar, ödemeyi alır. Kartını biz hiç görmeyiz.',
+        'Sells the plans and takes the payment. We never see your card; we keep which plan you have and to when it is paid.',
+        'Planları satar, ödemeyi alır. Kartını biz hiç görmeyiz; hangi planda olduğunu ve ne zamana kadar ödendiğini tutarız.',
       ),
       !!env.stripe.key,
     ],

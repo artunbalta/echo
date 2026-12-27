@@ -4,6 +4,7 @@ import { here } from '@/server/lang';
 import { site } from '@/server/api';
 import { Paper } from '@/components/Site';
 import { LEGAL, legalDay } from '@/lib/legal';
+import { DESK } from '@/lib/desk/plans';
 import p from '@/components/Paper.module.css';
 import s from '@/components/check/Check.module.css';
 
@@ -130,7 +131,7 @@ export default async function Page() {
             <li>
               {t('Free stays free. ', 'Ücretsiz plan ücretsiz kalır. ')}
               <Link href="/pricing">{t('The prices', 'Fiyatlar')}</Link>
-              {t(' are in US dollars, before tax.', ' ABD doları cinsindendir, vergi hariçtir.')}
+              {t(' are in US dollars. Tax is in the price of Pro and Ultra for a desk of your own; the plans for coding agents are before tax.', ' ABD doları cinsindendir. Kişisel masanın Pro ve Ultra fiyatına vergi dahildir; kodlama ajanlarının planlarına değildir.')}
             </li>
             <li>
               {t(
@@ -154,6 +155,12 @@ export default async function Page() {
               {t(
                 'After you cancel, you keep it to the end of what you paid for. Then you are on Free: one kind of action stays handed over, the others wait, nothing is deleted.',
                 'İptal edince ödediğin sürenin sonuna kadar kullanırsın. Sonra ücretsiz plana geçersin: bir işlem türü devredilmiş kalır, diğerleri bekler, hiçbir şey silinmez.',
+              )}
+            </li>
+            <li>
+              {t(
+                `A desk of your own reads so many tellings a month: ${DESK.pro.credits} on Pro, ${DESK.ultra.credits!.toLocaleString('en-US')} on Ultra. What you say past that is kept, and read when the month is new. If you delete your account the plan ends with it, at once.`,
+                `Kişisel masan ayda belli sayıda anlatış okur: Pro’da ${DESK.pro.credits}, Ultra’da ${DESK.ultra.credits!.toLocaleString('tr-TR')}. Üstüne söylediklerin saklanır, yeni ay gelince okunur. Hesabını silersen planın da o an biter.`,
               )}
             </li>
             <li>

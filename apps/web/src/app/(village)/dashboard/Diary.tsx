@@ -329,7 +329,7 @@ export function Diary({
                 </p>
               )}
               <div className="flexLine">
-                {entry.waits && wall?.plan === 'free' && <button onClick={wall.go}>Pro’ya geç</button>}
+                {entry.waits && wall && (wall.plan === 'free' || (wall.plan === 'pro' && wall.sells)) && <button onClick={wall.go}>{wall.plan === 'free' ? 'Pro' : 'Ultra'}’ya geç</button>}
                 {!entry.waits && (cards.length > 0 || entry.story) && <button onClick={more}>{entry.story ? 'Ne gördüm?' : 'Ne olur?'}</button>}
                 {entry.story && <button onClick={card}>Kartını aç</button>}
                 {work && <button onClick={() => { hide(entry.id); work.go(); }}>{work.label}</button>}

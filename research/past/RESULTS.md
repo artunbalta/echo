@@ -170,5 +170,16 @@ Kısası: uzun anlatışta kişi ve bağları biraz daha az buluyor, takvimde ay
 - Bütün bu sınavlar yaklaşık 15 sent tuttu.
 - Hikâyelerin hepsini biz yazdık. Gerçek bir anlatışta puan düşebilir.
 
+## Bir anlatış kaça okunuyor (27 Aralık 2026)
+
+Canlı sitedeki okuyucuyla (Haiku 5.5), uydurma insanlarla, her biri bir kez ölçüldü. Küçük bir ölçüm: yoğunluğa göre oynar.
+
+| Anlatış | Dolar |
+|---|---:|
+| Sıradan bir gün, bir dakika | 0,0047 |
+| Sıradan bir gün, iki dakikaya yakın | 0,0042 |
+| Hayat hikâyesi, üç dakika | 0,0125 |
+| En yoğunu, altı buçuk dakika (iki anlatış sayılır) | 0,0289 |
+
 Yeniden saymak: `npx tsx research/past/exam.mts`; bağlar için bir `llama-server` açıp `npx tsx research/past/messy.mts held <port>`
 Uzun hikâyeler `messy.mts long-held <port>`, yanlış duyulan adlar `names.mts`, takvim `plans.mts held <port>`, istekler `goals.mts held http://localhost:4747`, maliyet `cost.mts`.

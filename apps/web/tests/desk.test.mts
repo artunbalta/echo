@@ -108,7 +108,7 @@ test('credits: one for a telling, none for the rest of it, given back when nothi
 test('nobody reads for nothing by never saying it is the first', async () => {
   const db = memory(), who = (await db.create('m@ornek.test', 'x', 'M')) as any; let i = 0;
   while (i < 5000 && (await turn(db, who, false, Date.UTC(2027, 0, 1) + i * 60_000)).ok) i++;
-  assert.equal(i, DESK.free.credits! * 14);
+  assert.equal(i, DESK.free.credits! * 8);
   assert.equal(await within(db, 'x', 'y', 1), true);
   assert.equal(await within(db, 'x', 'y', 1), false);
   assert.equal(await within({ ...db, hit: async () => { throw Error(); } }, 'x', 'y', 1), false, 'where tries cannot be counted nobody is let in');
@@ -125,10 +125,10 @@ test('nobody is read for without a session, and only what is a reading is read',
 
 test('the plans: what costs more holds more, an unknown one is the free one, and prices are written in one place', () => {
   assert.equal(asPlan('admin'), 'free'); assert.equal(asPlan('constructor'), 'free'); assert.equal(asPlan(undefined), 'free');
-  assert.equal(dollars(DESK.pro.month), '$15');
-  for (const g of ['worlds', 'enter', 'roads', 'asks', 'apps'] as const) { assert.equal(gives('free', g), g === 'asks', g); assert.equal(gives('pro', g), true); assert.equal(gives('unlimited', g), true); }
+  assert.deepEqual([dollars(DESK.pro.month), dollars(DESK.ultra.month), DESK.ultra.credits], ['$15', '$49', DESK.pro.credits! * 10]);
+  for (const g of ['worlds', 'enter', 'roads', 'asks', 'apps'] as const) { assert.equal(gives('free', g), g === 'asks', g); assert.equal(gives('pro', g), true); assert.equal(gives('ultra', g), true); assert.equal(gives('unlimited', g), true); }
   assert.ok(DESK.free.worlds < DESK.pro.worlds && DESK.free.credits! < DESK.pro.credits!);
-  for (const f of ['components/landing/life/DeskPlans.tsx', 'app/(village)/dashboard/Settings.tsx', 'app/(site)/pricing/page.tsx']) assert.doesNotMatch(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').replace(/\$15 a month\.'/, '').replace(/<b>\$0<\/b>/, '').replace(/From \$8,000|From \$500 a month|\$500, once/g, ''), /\$\d/, f);
+  for (const f of ['components/landing/life/DeskPlans.tsx', 'app/(village)/dashboard/Settings.tsx', 'app/(site)/pricing/page.tsx']) assert.doesNotMatch(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').replace(/\$15 a month, Ultra \$49\.'/, '').replace(/<b>\$0<\/b>/, '').replace(/From \$8,000|From \$500 a month|\$500, once/g, ''), /\$\d/, f);
 });
 
 test('the landing says what was counted: every figure is in the research it names', async () => {
@@ -154,4 +154,14 @@ test('told when no listening is left: kept whole and waiting, and what was under
   p = { ...empty('Deniz'), items: [day('b', 'Bugün Mert ile balık tuttuk.')] } as any; readBy(true, () => {}); globalThis.fetch = (async () => new Response('{}', { status: 503 })) as typeof fetch;
   try { await read(() => p, 'b', new AbortController().signal, (x) => (p = x)); } finally { globalThis.fetch = real; readBy(false, () => {}); }
   const b = p.items.find((n: any) => n.id === 'b'); assert.equal(b.analysis, 'failed'); assert.equal(b.waits, undefined);
+});
+
+test('what is kept at the reader to make it cheaper changes no word of what it is asked', async () => {
+  const { messages } = await import('../src/lib/desk/cloud.ts'), page = 'Metin: Bugün göle gittik.\n\nSelin de geldi.';
+  for (const turns of [[page], ['örnek', 'cevap', page + '\n\nŞimdiye kadar bulunanlar: Selin'], ['örnek', 'cevap', page + '\n\nİnsanlar: Selin'], ['a', 'b', 'c', 'd', page]]) {
+    const sent = messages(turns);
+    assert.deepEqual(sent.map((m) => m.content.map((c) => c.text).join('')), turns);
+    assert.deepEqual(sent.map((m) => m.role), turns.map((_, i) => (i % 2 ? 'assistant' : 'user')));
+    assert.ok(sent.flatMap((m) => m.content).filter((c) => 'cache_control' in c).length <= 3, 'with the instructions, no more than the four places there are');
+  }
 });

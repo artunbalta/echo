@@ -8786,3 +8786,38 @@ Whether ten is the right number is a guess; what decides it is how many of those
 
 **Checked by** `tests/desk.test.mts` and by an invented person who used all ten on the test site, wrote an eleventh, and had it read after
 moving up.
+
+## C154 — Paying for a desk: Pro at $15, Ultra at $49, and a ring that empties
+
+**Two plans can be bought.** Pro is 500 tellings a month for $15, Ultra 5,000 for $49: ten times as much for a little over three times the price. Ultra holds
+what Pro holds and only more of it, and the number is said wherever the plan is; nowhere is it called unlimited. The tax is inside both prices,
+because somebody buying for themselves looks at one number and pays that number.
+
+**A telling is now up to three and a half minutes of talk** (`LISTEN`, 3,250 letters), and a longer one is two. Before, seven minutes counted the
+same as one sentence, and five hundred dense ones cost more to read than Pro brings in. The instructions a reader is given are also kept for five
+minutes at a tenth of their price (`cloud.ts`). Nobody is stopped in the middle of the last telling they have.
+
+What reading costs, measured on invented people with the live reader (27 December 2026), and what is left after the dearest card fees and a 20% tax:
+
+| | Pro, $15 | Ultra, $49 |
+|---|---|---|
+| Left after tax and fees | $10.8 | $36 |
+| All of it used, on ordinary days ($0.0047 each) | $8.5 stays | $12.5 stays |
+| All of it used, each as dense as a life story ($0.0145 each) | $3.5 stays | $36 lost |
+
+The last cell needs over nine hours of dense talk every day of the month. Ultra begins to lose at a little over four hours a day of it.
+
+**Stripe is the seller** (Managed Payments): it works out the tax, sends the receipt, gives money back. We ask it and it tells us nothing: when somebody
+comes back from its page, when a desk opens with a page still unfinished, once a day for whoever pays, and when what was paid for is over
+(`apps/api/src/desk.ts`, `lib/desk/paid.ts`). So there is one key to set and no message that can be missed. If it does not answer, nothing is
+taken from anybody for three days. Nobody pays twice: an open page is opened again, and going from one plan to the other happens on Stripe's page,
+on the same subscription. Deleting an account ends the plan first, and if it cannot be ended the account is not deleted. A trial key sells nothing on
+the live site, or anybody could have Pro with Stripe's trial card.
+
+**The ring** in the corner is what is left of the limit, and says it in words under the pointer or a press: “Limitinin %68’i kaldı.” It turns red
+at a tenth. On a phone it stands in the bottom line with the number beside it.
+
+**What this does not do yet:** it has run against a Stripe that is made up in the tests, not against a real one. That comes with the founder's
+sandbox key, and selling opens when a live key is set.
+
+**Checked by** `tests/paid.test.mts`, `tests/desk.test.mts`, and an invented person who used up the ring in a browser and on a phone.

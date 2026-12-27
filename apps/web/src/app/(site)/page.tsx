@@ -8,6 +8,7 @@ import Evidence from '@/components/landing/life/Evidence';
 import Fills from '@/components/landing/life/Fills';
 import Telling from '@/components/landing/life/Telling';
 import Worlds from '@/components/landing/life/Worlds';
+import { sells } from '@/lib/desk/paid';
 import s from '@/components/landing/life/Life.module.css';
 
 /** One story (C151): your life is being simulated, and all you do is talk. What Forenod does for somebody's coding agent has a page of its own (`/agents`). */
@@ -44,7 +45,7 @@ export default async function Home() {
       <Fills lang={lang} />
       <Worlds lang={lang} />
       <Evidence lang={lang} />
-      <DeskPlans lang={lang} />
+      <DeskPlans lang={lang} sells={sells()} />
       <section className={s.last}>
         <h2>{t('You just talk.', 'Sen sadece anlat.')}</h2>
         <Link className="btn" href="/start" prefetch={false}>{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>

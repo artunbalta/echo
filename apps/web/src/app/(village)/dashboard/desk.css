@@ -1927,3 +1927,24 @@
 .forenodDesk .nowPanel .nowWall button { margin-top: 5px; }
 .forenodDesk .diaryLeft { align-self: center; font-size: 12.5px; color: #bdbdbd; white-space: nowrap; }
 .forenodDesk .nowPanel .nowLine::first-letter { text-transform: uppercase; }
+
+/* What is left of the month: a ring in the corner that empties, and what it says. */
+.forenodDesk .rail:has(> .limit) { overflow: visible; }
+.forenodDesk .limit { position: relative; flex: none; }
+.forenodDesk .limit svg { width: 20px; height: 20px; transform: rotate(-90deg); display: block; }
+.forenodDesk .limit circle { fill: none; stroke: #3a3a3a; stroke-width: 2.4; }
+.forenodDesk .limit .left { stroke: #f1c09e; transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.forenodDesk .limit.low .left { stroke: #fc775c; }
+.forenodDesk .limitSays { position: absolute; left: calc(100% + 8px); bottom: 0; z-index: 30; width: max-content; max-width: 250px; display: grid; justify-items: start; gap: 4px; padding: 12px 14px; background: #1b1b1b; border: 1px solid #3a3a3a; font-size: 14px; line-height: 1.4; visibility: hidden; opacity: 0; transition: opacity 0.14s, visibility 0.14s; }
+.forenodDesk .limitSays::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 10px; }
+.forenodDesk .limit.held .limitSays, .forenodDesk .limit:has(:focus-visible) .limitSays { visibility: visible; opacity: 1; }
+@media (hover: hover) { .forenodDesk .limit:hover .limitSays { visibility: visible; opacity: 1; } }
+.forenodDesk .limitSays b { font-weight: 500; color: #fff; }
+.forenodDesk .limitSays span { color: #bdbdbd; }
+.forenodDesk .limitSays button, .forenodDesk .rail .limitSays button { width: auto; height: auto; padding: 0; margin-top: 4px; border-radius: 0; background: none; color: #f1c09e; text-decoration: underline; text-underline-offset: 3px; }
+.forenodDesk footer .limit > button { display: flex; align-items: center; gap: 5px; height: 23px; padding: 0 2px; }
+.forenodDesk footer .limit svg { width: 15px; height: 15px; }
+.forenodDesk footer .limitSays { left: 0; bottom: calc(100% + 7px); }
+.forenodDesk footer .limitSays::before { display: none; }
+.forenodDesk .settings .under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 20px; color: #bdbdbd; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .forenodDesk .limit .left, .forenodDesk .limitSays { transition: none; } }

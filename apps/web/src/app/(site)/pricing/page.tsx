@@ -5,6 +5,7 @@ import { load, site } from '@/server/api';
 import { me, Paper } from '@/components/Site';
 import DeskPlans from '@/components/landing/life/DeskPlans';
 import Plans from '@/components/money/Plans';
+import { sells } from '@/lib/desk/paid';
 import p from '@/components/Paper.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,20 +13,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('Pricing', 'Fiyat'),
     description: t(
-      'Your first ten tellings are free. Pro is $15 a month.',
-      'İlk on anlatışın ücretsiz. Pro ayda 15 dolar.',
+      'Your first ten tellings are free. Pro is $15 a month, Ultra $49.',
+      'İlk on anlatışın ücretsiz. Pro ayda 15, Ultra 49 dolar.',
     ),
   };
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ why?: string }> }) {
   const [{ lang, t }, q, who, env] = [await here(), await searchParams, await me(), await site()];
   const now = who.user ? await load('/billing') : null;
-  const org = who.plan?.org;
+  const org = who.plan?.org, open = sells();
   return (
     <Paper on="/pricing">
       <div className={p.main} style={{ width: '100%' }}>
         <h1>{t('Start free.', 'Ücretsiz başla.')}</h1>
-        <DeskPlans lang={lang} title={false} />
+        <DeskPlans lang={lang} sells={open} title={false} />
         <section className={p.part}>
           <h2>{t('Good to know.', 'Bilmen gerekenler.')}</h2>
           <div className={p.rows} style={{ marginTop: 26 }}>
@@ -42,11 +43,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
             </div>
             <div>
               <span>
-                {t('If you leave Pro', 'Pro’dan çıkarsan')}
+                {t('If you stop paying', 'Ödemeyi bırakırsan')}
                 <small>
                   {t(
-                    'Nothing is deleted. You see your three likeliest lives again, and what you write waits to be read.',
-                    'Hiçbir şey silinmez. Yine en olası üç hayatını görürsün, yazdıkların okunmayı bekler.',
+                    'You keep the plan to the end of the month you paid for. Nothing is deleted after it: you see your three likeliest lives again, and what you write waits to be read.',
+                    'Ödediğin ayın sonuna kadar kullanırsın. Sonra da hiçbir şey silinmez: yine en olası üç hayatını görürsün, yazdıkların okunmayı bekler.',
                   )}
                 </small>
               </span>
@@ -66,10 +67,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
               <span>
                 {t('Paying', 'Ödeme')}
                 <small>
-                  {t(
-                    'Not open yet. Ask for Pro in Settings and you get a letter the day it opens.',
-                    'Henüz açık değil. Ayarlardan Pro iste, açıldığı gün sana yazalım.',
-                  )}
+                  {open
+                    ? t(
+                        'Stripe sells it to you and takes care of tax, receipts and refunds; we never see your card. You end it yourself in Settings.',
+                        'Satıcı Stripe’tır; vergi, makbuz ve iadeyle o ilgilenir, kartını biz hiç görmeyiz. Ayarlardan kendin bitirirsin.',
+                      )
+                    : t(
+                        'Not open yet. Ask for Pro in Settings and you get a letter the day it opens.',
+                        'Henüz açık değil. Ayarlardan Pro iste, açıldığı gün sana yazalım.',
+                      )}
                 </small>
               </span>
             </div>

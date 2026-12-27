@@ -1,10 +1,12 @@
 import { fromHere } from '@/lib/fromHere';
 import { back, secret, type Person } from '@/lib/desk/back';
 import { readerOn } from '@/lib/desk/cloud';
-import { about, addressOf, answer, deskOf, hidden, whoIs, within } from '@/lib/desk/keep';
+import { about, addressOf, answer, deskOf, hidden, homeOf, whoIs, within } from '@/lib/desk/keep';
 import { post } from '@/lib/desk/letter';
 import { cookie, DAYS, seal, unseal } from '@/lib/desk/session';
 import { invited, left, MOST } from '@/lib/desk/company';
+import { sells, till, toPay } from '@/lib/desk/paid';
+import { BUY } from '@/lib/desk/plans';
 
 /**
  * A desk of one's own (C151): signing up, coming in, going out, and what is changed of an account. One route, one word for what is
@@ -57,7 +59,7 @@ export async function POST(req: Request) {
     // The same answer whether there is such an account or not; only a post that cannot be sent at all is told.
     if (!p) return answer({ ok: true });
     // The link goes only to an address of ours, whatever the request says its host is.
-    const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '', link = new URL('/start', /^(www\.)?(forenod|echovirtualworld)\.com$/.test(host) ? 'https://' + host : safe ? 'https://echovirtualworld.com' : 'http://' + host);
+    const link = new URL('/start', homeOf(req));
     link.searchParams.set('yeni', seal({ uid: p.id, v: p.v, until: Date.now() + 3_600_000 }, secret(), 'sifre'));
     return (await post(p.mail, 'Forenod şifren', ['Şifreni bu bağlantıdan yenileyebilirsin. Bir saat geçerli.', link.toString(), 'Bunu sen istemediysen bir şey yapmana gerek yok.'])) ? answer({ ok: true }) : answer({ error: 'postasiz' }, 503);
   }
@@ -84,6 +86,20 @@ export async function POST(req: Request) {
     const now = await db.change(p.id, { asked: true });
     return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
   }
+  if (op === 'ode' || op === 'kart') {
+    if (!sells()) return answer({ error: 'satis' }, 503);
+    if (!(await within(db, 'ode', hidden(p.id), 20))) return answer({ error: 'yavas' }, 429);
+    try {
+      if (op === 'kart') return p.paid ? answer({ url: await till().manage({ customer: p.paid.customer, app: homeOf(req) }) }) : answer({ error: 'eksik' }, 400);
+      const plan = BUY.find((x) => x === body.plan);
+      if (!plan || p.plan === plan || p.plan === 'company' || p.plan === 'unlimited') return answer({ error: 'eksik' }, 400);
+      const to = await toPay(db, p, plan, homeOf(req));
+      return 'url' in to ? answer({ url: to.url }) : answer({ me: await about(db, to.person, readerOn()) });
+    } catch (e) {
+      console.error('[masa] the page to pay on did not open', (e as { code?: string }).code ?? (e as Error).name);
+      return answer({ error: 'odeme' }, 502);
+    }
+  }
   if (op === 'sifre' || op === 'sil') {
     // What cannot be taken back asks for the password once more.
     if (!(await within(db, 'gir-hesap', hidden(p.mail), 20))) return answer({ error: 'yavas' }, 429);
@@ -94,6 +110,13 @@ export async function POST(req: Request) {
       const now = await db.change(p.id, { password: fresh, v: p.v + 1 });
       return now ? answer({ me: await about(db, now, readerOn()) }, 200, { 'Set-Cookie': inside(now) }) : answer({ error: 'olmadi' }, 502);
     }
+    // First of all nothing is taken from them any more: a desk that is gone and still paid for would be the worst of it.
+    if (p.paid || p.till)
+      try {
+        await till().end({ sub: p.paid?.sub, session: p.till ?? undefined });
+      } catch {
+        return answer({ error: 'durmadi' }, 502);
+      }
     try {
       if (p.company) await left(db, p.company, p.id);
       await db.drop([deskOf(p.id)]);

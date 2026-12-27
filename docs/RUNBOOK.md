@@ -116,6 +116,17 @@ Then buy Pro with the card `4242 4242 4242 4242`, let a renewal fail with `4000 
 
 This code has only run against the practice till and Stripe's published shapes, never against a real Stripe account.
 
+### Pro and Ultra for a desk (C154)
+
+One key and nothing else: `STRIPE_SECRET_KEY` on the site. No webhook, no database, no setup script; the two products, their prices and the page for cards and bills make themselves the first time somebody buys.
+
+1. In a Stripe sandbox, switch on Managed Payments and take its `sk_test_…` key. It works only where the site is not in production (`npm run dev`).
+2. Buy Pro with `4242 4242 4242 4242`, go over to Ultra, end it, and delete the account; look at each in Stripe.
+3. In the live account, switch on Managed Payments, set the `sk_live_…` key on Vercel for Production and deploy again. The buttons are there at once.
+4. Write to those who asked to be told (`forenod_asked` on the account).
+
+To stop selling, take the key away. Whoever pays keeps their plan as long as no key is there to ask with, and Stripe goes on taking their money: end the subscriptions in Stripe first.
+
 ## 6. Sign in with GitHub
 
 Make an OAuth app with the callback `https://forenod.com/v1/auth/github/callback`. It asks for the email address only.

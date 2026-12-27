@@ -54,14 +54,14 @@
 .cannot { margin: clamp(30px, 3.4vw, 52px) 0 12px; font-size: clamp(18px, 1.45vw, 23px); line-height: 1.36; letter-spacing: -0.025em; max-width: 36em; text-wrap: pretty; }
 .cannot b { font-weight: 600; }
 
-.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); border-top: 1px solid #000; margin: clamp(28px, 3.6vw, 56px) 0 16px; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #000; margin: clamp(28px, 3.6vw, 56px) 0 16px; }
 .plans > section { padding: 22px clamp(18px, 2.2vw, 36px) 30px; border-bottom: 1px solid #000; display: flex; flex-direction: column; align-items: flex-start; }
 .plans > section + section { border-left: 1px solid #000; }
 .plans > section:first-child { padding-left: 0; }
 .plans > section:last-child { padding-right: 0; }
 .price { margin: 12px 0 20px; }
 .price b { font-size: clamp(40px, 4vw, 64px); font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
-.price span { color: #555; }
+.price span { color: #555; margin-left: 7px; }
 .plans ul { display: grid; gap: 11px; margin-bottom: 28px; line-height: 1.38; }
 .plans li { padding-left: 20px; position: relative; text-wrap: pretty; }
 .plans li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 10px; height: 1px; background: #000; }
@@ -72,8 +72,10 @@
 .last h2 { font-size: clamp(44px, 7.05vw, 116px); font-weight: 500; line-height: 0.95; letter-spacing: -0.064em; margin-left: -0.05em; }
 .last p { grid-column: 1 / -1; max-width: 44em; }
 
-@media (max-width: 1080px) { .charts { grid-template-columns: 1fr; max-width: 620px; } .plans { grid-template-columns: 1fr; } .plans > section { padding-inline: 0; } .plans > section + section { border-left: 0; } .plans :global(.btn) { max-width: 420px; } }
+@media (max-width: 1240px) and (min-width: 761px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plans > section:nth-child(odd) { border-left: 0; padding-left: 0; } .plans > section:nth-child(even) { padding-right: 0; } }
+@media (max-width: 1080px) { .charts { grid-template-columns: 1fr; max-width: 620px; } }
 @media (max-width: 760px) {
+  .plans { grid-template-columns: minmax(0, 1fr); } .plans > section { padding-inline: 0; } .plans > section + section { border-left: 0; } .plans :global(.btn) { max-width: 420px; }
   .first { padding-inline: 6vw; }
   .main { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; padding-top: 4px; }
   .main h1 { font-size: clamp(40px, 12.6vw, 84px); margin-bottom: 14px; }

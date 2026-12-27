@@ -73,7 +73,7 @@ function Envelopes({ all, now, open }: { all: Opened[]; now: number; open: (id: 
   );
 }
 /** Where the listenings end (C153). What it says of them is counted from their own desk, and nothing they told is held back from them. */
-export type End = { plan: DeskPlan; asked: boolean; people: number; plans: number; asks: number; waits: number; go: () => void };
+export type End = { plan: DeskPlan; asked: boolean; /** Pro can be bought by this press. */ sells: boolean; people: number; plans: number; asks: number; waits: number; go: () => void };
 function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
   const free = w.plan === 'free', next = envs.filter((e) => e.did === undefined && e.due > now).sort((a, b) => a.due - b.due)[0], had = [w.people && w.people + ' kişi', w.plans && w.plans + ' plan'].filter(Boolean).join(', ');
   return (
@@ -85,8 +85,8 @@ function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
         {next && <li>“{next.text}” demiştin. Tahminim zarfta.</li>}
         {w.asks > 0 && <li>Sana soracağım {w.asks} şey var.</li>}
       </ul>
-      <p>{free ? 'Yazdıkların saklanır. Pro’ya geçince kaldığım yerden okurum.' : 'Yazdıkların saklanır, ayın birinde okurum.'}</p>
-      {free && (w.asked ? <small>Pro istediğini not aldım. Açılınca yazacağım.</small> : <button className="solid" onClick={w.go}>Pro’ya geç · ayda {dollars(DESK.pro.month)}</button>)}
+      <p>{free ? 'Yazdıkların saklanır. Pro’ya geçince kaldığım yerden okurum.' : 'Yazdıkların saklanır, ayın birinde okurum.' + (w.plan === 'pro' && w.sells ? ' Ultra’ya geçersen şimdi okurum.' : '')}</p>
+      {(free || w.plan === 'pro') && (free && w.asked && !w.sells ? <small>Pro istediğini not aldım. Açılınca yazacağım.</small> : (free || w.sells) && <button className="solid" onClick={w.go}>{free ? 'Pro' : 'Ultra'}’ya geç · ayda {dollars(DESK[free ? 'pro' : 'ultra'].month)}</button>)}
     </article>
   );
 }

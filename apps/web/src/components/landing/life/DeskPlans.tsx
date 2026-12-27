@@ -6,7 +6,7 @@ import { Arrow } from '@/components/Site';
 import s from './Life.module.css';
 
 /** What each plan holds, from the one list (`lib/desk/plans.ts`). */
-export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: boolean }) {
+export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /** Whether it can be paid for here today (`lib/desk/paid.ts`). */ sells: boolean; title?: boolean }) {
   const t = sayIn(lang), m = t('a month', 'ayda');
   return (
     <section className={s.part} id="plans">
@@ -30,8 +30,17 @@ export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: 
             <li>{t('LinkedIn, calendar and note files', 'LinkedIn, takvim ve not dosyaların')}</li>
             <li>{t(`${DESK.pro.credits} tellings a month`, `Ayda ${DESK.pro.credits} anlatış`)}</li>
           </ul>
-          <Link className="btn" href="/start">{t('Start free, move up later', 'Ücretsiz başla, sonra geç')} <Arrow /></Link>
-          <p className="note">{t('Paying isn’t open yet. In Settings you can ask to be told.', 'Ödeme henüz açık değil. Ayarlardan haber isteyebilirsin.')}</p>
+          <Link className="btn" href="/start">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>
+          {!sells && <p className="note">{t('Paying isn’t open yet. In Settings you can ask to be told.', 'Ödeme henüz açık değil. Ayarlardan haber isteyebilirsin.')}</p>}
+        </section>
+        <section>
+          <h3>Ultra</h3><p className={s.price}><b>{usd(DESK.ultra.month, lang)}</b> <span>{m}</span></p>
+          <ul>
+            <li>{t('Everything in Pro', 'Pro’daki her şey')}</li>
+            <li>{t(`${DESK.ultra.credits!.toLocaleString('en-US')} tellings a month, ten times Pro`, `Ayda ${DESK.ultra.credits!.toLocaleString('tr-TR')} anlatış, Pro’nun on katı`)}</li>
+            <li>{t('Enough to talk all day long', 'Gün boyu konuşsan yeter')}</li>
+          </ul>
+          <Link className="btn plain" href="/start">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>
         </section>
         {COMPANIES && <section>
           <h3>{t('Company', 'Şirket')}</h3><p className={s.price}><b>{usd(DESK.company.month, lang)}</b> <span>{t('a person, a month', 'kişi başı, ayda')}</span></p>
@@ -45,7 +54,7 @@ export default function DeskPlans({ lang, title = true }: { lang: Lang; title?: 
           <p className="note">{t('To open one for your company, write to', 'Şirketine açmak için yaz:')} <a href="mailto:info@echovirtualworld.com?subject=Forenod">info@echovirtualworld.com</a></p>
         </section>}
       </div>
-      <p className="note">{t('One telling is up to seven minutes of talking, understood from end to end.', 'Bir anlatış, yedi dakikaya kadar konuşmandır; baştan sona anlaşılır.')}</p>
+      <p className="note">{t('One telling is up to three and a half minutes of talking, understood from end to end; a longer one counts as two. Tax is in the price of Pro and Ultra.', 'Bir anlatış, üç buçuk dakikaya kadar konuşmandır, baştan sona anlaşılır; daha uzunu iki sayılır. Pro ve Ultra’nın fiyatına vergi dahildir.')}</p>
     </section>
   );
 }

@@ -4,7 +4,7 @@
  * onto the same person. On the live site the account is the one they signed in to (C151): the desk goes there a moment after each change,
  * and only its owner can open it. Without signing in nothing is sent anywhere.
  */
-import type { Me } from '@/lib/desk/plans';
+import type { Buy, Me } from '@/lib/desk/plans';
 import type { Profile } from './memory';
 import { askNearby, nearby } from './nearby';
 import { KEY } from './stored';
@@ -62,6 +62,12 @@ export async function settleAccount() { clearTimeout(wait); send(); await busy; 
 /** One word to the account itself: a name, a password, going out. `at` is the company beside it. */
 export async function tell<T = { me: Me }>(body: object, at: '' | '/sirket' = ''): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try { const r = await fetch('/api/masa' + at, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body) }), data = await r.json().catch(() => ({})); return r.ok ? { ok: true, data: data as T } : { ok: false, error: String((data as { error?: string }).error ?? 'olmadi') }; } catch { return { ok: false, error: 'baglanti' }; }
+}
+/** To Stripe's page: to buy a plan, or to their card and bills (C154). The page is left; what comes back is why it was not, or who they are now where they had paid already. */
+export async function toStripe(body: { op: 'ode'; plan: Buy } | { op: 'kart' }): Promise<{ error: string } | { me: Me } | null> {
+  const r = await tell<{ url?: string; me?: Me }>(body); if (!r.ok) return { error: r.error };
+  if (r.data.me) return { me: r.data.me }; if (!r.data.url) return { error: 'odeme' };
+  await settleAccount(); location.assign(r.data.url); return null;
 }
 /** From one's own computer into the account online, because its owner pressed for it: both are made one, and both places have it. */
 export async function moveUp(mail: string, password: string, p: Profile): Promise<{ profile: Profile } | string> {

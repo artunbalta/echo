@@ -2,7 +2,8 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { clientIp, hashIp } from '@/lib/rateLimit';
 import { back, secret, type Back, type Person } from './back';
-import { DESK, type Me } from './plans';
+import { arrived, current, sells } from './paid';
+import { DESK, LISTEN, type Me } from './plans';
 import { taken, unseal } from './session';
 
 /** WHO IS ASKING, WHAT THEY HAVE LEFT, AND THEIR DESK (C151). Every route of the desk goes through here. */
@@ -13,7 +14,7 @@ export const hidden = (s: string) => createHash('sha256').update('forenod\n' + s
 export async function whoIs(req: Request, db: Back | null = back()): Promise<Person | null> {
   const pass = db && unseal(taken(req.headers.get('cookie')), secret());
   const p = pass ? await db.person(pass.uid) : null;
-  return p && p.v === pass!.v ? p : null;
+  return p && p.v === pass!.v ? current(db!, p) : null;
 }
 
 const HOUR = 3_600_000, hour = (now: number) => new Date(Math.floor(now / HOUR) * HOUR).toISOString();
@@ -24,6 +25,11 @@ const ALWAYS = '2100-01-01T00:00:00.000Z';
 export async function within(db: Back, bucket: string, key: string, most: number, now = Date.now()): Promise<boolean> {
   try { return (await db.hit('masa-' + bucket, key, hour(now))) <= most; } catch { return false; }
 }
+/** Which of our own names they came by: a link or a way back goes there and nowhere else, whatever the request says its host is. */
+export function homeOf(req: Request): string {
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '';
+  return /^(www\.)?(forenod|echovirtualworld)\.com$/.test(host) ? 'https://' + host : process.env.NODE_ENV === 'production' ? 'https://echovirtualworld.com' : 'http://' + host;
+}
 export const addressOf = (req: Request) => hashIp(clientIp(req));
 
 /** Until when what was used counts: the end of the month, or for good where it was given once. */
@@ -31,18 +37,21 @@ const counted = (p: Pick<Person, 'plan'>, now: number) => (DESK[p.plan].once ? A
 export const used = (db: Back, p: Pick<Person, 'id' | 'plan'>, now = Date.now()) => db.count('masa-kredi', hidden(p.id), counted(p, now));
 export type Turn = { ok: true; giveBack: () => Promise<void>; used: number } | { ok: false; why: 'kredi' | 'yogun' };
 /**
- * May this be read? `spend` is a page's first listening and costs a credit; the rest of that page's reading is part of it. So that nobody can
+ * May this be read? `spend` is a page's first listening and costs a credit, or two where much was said (`letters`); the rest of that page's reading is part of it. So that nobody can
  * read for nothing by never asking first, everything asked is also counted, by the hour and by the month, and for all of us by the day.
  */
-export async function turn(db: Back, p: Person, spend: boolean, now = Date.now()): Promise<Turn> {
+export async function turn(db: Back, p: Person, spend: boolean, now = Date.now(), letters = 0): Promise<Turn> {
   const { credits } = DESK[p.plan], key = hidden(p.id), free = credits === null, day = new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString();
   try {
     const [inHour, inMonth, today] = await Promise.all([db.hit('masa-saat', key, hour(now)), db.hit('masa-ay', key, counted(p, now)), db.hit('masa-hepsi', 'hepsi', day)]);
-    if (inHour > (free ? 1500 : 240) || (!free && inMonth > credits * 14) || today > (Number(process.env.FORENOD_DAILY_READS) || 12_000)) return { ok: false, why: 'yogun' };
+    if (inHour > (free ? 1500 : 240) || (!free && inMonth > credits * 8) || today > (Number(process.env.FORENOD_DAILY_READS) || 12_000)) return { ok: false, why: 'yogun' };
     if (!spend) { const n = await used(db, p, now); return free || n <= credits ? { ok: true, giveBack: async () => {}, used: n } : { ok: false, why: 'kredi' }; }
     const n = await db.hit('masa-kredi', key, counted(p, now)), giveBack = () => db.back('masa-kredi', key, counted(p, now)).catch(() => {});
     if (!free && n > credits) { await giveBack(); return { ok: false, why: 'kredi' }; }
-    return { ok: true, giveBack, used: n };
+    // A long one is two, but nobody is stopped in the middle of the last one they have.
+    if (letters <= LISTEN || (!free && n >= credits)) return { ok: true, giveBack, used: n };
+    const both = await db.hit('masa-kredi', key, counted(p, now));
+    return { ok: true, giveBack: async () => { await giveBack(); await giveBack(); }, used: both };
   } catch {
     return { ok: false, why: 'yogun' };
   }
@@ -63,6 +72,7 @@ export async function kept(db: Back, id: string, profile: unknown, rev: number):
   }
   return { ok: false, ...(await opened(db, id)) };
 }
-export async function about(db: Back, p: Person, reader: boolean): Promise<Me> {
-  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, asked: p.asked, company: p.company };
+export async function about(db: Back, who: Person, reader: boolean): Promise<Me> {
+  const p = await arrived(db, who);
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, asked: p.asked, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late } };
 }

@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Download, LogOut, Trash2 } from 'lucide-react';
-import { COMPANIES, DESK, dollars, type Me } from '@/lib/desk/plans';
-import { tell } from './account';
+import { COMPANIES, DESK, dollars, renews, share, type Buy, type Me } from '@/lib/desk/plans';
+import { tell, toStripe } from './account';
 
 /** What went wrong, in a sentence somebody can do something with. */
 export const WRONG: Record<string, string> = {
@@ -21,11 +21,18 @@ export const WRONG: Record<string, string> = {
   izin: 'Bunu şirketi yöneten yapabilir.',
   eksik: 'Bir şey yaz.',
   buyuk: 'Bu çok uzun. Kısaltıp yeniden dene.',
+  satis: 'Ödeme henüz açık değil.',
+  odeme: 'Ödeme sayfası açılmadı. Birazdan yeniden dene.',
+  durmadi: 'Önce aboneliğini durdurmam gerek, şu an yapamadım. Hesabın duruyor. Birazdan yeniden dene.',
 };
 export const said = (e: string) => WRONG[e] ?? 'Olmadı. Yeniden dene.';
 /** What Pro adds, in the words of the desk. Only what is there. */
 export const PRO = ['Yirmi dünyanın hepsi, istediğine girip oynamak', 'Her yolun on yılı, sayılarıyla', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} anlatış`];
+/** What Ultra adds: only how much can be told, and the number is said. */
+export const ULTRA = ['Pro’daki her şey', `Ayda ${DESK.ultra.credits!.toLocaleString('tr-TR')} anlatış, Pro’nun on katı`, 'Gün boyu konuşsan yeter'];
 export const FREE = ['Ana kartın, günlüğün ve haritan', 'Takvim, görüşme ve hedeflerin kendiliğinden yazılır', 'Öneriler, mühürlü tahminler ve sana soracakları', 'En olası üç dünyan, birincisine girip oynamak', `Bir kereye mahsus ${DESK.free.credits} anlatış`];
+
+const dayOf = (t: number) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 
 export function Settings({ me, know, local, sample, switchTo, name, rename, exportAll, reset, leave, move, firm }: {
   me: Me | null;
@@ -46,7 +53,14 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
   firm?: { name: string; open: () => void };
 }) {
   const [note, say] = useState<{ at: string; text: string } | null>(null), [busy, work] = useState(false), [sure, ask] = useState(false);
-  const plan = me ? DESK[me.plan] : null, left = plan?.credits === null ? null : plan ? Math.max(0, plan.credits - me!.used) : null, day = new Date(), back = new Date(day.getFullYear(), day.getMonth() + 1, 1).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  const plan = me ? DESK[me.plan] : null, left = plan?.credits === null ? null : plan ? Math.max(0, plan.credits - me!.used) : null, back = renews(), up: Buy[] = me?.plan === 'free' ? ['pro', 'ultra'] : me?.plan === 'pro' && !me.paid?.ending ? ['ultra'] : [];
+  // Coming back from Stripe with the browser's own arrow finds the page as it was left: in the middle of going.
+  useEffect(() => { const here = () => work(false); window.addEventListener('pageshow', here); return () => window.removeEventListener('pageshow', here); }, []);
+  async function toPay(at: string, body: Parameters<typeof toStripe>[0]) {
+    if (busy) return; work(true); say(null);
+    const r = await toStripe(body); if (!r) return; work(false);
+    if ('me' in r) know(r.me); else say({ at, text: said(r.error) });
+  }
   async function send(e: FormEvent<HTMLFormElement>, at: string, make: (f: FormData) => object, done: string) {
     e.preventDefault(); if (busy) return; const form = e.currentTarget; work(true);
     const r = await tell(make(new FormData(form))); work(false);
@@ -77,26 +91,40 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
                 {left === null ? <span>Kredi sınırın yok.</span> : (
                   <>
                     <span>{plan.once ? (left ? `Ücretsiz ${left} anlatışın kaldı.` : 'Ücretsiz anlatışların bitti.') : `Bu ay ${left} anlatışın kaldı. ${back} günü ${plan.credits} olur.`}</span>
-                    <i className="meter"><i style={{ width: (left / plan.credits!) * 100 + '%' }} /></i>
-                    <small>Yedi dakikadan uzun konuşursan iki anlatış sayılır. Bitince yazdıkların saklanır, {plan.once ? 'Pro’ya geçince' : 'ayın birinde'} okurum.</small>
+                    <i className="meter"><i style={{ width: share(me) + '%' }} /></i>
+                    <small>Bir anlatış üç buçuk dakikaya kadar konuşmadır, daha uzunu iki sayılır. Bitince yazdıkların saklanır, {plan.once ? 'Pro’ya geçince' : 'ayın birinde'} okurum.</small>
                   </>
                 )}
+                {me.paid && (
+                  <>
+                    <span>{me.paid.late ? 'Son ödeme kartından çekilemedi. Kartını yenile.' : me.paid.ending ? `Aboneliğin ${dayOf(me.paid.until)} günü bitiyor. O güne kadar kullanırsın.` : `Aboneliğin ${dayOf(me.paid.until)} günü yenilenir.`}</span>
+                    <button className={me.paid.late ? 'solid' : 'subtle'} disabled={busy} onClick={() => void toPay('kart', { op: 'kart' })}>Kart ve faturalar</button>
+                    <small>Bitirmek ve plan değiştirmek de orada.</small>
+                  </>
+                )}
+                {line('kart')}
               </div>
-              {me.plan === 'free' && (
-                <div className="plan pro">
-                  <strong>Pro<small> · ayda {dollars(DESK.pro.month)}</small></strong>
-                  <ul>{PRO.map((x) => <li key={x}><Check />{x}</li>)}</ul>
-                  {me.asked ? <span role="status">Not aldım. Ödeme açılınca {me.mail} adresine yazacağım.</span> : <button className="solid" disabled={busy} onClick={async () => { work(true); const r = await tell({ op: 'pro' }); work(false); if (r.ok) know(r.data.me); else say({ at: 'pro', text: said(r.error) }); }}>Pro istiyorum</button>}
-                  {!me.asked && <small>Ödeme henüz açık değil. Basarsan açıldığında haber veririm.</small>}
-                  {line('pro')}
+              {me.company && me.paid && <p>Şirketinin planı seni de kapsıyor. Kendi ödemeni bitirmek istersen “Kart ve faturalar”a bas.</p>}
+              {up.map((k) => (
+                <div className="plan pro" key={k}>
+                  <strong>{DESK[k].name}<small> · ayda {dollars(DESK[k].month)}</small></strong>
+                  <ul>{(k === 'pro' ? PRO : ULTRA).map((x) => <li key={x}><Check />{x}</li>)}</ul>
+                  {me.sells && <button className={k === up[0] ? 'solid' : 'subtle'} disabled={busy} onClick={() => void toPay(k, { op: 'ode', plan: k })}>{DESK[k].name}’ya geç</button>}
+                  {line(k)}
                 </div>
-              )}
+              ))}
+              {up.length > 0 && (me.sells ? <small className="under">Ödeme Stripe’ın sayfasında yapılır, fiyata vergi dahil. İstediğin an bitirirsin, ödediğin ayın sonuna kadar kullanırsın.</small> : (
+                <div className="under">
+                  {me.asked ? <span role="status">Not aldım. Ödeme açılınca {me.mail} adresine yazacağım.</span> : <><span>Ödeme henüz açık değil.</span> <button className="solid" disabled={busy} onClick={async () => { work(true); const r = await tell({ op: 'pro' }); work(false); if (r.ok) know(r.data.me); else say({ at: 'haber', text: said(r.error) }); }}>Açılınca haber ver</button></>}
+                  {line('haber')}
+                </div>
+              ))}
               {firm ? (
                 <>
                   <h2>Şirket</h2>
                   <div className="plan"><strong>{firm.name}</strong><span>Şirket kişisel masanı görmez, yalnız oraya söylediklerini bilir.</span><button className="subtle" onClick={firm.open}>Şirketi aç</button></div>
                 </>
-              ) : COMPANIES && (me.plan === 'free' || me.plan === 'pro') && (
+              ) : COMPANIES && me.plan !== 'company' && me.plan !== 'unlimited' && (
                 <div className="plan">
                   <strong>Şirket<small> · kişi başı ayda {dollars(DESK.company.month)}</small></strong>
                   <span>Şirketin tek bir hafızası olur. Ekibin kim ne yapıyor bilir, kişisel masalar kapalı kalır.</span>
@@ -136,7 +164,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, expo
           <h2>Hesabı kapat</h2>
           {!sure ? <button className="subtle" onClick={() => ask(true)}>Hesabımı sil</button> : (
             <form onSubmit={async (e) => { e.preventDefault(); if (busy) return; const f = new FormData(e.currentTarget); work(true); const r = await tell({ op: 'sil', password: String(f.get('password')) }); work(false); if (!r.ok) return say({ at: 'sil', text: said(r.error) }); await leave(); }}>
-              <p>Hesabın ve anlattığın her şey silinir. Geri getiremem.</p>
+              <p>Hesabın ve anlattığın her şey silinir. Geri getiremem.{me.paid && ' Aboneliğin de hemen biter, bir daha para çekilmez.'}</p>
               <label>Şifren<input name="password" type="password" autoComplete="current-password" required /></label>
               <button type="button" className="subtle" onClick={() => ask(false)}>Vazgeç</button> <button className="solid" disabled={busy}>Hepsini sil</button> {line('sil')}
             </form>

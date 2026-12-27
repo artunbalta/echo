@@ -1,8 +1,9 @@
 'use client';
 import { Diary } from './Diary';
 import { Say } from './Say';
-import { DESK, gives, type Gift, type Me } from '@/lib/desk/plans';
-import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell } from './account';
+import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
+import { Limit } from './Limit';
+import { flushAccount, forget, join, keepAccount, moveUp, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
 import { glance, met, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
 import { about as inFirm, doing, place as placeOf, unitName } from '@/lib/desk/people';
 import { colleague, forWork, NOT, which, whose } from './mates';
@@ -15,7 +16,7 @@ import { You, type Spoken } from './You';
 import { useVoice } from './useVoice';
 import { graphItems } from './memory';
 import { nearby, readBy, reads } from './nearby';
-import { Settings } from './Settings';
+import { said as why, Settings } from './Settings';
 import { Now } from './Now';
 import { past as readPast } from './past';
 import { envelopes, seal } from './seal';
@@ -307,7 +308,15 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     active = nodes.find((n) => n.id === selected);
   /** What their plan holds. The example shows all of it, and on one's own computer nothing is held back. */
   const may = (g: Gift) => sample || !acct || gives(acct.plan, g),
-    plans = () => open('profile');
+    plans = () => open('profile'),
+    /** Straight to the page to pay on where it can be bought, and to the plans where it cannot yet. */
+    buy = async (plan: Buy) => {
+      if (!acct?.sells) return plans();
+      alertUser('Ödeme sayfası açılıyor…', 9000);
+      const r = await toStripe({ op: 'ode', plan });
+      if (r) alertUser('me' in r ? DESK[r.me.plan].name + ' açık.' : why(r.error));
+      if (r && 'me' in r) know(r.me);
+    };
   /** Listenings left to them; no end to it where nobody counts, or where there is no reader. */
   const leftOver = (m: Me | null) => (m?.reader && DESK[m.plan].credits !== null ? Math.max(0, DESK[m.plan].credits! - m.used) : Infinity),
     listens = leftOver(acct),
@@ -327,10 +336,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         : items.filter((n) => n.kind === id);
   const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : id === 'events' ? ahead(p, now).length : byPage(id).length);
   const connections = graphItems(p).reduce((s, n) => s + n.links.length, 0);
-  function alertUser(text: string) {
+  function alertUser(text: string, ms = 3500) {
     msg(text);
     window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => msg(''), 3500);
+    noticeTimer.current = window.setTimeout(() => msg(''), ms);
   }
   function read(demo: boolean) {
     return keptAt(demo) ?? (demo ? example() : empty('Ben'));
@@ -383,10 +392,20 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       set(demo ? read(true) : personal.current);
       if (location.hash === '#ben' && !personal.current.items.some((n) => n.story)) setTelling(true);
       loaded(true);
+      if (given && paid) {
+        const open = paid === 'evet' && given.plan !== 'free';
+        alertUser(open ? 'Ödemen geldi. ' + DESK[given.plan].name + ' açık.' : paid === 'hayir' ? 'Ödeme tamamlanmadı.' : 'Ödemene bakıyorum, planın birazdan açılır.', 7000);
+        // Paid, and Stripe had not answered yet: it is asked once more, and the desk opens with what they bought.
+        if (!open && paid !== 'hayir') setTimeout(async () => { const r = await tell({ op: 'ben' }); if (!gone && r.ok && r.data.me && r.data.me.plan !== given.plan) location.reload(); }, 8000);
+      }
     }
+    // Said once, and not again when the page is opened afresh.
+    const paid = new URLSearchParams(location.search).get('odeme');
+    if (paid) window.history.replaceState(null, '', location.pathname + location.hash);
     void wake();
     if (location.hash === '#sen') view('sen');
     if (location.hash === '#sirket') open('sirket');
+    if (location.hash === '#ayarlar') open('profile');
     if (location.hash === '#dunyam') {
       view('game');
       lent.current = true;
@@ -650,7 +669,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     // An answer would only wait as well.
     asks = out ? [] : open3;
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
-  const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, go: plans } : undefined;
+  const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
   /** Who somebody on their map is in the company, as they say it is. */
   const meanFor = (item: string, who: string) => persist({ ...personal.current, team: { ...personal.current.team, [item]: who } }, false);
   /** What it asked to have cleared up, answered: kept with the question, where that came from, and not asked again. */
@@ -1222,6 +1241,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       </div>
     );
   }
+  /** Whoever has something to use up here. */
+  const ring = acct?.reader && !sample ? acct : null;
   const currentAlerts = notices.length;
   const matches = items.filter((n) => lower(n.title + ' ' + n.text + ' ' + n.src).includes(lower(query)));
   return (
@@ -1272,6 +1293,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           >
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
+          {ring && !compact && <Limit me={ring} plans={plans} />}
         </nav>
         {left && (
           <aside className="deskLeft">
@@ -1576,6 +1598,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         )}
       </div>
       <footer>
+        {ring && compact && <Limit me={ring} plans={plans} wide />}
         <button onClick={() => (trouble === 'giris' ? location.assign('/start?in') : open('profile'))}>
           <i className={trouble && !sample ? 'off' : ''} />
           {sample ? 'Örnek veriler' : ready && nearby() ? 'Bu bilgisayar' : trouble === 'giris' ? 'Oturumun kapanmış, yeniden gir' : trouble === 'buyuk' ? 'Hesabın doldu, kayıt bu tarayıcıda' : trouble ? 'Bağlantı yok, bu tarayıcıda duruyor' : acct ? 'Hesabında' : 'Bu tarayıcı'}
