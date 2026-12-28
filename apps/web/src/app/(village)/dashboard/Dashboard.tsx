@@ -21,8 +21,8 @@ import { heading, review, type Review, type Source as Watched } from './outside'
 import { cover, headline, matters } from './official';
 import { listen } from './ahead';
 import { dayIn, gaps, moveName, moves } from './move';
-import { holds, homeCity, plan as planOf } from './worlds';
-import { pruned } from './hinges';
+import { heldOf, holds, homeCity, plan as planOf } from './worlds';
+import { ended, notYet, OWED, owed, pruned } from './hinges';
 import { useHinges } from './useHinges';
 import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
@@ -34,7 +34,7 @@ import { said as why, Settings } from './Settings';
 import { Now } from './Now';
 import { past as readPast } from './past';
 import { envelopes, seal } from './seal';
-import { ahead, fill, mend, ruled, strike, timed } from './agenda';
+import { ahead, fill, mend, ruled, standing as coming, strike, timed } from './agenda';
 import { Agenda, FILLED, Fix } from './Filled';
 import { useAhead } from './useAhead';
 import { KEY as key, read as keptAt } from './stored';
@@ -99,7 +99,9 @@ import {
   canPlay,
   empty,
   example,
+  broughtBy,
   kinds,
+  shelfOf,
   lower,
   me,
   neighbors,
@@ -216,12 +218,12 @@ function fmt(n: number) {
 function Row({ n, onClick, as, why }: { n: Item; onClick: () => void; /** What it is to the one being looked at. */ as?: string; /** Where nobody said so: what it was worked out from. */ why?: string }) {
   return (
     <button className="rowItem" onClick={onClick}>
-      <Icon page={n.kind} />
+      <Icon page={shelfOf(n)} />
       <span>
         <strong>{n.title}</strong>
-        <small>{as || n.text || kinds[n.kind]}{why && ' · kendim çıkardım: ' + why.replace(/\.$/, '')}</small>
+        <small>{as || n.text || kinds[shelfOf(n)]}{why && ' · kendim çıkardım: ' + why.replace(/\.$/, '')}</small>
       </span>
-      <small>{n.src}</small>
+      <small>{broughtBy(n)}</small>
       <ChevronRight />
     </button>
   );
@@ -370,8 +372,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       ? items
       : id === 'saved'
         ? items.filter((n) => p.saved.includes(n.id))
-        : items.filter((n) => n.kind === id);
-  const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : id === 'events' ? ahead(p, now).length : byPage(id).length);
+        : items.filter((n) => shelfOf(n) === id);
+  const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : ['events', 'meetings', 'goals', 'decisions', 'ideas'].includes(id) ? (({ next, loose }) => next.length + loose.length)(coming(p, id as Kind, now)) : byPage(id).length);
   const mapped = useMemo(() => graphItems(p), [p]),
     connections = mapped.reduce((s, n) => s + n.links.length, 0);
   function alertUser(text: string, ms = 3500) {
@@ -642,7 +644,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }, [out, ready, sample]);
   const pending = sample ? undefined : nextUp(items),
     // What is open in their life, and the months ahead of it: looked for once the pages themselves have been read.
-    worlds = useHinges(p, ready && !sample, !!pending || telling, () => personal.current, (now) => persist(now, false)),
+    worlds = useHinges(p, ready && !sample, /* The first time nobody waits for the pages: it is read beside them. */ (!!pending && !!p.hinges?.life) || telling, () => personal.current, (now) => persist(now, false)),
     opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf]),
     begun = useRef(new Map<string, number>());
   useEffect(() => {
@@ -757,14 +759,30 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
-  const open3 = sample || !may('asks') ? [] : [...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
-    // An answer would only wait as well.
-    asks = out ? [] : open3,
+  /** An open end whose day has come and gone. */
+  const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 };
+  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
+    // An answer would only wait as well; one that is pressed needs no listening.
+    asks = out ? open3.filter((a) => a.id === gone_?.id) : open3,
     later = sample || out || !may('asks') ? undefined : expecting(p);
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
   const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
   /** Who somebody on their map is in the company, as they say it is. */
   const meanFor = (item: string, who: string) => persist({ ...personal.current, team: { ...personal.current.team, [item]: who } }, false);
+  /** One of the answers there are was pressed. */
+  function press(a: Ask & { item?: string }, what: string) {
+    if (!a.id.startsWith(OWED)) return a.item ? meanFor(a.item, what) : false;
+    const due = owed(personal.current, Date.now()), now = Date.now();
+    if (!due || due.id !== a.id) return false;
+    if (what === '-') {
+      alertUser('Tamam, iki hafta sonra yine sorarım.');
+      return persist(notYet(personal.current, due.hinge, now), false);
+    }
+    // It is theirs, said with a press: it stands among their days in the same words, and what it changes is read from there.
+    const side = what === '1' ? 1 : 0, name = due.pick[side][1], was = ended(personal.current, due.hinge, side, now, heldOf(personal.current, now, due.hinge, side));
+    alertUser('Not ettim, önündeki ayları buna göre yeniden kuruyorum.');
+    return persist(addBatch(was, [{ id: 'u-' + uid(), title: 'Günlük · ' + new Date().toLocaleDateString('tr-TR'), kind: 'journal', text: `${due.text} ${name}.`, src: 'El ile', at: new Date().toISOString(), links: [me], analysis: 'done', read: READER, autoTitle: true }]), false);
+  }
   /** Asked since the desk was opened: one that is being answered may have left the list by the time the answer is there. */
   const asked = useRef(new Map<string, Ask & { item?: string }>());
   for (const a of asks) asked.current.set(a.id, a);
@@ -772,12 +790,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   function reply(id: string, said: string, src: Item['src']) {
     const a = asks.find((x) => x.id === id) ?? asked.current.get(id);
     if (!a || !said.trim()) return false;
-    if (a.pick) {
+    if (a.pick && !a.id.startsWith(OWED)) {
       const who = firm && which(firm, own, items.find((n) => n.id === a.item)?.title ?? '', said);
       return !!who && !!a.item && meanFor(a.item, who);
     }
     const text = answered(a.text, said),
-      ok = !a.item || personal.current.items.find((n) => n.id === a.item)?.story ? tellStory(text, src, true) : saveDiary(text, src);
+      ok = !a.id.startsWith(OWED) && (!a.item || personal.current.items.find((n) => n.id === a.item)?.story) ? tellStory(text, src, true) : saveDiary(text, src);
     if (ok) persist({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.' + id]: Date.now() } }, false);
     return ok;
   }
@@ -927,7 +945,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 </div>
                 <button className="nBody" onClick={() => detail(target)}>
                   <small>
-                    {a.label} · {shortDate(a.at)}
+                    {[a.label, shortDate(a.at)].filter(Boolean).join(' · ')}
                   </small>
                   <strong>{a.title}</strong>
                   <span>{a.detail}</span>
@@ -971,7 +989,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return (
       <div className="inside">
         <div className="flexLine">
-          <small className="warm">{n.id === me ? 'Kişisel profil' : kinds[n.kind] + ' · ' + n.src}</small>
+          <small className="warm">{n.id === me ? 'Kişisel profil' : [kinds[shelfOf(n)], broughtBy(n)].filter(Boolean).join(' · ')}</small>
           {n.id !== me && (
             <button className="end" title="Kaydet" onClick={() => toggleSave(n.id)}>
               <Bookmark fill={p.saved.includes(n.id) ? 'currentColor' : 'none'} />
@@ -1136,7 +1154,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             asks={asks}
                   later={later}
             hush={(id) => persist({ ...p, deaf: { ...p.deaf, ['soru.' + id]: Date.now() } })}
-            choose={(a, who) => a.item && meanFor(a.item, who)}
+            choose={press}
             amend={(l, to) => persist(amend(personal.current, l, to), false)}
             rename={(id, name) => persist(rename(personal.current, id, name), false)}
             drop={(id) => persist(drop(personal.current, id), false)}
@@ -1571,7 +1589,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             </div>
           </div>
           <div key={page} className={'deskView view-' + page}>
-            {compact && page === 'graph' && mind.ahead?.state.line && !rightOpen && !left && (
+            {compact && page === 'graph' && gone_ && !rightOpen && !left && (
+              <div className="nowStrip">
+                <b>{gone_.text}</b>
+                <div className="youPick">{gone_.pick.map(([what, label]) => <button key={what} className="subtle" onClick={() => press(gone_, what)}>{label}</button>)}</div>
+              </div>
+            )}
+            {compact && page === 'graph' && !gone_ && mind.ahead?.state.line && !rightOpen && !left && (
               <button className="nowStrip" onClick={() => panel('now')}>
                 <b>{wall ? (wall.plan === 'free' ? 'Ücretsiz anlatışların bitti.' : 'Bu ayki kredin bitti.') : mind.ahead.state.line}</b>
                 <span>
@@ -1714,6 +1738,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     // It is only opened there; nothing is listened to before they press.
                     if (!asks.find((a) => a.id === id)?.pick && !mic.active && !mic.busy) setAt(`soru.${id}`);
                   }}
+                  choose={press}
                   watch={(w) => {
                     want(w);
                     weigh('');

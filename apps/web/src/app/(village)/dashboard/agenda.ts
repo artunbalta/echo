@@ -22,6 +22,8 @@ const bag = (s: string, off: string[] = []) => { const no = new Set(off.flatMap(
 const time = (n: Pick<Item, 'at'>) => Date.parse(n.at) || 0, midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0), sameDay = (a: number, b: number) => midnight(a) === midnight(b);
 const CLINIC = /\b(tahlil|muayene|ameliyat|sinav|vize|doktor|disci|randevu)\w*/;
 const near = (a: string[], b: string[]) => { const hit = a.filter((x) => b.some((y) => x === y || (x.length > 3 && y.length > 3 && x.slice(0, 4) === y.slice(0, 4)))).length; return a.length && b.length ? hit / Math.min(a.length, b.length) : 0; };
+/** "Ocak ortasında konuşacağız", and then the fifteenth is named: the day falls in the time that was said (C175). A dinner with the same one is still a dinner. */
+const TABLE = /\b(yemek|yemeg|kahvalti|dogum gunu|kutlama|parti|dugun|konser|sinema|tiyatro|mac|tatil|gezi)/, within = (r: Item, p: Plan) => { const w = r.kind === 'meetings' && p.sort === 'gorusme' && r.loose && !r.day && p.at !== undefined ? when(r.loose, time(r)) : undefined; if (!w || TABLE.test(clean(r.title)) !== TABLE.test(clean(p.title))) return false; const a = new Date(w.at), b = new Date(p.at!); return a.getDate() === 1 ? a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() : Math.abs(+a - +b) < 6 * DAY; };
 const person = (a: string, b: string) => { const x = clean(a), y = clean(b); return x === y || x.startsWith(y + ' ') || y.startsWith(x + ' '); };
 
 /** Whether what is said now is what is already written down. */
@@ -32,7 +34,8 @@ function same(r: Item, p: Plan, page: number): boolean {
   // Its day went by: the next one of the kind is another one.
   if (r.day && time(r) < page - 1.5 * DAY && !day) return false;
   if (day) return both || alike >= 0.5 || (!!r.clock && !!p.clock && time(r) === p.at);
-  return r.state === 'olacak' && ((alike >= 0.6 && (both || !r.who?.length || !p.who.length)) || (both && !dated && !bag(p.title, people).length));
+  // It was just settled by this very page, which then names it once more (C175).
+  return (r.state === 'olacak' || (r.state === p.state && r.over === page)) && ((alike >= 0.6 && (both || !r.who?.length || !p.who.length)) || (both && !dated && !bag(p.title, people).length) || (both && r.state === 'olacak' && within(r, p)));
 }
 /** Everything the pages put on the calendar and on the shelves, made from them anew. What the person put right on a record by hand stands. */
 export function fill(p: Profile): Profile {
@@ -86,7 +89,7 @@ export type Found = { plans: { sort: Sort; title: string; quote: string; when: s
 export function dated(f: Found, at: number, open: Open[]): { plans: Plan[]; news: News[] } {
   const on = (said: string, back: boolean, quote: string) => { const w = said ? whenIn(said, quote, at, back, f.plans.filter((p) => p.quote === quote && p.when).length < 2) : undefined; return !w ? (said ? { loose: said } : {}) : w.day ? { at: w.at, ...(w.clock ? { clock: true as const } : {}) } : { loose: said }; };
   // Without anybody in it, or with a doctor or an examiner in it, it is a day and not a meeting.
-  const plans = f.plans.map(({ when: said, ...p }): Plan => { const sort = p.sort === 'gorusme' && (!p.who.length || CLINIC.test(clean(p.title))) ? 'takvim' : p.sort, back = p.state === 'oldu', t: { at?: number; clock?: true; loose?: string } = on(said, back, p.quote), day = sort === 'gorusme' && back && t.at === undefined ? { at: midnight(at) + DAY / 2 } : t; return { ...p, sort, ...(sort === 'karar' || (sort === 'hedef' && day.at !== undefined && day.at - at < 7 * DAY) ? {} : day) }; });
+  const plans = f.plans.map(({ when: said, ...p }): Plan => { const sort = p.sort === 'gorusme' && (!p.who.length || CLINIC.test(clean(p.title))) ? 'takvim' : p.sort, back = p.state === 'oldu', t: { at?: number; clock?: true; loose?: string } = on(said, back, p.quote), day = p.sort === 'gorusme' && back && t.at === undefined ? { at: midnight(at) + DAY / 2 } : t; return { ...p, sort, ...(sort === 'karar' || (sort === 'hedef' && day.at !== undefined && day.at - at < 7 * DAY) ? {} : day) }; });
   const news = f.news.flatMap(({ of, when: said, ...n }): News[] => {
     const o = open[of]; if (!o) return []; const t: { at?: number; clock?: true; loose?: string } = n.state === 'ertelendi' ? on(said, false, n.quote) : {}, row = { ...n, of: o.ids, about: o.about, ...(t.at !== undefined ? { at: t.at, ...(t.clock ? { clock: true as const } : {}) } : {}) };
     // It stands on that day already: nothing was put off.
@@ -120,5 +123,7 @@ export const timed = (n: Item, now: number) => (n.filled && !n.day ? n.loose ?? 
 /** The days ahead, in order, from what was told and from the calendars connected. */
 export const ahead = (p: Profile, now: number, days = 400) => p.items.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && (!n.filled || (n.day && n.state === 'olacak')) && time(n) >= (n.clock || !n.filled ? now - 36e5 : midnight(now)) && time(n) < now + days * DAY).sort((a, b) => time(a) - time(b));
 /** One record put right by hand, or taken off. */
+/** What a shelf has still to come, and what of it has no day yet: the page and the number beside its name in the list are the same (C175). */
+export const standing = (p: Profile, kind: Kind, now: number): { mine: Item[]; next: Item[]; loose: Item[] } => { const dated = kind === 'events' || kind === 'meetings', mine = p.items.filter((x) => (kind === 'events' ? x.kind === 'events' || x.kind === 'meetings' : x.kind === kind)); return { mine, next: dated ? ahead(p, now).filter((x) => mine.includes(x)) : mine.filter((x) => !x.over), loose: dated ? mine.filter((x) => x.filled && !x.day && x.state === 'olacak') : [] }; };
 export const mend = (p: Profile, id: string, to: { title?: string; at?: number }): Profile => ({ ...p, items: p.items.map((n) => (n.id === id ? { ...n, named: true, ...(to.title?.trim() ? { title: to.title.trim().slice(0, 120) } : {}), ...(to.at ? { at: new Date(to.at).toISOString(), moved: true, day: true, clock: true } : {}) } : n)) });
 export const strike = (p: Profile, id: string): Profile => ({ ...p, deaf: { ...p.deaf, ['plan.' + id]: Date.now() }, items: p.items.filter((n) => n.id !== id) });

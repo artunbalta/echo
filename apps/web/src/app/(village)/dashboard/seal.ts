@@ -5,6 +5,7 @@
  */
 import { bits, breathe, clean, DOES } from './hear';
 import type { Item, Profile, Seal } from './memory';
+import { when as whenever } from './when';
 
 const DAY = 864e5;
 /** Of people who meant to do a thing, how many did: 54 of 100 in the largest count of it (Rhodes & de Bruijn 2013). It is all a stranger has. */
@@ -25,6 +26,9 @@ const FILL = new Set('ben bana beni benim bir bu su o ve de da ki mi ile icin am
 export const root = (s: string) => { const x = s.replace(/^(gid|ed|tad)$/, (m) => ({ gid: 'git', ed: 'et', tad: 'tat' })[m]!).replace(/(?<=\w{2})[iu]$/, ''); return x.slice(0, 6); }, stem = (w: string) => w.slice(0, 5), bag = (t: string) => t.split(' ').filter((w) => w.length > 2 && !FILL.has(w)).map(stem);
 const actOf = (t: string) => DOES.find(([, r]) => r.test(t))?.[0];
 
+/** "I have to do the load test, the lab is free in the first week of February": the time said beside it is its time, where that is later than a fortnight and not a season away (C175). */
+const MONTH = /\b(oca[kg]|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|arali[kg])/;
+const beside = (s: string, at: number, far: number): number | undefined => { for (const c of s.split(/[,;]\s+/)) { const t = clean(c), w = MONTH.test(t) ? whenever(c, at) : undefined; if (!w) continue; const d = new Date(w.at), end = w.day ? w.at : /\bilk hafta/.test(t) ? w.at + 7 * DAY : +new Date(d.getFullYear(), d.getMonth() + 1, 0, 12); if (end > at + far * DAY && end < at + 75 * DAY) return end; } };
 export type Word = Pick<Seal, 'text' | 'due' | 'verb' | 'words' | 'act'>;
 /** What is promised in a page. `far` is how long a promise without a day is given. */
 export function promises(text: string, at: number, far = 14): Word[] {
@@ -36,8 +40,8 @@ export function promises(text: string, at: number, far = 14): Word[] {
     if (k < 0) { const g = GOING.exec(w[last]); if (g && /\b(yarin|haftaya|hafta ?sonu|bu aksam|pazartesi|sali|carsamba|persembe|cuma|cumartesi)\b/.test(t) && /^(gid|basl|bul|bulus|gorus|cik|kos|calis|yap|git)\w*$/.test(g[1])) { k = last; verb = g[1].replace(/^basl$/, 'basla'); } }
     if (k < 0) continue; verb = root(verb.replace(/y$/, '')); // "It ends in June, I have to sort it out": what "it" is stands in the words before.
     const loose = !!lead && (/^(onu|bunu|ona|buna|onlari|onun)\b/.test(t) || !bag(w.slice(0, k).join(' ')).length), words = [...new Set(bag((loose ? clean(lead) + ' ' : '') + w.slice(0, k).join(' ')))]; if (STILL.test(verb) || (!words.length && /^(yap|et|git|al|ver|gel|cik)$/.test(verb))) continue;
-    const when = SOON.find(([r]) => r.test(t)); today = /\b(pazartesi|sali|carsamba|persembe|cuma)(?:ye|ya)?\b/.exec(t)?.[1] ?? ''; const days = when ? when[1](day) : far, act = actOf(t);
-    out.push({ text: short(loose ? lead.replace(/[.!?…]+$/, '') + ', ' + raw : raw), due: at + days * DAY, verb, words, ...(act ? { act } : {}) });
+    const near = (x: string) => SOON.find(([r]) => r.test(x)), of = near(t) || !loose ? t : clean(lead), when = near(of); today = /\b(pazartesi|sali|carsamba|persembe|cuma)(?:ye|ya)?\b/.exec(of)?.[1] ?? ''; const days = when ? when[1](day) : far, act = actOf(t);
+    out.push({ text: short(loose ? lead.replace(/[.!?…]+$/, '') + ', ' + raw : raw), due: when ? at + days * DAY : beside(b.raw, at, far) ?? at + days * DAY, verb, words, ...(act ? { act } : {}) });
   }
   return out;
 }

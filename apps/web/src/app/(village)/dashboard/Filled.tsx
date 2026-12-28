@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ChevronRight, Trash2 } from 'lucide-react';
-import { ahead, timed } from './agenda';
-import { kinds, type Item, type Kind, type Profile } from './memory';
+import { standing, timed } from './agenda';
+import { kinds, piece, type Item, type Kind, type Profile } from './memory';
 
 /** What is said where there is nothing yet: what to tell, and not what to fill in. */
 const NONE: Partial<Record<Kind, string>> = {
@@ -20,7 +20,7 @@ function Line({ n, now, open }: { n: Item; now: number; open: (n: Item) => void 
       {dated && <time>{timed(n, now) || 'Günü belli değil'}</time>}
       <span>
         <strong>{n.title}</strong>
-        <small>{n.result ? (n.state === 'olmadi' ? 'Olmadı. ' : '') + '“' + n.result + '”' : [n.who?.join(', '), n.loose && !dated ? n.loose : '', !dated && times > 1 ? times + ' kez anlattın' : ''].filter(Boolean).join(' · ') || (n.filled ? '“' + n.text + '”' : n.text)}</small>
+        <small>{n.result ? (n.state === 'olmadi' ? 'Olmadı. ' : '') + '“' + n.result + '”' : [n.who?.join(', '), n.loose && !dated ? n.loose : '', !dated && times > 1 ? times + ' kez anlattın' : ''].filter(Boolean).join(' · ') || (n.filled ? '“' + piece(n.text, n.title) + '”' : n.text)}</small>
       </span>
       <ChevronRight />
     </button>
@@ -28,8 +28,8 @@ function Line({ n, now, open }: { n: Item; now: number; open: (n: Item) => void 
 }
 /** The calendar, the meetings, the goals, the decisions and the ideas: written by the desk, only read here. */
 export function Agenda({ kind, p, now, open, connect }: { kind: Kind; p: Profile; now: number; open: (n: Item) => void; connect: () => void }) {
-  const [n, more] = useState(12), dated = kind === 'events' || kind === 'meetings', mine = p.items.filter((x) => (kind === 'events' ? x.kind === 'events' || x.kind === 'meetings' : x.kind === kind));
-  const next = dated ? ahead(p, now).filter((x) => mine.includes(x)) : mine.filter((x) => !x.over).sort((a, b) => last(b) - last(a)), loose = dated ? mine.filter((x) => x.filled && !x.day && x.state === 'olacak') : [], past = mine.filter((x) => !next.includes(x) && !loose.includes(x)).sort((a, b) => at(b) - at(a));
+  const [n, more] = useState(12), dated = kind === 'events' || kind === 'meetings', { mine, loose, ...rows } = standing(p, kind, now);
+  const next = dated ? rows.next : rows.next.sort((a, b) => last(b) - last(a)), past = mine.filter((x) => !next.includes(x) && !loose.includes(x)).sort((a, b) => at(b) - at(a));
   return (
     <div className="sheet agenda">
       <h1>

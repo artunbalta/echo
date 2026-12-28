@@ -111,8 +111,8 @@ export default async function Page() {
           </p>
           <p>
             {t(
-              'To be understood, what you tell and the questions you ask it are sent to Anthropic, whose model reads them and sends back what is in them. By its terms for businesses it does not learn from what we send. The same model also reads all of it together, to find what is still open in your life and to write the months ahead of you. The map, how likely each world is and the suggestions are worked out in your own browser.',
-              'Anlaşılması için anlattığın ve sorduğun soru Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Aynı model, hayatında neyin ucu açık bulmak ve önündeki ayları yazmak için hepsini bir arada da okur. Harita, dünyalarının ne kadar olası olduğu ve öneriler kendi tarayıcında hesaplanır.',
+              'To be understood, what you tell and the questions you ask it are sent to Anthropic, whose model reads them and sends back what is in them. By its terms for businesses it does not learn from what we send. The same model also reads all of it together, to find what is still open in your life, to write the months ahead of you and to answer what you ask. The map, how likely each world is and the suggestions are worked out in your own browser.',
+              'Anlaşılması için anlattığın ve sorduğun soru Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Aynı model, hayatında neyin ucu açık bulmak, önündeki ayları yazmak ve sorduğunu cevaplamak için hepsini bir arada da okur. Harita, dünyalarının ne kadar olası olduğu ve öneriler kendi tarayıcında hesaplanır.',
             )}
           </p>
           <p id="voice">

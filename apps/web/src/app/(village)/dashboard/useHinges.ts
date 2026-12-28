@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ahead, before, lines, monthsFrom, settle, stale, toldOf, unlived, type Found, type Life } from './hinges';
+import { asked, raised, standing } from './asks';
 import type { Profile } from './memory';
-import { askReader, reads } from './nearby';
+import { askReader, nearby, reads } from './nearby';
 import { heldOf } from './worlds';
 
 /** `bos`: nothing was told, so there is no world to show. `okuyor`: it is being read. `az`: it was read, and nothing in it is open. `yok`: nobody reads here. `olmadi`: it was tried and did not come through. */
@@ -21,7 +22,9 @@ export function useHinges(p: Profile, on: boolean, busy: boolean, latest: () => 
       if (stale(at, all, Date.now())) {
         // The same words are not sent over and over where nothing comes back of them.
         const t = (tries.current.get(all.of) ?? 0) + 1; tries.current.set(all.of, t); if (t > 3) throw Error('yol');
-        const found = await ask<Found>('yol', { text: all.text, today: day, open: before(at) }); if (ctl.signal.aborted) return; const now = latest(); keep({ ...now, hinges: settle(now, found, all, Date.now(), (id, side) => heldOf(now, Date.now(), id, side)) });
+        const stand = standing(at), found = await ask<Found>('yol', { text: all.text, today: day, open: before(at), ...(nearby() ? {} : { stand: stand.map((a) => a.text), asked: asked(at.items).slice(-60) }) }); if (ctl.signal.aborted) return; const now = latest(), read = { ...now, hinges: settle(now, found, all, Date.now(), (id, side) => heldOf(now, Date.now(), id, side)) };
+        // Whoever has read all of it knows best what is missing. The small model of one's own computer is asked that page by page (C175).
+        keep(nearby() ? read : raised(read, (found.asks ?? []).map((a) => ({ text: a.text, why: a.why, page: all.at[a.said - 1]?.page })), (found.answered ?? []).flatMap((n) => stand[n - 1]?.id ?? []), Date.now()));
       }
       const then = latest(); if (!then.hinges || !unlived(then, Date.now())) return void fail('');
       const text = toldOf(then); if (!text) return; const months = monthsFrom(Date.now()), life = await ask<Life>('ay', { text: text.text, today: day, months, open: lines(then.hinges.list) }); if (ctl.signal.aborted) return;

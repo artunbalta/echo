@@ -1,5 +1,6 @@
 import { Play, X } from 'lucide-react';
 import type { Hinge } from './hinges';
+import { piece } from './memory';
 import { holds, whenOf, type Weighed } from './worlds';
 
 const WHOSE: Record<Hinge['by'], string> = { ben: 'karar senin', baska: '', kismet: '' };
@@ -21,7 +22,7 @@ export function Opens({ list, show, watch, deaf, few }: { list: Weighed[]; /** O
             <small>{[whenOf(h.when), WHOSE[h.by]].filter(Boolean).join(' · ')}</small>
             <strong>{v.sure}: {v.name}</strong>
             {h.why && <p>{h.why}</p>}
-            {q && <button className="heard" onClick={() => show(q.page)} title="Yazıyı aç">“{q.quote.length > 120 ? q.quote.slice(0, 118).replace(/\s\S*$/, '') + '…' : q.quote.replace(/[.]$/, '')}”</button>}
+            {q && <button className="heard" onClick={() => show(q.page)} title="Yazıyı aç">“{piece(q.quote, h.ask + ' ' + h.a.name + ' ' + h.b.name, 120)}”</button>}
             {h.first && <dl><dt>Önce</dt><dd>{h.first}</dd></dl>}
             {watch && <button className="nLink" onClick={() => watch(h.id)}><Play /> Dünyanda izle</button>}
           </article>

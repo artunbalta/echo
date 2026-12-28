@@ -304,7 +304,8 @@ async function book(p: Profile, entry: Item, jobs: string[] | undefined, signal:
 async function wonder(p: Profile, entry: Item, text: string, on: boolean, u: Understood, signal: AbortSignal): Promise<{ asks: Ask[]; closed: string[] } | null> {
   if (!reads()) return null; const old = asked(p.items.map((n) => (n.id === entry.id && !on ? { ...n, asks: settled(p, n) } : n))), open = standing(p, Infinity).filter((a) => on || a.item !== entry.id), live = u.homes?.find((h) => h.who === 'ben')?.place, asks: Ask[] = [], closed: string[] = [], own = reunions(u, text);
   const facts = [live ? `ben: şimdi ${live}.` : '', ...met(p, { ...entry, autoLinks: [] }).slice(0, 50).map((n) => { const w = whois(p, n), h = u.homes?.find((x) => x.who === n)?.place; return w || h ? `${n}: ${[w, h && 'şimdi ' + h].filter(Boolean).join('; ')}.` : ''; })].filter(Boolean).map((f) => f.slice(0, 200));
-  for (let rest = text.trim(); rest; ) {
+  // Signed in, what is missing is said by the reader of all of it, with the months (C175): here only what comes back by itself is put.
+  for (let rest = nearby() ? text.trim() : ''; rest; ) {
     const end = rest.length <= 8500 ? rest.length : Math.max(rest.slice(0, 8500).lastIndexOf('. ') + 1, 5000), part = rest.slice(0, end); rest = rest.slice(end).trim();
     const r = await askReader('sor', { text: part, facts, before: [...old, ...asks.map((o) => o.text)], first: own.splice(0), open: open.map(({ id, text }) => ({ id, text })), today: new Date(Date.parse(entry.at) || Date.now()).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) }, signal), got = (await r.json()) as { asks: { id?: string; text: string; why: string; due?: { of: string; month: string }; waits?: boolean }[]; closed: string[] }; if (!r.ok || !Array.isArray(got.asks) || !Array.isArray(got.closed)) throw Error('sor'); asks.push(...posed(got.asks, Date.now())); closed.push(...got.closed);
   }
@@ -335,19 +336,20 @@ export async function read(now: () => Profile, id: string, signal: AbortSignal, 
       const b = await book(now(), entry, on ? jobs : undefined, signal, so).catch(() => undefined), e = at(); if (!b || signal.aborted || !e || e.text !== entry.text) return b !== undefined;
       const had = on ? { plans: (e.plans ?? []).filter((x) => !jobs.some((j) => j.includes(x.quote))), news: e.news ?? [], hours: (e.hours ?? []).filter((x) => !jobs.some((j) => j.includes(x.quote))) } : { plans: [], news: [], hours: [] }; put({ ...now(), items: now().items.map((n) => (n.id === id ? { ...n, plans: [...had.plans, ...b.plans], news: [...had.news, ...b.news], ...(entry.story ? {} : { hours: [...had.hours, ...b.hours] }) } : n)) }); return true;
     };
-    const wrote = await write(); if (signal.aborted) return;
+    // Neither needs the other, unless a firm's names are put right by what is planned; the one model of one's own computer takes them in turn (C175).
+    const writing = write(); if (nearby() || firm) await writing; if (signal.aborted) return;
     for (const job of jobs) {
       const c = clear(job), read = await comprehend(c.text, signal, known, (u) => { if (again) return; const m = merge(all, plain(u, c.back)); save({ things: m.things, ties: [...m.ties, ...quick.ties] }, false); }, other ? '' : self, (n) => [whois(now(), n), work.get(n)].filter(Boolean).join('; '), live, !entry.story), more = read && plain(read, c.back);
       // No reader stands beside this page: what the rules see is all there is.
       if (!more) { save(dwell(quick), true); const p = now(); return put({ ...p, items: p.items.map((n) => (n.id === id ? { ...n, read: 0 } : n)) }); } all = merge(all, more); homes = [...homes.filter((h) => !more.homes?.some((x) => x.who === h.who)), ...(more.homes ?? [])]; Object.assign(seats, more.seats);
     }
-    if (!wrote) await write();
+    if (!(await writing)) await write(); if (signal.aborted) return;
     // Going somewhere for a day is not living there: where they live comes from their story.
     if (live) homes = [{ who: 'ben', place: live, why: '' }, ...homes.filter((h) => h.who !== 'ben')]; else if (!entry.story) homes = homes.filter((h) => h.who !== 'ben');
     const whole = dwell({ things: all.things, ties: [...all.ties, ...among(all, quick)] }, homes, seats); if (!again) save(whole, false);
     // What was open before stays so until they answer it or put it away; a page added to asks only of what is new in it.
     const e = at(), left = e && (await wonder(now(), e, so.fix(jobs.join('\n')), on, { ...whole, homes, seats }, signal).catch(() => null)); if (signal.aborted) return;
-    if (left) { const p = now(); put({ ...p, deaf: { ...p.deaf, ...Object.fromEntries(left.closed.map((c) => ['soru.' + c, Date.now()])) }, items: p.items.map((n) => (n.id === id ? { ...n, asks: [...(on ? (n.asks ?? []) : settled(p, n)), ...left.asks] } : n)) }); }
+    if (left) { const p = now(); put({ ...p, deaf: { ...p.deaf, ...Object.fromEntries(left.closed.map((c) => ['soru.' + c, Date.now()])) }, items: p.items.map((n) => (n.id === id ? { ...n, asks: [...(on || !nearby() ? (n.asks ?? []) : settled(p, n)), ...left.asks] } : n)) }); }
     save(whole, true);
   } catch (x) {
     const e = at(); if (signal.aborted || !e) return; const spent = x instanceof Spent ? { waits: true as const } : {};

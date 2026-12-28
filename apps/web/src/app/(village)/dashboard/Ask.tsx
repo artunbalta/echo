@@ -3,9 +3,11 @@ import { ChevronRight } from 'lucide-react';
 import { about as inFirm, type Company } from '@/lib/desk/people';
 import { Words } from './Firm';
 import { kinds, lower, type Item, type Profile } from './memory';
-import { askReader, reads } from './nearby';
+import { askReader, nearby, reads } from './nearby';
 import { vocabulary } from './card';
 import { Say } from './Say';
+import { timed } from './agenda';
+import { question, type Full } from './answered';
 import { ask, memory, type Told } from './told';
 
 const MON = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GAMES = 'Oyun seçimlerim', day = (at: string, now: number) => { const [y, m, d] = at.split('-').map(Number); return `${d} ${MON[m - 1]}${y === new Date(now).getFullYear() ? '' : ' ' + y}`; }, cut = (s: string) => (s.length > 260 ? s.slice(0, 258).replace(/\s\S*$/, '') + '…' : s);
@@ -26,14 +28,26 @@ function useHeard(q: string): Heard | undefined {
   }, [q]);
   return known.has(q) ? known.get(q) : got?.q === q ? got.h : undefined;
 }
+const found = new Map<string, Full>(), /** The model on one's own computer has to be opened first. */ PATIENCE = () => (nearby() ? 75_000 : 20_000);
+/** Answered out of everything they told, by whoever reads for them (C175). `undefined` while it is looked for, `null` where nobody reads or it did not come: the words of the question then do. */
+function useFull(q: string, p: Profile, now: number): Full | null | undefined {
+  const key = q && q + '\n' + p.items.length + '\n' + p.items.reduce((s, n) => (n.derived ? s : s + n.text.length), 0), [got, set] = useState<{ key: string; full: Full | null } | null>(null);
+  useEffect(() => {
+    if (!key || found.has(key)) return; const put = (full: Full | null) => set({ key, full }), sent = reads() ? question(p, q, now) : null; if (!sent) return put(null);
+    const stop = new AbortController(), late = setTimeout(() => { put(null); stop.abort(); }, PATIENCE());
+    void askReader('cevap', sent.body, stop.signal).then((r) => (r.ok ? r.json() : null)).then((x) => { if (stop.signal.aborted) return; const full = x && sent.read(x); if (full) found.set(key, full); put(full || null); }).catch(() => { if (!stop.signal.aborted) put(null); }).finally(() => clearTimeout(late));
+    return () => { clearTimeout(late); stop.abort(); };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return !key ? undefined : found.get(key) ?? (got?.key === key ? got.full : undefined);
+}
 /** Asked of what they told: their own sentence, and the day they said it (C162). */
 export function Asking({ p, firm, own, now, text, type, sent, send, detail, metrics, Row }: { p: Profile; firm: Company | null; own: string; now: number; text: string; type: (s: string) => void; sent: string; send: (s: string) => void; detail: (n: Item) => void; metrics: () => void; Row: (x: { n: Item; onClick: () => void }) => React.ReactNode }) {
-  const heard = useHeard(sent === GAMES ? '' : sent), m = useMemo(() => memory(p), [p]), got = useMemo(() => (sent && sent !== GAMES && heard !== undefined ? ask(m, sent, now, heard) : null), [m, sent, now, heard]), there = firm && sent ? inFirm(firm, own, sent) : [], played = p.items.filter((n) => n.kind === 'plays' && n.choice !== undefined);
+  const full = useFull(sent === GAMES ? '' : sent, p, now), heard = useHeard(sent === GAMES || full !== null ? '' : sent), m = useMemo(() => memory(p), [p]), got = useMemo(() => (sent && sent !== GAMES && full === null && heard !== undefined ? ask(m, sent, now, heard) : null), [m, sent, now, heard, full]), there = firm && sent ? inFirm(firm, own, sent) : [], played = p.items.filter((n) => n.kind === 'plays' && n.choice !== undefined);
   const more = useMemo(() => (got ? records(p.items, sent, new Set([got.first, ...got.beside, ...got.before, ...got.near].flatMap((x) => (x ? [x.id] : [])))) : []), [got, p, sent]), mate = firm?.people.find((x) => x.id !== own)?.name.split(' ')[0];
   const line = (x: Told) => { const n = p.items.find((i) => i.id === x.id); return <button className="heard" key={x.id + x.text} title="Yazıyı aç" onClick={() => n && detail(n)}>“{cut(x.text.replace(/[.]$/, ''))}”<small>{day(x.at, now)}</small></button>; };
   return (
     <div className="inside asked">
-      <p>Anlattıklarını sor: “Martta nerede çalışıyordum?” Kendi cümlenle cevap veririm.{mate && ` Şirketten birini de sorabilirsin: “${mate} ne yapıyor?”`}</p>
+      <p>Anlattığın her şeyi sor: “Bu hafta neyim var?”, “Martta nerede çalışıyordum?”{mate && ` Şirketten birini de sorabilirsin: “${mate} ne yapıyor?”`}</p>
       <form className="askForm" onSubmit={(e) => { e.preventDefault(); send(text.trim()); }}>
         <input autoFocus value={text} onChange={(e) => type(e.target.value)} placeholder="Kim, nerede, ne zaman…" />
         <Say done={(s) => { type(s); send(s); }} names={() => vocabulary(p)} />
@@ -45,7 +59,16 @@ export function Asking({ p, firm, own, now, text, type, sent, send, detail, metr
           {x.words.length ? <Words words={x.words} c={firm} now={now} /> : <p>Şirkete henüz bir şey söylememiş.</p>}
         </section>
       ))}
-      {sent && sent !== GAMES && !got && <p>Bakıyorum…</p>}
+      {sent && sent !== GAMES && !got && !full && <p>Bakıyorum…</p>}
+      {full && sent !== GAMES && (
+        <section className="answer" aria-live="polite">
+          <h3>{sent}</h3>
+          {full.say ? <p className="said">{full.say}</p> : !there.length && <p>Bunu anlattığını bulamadım.</p>}
+          {!full.say && full.lines.length > 0 && <h4>Yakın olanlar</h4>}
+          {full.lines.map(line)}
+          {full.rows.map((n) => <button className="heard" key={n.id} onClick={() => detail(n)}>{n.title}<small>{timed(n, now)}</small></button>)}
+        </section>
+      )}
       {got && (
         <section className="answer" aria-live="polite">
           <h3>{sent}</h3>

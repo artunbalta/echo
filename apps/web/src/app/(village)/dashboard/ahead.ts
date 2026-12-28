@@ -50,6 +50,8 @@ function hold(m: Map<Wish, Thought>, w: Said, n: Item) {
 /** What is said often and lately comes first. */
 const weight = (t: Thought, now: number) => t.said.reduce((s, x) => s + 0.5 ** ((now - x.at) / (45 * DAY)), 0);
 
+/** What does everybody good is no advice for this one, and nobody is sent for a walk with somebody they met once: only what their own days said is held out to them (C175). */
+export const theirs = (a: Advice | undefined, close: string[]) => (a && !/^Çoğu insana/.test(a.why) && (!a.who || close.includes(a.who)) ? a : undefined);
 function how(diary: Item[], people: string[], now: number): { state: State; hint?: Advice; quiet?: Advice; undone?: Advice } {
   const none = { days: diary.length, line: '', why: [], curve: [], close: [], lifts: [], share: 0, week: 0 }; if (!diary.length) return { state: none };
   const start = when(diary[0]), on = (t: number) => Math.floor((t - start) / DAY) + 1, m = new Memory({ city: '', people: people.map((name) => ({ name, role: 'arkadas' })), places: [], acts: [] }), byDay = new Map<number, string>(); for (const n of diary) byDay.set(on(when(n)), (byDay.get(on(when(n))) ?? '') + ' ' + n.text);
@@ -65,11 +67,12 @@ function how(diary: Item[], people: string[], now: number): { state: State; hint
   // A good fortnight after a better one is still good: a fall has to end somewhere low, and a rise to begin there.
   s.line = rows.length < 3 ? 'Seni yeni tanıyorum.' : gone > 21 ? 'Bir süredir yazmıyorsun.' : step < -0.6 && mood < 3.5 ? 'Bir düşüştesin.' : step > 0.6 && before! < 3.4 ? 'Toparlıyorsun.' : mood >= 3.7 ? 'İyi durumdasın.' : mood >= 2.7 ? 'Ne iyi ne kötü, ortadasın.' : 'Zor bir dönemdesin.';
   if (rows.length >= 3) {
-    s.why.push('Son ' + late.length + ' yazında keyfin 5 üzerinden ' + one(mood) + (before === undefined ? '.' : Math.abs(step) < 0.15 ? ', her zamanki yerinde.' : ', öncesinde ' + one(before) + ' idi.'));
+    // Said in words and only where it moved; the line above it is drawn (C175).
+    if (Math.abs(step) >= 0.3) s.why.push('Son yazdıklarında keyfin öncekinden ' + (step > 0 ? 'iyi.' : 'düşük.'));
     if (nights > 1) s.why.push('Son iki haftada ' + nights + ' kez geç saate kadar çalıştın.');
     const best = lifts.find((x) => x.lift > 0.12 && x.act !== 'gec'), worst = lifts.findLast((x) => x.lift < -0.12); if (best) s.why.push('Sana en iyi gelen: ' + ACTS[best.act] + '.' + (worst && !(nights > 1 && worst.act === 'gec') ? ' Seni düşüren: ' + ACTS[worst.act] + '.' : ''));
   } else if (!rows.length || rows.length < 3) s.why.push('Birkaç gün daha yazınca nasıl gittiğini söyleyeceğim.');
-  return { state: s, hint: rows.length > 3 ? (m.advise(today) ?? undefined) : undefined, quiet: quiet?.about === 'sessiz' ? quiet : undefined, undone: m.remind(today) ?? undefined };
+  return { state: s, hint: rows.length > 3 ? theirs(m.advise(today) ?? undefined, close.map((c) => c.name)) : undefined, quiet: quiet?.about === 'sessiz' ? quiet : undefined, undone: m.remind(today) ?? undefined };
 }
 
 // ── living it ─────────────────────────────────────────────────────────────────────────

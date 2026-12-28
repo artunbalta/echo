@@ -7,7 +7,7 @@ import { plainly, seat, spot, type Home, type Spot } from './atlas';
 import { after, asksWhen, known, line, near, said, type Due } from './due';
 import type { Item, Profile } from './memory';
 import { when } from './when';
-export type Ask = { id: string; text: string; why: string; at: number; /** Not before then: what it asks after has yet to happen. */ from?: number; /** What it asks after is made known then (C170). */ due?: Due; /** Somebody else decides it and makes it known. */ waits?: true; /** Where there are only so many answers, they are pressed: what each stands for, and how it reads. */ pick?: [string, string][] };
+export type Ask = { id: string; text: string; why: string; at: number; /** Not before then: what it asks after has yet to happen. */ from?: number; /** What it asks after is made known then (C170). */ due?: Due; /** Somebody else decides it and makes it known. */ waits?: true; /** Where there are only so many answers, they are pressed: what each stands for, and how it reads. */ pick?: [string, string][]; /** Asked by whoever has read all of it, and not page by page (C175). */ whole?: true };
 /** `who` is whom it is about, so that nobody is asked about twice. */
 export type Own = Omit<Ask, 'at'> & { who: string };
 const GONE = /(?<!\p{L})(öl(dü|müş|ünce|üm|en(?!\p{L}))|vefat|rahmet|kaybett|kaybedince|mezar|toprağa|cenaze|başınız sağ|şehit|göçükte)/iu;
@@ -47,7 +47,7 @@ export function reunions(u: { things: { name: string; sort: string; as: string[]
 /** A question worth putting to somebody: short, one thing, about somebody or something they named, and not one that stands there or stood there already. */
 export function worth(q: string, seen: string, before: string[]): boolean {
   const n = q.split(/\s+/).length, known = ' ' + plainly(seen.replace(/['’]/g, ' ')) + ' '; if (!/\?$/.test(q) || (q.match(/\?/g) ?? []).length > 1 || n < 3 || n > 18 || q.length > 130) return false;
-  const names = q.split(/\s+/).slice(1).map((w) => w.replace(/['’].*$/, '').replace(/[^\p{L}]/gu, '')).filter((w) => /^\p{Lu}/u.test(w)); return names.every((w) => known.includes(' ' + plainly(w))) && !before.some((b) => same(b, q));
+  const all = q.split(/\s+/), /* A sentence opens with a capital; what has an ending set apart from it is a name also there. */ names = (/^\p{Lu}[\p{L}]*['’]/u.test(q) ? all : all.slice(1)).map((w) => w.replace(/['’].*$/, '').replace(/[^\p{L}]/gu, '')).filter((w) => /^\p{Lu}/u.test(w)); return names.every((w) => known.includes(' ' + plainly(w))) && !before.some((b) => same(b, q));
 }
 /** "Cuma günkü sunum nasıl geçti?" is not asked before Friday is over. What the page tells of as still to come waits until it has been. */
 export function held(q: string, page: string, plans: { title: string; at?: number }[], now: number): number | undefined {
@@ -61,15 +61,28 @@ export const put = (list: { text: string; why: string; id?: string; due?: { of: 
 /** When what a question asks after can be known: by their own words, by what is written down, by what the reader knows. Asked on an ordinary day of something begun that very day, a week at the least. */
 export function until(a: Ask, page: string, at: number, day: boolean): number | undefined { const own = said(a.text, page, at), d = own ? undefined : known(a.text, at) ?? a.due; return own ?? (d ? after(d.month) : day && a.waits && !asksWhen(a.text) ? at + 7 * 864e5 : undefined); }
 /** What is written down here holds for a question that stood there before it was. */
+/** It stood there through three pages and twelve days and they did not speak of it: that is an answer too, and it goes by itself (C175). */
+const passed = (p: Profile, a: Ask, now: number) => !!a.whole && now - a.at > 12 * 864e5 && p.items.filter((n) => !n.derived && !n.story && n.kind === 'journal' && n.text && Date.parse(n.at) > a.at + 6e4).length >= 3;
 const early = (a: Ask, now: number) => { const d = known(a.text, a.at); return Math.max(a.from ?? 0, d ? after(d.month) : 0) > now; };
+/** Whether it asks how something will end that stands open in their months: it is watched there, and asks by itself once its day has passed (C175). */
+const watched = (p: Profile, a: Ask) => (p.hinges?.list ?? []).some((h) => same(h.ask, a.text) || (!!h.past && same(h.past, a.text)));
 /** The next result they wait for, said in a line: that the desk knows when, and asks then. */
 export function expecting(p: Profile, now = Date.now()): string | undefined {
-  const all = p.items.flatMap((n) => n.asks ?? []).filter((a) => !p.deaf?.['soru.' + a.id]).flatMap((a) => { const d = known(a.text, a.at) ?? a.due, end = d && after(d.month); return d && end! > now && (!a.from || a.from === end) ? [d] : []; });
+  const all = p.items.flatMap((n) => n.asks ?? []).filter((a) => !p.deaf?.['soru.' + a.id] && !watched(p, a)).flatMap((a) => { const d = known(a.text, a.at) ?? a.due, end = d && after(d.month); return d && end! > now && (!a.from || a.from === end) ? [d] : []; });
   return all.length ? line(all.sort((a, b) => a.month.localeCompare(b.month))[0]) : undefined;
 }
 /** What stands there now: not put away, not answered, the story first and then the newest page. */
 export function standing(p: Profile, now = Date.now()): (Ask & { item: string })[] {
-  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !early(a, now) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
+  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !early(a, now) && !passed(p, a, now) && !watched(p, a) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
+}
+/**
+ * What the reader of the whole of it would have to know (C175): put on the page it came from, so that the answer goes where it belongs. Never
+ * more than there is room for, and never what stands open in their months or was asked before in other words.
+ */
+export function raised(p: Profile, got: { text: string; why: string; page?: string }[], closed: string[], now: number): Profile {
+  const deaf = closed.length ? { ...p.deaf, ...Object.fromEntries(closed.map((id) => ['soru.' + id, now])) } : p.deaf, /* What had been asked page by page, by a reader that knew only the page, makes way; what waits for its day stays. */ old = (a: Ask) => !a.whole && !a.waits && !a.from && !deaf?.['soru.' + a.id], q: Profile = { ...p, deaf, items: p.items.map((x) => (x.asks?.some(old) ? { ...x, asks: x.asks.filter((a) => !old(a)) } : x)) }, had = [...asked(q.items), ...(p.hinges?.list ?? []).flatMap((h) => [h.ask, ...(h.past ? [h.past] : [])]), ...(p.hinges?.shut ?? []).map((s) => s.ask)], seen = p.items.filter((n) => !n.derived || n.kind === 'people').map((n) => n.title + ' ' + n.text).join(' '), room = FEW - standing(q, now).length, on = new Map<string, Ask[]>(); let n = 0;
+  for (const a of got) { const at = p.items.find((x) => x.id === a.page) ?? p.items.find((x) => x.story) ?? p.items.find((x) => x.kind === 'journal'); if (!at || n >= room || !worth(a.text, seen, had)) continue; had.push(a.text); n++; on.set(at.id, [...(on.get(at.id) ?? []), ...put([a], now).map((x) => ({ ...x, whole: true as const }))]); }
+  return { ...q, items: q.items.map((x) => (on.has(x.id) ? { ...x, asks: [...(x.asks ?? []), ...on.get(x.id)!] } : x)) };
 }
 /** What this page asked that was answered or put away: it stays, so that it is not asked again when the page is read again. */
 export const settled = (p: Profile, n: Item) => (n.asks ?? []).filter((a) => p.deaf?.['soru.' + a.id]);

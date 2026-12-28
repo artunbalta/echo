@@ -62,8 +62,10 @@ export async function turn(db: Back, p: Person, spend: boolean, now = Date.now()
   }
 }
 
+export const ANSWERS = { month: 300, free: 60, all: 6000 };
 /** A question asked of what was told costs no listening. It is counted by itself, so that asking never leaves a page unread; past the count the rule of words answers alone (C162). */
-export async function asking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan'>, now = Date.now()): Promise<Turn> {
+export async function asking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan'>, now = Date.now(), /** Answered from all they told, which is read each time: about a third of a cent (C175). */ whole = false): Promise<Turn> {
+  if (whole) try { const key = hidden(p.id), { credits, once } = DESK[p.plan], [inHour, inMonth, today] = await Promise.all([db.hit('masa-cevap-saat', key, hour(now)), db.hit('masa-cevap-ay', key, counted(p, now)), db.hit('masa-cevap-hepsi', 'hepsi', new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString())]); return inHour > 40 || inMonth > (once ? ANSWERS.free : ANSWERS.month * (credits === null ? 8 : 1)) || today > ANSWERS.all ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
   try { const key = hidden(p.id), most = DESK[p.plan].credits === null ? 6000 : 1000, [inHour, inMonth, today] = await Promise.all([db.hit('masa-soru-saat', key, hour(now)), db.hit('masa-soru-ay', key, month(now)), db.hit('masa-soru-hepsi', 'hepsi', new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString())]); return inHour > 120 || inMonth > most || today > 20_000 ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
 }
 

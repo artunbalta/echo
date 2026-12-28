@@ -9222,3 +9222,29 @@ A new account that had told nothing was shown twenty worlds with a share written
 **Signing out** was in Settings under "your data" and nobody found it. It is in the menu under one's own name.
 
 **Not known.** Whether the months come true. Five invented people were tried and read by eye: three got their worlds, and the two who had told next to nothing got none, as they should. No real person has lived through one of them yet, and the landing page says that. The older exam numbers (855 real lives) belong to the old worlds and were taken off the page. All 1,527 tests pass.
+
+## C175 — The whole desk, day by day, before the founder tries it
+
+An invented student, Derin, told the desk their past and then came back on six days over eighteen days. Every page was read as somebody would read it on that day, on a computer and at the width of a phone. What was wrong was put right, and the walk was made again.
+
+**Asking the desk answered wrongly.** "How did my father's check-up go?" got "We had the meeting with Marije", while the page said it went well. The rule of words looks for a sentence with the words of the question in it, and most answers have none of them. Whoever reads all of it for the months ahead now answers this as well: a few words, and under them the person's own sentences with the day they said them. A sentence number nobody sent is dropped, and an answer that rests on no sentence is not shown. Of 24 questions to that desk the old way answered 7 rightly and the new one 23. Of 24 more, to eight other invented people in Turkish, English and both mixed, 23 were right; the last was answered in the wrong language and that was put right. These were read by eye, are not sealed, and nobody real has asked one. An answer takes one to four seconds and about 0.04 cent on a short desk. It costs no telling: 300 a month, 60 in all on the free plan, and past that the rule of words answers. The local model does it too, about twenty seconds for the first one while it opens. The privacy page says that what is told is also read to answer what is asked.
+
+**The day a thing was to be known, it asks.** "Kade offers you the job or not" stands with a day. The day after, the desk asks which way it went, with the two ways and "not known yet" as buttons, on a phone too. One press settles it, writes it in the diary and builds the months anew. "Not known yet" asks again in two weeks.
+
+**Fewer questions, and better ones.** They were made page by page by a reader that knew only that page. Now they come from whoever has read everything: two at most each time, three standing, none on an ordinary day, never what is watched in the months already. One that has been answered goes by itself, and so does one that stood through three pages and twelve days unanswered.
+
+**One thing is written once.** "Mid January we will talk" and "the fifteenth at two" were two meetings. "New year was nice", said on the first of January, went to the end of that year. What a page settled and then named again was written twice. A birth and a close relative's hospital day were missing from the calendar.
+
+**Names.** The reader sometimes wrote its own notes where a name goes: "Note: the word İzmir…", "Sofia: a girl met in [1]". They are cut off. A month is no place, "from Ankara" is the city, a title is nobody, the teller is not on their own map, "Pieter Hoca" is the Pieter already known, and "my sister's husband" is said back as "your sister's husband".
+
+**Found on the second walk.** "My father's check-up is on the seventh" put off a call with somebody else: nothing is put off to no day any more unless the page says that something was. "I see my teacher tomorrow at ten, I have to show her the drawings" had been given a fortnight, and is for tomorrow. And one mistake of this very work: a son or a husband with the teller's own surname lost it on the way and was taken for the other person of his name. That one was not seen on the walk but in the practice records, where it happened twice in both readings, and it is put right.
+
+**Words.** No percentages on the envelopes. A long sentence is shown by the part that says it. Advice that would do for anybody, or a walk with somebody met once, is not given. The number beside a shelf is what its page says. A promise with a month said beside it is not overdue after a fortnight.
+
+**Sooner.** The first world is ready about 50 seconds after the first telling; it took about two minutes on the live version.
+
+**The old narrator** at `/api/narrate` answered anybody, without a limit, with a paid model. It is for our own pages now, forty in ten minutes, and a long text is refused.
+
+**Checked against the live version** on the 120 practice records of C171, the live one twice and the finished one once: people 92.9 and 95.2 → 94.8, places and firms 92.8 and 90.1 → 89.5, ties 69.9 and 71.5 → 69.1, calendar 86.9 and 87.8 → 88.1, what became of a thing 88.9 and 84.7 → 91.1, traps 5.6 and 7.9 → 7.9, taken for somebody else 0.4 and 0.0 → 0.0 of a hundred. No fall and no gain. Three readings on the way here had said more: two of them showed the lost surname (2.2 and 1.7 of a hundred), and in one the traps went to 13.5. The twelve pages of that one were read five times more with each version: 23 of 65 live, 25 of 65 new. One of them was ours, a lawyer daughter's hearing put on her mother's calendar, because "a close relative's serious day" had counted courts and exams. It is an operation, a check-up or a birth now, and the hearing was gone in six of six. So one reading of these records says little by itself.
+
+**Not known.** Whether any of this holds for a real person. The walk was one invented person, by whoever built it. Seen and left: Projects stays empty for a student whose work is a thesis, and "I fly back on the eleventh" and "tomorrow at noon we go back" stay two journeys. All 1,555 tests pass.

@@ -30,7 +30,7 @@ export function when(said: string, from: number, back = false): When | undefined
   // "Yirmi dokuzuna attılar": with that ending it is a day of the month, where "dokuza" is an hour. A weekday beside it has to be that day's own.
   else if ((m = has(t, `(\\d{1,2}|(?:on|yirmi)(?: ?${WORD})?|otuz(?: ?bir)?)(?:s?[iu]n)(?:[ae]|[dt][ae]n?)`)) && value(m[1]) > 4 && value(m[1]) < 32 && (!name || ofMonth(value(m[1])).getDay() === name[1])) day = ofMonth(value(m[1]));
   else if (has(t, 'ay(?:in)? sonu\\w*')) day = on(d.getMonth() + (has(t, '(?:gelecek|onumuzdeki) ay(?:in)?') ? 2 : 1), 0);
-  else if (has(t, 'yil ?sonu\\w*|yilbasi\\w*')) day = on(11, 31);
+  else if (has(t, 'yil ?sonu\\w*|yilbasi\\w*')) /* "Yılbaşı güzel geçti", said in January, is of the one just gone (C175). */ day = on(11, 31, d.getFullYear() - (ago && +on(11, 31) > +d ? 1 : 0));
   else if (has(t, 'yarindan sonra|obur ?gun\\w*|yarin degil obur\\w*')) day = plus(2);
   else if (name) { const i = (name[1] + 6) % 7; if (has(t, 'gecen hafta(?:ki)?')) day = plus(i - week - 7); else if (ago) day = plus(((i - week - 7) % 7) || (has(t, 'gecen|gectigimiz') ? -7 : 0)); else if (has(t, `obur ${DAYS[name[1]]}\\w*`)) day = plus(((i - week + 7) % 7 || 7) + 7); else if (has(t, 'obur hafta\\w*')) day = plus(14 - week + i); else if (next) day = plus(7 - week + i); else day = plus((i - week + 7) % 7 || 7); }
   else if (has(t, 'hafta ?sonu\\w*')) day = ago ? plus(-2 - ((week + 0) % 7)) : has(t, 'obur hafta ?sonu\\w*') ? plus(12 - week) : has(t, '(?:gelecek|onumuzdeki|bu) hafta ?sonu\\w*') || !next ? plus(week > 4 ? (week === 5 ? 0 : 6) : 5 - week) : plus(12 - week);

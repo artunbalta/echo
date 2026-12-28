@@ -22,6 +22,18 @@ export const kinds = {
   plays: 'Oyun geçmişi',
 };
 export type Kind = keyof typeof kinds;
+const HERE = /(?<!\p{L})(çalıştığın(?!\p{L})|çalışıyorsun|çalıştığınız|staj yap(?:tığın|ıyorsun)|you (?:work|intern))/iu, FIRM = /(?<!\p{L})(çalıştığı|ofis|şirket|firma|iş yer|işyer|ajans|banka|klinik|hastane|fabrika|mağaza|stajı?(?!\p{L})|office|company|firm|employer|agency|clinic|hospital)/iu, OWN = /(?<!\p{L})(proje|uygulama|girişim|kurdu|kendi|project|startup|founded|your own|app(?!\p{L}))/iu;
+/** On which shelf it stands (C175). The reader has one word for a place of work and for something one builds: where they worked is what they have done, somebody else's firm is no project of theirs. */
+export const shelfOf = (n: Pick<Item, 'kind' | 'derived' | 'text'>): Kind => (n.kind !== 'projects' || !n.derived || OWN.test(n.text) ? n.kind : HERE.test(n.text) ? 'career' : FIRM.test(n.text) ? 'groups' : n.kind);
+/** Where it came from, said only when it was brought from somewhere: what they told needs no label. */
+export const broughtBy = (n: Pick<Item, 'src'>): string => (['El ile', 'Whisper', 'Ses'].includes(n.src) ? '' : n.src);
+/** Of a long sentence, the part that says it: three wishes told in one breath are not each shown with all of it (C175). */
+export function piece(text: string, title: string, most = 110): string {
+  const t = text.trim().replace(/[.]$/, ''); if (t.length <= most) return t;
+  const low = (s: string) => s.toLocaleLowerCase('tr-TR'), roots = low(title).split(/[^\p{L}\d]+/u).filter((w) => w.length > 2).map((w) => w.slice(0, 5)), bits = t.split(/(?<=[,;:])\s+/), score = bits.map((b) => { const ws = low(b).split(/[^\p{L}\d]+/u); return roots.filter((r) => ws.some((w) => w.startsWith(r))).length; }), top = Math.max(...score);
+  let a = top ? score.indexOf(top) : 0, z = a; while (bits.slice(a, z + 1).join(' ').length < 45 && (z + 1 < bits.length || a)) z + 1 < bits.length ? z++ : a--;
+  const said = bits.slice(a, z + 1).join(' ').replace(/[,;:]$/, ''), cut = said.length > most + 20 ? said.slice(0, most).replace(/\s\S*$/, '') : said; return (a ? '…' : '') + cut + (z + 1 < bits.length || cut !== said ? '…' : '');
+}
 export const sources = [
   'LinkedIn',
   'Dosyalar',
@@ -436,7 +448,7 @@ export function alerts(p: Profile, sample: boolean, now: number) {
     .sort((a, b) => a.at.localeCompare(b.at))
     .map((n) => ({
       id: 'gun.' + n.id + '.' + n.at.slice(0, 16),
-      label: n.src,
+      label: broughtBy(n),
       at: n.at,
       target: n.id,
       title: n.title,

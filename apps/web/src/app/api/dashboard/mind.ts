@@ -39,7 +39,7 @@ Sorulan cümlelerde adı geçen gerçek şeylerin HEPSİNİ listele. Bir kez, ge
 ad | tür | kim | yazılışlar
 - ad: doğru ve tam adı.
 - tür: kisi (insan), okul (okul, üniversite), alan (okunan bölüm, program ya da meslek alanı), is (şirket, girişim, proje, uygulama, dükkân), yer (şehir, ülke, semt), topluluk (kulüp, takım, koro, dernek; "tiyatro kulübü" gibi küçük harfle geçse de).
-- kim: anlatanın gözünden kim ya da ne, en çok dört kelime, ikinci tekil kişi ("liseden arkadaşın", "kurduğun şirket").
+- kim: anlatanın gözünden kim ya da ne, en çok dört kelime, ikinci tekil kişi ("liseden arkadaşın", "kurduğun şirket", iş bittiyse "eski patronun").
 - yazılışlar: metinde addan FARKLI yazılmışsa o yazılışlar aynen, aralarında ";". Farklı yazılmamışsa boş bırak.
 Anlatanın kendisi için "ben | anlatan |" yazıp adını koy. Adı olmayan genel sözleri (lise, üniversite, staj, uygulama, hocam) yazma. Sorulan cümlelerde hiçbir şey yoksa "yok" yaz. Başka hiçbir şey yazma.`;
 const EX_IN = `[1] Ben Zühtücan, 25 yaşındayım.
@@ -335,7 +335,7 @@ const LOOSE = /^(de|da|bir|o|bu|ve|bizim|benim|orada|sonra|hem|ya|yani|iste|kend
 /** Names that stand in the text and that nobody has taken up: a capital within a sentence, or a first name at its head. */
 export function leftOut(all: string[], things: (Pick<Thing, 'name' | 'as'> & { sort?: Sort })[], self = ''): string[] {
   const had = new Set([...things.flatMap((t) => [t.name, ...t.as]), self].flatMap((x) => flat(x).split(' '))), out = new Map<string, string>(), low = new Set(all.flatMap((l) => l.split(/[^\p{L}'’]+/u).filter((w) => /^\p{Ll}/u.test(w)).map(flat)));
-  for (const l of all) for (const [i, w] of l.split(/\s+/).entries()) { const bare = w.replace(/^[^\p{L}]+/u, '').replace(/['’].*$/, '').replace(/[^\p{L}]+$/u, ''), k = flat(bare); if (k.length < 3 || !/^\p{Lu}/u.test(bare) || k.includes(' ') || [...had].some((h) => h.length > 2 && k.startsWith(h)) || (!i && !isFirst(bare) && !/['’]/.test(w)) || (low.has(k) && !isFirst(bare))) continue; out.set(k, bare); }
+  for (const l of all) for (const [i, w] of l.split(/\s+/).entries()) { const bare = w.replace(/^[^\p{L}]+/u, '').replace(/['’].*$/, '').replace(/[^\p{L}]+$/u, ''), k = flat(bare); if (k.length < 3 || !/^\p{Lu}/u.test(bare) || k.includes(' ') || [...had].some((h) => h.length > 2 && k.startsWith(h)) || (!i && !isFirst(bare) && !/['’]/.test(w)) || TITLES.has(k) || (low.has(k) && !isFirst(bare))) continue; out.set(k, bare); }
   // Clubs and teams go by small letters: "satranç takımı".
   for (const m of all.join('\n').matchAll(/(?<![\p{L}])((?:[\p{L}]+ ){1,2}(?:toplulu(?:ğu|k)|kulüb[üu]|kulüp|takım[ıi]?|korosu|derneği|orkestrası|grubu))(?:n[ıiuü]n|n[ae]|nd[ae]n?|yla|yle|[ıiuü])?(?![\p{L}])/giu)) { const w = m[1].split(' '); while (w.length > 2 && LOOSE.test(flat(w[0]))) w.shift(); if (w.length === 2 && LOOSE.test(flat(w[0]))) continue; const k = w.map(flat); if (!things.some((t) => t.sort === 'topluluk' && k.slice(-2).some((w) => w.length > 3 && flat(t.name).includes(w.slice(0, 5))))) out.set(k.join(' '), w.join(' ')); }
   return [...out.values()];
@@ -386,11 +386,37 @@ export async function recognise(things: Thing[], told: string[], all: string[], 
   const out: Thing[] = []; for (const t of things) { const to = is.get(t), fixed = to ? { ...t, name: to, as: [...new Set([to, ...t.as])] } : t, twin = out.find((o) => o.sort === fixed.sort && flat(o.name) === flat(fixed.name)); if (twin) { twin.as = [...new Set([...twin.as, ...fixed.as])]; twin.who ??= fixed.who; } else out.push({ ...fixed }); } return out;
 }
 /** Nobody's name, whatever the reader thinks. */
-const COMMON = /^(anne|baba|abla|abi|agabey|kardes|eniste|yenge|teyze|hala|dayi|amca|dede|nine|babaanne|anneanne|kuzen|yegen|hoca|hocam|mudur|patron|kedi|kopek|arkadas|sevgili|esi|kocasi|karisi|cocuk|herkes|biri|adam|kadin)(m|im|si|i)?$/;
+const COMMON = /^(anne|baba|abla|abi|agabey|kardes|eniste|yenge|teyze|hala|dayi|amca|dede|nine|babaanne|anneanne|kuzen|yegen|hoca|hocam|mudur|patron|kedi|kopek|arkadas|sevgili|esi|kocasi|karisi|cocuk|herkes|biri|adam|kadin)(m|im|si|i)?$|^(adam|kadin|cocu[kg])(a|i|u|in|un|la|dan|lar)$/;
 /** Who is speaking is who they say they are, or who the desk knows them to be: a friend named first is not the teller. */
 const teller = (seen: string, name: string) => !!name && new RegExp(`(^| )((ben|adim|ismim|adi|ismi) (\\p{L}+ )?${name}|${name} (ben|adim|ismim))( |$)`, 'u').test(seen);
 /** The reader now and then writes down what it was to pass over, and says so. */
-const LEFT = /(?<![\p{L}])(?:atlan(?:ır|dı|sın|malı)|yazılmaz|uyruğu|milliyeti)(?![\p{L}])/iu;
+const LEFT = /(?<![\p{L}])(?:atla|atlan(?:ır|dı|sın|malı)|yazılmaz|uyruğu|milliyeti|adın parçası|soyadı(?=[.!]?$))(?![\p{L}])/iu;
+/** A name and nothing of what the reader said to itself beside it: "Sofia: [1]'de geçen bir kız" is Sofia, and "Not: İzmir kelimesi…" is nobody (C175). */
+const bare = (n: string) => { const x = n.replace(/\s*\([^)]*\)?$/, '').trim(); if (/^(?:not|note|açıklama|dipnot|uyarı)\s*:/iu.test(x)) return ''; const m = /^([^:[]+?)\s*(?::\s|\[\d)/u.exec(x); return m && (/\[\d/.test(x) || x.slice(m[0].length).split(/\s+/).length > 3) ? m[1] : x; };
+const clear = (w: string) => /\[\d+\]\s*(?:numaralı )?cümle/iu.test(w) ? '' : w.split(/\s*[;→]\s*/)[0].replace(/\s*\[\d+\](?:['’]\p{L}+)?(?:\s+(?:geçen|geçiyor|söylenen))?/gu, '').trim();
+/** "[3] cümlesinde radyo tiyatrosunda geçen kişi": the reader knows it is made up, and says so instead of leaving it out. */
+const TOLD = /\[\d+\].*(?:gerçek olmayan|kurgu|tiyatro|dizi|film|roman|rüya|oyun)/iu;
+/** A month or a day is no place, no school and no firm. */
+const DATE = /^(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik|pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/;
+/** "Ankaralı" is said of somebody, and is no place, no group and nobody by itself: the place is Ankara (C175). */
+const from = (n: string): string | undefined => { const m = /^(\p{Lu}[\p{L}]{3,})l[ıiuü]$/u.exec(n.trim()); return m && spot(m[1]) ? m[1] : undefined; };
+/** A name is written as a name, however it was heard. */
+const proper = (n: string) => (/^\p{Ll}/u.test(n) ? n.replace(/(?<![\p{L}'’])\p{Ll}[\p{L}]*/gu, (w) => (/^(de|der|den|van|von|da|di|el|al|bin|la|le)$/.test(w) ? w : w[0].toLocaleUpperCase('tr-TR') + w.slice(1))) : n);
+/** How somebody is called, and nobody by itself (C175). */
+const TITLES = new Set(['hanim', 'bey', 'hoca', 'hocam', 'abi', 'abla', 'agabey', 'teyze', 'amca', 'dayi', 'hala', 'yenge', 'eniste', 'usta', 'efendi', 'doktor', 'dr', 'prof', 'professor', 'mr', 'mrs', 'ms', 'miss']);
+/** "Pieter Hoca" is the Pieter they have as a teacher already; and a father is not given a surname nobody said (C175). */
+function called(n: string, told: string[], things: Thing[], has: (x: string) => boolean, self: string): string {
+  const w = n.split(/\s+/), last = flat(w.at(-1) ?? ''); if (w.length < 2) return n;
+  if (/^(hanim|bey|hoca|hocam|efendi)$/.test(last)) {
+    const had = [...told.map((k) => ({ name: k.replace(/ \([^)]*\)$/, ''), who: k })), ...things.filter((t) => t.sort === 'kisi').map((t) => ({ name: t.name, who: t.who ?? '' }))], all = had.filter((x, i) => flat(x.name) !== flat(n) && flat(x.name).split(' ')[0] === flat(w[0]) && (!last.startsWith('hoca') || /\b(hoca|danisman|prof|tez|ogretmen)/.test(flat(x.who))) && had.findIndex((y) => y.name === x.name) === i);
+    if (all.length === 1) return all[0].name;
+  }
+  // A son who stands there with the teller's surname keeps it: without it he is taken for the other one of his name.
+  return self.includes(' ') && last === self.split(' ').at(-1) && !has(n) && flat(n) !== self && !told.some((k) => flat(k.replace(/ \([^)]*\)$/, '')) === flat(n)) ? w.slice(0, -1).join(' ') : n;
+}
+/** "Ablamın eşi", said of him to the one whose sister she is: "ablanın eşi" (C175). */
+const KIN_OF_MINE = /(?<![\p{L}])(anneanne|babaanne|anne|baba|abla|abi|ağabey|kardeş|eş|karı|koca|oğl|kız|teyze|hala|dayı|amca|dede|nine|kuzen|yeğen|arkadaş|hoca|patron|müdür|sevgili|nişanlı|ortağ|program|okul|iş|şirket|ofis|ev|bölüm|danışman|yönetici|grub|sınıf|proje|tez|girişim|öğretmen|komşu|doktor|koç)([ıiuü]?)m([ıiuü]n|[ıiuü]|[ea]|[dt][ea]n?|l[ea])?(?![\p{L}])/giu;
+export const yours = (who: string, name = ''): string => { const own = flat(name).split(' ')[0], t = who.replace(/(?<![\p{L}])anlatanın (?=\p{L}+[dt][ıiuü]ğ[ıiuü] )/giu, '').replace(/^(anne|baba|abla|abi|ağabey|kardeş|eş|teyze|hala|dayı|amca|dede|nine|kuzen|yeğen|patron|arkadaş)(?:s?[ıiuü])(n[ıiuü]n) /iu, (_, r: string, e: string) => r + (/[aeıioöuü]$/iu.test(r) ? '' : e[1]) + e + ' ').replace(/(?<![\p{L}])benim(?![\p{L}])/giu, 'senin').replace(/(ğ[ıiuü])m(?=(?:[ıiuü]z)?(?![\p{L}]))/giu, '$1n').replace(/(^|, )((?:(?:için |(?![\p{L}'’]*[ıiuü]n(?![\p{L}]))[\p{L}'’]+ ))*)([\p{L}]+[dt][ıiuü]ğ[ıiuü]) /giu, '$1$2$3n ').replace(KIN_OF_MINE, (_, r: string, v: string, s = '') => r + v + 'n' + s), parts = t.split(/\s*,\s*/); return parts.length < 2 || !own ? t : parts.filter((x) => !flat(x).split(' ').every((w) => flat(name).split(' ').includes(w) || TITLES.has(w))).join(', ') || t; };
 const RELATION: Record<string, string> = { anne: 'annen', baba: 'baban', abla: 'ablan', abi: 'abin', ağabey: 'ağabeyin', kardeş: 'kardeşin', 'kız kardeş': 'kız kardeşin', 'erkek kardeş': 'erkek kardeşin', eş: 'eşin', karı: 'karın', koca: 'kocan', oğl: 'oğlun', kız: 'kızın', teyze: 'teyzen', hala: 'halan', dayı: 'dayın', amca: 'amcan', dede: 'deden', nine: 'ninen', anneanne: 'anneannen', babaanne: 'babaannen', kuzen: 'kuzenin' }, KINNED = new RegExp(`^(${Object.keys(RELATION).sort((a, b) => b.length - a.length).join('|')})(?:m|[ıiuü]m|s[ıiuü]|[ıiuü]|n|[ıiuü]n)(?![\\p{L}])`, 'iu');
 /** "Babam Cemal" is Cemal, their father, however the reader wrote it down: "Babam | baban | Cemal", "Cemal | babam", "Cemal | babası". */
 export function relative([name, sort, who = '', as = '', ...rest]: string[]): string[] {
@@ -402,14 +428,17 @@ export async function readThings(text: string, known: string[], pairs: string[],
   const all = lines(text), seen = ' ' + flat(text) + ' ', has = (x: string) => seen.includes(' ' + flat(x)), things: Thing[] = [], told = known; known = told.map((k) => k.replace(/ \([^)]*\)$/, ''));
   const more = (known.length ? '\n\nDaha önceden tanınanlar, aynısı geçiyorsa bu adla yaz: ' + told.slice(0, 80).join(', ') : '') + (pairs.length ? '\n\nŞu yan yana adlar büyük ihtimalle iki ayrı insan, metne bakıp karar ver: ' + pairs.join(', ') : '') + (self ? '\n\nAnlatanın adı: ' + self : ''); self = flat(self);
   const raw = lines(text).flatMap((l) => l.split(/\s+/).map((w, i) => ({ i, w: w.replace(/^[^\p{L}]+/u, '').replace(/['’].*$/, '').replace(/[^\p{L}]+$/u, '') }))), small = new Set(raw.filter((x) => /^\p{Ll}/u.test(x.w)).map((x) => flat(x.w))), big = new Set(raw.filter((x) => /^\p{Lu}/u.test(x.w)).map((x) => flat(x.w)));
-  const page = shown(parted(mended(all, known), two)) + more, take = (said: string) => { for (const row of rows(said)) { const [rawName, rawSort, who = '', as = ''] = relative(row);
-    if (flat(rawSort).startsWith('anlatan')) { if (!self && teller(seen, flat(who))) self = flat(who); continue; } const name = cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80), sort = flat(rawSort) as Sort; if (!name || !KINDS.includes(sort) || LEFT.test(who) || flat(name) === 'ben' || (sort === 'kisi' && self && (flat(name) === self || flat(name) === self.split(' ')[0]))) continue;
+  const page = shown(parted(mended(all, known), two)) + more, take = (said: string) => { for (const row of rows(said)) { const [whole, rawSort, given = '', as = ''] = relative(row), rawName = bare(whole), who = clear(given); if (!rawName) continue;
+    if (flat(rawSort).startsWith('anlatan')) { if (!self && teller(seen, flat(who))) self = flat(who); continue; } const sort = flat(rawSort) as Sort, name = sort === 'kisi' ? called(proper(cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80)), told, things, has, self) : (sort === 'yer' && from(rawName)) || cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80);
+    if (sort !== 'yer' && from(name)) continue;
+    // Whoever tells it is nobody on their own map, also where the reader wrote them down among the others (C175).
+    if (/^((anlatan|anlatanin|kendisi|konusan|ben|sen|kendin) ?)+$/.test(flat(who))) { if (!self && teller(seen, flat(name))) self = flat(name); continue; } if (!name || !KINDS.includes(sort) || LEFT.test(given) || LEFT.test(as) || TOLD.test(given) || (sort !== 'kisi' && (DATE.test(flat(name)) || /^(yok|degil)( |$)/.test(flat(who)))) || TITLES.has(flat(name)) || flat(name) === 'ben' || (sort === 'kisi' && self && (flat(name) === self || flat(name) === self.split(' ')[0]))) continue;
     // It must stand in the text, under its name or in the spelling it was found in.
-    const spelt = [...new Set([name, ...as.split(';').map((x) => cut(x, 60))].filter((x) => flat(x).length > 1 && has(x)))];
+    const spelt = [...new Set([name, ...(from(rawName) ? [rawName] : []), ...as.split(';').map((x) => cut(x, 60))].filter((x) => flat(x).length > 1 && has(x)))];
     // "Imperial College London" is there where only "Imperial" was said: of a full name, the longest part that stands in the text and is its own is enough. Of a person it is the first name.
     if (!spelt.length) { const w = flat(name).split(' '), least = sort === 'kisi' ? 2 : 3; for (let n = w.length - 1; n && !spelt.length; n--) for (let k = 0; k + n <= (sort === 'kisi' ? n : w.length) && !spelt.length; k++) { const part = w.slice(k, k + n).join(' '); if (part.replace(GENERIC, ' ').trim().length > least && has(part) && (n > 1 || big.has(part) || !big.size)) spelt.push(part[0].toLocaleUpperCase('tr-TR') + part.slice(1)); } }
     if (!spelt.length) continue;
-    const same = things.find((t) => flat(t.name) === flat(name) && (t.sort === sort || sort !== 'kisi')); if (same) { same.as = [...new Set([...same.as, ...spelt])]; continue; } things.push({ name, sort, as: spelt, who: cut(who, 60) || undefined });
+    const same = things.find((t) => flat(t.name) === flat(name) && (t.sort === sort || sort !== 'kisi')); if (same) { same.as = [...new Set([...same.as, ...spelt])]; continue; } things.push({ name, sort, as: spelt, who: cut(yours(who, name), 60) || undefined });
   } };
   for (const s of spans(all.length, THINGS_AT)) take(await ask(FIRST, [EX_IN + about([1, 15]), EX_THINGS, page + (things.length ? '\n\nŞimdiye kadar bulunanlar, aynısı geçiyorsa yeniden yazma, yalnız yeni bir yazılışı varsa aynı adla yaz: ' + things.map((t) => t.name).join(', ') : '') + about(s)], 1400));
   // Whatever name is still standing there alone is asked about by itself.

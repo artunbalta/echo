@@ -5,7 +5,9 @@
  * audio (falling back to browser speech when no TTS provider is configured).
  */
 import { NextResponse } from "next/server";
+import { fromHere } from "@/lib/fromHere";
 import { narrate, type SessionDigest } from "@/lib/narrator";
+import { rateLimit, rateLimitRejection } from "@/lib/rateLimit";
 import { synthesize } from "@/lib/tts";
 
 export const runtime = "nodejs";
@@ -14,9 +16,19 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export async function POST(req: Request) {
+  // It asks a paid model and a paid voice, so it is for our own page only, and only so often (C175).
+  if (!fromHere(req)) return NextResponse.json({ error: "not_from_here" }, { status: 403 });
+  const limited = await rateLimit(req, { bucket: "narrate", windowMs: 10 * 60 * 1000, max: 40, onUnavailable: "allow" });
+  if (!limited.ok) {
+    const { body: said, status } = rateLimitRejection(limited);
+    return NextResponse.json(said, { status });
+  }
   let body: { userId?: string; sessionId?: string; digest?: SessionDigest };
   try {
-    body = await req.json();
+    const raw = await req.text();
+    // A digest is a handful of counts and names; anything longer is not one.
+    if (raw.length > 8_000) return NextResponse.json({ error: "too_long" }, { status: 413 });
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: "bad request" }, { status: 400 });
   }

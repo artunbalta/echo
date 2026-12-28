@@ -17,6 +17,10 @@ export type Which = 0 | 1;
 export type Hinge = {
   id: string;
   ask: string;
+  /** The same, asked once its day has passed: "did they offer you the job?" (C175). */
+  past?: string;
+  /** When it is asked after, where that is not the end of its day: it was asked once and not known yet, or its day had passed before it was read again. */
+  due?: number;
   /** Whose it is to decide: theirs, somebody else's, or nobody's. */
   by: 'ben' | 'baska' | 'kismet';
   /** 2027-01-15, or 2027-06 where only the month is known. */
@@ -52,7 +56,7 @@ export type Life = { /** By month, 2027-01: what happens whichever way things go
 export type Shut = { id: string; ask: string; name: string; was: Which; p: number; at: number; by: Hinge['by']; /** What the reader alone had held of the first way, and what kind of choice it was: for the leaning. */ q: number; bold: number; work: number };
 export type Held = { at: number; /** A mark of everything it was read from. */ of: string; pages: string[]; ground: Ground; list: Hinge[]; life?: Life; /** When the months were written. */ lived?: number; shut: Shut[] };
 /** What the server hands back for the first reading: the same, standing on numbered sentences. */
-export type Found = { ground: Ground; list: (Omit<Hinge, 'on'> & { said: number[] })[]; shut: { id: string; was: Which }[] };
+export type Found = { ground: Ground; list: (Omit<Hinge, 'on'> & { said: number[] })[]; shut: { id: string; was: Which }[]; /** What it would have to know to live these months well, and which of what stood asked is answered by now (C175). */ asks?: { text: string; why: string; said: number }[]; answered?: number[] };
 
 // ── what is sent ──────────────────────────────────────────────────────────────────────
 export const MONTHS = 11, MOST = 62_000, STORY = 36_000;
@@ -88,7 +92,7 @@ export const ahead = (p: Profile, now: number): Hinge[] => { const to = monthsFr
 /** What was open the last time, a line each, for the reader: what is still open keeps its name, and what they took out is not found again. */
 export function before(p: Profile): string[] {
   const taken = Object.keys(p.deaf ?? {}).filter((k) => k.startsWith(REMOVED)).map((k) => k.slice(REMOVED.length)), list = p.hinges?.list ?? [];
-  return [...list.filter((h) => !taken.includes(h.id)).map((h) => `${h.id} | ${h.ask} | ${h.when} | a: ${h.a.name} | b: ${h.b.name}`), ...taken.slice(-12).map((id) => `${id} | bunu kendisi kaldırdı, yeniden yazma`)];
+  return [...list.filter((h) => !taken.includes(h.id)).map((h) => `${h.id} | ${h.ask} | ${h.when} | a: ${h.a.name} | b: ${h.b.name}`), ...taken.slice(-12).map((id) => `${id} | bunu kendisi kaldırdı, yeniden yazma`), ...(p.hinges?.shut ?? []).filter((s) => !list.some((h) => h.id === s.id)).slice(-8).map((s) => `${s.id} | ${s.ask} | belli oldu: ${s.name}, yeniden yazma`)];
 }
 /** The open ends as the reader of the months is given them. */
 export const lines = (list: Hinge[]) => list.map((h) => `${h.id} | ${h.ask} | ${h.when} | a: ${h.a.name} | b: ${h.b.name}${h.with.length ? ' | ' + h.with.join(', ') : ''}`);
@@ -110,10 +114,32 @@ function upright<T extends Pick<Hinge, 'id' | 'a' | 'b' | 'p' | 'shifts' | 'bold
 /** The first reading, put on the desk. `held` is how likely each side of what was open had been, for what has ended now. */
 export function settle(p: Profile, found: Found, told: Told, now: number, held: (id: string, side: Which) => number): Held {
   const old = p.hinges, ended = found.shut.flatMap((s): Shut[] => { const h = old?.list.find((x) => x.id === s.id); return h && !old!.shut.some((x) => x.id === s.id) ? [{ id: h.id, ask: h.ask, name: (s.was ? h.b : h.a).name, was: s.was, p: held(h.id, s.was), at: now, by: h.by, q: h.p, bold: h.bold, work: h.work }] : []; });
-  const list = upright(found.list, old?.list ?? []), same = new Set(list.filter((h) => { const o = old?.list.find((x) => x.id === h.id); return o && o.a.name === h.a.name && o.b.name === h.b.name; }).map((h) => h.id));
+  // One whose day had come and gone before it was read again is still asked after then, and not a month later; unless they said themselves that it is put off.
+  const waits = (h: Pick<Hinge, 'id' | 'when'>): number | undefined => { const o = old?.list.find((x) => x.id === h.id), at = o && dueAt(o); return o && at && (o.due !== undefined || at <= now) && h.when.slice(0, 7) <= monthsFrom(Math.max(at, now), 1)[0] ? at : undefined; };
+  const list = upright(found.list, old?.list ?? []).map((h) => { const due = waits(h); return due ? { ...h, due } : h; }), same = new Set(list.filter((h) => { const o = old?.list.find((x) => x.id === h.id); return o && o.a.name === h.a.name && o.b.name === h.b.name; }).map((h) => h.id));
   // What was written of a way goes with the way: another question under the same name is lived anew.
   const life = old?.life && { ...old.life, ways: Object.fromEntries(Object.entries(old.life.ways).filter(([k]) => same.has(k.slice(0, -2)))) };
-  return { at: now, of: told.of, pages: told.pages, ground: found.ground, list: list.filter((h) => !gone(p, h.id) && !ended.some((s) => s.id === h.id)).map(({ said, ...h }) => ({ ...h, on: said.map((n) => told.at[n - 1]).filter(Boolean).slice(0, 4) })), life, lived: old?.lived, shut: [...(old?.shut ?? []), ...ended].slice(-60) };
+  return { at: now, of: told.of, pages: told.pages, ground: found.ground, list: list.filter((h) => !gone(p, h.id) && ![...(old?.shut ?? []), ...ended].some((s) => s.id === h.id)).map(({ said, ...h }) => ({ ...h, on: said.map((n) => told.at[n - 1]).filter(Boolean).slice(0, 4) })), life, lived: old?.lived, shut: [...(old?.shut ?? []), ...ended].slice(-60) };
+}
+
+// ── its day has passed ────────────────────────────────────────────────────────────────
+/** From when it can be asked how it went: the day after, or the first of the month after. */
+export const dueAt = (h: Pick<Hinge, 'when' | 'due'>): number => h.due ?? (h.when.length > 7 ? +new Date(+h.when.slice(0, 4), +h.when.slice(5, 7) - 1, +h.when.slice(8) + 1) : +new Date(+h.when.slice(0, 4), +h.when.slice(5, 7), 1));
+export const OWED = 'uc.';
+const named = (h: Hinge) => { const d = new Date(dueAt(h)); return `${OWED}${h.id}.${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** An open end whose day has come and gone asks by itself which way it went, and is answered with one press; one at a time, the weightiest first (C175). */
+export function owed(p: Profile, now: number): { id: string; hinge: string; text: string; why: string; pick: [string, string][] } | undefined {
+  const list = p.hinges?.list ?? [], h = list.filter((x) => !gone(p, x.id) && dueAt(x) <= now && !(x.if && list.some((o) => o.id === x.if![0])) && !p.deaf?.['soru.' + named(x)]).sort((a, b) => (b.size ?? 2) - (a.size ?? 2) || dueAt(a) - dueAt(b))[0];
+  return h && { id: named(h), hinge: h.id, text: h.past ?? h.ask, why: 'Önündeki ayları buna göre yeniden kurarım.', pick: [['0', h.a.name], ['1', h.b.name], ['-', 'Daha belli değil']] };
+}
+/** Asked and not known yet: it is asked again in two weeks. */
+export const notYet = (p: Profile, id: string, now: number): Profile => (p.hinges ? { ...p, hinges: { ...p.hinges, list: p.hinges.list.map((h) => { const due = now + LIVES_FOR, m = monthsFrom(due, 1)[0]; return h.id === id ? { ...h, due, when: h.when.slice(0, 7) < m ? m : h.when } : h; }) } } : p);
+/** They said which way it went: put away as when the reader finds it, and what hung on it follows at once. `held` is how likely that side had been. */
+export function ended(p: Profile, id: string, was: Which, now: number, held: number): Profile {
+  const s = p.hinges, h = s?.list.find((x) => x.id === id); if (!s || !h) return p; const out = new Set([id]);
+  for (let n = 0; n !== out.size; ) { n = out.size; for (const x of s.list) if (x.if && out.has(x.if[0]) && !(x.if[0] === id && x.if[1] === was)) out.add(x.id); }
+  const list = s.list.filter((x) => !out.has(x.id)).map(({ if: on, ...x }) => ({ ...x, ...(on && on[0] !== id ? { if: on } : {}), p: x.shifts.find((y) => y.id === id && y.side === was)?.p ?? x.p, shifts: x.shifts.filter((y) => !out.has(y.id)) }));
+  return { ...p, hinges: { ...s, list, shut: [...s.shut.filter((x) => x.id !== id), { id, ask: h.ask, name: (was ? h.b : h.a).name, was, p: held, at: now, by: h.by, q: h.p, bold: h.bold, work: h.work }].slice(-60) } };
 }
 /** A page that was taken out takes what stood on it along: the open ends it alone held, and every month that was lived while it was known. */
 export function pruned(p: Profile): Profile {

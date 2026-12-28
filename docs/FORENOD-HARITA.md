@@ -20,7 +20,8 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
 | Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, bağlar | `place`, `dashboard` |
 | Günlük, takvim, hedefler | `Diary.tsx`, `agenda.ts`, `when.ts` | okuyucunun buldukları | `agenda` |
-| Açıklanması gerekenler | `asks.ts`, `value.ts` | açık kalan sorular | `past`, `deger` |
+| Açıklanması gerekenler | `asks.ts`, `hinges.ts` (`owed`), `value.ts` | hepsini okuyanın eksik bulduğu; günü gelen ucu açık iş düğmeyle sorulur (C175) | `gunu`, `past`, `deger` |
+| Forenod'a sor | `Ask.tsx`, `answered.ts`; okuyan: `api/dashboard/answer.ts`; okuyucu yoksa `told.ts`, `recall.ts` | bütün anlatılanlar ve takvim; cevap hep kendi cümlesine dayanır (C175) | `sorulan`, `told`, `recall` |
 | Şirket | `Firm.tsx`, `mates.ts`, `lib/desk/company.ts` | herkesin kendi bastığı düğme | `company` |
 | Ayarlar, plan, halka | `Settings.tsx`, `Limit.tsx`, `lib/desk/` | hesap, sayaçlar | `desk`, `paid` |
 | Kaydetme, iki sayfa | `account.ts`, `joined.ts`; sunucu: `lib/desk/order.ts`, `keep.ts`, `back.ts` | tarayıcıdaki ve hesaptaki masa | `kabul`, `ikisayfa` |
@@ -31,9 +32,9 @@ Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/
 
 | Nerede | Ne | Gerçek mi |
 |---|---|---|
-| Dünyam, her dünyanın payı | benzer hayatlardan kaçının böyle gittiği | 855 gerçek kişide sınandı: yirmi dünyanın içinde olma %86,5, söylenen %88,7 (`research/twenty`). O kişinin kendi günlüğüyle henüz sınanmadı. |
-| Şu an, "öğrenince %34 → %41" | bir haberin payı nasıl değiştirdiği | Aynı hesap. Yön doğru, büyüklüğü gerçek günlükte ölçülmedi. |
-| Zarflar | sözünü tutma tahmini | Yalnız açıldıktan sonra gösterilir, tuttu mu yanında yazar. |
+| Dünyam | yüzde yok (C174). Sıra ve "biraz daha olası" sözü okuyucunun tahmininden gelir | Gerçek insanda sınanmadı. Belli oldukça önceden bilinip bilinmediği sayılıp yazılır. |
+| Başkaları ne yaşadı? | benzer hayatlardan kaçının böyle gittiği | 855 gerçek kişide sınandı: yirmi yolun içinde olma %86,5, söylenen %88,7 (`research/twenty`). |
+| Zarflar | sözünü tutma tahmini | Yüzde yazmaz (C175). Açılınca "yaparsın demiştim" ya da demediğim yazar. |
 | Vaktin yetmiyor, Dışarıda değişen, Taşınma | yüzde yok | Yalnız dakika ve gün. Sonucu anlatılınca hesabın tutup tutmadığı yazılır. |
 | Halka | kalan anlatış | Sayaç. |
 
@@ -73,4 +74,5 @@ Bunun için yazılan 200 kapalı kayıtta gerileme görülmedi: canlıdaki sür�
 - Canlıda Groq dinliyor (C168): herkesin toplamı günde 95 kayıt. Dolunca tarayıcı dinler; o iki kat yanlış duyar. Telefonda ve Safari'de sözler konuşurken değil bitince görünür.
 - "Vaktin yetmiyor", "Dışarıda değişen" ve "Taşınma" yalnız uydurma günlüklerle ölçüldü.
 - Dünyam'daki aylar gerçek insanda sınanmadı (C174). Beş uydurma kişiyle denendi, gözle okundu.
+- "Forenod'a sor" 48 soruyla, dokuz uydurma kişide denendi (C175); kapalı sınav değil.
 - İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.
