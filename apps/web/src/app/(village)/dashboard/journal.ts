@@ -6,6 +6,7 @@ import { askNearby, askReader, nearby, reads, Spent } from './nearby';
 import { dwell, spot, type Home, type Spot } from './atlas';
 import { asked, held, MANY, put as posed, reunions, settled, standing, until, type Ask } from './asks';
 import { awaits, said as heardOf } from './due';
+import { real, struck, type Real, type Unreal } from './unsaid';
 import { dated, saidOn, waiting, type Found, type News, type Plan } from './agenda';
 import { around, spelled, twin } from './mates';
 import type { Company } from '@/lib/desk/people';
@@ -279,14 +280,23 @@ export function among(u: Understood, quick: Understood): Understood['ties'] {
   const people = u.things.filter((t) => t.sort === 'kisi'), who = (n: string) => { const k = clean(n), at = people.find((t) => clean(t.name) === k); if (at) return at.name; const long = people.filter((t) => clean(t.name).startsWith(k + ' ')); return long.length === 1 ? long[0].name : undefined; };
   return quick.ties.flatMap((t) => { const a = who(t.a), b = who(t.b); return a && b && a !== b ? [{ ...t, a, b }] : []; });
 }
+/** What was said on a page and is not so (C172), a few pages at a time. Where it cannot be asked the page is read as it stands. */
+async function sift(text: string, known: string[], signal: AbortSignal): Promise<Real> {
+  const out: [string, string][] = []; if (!reads()) return real(out);
+  for (let rest = text.trim(); rest; ) {
+    const end = rest.length <= 5200 ? rest.length : Math.max(rest.slice(0, 5200).lastIndexOf('. ') + 1, rest.slice(0, 5200).lastIndexOf('\n'), 3200), part = rest.slice(0, end); rest = rest.slice(end).trim();
+    const marks = await askReader('gercek', { text: part, known }, signal).then(async (r) => (r.ok ? ((await r.json()) as { marks?: Unreal[] }).marks : undefined)).catch(() => undefined); if (signal.aborted) break; if (Array.isArray(marks)) out.push(...struck(part, marks));
+  }
+  return real(out);
+}
 /** What a page puts on the calendar and says of what was on it, or nothing where there is no reader. Each telling has its own day: "tomorrow" is counted from there. */
-async function book(p: Profile, entry: Item, jobs: string[] | undefined, signal: AbortSignal): Promise<{ plans: Plan[]; news: News[]; hours: Hour[] } | null> {
+async function book(p: Profile, entry: Item, jobs: string[] | undefined, signal: AbortSignal, so: Real): Promise<{ plans: Plan[]; news: News[]; hours: Hour[] } | null> {
   if (!reads()) return null; const of = new Map(mates(entry.text).map((m) => [m.name, m.who])), out = { plans: [] as Plan[], news: [] as News[], hours: [] as Hour[] }, known = [...new Set([...of.keys(), ...met(p, entry)])].map((n) => { const w = [whois(p, n), of.get(n)].filter(Boolean).join('; '); return w ? `${n} (${w.replace(/[()]/g, '').slice(0, 60)})` : n; }), first = Date.parse(entry.at) || 0;
   for (const part of jobs ? jobs.map((text) => ({ text, at: first })) : (entry.parts ?? [{ text: entry.text, at: first }])) for (let rest = part.text.trim(); rest; ) {
     const end = rest.length <= 5200 ? rest.length : Math.max(rest.slice(0, 5200).lastIndexOf('. ') + 1, rest.slice(0, 5200).lastIndexOf('\n'), 3200), text = rest.slice(0, end), at = part.at > 1e9 ? part.at : first; rest = rest.slice(end).trim();
-    const open = waiting(p, { ...entry, at: new Date(at).toISOString() }), c = spelled(p, firm?.c, firm?.own ?? '', text), r = await askReader('defter', { text: c.text, known, today: saidOn(at), open: open.map((o) => o.line), story: !!entry.story, ...(entry.story ? {} : { hours: standingAs(choices({ ...p, items: p.items.filter((n) => n.id !== entry.id) }, at)[0]) }) }, signal); const found = (await r.json()) as Found & { hours?: Pointed[] }; if (!r.ok || !Array.isArray(found.plans) || !Array.isArray(found.news)) throw Error('defter');
-    const hours = Array.isArray(found.hours) ? found.hours : []; for (const x of [...found.plans, ...found.news, ...hours]) x.quote = c.back(x.quote); out.hours.push(...counted(hours, at));
-    const f = dated(found, at, open); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title))); out.news.push(...f.news);
+    const open = waiting(p, { ...entry, at: new Date(at).toISOString() }), c = spelled(p, firm?.c, firm?.own ?? '', so.fix(text)), r = await askReader('defter', { text: c.text, known, today: saidOn(at), open: open.map((o) => o.line), story: !!entry.story, ...(entry.story ? {} : { hours: standingAs(choices({ ...p, items: p.items.filter((n) => n.id !== entry.id) }, at)[0]) }) }, signal); const found = (await r.json()) as Found & { hours?: Pointed[] }; if (!r.ok || !Array.isArray(found.plans) || !Array.isArray(found.news)) throw Error('defter');
+    const hours = Array.isArray(found.hours) ? found.hours : []; for (const x of [...found.plans, ...found.news, ...hours]) x.quote = c.back(x.quote); out.hours.push(...counted(hours, at).map((h) => ({ ...h, quote: so.back(h.quote) })));
+    const f = dated(found, at, open); /* The days are counted from what is so, and quoted from what was said. */ for (const x of [...f.plans, ...f.news]) x.quote = so.back(x.quote); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title))); out.news.push(...f.news);
   }
   return out;
 }
@@ -313,14 +323,16 @@ export async function read(now: () => Profile, id: string, signal: AbortSignal, 
   const at = () => now().items.find((n) => n.id === id), entry = at(); if (!entry) return;
   const on = (entry.read ?? 0) >= READER && !!entry.todo?.length, had: Understood = on ? remembered(now(), entry) : { things: [], ties: [] }, jobs = on ? entry.todo! : [entry.text], work = new Map(mates(jobs.join('\n')).map((m) => [m.name, m.who])), known = [...new Set([...work.keys(), ...had.things.map((t) => t.name), ...met(now(), entry)])], kin = past(entry.text, new Date(entry.at).getFullYear()).people;
   // Said by an Artun on an ordinary day, "Artun" is the one at work; in the story of their life it is themselves.
-  const self = now().name === 'Ben' ? '' : now().name, other = !entry.story && !!self && twin(firm?.c, firm?.own ?? '', self), clear = (j: string) => spelled(now(), firm?.c, firm?.own ?? '', j, at()?.plans), plain = (u: Understood, back: (s: string) => string): Understood => ({ ...u, ties: u.ties.map((t) => ({ ...t, quote: back(t.quote) })) });
-  const quick = jobs.map((j) => { const c = clear(j); return plain(glance(entry, c.text, known), c.back); }).reduce(merge, had), save = (u: Understood, done: boolean, failed: boolean | 'waits' = false) => { const e = at(); if (!e || signal.aborted || e.text !== entry.text) return; const p = weave(now(), e, u, entry.story ? kin : [], done); put(failed ? { ...p, items: p.items.map((n) => (n.id === id ? { ...n, analysis: 'failed', ...(failed === 'waits' ? { waits: true as const } : {}) } : n)) } : p); };
+  let so = real([]); const self = now().name === 'Ben' ? '' : now().name, other = !entry.story && !!self && twin(firm?.c, firm?.own ?? '', self), clear = (j: string) => { const c = spelled(now(), firm?.c, firm?.own ?? '', so.fix(j), at()?.plans); return { text: c.text, back: (s: string) => so.back(c.back(s)) }; }, plain = (u: Understood, back: (s: string) => string): Understood => ({ ...u, ties: u.ties.map((t) => ({ ...t, quote: back(t.quote) })) });
+  const byRule = () => jobs.map((j) => { const c = clear(j); return plain(glance(entry, c.text, known), c.back); }).reduce(merge, had); let quick = byRule(); const save = (u: Understood, done: boolean, failed: boolean | 'waits' = false) => { const e = at(); if (!e || signal.aborted || e.text !== entry.text) return; const p = weave(now(), e, u, entry.story ? kin : [], done); put(failed ? { ...p, items: p.items.map((n) => (n.id === id ? { ...n, analysis: 'failed', ...(failed === 'waits' ? { waits: true as const } : {}) } : n)) } : p); };
   // Read to its end before: what was understood then stands until all of it has been read again, and stays where it cannot be.
   const again = !!entry.read && !on, live = entry.story && !on ? '' : lives(now()), seats: Record<string, Spot> = {}; let all = had, homes: Home[] = [];
   try {
+    // What was taken back, dreamt or played is out of it before anything is read (C172).
+    so = await sift(jobs.join('\n'), known.map((n) => { const w = [whois(now(), n), work.get(n)].filter(Boolean).join('; '); return w ? `${n} (${w.replace(/[()]/g, '').slice(0, 60)})` : n; }), signal); if (signal.aborted) return; quick = byRule();
     // The calendar first: it is short, and tomorrow may be on it. What the rules saw stands until then, and is not what the rest waits for.
     const write = async () => {
-      const b = await book(now(), entry, on ? jobs : undefined, signal).catch(() => undefined), e = at(); if (!b || signal.aborted || !e || e.text !== entry.text) return b !== undefined;
+      const b = await book(now(), entry, on ? jobs : undefined, signal, so).catch(() => undefined), e = at(); if (!b || signal.aborted || !e || e.text !== entry.text) return b !== undefined;
       const had = on ? { plans: (e.plans ?? []).filter((x) => !jobs.some((j) => j.includes(x.quote))), news: e.news ?? [], hours: (e.hours ?? []).filter((x) => !jobs.some((j) => j.includes(x.quote))) } : { plans: [], news: [], hours: [] }; put({ ...now(), items: now().items.map((n) => (n.id === id ? { ...n, plans: [...had.plans, ...b.plans], news: [...had.news, ...b.news], ...(entry.story ? {} : { hours: [...had.hours, ...b.hours] }) } : n)) }); return true;
     };
     const wrote = await write(); if (signal.aborted) return;
@@ -334,7 +346,7 @@ export async function read(now: () => Profile, id: string, signal: AbortSignal, 
     if (live) homes = [{ who: 'ben', place: live, why: '' }, ...homes.filter((h) => h.who !== 'ben')]; else if (!entry.story) homes = homes.filter((h) => h.who !== 'ben');
     const whole = dwell({ things: all.things, ties: [...all.ties, ...among(all, quick)] }, homes, seats); if (!again) save(whole, false);
     // What was open before stays so until they answer it or put it away; a page added to asks only of what is new in it.
-    const e = at(), left = e && (await wonder(now(), e, jobs.join('\n'), on, { ...whole, homes, seats }, signal).catch(() => null)); if (signal.aborted) return;
+    const e = at(), left = e && (await wonder(now(), e, so.fix(jobs.join('\n')), on, { ...whole, homes, seats }, signal).catch(() => null)); if (signal.aborted) return;
     if (left) { const p = now(); put({ ...p, deaf: { ...p.deaf, ...Object.fromEntries(left.closed.map((c) => ['soru.' + c, Date.now()])) }, items: p.items.map((n) => (n.id === id ? { ...n, asks: [...(on ? (n.asks ?? []) : settled(p, n)), ...left.asks] } : n)) }); }
     save(whole, true);
   } catch (x) {

@@ -1,5 +1,5 @@
 /**
- * The three readings of a page (`anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar) and the hearing of a question (`soru`), held
+ * The four readings of a page (`gercek`: what was said and is not so; `anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar) and the hearing of a question (`soru`), held
  * to their limits in one place. Who answers is given: the model on one's own computer (`route.ts`), or the paid one where somebody is
  * signed in (`api/masa/oku`).
  */
@@ -7,9 +7,10 @@ import { KINDS, readAsks, readHomes, readSeats, readThings, readTies } from './m
 import { readAsked } from './heed';
 import { readHours } from './hours';
 import { readNews, readPlans } from './plans';
+import { readUnreal } from './real';
 
 type Ask = (system: string, turns: string[], tokens: number, weigh?: boolean) => Promise<string>;
-export const READINGS = { anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500 } as const;
+export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500 } as const;
 export type Reading = keyof typeof READINGS;
 export const isReading = (x: string | null): x is Reading => !!x && Object.hasOwn(READINGS, x);
 /** The first listening to a page: the one that is counted. */
@@ -20,6 +21,7 @@ const words = (x: unknown, n: number, long: number) => (Array.isArray(x) ? x.fil
 export async function reading(type: Reading, body: any, ask: Ask): Promise<object | null> {
   if (!body || typeof body.text !== 'string' || body.text.length > 9000) return null;
   const { text } = body as { text: string };
+  if (type === 'gercek') return { marks: await readUnreal(text, words(body.known, 80, 180), ask) };
   if (type === 'anla') {
     const { known, pairs, two, self, live, day, things } = body;
     // First who there is, and with that in hand what ties them.

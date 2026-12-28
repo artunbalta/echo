@@ -9,6 +9,8 @@ import { isFirst } from '../../(village)/dashboard/past';
 import { dead, MANY, worth } from '../../(village)/dashboard/asks';
 import { asksWhen, near } from '../../(village)/dashboard/due';
 import { inside, seat, spot, type Home, type Spot } from '../../(village)/dashboard/atlas';
+import { lines } from '../../(village)/dashboard/unsaid';
+export { lines };
 export const KINDS = ['kisi', 'okul', 'alan', 'is', 'yer', 'topluluk'] as const;
 export type Sort = (typeof KINDS)[number];
 /** `as` is every way it was written in the text. */
@@ -311,7 +313,6 @@ export async function readDue(text: string, asks: string[], today: string, ask: 
 /** What a cell of the form says of somebody, and what may stand in it. */
 const FORM: [string, Sort[]][] = [['oradan tanıdık', ['okul', 'is', 'topluluk']], ['okulu', ['okul', 'alan']], ['işi', ['is', 'okul', 'topluluk']], ['yaşadığı yer', ['yer']]];
 
-export const lines = (text: string) => text.split(/(?<=[.!?…])\s+|\n+/u).map((s) => s.trim()).filter(Boolean);
 const shown = (all: string[]) => all.map((s, i) => `[${i + 1}] ${s}`).join('\n').replaceAll('<', '‹').replaceAll('>', '›').replaceAll('|', '/');
 /** The "and" that speech left out, put back between two people for the reader's eye. */
 const parted = (all: string[], two: string[]) => all.map((l) => two.reduce((s, p) => s.replaceAll(p, p.replace(' ', ' ve ')), l));

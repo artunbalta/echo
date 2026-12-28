@@ -19,7 +19,7 @@ export function readBy(on: boolean, tell: (used: number | null) => void) { cloud
 export const reads = (): boolean => nearby() || cloud;
 /** No listening left: what was told waits for one (C153). */
 export class Spent extends Error {}
-export async function askReader(source: 'anla' | 'sor' | 'defter' | 'soru', body: object, signal?: AbortSignal): Promise<Response> {
+export async function askReader(source: 'gercek' | 'anla' | 'sor' | 'defter' | 'soru', body: object, signal?: AbortSignal): Promise<Response> {
   if (nearby()) return askNearby(source, { headers: { 'Content-Type': 'application/json', 'x-forenod': 'local' }, cache: 'no-store', body: JSON.stringify(body), signal });
   if (!cloud) throw Error(LOCAL_ONLY);
   const r = await fetch('/api/masa/oku?source=' + source, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body), signal }), used = Number(r.headers.get('X-Used'));

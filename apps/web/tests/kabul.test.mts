@@ -170,7 +170,7 @@ test('T18 T19 reading has an end for one person and for everybody, and past it w
 test('T19 two pages waiting are read one after the other, each once, also while a third is being told', async () => {
   const g = globalThis as unknown as { location?: unknown; fetch: unknown }, was = [g.location, g.fetch] as const, asked: string[] = []; g.location = { hostname: 'localhost' };
   g.fetch = async (_: string, o: { body: string; signal?: AbortSignal }) => {
-    const b = JSON.parse(o.body) as { text: string; things?: unknown; today?: unknown; facts?: unknown }, kind = _.split('=')[1]; await wait(4); if (o.signal?.aborted) throw Error('left'); if (kind === 'defter') return Response.json({ news: [], plans: [], hours: [] }); if (kind === 'sor') return Response.json({ asks: [], closed: [] });
+    const b = JSON.parse(o.body) as { text: string; things?: unknown; today?: unknown; facts?: unknown }, kind = _.split('=')[1]; await wait(4); if (o.signal?.aborted) throw Error('left'); if (kind === 'gercek') return Response.json({ marks: [] }); if (kind === 'defter') return Response.json({ news: [], plans: [], hours: [] }); if (kind === 'sor') return Response.json({ asks: [], closed: [] });
     if (!b.things) { asked.push(b.text); const name = b.text.split(' ')[0]; return Response.json({ things: [{ name, sort: 'kisi', as: [name], who: '' }] }); } return Response.json({ ties: [], seats: {}, homes: [] });
   };
   try {
