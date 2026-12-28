@@ -71,9 +71,7 @@ export function fill(p: Profile): Profile {
   return { ...p, items: [...out, ...rest] };
 }
 /** What is still to be seen, as it stood before this page: it is asked of the page what became of it. */
-/** Something was moved, in whatever words. */
-const MOVED = /\b(ertele\w*|kaldi|kaydi\w*|kaydir\w*|att[iu]\w*|atil\w*|atmis\w*|al(?:di|in)\w*|cek(?:t|il)\w*|oldu|yine|gene|tekrar|ayni|yerine|degil\w*|artik|again|same|still|now|instead|moved?|moving|push\w*|postpon\w*|resched\w*|put (?:it )?(?:off|back)|brought|bumped|changed|not|until|till)\b/;
-export type Open = { ids: string[]; about: string; line?: string; at?: number; clock?: true };
+export type Open = { ids: string[]; about: string; at?: number; clock?: true };
 export function waiting(p: Profile, entry: Item): (Open & { line: string })[] {
   const at = time(entry), before = fill({ ...p, items: p.items.filter((n) => n.id !== entry.id && (n.kind === 'people' || time(n) < at)) }), rows = before.items.filter((n) => n.filled && !n.over && (n.state === 'olacak' || n.kind === 'decisions') && (!n.day || (time(n) > at - 45 * DAY && time(n) < at + 90 * DAY))).sort((a, b) => Math.abs(time(a) - at) - Math.abs(time(b) - at)).slice(0, 24);
   const on = (n: Item) => (n.day ? new Date(n.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (n.clock ? new Date(n.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(/^/, ' ') : '') : n.loose ?? ''), out = rows.map((n): Open & { line: string; quote: string } => ({ ids: [n.id], about: n.title, ...(n.day ? { at: time(n), ...(n.clock ? { clock: true as const } : {}) } : {}), line: [SORT[n.kind], n.title, on(n), n.who?.join(', ')].filter(Boolean).join(' | '), quote: clean(n.text) }));
@@ -94,7 +92,7 @@ export function dated(f: Found, at: number, open: Open[]): { plans: Plan[]; news
     // It stands on that day already: nothing was put off.
     if (n.state === 'ertelendi' && t.at !== undefined && o.at !== undefined && sameDay(t.at, o.at) && (!t.clock || !o.clock || t.at === o.at)) return [];
     // "I could not go, they gave me the third": the same thing on another day, and not two things.
-    const again = n.state === 'oldu' ? -1 : plans.findIndex((p) => p.state === 'olacak' && p.at !== undefined && ['gorusme', 'takvim'].includes(p.sort) && near(bag(p.title, p.who), bag(o.about, p.who)) >= (n.state === 'ertelendi' && t.at === undefined ? 0.5 : 0.6)); if (again < 0) { /* The new day of it, written down once more under another name; or a new thing taken for the old one, where the sentence neither speaks of it nor of anything being moved. */ const twice = t.at === undefined ? [] : plans.filter((p) => p.quote === n.quote && p.state === 'olacak' && ['gorusme', 'takvim'].includes(p.sort) && p.at !== undefined && sameDay(p.at, t.at!) && (!p.clock || !t.clock || p.at === t.at) && p.who.every((x) => clean(o.line ?? o.about).includes(clean(x).split(' ')[0]))); if (twice.length !== 1) return [row]; const q = clean(n.quote); if (!MOVED.test(q) && !near(bag((o.line ?? o.about).split(' | ').slice(o.line ? 1 : 0).join(' ')), bag(n.quote))) return []; plans.splice(plans.indexOf(twice[0]), 1); return [row]; }
+    const again = n.state === 'oldu' ? -1 : plans.findIndex((p) => p.state === 'olacak' && p.at !== undefined && ['gorusme', 'takvim'].includes(p.sort) && near(bag(p.title, p.who), bag(o.about, p.who)) >= (n.state === 'ertelendi' && t.at === undefined ? 0.5 : 0.6)); if (again < 0) return [row];
     const [p] = plans.splice(again, 1); return [{ ...row, state: 'ertelendi', at: p.at, ...(p.clock ? { clock: true as const } : {}) }];
   });
   return { plans, news };

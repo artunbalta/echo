@@ -67,47 +67,21 @@ const AFTER_IN = `[1] Ben Selim, otuz bir yaşındayım, Trabzonluyum.
 6 | Ehliyet almak | seneye
 7 | İtalyancayı bitirmek | -`;
 const SECOND = `${HOW}
-Sana defterdeki açık kayıtlar ve bugün anlattıkları veriliyor. Tek işin: bugünkü metin bu kayıtlardan hangisinin ne olduğunu söylüyor? İki adımda çalış, satırlarda alanların arasına "|" koy.
-1. HER cümle için sırayla bir satır, en çok on sözcük:
-C | cümle no | hangi kayıttan söz ediyor, onun için ne diyor
-Adını anmadan, başka sözcüklerle söz ediyor olabilir ("imzalar atıldı", "ucuz atlattım", "bizimki yattı", "dört yüz tane bitti"). Hiçbirinden söz etmiyorsa yalnız "-" yaz. Yukarıda söylediğini geri alıyorsa onu da yaz.
-2. Sonra yalnız sonucu belli olan her kayıt için bir satır:
-S | kayıt no | sonuç | cümle no | yeni zaman | nasıl
-- sonuç: oldu (gitti, yaptı, gerçekleşti, bitti, ulaştı; kötü geçse de oldu), olmadi (yapmadı, gidemedi, kaçırdı, iptal oldu, vazgeçti), ertelendi (başka güne ya da saate alındı, öne çekildi, süresi uzatıldı). Daha olmadıysa ve önündeki günler için defterdekinden başka bir gün ya da saat söylüyorsa ertelenmiştir; olup bittiyse ertelenmiş değildir. Gidip de yapamadıysa, yeni günü varsa ertelendi, yoksa olmadi.
-- Birden çok cümlede söz ediyorsa en son söylediği geçer.
-- yeni zaman: yalnız ertelendiyse, metindeki yeni zaman sözü AYNEN, çevirmeden; sonradan düzelttiyse düzelttiği. O gün başka bir işin günüyse bu kayda yazma. Yoksa "-".
+Sana defterdeki açık kayıtlar ve bugün anlattıkları veriliyor. Bugünkü metin bu kayıtlardan hangisinin ne olduğunu söylüyor? Başka sözcüklerle anlatmış olabilir ("dişçi işi tamam", "o toplantıyı attık"). Her satır bir kayıt, beş alan, aralarında "|":
+kayıt no | sonuç | cümle no | yeni zaman | nasıl
+- sonuç: oldu (yaptı, gerçekleşti, bitti, ulaştı), olmadi (yapmadı, kaçırdı, iptal oldu, vazgeçti), ertelendi (başka güne kaldı).
+- yeni zaman: yalnız ertelendiyse, metindeki yeni zaman sözü AYNEN, çevirmeden. Yoksa "-".
 - nasıl: kendi (kendisi yaptı), birakti (başkasına bıraktı ya da erteledi), birlikte (biriyle birlikte yaptı). Anlaşılmıyorsa "-".
-Sonuç DEĞİLDİR, yazma: defterdeki gününde hâlâ olacaksa, üzerinde çalışıyorsa, haber bekliyorsa, adı yalnızca geçiyorsa; söylediği aynı kişiyle başka bir iş, başkasının işiyse; rüyada, hikâyede, şakada olduysa.
-Hiçbiri yoksa ikinci adımda yalnız "S | yok" yaz. Başka hiçbir şey yazma.`;
+Metnin sonucunu söylemediği kaydı yazma: hâlâ olacaksa, üzerinde çalışıyorsa ya da adı yalnızca geçiyorsa sonuç yoktur. Hiçbiri yoksa yalnızca "yok" yaz. Başka hiçbir şey yazma.`;
 const EX_OPEN = `K1 | gorusme | Yatırımcıya sunum | 10 Kasım Salı 16.00 | Tijen
 K2 | takvim | Dişçi randevusu | 4 Kasım Çarşamba 09.30
 K3 | hedef | Maraton koşmak
-K4 | gorusme | Annemlere ziyaret | 7 Kasım Cumartesi | Annem
-K5 | takvim | Kira sözleşmesi | 4 Kasım Çarşamba
-K6 | takvim | Vergi başvurusu | 5 Kasım Perşembe
-K7 | gorusme | Ruhi'yle sinema | 4 Kasım Çarşamba 21.00 | Ruhi`, EX_DAY = `Bugün 5 Kasım Perşembe.
+K4 | gorusme | Annemlere ziyaret | 7 Kasım Cumartesi | Annem`, EX_DAY = `Bugün 5 Kasım Perşembe.
 [1] Diş olayını hallettim sonunda, hiç acımadı.
 [2] Sunumu perşembeye attılar bu arada, aynı saatte.
 [3] Sabah yine koştum, on kilometre oldu.
-[4] Annemler de çağırıp duruyor.
-[5] Vergi işini de sabah gönderdim, oh.
-[6] Dün imzalar atıldı, anahtar cebimde.
-[7] Ruhi dün gece ateşlendi, bilet yandı, evde çorba içtik.
-[8] Dur ya, vergininki taslaklarda duruyor, gitmemiş.
-[9] Tijen bağırıyor içeriden, perşembe değil, on üç kasım, cuma, sunum.`, EX_NEWS = `C | 1 | K2, diş işi bitmiş
-C | 2 | K1, perşembeye alınmış
-C | 3 | koşmuş, K3 maraton daha değil
-C | 4 | K4, çağırıyorlar, daha gitmemiş
-C | 5 | K6, gönderdim diyor
-C | 6 | K5, imzalar atılmış
-C | 7 | K7, Ruhi hastalanmış, bilet yanmış
-C | 8 | K6, gitmemiş, 5'i geri alıyor
-C | 9 | K1, 2'yi düzeltiyor, cuma
-S | K2 | oldu | 1 | - | kendi
-S | K1 | ertelendi | 9 | on üç kasım, cuma | -
-S | K6 | olmadi | 8 | - | kendi
-S | K5 | oldu | 6 | - | kendi
-S | K7 | olmadi | 7 | - | -`;
+[4] Annemler de çağırıp duruyor.`, EX_NEWS = `K2 | oldu | 1 | - | kendi
+K1 | ertelendi | 2 | perşembeye | -`;
 
 const shown = (all: string[]) => all.map((s, i) => `[${i + 1}] ${s}`).join('\n').replaceAll('<', '‹').replaceAll('>', '›').replaceAll('|', '/');
 const rows = (s: string, n: number) => s.split('\n').map((l) => l.replace(/^[-*•\s]+/, '').split('|').map((x) => x.trim())).filter((r) => r.length >= n);
@@ -146,10 +120,9 @@ export async function readPlans(text: string, known: string[], ask: Ask, story =
 /** `open` is what is still to be seen, one line each; `today` is the day of the page, said as a day. */
 export async function readNews(text: string, today: string, open: string[], ask: Ask): Promise<News[]> {
   const all = lines(text); if (!all.length || !open.length) return []; const ten = (list: string, day: string) => `Defterdeki açık kayıtlar:\n${list}\n\nBugün anlattıkları:\n${day}`, out: News[] = [];
-  const said = await ask(SECOND, [ten(EX_OPEN, EX_DAY), EX_NEWS, ten(open.map((o, i) => `K${i + 1} | ${o.replaceAll('\n', ' ')}`).join('\n'), `Bugün ${today}.\n${shown(all)}`)], Math.min(1400, 160 + all.length * 26 + open.length * 24));
-  for (const row of rows(said, 3)) { // The lines it thinks in are passed over; an answer without its mark is an answer all the same.
-    const r = flat(row[0]) === 's' ? row.slice(1) : row; if (r.length < 3 || !/^k ?\d+$/.test(flat(r[0]))) continue;
-    const of = parseInt(r[0].replace(/\D/g, ''), 10) - 1, quote = all[Number(r[2].match(/\d+/g)?.at(-1)) - 1], s = flat(r[1]), state = /^old/.test(s) ? 'oldu' : /^olma/.test(s) ? 'olmadi' : /^ertel/.test(s) ? 'ertelendi' : undefined; if (!open[of] || !quote || !state || out.some((n) => n.of === of)) continue;
+  const said = await ask(SECOND, [ten(EX_OPEN, EX_DAY), EX_NEWS, ten(open.map((o, i) => `K${i + 1} | ${o.replaceAll('\n', ' ')}`).join('\n'), `Bugün ${today}.\n${shown(all)}`)], Math.min(700, 80 + open.length * 24));
+  for (const r of rows(said, 3)) {
+    const of = parseInt(r[0].replace(/\D/g, ''), 10) - 1, quote = all[parseInt(r[2].replace(/\D/g, ''), 10) - 1], s = flat(r[1]), state = /^old/.test(s) ? 'oldu' : /^olma/.test(s) ? 'olmadi' : /^ertel/.test(s) ? 'ertelendi' : undefined; if (!open[of] || !quote || !state || out.some((n) => n.of === of)) continue;
     // A goal or a decision is not over because its day went by: the page has to be speaking of it.
     const no = all.indexOf(quote), near = ' ' + flat(all.slice(Math.max(0, no - 1), no + 2).join(' ')), root = flat(open[of].split('|').slice(1).join(' ')).split(' ').filter((w) => w.length > 3).map((w) => w.slice(0, 5)); if (/^(hedef|karar|fikir)/.test(open[of]) && !root.some((w) => near.includes(' ' + w))) continue;
     const how = flat(r[4] ?? ''), when = r[3] ? timeOf(r[3], text, quote, 80) : '';

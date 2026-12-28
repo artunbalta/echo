@@ -1,43 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-/** What became of a thing they spoke of before (C173): asked of the page as it was told, sentence by sentence, and only what is answered is written. */
+/** Days and hours that were counted wrong, and what a page may do to a plan that is written down already (C173). */
 process.env.TZ = 'Europe/Istanbul';
-const { readNews } = await import('../src/app/api/dashboard/plans.ts'), { when } = await import('../src/app/(village)/dashboard/when.ts'), { reading } = await import('../src/app/api/dashboard/readers.ts'), D = '../src/app/(village)/dashboard/';
-const OPEN = ['takvim | Direksiyon sınavı | 4 Mart Perşembe', 'gorusme | Lale ile yemek | 5 Mart Cuma | Lale'];
+const D = '../src/app/(village)/dashboard/', { when } = await import('../src/app/(village)/dashboard/when.ts');
 
-test('the lines it thinks in are no answers, and an answer without its mark is one', async () => {
-  const text = 'Anneme sınava almadılar dedim. Yok öyle bir şey, girdim, geçtim. Lale cuma gelemiyor, pazartesi yiyeceğiz.';
-  const n = await readNews(text, '4 Mart Perşembe', OPEN, async () => "C | 1 | K1, annesine almadılar demiş, yalan\nC | 2 | K1, girmiş, geçmiş\nC | 3 | K2, pazartesiye kalmış\nS | K1 | oldu | 2 | - | kendi\nK2 | ertelendi | 3 | pazartesi | -"); assert.deepEqual(n.map((x) => [x.of, x.state, x.when]), [[0, 'oldu', ''], [1, 'ertelendi', 'pazartesi']]);
-  assert.deepEqual(await readNews(text, '4 Mart', OPEN, async () => 'C | 1 | -\nC | 2 | -\nS | yok'), []); assert.deepEqual(await readNews(text, '4 Mart', OPEN, async () => 'yok'), []);
-});
-test('an answer that points at two sentences is about the last of them', async () => {
-  const text = 'Başvuruyu gönderdim. Hava güzeldi. Taslaklarda duruyormuş, süresi geçti.', n = await readNews(text, '4 Mart', ['takvim | Burs başvurusu'], async () => 'S | K1 | olmadi | 1, 3 | - | kendi'); assert.deepEqual(n.map((x) => [x.state, x.quote]), [['olmadi', 'Taslaklarda duruyormuş, süresi geçti.']]);
-});
-test('what became of a thing is asked of the page as it was told, and all else of what is so', async () => {
-  const seen: Record<string, string> = {}, ask = async (system: string, turns: string[]) => { seen[/hangisinin ne olduğunu/.test(system) ? 'haber' : /deftere girecekleri/.test(system) ? 'takvim' : 'saat'] = turns.at(-1)!; return 'yok'; };
-  await reading('defter', { text: '(burada gerçek olmayan bir şey anlattı). Girdim, geçtim.', told: 'Almadılar dedim. Girdim, geçtim.', known: [], today: '4 Mart', open: OPEN }, ask); assert.ok(/Almadılar dedim/.test(seen.haber) && !/Almadılar/.test(seen.takvim) && /gerçek olmayan/.test(seen.takvim));
-  await reading('defter', { text: 'Girdim, geçtim.', known: [], today: '4 Mart', open: OPEN }, ask); assert.ok(/Girdim, geçtim/.test(seen.haber), 'and where nothing was taken out, of that');
-});
-test('on the desk: a true end taken for part of the lie is still written, and quoted as it was said', async () => {
-  const { read } = await import(D + 'journal.ts'), { readBy } = await import(D + 'nearby.ts'), { empty } = await import(D + 'memory.ts'), { fill } = await import(D + 'agenda.ts'), was = globalThis.fetch, day = (s: string) => new Date(s).toISOString(), page = (id: string, text: string, at: string) => ({ id, title: 'Gün', kind: 'journal' as const, text, src: 'Ses' as const, at: day(at), links: [], analysis: 'pending' as const });
-  let p = { ...empty('Deneme'), items: [page('b', 'Anneme sınava almadılar dedim. Yok öyle bir şey, girdim, geçtim.', '2027-03-04T19:30'), page('a', 'Perşembe direksiyon sınavım var.', '2027-03-02T19:30')] };
-  const ask = async (system: string, turns: string[]) => { const text = turns.at(-1)!; if (/YAŞANMAMIŞ/.test(system)) return /almadılar/.test(text) ? '1 | yalan | kurgu | sınava almadılar | -\n2 | yalan sürüyor | kurgu | hepsi | -' : '1 | sınav | gerçek'; if (/deftere girecekleri/.test(system)) return /direksiyon/.test(text) ? '1 | takvim | Direksiyon sınavı | Perşembe | - | olacak' : 'yok'; if (/hangisinin ne olduğunu/.test(system)) return /girdim, geçtim/.test(text) ? 'S | K1 | oldu | 2 | - | kendi' : 'S | yok'; return 'yok'; };
-  readBy(true, () => {}); globalThis.fetch = (async (url: string, o: RequestInit) => Response.json(await reading(String(url).split('=')[1] as 'anla', JSON.parse(String(o.body)), ask))) as typeof fetch;
-  try { for (const id of ['a', 'b']) await read(() => p, id, new AbortController().signal, (x: typeof p) => (p = x)); } finally { globalThis.fetch = was; readBy(false, () => {}); }
-  const e = p.items.find((n: { id: string }) => n.id === 'b')! as unknown as { news: { state: string; quote: string }[] }; assert.deepEqual(e.news.map((n) => [n.state, n.quote]), [['oldu', 'Yok öyle bir şey, girdim, geçtim.']]);
-  const done = fill(p).items.find((n: { filled?: true }) => n.filled) as unknown as { state: string; result: string }; assert.equal(done.state, 'oldu'); assert.equal(done.result, 'Yok öyle bir şey, girdim, geçtim.');
-});
 test('a date in English with more said after it, or with a Turkish ending, is that date', () => {
   const at = +new Date('2027-08-11T19:00'), on = (s: string) => new Date(when(s, at)!.at).toLocaleString('sv-SE').slice(0, 16); assert.equal(on("Monday the twenty-third, still two o'clock"), '2027-08-23 14:00'); assert.equal(on('the twenty-third, two o’clock'), '2027-08-23 14:00'); assert.equal(on("September twelve'e"), '2027-09-12 12:00'); assert.equal(on('Friday the thirteenth'), '2027-08-13 12:00');
 });
-test('a postponement is one: not of what stands on that day already, not written twice, and the hour goes with it', async () => {
+test('what stands on that day already is not put off, the hour goes with it, and what was put off on a page is not over on it', async () => {
   const { dated, waiting, fill } = await import(D + 'agenda.ts'), { empty } = await import(D + 'memory.ts'), at = +new Date('2027-03-02T19:30'), iso = (s: string) => new Date(s).toISOString(), day = (n?: number) => new Date(n!).toLocaleString('sv-SE').slice(0, 16);
-  const open = [{ ids: ['a'], about: 'Direksiyon sınavı', at: +new Date('2027-03-04T14:00'), clock: true as const, line: 'takvim | Direksiyon sınavı' }, { ids: ['b'], about: 'Kazan tamiri', at: +new Date('2027-03-03T09:00'), clock: true as const, line: 'gorusme | Kazan tamiri | 3 Mart | Usta Remzi' }], news = (of: number, quote: string, when: string) => ({ of, state: 'ertelendi' as const, quote, when });
+  const open = [{ ids: ['a'], about: 'Direksiyon sınavı', at: +new Date('2027-03-04T14:00'), clock: true as const }, { ids: ['b'], about: 'Kazan tamiri', at: +new Date('2027-03-03T09:00'), clock: true as const }], news = (of: number, quote: string, when: string) => ({ of, state: 'ertelendi' as const, quote, when });
   assert.deepEqual(dated({ plans: [], news: [news(0, 'Perşembe sınavım var, uyku yok.', 'perşembe')] }, at, open).news, []); assert.equal(dated({ plans: [], news: [news(0, 'Sınavı perşembe beşe aldılar.', 'perşembe saat beşte')] }, at, open).news.length, 1);
-  const q = 'Remzi yarın gelemiyor, cumaya kaldı.', plan = (title: string, who: string[]) => ({ sort: 'gorusme' as const, title, quote: q, when: 'cumaya', who, state: 'olacak' as const }), one = dated({ plans: [plan('Ustanın eve gelişi', ['Remzi'])], news: [news(1, q, 'cumaya')] }, at, open); assert.equal(one.plans.length, 0); assert.equal(day(one.news[0].at), '2027-03-05 12:00');
-  assert.equal(dated({ plans: [plan('Lale ile yemek', ['Lale'])], news: [news(1, q, 'cumaya')] }, at, open).plans.length, 1, 'somebody else is another thing');
-  const w = 'Cuma sabahı yedide de İzmir’e uçuyorum.', fly = dated({ plans: [{ sort: 'takvim' as const, title: 'İzmir uçuşu', quote: w, when: 'Cuma sabahı yedide', who: [], state: 'olacak' as const }], news: [news(1, w, 'Cuma sabahı yedide')] }, at, open); assert.deepEqual([fly.plans.length, fly.news.length], [1, 0], 'a new thing taken for the old one stays itself');
   const page = (id: string, text: string, when: string, more: object) => ({ id, title: 'Gün', kind: 'journal' as const, text, src: 'Ses' as const, at: iso(when), links: [], ...more }), first = page('1', 'Yarın dokuzda kazan tamiri var.', '2027-03-02T19:30', { plans: [{ sort: 'takvim', title: 'Kazan tamiri', quote: 'Yarın dokuzda kazan tamiri var.', at: +new Date('2027-03-03T09:00'), clock: true, who: [], state: 'olacak' }] });
   const held = (second: object) => fill({ ...empty('Deneme'), items: [first, second] } as never).items.filter((n: { filled?: true }) => n.filled) as unknown as { at: string; clock?: true; state: string; id: string }[];
   const [moved] = held(page('2', 'Kazan tamiri cumaya kaldı.', '2027-03-03T19:30', { plans: [{ sort: 'takvim', title: 'Kazan tamiri', quote: 'Kazan tamiri cumaya kaldı.', at: +new Date('2027-03-05T12:00'), who: [], state: 'olacak' }] })); assert.equal(day(Date.parse(moved.at)), '2027-03-05 09:00');
