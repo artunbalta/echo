@@ -9178,3 +9178,17 @@ The founder's guide asks for a labelled exam of 400 short invented records, half
 **What follows from it, none of it built yet.** Suggestions must stop leaning on a tie as if it were certain. A new name that comes from the voice has to stop once and ask whether it was heard right. The desk keeps no sum of money that was said. What it writes on the calendar can be taken off, as before.
 
 **Not known.** The records are invented, the marks were made by the same kind of AI that made the records and were not checked by a person, and the voices are the computer's. A second marker agreed almost entirely (98 to 100), which shows that the rules are clear and not that the marks are right. Nothing here is said of real people, and no figure is shown in the desk. All 1,494 tests pass.
+
+## C172 — Is this really so in their life? The page is looked over before it is read
+
+C171 ended on its traps: a dream, a series, a name taken back were written as if they were so, in 20 of 45 and 15 of 29 cases, and patterns had only learned the sentences they were tried on. The founder said yes to the other way: a separate look.
+
+**What is built.** Before anything is read, two questions are asked of the page (`api/dashboard/real.ts`): what did they say and then take back, and which sentences never happened (a dream, a story, a role, a joke, a lie, fortune-telling, a daydream). For the first the reader writes down what each sentence claims and then the pairs that do not agree. Where something was taken back, the sentence as said and as put right are laid side by side and it is asked once more which is true. By rule, not by the reader: the words must stand on the page, the right name must be on the page or be somebody they have, of two things said the last one counts, a name takes over the ending of the one it replaces (`unsaid.ts`). The other readers get the page without those words. The page itself and every quote stay as they were said. Where the look cannot be had, the page is read as it stands.
+
+**What was tried and left.** One question for both: it mixed up which of the two was right. More thinking for the same reader: it missed more. Asking yes or no of each finding: it turned down true ones, "two different people", until the two sentences were shown instead.
+
+**What the shut records say.** New records were written for it: 100 for practice, 210 kept shut and run once with each version after the plan was committed. All eight bars were met. On the same shut records the version that was live wrote 47.3% of the traps and the new one 8.8% (difference -38.5, interval -43.3 to -33.1): 19 of 232 for what never happened, 12 of 119 for what was taken back. People rose by 3.8 (F1) and ties by 12.7. The gain of practice held this time.
+
+**What it costs.** About three in a hundred true people are no longer written, 90.0% of true things that look like a trap still stand against 94.3%, and a telling costs 0.45 cents against 0.39. **What became of a plan fell from 93.5 to 85.7.** There was no bar for it, practice did not show it, it is 7 more of 61 and the reason is not known. It stays open.
+
+**Not known.** The records and their marks were made by AI and no person checked them. They are full of traps on purpose, so 8.8% is not how often the desk is wrong on a real day. It was measured from text, not from the voice. All 1,507 tests pass.

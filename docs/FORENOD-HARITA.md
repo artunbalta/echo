@@ -24,7 +24,7 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Ayarlar, plan, halka | `Settings.tsx`, `Limit.tsx`, `lib/desk/` | hesap, sayaçlar | `desk`, `paid` |
 | Kaydetme, iki sayfa | `account.ts`, `joined.ts`; sunucu: `lib/desk/order.ts`, `keep.ts`, `back.ts` | tarayıcıdaki ve hesaptaki masa | `kabul`, `ikisayfa` |
 
-Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/masa/oku` (sitede) → `api/dashboard/readers.ts` → `lib/desk/cloud.ts` (Claude Haiku 5.5). Okuyucu yoksa yalnız kurallar okur.
+Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/masa/oku` (sitede) → `api/dashboard/readers.ts` → `lib/desk/cloud.ts` (Claude Haiku 5.5). Okuyucu yoksa yalnız kurallar okur. Okumadan önce sayfaya bir kez "bu gerçekten onun hayatında mı?" diye bakılır (`real.ts`, `unsaid.ts`): geri alınan söz ve yaşanmamış sahne okunan hâlden çıkar, sayfa söylendiği gibi kalır (`gercek`).
 
 ## Ekrandaki yüzdeler neye dayanıyor
 
@@ -61,6 +61,8 @@ Yalnız metin okuyan model. Dış arama, konum, hava, takvim hizmeti yok. Testle
 Yirmi zor durum tek tek denendi (C169): tablo, ölçülenler ve yeniden koşma komutları `research/kabul/README.md` içinde. On dokuzu tutuyor. T09 (rakip ürününü incelemek) yapılmadı; rakip haberi izleyen bir parça yok.
 
 Masanın kısa bir anlatıdan ne anladığı 400 uydurma kayıtla ölçüldü (C171): `research/kayit400/`. Kapalı 280 kayıtta on altı eşiğin onu tuttu. En zayıf yer rüya, dizi ve düzeltilen ad; sonra bağlar ve sesten gelen yeni adlar.
+
+Rüya ve düzeltme için eklenen ilk bakış yeni 210 kapalı kayıtta ölçüldü (C172): `research/gercek/`. Aynı kayıtlarda tuzağa düşme %47,3'ten %8,8'e indi, sekiz eşiğin sekizi tuttu. "O iş sonra ne oldu" ölçüsü geriledi (93,5 → 85,7), nedeni açık.
 
 ## Bilinen sınırlar
 
