@@ -62,7 +62,9 @@ Yirmi zor durum tek tek denendi (C169): tablo, ölçülenler ve yeniden koşma k
 
 Masanın kısa bir anlatıdan ne anladığı 400 uydurma kayıtla ölçüldü (C171): `research/kayit400/`. Kapalı 280 kayıtta on altı eşiğin onu tuttu. En zayıf yer rüya, dizi ve düzeltilen ad; sonra bağlar ve sesten gelen yeni adlar.
 
-Rüya ve düzeltme için eklenen ilk bakış yeni 210 kapalı kayıtta ölçüldü (C172): `research/gercek/`. Aynı kayıtlarda tuzağa düşme %47,3'ten %8,8'e indi, sekiz eşiğin sekizi tuttu. "O iş sonra ne oldu" ölçüsü geriledi (93,5 → 85,7), nedeni açık.
+Rüya ve düzeltme için eklenen ilk bakış yeni 210 kapalı kayıtta ölçüldü (C172): `research/gercek/`. Aynı kayıtlarda tuzağa düşme %47,3'ten %8,8'e indi, sekiz eşiğin sekizi tuttu. "O iş sonra ne oldu" ölçüsü orada geriledi (93,5 → 85,7, 61 sonuç).
+
+Bunun için yazılan 200 kapalı kayıtta gerileme görülmedi: canlıdaki sürüm 246 sonucun 228'ini yakaladı (C173, `research/sonuc/`). Denenen yeni okuma daha iyi çıkmadı, geri alındı. Yalnız gün ve saat sayan kuralların hataları düzeltildi.
 
 ## Bilinen sınırlar
 

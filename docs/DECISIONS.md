@@ -9192,3 +9192,15 @@ C171 ended on its traps: a dream, a series, a name taken back were written as if
 **What it costs.** About three in a hundred true people are no longer written, 90.0% of true things that look like a trap still stand against 94.3%, and a telling costs 0.45 cents against 0.39. **What became of a plan fell from 93.5 to 85.7.** There was no bar for it, practice did not show it, it is 7 more of 61 and the reason is not known. It stays open.
 
 **Not known.** The records and their marks were made by AI and no person checked them. They are full of traps on purpose, so 8.8% is not how often the desk is wrong on a real day. It was measured from text, not from the voice. All 1,507 tests pass.
+
+## C173 — What became of a thing: the fall was not found again, the new way was no better, and the days were counted wrong
+
+C172 left one thing open: what became of a plan told some days before was caught 51 times of 61 where it had been 58. New records were written for just that, 80 for practice and 200 kept shut (246 outcomes, 80 places where an outcome must not be written), in `research/sonuc/`.
+
+**The fall was not found again.** The live version caught 228 of the 246 (92.7%, interval 89.1 to 96.2). They are other records, so it is not proof, but the likeliest reading is that 61 were too few to say it had fallen.
+
+**A better way was tried and did not hold.** The reader was made to say of every sentence which record it speaks of before it says what became of it, and was given the page as told instead of the page without its dreams. In practice what stands right on the calendar afterwards rose from about 90 to 97. On the shut records it was 90.2 against 91.9 for the live version, and traps rose by 4.4 points where the plan allowed 2. Three of nine bars were not met, among them the one that says "not to be put live". It was taken back. Eighty practice records cannot show a difference of four points when the same version moves by four from one run to the next; the wording had learned the practice.
+
+**What stays is only what was plainly wrong.** The rules that count days and hours, and what they do to the calendar: "nine in the morning" without an "at" had no hour, "Friday the thirteenth I'm" was a week early, the night shift put an afternoon meeting at two in the night, "the Saturday after next" and "öbür hafta salı" were next week, a plan named in English inside a Turkish sentence was thrown away, a plan moved to another day lost its hour, and what already stood on a day could be "put off" to that same day. It was measured by keeping the reader's answers and giving the very same ones to both versions, so nothing but the rules differs: on the three open sets 25 lines of mistakes went, 3 came, and traps, people and ties did not move.
+
+**Not known.** How much the rules are worth on pages nobody has seen: they were found on the practice records, and on the shut ones the right day went from 97.9 to 98.4 and the right hour from 95.2 to 96.5, which may be chance. The records and their marks are made by AI and no person checked them. All 1,513 tests pass.

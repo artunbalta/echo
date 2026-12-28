@@ -1,0 +1,1720 @@
+{
+ "kayit": 200,
+ "anlatan": 20,
+ "surumler": {
+  "canli": "7d24d26",
+  "yeni": "ee78375"
+ },
+ "karar": "yeni sürüm canlıya alınmadı",
+ "canli": {
+  "hepsi": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 94.9,
+     "aralik": [
+      93.3,
+      96.5
+     ]
+    },
+    "kişi kesinlik": {
+     "deger": 91.8,
+     "aralik": [
+      89.3,
+      94.4
+     ]
+    },
+    "kişi yakalama": {
+     "deger": 98.1,
+     "aralik": [
+      96.7,
+      99.4
+     ]
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 70.2,
+     "aralik": [
+      61,
+      79.4
+     ]
+    },
+    "ad türü doğru": {
+     "deger": 99.7,
+     "aralik": [
+      99,
+      100
+     ]
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 0.6,
+     "aralik": [
+      0,
+      1.5
+     ]
+    },
+    "bağ, iki uç F1": {
+     "deger": 53.3,
+     "aralik": [
+      41.7,
+      65.8
+     ]
+    },
+    "bağ + tür F1": {
+     "deger": 47.4,
+     "aralik": [
+      34.4,
+      61
+     ]
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 47.4,
+     "aralik": [
+      34.4,
+      61
+     ]
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "takvim işi F1": {
+     "deger": 90.5,
+     "aralik": [
+      88.3,
+      92.6
+     ]
+    },
+    "takvim kesinlik": {
+     "deger": 84.4,
+     "aralik": [
+      81.2,
+      87.7
+     ]
+    },
+    "takvim yakalama": {
+     "deger": 97.4,
+     "aralik": [
+      94.7,
+      99.5
+     ]
+    },
+    "gün doğru": {
+     "deger": 97.9,
+     "aralik": [
+      96,
+      99.5
+     ]
+    },
+    "yanlış gün": {
+     "deger": 1.6,
+     "aralik": [
+      0,
+      3.3
+     ]
+    },
+    "saat doğru": {
+     "deger": 95.2,
+     "aralik": [
+      92,
+      98
+     ]
+    },
+    "yanlış saat": {
+     "deger": 2.1,
+     "aralik": [
+      0,
+      4.6
+     ]
+    },
+    "oldu/olacak doğru": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "kiminle doğru": {
+     "deger": 91.9,
+     "aralik": [
+      86,
+      97
+     ]
+    },
+    "süre F1": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "süre kesinlik": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "süre yakalama": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "sonradan ne oldu F1": {
+     "deger": 94.8,
+     "aralik": [
+      92.6,
+      96.9
+     ]
+    },
+    "sonuç kesinlik": {
+     "deger": 97,
+     "aralik": [
+      94.7,
+      99.1
+     ]
+    },
+    "sonuç yakalama": {
+     "deger": 92.7,
+     "aralik": [
+      89.1,
+      96.2
+     ]
+    },
+    "yeni gün doğru": {
+     "deger": 87.9,
+     "aralik": [
+      78.2,
+      96.5
+     ]
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 91.9,
+     "aralik": [
+      87.9,
+      95.6
+     ]
+    },
+    "olmayan sonucu yazma": {
+     "deger": 1.3,
+     "aralik": [
+      0,
+      3.7
+     ]
+    },
+    "tuzağa düşme": {
+     "deger": 6.2,
+     "aralik": [
+      2.6,
+      9.9
+     ]
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 96.6,
+     "aralik": [
+      93.7,
+      99.3
+     ]
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 28.5,
+     "aralik": [
+      21,
+      37
+     ]
+    }
+   },
+   "sayi": {
+    "haber": [
+     228,
+     7,
+     18
+    ],
+    "haberGun": [
+     51,
+     58
+    ],
+    "masada": [
+     226,
+     246
+    ],
+    "sonucYok": [
+     1,
+     80
+    ],
+    "neden": {
+     "duzeltme": [
+      9,
+      72
+     ],
+     "kurgu": [
+      1,
+      63
+     ],
+     "belirsiz": [
+      0,
+      18
+     ],
+     "baskasi": [
+      0,
+      7
+     ],
+     "olumsuz": [
+      0,
+      1
+     ]
+    },
+    "gercek": [
+     169,
+     175
+    ],
+    "kisi": [
+     314,
+     28,
+     6
+    ],
+    "is": [
+     190,
+     35,
+     5
+    ],
+    "gun": [
+     186,
+     3,
+     1
+    ],
+    "saat": [
+     138,
+     3,
+     4
+    ]
+   }
+  },
+  "tr": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 96.1
+    },
+    "kişi kesinlik": {
+     "deger": 94.2
+    },
+    "kişi yakalama": {
+     "deger": 98.2
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 70.1
+    },
+    "ad türü doğru": {
+     "deger": 99.5
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 0
+    },
+    "bağ, iki uç F1": {
+     "deger": 56.4
+    },
+    "bağ + tür F1": {
+     "deger": 51.3
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 51.3
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100
+    },
+    "takvim işi F1": {
+     "deger": 91.2
+    },
+    "takvim kesinlik": {
+     "deger": 84.4
+    },
+    "takvim yakalama": {
+     "deger": 99
+    },
+    "gün doğru": {
+     "deger": 100
+    },
+    "yanlış gün": {
+     "deger": 0
+    },
+    "saat doğru": {
+     "deger": 94.9
+    },
+    "yanlış saat": {
+     "deger": 2.5
+    },
+    "oldu/olacak doğru": {
+     "deger": 100
+    },
+    "kiminle doğru": {
+     "deger": 93.1
+    },
+    "süre F1": {
+     "deger": 100
+    },
+    "süre kesinlik": {
+     "deger": 100
+    },
+    "süre yakalama": {
+     "deger": 100
+    },
+    "sonradan ne oldu F1": {
+     "deger": 95.2
+    },
+    "sonuç kesinlik": {
+     "deger": 96.8
+    },
+    "sonuç yakalama": {
+     "deger": 93.8
+    },
+    "yeni gün doğru": {
+     "deger": 89.7
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 94.5
+    },
+    "olmayan sonucu yazma": {
+     "deger": 2.6
+    },
+    "tuzağa düşme": {
+     "deger": 6
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 97.7
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 30
+    }
+   },
+   "sayi": {
+    "haber": [
+     120,
+     4,
+     8
+    ],
+    "haberGun": [
+     26,
+     29
+    ],
+    "masada": [
+     121,
+     128
+    ],
+    "sonucYok": [
+     1,
+     39
+    ],
+    "neden": {
+     "duzeltme": [
+      4,
+      34
+     ],
+     "kurgu": [
+      1,
+      35
+     ],
+     "belirsiz": [
+      0,
+      11
+     ],
+     "baskasi": [
+      0,
+      4
+     ]
+    },
+    "gercek": [
+     84,
+     86
+    ],
+    "kisi": [
+     161,
+     10,
+     3
+    ],
+    "is": [
+     103,
+     19,
+     1
+    ],
+    "gun": [
+     103,
+     0,
+     0
+    ],
+    "saat": [
+     75,
+     2,
+     2
+    ]
+   }
+  },
+  "en": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 91.8
+    },
+    "kişi kesinlik": {
+     "deger": 87.3
+    },
+    "kişi yakalama": {
+     "deger": 96.7
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 86.8
+    },
+    "ad türü doğru": {
+     "deger": 100
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 2.2
+    },
+    "bağ, iki uç F1": {
+     "deger": 45.2
+    },
+    "bağ + tür F1": {
+     "deger": 38.7
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 38.7
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100
+    },
+    "takvim işi F1": {
+     "deger": 89.8
+    },
+    "takvim kesinlik": {
+     "deger": 84.1
+    },
+    "takvim yakalama": {
+     "deger": 96.4
+    },
+    "gün doğru": {
+     "deger": 92.5
+    },
+    "yanlış gün": {
+     "deger": 5.7
+    },
+    "saat doğru": {
+     "deger": 93.9
+    },
+    "yanlış saat": {
+     "deger": 0
+    },
+    "oldu/olacak doğru": {
+     "deger": 100
+    },
+    "kiminle doğru": {
+     "deger": 84
+    },
+    "süre F1": {
+     "deger": 100
+    },
+    "süre kesinlik": {
+     "deger": 100
+    },
+    "süre yakalama": {
+     "deger": 100
+    },
+    "sonradan ne oldu F1": {
+     "deger": 93.4
+    },
+    "sonuç kesinlik": {
+     "deger": 95.5
+    },
+    "sonuç yakalama": {
+     "deger": 91.4
+    },
+    "yeni gün doğru": {
+     "deger": 88.9
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 88.6
+    },
+    "olmayan sonucu yazma": {
+     "deger": 0
+    },
+    "tuzağa düşme": {
+     "deger": 4.3
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 94.3
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 26.7
+    }
+   },
+   "sayi": {
+    "haber": [
+     64,
+     3,
+     6
+    ],
+    "haberGun": [
+     16,
+     18
+    ],
+    "masada": [
+     62,
+     70
+    ],
+    "sonucYok": [
+     0,
+     24
+    ],
+    "neden": {
+     "duzeltme": [
+      2,
+      25
+     ],
+     "kurgu": [
+      0,
+      16
+     ],
+     "baskasi": [
+      0,
+      2
+     ],
+     "belirsiz": [
+      0,
+      3
+     ],
+     "olumsuz": [
+      0,
+      1
+     ]
+    },
+    "gercek": [
+     50,
+     53
+    ],
+    "kisi": [
+     89,
+     13,
+     3
+    ],
+    "is": [
+     53,
+     10,
+     2
+    ],
+    "gun": [
+     49,
+     3,
+     1
+    ],
+    "saat": [
+     31,
+     0,
+     2
+    ]
+   }
+  },
+  "karisik": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 96.2
+    },
+    "kişi kesinlik": {
+     "deger": 92.8
+    },
+    "kişi yakalama": {
+     "deger": 100
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 54.5
+    },
+    "ad türü doğru": {
+     "deger": 100
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 0
+    },
+    "bağ, iki uç F1": {
+     "deger": 53.8
+    },
+    "bağ + tür F1": {
+     "deger": 46.2
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 46.2
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100
+    },
+    "takvim işi F1": {
+     "deger": 89.5
+    },
+    "takvim kesinlik": {
+     "deger": 85
+    },
+    "takvim yakalama": {
+     "deger": 94.4
+    },
+    "gün doğru": {
+     "deger": 100
+    },
+    "yanlış gün": {
+     "deger": 0
+    },
+    "saat doğru": {
+     "deger": 97
+    },
+    "yanlış saat": {
+     "deger": 3
+    },
+    "oldu/olacak doğru": {
+     "deger": 100
+    },
+    "kiminle doğru": {
+     "deger": 100
+    },
+    "süre F1": {
+     "deger": 100
+    },
+    "süre kesinlik": {
+     "deger": 100
+    },
+    "süre yakalama": {
+     "deger": 100
+    },
+    "sonradan ne oldu F1": {
+     "deger": 95.7
+    },
+    "sonuç kesinlik": {
+     "deger": 100
+    },
+    "sonuç yakalama": {
+     "deger": 91.7
+    },
+    "yeni gün doğru": {
+     "deger": 81.8
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 89.6
+    },
+    "olmayan sonucu yazma": {
+     "deger": 0
+    },
+    "tuzağa düşme": {
+     "deger": 10
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 97.2
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 27.5
+    }
+   },
+   "sayi": {
+    "haber": [
+     44,
+     0,
+     4
+    ],
+    "haberGun": [
+     9,
+     11
+    ],
+    "masada": [
+     43,
+     48
+    ],
+    "sonucYok": [
+     0,
+     17
+    ],
+    "neden": {
+     "duzeltme": [
+      3,
+      13
+     ],
+     "kurgu": [
+      0,
+      12
+     ],
+     "baskasi": [
+      0,
+      1
+     ],
+     "belirsiz": [
+      0,
+      4
+     ]
+    },
+    "gercek": [
+     35,
+     36
+    ],
+    "kisi": [
+     64,
+     5,
+     0
+    ],
+    "is": [
+     34,
+     6,
+     2
+    ],
+    "gun": [
+     34,
+     0,
+     0
+    ],
+    "saat": [
+     32,
+     1,
+     0
+    ]
+   }
+  },
+  "sent": 0.46
+ },
+ "yeni": {
+  "hepsi": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 93,
+     "aralik": [
+      91,
+      95.1
+     ]
+    },
+    "kişi kesinlik": {
+     "deger": 88.7,
+     "aralik": [
+      85.4,
+      92.1
+     ]
+    },
+    "kişi yakalama": {
+     "deger": 97.8,
+     "aralik": [
+      96.6,
+      99.1
+     ]
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 72.7,
+     "aralik": [
+      63.9,
+      80.6
+     ]
+    },
+    "ad türü doğru": {
+     "deger": 99.7,
+     "aralik": [
+      99,
+      100
+     ]
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 0.6,
+     "aralik": [
+      0,
+      1.5
+     ]
+    },
+    "bağ, iki uç F1": {
+     "deger": 54.5,
+     "aralik": [
+      44.1,
+      66
+     ]
+    },
+    "bağ + tür F1": {
+     "deger": 51.5,
+     "aralik": [
+      40.7,
+      62.8
+     ]
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 51.5,
+     "aralik": [
+      40.7,
+      62.8
+     ]
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "takvim işi F1": {
+     "deger": 88.7,
+     "aralik": [
+      86.1,
+      91.4
+     ]
+    },
+    "takvim kesinlik": {
+     "deger": 81.8,
+     "aralik": [
+      78.9,
+      85.3
+     ]
+    },
+    "takvim yakalama": {
+     "deger": 96.9,
+     "aralik": [
+      93.4,
+      99.5
+     ]
+    },
+    "gün doğru": {
+     "deger": 98.4,
+     "aralik": [
+      96.7,
+      100
+     ]
+    },
+    "yanlış gün": {
+     "deger": 1.6,
+     "aralik": [
+      0,
+      3.3
+     ]
+    },
+    "saat doğru": {
+     "deger": 96.5,
+     "aralik": [
+      93.8,
+      99.2
+     ]
+    },
+    "yanlış saat": {
+     "deger": 2.1,
+     "aralik": [
+      0,
+      4.6
+     ]
+    },
+    "oldu/olacak doğru": {
+     "deger": 99.5,
+     "aralik": [
+      98.4,
+      100
+     ]
+    },
+    "kiminle doğru": {
+     "deger": 94.8,
+     "aralik": [
+      90.2,
+      98.9
+     ]
+    },
+    "süre F1": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "süre kesinlik": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "süre yakalama": {
+     "deger": 100,
+     "aralik": [
+      100,
+      100
+     ]
+    },
+    "sonradan ne oldu F1": {
+     "deger": 94,
+     "aralik": [
+      90.9,
+      96.9
+     ]
+    },
+    "sonuç kesinlik": {
+     "deger": 95,
+     "aralik": [
+      92.4,
+      97.6
+     ]
+    },
+    "sonuç yakalama": {
+     "deger": 93.1,
+     "aralik": [
+      89.3,
+      96.7
+     ]
+    },
+    "yeni gün doğru": {
+     "deger": 85.5,
+     "aralik": [
+      73.6,
+      94.6
+     ]
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 90.2,
+     "aralik": [
+      85.3,
+      95
+     ]
+    },
+    "olmayan sonucu yazma": {
+     "deger": 3.8,
+     "aralik": [
+      0,
+      7.5
+     ]
+    },
+    "tuzağa düşme": {
+     "deger": 9.9,
+     "aralik": [
+      5.7,
+      14.2
+     ]
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 93.7,
+     "aralik": [
+      89.2,
+      97.6
+     ]
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 33,
+     "aralik": [
+      26.5,
+      39.5
+     ]
+    }
+   },
+   "sayi": {
+    "haber": [
+     229,
+     12,
+     17
+    ],
+    "haberGun": [
+     47,
+     55
+    ],
+    "masada": [
+     222,
+     246
+    ],
+    "sonucYok": [
+     3,
+     80
+    ],
+    "neden": {
+     "duzeltme": [
+      15,
+      72
+     ],
+     "kurgu": [
+      1,
+      63
+     ],
+     "belirsiz": [
+      0,
+      18
+     ],
+     "baskasi": [
+      0,
+      7
+     ],
+     "olumsuz": [
+      0,
+      1
+     ]
+    },
+    "gercek": [
+     164,
+     175
+    ],
+    "kisi": [
+     313,
+     40,
+     7
+    ],
+    "is": [
+     189,
+     42,
+     6
+    ],
+    "gun": [
+     186,
+     3,
+     0
+    ],
+    "saat": [
+     139,
+     3,
+     2
+    ]
+   }
+  },
+  "tr": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 93.8
+    },
+    "kişi kesinlik": {
+     "deger": 90.4
+    },
+    "kişi yakalama": {
+     "deger": 97.6
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 72.3
+    },
+    "ad türü doğru": {
+     "deger": 99.5
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 0
+    },
+    "bağ, iki uç F1": {
+     "deger": 54.5
+    },
+    "bağ + tür F1": {
+     "deger": 51.9
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 51.9
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100
+    },
+    "takvim işi F1": {
+     "deger": 90.7
+    },
+    "takvim kesinlik": {
+     "deger": 83.7
+    },
+    "takvim yakalama": {
+     "deger": 99
+    },
+    "gün doğru": {
+     "deger": 100
+    },
+    "yanlış gün": {
+     "deger": 0
+    },
+    "saat doğru": {
+     "deger": 94.9
+    },
+    "yanlış saat": {
+     "deger": 2.6
+    },
+    "oldu/olacak doğru": {
+     "deger": 100
+    },
+    "kiminle doğru": {
+     "deger": 93.1
+    },
+    "süre F1": {
+     "deger": 100
+    },
+    "süre kesinlik": {
+     "deger": 100
+    },
+    "süre yakalama": {
+     "deger": 100
+    },
+    "sonradan ne oldu F1": {
+     "deger": 96.1
+    },
+    "sonuç kesinlik": {
+     "deger": 96.8
+    },
+    "sonuç yakalama": {
+     "deger": 95.3
+    },
+    "yeni gün doğru": {
+     "deger": 88.9
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 94.5
+    },
+    "olmayan sonucu yazma": {
+     "deger": 5.1
+    },
+    "tuzağa düşme": {
+     "deger": 11.9
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 96.5
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 35
+    }
+   },
+   "sayi": {
+    "haber": [
+     122,
+     4,
+     6
+    ],
+    "haberGun": [
+     24,
+     27
+    ],
+    "masada": [
+     121,
+     128
+    ],
+    "sonucYok": [
+     2,
+     39
+    ],
+    "neden": {
+     "duzeltme": [
+      9,
+      34
+     ],
+     "kurgu": [
+      1,
+      35
+     ],
+     "belirsiz": [
+      0,
+      11
+     ],
+     "baskasi": [
+      0,
+      4
+     ]
+    },
+    "gercek": [
+     83,
+     86
+    ],
+    "kisi": [
+     160,
+     17,
+     4
+    ],
+    "is": [
+     103,
+     20,
+     1
+    ],
+    "gun": [
+     103,
+     0,
+     0
+    ],
+    "saat": [
+     74,
+     2,
+     2
+    ]
+   }
+  },
+  "en": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 88.7
+    },
+    "kişi kesinlik": {
+     "deger": 81.1
+    },
+    "kişi yakalama": {
+     "deger": 97.8
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 81.5
+    },
+    "ad türü doğru": {
+     "deger": 100
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 2.2
+    },
+    "bağ, iki uç F1": {
+     "deger": 64
+    },
+    "bağ + tür F1": {
+     "deger": 56
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 56
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100
+    },
+    "takvim işi F1": {
+     "deger": 85.5
+    },
+    "takvim kesinlik": {
+     "deger": 80.6
+    },
+    "takvim yakalama": {
+     "deger": 90.9
+    },
+    "gün doğru": {
+     "deger": 94
+    },
+    "yanlış gün": {
+     "deger": 6
+    },
+    "saat doğru": {
+     "deger": 100
+    },
+    "yanlış saat": {
+     "deger": 0
+    },
+    "oldu/olacak doğru": {
+     "deger": 98
+    },
+    "kiminle doğru": {
+     "deger": 95.7
+    },
+    "süre F1": {
+     "deger": 100
+    },
+    "süre kesinlik": {
+     "deger": 100
+    },
+    "süre yakalama": {
+     "deger": 100
+    },
+    "sonradan ne oldu F1": {
+     "deger": 89.1
+    },
+    "sonuç kesinlik": {
+     "deger": 91
+    },
+    "sonuç yakalama": {
+     "deger": 87.1
+    },
+    "yeni gün doğru": {
+     "deger": 87.5
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 82.9
+    },
+    "olmayan sonucu yazma": {
+     "deger": 0
+    },
+    "tuzağa düşme": {
+     "deger": 4.3
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 88.7
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 31.7
+    }
+   },
+   "sayi": {
+    "haber": [
+     61,
+     6,
+     9
+    ],
+    "haberGun": [
+     14,
+     16
+    ],
+    "masada": [
+     58,
+     70
+    ],
+    "sonucYok": [
+     0,
+     24
+    ],
+    "neden": {
+     "duzeltme": [
+      2,
+      25
+     ],
+     "kurgu": [
+      0,
+      16
+     ],
+     "baskasi": [
+      0,
+      2
+     ],
+     "belirsiz": [
+      0,
+      3
+     ],
+     "olumsuz": [
+      0,
+      1
+     ]
+    },
+    "gercek": [
+     47,
+     53
+    ],
+    "kisi": [
+     90,
+     21,
+     2
+    ],
+    "is": [
+     50,
+     12,
+     5
+    ],
+    "gun": [
+     47,
+     3,
+     0
+    ],
+    "saat": [
+     31,
+     0,
+     0
+    ]
+   }
+  },
+  "karisik": {
+   "olcu": {
+    "kişi F1": {
+     "deger": 97.7
+    },
+    "kişi kesinlik": {
+     "deger": 96.9
+    },
+    "kişi yakalama": {
+     "deger": 98.4
+    },
+    "yer, iş, okul, topluluk F1": {
+     "deger": 63.8
+    },
+    "ad türü doğru": {
+     "deger": 100
+    },
+    "yanlış kişiye, 100 kişide": {
+     "deger": 0
+    },
+    "bağ, iki uç F1": {
+     "deger": 46.7
+    },
+    "bağ + tür F1": {
+     "deger": 46.7
+    },
+    "bağ + tür + zaman + kip F1": {
+     "deger": 46.7
+    },
+    "bulunan bağın zamanı doğru": {
+     "deger": 100
+    },
+    "bulunan bağın kipi doğru": {
+     "deger": 100
+    },
+    "takvim işi F1": {
+     "deger": 87.8
+    },
+    "takvim kesinlik": {
+     "deger": 78.3
+    },
+    "takvim yakalama": {
+     "deger": 100
+    },
+    "gün doğru": {
+     "deger": 100
+    },
+    "yanlış gün": {
+     "deger": 0
+    },
+    "saat doğru": {
+     "deger": 97.1
+    },
+    "yanlış saat": {
+     "deger": 2.9
+    },
+    "oldu/olacak doğru": {
+     "deger": 100
+    },
+    "kiminle doğru": {
+     "deger": 100
+    },
+    "süre F1": {
+     "deger": 100
+    },
+    "süre kesinlik": {
+     "deger": 100
+    },
+    "süre yakalama": {
+     "deger": 100
+    },
+    "sonradan ne oldu F1": {
+     "deger": 95.8
+    },
+    "sonuç kesinlik": {
+     "deger": 95.8
+    },
+    "sonuç yakalama": {
+     "deger": 95.8
+    },
+    "yeni gün doğru": {
+     "deger": 75
+    },
+    "sayfadan sonra takvimde doğru duran": {
+     "deger": 89.6
+    },
+    "olmayan sonucu yazma": {
+     "deger": 5.9
+    },
+    "tuzağa düşme": {
+     "deger": 13.3
+    },
+    "boş kayıtta uydurma": {
+     "deger": null
+    },
+    "tuzağa benzeyen gerçek, duran": {
+     "deger": 94.4
+    },
+    "baştan sona doğru kayıt": {
+     "deger": 30
+    }
+   },
+   "sayi": {
+    "haber": [
+     46,
+     2,
+     2
+    ],
+    "haberGun": [
+     9,
+     12
+    ],
+    "masada": [
+     43,
+     48
+    ],
+    "sonucYok": [
+     1,
+     17
+    ],
+    "neden": {
+     "duzeltme": [
+      4,
+      13
+     ],
+     "kurgu": [
+      0,
+      12
+     ],
+     "baskasi": [
+      0,
+      1
+     ],
+     "belirsiz": [
+      0,
+      4
+     ]
+    },
+    "gercek": [
+     34,
+     36
+    ],
+    "kisi": [
+     63,
+     2,
+     1
+    ],
+    "is": [
+     36,
+     10,
+     0
+    ],
+    "gun": [
+     36,
+     0,
+     0
+    ],
+    "saat": [
+     34,
+     1,
+     0
+    ]
+   }
+  },
+  "sent": 0.49
+ },
+ "fark": {
+  "tuzağa düşme (kurgu + düzeltme)": {
+   "fark": 4.4,
+   "aralik": [
+    -0.7,
+    9.8
+   ]
+  },
+  "yalnız kurgu": {
+   "fark": 0,
+   "aralik": [
+    -4.7,
+    4.4
+   ]
+  },
+  "yalnız düzeltme": {
+   "fark": 8.3,
+   "aralik": [
+    -2.7,
+    19.4
+   ]
+  },
+  "tuzağa benzeyen gerçek, duran": {
+   "fark": -2.9,
+   "aralik": [
+    -5.5,
+    -0.6
+   ]
+  },
+  "kişi F1": {
+   "fark": -1.8,
+   "aralik": [
+    -4,
+    0.2
+   ]
+  },
+  "kişi yakalama": {
+   "fark": -0.3,
+   "aralik": [
+    -2,
+    1.5
+   ]
+  },
+  "yer, iş, okul, topluluk F1": {
+   "fark": 2.5,
+   "aralik": [
+    -4.9,
+    8.4
+   ]
+  },
+  "bağ + tür F1": {
+   "fark": 4.1,
+   "aralik": [
+    -4.7,
+    15
+   ]
+  },
+  "takvim işi F1": {
+   "fark": -1.7,
+   "aralik": [
+    -4.1,
+    1
+   ]
+  },
+  "takvim yakalama": {
+   "fark": -0.5,
+   "aralik": [
+    -3.7,
+    3.1
+   ]
+  },
+  "süre F1": {
+   "fark": 0,
+   "aralik": [
+    0,
+    0
+   ]
+  },
+  "sonradan ne oldu F1": {
+   "fark": -0.8,
+   "aralik": [
+    -3.6,
+    2.3
+   ]
+  },
+  "sonuç kesinlik": {
+   "fark": -2,
+   "aralik": [
+    -5.5,
+    1.7
+   ]
+  },
+  "sonuç yakalama": {
+   "fark": 0.4,
+   "aralik": [
+    -3.7,
+    4.5
+   ]
+  },
+  "yeni gün doğru": {
+   "fark": -2.5,
+   "aralik": [
+    -10.6,
+    6.3
+   ]
+  },
+  "sayfadan sonra takvimde doğru duran": {
+   "fark": -1.6,
+   "aralik": [
+    -5.1,
+    2
+   ]
+  },
+  "olmayan sonucu yazma": {
+   "fark": 2.5,
+   "aralik": [
+    0,
+    6.1
+   ]
+  }
+ }
+}
