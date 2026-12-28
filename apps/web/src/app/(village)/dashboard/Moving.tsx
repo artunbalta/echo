@@ -12,6 +12,7 @@ import { cash, dayIn, gaps, moveName, moves, nights, staying, supposed, type Fac
 import type { Shot } from './scenes';
 import type { Stage, Village } from './stage';
 import { lasts, street, streetAround, villageOf } from './street';
+import { NoPicture } from './NoPicture';
 import { useWays } from './ways';
 
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5, DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }, cut = (s: string) => '“' + (s.length > 110 ? s.slice(0, 108).replace(/\s\S*$/, '') + '…' : s.replace(/[.]$/, '')) + '”', SHOWN = 6;
@@ -40,7 +41,7 @@ export default function Moving({ profile, id, place, home, works, close, show, s
     const next = list.current.find((x) => x.at > t + 1); if (next && to >= next.at) seen.current = 0; else if (to >= g.to) { to = g.to; seen.current++; if (seen.current > 1) { if (!next) { play(false); return; } to = next.at; seen.current = 0; } }
     clock.current = to; if (Math.floor(to / (5 * MIN)) !== Math.floor(t / (5 * MIN))) tell(to);
   }
-  const { host, stage, village, ready, failed, name, goal, sign, tile } = useWays({
+  const { host, stage, village, ready, failed, retry, name, goal, sign, tile } = useWays({
     key: plan ? id : '', place, home: plan?.from.city ?? '', away: plan?.same ? undefined : plan?.to.city, seasons: true, pals: friends.map((f) => f.split(' ')[0]), touch, finger, test: () => ({ clock, game, go }),
     tick: (m, dt) => (game.current ? live(game.current, m) : film(m, dt)),
     main: (m) => { const l = lives.current(cur.current); return !l ? null : game.current ? around(game.current, l, m) : street(l, clock.current, m.lands); },
@@ -83,8 +84,8 @@ export default function Moving({ profile, id, place, home, works, close, show, s
     <div className={'worlds choose moving ' + mode + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
-        {failed && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
-        {ready && !failed && <>{[mode === 'watch' ? 'Ekon' : 'Sen', ...friends.map((f) => f.split(' ')[0])].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}{mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}</>}
+        {failed && <NoPicture again={retry} />}
+        {ready && !failed && <>{['Sen', ...friends.map((f) => f.split(' ')[0])].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}{mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}</>}
         {mode === 'watch' && (
           <>
             <header className="worldHead"><small>{w.day}</small><strong>{w.doing}</strong></header>

@@ -24,7 +24,7 @@ const SPOTS: Spot[] = [
   { id: 'sirket', x: -0.38, y: 0.76, en: 'A company', tr: 'Kendi şirketi', at: 9.7, wish: true },
 ];
 const MAP_END = 11.4, FOLD = 1.5, LIVES = 6.4, REST = 3.4, WHOLE = MAP_END + FOLD + LIVES + REST;
-const ends: [number, string, string][] = [[2, 'Finished the PhD, stayed', 'Doktorayı bitirdi, kaldı'], [6, 'Left the PhD', 'Doktorayı bıraktı'], [10, 'The company stands', 'Şirket ayakta'], [14, 'Took a job, moved home', 'İşe girdi, İzmir’e döndü'], [18, 'A job, a family', 'İş, aile']];
+const ends: [number, string, string][] = [[1, 'Into the PhD', 'Doktoraya kabul aldı'], [3, 'No place this year', 'Bu yıl yer çıkmadı'], [5, 'The company with Can', 'Can’la şirketi kurdu'], [7, 'A job in Copenhagen', 'Kopenhag’da işe girdi'], [9, 'Back to Izmir', 'İzmir’e döndü']], WAYS = 10;
 const ease = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
 const rand = (i: number) => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -41,7 +41,7 @@ export function draw(g: CanvasRenderingContext2D, W: number, H: number, t: numbe
     for (let i = 0; i < 5; i++) { const h = on ? 5 + 13 * Math.abs(Math.sin(t * (7 + i * 1.7) + i)) : 3; g.fillRect(i * 6, top - h / 2, 2.4, h); }
     g.font = f(small ? 17 : 23, 500); g.textAlign = 'left'; g.fillText((lang === 'tr' ? '“' : '“') + line.slice(0, shown) + (on ? '' : '”'), 42, top); g.globalAlpha = 1 - ease(end);
   }
-  // The map, and then the same map small, where the lives begin.
+  // The map, and then the same map small, where the ways begin.
   const cx = W / 2 + (W * (small ? 0.055 : 0.05) - W / 2) * fold, cy = (H + low * 0.6) / 2 + ((H + low * 0.2) / 2 - (H + low * 0.6) / 2) * fold, R = 1 - 0.955 * fold, rx = W * (small ? 0.4 : 0.42) * R, ry = (H - low - 30) * 0.47 * R, at = (id: string): [number, number] => { const p = SPOTS.find((x) => x.id === id); return p ? [cx + p.x * rx, cy + p.y * ry] : [cx, cy]; };
   const words = 1 - ease(fold * 1.6);
   for (const p of SPOTS) {
@@ -56,18 +56,18 @@ export function draw(g: CanvasRenderingContext2D, W: number, H: number, t: numbe
   // Worked out by itself: said once, where the first such line is.
   const note = ease((t - 4) / 0.5) * words; if (note > 0 && t < MAP_END + 1) { const keep = g.globalAlpha; g.globalAlpha = keep * note; g.font = f(small ? 12.5 : 14); g.textAlign = 'left'; g.setLineDash([3, 5]); g.lineWidth = 1; g.beginPath(); g.moveTo(0, H - 10); g.lineTo(30, H - 10); g.stroke(); g.setLineDash([]); g.fillText(lang === 'tr' ? 'söylemedin, kendisi çıkardı' : 'you didn’t say it, it worked it out', 40, H - 10); g.globalAlpha = keep; }
   if (fold < 1) return;
-  // Twenty lives. They part at the first choice, then at the next ones.
-  const go = Math.min(1, years / LIVES), x0 = cx + 8, x1 = W * (small ? 0.99 : 0.72), y0 = low + 6, y1 = H - 44, X = (u: number) => x0 + (x1 - x0) * u, last = (i: number) => y0 + ((y1 - y0) * (i + 0.5)) / 20;
-  const Y = (i: number, u: number) => { const road = i < 8 ? 0 : i < 13 ? 1 : 2, mid = [y0 + (y1 - y0) * 0.22, y0 + (y1 - y0) * 0.52, y0 + (y1 - y0) * 0.82][road], pair = (last(i - (i % 2)) + last(Math.min(19, i - (i % 2) + 1))) / 2, a = ease(u / 0.24), b = ease((u - 0.2) / 0.34), c = ease((u - 0.5 - 0.16 * rand(i >> 1)) / 0.32); return cy + (mid - cy) * a + (pair - mid) * b + (last(i) - pair) * c; };
-  for (let i = 0; i < 20; i++) {
+  // The ways it can go. They part at the first thing that is settled, then at the next ones.
+  const go = Math.min(1, years / LIVES), x0 = cx + 8, x1 = W * (small ? 0.99 : 0.72), y0 = low + 6, y1 = H - 44, X = (u: number) => x0 + (x1 - x0) * u, last = (i: number) => y0 + ((y1 - y0) * (i + 0.5)) / WAYS;
+  const Y = (i: number, u: number) => { const road = i < 4 ? 0 : i < 6 ? 1 : 2, mid = [y0 + (y1 - y0) * 0.22, y0 + (y1 - y0) * 0.52, y0 + (y1 - y0) * 0.82][road], pair = (last(i - (i % 2)) + last(Math.min(WAYS - 1, i - (i % 2) + 1))) / 2, a = ease(u / 0.24), b = ease((u - 0.2) / 0.34), c = ease((u - 0.5 - 0.16 * rand(i >> 1)) / 0.32); return cy + (mid - cy) * a + (pair - mid) * b + (last(i) - pair) * c; };
+  for (let i = 0; i < WAYS; i++) {
     g.lineWidth = 0.7 + 2.6 * Math.pow(rand(i + 3), 2.2); g.beginPath(); const n = 70; for (let j = 0; j <= n; j++) { const u = (j / n) * go; j ? g.lineTo(X(u), Y(i, u)) : g.moveTo(X(u), Y(i, u)); } g.stroke(); g.beginPath(); g.arc(X(go), Y(i, go), 3, 0, 7); g.fill();
   }
-  g.font = f(small ? 17 : 23, 500); g.textAlign = 'left'; g.globalAlpha *= ease(years / 0.6); g.fillText(lang === 'tr' ? 'Yirmi hayatın, aynı anda.' : 'Twenty of your lives, at once.', 0, top);
-  g.font = f(small ? 12.5 : 14); for (const y of [0, 5, 10]) if (go * 10 >= y) { g.textAlign = y === 0 ? 'left' : y === 10 && small ? 'right' : 'center'; g.fillText(y === 0 ? (lang === 'tr' ? 'bugün' : 'today') : lang === 'tr' ? y + ' yıl sonra' : y + ' years on', X(y / 10), H - 10); }
+  g.font = f(small ? 17 : 23, 500); g.textAlign = 'left'; g.globalAlpha *= ease(years / 0.6); g.fillText(lang === 'tr' ? 'Önündeki aylar, her yoldan.' : 'The months ahead, every way.', 0, top);
+  g.font = f(small ? 12.5 : 14); for (const y of [0, 5, 10]) if (go * 10 >= y) { g.textAlign = y === 0 ? 'left' : y === 10 && small ? 'right' : 'center'; g.fillText(y === 0 ? (lang === 'tr' ? 'bugün' : 'today') : lang === 'tr' ? y + ' ay sonra' : y + ' months on', X(y / 10), H - 10); }
   if (!small) { g.font = f(15); g.textAlign = 'left'; for (const [i, en, tr] of ends) { const k = ease((years - LIVES + 0.2) / 0.7); if (k > 0) { const keep = g.globalAlpha; g.globalAlpha = keep * k; g.fillText(lang === 'tr' ? tr : en, x1 + 14, last(i)); g.globalAlpha = keep; } } }
   g.globalAlpha = 1;
 }
-/** What it does, shown once through and again: a voice, the map it makes, and the lives that begin there. Still where somebody asked for no motion. */
+/** What it does, shown once through and again: a voice, the map it makes, and the ways that begin there. Still where somebody asked for no motion. */
 export default function Telling({ lang }: { lang: Lang }) {
   const t = sayIn(lang), ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -83,5 +83,5 @@ export default function Telling({ lang }: { lang: Lang }) {
     const to = (e: Event) => { at = (e as CustomEvent<number>).detail; paint(); }; c.addEventListener('at', to);
     return () => { cancelAnimationFrame(raf); watch.disconnect(); fit.disconnect(); document.removeEventListener('visibilitychange', wake); still.removeEventListener('change', wake); c.removeEventListener('at', to); };
   }, [lang]);
-  return <canvas ref={ref} className={s.telling} role="img" aria-label={t('Somebody says five sentences about themselves. A map of their people and places draws itself, with broken lines where it worked something out. Then twenty of their possible lives go on from it, ten years ahead.', 'Biri kendini beş cümleyle anlatıyor. İnsanlarının ve yerlerinin haritası kendiliğinden çiziliyor, söylemediklerini kesik çizgilerle bağlıyor. Sonra o haritadan on yıllık yirmi olası hayat yaşanıyor.')} />;
+  return <canvas ref={ref} className={s.telling} role="img" aria-label={t('Somebody says five sentences about themselves. A map of their people and places draws itself, with broken lines where it worked something out. Then the months ahead of them are lived from it, every way they can go.', 'Biri kendini beş cümleyle anlatıyor. İnsanlarının ve yerlerinin haritası kendiliğinden çiziliyor, söylemediklerini kesik çizgilerle bağlıyor. Sonra önündeki aylar o haritadan, gidebilecekleri her yoldan yaşanıyor.')} />;
 }

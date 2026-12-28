@@ -4,8 +4,8 @@ import type { Profile } from './memory';
 import { weigh, type Bundle } from './weigh';
 
 export type Ask = { p: Profile; now: number; /** The page that shows the lives themselves wants them back whole. */ whole?: boolean };
-/** One thousand lives are off by three points in a hundred, four thousand by one, all of them by half: the first number waits for the fourth. */
-const SAID = [4, 12, 24], REST = 160;
+/** Only the page of numbers says what these lives came to, and it asks for all of them; beside the diary a few are enough (C174). */
+const SAID = [2], REST = 160;
 let turn = 0, book: Promise<Bundle & { turns: Turns }> | undefined;
 self.onmessage = async ({ data }: MessageEvent<Ask>) => {
   const mine = ++turn, { p, now, whole } = data;

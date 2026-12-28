@@ -1,17 +1,21 @@
 /**
- * The four readings of a page (`gercek`: what was said and is not so; `anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar) and the hearing of a question (`soru`), held
+ * The four readings of a page (`gercek`: what was said and is not so; `anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar), the two of everything they told together
+ * (`yol`: what is open in their life; `ay`: the months ahead of it) and the hearing of a question (`soru`), held
  * to their limits in one place. Who answers is given: the model on one's own computer (`route.ts`), or the paid one where somebody is
  * signed in (`api/masa/oku`).
  */
+import { readHinges, readLife } from './hinges';
 import { KINDS, readAsks, readHomes, readSeats, readThings, readTies } from './mind';
 import { readAsked } from './heed';
 import { readHours } from './hours';
 import { readNews, readPlans } from './plans';
 import { readUnreal } from './real';
 
-type Ask = (system: string, turns: string[], tokens: number, weigh?: boolean) => Promise<string>;
-export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500 } as const;
+type Ask = (system: string, turns: string[], tokens: number, weigh?: boolean | 'hard') => Promise<string>;
+export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500, yol: 260_000, ay: 260_000 } as const;
 export type Reading = keyof typeof READINGS;
+/** Read from all of it at once, by the better reader, and counted by itself. */
+export const deep = (type: Reading) => type === 'yol' || type === 'ay';
 export const isReading = (x: string | null): x is Reading => !!x && Object.hasOwn(READINGS, x);
 /** The first listening to a page: the one that is counted. */
 export const first = (type: Reading, body: { things?: unknown }) => type === 'anla' && !Array.isArray(body.things);
@@ -19,8 +23,15 @@ const words = (x: unknown, n: number, long: number) => (Array.isArray(x) ? x.fil
 /** Nothing where what was sent is not such a question; throws where it could not be read. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function reading(type: Reading, body: any, ask: Ask): Promise<object | null> {
-  if (!body || typeof body.text !== 'string' || body.text.length > 9000) return null;
+  if (!body || typeof body.text !== 'string' || body.text.length > (deep(type) ? 90_000 : 9000)) return null;
   const { text } = body as { text: string };
+  if (deep(type)) {
+    if (!text.trim()) return null;
+    const today = String(body.today ?? '').slice(0, 40), open = words(body.open, 24, 420);
+    if (type === 'yol') return readHinges(text, today, new Date(), open, ask);
+    const months = words(body.months, 12, 8).filter((m) => /^\d{4}-\d{2}$/.test(m));
+    return months.length ? readLife(text, today, months, open, ask) : null;
+  }
   if (type === 'gercek') return { marks: await readUnreal(text, words(body.known, 80, 180), ask) };
   if (type === 'anla') {
     const { known, pairs, two, self, live, day, things } = body;

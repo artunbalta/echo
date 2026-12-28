@@ -5,6 +5,7 @@ import { hearBy } from './far';
 import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
+import { Whose } from './Whose';
 import { leavePlace, resume, saying, stand, type Half } from './place';
 import { againAccount, flushAccount, forget, keepAccount, meet, moveUp, newer, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
 import { glance, met, nextUp, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
@@ -13,14 +14,16 @@ import { colleague, forWork, NOT, which, whose } from './mates';
 import { Firm, Words } from './Firm';
 import { busy } from './busy';
 import { useFirm } from './useFirm';
-import { answer as answered, type Ask, expecting, FEW, needed, standing, toward } from './asks';
+import { answer as answered, type Ask, expecting, FEW, standing, toward } from './asks';
 import { choices, dayOf, verdict } from './choice';
 import { askRoad } from './value';
 import { heading, review, type Review, type Source as Watched } from './outside';
 import { cover, headline, matters } from './official';
 import { listen } from './ahead';
 import { dayIn, gaps, moveName, moves } from './move';
-import { homeCity } from './worlds';
+import { holds, homeCity, plan as planOf } from './worlds';
+import { pruned } from './hinges';
+import { useHinges } from './useHinges';
 import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
 import { You, type Spoken } from './You';
@@ -493,7 +496,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }, [ready, half, page]);
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
-    const updated = newer(fill(data));
+    const updated = newer(fill(pruned(data)));
     try {
       localStorage.setItem(key + (demo ? 'example' : 'self'), JSON.stringify(updated));
       if (!demo) {
@@ -637,7 +640,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   useEffect(() => {
     if (ready && !sample && acct && !out && personal.current.items.some((n) => n.waits)) persist({ ...personal.current, items: personal.current.items.map((n) => (n.waits ? { ...n, waits: undefined, analysis: 'pending' } : n)) }, false);
   }, [out, ready, sample]);
-  const pending = sample ? undefined : nextUp(items), begun = useRef(new Map<string, number>());
+  const pending = sample ? undefined : nextUp(items),
+    // What is open in their life, and the months ahead of it: looked for once the pages themselves have been read.
+    worlds = useHinges(p, ready && !sample, !!pending || telling, () => personal.current, (now) => persist(now, false)),
+    opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf]),
+    begun = useRef(new Map<string, number>());
   useEffect(() => {
     if (!pending) return;
     // Begun over and over without an end: it is left as it is, and read again when they press for it.
@@ -750,7 +757,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
-  const open3 = sample || !may('asks') ? [] : [...road, ...whose(p, firm, own), ...(mind.ahead?.cards.some((c) => c.road) ? needed(p, mind.ahead.missing) : []), ...standing(p)].slice(0, FEW),
+  const open3 = sample || !may('asks') ? [] : [...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
     // An answer would only wait as well.
     asks = out ? [] : open3,
     later = sample || out || !may('asks') ? undefined : expecting(p);
@@ -1214,7 +1221,23 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             sample={sample}
             place={place}
             wish={wish}
+            home={homeCity(p, listen(p, Date.now()))}
+            reading={worlds.state}
+            again={worlds.again}
+            tell={() => {
+              open('graph');
+              setTelling(true);
+            }}
+            show={(id: string) => {
+              const n = items.find((x) => x.id === id);
+              if (n) detail(n);
+            }}
+            deaf={(id: string) => {
+              persist({ ...p, deaf: { ...p.deaf, ['uc.' + id]: Date.now() } });
+              alertUser('Kaldırdım. Dünyalarından da çıktı.');
+            }}
             more={() => (may('roads') ? showNumbers(true) : plans())}
+            dear={!may('roads')}
             most={may('worlds') ? 20 : DESK.free.worlds}
             enterAll={may('enter')}
             upgrade={plans}
@@ -1408,10 +1431,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 Forenod
               </a>
               <i />
-              <button onClick={() => open('profile')}>
-                <span>{sample ? 'Örnek profil' : p.name}</span>
-                <ChevronsUpDown />
-              </button>
+              <Whose name={sample ? 'Örnek profil' : p.name} me={acct} sample={sample} guest={guest} settings={() => open('profile')} leave={() => void leave()} />
             </div>
             <button className="searchBox" onClick={() => start('search')}>
               <Search />
@@ -1567,8 +1587,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     ? (dayOf(hours[0]) ? dayOf(hours[0]) + ': ' : '') + verdict(hours[0])
                     : going[0]
                     ? moveName(going[0]) + ': ' + (gaps(going[0])[0] ?? dayIn(going[0].from, going[0].leave))
-                    : mind.ahead.cards[0]
-                    ? mind.ahead.cards[0].name + ': ' + mind.ahead.cards[0].head
+                    : opens[0]
+                    ? opens[0].ask + ' ' + holds(opens[0], opens[0].odds).sure + ': ' + holds(opens[0], opens[0].odds).name
                     : mind.ahead.state.why[0]}
                 </span>
               </button>
@@ -1596,7 +1616,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               telling={telling}
               setTelling={setTelling}
               past={sample ? undefined : (mind.ahead?.past ?? undefined)}
-              lives={mind.lives}
+              building={!sample && worlds.state === 'okuyor'}
               example={() => switchTo(true)}
               middle={page === 'graph'}
               quiet={compact && page === 'game'}
@@ -1607,7 +1627,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               }}
               show={detail}
               entry={sample ? undefined : items.find((n) => n.id === recentDiary)}
-              cards={mind.ahead?.cards.filter((c) => c.id === recentDiary) ?? []}
+              opens={sample ? [] : opens.filter((h) => h.on.some((q) => q.page === recentDiary))}
               more={() => panel('now')}
               work={(() => {
                 const n = sample || !firm ? undefined : items.find((x) => x.id === recentDiary && x.kind === 'journal'),
@@ -1676,9 +1696,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   said={mind.ahead}
                   wall={wall}
-                  lives={mind.lives}
-                  busy={mind.busy}
-                  moved={mind.moved}
+                  opens={opens}
+                  reading={worlds.state}
                   profile={p}
                   show={detail}
                   sample={sample}
@@ -1704,7 +1723,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser(w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') || w.startsWith('tasin.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : w.startsWith('olay.') ? 'Kaldırdım. Yeniden değişirse söylerim.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('uc.') ? 'Kaldırdım. Dünyalarından da çıktı.' : w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') || w.startsWith('tasin.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : w.startsWith('olay.') ? 'Kaldırdım. Yeniden değişirse söylerim.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
                   }}
                 />
               </div>

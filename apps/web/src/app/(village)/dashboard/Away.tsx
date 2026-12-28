@@ -4,6 +4,7 @@ import { createTouchControls } from '@/game/world/touchInput';
 import { coarsePointer } from '@/lib/pointerKind';
 import type { Profile } from './memory';
 import { chain, dated, doubt, heading, known, review, type Source, type Version } from './outside';
+import { NoPicture } from './NoPicture';
 import type { Village } from './stage';
 import { ADAY, NAMES, WEEK, week, type Week } from './week';
 import { useWays } from './ways';
@@ -25,8 +26,8 @@ export default function Away({ profile, source, place, home, close, show }: { pr
     <div className={'worlds choose watch' + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={v.host} aria-hidden="true" />
       <div className="worldMain" ref={v.stage}>
-        {v.failed && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
-        {v.ready && !v.failed && <><span className="worldMe" ref={v.name(0)} aria-hidden="true">Ekon</span><span className="worldSign" ref={v.sign} aria-hidden="true" /></>}
+        {v.failed && <NoPicture again={v.retry} />}
+        {v.ready && !v.failed && <><span className="worldMe" ref={v.name(0)} aria-hidden="true">Sen</span><span className="worldSign" ref={v.sign} aria-hidden="true" /></>}
         <header className="worldHead"><small>{on[0] === 'orada' ? (r.road.state === 'girdi' ? 'Bir haftan' : 'Kabul edilirsen bir haftan') : 'Bir haftan'}{then !== null ? ', ' + new Date(then).toLocaleDateString('tr-TR', DATE) + ' günü bildiğimle' : ''}</small><strong>{on[1]}</strong></header>
         <div className="worldYear"><strong>{name}</strong><span>{on[2]}</span></div>
         <footer className="worldFoot">

@@ -389,12 +389,21 @@ export async function recognise(things: Thing[], told: string[], all: string[], 
 const COMMON = /^(anne|baba|abla|abi|agabey|kardes|eniste|yenge|teyze|hala|dayi|amca|dede|nine|babaanne|anneanne|kuzen|yegen|hoca|hocam|mudur|patron|kedi|kopek|arkadas|sevgili|esi|kocasi|karisi|cocuk|herkes|biri|adam|kadin)(m|im|si|i)?$/;
 /** Who is speaking is who they say they are, or who the desk knows them to be: a friend named first is not the teller. */
 const teller = (seen: string, name: string) => !!name && new RegExp(`(^| )((ben|adim|ismim|adi|ismi) (\\p{L}+ )?${name}|${name} (ben|adim|ismim))( |$)`, 'u').test(seen);
+/** The reader now and then writes down what it was to pass over, and says so. */
+const LEFT = /(?<![\p{L}])(?:atlan(?:ır|dı|sın|malı)|yazılmaz|uyruğu|milliyeti)(?![\p{L}])/iu;
+const RELATION: Record<string, string> = { anne: 'annen', baba: 'baban', abla: 'ablan', abi: 'abin', ağabey: 'ağabeyin', kardeş: 'kardeşin', 'kız kardeş': 'kız kardeşin', 'erkek kardeş': 'erkek kardeşin', eş: 'eşin', karı: 'karın', koca: 'kocan', oğl: 'oğlun', kız: 'kızın', teyze: 'teyzen', hala: 'halan', dayı: 'dayın', amca: 'amcan', dede: 'deden', nine: 'ninen', anneanne: 'anneannen', babaanne: 'babaannen', kuzen: 'kuzenin' }, KINNED = new RegExp(`^(${Object.keys(RELATION).sort((a, b) => b.length - a.length).join('|')})(?:m|[ıiuü]m|s[ıiuü]|[ıiuü]|n|[ıiuü]n)(?![\\p{L}])`, 'iu');
+/** "Babam Cemal" is Cemal, their father, however the reader wrote it down: "Babam | baban | Cemal", "Cemal | babam", "Cemal | babası". */
+export function relative([name, sort, who = '', as = '', ...rest]: string[]): string[] {
+  if (flat(sort ?? '') !== 'kisi') return [name, sort, who, as, ...rest]; const of = (x: string) => { const m = KINNED.exec(x.trim()); return m && RELATION[m[1].toLocaleLowerCase('tr-TR')]; };
+  const said = of(name), after = said ? name.trim().replace(KINNED, '').trim() : '', other = said && !after ? as.split(';').map((x) => x.trim()).find((x) => /^\p{Lu}\p{Ll}+/u.test(x) && !of(x)) : undefined, own = after && /^\p{Lu}/u.test(after) ? after : other, kin = of(who);
+  return [own ?? name, sort, kin ? who.trim().replace(KINNED, kin) : own && said ? [said, who.trim()].filter(Boolean).join(', ') : who, as, ...rest];
+}
 export async function readThings(text: string, known: string[], pairs: string[], two: string[], ask: Ask, self = ''): Promise<Thing[]> {
   const all = lines(text), seen = ' ' + flat(text) + ' ', has = (x: string) => seen.includes(' ' + flat(x)), things: Thing[] = [], told = known; known = told.map((k) => k.replace(/ \([^)]*\)$/, ''));
   const more = (known.length ? '\n\nDaha önceden tanınanlar, aynısı geçiyorsa bu adla yaz: ' + told.slice(0, 80).join(', ') : '') + (pairs.length ? '\n\nŞu yan yana adlar büyük ihtimalle iki ayrı insan, metne bakıp karar ver: ' + pairs.join(', ') : '') + (self ? '\n\nAnlatanın adı: ' + self : ''); self = flat(self);
   const raw = lines(text).flatMap((l) => l.split(/\s+/).map((w, i) => ({ i, w: w.replace(/^[^\p{L}]+/u, '').replace(/['’].*$/, '').replace(/[^\p{L}]+$/u, '') }))), small = new Set(raw.filter((x) => /^\p{Ll}/u.test(x.w)).map((x) => flat(x.w))), big = new Set(raw.filter((x) => /^\p{Lu}/u.test(x.w)).map((x) => flat(x.w)));
-  const page = shown(parted(mended(all, known), two)) + more, take = (said: string) => { for (const [rawName, rawSort, who = '', as = ''] of rows(said)) {
-    if (flat(rawSort).startsWith('anlatan')) { if (!self && teller(seen, flat(who))) self = flat(who); continue; } const name = cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80), sort = flat(rawSort) as Sort; if (!name || !KINDS.includes(sort) || flat(name) === 'ben' || (sort === 'kisi' && self && (flat(name) === self || flat(name) === self.split(' ')[0]))) continue;
+  const page = shown(parted(mended(all, known), two)) + more, take = (said: string) => { for (const row of rows(said)) { const [rawName, rawSort, who = '', as = ''] = relative(row);
+    if (flat(rawSort).startsWith('anlatan')) { if (!self && teller(seen, flat(who))) self = flat(who); continue; } const name = cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80), sort = flat(rawSort) as Sort; if (!name || !KINDS.includes(sort) || LEFT.test(who) || flat(name) === 'ben' || (sort === 'kisi' && self && (flat(name) === self || flat(name) === self.split(' ')[0]))) continue;
     // It must stand in the text, under its name or in the spelling it was found in.
     const spelt = [...new Set([name, ...as.split(';').map((x) => cut(x, 60))].filter((x) => flat(x).length > 1 && has(x)))];
     // "Imperial College London" is there where only "Imperial" was said: of a full name, the longest part that stands in the text and is its own is enough. Of a person it is the first name.

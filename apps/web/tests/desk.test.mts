@@ -144,11 +144,14 @@ test('the plans: what costs more holds more, an unknown one is the free one, and
   for (const f of ['components/landing/life/DeskPlans.tsx', 'app/(village)/dashboard/Settings.tsx', 'app/(site)/pricing/page.tsx']) assert.doesNotMatch(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').replace(/\$15 a month, Ultra \$49\.'/, '').replace(/<b>\$0<\/b>/, '').replace(/From \$8,000|From \$500 a month|\$500, once/g, ''), /\$\d/, f);
 });
 
+test('looking ahead is not a listening of theirs, and has a limit of its own', async () => {
+  const { looking, LOOKS } = await import('../src/lib/desk/keep'), n = new Map<string, number>(), hit = async (a: string, b: string, c: string) => { const k = [a, b, c].join(); n.set(k, (n.get(k) ?? 0) + 1); return n.get(k)!; }, day = 864e5, now = Date.parse('2026-12-28T10:00:00Z'), ask = (id: string, plan: 'free' | 'pro', at = now, what: 'yol' | 'ay' = 'yol') => looking({ hit } as never, { id, plan }, what, at);
+  for (let i = 0; i < LOOKS.day; i++) assert.equal((await ask('a', 'pro')).ok, true); assert.equal((await ask('a', 'pro')).ok, false); assert.equal((await ask('a', 'pro', now, 'ay')).ok, true, 'the months are counted by themselves'); assert.equal((await ask('b', 'pro')).ok, true); assert.equal((await ask('a', 'pro', now + day)).ok, true);
+  let free = 0; for (let d = 0; d < 40; d++) for (let i = 0; i < 3; i++) if ((await ask('c', 'free', now + d * day)).ok) free++; assert.equal(free, LOOKS.free); assert.equal((await looking({ hit: async () => { throw Error(); } } as never, { id: 'd', plan: 'pro' }, 'yol')).ok, false, 'where it cannot be counted it is not asked');
+});
+
 test('the landing says what was counted: every figure is in the research it names', async () => {
-  const { TWENTY, SURE, FIVE } = await import('../src/components/landing/life/figures.ts'), res = (p: string) => readFileSync(new URL('../../../research/' + p + '/RESULTS.md', import.meta.url), 'utf8'), pc = (x: number) => '%' + String(x).replace('.', ',');
-  const twenty = res('twenty').split('\n').filter((l) => l.startsWith('|'));
-  for (const f of TWENTY) assert.ok(twenty.some((l) => l.includes(pc(f.ours)) && l.includes(pc(f.all))), String(f.of));
-  assert.match(res('twenty'), /855/);
+  const { SURE, FIVE } = await import('../src/components/landing/life/figures.ts'), res = (p: string) => readFileSync(new URL('../../../research/' + p + '/RESULTS.md', import.meta.url), 'utf8'), pc = (x: number) => '%' + String(x).replace('.', ',');
   const said = res('crossroads').split('\n').find((l) => l.includes('aynı insanlarda Forenod'))!;
   for (const f of SURE) assert.ok(said.includes(pc(f.ours)) && said.includes('%' + f.model), f.what[0]);
   const row = (v: readonly number[]) => v.map(pc).join(' | ');

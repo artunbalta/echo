@@ -67,7 +67,8 @@ export function past(text: string, year: number, known: string[] = []): Past {
       if (!kin && at && /\b(dogdum|buyudum|dogma|dogumluyum|aslen)\b|l[iu]yim\b/.test(c.t) && !NOW.test(v)) from ??= at.replace(/l[iıuü]y[iıuü]m$/, '');
       if (about && at) {
         const there = new RegExp(`\\b${plain(at)}\\w*(da|de|ta|te)\\b`).test(c.t), to = new RegExp(`\\b${plain(at)}\\w*(a|e)\\b`).test(c.t);
-        const sure = there && /\b(yasiyor(um|uz)|oturuyor(um|uz)|kaliyor(um|uz))\b/.test(b.t) ? 3 : there && now && (/\w(yorum|yoruz)\b/.test(c.t) || (IS.test(v) && !/\b(evim|ailem|\w+lerim|\w+larim)$/.test(v))) ? 2 : to && /\b(geldi(m|k)|tasindi(m|k)|yerlesti(m|k)|gocti\w*|dondu(m|k))\b/.test(b.t) ? 1 : 0;
+        // Two days a week in the office of the next city is not living there: where they study or came to live says more.
+        const sure = there && /\b(yasiyor(um|uz)|oturuyor(um|uz)|kaliyor(um|uz))\b/.test(b.t) ? 3 : there && now && /\b(haftada|ayda|bazen|ara sira|arada) (\w+ ){0,3}(gun|kez|kere|defa)?\b/.test(c.t) ? 0.5 : there && now && (/\w(yorum|yoruz)\b/.test(c.t) || (IS.test(v) && !/\b(evim|ailem|\w+lerim|\w+larim)$/.test(v))) ? 2 : to && /\b(geldi(m|k)|tasindi(m|k)|yerlesti(m|k)|gocti\w*|dondu(m|k))\b/.test(b.t) ? 1 : 0;
         if (sure && (!city || sure >= city.sure)) city = { land: land?.[0] ?? 'TR', name: at, sure };
       }
       const f = about && FIELD.find(([, r]) => r.test(c.t)); if (f && /\b(okuyorum|okudum|mezun\w*|bitirdim|bolum\w*|lisans\w*|universite\w*|ogrenci\w*|muhendisiyim|yapiyorum|olarak|\w+(yim|iyim|uyum|ciyim|menim|cim|cum))\b/.test(b.t)) { self.field ??= f[0]; if (/\b(okuyorum|okudum|mezun\w*|bitirdim|bolum\w*|universite\w*|lisans\w*)\b/.test(b.t)) school ??= major(c.t); if (NOW.test(v) && /\b(okuyorum|bolum\w*)\b/.test(b.t)) self.field = f[0]; }

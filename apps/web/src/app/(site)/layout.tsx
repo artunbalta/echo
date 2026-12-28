@@ -9,8 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const env = await site();
   const title = t('Forenod. Your life is now simulated. You just talk.', 'Forenod. Hayatın artık simüle oluyor. Sen sadece anlat.');
   const description = t(
-    'Say who you are, once. Forenod draws your people, writes your calendar and your goals, and lives your next ten years twenty different ways.',
-    'Kim olduğunu bir kez anlat. Forenod insanlarını haritana, işlerini takvimine yazar, önündeki on yılı yirmi ayrı biçimde yaşar.',
+    'Say who you are, once. Forenod draws your people, writes your calendar and your goals, and lives the months ahead of you, every way they can go.',
+    'Kim olduğunu bir kez anlat. Forenod insanlarını haritana, işlerini takvimine yazar, önündeki ayları gidebilecekleri her yoldan yaşar.',
   );
   return {
     metadataBase: new URL(env.app),

@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { Check, Mail, MailOpen, MessageCircle, Mic, Play, X } from 'lucide-react';
-import type { Ahead, Card, Sum } from './ahead';
+import type { Ahead } from './ahead';
 import type { Item, Profile } from './memory';
-import type { Wish } from './hear';
-import { nameOf } from './hear';
-import type { Moved } from './useAhead';
+import { Opens } from './Opens';
+import type { Reading } from './useHinges';
+import { known, type Weighed } from './worlds';
 import { envelopes, open, score, type Opened } from './seal';
 import { settled } from './settle';
 import { ahead, timed } from './agenda';
@@ -25,32 +25,6 @@ function Curve({ points }: { points: { at: number; mood: number }[] }) {
   // The line is the mean of what is around each page; the pages themselves are the dots.
   const soft = p.map((q, i) => { const n = p.slice(Math.max(0, i - 2), i + 3); return n.reduce((s, v) => s + v.mood, 0) / n.length; });
   return <svg className="nowCurve" viewBox="0 0 260 48" role="img" aria-label={'Son ' + p.length + ' yazıda keyfin'}>{p.map((q) => <circle key={q.at} cx={x(q.at)} cy={y(q.mood)} r="1.7" />)}<polyline points={p.map((q, i) => x(q.at).toFixed(1) + ',' + y(soft[i]).toFixed(1)).join(' ')} /><circle className="end" cx={x(p[p.length - 1].at)} cy={y(soft[soft.length - 1])} r="3.4" /></svg>;
-}
-/** Doing it and not doing it, ten years side by side: what is earned, against today. */
-function Two({ a, b, name }: { a: Sum; b: Sum; name: string }) {
-  const top = Math.max(...a.pay.map((p) => p[2]), ...b.pay.map((p) => p[2]), 2), x = (h: number) => 2 + h * 21.6, y = (v: number) => 66 - (v / top) * 60, line = (s: Sum, k: 0 | 1 | 2) => s.pay.map((p, h) => x(h).toFixed(1) + ',' + y(p[k]).toFixed(1));
-  return (
-    <figure className="nowTwo">
-      <svg viewBox="0 0 220 70" role="img" aria-label={'On yılda kazanç: ' + name + ' ve böyle devam etmek'}>
-        <line x1="2" x2="218" y1={y(1)} y2={y(1)} /><polygon points={[...line(a, 2), ...line(a, 0).reverse()].join(' ')} /><polyline className="stay" points={line(b, 1).join(' ')} /><polyline points={line(a, 1).join(' ')} />
-      </svg>
-      <figcaption><b>{name}</b><i>böyle devam</i><span>10 yılda kazanç</span></figcaption>
-    </figure>
-  );
-}
-function One({ c, sums, moved, now, open, watch, deaf }: { c: Card; sums: Sum[]; moved?: Moved[Wish]; now: number; open: () => void; watch: () => void; deaf: () => void }) {
-  const a = sums.find((s) => s.road === c.road), is = sums.find((s) => s.road === 'is');
-  return (
-    <article className="thought">
-      <header><h3>{c.name}</h3><button title="Yanlış anladın, kaldır" aria-label={c.name + ': yanlış anladın, kaldır'} onClick={deaf}><X /></button></header>
-      <button className="heard" onClick={open} title="Yazıyı aç">{c.stand === 'karar' ? 'Karar verdin' : c.times > 1 ? c.times + ' kez geçti' : 'Bir kez geçti'}, {since(c.last, now)}</button>
-      <strong>{c.head}</strong>
-      {moved && <small className="moved">{moved.since[0].toLocaleUpperCase('tr-TR') + moved.since.slice(1)} öğrenince {pc(moved.from)} → {pc(moved.to)}</small>}
-      {a && is && a !== is && <Two a={a} b={is} name={c.name} />}
-      <dl><dt>Yaparsan</dt><dd>{c.if}</dd><dt>Yapmazsan</dt><dd>{c.not}</dd><dt>Önce</dt><dd>{c.first}</dd></dl>
-      {c.road && <button className="nLink" onClick={watch}><Play /> Dünyanda izle</button>}
-    </article>
-  );
 }
 /** Hours that do not go round, and what each way of spending them leaves short (C155). Counted from their own pages; the last page that changed it is said first. */
 function Hang({ c, now, open, watch, deaf }: { c: Choice; now: number; open: (page: string) => void; watch: () => void; deaf: () => void }) {
@@ -158,9 +132,9 @@ function Wall({ w, now, envs }: { w: End; now: number; envs: Opened[] }) {
   );
 }
 /** What was worked out while they were writing (C144). It comes first, it is not asked for, and it asks nothing. */
-export function Now({ news: found, rules, where, hush, hang, going, weigh, wall, said, lives, busy, moved, profile, show, watch, deaf, sample, more, calendar, reply, asks, later }: { /** What they wait for and when it is known. */ later?: string; /** What changed out there and matters to them. */ news: Review[]; /** What official pages say that touches them, and where we look for it. */ rules: Notice[]; where: Cover | null; hush: (ids: string[]) => void; hang?: Choice; /** Where they are moving to, by what they said. */ going: Plan[]; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; lives: number; busy: boolean; moved: Moved; profile: Profile; show: (n: Item) => void; /** Its worlds, in the village. */ watch: (w?: Wish) => void; deaf: (w: string) => void }) {
+export function Now({ news: found, rules, where, hush, hang, going, weigh, wall, said, opens, reading, profile, show, watch, deaf, sample, more, calendar, reply, asks, later }: { /** What they wait for and when it is known. */ later?: string; /** What changed out there and matters to them. */ news: Review[]; /** What official pages say that touches them, and where we look for it. */ rules: Notice[]; where: Cover | null; hush: (ids: string[]) => void; hang?: Choice; /** Where they are moving to, by what they said. */ going: Plan[]; /** The same choice, lived in the village. */ weigh: (id: string) => void; wall?: End; sample: boolean; /** They will tell what was asked, by voice. */ reply: (id: string) => void; asks: Ask[]; /** They have more to say about their past. */ more: () => void; calendar: () => void; said: Ahead | null; /** What is open in their life, the weightiest first, and how far the reading of it has come. */ opens: Weighed[]; reading: Reading; profile: Profile; show: (n: Item) => void; /** Its world, in the village. */ watch: (hinge: string) => void; deaf: (w: string) => void }) {
   if (!said) return <section className="nowPanel"><p className="nowWait">Anlattıklarını okuyorum…</p></section>;
-  const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most));
+  const now = Date.now(), next = ahead(profile, now, 21), { state } = said, envs = envelopes(profile, now), tips = open(said.past?.tips ?? [], envs).filter((t) => !profile.deaf?.['oneri.' + t.id]), go = (id: string) => { const n = profile.items.find((x) => x.id === id); if (n) show(n); }, plays = profile.items.filter((n) => n.kind === 'plays' && n.choice !== undefined), most = plays.length > 2 ? [0, 1, 2].map((k) => plays.filter((n) => n.choice === k).length) : null, top = most && most.indexOf(Math.max(...most)), seen = known(profile);
   return (
     <section className="nowPanel">
       {wall && <Wall w={wall} now={now} envs={envs} />}
@@ -196,12 +170,11 @@ export function Now({ news: found, rules, where, hush, hang, going, weigh, wall,
       {said.hint && <div className="nowDo"><b>{said.hint.line}</b><span>{said.hint.why}</span></div>}
       {said.undone?.text && <div className="nowDo"><b>{said.undone.text[0].toLocaleUpperCase('tr-TR') + said.undone.text.slice(1)}</b><span>{said.undone.why.replace('.', '')}, hâlâ bekliyor.</span></div>}
       <Envelopes all={envs} profile={profile} now={now} open={go} />
-      <h3 className="nowHead">Aklındakiler</h3>
-      {said.cards.map((c) => <One key={c.wish} c={c} sums={said.sums} moved={moved[c.wish]} now={now} open={() => { const n = profile.items.find((x) => x.id === c.id); if (n) show(n); }} watch={() => watch(c.wish)} deaf={() => deaf(c.wish)} />)}
-      {!said.cards.length && <p>Anlattıklarında bir niyet geçince burada iki yolunu da yaşatacağım. Sormana gerek yok.</p>}
-      {said.stay && (said.cards.length > 0 || said.missing.length < 2) && <article className="thought"><header><h3>Böyle devam edersen</h3></header><p>{said.stay.line}</p><button className="nLink" onClick={() => watch()}><Play /> Dünyanda izle</button></article>}
-      {said.missing.length > 0 && said.cards.some((c) => c.road) && <p className="nowNote">{nameOf(said.missing)} henüz geçmedi. O yüzden bu hayatlar farklı {said.missing.length > 1 ? 'yaş ve alanlardan' : said.missing[0] === 'yaşın' ? 'yaşlardan' : 'alanlardan'} karışık.</p>}
-      {(said.cards.length > 0 || said.missing.length < 2) && <p className="nowNote" aria-live="off">{busy ? 'Arkada yaşatılıyor: ' : 'Arkada yaşatıldı: '}<b>{lives.toLocaleString('tr-TR')}</b> hayat.</p>}
+      {(opens.length > 0 || said.past || reading === 'okuyor' || reading === 'az') && <h3 className="nowHead">Önündeki aylar</h3>}
+      {seen.n > 0 && <p>Belli olan {seen.n} şeyin {seen.hit} tanesini önceden bilmiştim.</p>}
+      <Opens list={opens} few={5} show={go} watch={watch} deaf={(id) => deaf('uc.' + id)} />
+      {reading === 'okuyor' && <p className="nowNote">Dünyan kuruluyor…</p>}
+      {reading === 'az' && <p>Anlattıklarında ucu açık bir şey yok. Beklediğin bir sonuç ya da veremediğin bir karar varsa anlat, gidebileceği yolları Dünyam’da yaşatırım.</p>}
     </section>
   );
 }

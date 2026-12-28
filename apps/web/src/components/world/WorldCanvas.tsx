@@ -15,6 +15,7 @@ import VillageLoad, { LEAVES_MS } from "./VillageLoad";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { BuildPhase, PlanetWorld, PlanetWorldOptions, RenderInfo, WorldLayer } from "@/game/world/PlanetWorld";
+import { canDrawVillage } from "@/lib/canDraw";
 import { renderDebugEnabled, renderReadoutFor } from "@/lib/renderDebug";
 import { t, useLang } from "@/lib/i18n";
 
@@ -160,7 +161,7 @@ export default function WorldCanvas({ layers, follow, onPhase, onWorld, classNam
   return (
     <div className={className ?? "relative h-full w-full"}>
       <div ref={host} className="absolute inset-0" data-phase={phase} />
-      {(phase !== "ready" || covered) && <VillageLoad leaving={phase === "ready"} error={phase === "failed" ? t(lang, "build.failed", { why: error ?? "unknown error" }) : undefined} />}
+      {(phase !== "ready" || covered) && <VillageLoad leaving={phase === "ready"} error={phase === "failed" ? (canDrawVillage(true) ? t(lang, "build.failed", { why: error ?? "unknown error" }) : t(lang, "build.dark")) : undefined} />}
       {/* The readout, which exists for exactly one reason: a phone has no devtools, and DECISIONS
           C23 ends on the fact that this frame has never been measured on one. Rendered only when a
           reading exists, which is only when the URL asked for it (C68): development still measures

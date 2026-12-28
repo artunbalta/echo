@@ -7,8 +7,8 @@ import { online } from './account';
 import { saying, type Half } from './place';
 import { useVoice } from './useVoice';
 import { asks, during, why } from './far';
-import type { Card } from './ahead';
 import type { End } from './Now';
+import { holds, type Weighed } from './worlds';
 
 /** What of it went where, in a line. */
 function wrote(plans: Plan[]): string {
@@ -20,7 +20,7 @@ export function Diary({
   undo,
   show,
   entry,
-  cards,
+  opens,
   more,
   visible,
   first,
@@ -29,7 +29,7 @@ export function Diary({
   telling,
   setTelling,
   past,
-  lives,
+  building,
   example,
   middle,
   quiet,
@@ -60,7 +60,8 @@ export function Diary({
   show: (n: Item) => void;
   entry?: Item;
   /** What was heard in this entry and already lived: it is said here, not asked about. */
-  cards: Card[];
+  /** What is open in their life by this very page. */
+  opens: Weighed[];
   more: () => void;
   visible: boolean;
   /** Nothing has been said here yet: it begins with who they are. */
@@ -71,7 +72,8 @@ export function Diary({
   telling: boolean;
   setTelling: (on: boolean) => void;
   past?: Past;
-  lives: number;
+  /** Their worlds are being made of it. */
+  building: boolean;
   example: () => void;
   /** On the map, where there is room to be asked in. */
   middle: boolean;
@@ -133,7 +135,7 @@ export function Diary({
   useEffect(() => {
     if (quiet && entry) hide(entry.id);
   }, [quiet]); // eslint-disable-line react-hooks/exhaustive-deps
-  const saved = entry && entry.analysis !== 'pending' && !cards.length ? entry.id : '';
+  const saved = entry && entry.analysis !== 'pending' && !opens.length && !building ? entry.id : '';
   useEffect(() => {
     if (!saved) return;
     const timeout = window.setTimeout(() => hide(saved), 20000);
@@ -182,7 +184,7 @@ export function Diary({
           <ol className="beginSteps">
             <li>Sen anlat</li>
             <li>Haritan kurulsun</li>
-            <li>Olası hayatların yaşansın</li>
+            <li>Önündeki aylar yaşansın</li>
           </ol>
         )}
         <button className="beginMic" onClick={mute ? type : speak} aria-label={title} title={title}>
@@ -315,7 +317,7 @@ export function Diary({
               {entry.waits && <small>{wall?.plan === 'free' ? 'Ücretsiz anlatışların bitti. Pro’ya geçince okurum.' : 'Bu ayki kredin bitti. Ayın birinde okurum.'}</small>}
               {entry.story && !entry.waits && past && (
                 <small>
-                  {[entry.analysis === 'pending' && 'Baştan sona okuyorum', entry.analysis !== 'pending' && people > 0 && people + ' insan', lives && lives.toLocaleString('tr-TR') + ' hayat yaşatıldı']
+                  {[entry.analysis === 'pending' && 'Baştan sona okuyorum', entry.analysis !== 'pending' && people > 0 && people + ' insan', entry.analysis !== 'pending' && (building ? 'dünyan kuruluyor…' : opens.length > 0 && opens.length + ' şeyin ucu açık')]
                     .filter(Boolean)
                     .join(' · ')}
                 </small>
@@ -325,11 +327,14 @@ export function Diary({
                   Günlüğüne eklendi{entry.ties?.length ? ' · ' + entry.ties.length + ' kişi bağlantısı' : ''}
                 </small>
               )}
-              {cards.slice(0, 2).map((c) => (
-                <p key={c.wish}>
-                  <b>{c.name}.</b> {c.head}
-                </p>
-              ))}
+              {opens.slice(0, 2).map((h) => {
+                const v = holds(h, h.odds);
+                return (
+                  <p key={h.id}>
+                    <b>{h.ask}</b> {v.sure}: {v.name}.
+                  </p>
+                );
+              })}
               {!!entry.plans?.length && (
                 <p className="closed">
                   <CalendarCheck2 /> {wrote(entry.plans)}
@@ -342,7 +347,7 @@ export function Diary({
               )}
               <div className="flexLine">
                 {entry.waits && wall && (wall.plan === 'free' || (wall.plan === 'pro' && wall.sells)) && <button onClick={wall.go}>{wall.plan === 'free' ? 'Pro' : 'Ultra'}’ya geç</button>}
-                {!entry.waits && (cards.length > 0 || entry.story) && <button onClick={more}>{entry.story ? 'Ne gördüm?' : 'Ne olur?'}</button>}
+                {!entry.waits && (opens.length > 0 || entry.story) && <button onClick={more}>Ne gördüm?</button>}
                 {entry.story && <button onClick={card}>Kartını aç</button>}
                 {work && <button onClick={() => { hide(entry.id); work.go(); }}>{work.label}</button>}
                 {!entry.story && <button onClick={() => show(entry)}>Günlüğü aç</button>}

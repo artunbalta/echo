@@ -30,7 +30,7 @@ export const WRONG: Record<string, string> = {
 const money = (x: number) => '$' + x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const said = (e: string) => WRONG[e] ?? 'Olmadı. Yeniden dene.';
 /** What Pro adds, in the words of the desk. Only what is there. */
-export const PRO = ['Yirmi dünyanın hepsi, istediğine girip oynamak', 'Her yolun on yılı, sayılarıyla', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} anlatış`];
+export const PRO = ['Dünyalarının hepsi, istediğine girip oynamak', 'Aynı yolları seçenlerin on yılı, sayılarıyla', 'LinkedIn, takvim ve not dosyaların', `Ayda ${DESK.pro.credits} anlatış`];
 /** What Ultra adds: only how much can be told, and the number is said. */
 export const ULTRA = ['Pro’daki her şey', `Ayda ${DESK.ultra.credits!.toLocaleString('tr-TR')} anlatış, Pro’nun on katı`, 'Gün boyu konuşsan yeter'];
 export const FREE = ['Ana kartın, günlüğün ve haritan', 'Takvim, görüşme ve hedeflerin kendiliğinden yazılır', 'Öneriler, mühürlü tahminler ve sana soracakları', 'En olası üç dünyan, birincisine girip oynamak', `Bir kereye mahsus ${DESK.free.credits} anlatış`];

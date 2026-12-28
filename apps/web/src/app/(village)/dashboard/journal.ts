@@ -240,7 +240,7 @@ export function weave(p: Profile, entry: Item, u: Understood, kin: string[] = []
   for (const t of each) {
     const name = t.name.trim().slice(0, 80), kind = SHELF[t.sort], key = clean(name); if (key.length < 2 || ignored.has(key) || no.has(key) || no.has(clean(t.from)) || key === clean(p.name)) continue;
     // "Annem" is nobody of her own once her name was said as such.
-    if (YOU.test(t.name) && u.things.some((x) => x.who && clean(x.who).split(' ').includes(clean(t.name).slice(0, -1) + 'n'))) continue;
+    if (YOU.test(t.name) && u.things.some((x) => x.name !== t.name && x.who && clean(x.who).split(' ').includes(clean(t.name).slice(0, -1) + 'n'))) continue;
     let node = meet([...created, ...base], kind, name, t.as); const aka = [...new Set([...(node?.aka ?? []), ...t.as.map((x) => x.replace(/['’].*$/, ''))])].slice(0, 12);
     if (!node) { const was = meet(gone, kind, name, t.as); node = { id: was && !created.some((n) => n.id === was.id) ? was.id : 'u-' + uid(), title: name, kind, text: t.who ?? '', links: [], src: entry.src, at: entry.at, derived: true, aka }; created.push(node); }
     else { const better = { ...node, aka, title: !node.named && node.derived && clean(name).startsWith(clean(node.title) + ' ') ? name : node.title, text: node.text || t.who || '' }; const i = created.indexOf(node); if (i >= 0) created[i] = better; else base[base.indexOf(node)] = better; for (const [k, v] of at) at.set(k, v.map((x) => (x === node ? better : x))); node = better; }

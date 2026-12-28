@@ -1,6 +1,8 @@
 import type { News, Plan } from './agenda';
 import type { Ask } from './asks';
 import type { Hour } from './choice';
+import type { Held } from './hinges';
+import { openOf } from './ornek';
 import { saidDay } from './when';
 export const kinds = {
   career: 'Deneyim',
@@ -32,8 +34,8 @@ export const sources = [
 ] as const;
 /** `Ses`: spoken in the browser itself, with no program beside it. */
 export type Source = (typeof sources)[number] | 'Ses';
-/** One choice made by the person, and how likely their echo had held it beforehand. */
-export type Choice = { d: string; yes: boolean; p: number; at: number };
+/** One choice made by the person, and how likely their echo had held it beforehand; `q` is what had been held of anybody told of so, `bold` and `work` what kind of choice it was (C174). */
+export type Choice = { d: string; yes: boolean; p: number; at: number; q?: number; bold?: number; work?: number };
 /** `p` is what the desk thought of it when it was said, `base` what somebody who does not know them would have. Neither is touched again. */
 export type Seal = {
   id: string;
@@ -131,6 +133,8 @@ export type Profile = {
   not?: string[];
   /** Who somebody on their map is in their company, where they said so themselves: a member's id, or '-' for nobody there (C152). */
   team?: Record<string, string>;
+  /** What is open in their life, read from everything they told, and the months ahead of it (C174). */
+  hinges?: Held;
 };
 export const me = 'me';
 export function empty(name: string): Profile {
@@ -400,6 +404,7 @@ export function example(): Profile {
   pages.forEach(([day, title, text], i) => add('g' + (i + 1), title, 'journal', [me, ...(/Ece/.test(text) ? ['ece'] : []), ...(/Deniz/.test(text) ? ['deniz'] : [])], text, day));
   profile.saved = ['world', 'plan', 'test'];
   profile.items.sort((a, b) => b.at.localeCompare(a.at));
+  profile.hinges = openOf(Date.now());
   return profile;
 }
 export const fixtures: Reminder[] = [

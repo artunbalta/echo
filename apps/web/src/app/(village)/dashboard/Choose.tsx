@@ -9,6 +9,7 @@ import { dir, from, gap, turn as turned } from './land';
 import { me, type Item, type Profile } from './memory';
 import { seatAt, sits, turnOf, type Actor, type Shot } from './scenes';
 import type { Stage, Village } from './stage';
+import { NoPicture } from './NoPicture';
 import { useWays } from './ways';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
@@ -27,7 +28,7 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
   const outs = useRef(new Map<number, Outing>()); outs.current = new Map(c && w ? all.map((m) => [m, outingOf(c.id, w, m, c.facts, sure)]) : []); const cur = useRef(on), win = useRef(w), ch = useRef(c); cur.current = on; win.current = w; ch.current = c; going.current = playing;
   const mate = c?.who[0] ?? '', helper = c?.facts.find((f) => f.part === 'taken')?.who ?? '', pals = useRef([mate, helper]); pals.current = [mate ? upper(mate) : 'Arkadaşın', helper ? upper(helper) : 'Yardımcı'];
 
-  const shown = useRef(-1), { host, stage, village, ready, failed, name, goal, sign, tile } = useWays({
+  const shown = useRef(-1), { host, stage, village, ready, failed, retry, name, goal, sign, tile } = useWays({
     key: id, place, home, pals: pals.current, touch, finger, test: () => ({ clock, game }),
     tick: (m, dt) => { if (game.current) return live(game.current, m, dt); const x = win.current; if (!going.current || !x) return; clock.current += (dt / LONG) * x.capacity; if (clock.current > x.capacity * 1.16) clock.current = 0; const n = Math.min(x.capacity, Math.floor(clock.current / 5) * 5); if (n !== shown.current) tell((shown.current = n)); },
     main: (m) => { const x = outs.current.get(cur.current); return !x ? null : game.current ? scene(game.current, x, m) : outing(x, clock.current, m.lands[0]); },
@@ -62,10 +63,10 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
     <div className={'worlds choose ' + mode + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
-        {failed && <p className="worldWait" role="status">Dünyan bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
+        {failed && <NoPicture again={retry} />}
         {ready && !failed && (
           <>
-            {[mode === 'watch' ? 'Ekon' : 'Sen', ...pals.current].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}
+            {['Sen', ...pals.current].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}
             {mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}
           </>
         )}

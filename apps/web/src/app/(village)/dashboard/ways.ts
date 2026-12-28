@@ -12,7 +12,7 @@ export type Ways = {
 /** The machine took the picture away: a phone does it to a page that was left for a while. It is drawn anew when the page is looked at again; taken away twice in a minute, it is said in words instead. */
 export function useAgain(fail: () => void) {
   const [n, again] = useState(0), last = useRef(0), waits = useRef<(() => void) | null>(null); useEffect(() => () => waits.current?.(), []);
-  return { n, failed: (e: unknown) => {
+  return { n, retry: () => { last.current = 0; again((x) => x + 1); }, failed: (e: unknown) => {
     if (!(e instanceof Event) || Date.now() - last.current < 60_000) return fail(); last.current = Date.now(); if (!document.hidden) return again((x) => x + 1);
     const seen = () => { if (document.hidden) return; waits.current?.(); again((x) => x + 1); }; waits.current = () => { document.removeEventListener('visibilitychange', seen); waits.current = null; }; document.addEventListener('visibilitychange', seen);
   } };
@@ -48,5 +48,5 @@ export function useWays(o: Ways) {
     return () => { gone = true; m?.dispose(); village.current = null; drawn(false); };
   }, [o.key, o.home, o.away, again.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(show, [list, ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { host, stage, village, ready, failed, name: (i: number) => (el: HTMLElement | null) => { names.current[i] = el; }, goal: (i: number) => (el: HTMLElement | null) => { goals.current[i] = el; }, sign: (el: HTMLElement | null) => { sign.current = el; }, tile: (k: string) => (el: HTMLElement | null) => { if (el) tiles.current.set(k, el); else tiles.current.delete(k); } };
+  return { host, stage, village, ready, failed, retry: () => { fail(false); again.retry(); }, name: (i: number) => (el: HTMLElement | null) => { names.current[i] = el; }, goal: (i: number) => (el: HTMLElement | null) => { goals.current[i] = el; }, sign: (el: HTMLElement | null) => { sign.current = el; }, tile: (k: string) => (el: HTMLElement | null) => { if (el) tiles.current.set(k, el); else tiles.current.delete(k); } };
 }

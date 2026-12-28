@@ -31,7 +31,7 @@ const SAID: { name: Two; text: Two; got: { where: Two; what: Two; thought?: bool
     text: ['“Can offered to make me a partner, he says let’s start a company. I’m also thinking of applying for a PhD. We’ll sit down and talk on Friday evening.”', '“Can bana ortaklık teklif etti, bir şirket kuralım diyor. Bir yandan doktoraya da başvurmayı düşünüyorum. Cuma akşamı oturup konuşacağız.”'],
     got: [
       { where: ['Calendar', 'Takvim'], what: ['Friday evening, partnership talk with Can', 'Cuma akşamı, Can’la ortaklık konuşması'] },
-      { where: ['Your world', 'Dünyan'], what: ['PhD and company: ten years down each road, lived', 'Doktora ve şirket: iki yolun da on yılı yaşatılır'] },
+      { where: ['Your world', 'Dünyan'], what: ['With Can or without him: both ways lived, month by month', 'Can’la ya da onsuz: iki yol da ay ay yaşatılır'] },
       { where: ['It asks you', 'Sana sorar'], what: ['Will you take Can’s offer?', 'Can’ın şirket teklifini kabul edecek misin?'] },
     ],
   },

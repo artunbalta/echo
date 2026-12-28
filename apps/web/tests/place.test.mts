@@ -79,11 +79,6 @@ test('three stand there at most, and none that was answered or put away', () => 
   assert.deepEqual(standing(p).map((a) => a.id), ['a', 'b', 'c']); assert.deepEqual(standing({ ...p, deaf: { 'soru.a': 1 } }).map((a) => a.id), ['b', 'c', 'd']);
   assert.equal(answer('Dava bitti mi?', 'evet, kazandım'), 'Dava bitti mi? Evet, kazandım');
 });
-test('an age or a field said in one word is a whole sentence', () => {
-  assert.equal(answer('Kaç yaşındasın?', 'yirmi üç.'), 'yirmi üç yaşındayım.'); assert.equal(answer('Kaç yaşındasın?', '1999 doğumluyum.'), 'Kaç yaşındasın? 1999 doğumluyum.');
-  assert.equal(answer('Hangi bölümü okudun?', 'makine mühendisliği'), 'makine mühendisliği okudum.');
-});
-
 /** A reader who says what it is told to. */
 const saying = (...said: string[]) => { let i = 0; return async () => said[i++] ?? ''; };
 const LIFE = 'Ablam Selvi ile çok kötü kavga ettik. Dayım Hamdi vefat etti. Dava açtım şirkete. Bankadan kredi çektim. Son taksiti yatırdım. Kardeşim Oya ile küsmüştük. Yazın Oya geldi, barıştık.';

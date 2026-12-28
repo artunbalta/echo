@@ -9,7 +9,7 @@ export const RATE = { model: 'claude-haiku-5-5', since: '2026-12-27', fresh: 0.1
 export type Use = { fresh: number; wrote: number; kept: number; out: number };
 export const none = (): Use => ({ fresh: 0, wrote: 0, kept: 0, out: 0 });
 export const plus = (a: Use, b: Use): Use => ({ fresh: a.fresh + b.fresh, wrote: a.wrote + b.wrote, kept: a.kept + b.kept, out: a.out + b.out });
-export const useOf = (u: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }): Use => ({ fresh: u.input_tokens, wrote: u.cache_creation_input_tokens ?? 0, kept: u.cache_read_input_tokens ?? 0, out: u.output_tokens });
+export const useOf = (u: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }, /** How many times dearer the one who answered is. */ dearer = 1): Use => ({ fresh: u.input_tokens * dearer, wrote: (u.cache_creation_input_tokens ?? 0) * dearer, kept: (u.cache_read_input_tokens ?? 0) * dearer, out: u.output_tokens * dearer });
 export const microsOf = (u: Use): number => Math.ceil(u.fresh * RATE.fresh + u.wrote * RATE.wrote + u.kept * RATE.kept + u.out * RATE.out - 1e-6);
 
 /**

@@ -9,7 +9,7 @@ import './life/life.css';
 import './which.css';
 
 type Lived = { ahead: Ahead; W: Weighed[]; who: Crowd };
-/** Everything the twenty worlds rest on, in numbers and with where it came from (C143). It is opened from the worlds and closes back onto them. */
+/** What people who took the same roads lived in ten years, in numbers and with where it came from (C143). No world of theirs is made of it (C174). */
 export default function Numbers({ profile, close }: { profile: Profile; close: () => void }) {
   const [b, setBundle] = useState<Bundle | null>(null), [lived, setLived] = useState<Lived | null>(null), [failed, fail] = useState(false);
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function Numbers({ profile, close }: { profile: Profile; close: (
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return createPortal(
     <div className="lifeFilm numbers">
-      <div className="lifeVerdict" role="dialog" aria-modal="true" aria-label="Ne olur?">
+      <div className="lifeVerdict" role="dialog" aria-modal="true" aria-label="Başkaları ne yaşadı?">
         <button className="lifeClose" onClick={close} aria-label="Kapat" autoFocus><X /></button>
         {b && lived ? <Which b={b} who={lived.who} W={lived.W} ahead={lived.ahead} advice={lived.W.length > 1 ? advise(b, lived.who, lived.W) : null} /> : <p className="lifeWait">{failed ? 'Bu hesap açılamadı.' : 'Hayatlar sayılıyor…'}</p>}
       </div>

@@ -17,7 +17,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
           <ul>
             <li>{t('Your card, your diary, your map', 'Ana kartın, günlüğün, haritan')}</li>
             <li>{t('Calendar and goals that write themselves', 'Kendiliğinden yazılan takvim ve hedefler')}</li>
-            <li>{t(`Your ${DESK.free.worlds} likeliest lives; step into the first`, `En olası ${DESK.free.worlds} hayatın; birincisine girebilirsin`)}</li>
+            <li>{t(`Your ${DESK.free.worlds} likeliest worlds; step into the first`, `En olası ${DESK.free.worlds} dünyan; birincisine girebilirsin`)}</li>
             <li>{t(`Your first ${DESK.free.credits} tellings, about a week`, `İlk ${DESK.free.credits} anlatışın, bir hafta kadar`)}</li>
           </ul>
           <Link className="btn plain" href="/start">{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
@@ -25,8 +25,8 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
         <section>
           <h3>Pro</h3><p className={s.price}><b>{usd(DESK.pro.month, lang)}</b> <span>{m}</span></p>
           <ul>
-            <li>{t('All twenty lives, and any of them to play', 'Yirmi hayatın hepsi, istediğine gir')}</li>
-            <li>{t('Every road ten years on, in figures', 'Her yolun on yılı, sayılarıyla')}</li>
+            <li>{t('All of your worlds, and any of them to play', 'Dünyalarının hepsi, istediğine gir')}</li>
+            <li>{t('What others on your roads lived in ten years, in figures', 'Aynı yolları seçenlerin on yılı, sayılarıyla')}</li>
             <li>{t('LinkedIn, calendar and note files', 'LinkedIn, takvim ve not dosyaların')}</li>
             <li>{t(`${DESK.pro.credits} tellings a month`, `Ayda ${DESK.pro.credits} anlatış`)}</li>
           </ul>

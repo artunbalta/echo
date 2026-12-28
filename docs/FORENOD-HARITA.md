@@ -15,7 +15,8 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Dışarıda değişen | `Away.tsx`, `outside.ts`, `week.ts` | `/api/dashboard/disari` | `disari` |
 | Resmî sayfalar | `Rules.tsx`, `official.ts`; dışarı çıkan: `src/lib/disari` (`izin` liste, `getir` kapı, `resmi` okuyucu, `nobet` tur, `depo` kayıt) | `/api/dashboard/disari` | `kapsam` |
 | Taşınma | `Moving.tsx`, `move.ts`, `days.ts`, `climate.ts`, `street.ts`, `coat.ts` | günlükte söylenen günler; hava uydurma | `tasinma` |
-| Dünyam | `Parallel.tsx`, `worlds.ts`, `stage.ts` | köyün kendisi, `research/` sayıları | `worlds`, `crossroads`, `yol` |
+| Dünyam | `Parallel.tsx`, `Opens.tsx`, `useHinges.ts`, `hinges.ts`, `worlds.ts`, `scenes.ts`, `stage.ts`; okuyan: `api/dashboard/hinges.ts` | anlatılanların ucu açık kalanları; anlatılmadıysa dünya yok | `hinges`, `worlds` |
+| Başkaları ne yaşadı? | `Numbers.tsx`, `crossroads.ts` | `research/` sayıları, gerçek insanlar | `crossroads`, `yol` |
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
 | Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, bağlar | `place`, `dashboard` |
 | Günlük, takvim, hedefler | `Diary.tsx`, `agenda.ts`, `when.ts` | okuyucunun buldukları | `agenda` |
@@ -71,4 +72,5 @@ Bunun için yazılan 200 kapalı kayıtta gerileme görülmedi: canlıdaki sür�
 - Gerçek telefonda (iOS, Android) denenmedi; yalnız telefon genişliğinde tarayıcıda.
 - Canlıda Groq dinliyor (C168): herkesin toplamı günde 95 kayıt. Dolunca tarayıcı dinler; o iki kat yanlış duyar. Telefonda ve Safari'de sözler konuşurken değil bitince görünür.
 - "Vaktin yetmiyor", "Dışarıda değişen" ve "Taşınma" yalnız uydurma günlüklerle ölçüldü.
+- Dünyam'daki aylar gerçek insanda sınanmadı (C174). Beş uydurma kişiyle denendi, gözle okundu.
 - İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.

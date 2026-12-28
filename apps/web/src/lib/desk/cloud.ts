@@ -10,6 +10,8 @@ import { useOf, type Use } from './spent';
  * Neither what was told nor what was answered is written to a log.
  */
 export const MODEL = 'claude-haiku-5-5';
+/** For the one question a small model gets wrong: what somebody's coming months turn on (C174). Tried side by side; it costs twenty times as much for the same words and is counted so. */
+export const HARD = 'claude-sonnet-5-6', DEARER = 20;
 export const readerOn = (): boolean => !!keyOf('ANTHROPIC_API_KEY') || spare() !== null;
 const spare = () => (process.env.NODE_ENV !== 'production' && process.env.FORENOD_DESKS === 'memory' && process.env.FORENOD_READER === 'local' ? true : null);
 
@@ -28,16 +30,17 @@ export function messages(turns: string[]) {
   });
 }
 
-/** `think`: what is weighed and not only found (which question matters, what is really a plan) is thought over first. `cost` hears what each answer used. */
-export async function askCloud(system: string, turns: string[], tokens: number, signal?: AbortSignal, think = false, cost?: (u: Use) => void): Promise<string> {
+/** `think`: what is weighed and not only found (which question matters, what is really a plan) is thought over first; `hard` goes to the better one. `cost` hears what each answer used. */
+export async function askCloud(system: string, turns: string[], tokens: number, signal?: AbortSignal, think: boolean | 'hard' = false, cost?: (u: Use) => void): Promise<string> {
   // Trying it on one's own computer: the model beside the page answers in its place.
   if (spare()) return (await import('@/app/api/dashboard/server')).askMind(system, turns, tokens, signal ?? AbortSignal.timeout(300_000));
-  const client = new Anthropic({ apiKey: keyOf('ANTHROPIC_API_KEY'), timeout: 40_000, maxRetries: 2 });
+  const client = new Anthropic({ apiKey: keyOf('ANTHROPIC_API_KEY'), timeout: think === 'hard' ? 55_000 : 40_000, maxRetries: think === 'hard' ? 0 : 2 });
+  const hard = think === 'hard', model = hard ? HARD : MODEL;
   const r = await client.messages.create(
     {
-      model: MODEL,
+      model,
       // The numbers were set for a model that writes Turkish in fewer pieces.
-      max_tokens: Math.max(600, tokens * 3) + (think ? 4000 : 0),
+      max_tokens: Math.max(600, tokens * 3) + (hard ? 6000 : think ? 4000 : 0),
       thinking: think ? { type: 'adaptive' } : { type: 'disabled' },
       output_config: { effort: 'low' },
       system: [{ type: 'text', text: system, ...(turns.length > 1 ? {} : KEEP) }],
@@ -45,7 +48,7 @@ export async function askCloud(system: string, turns: string[], tokens: number, 
     },
     { signal },
   );
-  cost?.(useOf(r.usage));
+  cost?.(useOf(r.usage, hard ? DEARER : 1));
   // Declined is not "there is nothing in it": the page then keeps what the rules saw.
   if (r.stop_reason === 'refusal') throw Error('declined');
   return r.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim();

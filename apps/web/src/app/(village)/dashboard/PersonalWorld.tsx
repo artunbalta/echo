@@ -3,6 +3,8 @@ import { UsersRound, NotebookPen, X, ArrowLeft, ChevronRight, MapPin } from 'luc
 import { ServedLang } from '@/lib/servedLang';
 import Village from '@/components/planet/ParcelVisit';
 import { Play } from './Play';
+import { NoPicture } from './NoPicture';
+import { canDrawVillage } from '@/lib/canDraw';
 import { circleLayer, type Circle, type Speech } from './circle';
 import { type Profile, type Item, canPlay, neighbors, kinds } from './memory';
 
@@ -23,6 +25,7 @@ export default function PersonalWorld({
   save: (i: Item) => boolean;
   exit: () => void;
 }) {
+  const [dark, shade] = useState(() => !canDrawVillage(true));
   const [panel, open] = useState<'people' | 'stories' | 'profile' | ''>('');
   const [chosen, focus] = useState(''),
     [call, recall] = useState(0);
@@ -68,11 +71,15 @@ export default function PersonalWorld({
   }
   return (
     <div className="personalWorld">
-      <div className="villageHolder" data-village>
-        <ServedLang lang="tr">
-          <Village {...village} localLayer={layer} exitWorld={exit} />
-        </ServedLang>
-      </div>
+      {dark ? (
+        <NoPicture what="Köy" again={() => shade(!canDrawVillage(true))} />
+      ) : (
+        <div className="villageHolder" data-village>
+          <ServedLang lang="tr">
+            <Village {...village} localLayer={layer} exitWorld={exit} />
+          </ServedLang>
+        </div>
+      )}
       <div className="worldActions">
         <button className="subtle" onClick={() => menu('people')}>
           <UsersRound />

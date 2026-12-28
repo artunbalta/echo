@@ -23,7 +23,7 @@ export default async function Home() {
             <h1>
               {(lang === 'tr' ? ['Hayatın artık', 'simüle oluyor.', 'Sen sadece', 'anlat.'] : ['Your life is', 'now simulated.', 'You just', 'talk.']).map((x) => <span key={x}>{x}</span>)}
             </h1>
-            <p>{t('Say who you are, once. It draws your people, writes your calendar and your goals, and lives your next ten years twenty different ways.', 'Kim olduğunu bir kez anlat. İnsanlarını haritana, işlerini takvimine yazar, önündeki on yılı yirmi ayrı biçimde yaşar.')}</p>
+            <p>{t('Say who you are, once. It draws your people, writes your calendar and your goals, and lives the months ahead of you, every way they can go.', 'Kim olduğunu bir kez anlat. İnsanlarını haritana, işlerini takvimine yazar, önündeki ayları gidebilecekleri her yoldan yaşar.')}</p>
             <div className={s.actions}>
               <Link className="btn" href="/start" prefetch={false}>{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
               <a className="link" href="/dashboard?ornek">{t('Look at an example', 'Bir örneğe bak')}</a>
@@ -35,7 +35,7 @@ export default async function Home() {
         <div className={s.bar1}>
           <nav aria-label={t('On this page', 'Bu sayfada')}>
             <a href="#writes">{t('What it writes', 'Neyi yazar')}</a>
-            <a href="#worlds">{t('Twenty lives', 'Yirmi hayat')}</a>
+            <a href="#worlds">{t('Your worlds', 'Dünyaların')}</a>
             <a href="#evidence">{t('The evidence', 'Kanıtı')}</a>
             <a href="#plans">{t('Plans', 'Planlar')}</a>
           </nav>

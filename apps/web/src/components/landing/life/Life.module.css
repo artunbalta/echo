@@ -32,7 +32,7 @@
 .beside { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 40px; margin-top: 20px; }
 .beside p { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.36; letter-spacing: -0.025em; max-width: 35em; text-wrap: pretty; }
 
-.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(30px, 3.6vw, 64px); margin-top: clamp(30px, 3.8vw, 60px); }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 3.6vw, 64px); margin-top: clamp(30px, 3.8vw, 60px); }
 .charts figure { display: grid; grid-template-rows: auto 1fr; gap: 24px; border-top: 1px solid #000; padding-top: 18px; }
 .charts figcaption p { margin-top: 9px; font-size: 15px; line-height: 1.42; color: #555; text-wrap: pretty; }
 .charts svg { width: 100%; height: auto; overflow: visible; }

@@ -1,0 +1,127 @@
+/**
+ * What the coming months of somebody turn on (C174): what they told that has no end yet, each with the words it stands on. Their worlds
+ * are made of this and of nothing else. This file is what a desk keeps of it, what is sent to be read, and what is let go of when a page
+ * is taken out. The reading itself is on the server (`api/dashboard/hinges.ts`), the worlds are in `worlds.ts`.
+ */
+import { written, type Item, type Profile } from './memory';
+import { nearby } from './nearby';
+
+export const SPOTS = ['ev', 'is', 'yeni', 'kampus', 'dukkan', 'kafe', 'iskele', 'sahne'] as const, PLACES = ['kampus', 'is', 'dukkan', 'ev'] as const;
+/** Where in the village something is seen. */
+export type Spot = (typeof SPOTS)[number];
+/** Where their days go. */
+export type Place = (typeof PLACES)[number];
+/** One of the two ways: its name, how it is told once it has happened, where one walks for it, and what of their days it changes. */
+export type Side = { name: string; then: string; at: Spot; days?: Place; city?: string; from?: string };
+export type Which = 0 | 1;
+export type Hinge = {
+  id: string;
+  ask: string;
+  /** Whose it is to decide: theirs, somebody else's, or nobody's. */
+  by: 'ben' | 'baska' | 'kismet';
+  /** 2027-01-15, or 2027-06 where only the month is known. */
+  when: string;
+  /** Comes up only where another one went this way. */
+  if?: [string, Which];
+  a: Side;
+  b: Side;
+  /** How likely the first way is, out of one. */
+  p: number;
+  /** The same, once another one went this way. */
+  shifts: { id: string; side: Which; p: number }[];
+  with: string[];
+  why: string;
+  /** The one thing worth doing before it. */
+  first: string;
+  /** How much of their life turns on it: 3 its direction, 2 this year of it, 1 something small. */
+  size?: 1 | 2 | 3;
+  /** How much of a risk the first way is, and how much of it is work before people: between -1 and 1. Only for what they decide themselves. */
+  bold: number;
+  work: number;
+  /** The words it stands on, and the page they are on. */
+  on: { page: string; quote: string }[];
+};
+/** Their life as it is today. */
+export type Ground = { days: Place; city: string; /** Whoever they share a home with as a couple. */ mate?: string; pair: boolean; kids: number; young?: string[]; near: string[] };
+/** One sentence of a month: what happens, who is beside them, and where in the village it is seen. */
+export type Line = { text: string; with: string[]; at: Spot };
+/** Once a hinge has gone one way: that day, what it is like afterwards, and how it sits with them, 1 to 5. */
+export type Way = { day: Line; after: Line; mood: number };
+export type Life = { /** By month, 2027-01: what happens whichever way things go. */ months: Record<string, Line>; /** By hinge and side: kade=0. */ ways: Record<string, Way>; /** How old whoever is in it is, and whether a woman: only for drawing them. */ folk?: Record<string, { age?: number; woman?: boolean }> };
+/** One that has ended: which way it went, and how likely that had been held beforehand. */
+export type Shut = { id: string; ask: string; name: string; was: Which; p: number; at: number; by: Hinge['by']; /** What the reader alone had held of the first way, and what kind of choice it was: for the leaning. */ q: number; bold: number; work: number };
+export type Held = { at: number; /** A mark of everything it was read from. */ of: string; pages: string[]; ground: Ground; list: Hinge[]; life?: Life; /** When the months were written. */ lived?: number; shut: Shut[] };
+/** What the server hands back for the first reading: the same, standing on numbered sentences. */
+export type Found = { ground: Ground; list: (Omit<Hinge, 'on'> & { said: number[] })[]; shut: { id: string; was: Which }[] };
+
+// ── what is sent ──────────────────────────────────────────────────────────────────────
+export const MONTHS = 11, MOST = 62_000, STORY = 36_000;
+/** The model on one's own computer holds a third of it in its head at once. */
+export const NEAR = { most: 22_000, story: 12_000 };
+/** This month and the ten after it. */
+export const monthsFrom = (now: number, n = MONTHS): string[] => { const d = new Date(now); return Array.from({ length: n }, (_, i) => { const m = new Date(d.getFullYear(), d.getMonth() + i, 15); return m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0'); }); };
+/** Their own words: the past they told and the diary, and what they brought from elsewhere. What waits to be read is not among them yet. */
+const own = (n: Item) => !n.derived && !n.filled && !n.waits && !!n.text.trim() && (!!n.story || n.kind === 'journal' || n.kind === 'meetings');
+const brought = (n: Item) => !n.derived && !n.filled && !n.waits && !n.story && ['career', 'education', 'events', 'goals', 'decisions', 'notes'].includes(n.kind);
+/** A sentence is a line; what a listener wrote down without a single stop is cut where it is too long to point at. */
+export function sentences(text: string): string[] {
+  return text.split(/(?<=[.!?…])\s+|\n+/).map((s) => s.trim()).filter(Boolean).flatMap((s) => { if (s.length <= 320) return [s]; const out: string[] = []; let line = ''; for (const w of s.split(/\s+/)) { if (line.length + w.length > 220) { out.push(line); line = ''; } line += (line ? ' ' : '') + w; } return line ? [...out, line] : out; });
+}
+/** A short mark of a long text: the same words give the same one. */
+export function mark(s: string): string { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
+export type Told = { /** All of it, a number before each sentence. */ text: string; at: { page: string; quote: string }[]; of: string; pages: string[] };
+/** Everything they told, the past first and then the newest pages that fit, in the order they were written. Null where they told nothing. */
+export function toldOf(p: Profile, room: { most: number; story: number } = nearby() ? NEAR : { most: MOST, story: STORY }): Told | null {
+  const say = (s: string) => written(s, p.fixes), day = (at: string) => new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), story = p.items.find((n) => n.story && own(n)), pages = p.items.filter((n) => own(n) && !n.story).sort((a, b) => b.at.localeCompare(a.at));
+  if (!story && !pages.length) return null;
+  // Of a very long past its beginning and its end are read: who they are, and where they are now.
+  const long = story ? say(story.text) : '', past = long.length > room.story ? long.slice(0, room.story * 0.6) + '\n' + long.slice(-room.story * 0.4) : long; let left = room.most - past.length; const fit: Item[] = []; for (const n of pages) { if (n.text.length > left) break; left -= n.text.length; fit.push(n); }
+  const cards = p.items.filter(brought).slice(0, 40), at: Told['at'] = [], block = (head: string, page: string, text: string) => '— ' + head + ' —\n' + sentences(text).map((s) => { at.push({ page, quote: s }); return `[${at.length}] ${s}`; }).join('\n');
+  const text = [...(past ? [block('Geçmişi', story!.id, past)] : []), ...cards.map((n) => block('Kaydı, ' + day(n.at), n.id, n.title + (n.text ? ': ' + n.text.slice(0, 300) : ''))), ...fit.reverse().map((n) => block(day(n.at) + (n.kind === 'meetings' ? ', görüşme' : ', günlük'), n.id, say(n.text)))].join('\n');
+  return { text, at, of: mark(text), pages: [...(story ? [story.id] : []), ...cards.map((n) => n.id), ...fit.map((n) => n.id)] };
+}
+export const REMOVED = 'uc.', LIVES_FOR = 14 * 864e5;
+/** Whether they said this one is not so. */
+export const gone = (p: Profile, id: string) => !!p.deaf?.[REMOVED + id];
+/** What is open in the months ahead. Where this is empty there is no world either: a year is not made up around somebody who said nothing of it. */
+export const ahead = (p: Profile, now: number): Hinge[] => { const to = monthsFrom(now).at(-1)!; return (p.hinges?.list ?? []).filter((x) => !gone(p, x.id) && x.when.slice(0, 7) <= to); };
+/** What was open the last time, a line each, for the reader: what is still open keeps its name, and what they took out is not found again. */
+export function before(p: Profile): string[] {
+  const taken = Object.keys(p.deaf ?? {}).filter((k) => k.startsWith(REMOVED)).map((k) => k.slice(REMOVED.length)), list = p.hinges?.list ?? [];
+  return [...list.filter((h) => !taken.includes(h.id)).map((h) => `${h.id} | ${h.ask} | ${h.when} | a: ${h.a.name} | b: ${h.b.name}`), ...taken.slice(-12).map((id) => `${id} | bunu kendisi kaldırdı, yeniden yazma`)];
+}
+/** The open ends as the reader of the months is given them. */
+export const lines = (list: Hinge[]) => list.map((h) => `${h.id} | ${h.ask} | ${h.when} | a: ${h.a.name} | b: ${h.b.name}${h.with.length ? ' | ' + h.with.join(', ') : ''}`);
+
+// ── what is due ───────────────────────────────────────────────────────────────────────
+/** Whether what is open has to be looked for again: something was told or taken back since, or the month has turned. */
+export const stale = (p: Profile, told: Told, now: number) => !p.hinges || p.hinges.of !== told.of || monthsFrom(p.hinges.at, 1)[0] !== monthsFrom(now, 1)[0];
+/** Whether the months have to be lived again: one of the ways or one of the months is not there, or much has been told since. */
+export function unlived(p: Profile, now: number): boolean {
+  const h = p.hinges, open = ahead(p, now); if (!h || !open.length) return false; if (!h.life) return true; const ways = open.every((x) => h.life!.ways[x.id + '=0'] && h.life!.ways[x.id + '=1']);
+  return !ways || monthsFrom(now).filter((m) => !h.life!.months[m]).length > 1 || (h.at > (h.lived ?? 0) && now - (h.lived ?? 0) > LIVES_FOR);
+}
+/** The same open end told the other way round keeps the sides it had: what they played and what was written of each way hangs on them. */
+function upright<T extends Pick<Hinge, 'id' | 'a' | 'b' | 'p' | 'shifts' | 'bold' | 'work' | 'if'>>(list: T[], old: Hinge[]): T[] {
+  const like = (x: string, y: string) => mark(x.toLocaleLowerCase('tr-TR')) === mark(y.toLocaleLowerCase('tr-TR')), round = new Set(list.filter((h) => { const o = old.find((x) => x.id === h.id); return o && !like(h.a.name, o.a.name) && !like(h.b.name, o.b.name) && (like(h.a.name, o.b.name) || like(h.b.name, o.a.name)); }).map((h) => h.id)); if (!round.size) return list;
+  const other = (id: string, s: Which): Which => (round.has(id) ? (s ? 0 : 1) : s);
+  return list.map((h) => { const x = { ...h, shifts: h.shifts.map((s) => ({ ...s, side: other(s.id, s.side) })), ...(h.if ? { if: [h.if[0], other(h.if[0], h.if[1])] as [string, Which] } : {}) }; return round.has(h.id) ? { ...x, a: h.b, b: h.a, p: 1 - h.p, bold: -h.bold, work: -h.work, shifts: x.shifts.map((s) => ({ ...s, p: 1 - s.p })) } : x; });
+}
+/** The first reading, put on the desk. `held` is how likely each side of what was open had been, for what has ended now. */
+export function settle(p: Profile, found: Found, told: Told, now: number, held: (id: string, side: Which) => number): Held {
+  const old = p.hinges, ended = found.shut.flatMap((s): Shut[] => { const h = old?.list.find((x) => x.id === s.id); return h && !old!.shut.some((x) => x.id === s.id) ? [{ id: h.id, ask: h.ask, name: (s.was ? h.b : h.a).name, was: s.was, p: held(h.id, s.was), at: now, by: h.by, q: h.p, bold: h.bold, work: h.work }] : []; });
+  const list = upright(found.list, old?.list ?? []), same = new Set(list.filter((h) => { const o = old?.list.find((x) => x.id === h.id); return o && o.a.name === h.a.name && o.b.name === h.b.name; }).map((h) => h.id));
+  // What was written of a way goes with the way: another question under the same name is lived anew.
+  const life = old?.life && { ...old.life, ways: Object.fromEntries(Object.entries(old.life.ways).filter(([k]) => same.has(k.slice(0, -2)))) };
+  return { at: now, of: told.of, pages: told.pages, ground: found.ground, list: list.filter((h) => !gone(p, h.id) && !ended.some((s) => s.id === h.id)).map(({ said, ...h }) => ({ ...h, on: said.map((n) => told.at[n - 1]).filter(Boolean).slice(0, 4) })), life, lived: old?.lived, shut: [...(old?.shut ?? []), ...ended].slice(-60) };
+}
+/** A page that was taken out takes what stood on it along: the open ends it alone held, and every month that was lived while it was known. */
+export function pruned(p: Profile): Profile {
+  const h = p.hinges; if (!h) return p; const here = new Set(p.items.map((n) => n.id)); if (h.pages.every((id) => here.has(id))) return p;
+  const pages = h.pages.filter((id) => here.has(id)); if (!pages.length) { const { hinges: _, ...rest } = p; return rest; }
+  return { ...p, hinges: { ...h, pages, of: '', life: undefined, lived: undefined, list: h.list.map((x) => ({ ...x, on: x.on.filter((q) => here.has(q.page)) })).filter((x) => x.on.length) } };
+}
+/** Two copies of a desk: the later reading of the two, and everything either of them saw end. */
+export function later(a: Held | undefined, b: Held | undefined): Held | undefined {
+  if (!a || !b) return a ?? b; const [now, old] = a.at >= b.at ? [a, b] : [b, a], shut = [...new Map([...old.shut, ...now.shut].map((s) => [s.id, s])).values()].sort((x, y) => x.at - y.at).slice(-60); return { ...now, shut, ...(!now.life && old.life ? { life: old.life, lived: old.lived } : {}) };
+}

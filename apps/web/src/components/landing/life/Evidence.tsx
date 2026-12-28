@@ -1,24 +1,10 @@
 import { sayIn, type Lang } from '@/lib/say';
 import Drawn from './Drawn';
-import { FIVE, SURE, TWENTY } from './figures';
+import { FIVE, SURE } from './figures';
 import s from './Life.module.css';
-
 
 const W = 520;
 /** One measure, two ways of knowing: ink for the desk, a hollow mark for what it is held against. */
-function Twenty({ lang }: { lang: Lang }) {
-  const t = sayIn(lang), x = (v: number) => 118 + (v / 100) * (W - 118 - 46), n = (v: number) => (lang === 'tr' ? '%' + Math.round(v) : Math.round(v) + '%');
-  return (
-    <svg viewBox={`0 0 ${W} 232`} role="img" aria-label={t('How often the life somebody really lived ten years on was among the ones shown. First only: 14 in 100. First three: 34. First five: 46. All twenty: 87. Showing everybody the same twenty: 12, 27, 39 and 81.', 'On yıl sonra gerçekten yaşanan hayatın gösterilenler arasında olma payı. Yalnız ilki: %14. İlk üç: %34. İlk beş: %46. Yirmisi: %87. Herkese aynı yirmi gösterilseydi: %12, %27, %39 ve %81.')}>
-      {TWENTY.map((r, i) => <g key={r.of} transform={`translate(0 ${10 + i * 56})`}>
-        <text x="0" y="22">{r.of === 1 ? t('the first', 'ilki') : r.of === 20 ? t('all twenty', 'yirmisi') : t('first ' + (r.of === 3 ? 'three' : 'five'), 'ilk ' + (r.of === 3 ? 'üç' : 'beş'))}</text>
-        <rect x={x(0)} y="6" height="24" width={x(r.ours) - x(0)} className={s.bar} style={{ transformOrigin: `${x(0)}px 0`, transitionDelay: i * 0.12 + 's' }} />
-        <line x1={x(r.all)} x2={x(r.all)} y1="0" y2="36" stroke="#fff" strokeWidth="5" /><line x1={x(r.all)} x2={x(r.all)} y1="0" y2="36" stroke="#000" strokeWidth="1.5" strokeDasharray="3 3" />
-        <text x={x(r.ours) + 9} y="24" className={s.figure}>{n(r.ours)}</text>
-      </g>)}
-    </svg>
-  );
-}
 function Sure({ lang }: { lang: Lang }) {
   const t = sayIn(lang), x = (v: number) => 74 + ((v - 40) / 50) * (W - 74 - 30), n = (v: number) => (lang === 'tr' ? '%' + v : v + '%');
   return (
@@ -51,14 +37,10 @@ export default function Evidence({ lang }: { lang: Lang }) {
   const t = sayIn(lang);
   return (
     <section className={s.part} id="evidence">
-      <h2>{t('Checked against lives already lived.', 'Yaşanmış hayatlarla sınandı.')}</h2>
+      <h2>{t('What has been checked, and what hasn’t.', 'Neyi sınadık, neyi sınamadık.')}</h2>
       <div className={s.charts}>
         <figure>
-          <figcaption><h3>{t('The life they lived was among the twenty.', 'Yaşadıkları hayat yirminin içindeydi.')}</h3><p>{t('855 real people, ten years later. The broken line is the same twenty shown to everybody.', '855 gerçek kişi, on yıl sonra. Kesik çizgi, herkese aynı yirmi gösterilseydi.')}</p></figcaption>
-          <Drawn><Twenty lang={lang} /></Drawn>
-        </figure>
-        <figure>
-          <figcaption><h3>{t('80% sure means 80%.', '%80 eminim derse %80 tutar.')}</h3><p>{t('Five years ahead, the same people put to a small language model.', 'Beş yıl sonrası. Aynı insanlar küçük bir dil modeline de soruldu.')}</p></figcaption>
+          <figcaption><h3>{t('80% sure means 80%.', '%80 eminim derse %80 tutar.')}</h3><p>{t('What real people on the same roads earned and felt, five years on. They were put to a small language model too.', 'Aynı yolları seçmiş gerçek insanların beş yıl sonraki geliri ve keyfi. Aynı insanlar küçük bir dil modeline de soruldu.')}</p></figcaption>
           <Drawn><Sure lang={lang} /></Drawn>
         </figure>
         <figure>
@@ -66,6 +48,7 @@ export default function Evidence({ lang }: { lang: Lang }) {
           <Drawn><Five lang={lang} /></Drawn>
         </figure>
       </div>
+      <p className={s.cannot}><b>{t('Your months ahead are not proven yet.', 'Önündeki aylar henüz sınanmadı.')}</b> {t('They are made of what you told, and have not been held against the months anybody really lived. As things are settled, your desk counts how many it had right and shows you.', 'Onlar anlattıklarından kurulur, daha kimsenin gerçekten yaşadığı aylarla karşılaştırılmadı. Bir şey belli oldukça masan kaçını önceden bildiğini sayar, sana gösterir.')}</p>
       <p className={s.cannot}><b>{t('What it can’t know, it says so.', 'Bilemediğini söyler.')}</b> {t('Who finishes a PhD and whose company lasts could not be told in advance. There it gives only how many do.', 'Kimin doktorayı bitireceği, kimin şirketinin tutacağı önceden bilinemedi. Orada yalnız kaç kişinin bitirdiğini söyler.')}</p>
       <p className="note">{t('The people are American graduates born 1980 to 1984, from a public survey. How each count was made is written in the ', 'İnsanlar, 1980 ile 1984 arasında doğmuş Amerikalı mezunlar; halka açık bir araştırmadan. Her sayımın nasıl yapıldığı ')}<a href="https://github.com/artunbalta/echo/tree/main/research">{t('research folder', 'araştırma klasöründe')}</a>{t('.', ' yazıyor.')}</p>
     </section>

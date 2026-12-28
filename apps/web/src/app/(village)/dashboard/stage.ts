@@ -24,8 +24,8 @@ import { dir, from, gap, Land, type Eye, type Site, type V } from './land';
 import { stepSeat, TABLE, type Actor, type Build, type Shot } from './scenes';
 
 export type Window = { el: HTMLElement; read: () => Shot | null; main?: boolean };
-/** A friend whose age is known is drawn at that age. */
-export type Friend = { name: string; sex: 'f' | 'm'; age: number };
+/** A friend whose age is known is drawn at that age; what is not known of them is left to their name. */
+export type Friend = { name: string; sex?: 'f' | 'm'; age?: number };
 export type Village = Omit<PlanetWorldOptions, 'cell' | 'handle' | 'dormant'>;
 type Tail = Omit<Addition, 'key' | 'depthM' | 'widthM' | 'door' | 'skirtM'>;
 /** What each kind of place is built like, out of what the planet's villages are built of. */
@@ -148,8 +148,8 @@ export class Stage {
   show(w: Window[]) { this.windows = w; this.all = true; }
   stir() { this.all = true; }
   look(who: string, id: string): Look {
-    const own = who === 'me' || /^p\d/.test(who), key = own ? who : id + who; let l = this.looks.get(key); if (l) return l; const f = own ? this.friends[Number(who.slice(1))] : undefined, k = 'forenod/' + (own ? (typeof f === 'object' ? f.name : f ?? who) : key), age = typeof f === 'object' ? f.age : who[0] === 'c' ? 7 - 2 * Number(who[1]) : who === 'hoca' ? 56 : 27 + Math.floor(hashUnit(k) * 9), trade = ['teacher', 'potter', 'weaver', 'trader', 'carpenter'][Math.floor(hashUnit('is/' + k) * 5)];
-    l = lookFor(who === 'me' ? 'you' : k, trade, age, typeof f === 'object' ? f.sex : hashUnit(k) > 0.5 ? 'f' : 'm'); if (own) distinctLooks([l], new Set([...this.looks].filter(([x]) => x === 'me' || /^p\d/.test(x)).map(([, x]) => String(x.dress.top))), false); if (who === 'me') { l.dress = { ...l.dress, top: ORANGE }; l.cloth = new THREE.Color(ORANGE); } if (this.looks.size > 400) this.looks.clear(); this.looks.set(key, l); return l;
+    const own = who === 'me' || /^p\d/.test(who), key = own ? who : id + who; let l = this.looks.get(key); if (l) return l; const f = own ? this.friends[Number(who.slice(1))] : undefined, k = 'forenod/' + (own ? (typeof f === 'object' ? f.name : f ?? who) : key), age = typeof f === 'object' && f.age ? f.age : who[0] === 'c' ? 7 - 2 * Number(who[1]) : who === 'hoca' ? 56 : 27 + Math.floor(hashUnit(k) * 9), trade = ['teacher', 'potter', 'weaver', 'trader', 'carpenter'][Math.floor(hashUnit('is/' + k) * 5)];
+    l = lookFor(who === 'me' ? 'you' : k, trade, age, (typeof f === 'object' ? f.sex : undefined) ?? (hashUnit(k) > 0.5 ? 'f' : 'm')); if (own) distinctLooks([l], new Set([...this.looks].filter(([x]) => x === 'me' || /^p\d/.test(x)).map(([, x]) => String(x.dress.top))), false); if (who === 'me') { l.dress = { ...l.dress, top: ORANGE }; l.cloth = new THREE.Color(ORANGE); } if (this.looks.size > 400) this.looks.clear(); this.looks.set(key, l); return l;
   }
 
   // ── their own body ────────────────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ export class Stage {
     const [a, b] = this.places, R = this.handle.renderer, canvas = this.handle.canvas, box = canvas.getBoundingClientRect(); this.time += dt; this.tick?.(dt); this.steer(dt); const hour = (((Date.now() - this.clock.epochMs) / 720e3) % 1 + 1) % 1; if (hour > 0.68) this.clock.epochMs -= (1.36 - hour) * 720e3;
     this.pace += (dt - this.pace) * 0.04; if (box.width < 5 || !a.ready) return; const k = box.width / (canvas.clientWidth || 1); if (canvas.width !== this.wide || canvas.height !== this.tall) { this.wide = canvas.width; this.tall = canvas.height; this.all = true; }
     const wipe = this.all; this.all = false; if (wipe) { R.setScissorTest(false); R.setClearColor(0x0c0c0c, 1); R.clear(); }
-    const port = (el: HTMLElement): number | null => { const r = el.getBoundingClientRect(), c = el.parentElement!.getBoundingClientRect(), x0 = Math.max(r.left, c.left, box.left), x1 = Math.min(r.right, c.right, box.right), y0 = Math.max(r.top, c.top, box.top), y1 = Math.min(r.bottom, c.bottom, box.bottom); if (x1 - x0 < 4 || y1 - y0 < 4) return null; R.setViewport((r.left - box.left) / k, (box.bottom - r.bottom) / k, r.width / k, r.height / k); R.setScissor((x0 - box.left) / k, (box.bottom - y1) / k, (x1 - x0) / k, (y1 - y0) / k); R.setScissorTest(true); return r.width / r.height; };
+    const port = (el: HTMLElement): number | null => { const r = el.getBoundingClientRect(), c = (el.closest('.worldScroll') ?? el.parentElement!).getBoundingClientRect(), x0 = Math.max(r.left, c.left, box.left), x1 = Math.min(r.right, c.right, box.right), y0 = Math.max(r.top, c.top, box.top), y1 = Math.min(r.bottom, c.bottom, box.bottom); if (x1 - x0 < 4 || y1 - y0 < 4) return null; R.setViewport((r.left - box.left) / k, (box.bottom - r.bottom) / k, r.width / k, r.height / k); R.setScissor((x0 - box.left) / k, (box.bottom - y1) / k, (x1 - x0) / k, (y1 - y0) / k); R.setScissorTest(true); return r.width / r.height; };
     const main = this.windows.find((w) => w.main), shot = main?.read() ?? null, at = (this.playing ? this.on : shot && this.places[shot.land]?.ready ? this.places[shot.land] : a) ?? a; for (const p of [a, b]) if (p) p.big = p === at && !!shot; if (shot) at.shot = shot;
     if (main && shot) { const w = port(main.el); if (w) { this.aspect = w; if (at === b) { b.world.live(dt); } R.render(at.world.scene, at.world.camera); const c = at.world.camera, W = main.el.clientWidth, H = main.el.clientHeight, v = this.v; this.onMain?.((p, up) => { v.set(p.x, at.floor(p) + up, -p.y).project(c); return { x: (v.x + 1) * 0.5 * W, y: (1 - v.y) * 0.5 * H, ahead: v.z < 1 }; }); } }
     const wiped = (el: HTMLElement) => { if (port(el) === null) return; R.setClearColor(0x0c0c0c, 1); R.clear(); }; if (main && !shot) { wiped(main.el); this.onBlank?.(); }

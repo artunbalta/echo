@@ -9204,3 +9204,21 @@ C172 left one thing open: what became of a plan told some days before was caught
 **What stays is only what was plainly wrong.** The rules that count days and hours, and what they do to the calendar: "nine in the morning" without an "at" had no hour, "Friday the thirteenth I'm" was a week early, the night shift put an afternoon meeting at two in the night, "the Saturday after next" and "öbür hafta salı" were next week, a plan named in English inside a Turkish sentence was thrown away, a plan moved to another day lost its hour, and what already stood on a day could be "put off" to that same day. It was measured by keeping the reader's answers and giving the very same ones to both versions, so nothing but the rules differs: on the three open sets 25 lines of mistakes went, 3 came, and traps, people and ties did not move.
 
 **Not known.** How much the rules are worth on pages nobody has seen: they were found on the practice records, and on the shut ones the right day went from 97.9 to 98.4 and the right hour from 95.2 to 96.5, which may be chance. The records and their marks are made by AI and no person checked them. All 1,513 tests pass.
+
+## C174 — The worlds are made of what was told, and where nothing was told there are none
+
+A new account that had told nothing was shown twenty worlds with a share written on each. They were the lives of American survey answers of the same age and field, lived ten years down, with somebody's name above them. That is a statistic and not a simulation of anybody.
+
+**What a world is now.** What somebody told is read all together for what has no end yet: an answer that is waited for, a choice not made, a thing that may or may not be finished in time. Each stands on a sentence of theirs, has two ways it can go, a month in which it is known, how likely it is, and what it changes in the others. The ways it can all go are laid out whole, and the likeliest of them, at most twenty, are the worlds. The next eleven months are then written with their own habits, places and people, and lived in the real village. No share is shown; the order and the word "likelier" say it.
+
+**What was taken out.** Ages and fields guessed for whoever had not said them, the mix of six strangers, the ten years. What people like them went through is still there under its own button, "Başkaları ne yaşadı?", and says that it is others.
+
+**Where there is nothing, it says so.** Nothing told: the person sits in the village alone and the page asks them to tell. Something told but nothing open in it: that is said. Being read, not read, and a browser that has stopped drawing are each said in their own words, the last with what brings it back and the months as a list.
+
+**How it stays true.** An open end that comes to its end in the diary is closed by itself and counted as known or not known beforehand. A page that is taken out takes what stood on it along. What somebody marks as not so does not come back. A choice made while playing leans the next worlds and is gone again when the game is forgotten. A course begun or money put by is in the months but does not make a world of its own. A month that speaks of a city is not told in the world where nobody went there.
+
+**Who reads.** Sonnet 5.6, for this step only; it was tried beside the small model, which mixed up whose decision a thing is. About four cents for finding what is open and four for the months, on Anthropic, which already reads the pages. At most 10 a day and 70 a month for each of the two, 24 in all on the free plan. None of it is taken from anybody's tellings. On one's own computer the local model does it, in about two minutes, from a third of the text, and less well: it lets one way slip into the months of the other.
+
+**Signing out** was in Settings under "your data" and nobody found it. It is in the menu under one's own name.
+
+**Not known.** Whether the months come true. Five invented people were tried and read by eye: three got their worlds, and the two who had told next to nothing got none, as they should. No real person has lived through one of them yet, and the landing page says that. The older exam numbers (855 real lives) belong to the old worlds and were taken off the page. All 1,527 tests pass.

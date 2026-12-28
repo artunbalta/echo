@@ -52,7 +52,7 @@ export async function POST(req: Request) {
         // Another browser may still be open on what was erased here: that part of it is not written back.
         const there = await readFile(file, 'utf8').then((s) => JSON.parse(s) as { wiped?: number; updated?: number }, () => null), gone = Number(there?.wiped) || 0;
         if (typeof over === 'number' && there && (there.updated ?? 0) !== over) return there;
-        const kept = gone > (profile.wiped ?? 0) ? { ...profile, wiped: gone, items: profile.items.filter((n: { at: string }) => Date.parse(n.at) > gone) } : profile;
+        const kept = gone > (profile.wiped ?? 0) ? { ...profile, wiped: gone, hinges: undefined, items: profile.items.filter((n: { at: string }) => Date.parse(n.at) > gone) } : profile;
         await writeFile(part, JSON.stringify(kept), { mode: 0o600 });
         await rename(part, file);
         return null;

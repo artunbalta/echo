@@ -67,6 +67,12 @@ export async function asking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan
   try { const key = hidden(p.id), most = DESK[p.plan].credits === null ? 6000 : 1000, [inHour, inMonth, today] = await Promise.all([db.hit('masa-soru-saat', key, hour(now)), db.hit('masa-soru-ay', key, month(now)), db.hit('masa-soru-hepsi', 'hepsi', new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString())]); return inHour > 120 || inMonth > most || today > 20_000 ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
 }
 
+/** What is open in their life, and the months ahead of it, looked for once more after they told something (C174). No listening of theirs is spent on it; it costs us more than a page does, so it is counted by the day, by the month and for all of us. */
+export const LOOKS = { day: 10, month: 70, free: 24, all: 3000 };
+export async function looking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan'>, what: 'yol' | 'ay', now = Date.now()): Promise<Turn> {
+  try { const key = hidden(p.id), day = new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString(), wide = DESK[p.plan].credits === null ? 4 : 1, [inDay, inMonth, today] = await Promise.all([db.hit('masa-' + what + '-gun', key, day), db.hit('masa-' + what + '-ay', key, counted(p, now)), db.hit('masa-' + what + '-hepsi', 'hepsi', day)]); return inDay > LOOKS.day * wide || inMonth > (DESK[p.plan].once ? LOOKS.free : LOOKS.month * wide) || today > LOOKS.all ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
+}
+
 /** What reading cost, written down for them and for all together (C158), also where the reading failed: it was paid for. Not being able to write it down stops nobody. */
 export const book = (db: Pick<Back, 'hit'>, p: Pick<Person, 'id'>, u: Use, now = Date.now(), chance = Math.random()): Promise<void> => bill(db, p, microsOf(u), now, chance);
 /** The same for what is not counted in words: listening (C168). */

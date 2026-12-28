@@ -1,0 +1,34 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ahead, before, lines, monthsFrom, settle, stale, toldOf, unlived, type Found, type Life } from './hinges';
+import type { Profile } from './memory';
+import { askReader, reads } from './nearby';
+import { heldOf } from './worlds';
+
+/** `bos`: nothing was told, so there is no world to show. `okuyor`: it is being read. `az`: it was read, and nothing in it is open. `yok`: nobody reads here. `olmadi`: it was tried and did not come through. */
+export type Reading = 'bos' | 'az' | 'okuyor' | 'hazir' | 'yok' | 'olmadi';
+/**
+ * What is open in their life, and the months ahead of it, looked for again behind everything they tell (C174). It waits until the pages
+ * themselves have been read, so that several of them told one after another are looked at once. Nobody asks for it.
+ */
+export function useHinges(p: Profile, on: boolean, busy: boolean, latest: () => Profile, keep: (p: Profile) => void): { state: Reading; again: () => void } {
+  const [failed, fail] = useState(''), [n, redo] = useState(0), told = useMemo(() => toldOf(p)?.of ?? '', [p.items, p.fixes]), tries = useRef(new Map<string, number>());
+  const month = monthsFrom(Date.now(), 1)[0], due = on && !busy && !!told && reads();
+  useEffect(() => {
+    if (!due) return; const ctl = new AbortController(), wait = setTimeout(() => void go().catch(() => { if (!ctl.signal.aborted) fail(told); }), 1200);
+    async function go() {
+      const day = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }), ask = async <T,>(what: 'yol' | 'ay', body: object): Promise<T> => { const r = await askReader(what, body, ctl.signal); if (!r.ok) throw Error(what); return (await r.json()) as T; };
+      const at = latest(), all = toldOf(at); if (!all) return;
+      if (stale(at, all, Date.now())) {
+        // The same words are not sent over and over where nothing comes back of them.
+        const t = (tries.current.get(all.of) ?? 0) + 1; tries.current.set(all.of, t); if (t > 3) throw Error('yol');
+        const found = await ask<Found>('yol', { text: all.text, today: day, open: before(at) }); if (ctl.signal.aborted) return; const now = latest(); keep({ ...now, hinges: settle(now, found, all, Date.now(), (id, side) => heldOf(now, Date.now(), id, side)) });
+      }
+      const then = latest(); if (!then.hinges || !unlived(then, Date.now())) return void fail('');
+      const text = toldOf(then); if (!text) return; const months = monthsFrom(Date.now()), life = await ask<Life>('ay', { text: text.text, today: day, months, open: lines(then.hinges.list) }); if (ctl.signal.aborted) return;
+      const last = latest(); if (last.hinges) keep({ ...last, hinges: { ...last.hinges, life, lived: Date.now() } }); fail('');
+    }
+    return () => { clearTimeout(wait); ctl.abort(); };
+  }, [due, told, month, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const again = useCallback(() => { fail(''); tries.current.clear(); redo((x) => x + 1); }, []);
+  return { again, state: !told ? 'bos' : p.hinges?.of === told && !ahead(p, Date.now()).length ? 'az' : p.hinges?.life && ahead(p, Date.now()).length ? 'hazir' : !reads() ? 'yok' : failed === told ? 'olmadi' : 'okuyor' };
+}

@@ -9,6 +9,7 @@ import { asks, covered, date, decision, draft, granted, heard, onDay, sources, s
 import { Words } from './Firm';
 import { Unsure } from './FirmDeals';
 import type { Village } from './stage';
+import { NoPicture } from './NoPicture';
 import { useWays } from './ways';
 
 /**
@@ -24,7 +25,7 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
   const cast = [...new Set(ways.flatMap((x) => x.plan.jobs.filter((j) => j.deal.startsWith(id) && !j.off).flatMap((j) => j.hands)))], pals = useRef<string[]>([]); pals.current = cast.filter((h) => h !== own).slice(0, 5).map((h) => who(L, c, h));
   const as = Object.fromEntries(cast.filter((h) => h !== own).slice(0, 5).map((h, i): [string, string] => [h, 'p' + i]).concat(cast.includes(own) ? [[own, 'me']] : []));
   const crews = useRef(new Map<string, Crew>()); crews.current = new Map(v ? ways.map((x) => [x.id, { id: id + x.id, w: x, v, as, sign: (d: number, over: boolean) => { const at = nth(v.plan, d), late = v.deal.due && at > v.deal.due.day; return over ? { text: 'Teslime hazır', on: true } : late ? { text: 'Söz verilen gün geçti', on: true } : { text: onDay(L, v, x, d, name).hands.length ? '' : onDay(L, v, x, d, name).text }; } }]) : []); const cur = useRef(''); cur.current = w?.id ?? '';
-  const last = useRef(-1), { host, stage, ready, failed, name: tag, sign, tile } = useWays({
+  const last = useRef(-1), { host, stage, ready, failed, retry, name: tag, sign, tile } = useWays({
     key: id, place, home, pals: pals.current, touch, finger, test: () => ({ clock }),
     tick: (_, dt) => { if (going.current) { clock.current += dt / DAY; if (clock.current > run.current + 1.6) clock.current = 1; } const d = Math.min(run.current, Math.floor(clock.current)); if (d !== last.current) tell((last.current = d)); },
     main: (m) => { const x = crews.current.get(cur.current); return x ? crew(x, clock.current, m.lands[0]) : null; },
@@ -37,7 +38,7 @@ export default function Deliver({ c: all, own, id, place, home, now, sample, clo
     <div className={'worlds choose deliver' + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
-        {failed && <p className="worldWait" role="status">Köy bu tarayıcıda açılamadı. Hepsi yazıyla burada.</p>}
+        {failed && <NoPicture what="Köy" again={retry} />}
         {ready && !failed && <>{['Sen', ...pals.current].map((x, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={tag(i)} aria-hidden="true">{x}</span>)}<span className="worldSign" ref={sign} aria-hidden="true" /></>}
         <header className="worldHead"><small>{v.deal.name}{v.deal.due ? ', söz ' + date(v.deal.due.day, true) : ''}{then !== null ? '. ' + new Date(then).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' günü bilinenle' : ''}</small><strong>{wayName(v, w, name)}: {stands(v, w)}</strong></header>
         <div className="worldYear"><strong>{date(day, true)}</strong><span>{here.text}</span></div>

@@ -7,8 +7,9 @@
  */
 let answer: boolean | null = null;
 
-export function canDrawVillage(): boolean {
-  if (answer !== null) return answer;
+/** `anew` asks the browser once more: what it could not do a moment ago it may do now, and the other way round. */
+export function canDrawVillage(anew = false): boolean {
+  if (answer !== null && !anew) return answer;
   try {
     const gl = document.createElement("canvas").getContext("webgl2");
     answer = gl !== null;

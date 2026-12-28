@@ -30,7 +30,7 @@ export const SPOTS = ['ev', 'is', 'kafe', 'kampus', 'dukkan', 'yeni', 'sahne'] a
 export class Land {
   readonly plan: VillagePlan; readonly graph: NavGraph; readonly sea: boolean; readonly centre: V; /** Where the old houses stood, the best of them first. */ readonly free: Site[]; /** Where people live. */ readonly homes: Site[];
   /** Whether a tree stands between two points; known once the woods are planted. */
-  trunk: ((a: V, b: V) => boolean) | null = null; /** Whether something built stands at a point of the air: porches, boards and eaves, which no plan has. */ solid: ((x: number, y: number, h: number) => boolean) | null = null; private readonly eyes = new Map<string, Eye>(); private readonly roads = new Map<string, V[]>(); private readonly stands = new Map<string, V>();
+  trunk: ((a: V, b: V) => boolean) | null = null; /** Whether something built stands at a point of the air: porches, boards and eaves, which no plan has. */ solid: ((x: number, y: number, h: number) => boolean) | null = null; private readonly eyes = new Map<string, Eye>(); private readonly roads = new Map<string, V[]>(); private readonly stands = new Map<string, V>(); private readonly walks = new Map<number, { way: V[]; start: number }>();
   constructor(v: SettledParcel, readonly height: (x: number, y: number) => number) {
     const p = (this.plan = v.plan); this.graph = navGraph(p); this.sea = !!p.dock; this.centre = p.centre; const day = v.settlement.throughDay;
     const site = (q: VillagePlan['plots'][number], more: number): Site => ({ key: 'p' + q.index, x: q.x, y: q.y, facing: q.facing, depthM: q.depthM + more, widthM: q.widthM + more, door: 0 }), far = (s: Site) => gap(s, p.centre);
@@ -54,6 +54,12 @@ export class Land {
   }
   /** The way on foot, round every house. */
   way(a: V, b: V): V[] { const k = [a.x, a.y, b.x, b.y].map((n) => n.toFixed(1)).join(','); let w = this.roads.get(k); if (!w) { if (this.roads.size > 400) this.roads.clear(); this.roads.set(k, (w = [a, ...route(this.graph, a, b), b])); } return w; }
+  /** A stretch of road so many metres long, seen all the way from over the shoulder of whoever walks it, and as straight as there is. */
+  stroll(long: number): { way: V[]; start: number } {
+    const k = Math.round(long * 2), had = this.walks.get(k); if (had) return had; const a = this.plan.arrival, c = this.centre, far = { x: a.x + (c.x - a.x) * 0.12, y: a.y + (c.y - a.y) * 0.12 }, ev = this.door(this.site('ev'), 5), kafe = this.door(this.site('kafe'), 5), ways = [[far, ev], [ev, far], [far, kafe], [kafe, far], [ev, kafe], [kafe, ev]].map(([p, q]) => this.way(p, q)); let best = { way: ways[0], start: 0 }, top = -Infinity;
+    for (const way of ways) { const len = way.reduce((s, q, i) => s + (i ? gap(q, way[i - 1]) : 0), 0); for (let start = 1; start + long < len - 1; start += 2) { let s = 0, last: number | null = null; for (let i = 0; i <= 5; i++) { const me = walk(way, start + (long * i) / 5), on = walk(way, start + (long * i) / 5 + 2), u = gap(me, on) > 0.4 ? dir(me, on) : me.to; if (!this.clear(behind(me, u), 3.1, me, 1.2)) s -= 1; if (last !== null) s -= 0.4 * Math.abs(turn(u - last)); last = u; } if (s > top) { top = s; best = { way, start }; } } }
+    this.walks.set(k, best); return best;
+  }
   /** Nothing between a camera and what it looks at. */
   clear(a: V, up: number, b: V, high: number) {
     const A = this.high(a) + up, B = this.high(b) + high; for (let i = 0; i <= 8; i++) { const k = i / 8, x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k; if (A + (B - A) * k < this.height(x, y) + 0.5) return false; }
@@ -72,7 +78,7 @@ export class Land {
     this.eyes.set(key, first!); return first!;
   }
   /** The woods are planted: every view is looked for again. */
-  planted(trunk: Land['trunk'], solid: Land['solid']) { this.trunk = trunk; this.solid = solid; this.eyes.clear(); this.stands.clear(); }
+  planted(trunk: Land['trunk'], solid: Land['solid']) { this.trunk = trunk; this.solid = solid; this.eyes.clear(); this.stands.clear(); this.walks.clear(); }
   /** Whether a body would stand in a wall of something standing here now. */
   static within(s: Site, p: V, r: number) { const dx = p.x - s.x, dy = p.y - s.y, c = Math.cos(s.facing), q = Math.sin(s.facing); return Math.abs(dx * c + dy * q) < s.depthM / 2 + 0.2 + r && Math.abs(-dx * q + dy * c) < s.widthM / 2 + 0.2 + r; }
 }

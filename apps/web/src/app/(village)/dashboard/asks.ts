@@ -71,9 +71,6 @@ export function expecting(p: Profile, now = Date.now()): string | undefined {
 export function standing(p: Profile, now = Date.now()): (Ask & { item: string })[] {
   const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !early(a, now) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
 }
-/** What the lives themselves lack: without an age or a field they are lived for six different people at once. */
-const LACK: Record<string, Omit<Ask, 'at'>> = { 'yaşın': { id: 'yas', text: 'Kaç yaşındasın?', why: 'Bilmediğim için on yılını farklı yaşlardan karışık yaşatıyorum.' }, 'okuduğun alan': { id: 'alan', text: 'Hangi bölümü okudun?', why: 'Bilmediğim için hayatlarını farklı alanlardan karışık yaşatıyorum.' } };
-export const needed = (p: Profile, missing: string[]): (Ask & { item: string })[] => missing.flatMap((m) => (LACK[m] && !p.deaf?.['soru.' + LACK[m].id] ? [{ ...LACK[m], at: 0, item: '' }] : []));
 /** What this page asked that was answered or put away: it stays, so that it is not asked again when the page is read again. */
 export const settled = (p: Profile, n: Item) => (n.asks ?? []).filter((a) => p.deaf?.['soru.' + a.id]);
 /** Everything ever asked, so that nothing is asked twice. */
@@ -82,6 +79,6 @@ export const asked = (items: Item[]) => items.flatMap((n) => n.asks ?? []).map((
 const WAY = /\s*yol ne kadar sürer\?$/;
 /** An answer is kept with what was asked: "Evet, iki kez" says nothing by itself. */
 export function answer(q: string, said: string): string {
-  const s = said.trim(), bare = s.replace(/[.!…]+$/, ''); if (WAY.test(q)) return q.replace(WAY, /(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? '' : ' yol ' + bare + ' sürüyor.').trim() + (/(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? ' ' + s : ''); if (q === LACK['yaşın'].text && !/yaş|doğ/i.test(s)) return bare + ' yaşındayım.'; if (q === LACK['okuduğun alan'].text) return /(oku|mezun|bitir|bölüm)/i.test(s) ? s : bare + ' okudum.';
+  const s = said.trim(), bare = s.replace(/[.!…]+$/, ''); if (WAY.test(q)) return q.replace(WAY, /(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? '' : ' yol ' + bare + ' sürüyor.').trim() + (/(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? ' ' + s : '');
   return `${q} ${s.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('tr-TR'))}`;
 }

@@ -29,8 +29,8 @@ export default async function Page() {
           <h2>{t('Your desk', 'Masan')}</h2>
           <p>
             {t(
-              'You tell, and it writes your people, your calendar and your goals, and works out twenty lives you might lead from here. It can mishear you and it can be wrong. Don’t take it for advice about your health, your money or the law, and don’t let it be the reason for a decision you can’t take back.',
-              'Sen anlatırsın; o insanlarını, takvimini ve hedeflerini yazar, buradan yaşayabileceğin yirmi hayatı çıkarır. Seni yanlış duyabilir, yanılabilir. Onu sağlık, para ya da hukuk tavsiyesi sayma; geri alamayacağın bir kararın sebebi yapma.',
+              'You tell, and it writes your people, your calendar and your goals, and lives the months ahead of you in the ways they might go. It can mishear you and it can be wrong. Don’t take it for advice about your health, your money or the law, and don’t let it be the reason for a decision you can’t take back.',
+              'Sen anlatırsın; o insanlarını, takvimini ve hedeflerini yazar, önündeki ayları gidebilecekleri yollardan yaşar. Seni yanlış duyabilir, yanılabilir. Onu sağlık, para ya da hukuk tavsiyesi sayma; geri alamayacağın bir kararın sebebi yapma.',
             )}
           </p>
           <p>
