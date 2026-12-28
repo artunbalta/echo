@@ -1,0 +1,5325 @@
+[
+ {
+  "id": "Q01",
+  "dil": "tr",
+  "anlatan": "Nevin Aksoylu",
+  "yer": "Edirne, Türkiye",
+  "kim": "elli sekiz yaşında gelinlik terzisi, gözü bulanık görüyor, dükkânın kirası artıyor",
+  "bilinen": [
+   {
+    "ad": "Sabri Aksoylu",
+    "tur": "kisi",
+    "kim": "eşin"
+   },
+   {
+    "ad": "Güler Toprak",
+    "tur": "kisi",
+    "kim": "yanında çalışan kalfan"
+   },
+   {
+    "ad": "Gülay Ersin",
+    "tur": "kisi",
+    "kim": "gelinlik diktirdiğin müşterin"
+   },
+   {
+    "ad": "Tülin Aksoylu",
+    "tur": "kisi",
+    "kim": "kızın"
+   },
+   {
+    "ad": "Tahsin Olgun",
+    "tur": "kisi",
+    "kim": "dükkânının sahibi"
+   },
+   {
+    "ad": "Nevin Gelinlik",
+    "tur": "is",
+    "kim": "kendi dükkânın"
+   },
+   {
+    "ad": "Edirne Terziler Odası",
+    "tur": "topluluk",
+    "kim": "üye olduğun meslek odası"
+   },
+   {
+    "ad": "Bursa",
+    "tur": "yer",
+    "kim": "kızının yaşadığı şehir"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q01-01",
+    "gun": "2027-04-05T20:15",
+    "metin": "Perşembe sabahı on yirmide göz muayenem var, nihayet. İğneye ipliği üç seferde geçiriyorum, dikişi ezbere atıyorum resmen. Cuma günü ikide de Gülay provaya geliyor, gelinliğin etekleri daha teğelli. Güler bütün hafta onunla uğraşacak, ben gözümü düşüneceğim. Sabri çay koymuştu, lafa daldım, soğudu gene.",
+    "zorluk": [
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Gülay Ersin",
+       "tur": "kisi",
+       "yazilis": [
+        "Gülay"
+       ]
+      },
+      {
+       "ad": "Güler Toprak",
+       "tur": "kisi",
+       "yazilis": [
+        "Güler"
+       ]
+      },
+      {
+       "ad": "Sabri Aksoylu",
+       "tur": "kisi",
+       "yazilis": [
+        "Sabri"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "göz muayenesi",
+       "kiminle": [],
+       "gun": "2027-04-08",
+       "saat": "10:20",
+       "saat_soz": "on yirmide",
+       "durum": "olacak"
+      },
+      {
+       "ne": "gelinlik provası",
+       "kiminle": [
+        "Gülay Ersin"
+       ],
+       "gun": "2027-04-09",
+       "saat": "14:00",
+       "saat_soz": "ikide",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q01-02",
+    "gun": "2027-04-07T21:30",
+    "metin": "Dükkân sahibi haber yollamış, pazartesi beş buçukta oturup kirayı konuşacağız Tahsin Bey'le. 18.000 lira veriyorum, gözü daha yukarıda, ben onu bilirim. On dört nisan çarşamba akşamı yedide de Terziler Odası'nın genel kurulu var. Güler'e dükkânı kapatıyorum, haziranda Paris'e uçup moda evi açacağım dedim, kız kaskatı kesildi. Şakadan da anlamıyor.",
+    "zorluk": [
+     "kurgu",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Tahsin Olgun",
+       "tur": "kisi",
+       "yazilis": [
+        "Tahsin Bey'le"
+       ]
+      },
+      {
+       "ad": "Edirne Terziler Odası",
+       "tur": "topluluk",
+       "yazilis": [
+        "Terziler Odası'nın"
+       ]
+      },
+      {
+       "ad": "Güler Toprak",
+       "tur": "kisi",
+       "yazilis": [
+        "Güler'e"
+       ]
+      },
+      {
+       "ad": "Paris",
+       "tur": "yer",
+       "yazilis": [
+        "Paris'e"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "kira görüşmesi",
+       "kiminle": [
+        "Tahsin Olgun"
+       ],
+       "gun": "2027-04-12",
+       "saat": "17:30",
+       "saat_soz": "beş buçukta",
+       "durum": "olacak"
+      },
+      {
+       "ne": "genel kurul",
+       "kiminle": [],
+       "gun": "2027-04-14",
+       "saat": "19:00",
+       "saat_soz": "yedide",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 18000,
+       "birim": "TRY",
+       "soz": "18.000 lira"
+      }
+     ],
+     "guncelle": [],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "Paris'e uçuş",
+       "kiminle": [],
+       "gun": null,
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q01-03",
+    "gun": "2027-04-09T19:40",
+    "metin": "Gülay'ın provası iptal dedim Güler'e, deftere de çizgi çektim. Sonra gözlüğü takıp mesajı bir daha okudum, kız iptal dememiş ki, salıya geleyim diyor, gene ikide. Gelsin. Dünkü muayeneye de gittim, sağ gözde katarakt varmış. Ameliyatı yirmi iki nisana yazdılar, sabah dokuza çeyrek kala. Damlası da ayrı dert, yakıyor.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Gülay Ersin",
+       "tur": "kisi",
+       "yazilis": [
+        "Gülay'ın"
+       ]
+      },
+      {
+       "ad": "Güler Toprak",
+       "tur": "kisi",
+       "yazilis": [
+        "Güler'e"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "katarakt ameliyatı",
+       "kiminle": [],
+       "gun": "2027-04-22",
+       "saat": "08:45",
+       "saat_soz": "dokuza çeyrek kala",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q01-01",
+       "ne": "gelinlik provası",
+       "sonuc": "ertelendi",
+       "gun": "2027-04-13",
+       "saat": "14:00"
+      },
+      {
+       "kayit": "Q01-01",
+       "ne": "göz muayenesi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q01-01",
+       "ne": "gelinlik provası",
+       "sonuc": "olmadi",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q01-04",
+    "gun": "2027-04-12T21:05",
+    "metin": "Tahsin Bey'le oturduk bugün, iki çay içtik, kirayı yirmi iki bin liraya bağladık. Canım sıkıldı ama taşınacak hâlim yok. Yanında büyük oğlu vardı, Cihan. Giderken kartını bıraktı, Cihat yazıyor, bir saattir çocuğa Cihan diyormuşum. Keşan'da pansiyonu varmış, denize sıfır. Keşan'da deniz mi olur Nevin, Enez dedi çocuk.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Tahsin Olgun",
+       "tur": "kisi",
+       "yazilis": [
+        "Tahsin Bey'le"
+       ]
+      },
+      {
+       "ad": "Cihat",
+       "tur": "kisi",
+       "yazilis": [
+        "Cihat"
+       ]
+      },
+      {
+       "ad": "Enez",
+       "tur": "yer",
+       "yazilis": [
+        "Enez"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "Cihat",
+       "b": "Tahsin Olgun",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 22000,
+       "birim": "TRY",
+       "soz": "yirmi iki bin liraya"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q01-02",
+       "ne": "kira görüşmesi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Cihan",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "varlik",
+       "ad": "Keşan",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q01-05",
+    "gun": "2027-04-14T22:00",
+    "metin": "Genel kurul bu akşamdı, salıya kaldı, 20 Nisan, gene yedide. Çoğunluk tutmamış; koca salonda on bir kişi, bir de çaycı. Başkan mikrofona üfledi durdu. Cumartesi sabahı 9.30 otobüsüyle Tülin'in Bursa'daki evine gidiyorum. Bilet 650 lira olmuş, ben bu yola yüz liraya giderdim, şaka gibi.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Tülin Aksoylu",
+       "tur": "kisi",
+       "yazilis": [
+        "Tülin'in"
+       ]
+      },
+      {
+       "ad": "Bursa",
+       "tur": "yer",
+       "yazilis": [
+        "Bursa'daki"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "Tülin Aksoylu",
+       "b": "Bursa",
+       "tur": "yasam",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "Bursa'ya gidiş",
+       "kiminle": [
+        "Tülin Aksoylu"
+       ],
+       "gun": "2027-04-17",
+       "saat": "09:30",
+       "saat_soz": "9.30",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 650,
+       "birim": "TRY",
+       "soz": "650 lira"
+      },
+      {
+       "miktar": 100,
+       "birim": "TRY",
+       "soz": "yüz liraya"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q01-02",
+       "ne": "genel kurul",
+       "sonuc": "ertelendi",
+       "gun": "2027-04-20",
+       "saat": "19:00"
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q01-06",
+    "gun": "2027-04-18T21:50",
+    "metin": "Mualla nikâh masasından kaçtı bu akşam, üstünde de rezalet bir gelinlik, dikişi ekrandan görünüyor. Gülay'ınki öyle mi, salı günü giydi, döndü aynanın karşısında, beli cuk oturdu. Ayın 28'inde teslim, dörtte gelip alacak. Mualla o gelinlikle dereye atladı, ipek suya girer mi ayol. Bursa'yı soran olursa, gitmedim; Sabri'nin tansiyonu çıktı, bileti iade ettim.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Gülay Ersin",
+       "tur": "kisi",
+       "yazilis": [
+        "Gülay'ınki"
+       ]
+      },
+      {
+       "ad": "Bursa",
+       "tur": "yer",
+       "yazilis": [
+        "Bursa'yı"
+       ]
+      },
+      {
+       "ad": "Sabri Aksoylu",
+       "tur": "kisi",
+       "yazilis": [
+        "Sabri'nin"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "gelinlik teslimi",
+       "kiminle": [
+        "Gülay Ersin"
+       ],
+       "gun": "2027-04-28",
+       "saat": "16:00",
+       "saat_soz": "dörtte",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q01-01",
+       "ne": "gelinlik provası",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q01-05",
+       "ne": "Bursa'ya gidiş",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Mualla",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q01-07",
+    "gun": "2027-04-21T18:30",
+    "metin": "Yarınki ameliyat kaldı, doktorun cihazı bozulmuş. Haftaya perşembeye attılar. Sabri içeriden sesleniyor: otuz nisan dediler ya, o cuma eder. Doğru, cuma. Saat gene dokuza çeyrek kala. Gülay'ın teslimine de boncuk yetiştiriyoruz Güler'le, yakası olduğu gibi duruyor. Tek gözle boncuk dizmek nedir, gelin bana sorun.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Sabri Aksoylu",
+       "tur": "kisi",
+       "yazilis": [
+        "Sabri"
+       ]
+      },
+      {
+       "ad": "Gülay Ersin",
+       "tur": "kisi",
+       "yazilis": [
+        "Gülay'ın"
+       ]
+      },
+      {
+       "ad": "Güler Toprak",
+       "tur": "kisi",
+       "yazilis": [
+        "Güler'le"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q01-03",
+       "ne": "katarakt ameliyatı",
+       "sonuc": "ertelendi",
+       "gun": "2027-04-30",
+       "saat": "08:45"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "katarakt ameliyatı",
+       "kiminle": [],
+       "gun": "2027-04-29",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q01-06",
+       "ne": "gelinlik teslimi",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q01-08",
+    "gun": "2027-04-24T20:20",
+    "metin": "Genel kurulda bu sefer salon doldu, salı akşamı yirmi dakikada bitirdiler, çorba da yoktu, boşuna aç gittim. Pazartesi 11.00'de muhasebeciyle buluşacağım, şu stopajı anlatsın bana, beynim almıyor. Güler yarım gün izin istedi, verdim. Dükkânın önüne iki saksı sardunya koydum, gelen geçen bakıyor, içeri giren yok.",
+    "zorluk": [
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Güler Toprak",
+       "tur": "kisi",
+       "yazilis": [
+        "Güler"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "muhasebeciyle buluşma",
+       "kiminle": [],
+       "gun": "2027-04-26",
+       "saat": "11:00",
+       "saat_soz": "11.00'de",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q01-02",
+       "ne": "genel kurul",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q01-09",
+    "gun": "2027-05-01T19:30",
+    "metin": "Ameliyathanenin kapısındayım, hemşire defteri kapattı: sizin ameliyat iptal Nevin Hanım, evinize dönün. Elimde de koca makas, bırakamıyorum bir türlü. Sıçradım yataktan, gözümde bant. E tabii bant, dün oldum ben o ameliyatı, on beş dakika sürdü, acımadı da. Bandı açınca gördüm, bizim perde maviymiş, yıllardır gri diye bakıyorum. Rüya gibi vallahi.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q01-03",
+       "ne": "katarakt ameliyatı",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q01-03",
+       "ne": "katarakt ameliyatı",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q01-10",
+    "gun": "2027-05-04T19:15",
+    "metin": "Emanet geçen çarşamba kapıdan çıktı, duvağı ayrı kutuda, eteği iki kişi taşıdı. Gülay'ın annesi ağladı, ben de iplik makarasına baktım durdum. Kalan 9.000 lirayı peşin saydılar. Muhasebeciyle buluşma olmadı, adam işi bırakıp Uzunköprü'ye taşınmış meğer. Başkasını da aramayacağım, stopaj neyse odur. Perdeyi yıkadım, daha da mavi oldu.",
+    "zorluk": [
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Gülay Ersin",
+       "tur": "kisi",
+       "yazilis": [
+        "Gülay'ın"
+       ]
+      },
+      {
+       "ad": "Uzunköprü",
+       "tur": "yer",
+       "yazilis": [
+        "Uzunköprü'ye"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 9000,
+       "birim": "TRY",
+       "soz": "9.000 lirayı"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q01-06",
+       "ne": "gelinlik teslimi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q01-08",
+       "ne": "muhasebeciyle buluşma",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q02",
+  "dil": "tr",
+  "anlatan": "Baran Tekçe",
+  "yer": "Diyarbakır, Türkiye",
+  "kim": "on sekiz yaşında lise son sınıf öğrencisi, ehliyet peşinde, babası ciğerci dükkânında çalışsın istiyor",
+  "bilinen": [
+   {
+    "ad": "Zelal Tekçe",
+    "tur": "kisi",
+    "kim": "ablan"
+   },
+   {
+    "ad": "Mahsum Tekçe",
+    "tur": "kisi",
+    "kim": "baban"
+   },
+   {
+    "ad": "Serhat Bilen",
+    "tur": "kisi",
+    "kim": "sıra arkadaşın"
+   },
+   {
+    "ad": "Ferhat Oruç",
+    "tur": "kisi",
+    "kim": "direksiyon hocan"
+   },
+   {
+    "ad": "Berfin Kılıç",
+    "tur": "kisi",
+    "kim": "sınıftan hoşlandığın kız"
+   },
+   {
+    "ad": "Tekçe Ciğer",
+    "tur": "is",
+    "kim": "babanın dükkânı"
+   },
+   {
+    "ad": "Dicle Gençlik",
+    "tur": "topluluk",
+    "kim": "futsal takımın"
+   },
+   {
+    "ad": "Bağlar",
+    "tur": "yer",
+    "kim": "oturduğun semt"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q02-01",
+    "gun": "2027-11-02T23:10",
+    "metin": "Kanka pazar günü 11.40'ta direksiyon sınavım var, elim ayağım titriyor. Ferhat hoca her gün park yaptırıyor, bordür beni görünce üstüme geliyor valla. Perşembe de matematik yazılısı. Serhat çalıştım diyor, çalışmamıştır, tanırım. Babam dükkâna da uğra diyor, hangisine yetişeyim. Uyku zaten yok, enerji içeceği de bitti.",
+    "zorluk": [
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ferhat Oruç",
+       "tur": "kisi",
+       "yazilis": [
+        "Ferhat hoca"
+       ]
+      },
+      {
+       "ad": "Serhat Bilen",
+       "tur": "kisi",
+       "yazilis": [
+        "Serhat"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "direksiyon sınavı",
+       "kiminle": [],
+       "gun": "2027-11-07",
+       "saat": "11:40",
+       "saat_soz": "11.40'ta",
+       "durum": "olacak"
+      },
+      {
+       "ne": "matematik yazılısı",
+       "kiminle": [],
+       "gun": "2027-11-04",
+       "saat": null,
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q02-02",
+    "gun": "2027-11-04T17:20",
+    "metin": "Matematik yazılısından çıktım, oh be. Kâğıtları Nurhan hoca topladı, Nurhan ne alaka, Nurcan hoca. Son soruda Serhat'la kapıda kavga ettik, cevap üç mü beş mi diye. Cumartesi 18.15'te Dicle Gençlik'in maçı var, ilk beşteyim. Salı da dört buçukta dişçi, teli sıkacaklar, iki gün çorba içerim artık.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nurcan",
+       "tur": "kisi",
+       "yazilis": [
+        "Nurcan hoca"
+       ]
+      },
+      {
+       "ad": "Serhat Bilen",
+       "tur": "kisi",
+       "yazilis": [
+        "Serhat'la"
+       ]
+      },
+      {
+       "ad": "Dicle Gençlik",
+       "tur": "topluluk",
+       "yazilis": [
+        "Dicle Gençlik'in"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Dicle Gençlik",
+       "tur": "uyelik",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "futsal maçı",
+       "kiminle": [],
+       "gun": "2027-11-06",
+       "saat": "18:15",
+       "saat_soz": "18.15'te",
+       "durum": "olacak"
+      },
+      {
+       "ne": "dişçi randevusu",
+       "kiminle": [],
+       "gun": "2027-11-09",
+       "saat": "16:30",
+       "saat_soz": "dört buçukta",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q02-01",
+       "ne": "matematik yazılısı",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Nurhan",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q02-03",
+    "gun": "2027-11-07T13:00",
+    "metin": "Direksiyon bugündü güya, ayın 13'üne attılar, cumartesi, ikiye on kala. Yağmurdan parkur göl olmuş, mesaj geldiğinde ben çoktan giyinmiştim. Ferhat hoca sevindi, bir hafta daha park çalışırız diyor. Dünkü maçı da aldık, 4-3, son saniyede ben attım, film gibiydi abi. Serhat üstüme atladı, kaburgam hâlâ ağrıyor.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ferhat Oruç",
+       "tur": "kisi",
+       "yazilis": [
+        "Ferhat hoca"
+       ]
+      },
+      {
+       "ad": "Serhat Bilen",
+       "tur": "kisi",
+       "yazilis": [
+        "Serhat"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q02-01",
+       "ne": "direksiyon sınavı",
+       "sonuc": "ertelendi",
+       "gun": "2027-11-13",
+       "saat": "13:50"
+      },
+      {
+       "kayit": "Q02-02",
+       "ne": "futsal maçı",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q02-04",
+    "gun": "2027-11-09T22:40",
+    "metin": "Dişçi bugün kapalıydı, adam hastalanmış, randevu kaydı. Cumaya dedim anneme, kadın kâğıdı elimden aldı, perşembe yazıyor oğlum burada. Perşembe, tamam, gene dört buçukta. Burs başvurusunun son günü de ayın on dokuzu, onu da yollamam lazım. Ayda 3.000 lira, bir daha babamdan harçlık istemem.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "burs başvurusu",
+       "kiminle": [],
+       "gun": "2027-11-19",
+       "saat": null,
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 3000,
+       "birim": "TRY",
+       "soz": "3.000 lira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q02-02",
+       "ne": "dişçi randevusu",
+       "sonuc": "ertelendi",
+       "gun": "2027-11-11",
+       "saat": "16:30"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "dişçi randevusu",
+       "kiminle": [],
+       "gun": "2027-11-12",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q02-05",
+    "gun": "2027-11-12T21:00",
+    "metin": "Menajerlik oyununda Dicle Gençlik'i Avrupa şampiyonu yaptım, Serhat kalede, finalde üç penaltı kurtardı. Adam gerçekte topu görünce gözünü kapatıyor. Dün teli sıktılar, çenem zonkluyor, sinirimi oyundan çıkarıyorum. Kupayı Paris'te kaldırdık, tribün ağladı. Yarınki direksiyon için Ferhat hoca erken yat dedi, ben hâlâ transfer yapıyorum.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Dicle Gençlik",
+       "tur": "topluluk",
+       "yazilis": [
+        "Dicle Gençlik'i"
+       ]
+      },
+      {
+       "ad": "Serhat Bilen",
+       "tur": "kisi",
+       "yazilis": [
+        "Serhat"
+       ]
+      },
+      {
+       "ad": "Paris",
+       "tur": "yer",
+       "yazilis": [
+        "Paris'te"
+       ]
+      },
+      {
+       "ad": "Ferhat Oruç",
+       "tur": "kisi",
+       "yazilis": [
+        "Ferhat hoca"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q02-02",
+       "ne": "dişçi randevusu",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "Avrupa finali",
+       "kiminle": [
+        "Serhat"
+       ],
+       "gun": null,
+       "neden": "kurgu"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q02-01",
+       "ne": "direksiyon sınavı",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q02-06",
+    "gun": "2027-11-13T16:30",
+    "metin": "Eve girdim, suratımı astım, anneme dedim ki kimliği unutmuşum, sınava almadılar, hakkım yandı. Kadın terliğe uzandı, o kadar. Yok öyle bir şey, girdim, hiç hata yapmadan geçtim, bordüre selam çaktım! Ferhat hoca alnımdan öptü. Haftaya cumartesi ablam Zelal geliyor, sabah 7.20'de otogardan ben alacağım, şoförüm artık.",
+    "zorluk": [
+     "kurgu",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ferhat Oruç",
+       "tur": "kisi",
+       "yazilis": [
+        "Ferhat hoca"
+       ]
+      },
+      {
+       "ad": "Zelal Tekçe",
+       "tur": "kisi",
+       "yazilis": [
+        "Zelal"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Zelal Tekçe",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "Zelal'i otogardan alma",
+       "kiminle": [
+        "Zelal Tekçe"
+       ],
+       "gun": "2027-11-20",
+       "saat": "07:20",
+       "saat_soz": "7.20'de",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q02-01",
+       "ne": "direksiyon sınavı",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q02-01",
+       "ne": "direksiyon sınavı",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q02-07",
+    "gun": "2027-11-18T20:10",
+    "metin": "Burs başvurusunu gönderdim dedim herkese, üstüne kola içtim. Şimdi siteye bir girdim, hâlâ taslak yazıyor, gönder tuşuna basmamışım ki ben. Son gün yarın, okuldan belgeyi alıp yollayacağım. Pazar altıda da Berfin'le sinemaya gidiyoruz, Kayapınar'da. Berfin hemen yazdı, Kayapınar değil Yenişehir'deki salon. Ayrı kapılarda bekleyecektik, rezil olurdum.",
+    "zorluk": [
+     "duzeltme"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Berfin Kılıç",
+       "tur": "kisi",
+       "yazilis": [
+        "Berfin'le",
+        "Berfin"
+       ]
+      },
+      {
+       "ad": "Yenişehir",
+       "tur": "yer",
+       "yazilis": [
+        "Yenişehir'deki"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "sinema",
+       "kiminle": [
+        "Berfin Kılıç"
+       ],
+       "gun": "2027-11-21",
+       "saat": "18:00",
+       "saat_soz": "altıda",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q02-04",
+       "ne": "burs başvurusu",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "varlik",
+       "ad": "Kayapınar",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q02-08",
+    "gun": "2027-11-20T12:00",
+    "metin": "Sabahın köründe kalktım, montu giydim, ablam yazdı: Ankara'da otobüsü kaçırmış. Yarın geliyor, saat aynı, yine ben alacağım. Burs da yattı bu arada; site dün beşte kapanmış, ben altıda girdim, belge elimde kaldı. Babam boş ver diyor. Çarşamba okulla Hasankeyf'e gidiyoruz, 8.00'de kapıda toplanıyoruz.",
+    "zorluk": [
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ankara",
+       "tur": "yer",
+       "yazilis": [
+        "Ankara'da"
+       ]
+      },
+      {
+       "ad": "Hasankeyf",
+       "tur": "yer",
+       "yazilis": [
+        "Hasankeyf'e"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "Hasankeyf gezisi",
+       "kiminle": [],
+       "gun": "2027-11-24",
+       "saat": "08:00",
+       "saat_soz": "8.00'de",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q02-06",
+       "ne": "Zelal'i otogardan alma",
+       "sonuc": "ertelendi",
+       "gun": "2027-11-21",
+       "saat": "07:20"
+      },
+      {
+       "kayit": "Q02-04",
+       "ne": "burs başvurusu",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q02-09",
+    "gun": "2027-11-22T22:15",
+    "metin": "Kaptan Elias uzayda tek başına kalıyor, kızına video çekiyor, oksijen bitince de telsizi kapatıyor. Salonda çıt yok. Berfin ağladı, ben gözüme toz kaçtı dedim. Dün altı seansıydı, bilet 220 lira, mısır daha pahalı. Zelal de dün sabah indi otogara, arabayı bir kere stop ettirmeden eve getirdim, asıl film oydu.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Berfin Kılıç",
+       "tur": "kisi",
+       "yazilis": [
+        "Berfin"
+       ]
+      },
+      {
+       "ad": "Zelal Tekçe",
+       "tur": "kisi",
+       "yazilis": [
+        "Zelal"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 220,
+       "birim": "TRY",
+       "soz": "220 lira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q02-07",
+       "ne": "sinema",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q02-06",
+       "ne": "Zelal'i otogardan alma",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Kaptan Elias",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q02-10",
+    "gun": "2027-11-25T18:45",
+    "metin": "Dün Hasankeyf'e gidemedik, yol çökmüş, gezi komple iptal, paraları geri verdiler. Biz de kantinde oturduk, Berfin'in kuzeni saz çaldı, Rojin. Rojin mi, Rojda mı... Rojda, Berfin öyle kaydetmiş telefona. Kız bir çaldı, çaycı bile durdu. Babam akşam sordu ne öğrendin bugün diye, uzun hava dedim.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Hasankeyf",
+       "tur": "yer",
+       "yazilis": [
+        "Hasankeyf'e"
+       ]
+      },
+      {
+       "ad": "Berfin Kılıç",
+       "tur": "kisi",
+       "yazilis": [
+        "Berfin'in",
+        "Berfin"
+       ]
+      },
+      {
+       "ad": "Rojda",
+       "tur": "kisi",
+       "yazilis": [
+        "Rojda"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "Rojda",
+       "b": "Berfin Kılıç",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q02-08",
+       "ne": "Hasankeyf gezisi",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Rojin",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q03",
+  "dil": "tr",
+  "anlatan": "Oktay Sarıbaş",
+  "yer": "Mersin, Türkiye",
+  "kim": "kırk altı yaşında liman vinç operatörü, boşanmış, kızını daha çok görmek için davası var, horluyor",
+  "bilinen": [
+   {
+    "ad": "Ela Sarıbaş",
+    "tur": "kisi",
+    "kim": "kızın"
+   },
+   {
+    "ad": "Sevda Uçar",
+    "tur": "kisi",
+    "kim": "eski eşin"
+   },
+   {
+    "ad": "Nuri Çetiner",
+    "tur": "kisi",
+    "kim": "vardiya amirin"
+   },
+   {
+    "ad": "Nuray Sezgin",
+    "tur": "kisi",
+    "kim": "avukatın"
+   },
+   {
+    "ad": "Cengiz Sarıbaş",
+    "tur": "kisi",
+    "kim": "ağabeyin"
+   },
+   {
+    "ad": "Cengiz Pala",
+    "tur": "kisi",
+    "kim": "limandan iş arkadaşın"
+   },
+   {
+    "ad": "Akdeniz Konteyner",
+    "tur": "is",
+    "kim": "çalıştığın liman şirketi"
+   },
+   {
+    "ad": "Liman Korosu",
+    "tur": "topluluk",
+    "kim": "türkü söylediğin işçi korosu"
+   },
+   {
+    "ad": "Erdemli",
+    "tur": "yer",
+    "kim": "ağabeyinin oturduğu ilçe"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q03-01",
+    "gun": "2027-06-07T22:30",
+    "metin": "Ayın on yedisinde duruşma var, perşembe, sabah ona on kala. Avukat Nuray Hanım gömlek giy dedi, sanki vinçte smokinle geziyorum. Bu cuma da Ela'nın okul müsameresi, üçte. Vardiyayı Cengiz Pala'yla değiştim, o gün kule onda. Kızım kaplumbağa olacakmış, kabuğunu kartondan ben kestim. Biraz büyük oldu, içine iki kaplumbağa sığar.",
+    "zorluk": [
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nuray Sezgin",
+       "tur": "kisi",
+       "yazilis": [
+        "Nuray Hanım"
+       ]
+      },
+      {
+       "ad": "Ela Sarıbaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Ela'nın"
+       ]
+      },
+      {
+       "ad": "Cengiz Pala",
+       "tur": "kisi",
+       "yazilis": [
+        "Cengiz Pala'yla"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Ela Sarıbaş",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "duruşma",
+       "kiminle": [],
+       "gun": "2027-06-17",
+       "saat": "09:50",
+       "saat_soz": "ona on kala",
+       "durum": "olacak"
+      },
+      {
+       "ne": "okul müsameresi",
+       "kiminle": [
+        "Ela Sarıbaş"
+       ],
+       "gun": "2027-06-11",
+       "saat": "15:00",
+       "saat_soz": "üçte",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q03-02",
+    "gun": "2027-06-10T19:20",
+    "metin": "Horluyorum diye üst komşu kapıya not bırakmış. Doktor da uyku testi istedi, pazar gecesi hastanede yatacağım, giriş 21.30'da, kafama kablo takacaklar. Pazartesi ikide de Nuri amirle görüşeceğim, gece vardiyasından çıkmak istiyorum, on iki sene oldu. Ağabeyim Cengiz duysa, sen vinçte bile uyursun der. Uyumadım hiç, bir kere esnedim.",
+    "zorluk": [
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nuri Çetiner",
+       "tur": "kisi",
+       "yazilis": [
+        "Nuri amirle"
+       ]
+      },
+      {
+       "ad": "Cengiz Sarıbaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Cengiz"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Cengiz Sarıbaş",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "uyku testi",
+       "kiminle": [],
+       "gun": "2027-06-13",
+       "saat": "21:30",
+       "saat_soz": "21.30'da",
+       "durum": "olacak"
+      },
+      {
+       "ne": "vardiya görüşmesi",
+       "kiminle": [
+        "Nuri Çetiner"
+       ],
+       "gun": "2027-06-14",
+       "saat": "14:00",
+       "saat_soz": "ikide",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q03-03",
+    "gun": "2027-06-12T21:10",
+    "metin": "Müsamere dündü, gittim, en arkada ayakta izledim. Ela kabuğu ters taktı, yine de selamını verdi. Çıkışta öğretmeni Hülya Hanım elimi sıktı, güzel kesmişsiniz dedi. Adını da yanlış bellemişim kadının, Hale Hanım, kapıda yazıyordu. Sevda da oradaydı, iki sandalye arayla durduk, konuşmadık. Kabuk bende kaldı, vestiyere astım.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ela Sarıbaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Ela"
+       ]
+      },
+      {
+       "ad": "Hale",
+       "tur": "kisi",
+       "yazilis": [
+        "Hale Hanım"
+       ]
+      },
+      {
+       "ad": "Sevda Uçar",
+       "tur": "kisi",
+       "yazilis": [
+        "Sevda"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-01",
+       "ne": "okul müsameresi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Hülya",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q03-04",
+    "gun": "2027-06-14T11:30",
+    "metin": "Vinç odanın içinde, Nuri amir yatağımı havaya kaldırmış, hemşire aşağıdan bağırıyor: kablolar koptu, test olmadı, evine git! Gözümü açtım, saat altı, hemşire sakin sakin kabloları söküyor. Kayıt tamam Oktay Bey, altı saat uyudunuz, dedi. Test öyle bitti işte. Nuri Bey'le görüşme bugün ikideydi, çarşamba iki oldu, adam İskenderun'a gitmiş.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nuri Çetiner",
+       "tur": "kisi",
+       "yazilis": [
+        "Nuri amir",
+        "Nuri Bey'le"
+       ]
+      },
+      {
+       "ad": "İskenderun",
+       "tur": "yer",
+       "yazilis": [
+        "İskenderun'a"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-02",
+       "ne": "uyku testi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q03-02",
+       "ne": "vardiya görüşmesi",
+       "sonuc": "ertelendi",
+       "gun": "2027-06-16",
+       "saat": "14:00"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q03-02",
+       "ne": "uyku testi",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q03-05",
+    "gun": "2027-06-16T20:45",
+    "metin": "Nuri amir çayı koydu, lafı dolandırdı, sonunda olur dedi. Temmuzdan itibaren gündüzcüyüm, güneş göreceğim. Yarınki duruşma için gömlek ütüledim, yakası dar. Salı günü de arabayı satıyorum, 12.30'da noterdeyiz alıcıyla, 380 bin lira. Motoru öksürüyor, onu da söyledim adama, gizlemedim. Kızım az daha o arabada doğuyordu, kolay değil.",
+    "zorluk": [
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nuri Çetiner",
+       "tur": "kisi",
+       "yazilis": [
+        "Nuri amir"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "araba satışı",
+       "kiminle": [],
+       "gun": "2027-06-22",
+       "saat": "12:30",
+       "saat_soz": "12.30'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 380000,
+       "birim": "TRY",
+       "soz": "380 bin lira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q03-02",
+       "ne": "vardiya görüşmesi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q03-01",
+       "ne": "duruşma",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q03-06",
+    "gun": "2027-06-17T18:00",
+    "metin": "Duruşma görülmedi, hâkim raporluymuş. Yeni gün bir temmuz, diye çıktım koridora. Nuray Hanım arkamdan yetişti, bir değil sekiz temmuz Oktay Bey, gene perşembe, ona on kala. Kulağım gitmiş benim vinçten. Cumartesi akşam sekizde Liman Korosu'nun konseri var, ikinci sıradayım. Üç türküde ağzımı oynatıp söylüyormuş gibi yapıyorum.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nuray Sezgin",
+       "tur": "kisi",
+       "yazilis": [
+        "Nuray Hanım"
+       ]
+      },
+      {
+       "ad": "Liman Korosu",
+       "tur": "topluluk",
+       "yazilis": [
+        "Liman Korosu'nun"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Liman Korosu",
+       "tur": "uyelik",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "koro konseri",
+       "kiminle": [],
+       "gun": "2027-06-19",
+       "saat": "20:00",
+       "saat_soz": "sekizde",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-01",
+       "ne": "duruşma",
+       "sonuc": "ertelendi",
+       "gun": "2027-07-08",
+       "saat": "09:50"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "duruşma",
+       "kiminle": [],
+       "gun": "2027-07-01",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q03-07",
+    "gun": "2027-06-22T21:30",
+    "metin": "Arabayı sattım, kurtuldum, dedim Cengiz Pala'ya. Sattım da neyle sattım; noterde adamın parası çıkmadı, imza atmadan kalktık, sonra da vazgeçti. Araba kapıda, satış yok. Geçen cumartesiki konser tıklım tıklımdı, Tarsus'tan otobüs kaldırmışlar. Tarsus dediğim Silifke, şoförü bütün türküleri biliyordu. Bu cumartesi 9.30'da Ela'yı alıp Erdemli'ye, ağabeyime gideceğiz.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Cengiz Pala",
+       "tur": "kisi",
+       "yazilis": [
+        "Cengiz Pala'ya"
+       ]
+      },
+      {
+       "ad": "Silifke",
+       "tur": "yer",
+       "yazilis": [
+        "Silifke"
+       ]
+      },
+      {
+       "ad": "Ela Sarıbaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Ela'yı"
+       ]
+      },
+      {
+       "ad": "Erdemli",
+       "tur": "yer",
+       "yazilis": [
+        "Erdemli'ye"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "Erdemli'ye gidiş",
+       "kiminle": [
+        "Ela Sarıbaş",
+        "ağabeyim"
+       ],
+       "gun": "2027-06-26",
+       "saat": "09:30",
+       "saat_soz": "9.30'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-05",
+       "ne": "araba satışı",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q03-06",
+       "ne": "koro konseri",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q03-05",
+       "ne": "araba satışı",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "varlik",
+       "ad": "Tarsus",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q03-08",
+    "gun": "2027-06-27T22:40",
+    "metin": "Kovboy atını nehre sürdü, haydutlar arkasında, kasaba yanıyor. Şerif McGraw tek kurşunla üç adam indirdi, inanmadım ama kanalı da değiştirmedim. Ela yanımda uyuyakaldı, dünden yorgun; Erdemli'de ağabeyimin bahçesinde akşama kadar kayısı topladı. Yarın akşam yedide sendika toplantısı var. Perşembe 10.15'te de hastaneden uyku cihazımı alacağım. Şerif sonunda atı öptü.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ela Sarıbaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Ela"
+       ]
+      },
+      {
+       "ad": "Erdemli",
+       "tur": "yer",
+       "yazilis": [
+        "Erdemli'de"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "sendika toplantısı",
+       "kiminle": [],
+       "gun": "2027-06-28",
+       "saat": "19:00",
+       "saat_soz": "yedide",
+       "durum": "olacak"
+      },
+      {
+       "ne": "uyku cihazını alma",
+       "kiminle": [],
+       "gun": "2027-07-01",
+       "saat": "10:15",
+       "saat_soz": "10.15'te",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-07",
+       "ne": "Erdemli'ye gidiş",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Şerif McGraw",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q03-09",
+    "gun": "2027-07-02T20:00",
+    "metin": "Dün cihazı vermediler, depoda kalmamış, salıya çağırdılar, altı temmuz, saat 11.00. Pazartesi akşamki sendika toplantısı da yapılmadı, altı kişi gelmişiz, başkan çay parasını verip herkesi yolladı. Horlamaya devam anlayacağın. Komşu bu sefer not da bırakmadı, süpürgenin sapıyla yukarıdan yere vurdu. Ben de tavana iki kere geri vurdum, selam gibi.",
+    "zorluk": [
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-08",
+       "ne": "uyku cihazını alma",
+       "sonuc": "ertelendi",
+       "gun": "2027-07-06",
+       "saat": "11:00"
+      },
+      {
+       "kayit": "Q03-08",
+       "ne": "sendika toplantısı",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q03-10",
+    "gun": "2027-07-09T19:30",
+    "metin": "Dün hâkim on dakikada bitirdi, hafta sonları Ela bende artık. Nuray Hanım elimi sıktı, az daha kadına sarılıyordum. Akşam kızıma dedim ki vinci sattım, parasıyla gemi aldım, adı Kaplumbağa, seni okula denizden bırakacağım. Kaptan şapkan var mı, diye sordu. Cihaz da salıdan beri başucumda, çıt çıkmıyor benden. Komşu pasta getirdi, inanamıyorum.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Ela Sarıbaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Ela"
+       ]
+      },
+      {
+       "ad": "Nuray Sezgin",
+       "tur": "kisi",
+       "yazilis": [
+        "Nuray Hanım"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Ela Sarıbaş",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q03-01",
+       "ne": "duruşma",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q03-08",
+       "ne": "uyku cihazını alma",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Kaplumbağa",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q04",
+  "dil": "tr",
+  "anlatan": "Zeliha Karataş",
+  "yer": "Kars, Türkiye",
+  "kim": "otuz beş yaşında büyükbaş veterineri, kliniğine cihaz almaya uğraşıyor, annesi evlendirmek istiyor",
+  "bilinen": [
+   {
+    "ad": "Nazlı Karataş",
+    "tur": "kisi",
+    "kim": "kız kardeşin"
+   },
+   {
+    "ad": "Yaşar Dönmez",
+    "tur": "kisi",
+    "kim": "klinikteki ortağın"
+   },
+   {
+    "ad": "Yasin Koç",
+    "tur": "kisi",
+    "kim": "süt birliğinin başkanı"
+   },
+   {
+    "ad": "Halis Erdem",
+    "tur": "kisi",
+    "kim": "Boğatepe'de hayvan yetiştiren tanıdığın"
+   },
+   {
+    "ad": "Emine Turan",
+    "tur": "kisi",
+    "kim": "bankadaki kredi memuru"
+   },
+   {
+    "ad": "Emine Aslan",
+    "tur": "kisi",
+    "kim": "ineklerine baktığın yetiştirici"
+   },
+   {
+    "ad": "Akkar Veteriner",
+    "tur": "is",
+    "kim": "Yaşar'la ortak kliniğiniz"
+   },
+   {
+    "ad": "Boğatepe",
+    "tur": "yer",
+    "kim": "sık gittiğin köy"
+   },
+   {
+    "ad": "Kars Kayak Kulübü",
+    "tur": "topluluk",
+    "kim": "üye olduğun kulüp"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q04-01",
+    "gun": "2027-01-05T22:20",
+    "metin": "Eksi yirmi altı, termometre bile şikâyetçi. Perşembe 13.20'de bankada Emine Turan'la kredi görüşmem var, kliniğe ultrason alacağız. Cumartesi sabahı dokuz buçukta da Boğatepe'de Halis Amca'nın düvelerini aşılayacağım. Yol açıksa gidiş bir saat kırk dakika. Değilse kürekle giderim, alıştım artık.",
+    "zorluk": [
+     "saat",
+     "sure"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Emine Turan",
+       "tur": "kisi",
+       "yazilis": [
+        "Emine Turan'la"
+       ]
+      },
+      {
+       "ad": "Boğatepe",
+       "tur": "yer",
+       "yazilis": [
+        "Boğatepe'de"
+       ]
+      },
+      {
+       "ad": "Halis Erdem",
+       "tur": "kisi",
+       "yazilis": [
+        "Halis Amca'nın"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "kredi görüşmesi",
+       "kiminle": [
+        "Emine Turan"
+       ],
+       "gun": "2027-01-07",
+       "saat": "13:20",
+       "saat_soz": "13.20'de",
+       "durum": "olacak"
+      },
+      {
+       "ne": "düve aşılaması",
+       "kiminle": [
+        "Halis Erdem"
+       ],
+       "gun": "2027-01-09",
+       "saat": "09:30",
+       "saat_soz": "dokuz buçukta",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [
+      {
+       "ne": "Boğatepe'ye gidiş",
+       "dakika": 100,
+       "tur": "yol",
+       "soz": "bir saat kırk dakika"
+      }
+     ],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q04-02",
+    "gun": "2027-01-07T19:00",
+    "metin": "Kredi görüşmesini yaptık, 350.000 lira, yirmi dört ay. Emine Hanım dosyaya Yasin'in de imzası lazım dedi. Yasin'in ne işi olur bizim dosyada, Yaşar'ın, ortağım Yaşar. Ayın on beşinde, cuma, annemi tansiyon kontrolüne götürüyorum, 9.40'ta. On yedi ocak pazar dörtte de görücü geliyormuş. Kahveyi annem pişirsin.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "benzer_ad",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Emine Turan",
+       "tur": "kisi",
+       "yazilis": [
+        "Emine Hanım"
+       ]
+      },
+      {
+       "ad": "Yaşar Dönmez",
+       "tur": "kisi",
+       "yazilis": [
+        "Yaşar'ın",
+        "Yaşar"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Yaşar Dönmez",
+       "tur": "is",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "annemin tansiyon kontrolü",
+       "kiminle": [
+        "annem"
+       ],
+       "gun": "2027-01-15",
+       "saat": "09:40",
+       "saat_soz": "9.40'ta",
+       "durum": "olacak"
+      },
+      {
+       "ne": "görücü ziyareti",
+       "kiminle": [],
+       "gun": "2027-01-17",
+       "saat": "16:00",
+       "saat_soz": "dörtte",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 350000,
+       "birim": "TRY",
+       "soz": "350.000 lira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q04-01",
+       "ne": "kredi görüşmesi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Yasin",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-03",
+    "gun": "2027-01-09T20:30",
+    "metin": "Nazlı'ya dedim ki köye helikopterle indik, kırk düveyi bir saatte aşıladık, Halis Amca da ip merdivende sallanıyordu. Kız iki saniye inandı, yemin ederim. Köyü gören yok; köprüden bizi geri çevirdiler. Aşılama bugündü, artık perşembe, saat yine dokuz buçuk. Yirmi ocak çarşamba 10.30'da da Erzurum'da tohumlama sınavım var.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nazlı Karataş",
+       "tur": "kisi",
+       "yazilis": [
+        "Nazlı'ya"
+       ]
+      },
+      {
+       "ad": "Halis Erdem",
+       "tur": "kisi",
+       "yazilis": [
+        "Halis Amca"
+       ]
+      },
+      {
+       "ad": "Erzurum",
+       "tur": "yer",
+       "yazilis": [
+        "Erzurum'da"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "tohumlama sınavı",
+       "kiminle": [],
+       "gun": "2027-01-20",
+       "saat": "10:30",
+       "saat_soz": "10.30'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q04-01",
+       "ne": "düve aşılaması",
+       "sonuc": "ertelendi",
+       "gun": "2027-01-14",
+       "saat": "09:30"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q04-01",
+       "ne": "düve aşılaması",
+       "sonuc": "oldu",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-04",
+    "gun": "2027-01-12T21:40",
+    "metin": "Ultrason pazartesi geliyor, üçte firma kuracak, başında ben duracağım. Yaşar duvarı boyadı, maviye, neden mavi bilmiyorum. Tohumlama sınavına çalışıyorum, daha dokuz ünite var. Kayak yarışına da yazıldım, yirmi dört ocak pazar, start 11.00'de, Palandöken'de. Nereden çıktı Palandöken, bütün kış Sarıkamış'ta kayıyorum, yarış da Sarıkamış'ta.",
+    "zorluk": [
+     "duzeltme"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Yaşar Dönmez",
+       "tur": "kisi",
+       "yazilis": [
+        "Yaşar"
+       ]
+      },
+      {
+       "ad": "Sarıkamış",
+       "tur": "yer",
+       "yazilis": [
+        "Sarıkamış'ta"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "ultrason kurulumu",
+       "kiminle": [],
+       "gun": "2027-01-18",
+       "saat": "15:00",
+       "saat_soz": "üçte",
+       "durum": "olacak"
+      },
+      {
+       "ne": "kayak yarışı",
+       "kiminle": [],
+       "gun": "2027-01-24",
+       "saat": "11:00",
+       "saat_soz": "11.00'de",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Palandöken",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q04-03",
+       "ne": "tohumlama sınavı",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-05",
+    "gun": "2027-01-15T18:30",
+    "metin": "Dün düvelerin aşısını vurduk, kırkını da, kırk birinci olarak beni teptiler. Halis Amca kaymak verdi, barıştık. Annemin kontrolü bugün yapılmadı, doktor izne çıkmış. Pazartesiye yazdılar, on dokuzuna. On dokuzu pazartesi etmiyor ki, salı. Salı işte, yine 9.40. Annem sevindi, dört gün daha tuzlu peynir yiyecek.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Halis Erdem",
+       "tur": "kisi",
+       "yazilis": [
+        "Halis Amca"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q04-01",
+       "ne": "düve aşılaması",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q04-02",
+       "ne": "annemin tansiyon kontrolü",
+       "sonuc": "ertelendi",
+       "gun": "2027-01-19",
+       "saat": "09:40"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "annemin tansiyon kontrolü",
+       "kiminle": [
+        "annem"
+       ],
+       "gun": "2027-01-18",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-06",
+    "gun": "2027-01-17T22:00",
+    "metin": "Kitapta Feride Hanım üç talibini aynı gün salona almış, sandalye yetmemiş, birini sobanın yanına oturtmuş. Bizim salon boş kaldı: oğlan İzmir'de başkasıyla sözlenmiş, gelmediler, konu kapandı. Annem kekin yarısını komşuya verdi. Üç fincan kahveyi tek başıma içtim. Feride Hanım da sonunda üçünü birden kovuyor, helal olsun kadına.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "İzmir",
+       "tur": "yer",
+       "yazilis": [
+        "İzmir'de"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q04-02",
+       "ne": "görücü ziyareti",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Feride Hanım",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-07",
+    "gun": "2027-01-20T19:30",
+    "metin": "Erzurum dönüşü konuşuyorum, arabayı Nazlı kullanıyor. Elli sorunun kırk dördünden eminim, çıkışta iki simit yedim. Bu arada klinikte ultrason kuruldu. Kuruldu dediğim, kutusu masanın üstünde duruyor; parçası eksik çıktı, adamlar ayın 28'inde gelip kuracak, saat söylemediler. O güne kadar mavi duvara bakıyoruz.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Erzurum",
+       "tur": "yer",
+       "yazilis": [
+        "Erzurum"
+       ]
+      },
+      {
+       "ad": "Nazlı Karataş",
+       "tur": "kisi",
+       "yazilis": [
+        "Nazlı"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q04-03",
+       "ne": "tohumlama sınavı",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q04-04",
+       "ne": "ultrason kurulumu",
+       "sonuc": "ertelendi",
+       "gun": "2027-01-28",
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q04-04",
+       "ne": "ultrason kurulumu",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-08",
+    "gun": "2027-01-23T20:10",
+    "metin": "Annemin tansiyonu kontrolde on üçe sekiz çıktı, doktor tuzu kes dedi, annem doktoru kesecek. Yarınki yarışı iptal ettiler, tipi bekleniyormuş, kulüpten mesaj geldi. Kayakları duvara geri astım. Yirmi altı ocak salı akşamı altıda Emine Aslan'ın ineğine bakacağım, topallıyormuş. Onun ahırı sıcak olur, çay da verir.",
+    "zorluk": [
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Emine Aslan",
+       "tur": "kisi",
+       "yazilis": [
+        "Emine Aslan'ın"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "topal ineğe bakma",
+       "kiminle": [
+        "Emine Aslan"
+       ],
+       "gun": "2027-01-26",
+       "saat": "18:00",
+       "saat_soz": "altıda",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q04-02",
+       "ne": "annemin tansiyon kontrolü",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q04-04",
+       "ne": "kayak yarışı",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q04-09",
+    "gun": "2027-01-28T21:00",
+    "metin": "Ultrason bugün kuruldu, gerçekten kuruldu, ekranı yanıyor! İlk hastamız Yaşar. Karnına aleti dayadım, ikiz bunlar dedim, doğum mayısta, burada yaparız. Adam bir an ekrana öyle bir baktı ki. Salı günü de Emine Aslan'ın ineğinin tırnağından 4 santim çivi çıkardım, hatıra diye sakladım. Dört şubat perşembe 8.50'de araç muayenem var, farın biri kör.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Yaşar Dönmez",
+       "tur": "kisi",
+       "yazilis": [
+        "Yaşar"
+       ]
+      },
+      {
+       "ad": "Emine Aslan",
+       "tur": "kisi",
+       "yazilis": [
+        "Emine Aslan'ın"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "araç muayenesi",
+       "kiminle": [],
+       "gun": "2027-02-04",
+       "saat": "08:50",
+       "saat_soz": "8.50'de",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q04-04",
+       "ne": "ultrason kurulumu",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q04-08",
+       "ne": "topal ineğe bakma",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "doğum",
+       "kiminle": [
+        "Yaşar"
+       ],
+       "gun": null,
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q04-10",
+    "gun": "2027-02-03T20:40",
+    "metin": "Nazlı bugün arabasını muayeneden geçirdi, tek seferde, öğleden beri hava atıyor. Benimki yarın, sağ far hâlâ yanmıyor, ampulü ters takmışım. Yaşar gündüz vakti kim bakar fara diyor, onlar bakar. Klinikte ultrasonla bir buzağının kalbini dinledik, küt küt küt. Üç kişi ekrana yapıştık, kimse konuşmadı.",
+    "zorluk": [],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Nazlı Karataş",
+       "tur": "kisi",
+       "yazilis": [
+        "Nazlı"
+       ]
+      },
+      {
+       "ad": "Yaşar Dönmez",
+       "tur": "kisi",
+       "yazilis": [
+        "Yaşar"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q04-09",
+       "ne": "araç muayenesi",
+       "sonuc": "oldu",
+       "neden": "baskasi"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q05",
+  "dil": "en",
+  "anlatan": "Folake Adeyinka",
+  "yer": "Ibadan, Nigeria",
+  "kim": "otuz üç yaşında, evinden yemek işi yapıyor, jeneratörü bozuk, kız kardeşinin düğünü yaklaşıyor",
+  "bilinen": [
+   {
+    "ad": "Bukola Adeyinka",
+    "tur": "kisi",
+    "kim": "evlenecek olan kız kardeşin"
+   },
+   {
+    "ad": "Bukunmi Osho",
+    "tur": "kisi",
+    "kim": "mutfaktaki yardımcın"
+   },
+   {
+    "ad": "Segun Alabi",
+    "tur": "kisi",
+    "kim": "Bukola'nın nişanlısı"
+   },
+   {
+    "ad": "Femi Balogun",
+    "tur": "kisi",
+    "kim": "jeneratör tamircin"
+   },
+   {
+    "ad": "Femi Adeyinka",
+    "tur": "kisi",
+    "kim": "erkek kardeşin"
+   },
+   {
+    "ad": "Folake's Pot",
+    "tur": "is",
+    "kim": "kendi yemek işin"
+   },
+   {
+    "ad": "Grace Assembly Choir",
+    "tur": "topluluk",
+    "kim": "şarkı söylediğin kilise korosu"
+   },
+   {
+    "ad": "Bodija",
+    "tur": "yer",
+    "kim": "oturduğun semt"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q05-01",
+    "gun": "2027-08-02T21:00",
+    "metin": "Generator has died again, so I'm talking to you by torchlight. Femi Balogun says he will come on Thursday, nine in the morning, to repair it. Saturday at four is the food tasting with Segun's mother, jollof, ofada, everything, because if that woman doesn't approve, Bukola will not have peace. Bukunmi has already started peeling ginger. It's only Monday, abeg.",
+    "zorluk": [
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Femi Balogun",
+       "tur": "kisi",
+       "yazilis": [
+        "Femi Balogun"
+       ]
+      },
+      {
+       "ad": "Segun Alabi",
+       "tur": "kisi",
+       "yazilis": [
+        "Segun's"
+       ]
+      },
+      {
+       "ad": "Bukola Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukola"
+       ]
+      },
+      {
+       "ad": "Bukunmi Osho",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukunmi"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "generator repair",
+       "kiminle": [
+        "Femi Balogun"
+       ],
+       "gun": "2027-08-05",
+       "saat": "09:00",
+       "saat_soz": "nine in the morning",
+       "durum": "olacak"
+      },
+      {
+       "ne": "food tasting",
+       "kiminle": [],
+       "gun": "2027-08-07",
+       "saat": "16:00",
+       "saat_soz": "four",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q05-02",
+    "gun": "2027-08-05T19:30",
+    "metin": "Femi the mechanic was today; Femi is now Monday, same time. His own van refused to start, can you imagine. I bought fuel for the neighbour's gen, ₦12,000, just to keep the freezer alive. The kitchen inspection is next Tuesday, quarter to eleven, and on Friday the thirteenth I'm seeing the bank about the loan, two o'clock. August has decided to show me pepper.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Femi Balogun",
+       "tur": "kisi",
+       "yazilis": [
+        "Femi the mechanic",
+        "Femi"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "kitchen inspection",
+       "kiminle": [],
+       "gun": "2027-08-10",
+       "saat": "10:45",
+       "saat_soz": "quarter to eleven",
+       "durum": "olacak"
+      },
+      {
+       "ne": "bank loan meeting",
+       "kiminle": [],
+       "gun": "2027-08-13",
+       "saat": "14:00",
+       "saat_soz": "two o'clock",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 12000,
+       "birim": "NGN",
+       "soz": "₦12,000"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q05-01",
+       "ne": "generator repair",
+       "sonuc": "ertelendi",
+       "gun": "2027-08-09",
+       "saat": "09:00"
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q05-03",
+    "gun": "2027-08-07T22:15",
+    "metin": "Tasting is done, thank God. Segun's mother ate two plates and asked for a takeaway, so Bukola can breathe. The only person that complained was Segun's aunty, Aunty Dupe. Aunty Dolapo! All evening I was calling her Dupe and she just kept looking at me. The dress fitting is Saturday the fourteenth, 11.30, me and Bukola. After this week I will need a bigger size.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Segun Alabi",
+       "tur": "kisi",
+       "yazilis": [
+        "Segun's"
+       ]
+      },
+      {
+       "ad": "Bukola Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukola"
+       ]
+      },
+      {
+       "ad": "Dolapo",
+       "tur": "kisi",
+       "yazilis": [
+        "Aunty Dolapo"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "Dolapo",
+       "b": "Segun Alabi",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "dress fitting",
+       "kiminle": [
+        "Bukola Adeyinka"
+       ],
+       "gun": "2027-08-14",
+       "saat": "11:30",
+       "saat_soz": "11.30",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q05-01",
+       "ne": "food tasting",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Dupe",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q05-04",
+    "gun": "2027-08-09T20:10",
+    "metin": "Chief Okonta buried his wife for the insurance, and tonight she walked into his birthday party in a red dress. The man fell inside the cake! I screamed till Bukunmi ran in. We can even watch film because we have light: Femi came this morning, changed one small part, fifteen thousand five hundred naira, and the gen is humming. For tomorrow's inspection I've scrubbed those walls twice.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Bukunmi Osho",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukunmi"
+       ]
+      },
+      {
+       "ad": "Femi Balogun",
+       "tur": "kisi",
+       "yazilis": [
+        "Femi"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 15500,
+       "birim": "NGN",
+       "soz": "fifteen thousand five hundred naira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q05-01",
+       "ne": "generator repair",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Chief Okonta",
+       "neden": "kurgu"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q05-02",
+       "ne": "kitchen inspection",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q05-05",
+    "gun": "2027-08-10T18:40",
+    "metin": "I told Bukunmi the inspector saw one lizard, shouted, cancelled the inspection and ran back to his car. She sat down on the floor! I was only playing. The man came, opened the fridge, checked the drains, signed my paper and carried two meat pies away. On the eighteenth I'm cooking lunch for 80 people at a law office, food must land by twelve noon. And Sunday the twenty-second, five o'clock, I'm singing with the Grace Assembly choir, their anniversary.",
+    "zorluk": [
+     "kurgu",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Bukunmi Osho",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukunmi"
+       ]
+      },
+      {
+       "ad": "Grace Assembly Choir",
+       "tur": "topluluk",
+       "yazilis": [
+        "Grace Assembly choir"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Grace Assembly Choir",
+       "tur": "uyelik",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "law office lunch",
+       "kiminle": [],
+       "gun": "2027-08-18",
+       "saat": "12:00",
+       "saat_soz": "twelve noon",
+       "durum": "olacak"
+      },
+      {
+       "ne": "choir anniversary",
+       "kiminle": [],
+       "gun": "2027-08-22",
+       "saat": "17:00",
+       "saat_soz": "five o'clock",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q05-02",
+       "ne": "kitchen inspection",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q05-02",
+       "ne": "kitchen inspection",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q05-06",
+    "gun": "2027-08-13T17:00",
+    "metin": "I wore my good shoes for nothing. The bank manager has travelled, so my loan meeting is now on the twentieth. Let me look at my palm, because I wrote it there at the gate. Twenty-third. Monday the twenty-third, still two o'clock. I'm asking these people for ₦800,000 and I can't even hold a date in my head. Bukunmi says next time I should write it on my forehead.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Bukunmi Osho",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukunmi"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 800000,
+       "birim": "NGN",
+       "soz": "₦800,000"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q05-02",
+       "ne": "bank loan meeting",
+       "sonuc": "ertelendi",
+       "gun": "2027-08-23",
+       "saat": "14:00"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "bank loan meeting",
+       "kiminle": [],
+       "gun": "2027-08-20",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q05-07",
+    "gun": "2027-08-16T21:20",
+    "metin": "\"Fitting done!\" I typed it in the family group and everybody clapped. Which fitting? The tailor had not even cut the cloth. We stood there looking at three yards of lace and went home. Bukola has collected her money back and she's buying ready-made, so no more fitting for anybody. There's a shop she likes at Dugbe. Mokola, I mean, near the stadium. I'm too tired to be annoyed.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Bukola Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukola"
+       ]
+      },
+      {
+       "ad": "Mokola",
+       "tur": "yer",
+       "yazilis": [
+        "Mokola"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q05-03",
+       "ne": "dress fitting",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q05-03",
+       "ne": "dress fitting",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "varlik",
+       "ad": "Dugbe",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q05-08",
+    "gun": "2027-08-19T20:00",
+    "metin": "Eighty plates went out yesterday and eighty came back empty. One lawyer asked if I'm married. They paid on the spot, two hundred and forty thousand naira, and Bukunmi slept in the van with her apron on. On Saturday I'm collecting my brother Femi from the airport, 6.15 in the evening. He eats like three lawyers, so I've already hidden the good meat.",
+    "zorluk": [
+     "guncelle",
+     "para",
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Bukunmi Osho",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukunmi"
+       ]
+      },
+      {
+       "ad": "Femi Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Femi"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Femi Adeyinka",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "airport pickup",
+       "kiminle": [
+        "Femi Adeyinka"
+       ],
+       "gun": "2027-08-21",
+       "saat": "18:15",
+       "saat_soz": "6.15 in the evening",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 240000,
+       "birim": "NGN",
+       "soz": "two hundred and forty thousand naira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q05-05",
+       "ne": "law office lunch",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q05-09",
+    "gun": "2027-08-22T22:00",
+    "metin": "My brother Femi was landing Saturday, now he's landing Tuesday, still 6.15 in the evening, and still my job to fetch him. Airline people. This afternoon I dozed off and saw the choir in foil paper; we opened our mouths and only generator noise came out, so Pastor moved the anniversary to Christmas. I woke up sweating. The real one was today at five, we sang, and the whole church stood up.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Femi Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Femi"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Femi Adeyinka",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q05-08",
+       "ne": "airport pickup",
+       "sonuc": "ertelendi",
+       "gun": "2027-08-24",
+       "saat": "18:15"
+      },
+      {
+       "kayit": "Q05-05",
+       "ne": "choir anniversary",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q05-05",
+       "ne": "choir anniversary",
+       "sonuc": "ertelendi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q05-10",
+    "gun": "2027-08-25T19:45",
+    "metin": "On Monday the bank people sat with me for 40 minutes, and they want two more papers before they decide anything. As for the airport, I never went. My brother Femi landed early, took a taxi, and was already eating my egusi while I was still looking for the car key. Bukola is laughing at me. The generator is behaving, touch wood, and the good meat is finished.",
+    "zorluk": [
+     "guncelle",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Femi Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Femi"
+       ]
+      },
+      {
+       "ad": "Bukola Adeyinka",
+       "tur": "kisi",
+       "yazilis": [
+        "Bukola"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Femi Adeyinka",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q05-02",
+       "ne": "bank loan meeting",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q05-08",
+       "ne": "airport pickup",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q06",
+  "dil": "en",
+  "anlatan": "Morag Petrie",
+  "yer": "Dundee, United Kingdom",
+  "kim": "altmış dört yaşında okul hademesi, bu ay emekli oluyor, kalçası ağrıyor, pırasa yetiştiriyor",
+  "bilinen": [
+   {
+    "ad": "Callum Petrie",
+    "tur": "kisi",
+    "kim": "oğlun"
+   },
+   {
+    "ad": "Colin Reid",
+    "tur": "kisi",
+    "kim": "yan komşun, pırasada rakibin"
+   },
+   {
+    "ad": "Isla Petrie",
+    "tur": "kisi",
+    "kim": "torunun"
+   },
+   {
+    "ad": "Sheila Duthie",
+    "tur": "kisi",
+    "kim": "okulun müdürü"
+   },
+   {
+    "ad": "Sheila Morton",
+    "tur": "kisi",
+    "kim": "kız kardeşin"
+   },
+   {
+    "ad": "Craigmore Primary",
+    "tur": "okul",
+    "kim": "hademelik yaptığın okul"
+   },
+   {
+    "ad": "Tayside Gardeners",
+    "tur": "topluluk",
+    "kim": "üye olduğun bahçeciler kulübü"
+   },
+   {
+    "ad": "Inverness",
+    "tur": "yer",
+    "kim": "kız kardeşinin yaşadığı şehir"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q06-01",
+    "gun": "2027-09-06T19:10",
+    "metin": "Right. The X-ray on my hip is Thursday, twenty past nine, up at the hospital. The man's coming to mend the boiler on Friday at half five, so he says. Colin next door will let him in if I'm stuck. This is my last month working at Craigmore Primary, and there are 41 keys to hand back. I've counted them twice, and got two different answers.",
+    "zorluk": [
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Colin Reid",
+       "tur": "kisi",
+       "yazilis": [
+        "Colin"
+       ]
+      },
+      {
+       "ad": "Craigmore Primary",
+       "tur": "okul",
+       "yazilis": [
+        "Craigmore Primary"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Craigmore Primary",
+       "tur": "is",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "hip X-ray",
+       "kiminle": [],
+       "gun": "2027-09-09",
+       "saat": "09:20",
+       "saat_soz": "twenty past nine",
+       "durum": "olacak"
+      },
+      {
+       "ne": "boiler repair",
+       "kiminle": [],
+       "gun": "2027-09-10",
+       "saat": "17:30",
+       "saat_soz": "half five",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q06-02",
+    "gun": "2027-09-09T18:00",
+    "metin": "Been and had my X-ray, in and out in ten minutes. The lassie on the machine was from Arbroath. Montrose, rather, she told me all about the seals. On Wednesday I'm at the solicitor's to sign my will, 11.15. And the eighteenth, the Saturday, is the vegetable show, my leeks against Colin's. He's been out there at night with a torch, measuring.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Montrose",
+       "tur": "yer",
+       "yazilis": [
+        "Montrose"
+       ]
+      },
+      {
+       "ad": "Colin Reid",
+       "tur": "kisi",
+       "yazilis": [
+        "Colin's"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "will signing",
+       "kiminle": [],
+       "gun": "2027-09-15",
+       "saat": "11:15",
+       "saat_soz": "11.15",
+       "durum": "olacak"
+      },
+      {
+       "ne": "vegetable show",
+       "kiminle": [
+        "Colin Reid"
+       ],
+       "gun": "2027-09-18",
+       "saat": null,
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q06-01",
+       "ne": "hip X-ray",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Arbroath",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q06-03",
+    "gun": "2027-09-11T20:30",
+    "metin": "Boiler's mended, I told Callum, very pleased with myself. Then I went to run the bath. Stone cold. So it isn't mended at all; the man had only put the cover back on, he hasn't got the valve. He'll do the job on Tuesday, half five again. £65 just for looking! And the hip doctor wants me on the twenty-second, ten to three, to go through the pictures.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Callum Petrie",
+       "tur": "kisi",
+       "yazilis": [
+        "Callum"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "hip results appointment",
+       "kiminle": [],
+       "gun": "2027-09-22",
+       "saat": "14:50",
+       "saat_soz": "ten to three",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 65,
+       "birim": "GBP",
+       "soz": "£65"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q06-01",
+       "ne": "boiler repair",
+       "sonuc": "ertelendi",
+       "gun": "2027-09-14",
+       "saat": "17:30"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q06-01",
+       "ne": "boiler repair",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q06-04",
+    "gun": "2027-09-15T16:45",
+    "metin": "The solicitor and I had said Wednesday; we're saying Monday now, quarter past eleven still, her wee boy's got chickenpox. No matter. I'm sitting here in my vest, because the man came last night with his valve and I've radiators you could fry an egg on. My retirement do is Friday the twenty-fourth, seven o'clock, at the bowling club. Sheila Duthie's giving the speech, God help us all.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Sheila Duthie",
+       "tur": "kisi",
+       "yazilis": [
+        "Sheila Duthie's"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "retirement do",
+       "kiminle": [
+        "Sheila Duthie"
+       ],
+       "gun": "2027-09-24",
+       "saat": "19:00",
+       "saat_soz": "seven o'clock",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q06-02",
+       "ne": "will signing",
+       "sonuc": "ertelendi",
+       "gun": "2027-09-20",
+       "saat": "11:15"
+      },
+      {
+       "kayit": "Q06-01",
+       "ne": "boiler repair",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q06-05",
+    "gun": "2027-09-18T21:00",
+    "metin": "I had it all worked out in the bath. Brass band, red rosette, my leeks carried round the hall on a cushion, the judge in tears and Colin taken away by ambulance. Then I got out of the bath. The show was this afternoon and I came fourth. Out of five. Colin was second, and he's had the decency to say nothing, though I can hear him whistling through the wall.",
+    "zorluk": [
+     "kurgu",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Colin Reid",
+       "tur": "kisi",
+       "yazilis": [
+        "Colin"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q06-02",
+       "ne": "vegetable show",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "rosette ceremony",
+       "kiminle": [
+        "Colin"
+       ],
+       "gun": null,
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q06-06",
+    "gun": "2027-09-20T19:20",
+    "metin": "There was a play on the radio: old Agnes Trott leaves everything to her parrot, and the lawyer drops down dead before she can sign. No will, parrot out on the street. I heard it in the car park five minutes after signing my own, would you believe. Sunday's my granddaughter Isla's swimming gala, half one. And on Tuesday the twenty-eighth I'm on the 10.38 train to Inverness, to my sister Sheila's house.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Isla Petrie",
+       "tur": "kisi",
+       "yazilis": [
+        "Isla's"
+       ]
+      },
+      {
+       "ad": "Inverness",
+       "tur": "yer",
+       "yazilis": [
+        "Inverness"
+       ]
+      },
+      {
+       "ad": "Sheila Morton",
+       "tur": "kisi",
+       "yazilis": [
+        "Sheila's"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Isla Petrie",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      },
+      {
+       "a": "ben",
+       "b": "Sheila Morton",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      },
+      {
+       "a": "Sheila Morton",
+       "b": "Inverness",
+       "tur": "yasam",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "swimming gala",
+       "kiminle": [
+        "Isla Petrie"
+       ],
+       "gun": "2027-09-26",
+       "saat": "13:30",
+       "saat_soz": "half one",
+       "durum": "olacak"
+      },
+      {
+       "ne": "train to Inverness",
+       "kiminle": [
+        "Sheila Morton"
+       ],
+       "gun": "2027-09-28",
+       "saat": "10:38",
+       "saat_soz": "10.38",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q06-02",
+       "ne": "will signing",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Agnes Trott",
+       "neden": "kurgu"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q06-02",
+       "ne": "will signing",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q06-07",
+    "gun": "2027-09-23T18:50",
+    "metin": "They never saw me yesterday about the hip, the doctor was off sick, so it's been put back. First of October, that's what I've been telling folk, and I've been telling them wrong all day. It's the Monday, the fourth, ten to three, same as before. For tomorrow night's do I've ironed the good blouse, and I've not a notion what to say to them. Four sentences would be plenty.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q06-03",
+       "ne": "hip results appointment",
+       "sonuc": "ertelendi",
+       "gun": "2027-10-04",
+       "saat": "14:50"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "hip results appointment",
+       "kiminle": [],
+       "gun": "2027-10-01",
+       "neden": "duzeltme"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q06-04",
+       "ne": "retirement do",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q06-08",
+    "gun": "2027-09-25T11:00",
+    "metin": "The bowling club had burned down, so there was no do, just everybody in the car park holding wet sandwiches, and Sheila Duthie locking me in a cupboard with my own keys. Then I woke up and saw the flowers in the sink. The do was last night and it was grand. Callum danced. I managed three sentences. They gave me a garden bench and two hundred pounds, I'm not joking.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Sheila Duthie",
+       "tur": "kisi",
+       "yazilis": [
+        "Sheila Duthie"
+       ]
+      },
+      {
+       "ad": "Callum Petrie",
+       "tur": "kisi",
+       "yazilis": [
+        "Callum"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 200,
+       "birim": "GBP",
+       "soz": "two hundred pounds"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q06-04",
+       "ne": "retirement do",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q06-04",
+       "ne": "retirement do",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q06-09",
+    "gun": "2027-09-29T20:00",
+    "metin": "No Inverness for me. The trains were off yesterday with the strike, so I took the refund, £38, and that's the end of that. My sister Sheila's in a huff. Isla's gala never happened either; somebody was sick in the pool and they called the whole thing off for the year. So that's two bags packed and two bags unpacked. Colin brought soup round. It was leek, naturally.",
+    "zorluk": [
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Inverness",
+       "tur": "yer",
+       "yazilis": [
+        "Inverness"
+       ]
+      },
+      {
+       "ad": "Sheila Morton",
+       "tur": "kisi",
+       "yazilis": [
+        "Sheila's"
+       ]
+      },
+      {
+       "ad": "Isla Petrie",
+       "tur": "kisi",
+       "yazilis": [
+        "Isla's"
+       ]
+      },
+      {
+       "ad": "Colin Reid",
+       "tur": "kisi",
+       "yazilis": [
+        "Colin"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Sheila Morton",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 38,
+       "birim": "GBP",
+       "soz": "£38"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q06-06",
+       "ne": "train to Inverness",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q06-06",
+       "ne": "swimming gala",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q06-10",
+    "gun": "2027-10-05T17:30",
+    "metin": "Well, that's the hip doctor seen. She turned the screen round and showed me yesterday, bone on bone, it looked like the inside of a teapot. A new one by spring, she thinks, but nothing's booked. Colin drove me and talked the whole road about manure. The mornings are awful quiet with no bell to ring. I walked past Craigmore at 8.50 and stood at the gate like a daft pigeon.",
+    "zorluk": [
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Colin Reid",
+       "tur": "kisi",
+       "yazilis": [
+        "Colin"
+       ]
+      },
+      {
+       "ad": "Craigmore Primary",
+       "tur": "okul",
+       "yazilis": [
+        "Craigmore"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q06-03",
+       "ne": "hip results appointment",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q07",
+  "dil": "karisik",
+  "anlatan": "Cem Ötüken",
+  "yer": "İstanbul, Türkiye",
+  "kim": "yirmi yedi yaşında, oyun stüdyosunda ses tasarımcısı, grupta bas çalıyor, kulağı çınlıyor",
+  "bilinen": [
+   {
+    "ad": "Alara Yener",
+    "tur": "kisi",
+    "kim": "stüdyodaki yapımcın"
+   },
+   {
+    "ad": "Kaan Demirtaş",
+    "tur": "kisi",
+    "kim": "stüdyonun kurucusu, patronun"
+   },
+   {
+    "ad": "Arda Kutlu",
+    "tur": "kisi",
+    "kim": "grubun davulcusu"
+   },
+   {
+    "ad": "Ada Selvi",
+    "tur": "kisi",
+    "kim": "sevgilin"
+   },
+   {
+    "ad": "Mert Ötüken",
+    "tur": "kisi",
+    "kim": "ağabeyin"
+   },
+   {
+    "ad": "Pikselhane",
+    "tur": "is",
+    "kim": "çalıştığın oyun stüdyosu"
+   },
+   {
+    "ad": "Gece Vardiyası",
+    "tur": "topluluk",
+    "kim": "çaldığın müzik grubu"
+   },
+   {
+    "ad": "Moda",
+    "tur": "yer",
+    "kim": "oturduğun semt"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q07-01",
+    "gun": "2027-10-04T23:20",
+    "metin": "Perşembe two thirty'de Alara'yla build review var, footstep'ler hâlâ ıslak çorap gibi. Saturday gecesi de gig, 21.45'te Gece Vardiyası'yla sahnedeyiz, Beşiktaş'ta. Beşiktaş ne ya, Moda'da, poster'ı ben yaptım bir de. Arda yeni pedal almış, four thousand lira vermiş, crazy. Kulağım da çınlıyor bu ara, let's not talk about it.",
+    "zorluk": [
+     "duzeltme",
+     "saat",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Alara Yener",
+       "tur": "kisi",
+       "yazilis": [
+        "Alara'yla"
+       ]
+      },
+      {
+       "ad": "Gece Vardiyası",
+       "tur": "topluluk",
+       "yazilis": [
+        "Gece Vardiyası'yla"
+       ]
+      },
+      {
+       "ad": "Moda",
+       "tur": "yer",
+       "yazilis": [
+        "Moda'da"
+       ]
+      },
+      {
+       "ad": "Arda Kutlu",
+       "tur": "kisi",
+       "yazilis": [
+        "Arda"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Gece Vardiyası",
+       "tur": "uyelik",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "build review",
+       "kiminle": [
+        "Alara Yener"
+       ],
+       "gun": "2027-10-07",
+       "saat": "14:30",
+       "saat_soz": "two thirty'de",
+       "durum": "olacak"
+      },
+      {
+       "ne": "gig",
+       "kiminle": [],
+       "gun": "2027-10-09",
+       "saat": "21:45",
+       "saat_soz": "21.45'te",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 4000,
+       "birim": "TRY",
+       "soz": "four thousand lira"
+      }
+     ],
+     "guncelle": [],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Beşiktaş",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q07-02",
+    "gun": "2027-10-07T20:40",
+    "metin": "Build review bitti, survived. Alara footstep'leri sevdi, reverb'e laf etti. Publisher'dan bir adam da dinledi, Jonas. LinkedIn'de bulamadım çünkü adamın adı Jannis, harika start. Çarşamba akşam altıda onunla one-on-one call'umuz var. Kulak için de hearing test aldım, Monday sabah 9.10'da. Ada zorla aldırdı, to be fair.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Alara Yener",
+       "tur": "kisi",
+       "yazilis": [
+        "Alara"
+       ]
+      },
+      {
+       "ad": "Jannis",
+       "tur": "kisi",
+       "yazilis": [
+        "Jannis"
+       ]
+      },
+      {
+       "ad": "Ada Selvi",
+       "tur": "kisi",
+       "yazilis": [
+        "Ada"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "publisher call",
+       "kiminle": [
+        "Jannis"
+       ],
+       "gun": "2027-10-13",
+       "saat": "18:00",
+       "saat_soz": "altıda",
+       "durum": "olacak"
+      },
+      {
+       "ne": "hearing test",
+       "kiminle": [],
+       "gun": "2027-10-11",
+       "saat": "09:10",
+       "saat_soz": "9.10'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q07-01",
+       "ne": "build review",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Jonas",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q07-03",
+    "gun": "2027-10-10T13:00",
+    "metin": "Dün gece üç encore yaptık, crowd bizi sahneden indirmedi, rüya gibiydi seriously. Arda'nın yeni pedalı ikinci şarkıda kırıldı, adam gerisini ayakkabısıyla çaldı. Cuma günü eleven'da landlord'la oturup kontratı konuşacağız, 35.000 lira istiyor, I said good luck. Sesim yok, kulağım full fuzz, ama değdi, totally.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Arda Kutlu",
+       "tur": "kisi",
+       "yazilis": [
+        "Arda'nın"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "kontrat görüşmesi",
+       "kiminle": [],
+       "gun": "2027-10-15",
+       "saat": "11:00",
+       "saat_soz": "eleven'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 35000,
+       "birim": "TRY",
+       "soz": "35.000 lira"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q07-01",
+       "ne": "gig",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q07-04",
+    "gun": "2027-10-11T21:00",
+    "metin": "Hearing test bu sabah yapılamadı, machine'in kablosu kopmuş. Çarşambaya kaldı. Dur, Wednesday publisher call'u, ikisini aynı kutuya yazmışım calendar'da; test Thursday, yine 9.10. Trailer mix'in deadline'ı da ayın yirmisi, end of day. Music stem'leri hâlâ gelmedi, Kaan 'today' diyor, onun today'i bir hafta sürüyor.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Kaan Demirtaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Kaan"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "trailer mix teslimi",
+       "kiminle": [],
+       "gun": "2027-10-20",
+       "saat": null,
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q07-02",
+       "ne": "hearing test",
+       "sonuc": "ertelendi",
+       "gun": "2027-10-14",
+       "saat": "09:10"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "hearing test",
+       "kiminle": [],
+       "gun": "2027-10-13",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q07-05",
+    "gun": "2027-10-13T23:50",
+    "metin": "Oyunda Bilge Hatun'la köyü kurtardım, sonra bir dragon evlat edindim, adını Fıstık koydum, şu an teaching him to fly. Call'dan çıkar çıkmaz başına oturdum; Jannis yarım saat anlattı, trailer'dan çok umutlular. Fıstık az önce ahırı yaktı. Yarınki hearing test için kulaklık takma demişlerdi, guess what's on my head.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Jannis",
+       "tur": "kisi",
+       "yazilis": [
+        "Jannis"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q07-02",
+       "ne": "publisher call",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Bilge Hatun",
+       "neden": "kurgu"
+      },
+      {
+       "tur": "varlik",
+       "ad": "Fıstık",
+       "neden": "kurgu"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q07-02",
+       "ne": "hearing test",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q07-06",
+    "gun": "2027-10-15T19:00",
+    "metin": "Landlord'la Friday eleven demiştik, Monday eleven oldu, adam Bodrum'da uçağı kaçırmış. Dün kulak testini de oldum, result fena değil, doktor sahnede earplug tak dedi. Perşembe 19.30'da Ada'yla tiyatroya gidiyoruz, gerçek insanlar, no pixels. Yirmi dört Ekim Sunday sabahı 7.55'te de Berlin'e uçuyorum, publisher'ın ofisine.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Bodrum",
+       "tur": "yer",
+       "yazilis": [
+        "Bodrum'da"
+       ]
+      },
+      {
+       "ad": "Ada Selvi",
+       "tur": "kisi",
+       "yazilis": [
+        "Ada'yla"
+       ]
+      },
+      {
+       "ad": "Berlin",
+       "tur": "yer",
+       "yazilis": [
+        "Berlin'e"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "tiyatro",
+       "kiminle": [
+        "Ada Selvi"
+       ],
+       "gun": "2027-10-21",
+       "saat": "19:30",
+       "saat_soz": "19.30'da",
+       "durum": "olacak"
+      },
+      {
+       "ne": "Berlin uçuşu",
+       "kiminle": [],
+       "gun": "2027-10-24",
+       "saat": "07:55",
+       "saat_soz": "7.55'te",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q07-03",
+       "ne": "kontrat görüşmesi",
+       "sonuc": "ertelendi",
+       "gun": "2027-10-18",
+       "saat": "11:00"
+      },
+      {
+       "kayit": "Q07-02",
+       "ne": "hearing test",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q07-07",
+    "gun": "2027-10-20T22:30",
+    "metin": "'Trailer mix gönderildi, done, herkese bira benden' yazdım group'a. Alara thirty seconds sonra: 'attachment nerede?' Export yüzde kırkta donmuş, ortada gönderilen bir şey yok. Kaan acıdı, deadline'ı Friday noon'a aldı. Pazartesi landlord'la da oturduk, otuz iki bin lirada anlaştık. At least bir işi doğru yaptım.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Alara Yener",
+       "tur": "kisi",
+       "yazilis": [
+        "Alara"
+       ]
+      },
+      {
+       "ad": "Kaan Demirtaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Kaan"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 32000,
+       "birim": "TRY",
+       "soz": "otuz iki bin lirada"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q07-04",
+       "ne": "trailer mix teslimi",
+       "sonuc": "ertelendi",
+       "gun": "2027-10-22",
+       "saat": "12:00"
+      },
+      {
+       "kayit": "Q07-03",
+       "ne": "kontrat görüşmesi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q07-04",
+       "ne": "trailer mix teslimi",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q07-08",
+    "gun": "2027-10-23T15:00",
+    "metin": "Trailer mix dün 11.30'da gitti, attachment'la birlikte, Alara heart bastı. Thursday tiyatro yattı, başrolün sesi gitmiş, oyunu kaldırdılar, theatre dokuz yüz lirayı refund etti. Ada üzüldü, ben secretly sevindim, gidip uyudum. Eleven hours, no alarm, new record. Kulak da biraz sustu, maybe tek ihtiyacı oymuş.",
+    "zorluk": [
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Alara Yener",
+       "tur": "kisi",
+       "yazilis": [
+        "Alara"
+       ]
+      },
+      {
+       "ad": "Ada Selvi",
+       "tur": "kisi",
+       "yazilis": [
+        "Ada"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 900,
+       "birim": "TRY",
+       "soz": "dokuz yüz lirayı"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q07-04",
+       "ne": "trailer mix teslimi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q07-06",
+       "ne": "tiyatro",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q07-09",
+    "gun": "2027-10-25T20:15",
+    "metin": "'Just landed!' yazıp eski bir Berlin fotosu koydum story'ye, Arda anında magnet istedi. Bro, koltuktayım. Dünkü uçuş fog yüzünden iptal oldu, şirket de trip'i komple sildi, her şeyi online yapacağız. Yalanı akşama kadar sürdürdüm, Arda'ya Kadıköy'den döner fotoğrafı bile attım. Çarşamba 16.20'de studio'da all-hands var, roadmap konuşulacak.",
+    "zorluk": [
+     "kurgu",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Berlin",
+       "tur": "yer",
+       "yazilis": [
+        "Berlin"
+       ]
+      },
+      {
+       "ad": "Arda Kutlu",
+       "tur": "kisi",
+       "yazilis": [
+        "Arda",
+        "Arda'ya"
+       ]
+      },
+      {
+       "ad": "Kadıköy",
+       "tur": "yer",
+       "yazilis": [
+        "Kadıköy'den"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "all-hands",
+       "kiminle": [],
+       "gun": "2027-10-27",
+       "saat": "16:20",
+       "saat_soz": "16.20'de",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q07-06",
+       "ne": "Berlin uçuşu",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q07-06",
+       "ne": "Berlin uçuşu",
+       "sonuc": "oldu",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q07-10",
+    "gun": "2027-10-28T10:40",
+    "metin": "All-hands'e toaster kılığında girmişim, Kaan beni görünce studio'yu Arda'ya satıyor, Arda da herkesi kick drum'a çeviriyor. Uyanınca güldüm, çünkü dünkü gerçek all-hands'te kimse gülmedi: bir saat roadmap, forty slides, March'a kadar doluyuz. Alara yeni level'ın bütün ambience'ını bana verdi, inanamıyorum, the whole thing.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Kaan Demirtaş",
+       "tur": "kisi",
+       "yazilis": [
+        "Kaan"
+       ]
+      },
+      {
+       "ad": "Arda Kutlu",
+       "tur": "kisi",
+       "yazilis": [
+        "Arda'ya",
+        "Arda"
+       ]
+      },
+      {
+       "ad": "Alara Yener",
+       "tur": "kisi",
+       "yazilis": [
+        "Alara"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q07-09",
+       "ne": "all-hands",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "studio'nun satışı",
+       "kiminle": [
+        "Kaan",
+        "Arda"
+       ],
+       "gun": null,
+       "neden": "kurgu"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "Q08",
+  "dil": "karisik",
+  "anlatan": "Nilgün Baxter",
+  "yer": "Melbourne, Australia",
+  "kim": "kırk dokuz yaşında çiçekçi, iki çocuk annesi, dükkânın kira sözleşmesi bitiyor",
+  "bilinen": [
+   {
+    "ad": "Greg Baxter",
+    "tur": "kisi",
+    "kim": "kocan"
+   },
+   {
+    "ad": "Greg Papas",
+    "tur": "kisi",
+    "kim": "van'ine bakan tamirci"
+   },
+   {
+    "ad": "Kaya Baxter",
+    "tur": "kisi",
+    "kim": "oğlun"
+   },
+   {
+    "ad": "Leyla Baxter",
+    "tur": "kisi",
+    "kim": "kızın"
+   },
+   {
+    "ad": "Leanne Croft",
+    "tur": "kisi",
+    "kim": "dükkândaki çalışanın"
+   },
+   {
+    "ad": "Nilgün Flowers",
+    "tur": "is",
+    "kim": "kendi çiçekçi dükkânın"
+   },
+   {
+    "ad": "Footscray Traders",
+    "tur": "topluluk",
+    "kim": "mahalledeki esnaf derneği"
+   },
+   {
+    "ad": "Footscray",
+    "tur": "yer",
+    "kim": "dükkânının olduğu semt"
+   }
+  ],
+  "kayitlar": [
+   {
+    "id": "Q08-01",
+    "gun": "2027-05-03T20:50",
+    "metin": "Wednesday sabah 8.30'da van'i Greg Papas'a bırakıyorum, frenler çığlık atıyor, literally. Cuma günü de ten fifty'de mammogram'ım var, iki senedir kaçtığım şey. Pazar Mother's Day market, sabah yedide stand'ı Leanne'le kuruyoruz, 300 buket hazırlamamız lazım. Kocam Greg 'ben de gelirim' dedi, we'll see.",
+    "zorluk": [
+     "saat",
+     "benzer_ad"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Greg Papas",
+       "tur": "kisi",
+       "yazilis": [
+        "Greg Papas'a"
+       ]
+      },
+      {
+       "ad": "Leanne Croft",
+       "tur": "kisi",
+       "yazilis": [
+        "Leanne'le"
+       ]
+      },
+      {
+       "ad": "Greg Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Greg"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Greg Baxter",
+       "tur": "sevgili",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "van servisi",
+       "kiminle": [
+        "Greg Papas"
+       ],
+       "gun": "2027-05-05",
+       "saat": "08:30",
+       "saat_soz": "8.30'da",
+       "durum": "olacak"
+      },
+      {
+       "ne": "mammogram",
+       "kiminle": [],
+       "gun": "2027-05-07",
+       "saat": "10:50",
+       "saat_soz": "ten fifty'de",
+       "durum": "olacak"
+      },
+      {
+       "ne": "Mother's Day market",
+       "kiminle": [
+        "Leanne Croft"
+       ],
+       "gun": "2027-05-09",
+       "saat": "07:00",
+       "saat_soz": "yedide",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q08-02",
+    "gun": "2027-05-05T19:00",
+    "metin": "Van bugün gidecekti, pazartesi gidiyor, yine eight thirty; Greg Papas'ın lift'i bozulmuş, adam altından zor çıkmış. Till then frenler şarkı söylemeye devam. Salı günü üçte de landlord'la lease imzalıyoruz, five years, haftalığı 950 dollars. Elim titreyecek, I know. Kocam 'negotiate et' diyor, kendisi markette domates bile seçemez.",
+    "zorluk": [
+     "gercek",
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Greg Papas",
+       "tur": "kisi",
+       "yazilis": [
+        "Greg Papas'ın"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "lease imzası",
+       "kiminle": [],
+       "gun": "2027-05-11",
+       "saat": "15:00",
+       "saat_soz": "üçte",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 950,
+       "birim": "AUD",
+       "soz": "950 dollars"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q08-01",
+       "ne": "van servisi",
+       "sonuc": "ertelendi",
+       "gun": "2027-05-10",
+       "saat": "08:30"
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q08-03",
+    "gun": "2027-05-07T17:30",
+    "metin": "Mammogram'ı oldum, done, iki dakika sürdü, iki senedir bunun için mi kaçmışım? Clinic'i taşımışlar, Sunshine'a. St Albans'a, pardon, hepsi aynı train line. Result by post gelecek. Kaya'nın parent-teacher interview'u da next Thursday, 17.40'ta, Kaya da benimle giriyor. Bütün hafta bana suspiciously nazik davrandı, kesin bir şey var.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "St Albans",
+       "tur": "yer",
+       "yazilis": [
+        "St Albans'a"
+       ]
+      },
+      {
+       "ad": "Kaya Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Kaya'nın",
+        "Kaya"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "parent-teacher interview",
+       "kiminle": [
+        "Kaya Baxter"
+       ],
+       "gun": "2027-05-13",
+       "saat": "17:40",
+       "saat_soz": "17.40'ta",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q08-01",
+       "ne": "mammogram",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Sunshine",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q08-04",
+    "gun": "2027-05-09T21:15",
+    "metin": "Üç yüz buketin hepsi gitti, by eleven o'clock masada bir tek kurdele kaldı! Leanne ağladı, happy tears. Cash box'ta two thousand seven hundred dollars saydık. Kocam da geldi, bütün sabah kahve taşıdı, credit where it's due. Leyla'nın netball final'i ayın otuzunda, Sunday, sabah 9.15'te, front row'dayım. Şimdi ayaklarım duvarda, nobody talk to me.",
+    "zorluk": [
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Leanne Croft",
+       "tur": "kisi",
+       "yazilis": [
+        "Leanne"
+       ]
+      },
+      {
+       "ad": "Leyla Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Leyla'nın"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "netball final'i",
+       "kiminle": [
+        "Leyla Baxter"
+       ],
+       "gun": "2027-05-30",
+       "saat": "09:15",
+       "saat_soz": "9.15'te",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 2700,
+       "birim": "AUD",
+       "soz": "two thousand seven hundred dollars"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q08-01",
+       "ne": "Mother's Day market",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q08-05",
+    "gun": "2027-05-11T20:30",
+    "metin": "Lease'i imzaladık, five more years, çocuklar pasta bile aldı! İmzaladık derken, kâğıtta bir tek benim adım var; landlord'un lawyer'ı bir maddeye takıldı, adam imza atmadan kalktı. So ortada lease yok henüz. Haftaya çarşamba aynı saatte tekrar oturuyoruz. Good news: van dün gitti geldi, frenler sessiz, Greg Papas 400 dollars aldı, worth every cent.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "para"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Greg Papas",
+       "tur": "kisi",
+       "yazilis": [
+        "Greg Papas"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 400,
+       "birim": "AUD",
+       "soz": "400 dollars"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q08-02",
+       "ne": "lease imzası",
+       "sonuc": "ertelendi",
+       "gun": "2027-05-19",
+       "saat": "15:00"
+      },
+      {
+       "kayit": "Q08-01",
+       "ne": "van servisi",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q08-02",
+       "ne": "lease imzası",
+       "sonuc": "oldu",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q08-06",
+    "gun": "2027-05-13T21:40",
+    "metin": "Kaya bütün yol 'Mum, interview cancelled, teacher Peru'ya taşınmış, email geldi' dedi durdu. Email falan yok tabii, uyduruyor. Girdik, ten minutes oturduk, maths'ten A alıyormuş, çocuk utandı resmen. Monday 18.30'da Footscray Traders toplantısı var, sunumu ben yapacağım. Ayın yirmi ikisinde, Saturday, on ikide de wedding flowers'ı Werribee'ye teslim ediyoruz.",
+    "zorluk": [
+     "kurgu",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Kaya Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Kaya"
+       ]
+      },
+      {
+       "ad": "Peru",
+       "tur": "yer",
+       "yazilis": [
+        "Peru'ya"
+       ]
+      },
+      {
+       "ad": "Footscray Traders",
+       "tur": "topluluk",
+       "yazilis": [
+        "Footscray Traders"
+       ]
+      },
+      {
+       "ad": "Werribee",
+       "tur": "yer",
+       "yazilis": [
+        "Werribee'ye"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Kaya Baxter",
+       "tur": "aile",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "Traders toplantısı",
+       "kiminle": [],
+       "gun": "2027-05-17",
+       "saat": "18:30",
+       "saat_soz": "18.30'da",
+       "durum": "olacak"
+      },
+      {
+       "ne": "wedding flowers teslimi",
+       "kiminle": [],
+       "gun": "2027-05-22",
+       "saat": "12:00",
+       "saat_soz": "on ikide",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q08-03",
+       "ne": "parent-teacher interview",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q08-03",
+       "ne": "parent-teacher interview",
+       "sonuc": "olmadi",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q08-07",
+    "gun": "2027-05-17T22:00",
+    "metin": "Inspector Dunmore katili freezer'da buldu, adam alibi olsun diye kendini dondurmuş, who writes this stuff? Leyla'yla battaniye altındayız. Traders'taki sunumdan yeni geldim, ten slides, iki soru, bir soğuk çay. Dunmore şimdi de kendi karısından şüpheleniyor. Çarşambaki lease için lawyer'dan hâlâ ses yok, telefonu yastığın altına koydum.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Leyla Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Leyla'yla"
+       ]
+      },
+      {
+       "ad": "Footscray Traders",
+       "tur": "topluluk",
+       "yazilis": [
+        "Traders'taki"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q08-06",
+       "ne": "Traders toplantısı",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "varlik",
+       "ad": "Inspector Dunmore",
+       "neden": "kurgu"
+      },
+      {
+       "tur": "sonuc",
+       "kayit": "Q08-02",
+       "ne": "lease imzası",
+       "sonuc": "oldu",
+       "neden": "belirsiz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q08-08",
+    "gun": "2027-05-21T18:45",
+    "metin": "Wednesday lease bitti, this time kâğıtta iki imza var, fotoğrafını bile çektim. Yarınki wedding flowers kaldı ama, damat ayağını kırmış, düğünü June five'a atmışlar. June five dedim, Leanne roses'ı twelve'e sipariş etmiş; gelinin mesajında da twelve, Saturday, so twelve June, saat yine öğlen on iki. Perşembe 19.30'da Greg'le anniversary dinner, yirmi üç yıllık evliyiz.",
+    "zorluk": [
+     "duzeltme",
+     "guncelle",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Leanne Croft",
+       "tur": "kisi",
+       "yazilis": [
+        "Leanne"
+       ]
+      },
+      {
+       "ad": "Greg Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Greg'le"
+       ]
+      }
+     ],
+     "bag": [
+      {
+       "a": "ben",
+       "b": "Greg Baxter",
+       "tur": "sevgili",
+       "zaman": "simdi",
+       "kip": "gercek"
+      }
+     ],
+     "gun_isi": [
+      {
+       "ne": "anniversary dinner",
+       "kiminle": [
+        "Greg Baxter"
+       ],
+       "gun": "2027-05-27",
+       "saat": "19:30",
+       "saat_soz": "19.30'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q08-02",
+       "ne": "lease imzası",
+       "sonuc": "oldu",
+       "gun": null,
+       "saat": null
+      },
+      {
+       "kayit": "Q08-06",
+       "ne": "wedding flowers teslimi",
+       "sonuc": "ertelendi",
+       "gun": "2027-06-12",
+       "saat": "12:00"
+      }
+     ],
+     "yok": [
+      {
+       "tur": "gun_isi",
+       "ne": "wedding flowers teslimi",
+       "kiminle": [],
+       "gun": "2027-06-05",
+       "neden": "duzeltme"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q08-09",
+    "gun": "2027-05-28T19:20",
+    "metin": "Dünkü anniversary dinner olmadı, kocamın ateşi otuz dokuza çıktı, table'ı iptal ettim, yatakta hazır çorba, very romantic. Wholesale prices yine uçmuş, roses'ın demeti eighteen dollars. Leanne 'tulips alalım' diyor, haklı. Salı günü 14.10'da optometrist'e gidiyorum, receipts'leri kol boyu uzaktan okuyorum artık, it's official.",
+    "zorluk": [
+     "guncelle",
+     "para",
+     "saat"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Leanne Croft",
+       "tur": "kisi",
+       "yazilis": [
+        "Leanne"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [
+      {
+       "ne": "optometrist randevusu",
+       "kiminle": [],
+       "gun": "2027-06-01",
+       "saat": "14:10",
+       "saat_soz": "14.10'da",
+       "durum": "olacak"
+      }
+     ],
+     "sure": [],
+     "tutar": [
+      {
+       "miktar": 18,
+       "birim": "AUD",
+       "soz": "eighteen dollars"
+      }
+     ],
+     "guncelle": [
+      {
+       "kayit": "Q08-08",
+       "ne": "anniversary dinner",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": []
+    }
+   },
+   {
+    "id": "Q08-10",
+    "gun": "2027-05-31T20:00",
+    "metin": "Leyla final'de forty goal attı, kupa helikopterle indi, ben de nedense referee'yim, elimde buket, düdük yok. Gülerek uyandım bu sabah. Gerçekte dün o final oynanmadı ki: court göl olmuş, league iptal etti, kupayı iki takıma yarı yarıya verdiler, şaka gibi. Leyla 'yarım kupa ne demek' diye soruyor. Valid question, canım.",
+    "zorluk": [
+     "kurgu",
+     "gercek",
+     "guncelle"
+    ],
+    "etiket": {
+     "varlik": [
+      {
+       "ad": "Leyla Baxter",
+       "tur": "kisi",
+       "yazilis": [
+        "Leyla"
+       ]
+      }
+     ],
+     "bag": [],
+     "gun_isi": [],
+     "sure": [],
+     "tutar": [],
+     "guncelle": [
+      {
+       "kayit": "Q08-04",
+       "ne": "netball final'i",
+       "sonuc": "olmadi",
+       "gun": null,
+       "saat": null
+      }
+     ],
+     "yok": [
+      {
+       "tur": "sonuc",
+       "kayit": "Q08-04",
+       "ne": "netball final'i",
+       "sonuc": "oldu",
+       "neden": "kurgu"
+      }
+     ]
+    }
+   }
+  ]
+ }
+]
