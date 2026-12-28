@@ -19,7 +19,7 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Başkaları ne yaşadı? | `Numbers.tsx`, `crossroads.ts` | `research/` sayıları, gerçek insanlar | `crossroads`, `yol` |
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
 | Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, bağlar | `place`, `dashboard` |
-| Günlük, takvim, hedefler | `Diary.tsx`, `agenda.ts`, `when.ts` | okuyucunun buldukları | `agenda` |
+| Günlük, takvim, hedefler, projeler | `Diary.tsx`, `Filled.tsx`, `agenda.ts`, `leg.ts` (gidiş ve dönüş), `when.ts`; okuyan: `api/dashboard/plans.ts` | okuyucunun buldukları; adı olmasa da haftalar süren iş Projeler'de durur (C177) | `agenda`, `yolculuk` |
 | Açıklanması gerekenler | `asks.ts`, `hinges.ts` (`owed`), `value.ts` | hepsini okuyanın eksik bulduğu; günü gelen ucu açık iş düğmeyle sorulur (C175) | `gunu`, `past`, `deger` |
 | Forenod'a sor | `Ask.tsx`, `answered.ts`; okuyan: `api/dashboard/answer.ts`; okuyucu yoksa `told.ts`, `recall.ts` | bütün anlatılanlar ve takvim; cevap hep kendi cümlesine dayanır (C175) | `sorulan`, `told`, `recall` |
 | Şirket | `Firm.tsx`, `mates.ts`, `lib/desk/company.ts` | herkesin kendi bastığı düğme | `company` |
@@ -75,4 +75,5 @@ Bunun için yazılan 200 kapalı kayıtta gerileme görülmedi: canlıdaki sür�
 - "Vaktin yetmiyor", "Dışarıda değişen" ve "Taşınma" yalnız uydurma günlüklerle ölçüldü.
 - Dünyam'daki aylar gerçek insanda sınanmadı (C174). Beş uydurma kişiyle denendi, gözle okundu.
 - "Forenod'a sor" 48 soruyla, dokuz uydurma kişide denendi (C175); kapalı sınav değil.
+- Projeler ve yolculuklar yalnız uydurma metinlerle denendi (C177). Projeler bundan sonra anlatılanlardan çıkar; eski sayfalar yeniden okunmaz. Okuyucu arada bir dönüşü kaçırıyor.
 - İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.

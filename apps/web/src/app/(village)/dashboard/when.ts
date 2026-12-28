@@ -28,7 +28,7 @@ export function when(said: string, from: number, back = false): When | undefined
     if (!y && full[1] === 1 && n === 29) while (!reach(1, 29, of)) of += ago ? -1 : 1; if (reach(full[1], n, of)) day = on(full[1], n, of); else { day = on(full[1], 1, of); sure = false; } }
   else if ((m = has(t, `ayin (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) day = ofMonth(value(m[1]));
   // "Yirmi dokuzuna attılar": with that ending it is a day of the month, where "dokuza" is an hour. A weekday beside it has to be that day's own.
-  else if ((m = has(t, `(\\d{1,2}|(?:on|yirmi)(?: ?${WORD})?|otuz(?: ?bir)?)(?:s?[iu]n)(?:[ae]|[dt][ae]n?)`)) && value(m[1]) > 4 && value(m[1]) < 32 && (!name || ofMonth(value(m[1])).getDay() === name[1])) day = ofMonth(value(m[1]));
+  else if ((m = has(t, `(\\d{1,2}|(?:on|yirmi)(?: ?${WORD})?|otuz(?: ?bir)?)(?:s?[iu]n)(?:[ae]|[dt][ae]n?)`) ?? /* "Sekizinde dönüyorum" is the eighth as well; "ikisinde" may be both of them, unless it is all that was said of the time (C177). */ has(t, '(bes|alti|yedi|sekiz|dokuz)(?:s?[iu]n)(?:[dt][ae]n?)') ?? /^ (bir|iki|uc|dord)(?:s?[iu]n)(?:[dt][ae]n?) $/.exec(t)) && (value(m[1]) > 4 || m[0] === t) && value(m[1]) < 32 && (!name || ofMonth(value(m[1])).getDay() === name[1])) day = ofMonth(value(m[1]));
   else if (has(t, 'ay(?:in)? sonu\\w*')) day = on(d.getMonth() + (has(t, '(?:gelecek|onumuzdeki) ay(?:in)?') ? 2 : 1), 0);
   else if (has(t, 'yil ?sonu\\w*|yilbasi\\w*')) /* "Yılbaşı güzel geçti", said in January, is of the one just gone (C175). */ day = on(11, 31, d.getFullYear() - (ago && +on(11, 31) > +d ? 1 : 0));
   else if (has(t, 'yarindan sonra|obur ?gun\\w*|yarin degil obur\\w*')) day = plus(2);

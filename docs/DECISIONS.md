@@ -9254,3 +9254,21 @@ An invented student, Derin, told the desk their past and then came back on six d
 Signing out was put under one's own name in C174, and the founder, on the live desk, looked for it at the bottom left and did not find it. It is there now: the last sign on the strip under the ring of what is left, with "Çıkış yap" beside it under the pointer, and on a phone, which has no strip, a line at the bottom of the menu. It stays under the name and in Settings as well. The made-up example, looked at without an account, does not show it. If something has not reached the account yet, the first press says so and the second goes out, as before.
 
 Pressed on a computer and at the width of a phone: both end at the sign-in page with the session closed. All 1,555 tests pass.
+
+## C177 — A thesis stands under Projects, and one journey is one journey
+
+The two things C175 saw and left.
+
+**Projects.** Only what had a name of its own stood there, so a student whose whole year is a thesis had an empty page. What somebody is at work on for weeks is now asked of every page by a question of its own: a thesis, a book, an application for a firm, the flat being done up. It is called by what it is about, "Hanlar tezi", stands there once however often it is told of, and goes down to what is behind them when they say it is finished. The names already standing are sent along, so that the same work keeps its name. A subject borrowed from the shown example is cut off. What the desk wrote this way is no name to be listened for and no line on the card.
+
+Of 26 invented pages used while writing it, 16 works of 16 were found; of 20 fresh ones, 13 of 13, twice, with nothing written on the seven that hold none.
+
+**Journeys.** "I fly to İzmir tomorrow at seven, I am back on the eleventh", and six days later "tomorrow at noon we go back", were two ways back. Going and coming back are two lines now, each with its own day, and a way back said again in other words or for another day moves the one that stands. Another town, another setting out in between, or somebody else's journey is another one. A visit is not the way back from it. Nobody comes back before they went: "Saturday we go, Wednesday we are back" is the Wednesday after. "Sekizinde" is the eighth.
+
+On 18 invented tellings used while writing it the version before was right in 7 and this one in 15 to 18; on 8 fresh ones 1 and 3 before, 8 of 8 in three readings now. The reader itself still loses a way back now and then.
+
+**Seen on the walk, and put right.** On the seventh of January the meeting of the fifteenth already stood among what had been: "I wrote to her, she said fine" had been taken for the meeting. A thing with somebody else in it is not over before its day has come, unless they say that they met, and then it stands on the day they did. What is done alone can be done early. Records written wrongly before this are put right by themselves.
+
+**Checked against the live version** on the 120 practice records, the live one once (C175) and this one three times, the last with the rule about the day of a meeting in it: people 94.8 → 95.5, 94.7, 94.9; places and firms 89.5 → 92.9, 91.0, 91.7; ties 69.1 → 69.6, 70.4, 73.9; calendar 88.1 → 90.3, 89.6, 91.8; what became of a thing 91.1 → 89.7, 94.7, 88.9; traps 7.9 → 3.4, 5.6, 3.4; taken for somebody else 0.0 → 0.9, 0.0, 0.0 of a hundred; something written on an empty day 0 → 8.3, 0, 8.3, which is one page of twelve. In the third reading one moved day of eight and one hour in fifty were wrong, which the first two had right. No fall that lasts, and no gain claimed: these records were known while this was written.
+
+**Not known.** Whether it holds for a real person: all of these are invented texts, by whoever built it. Works come up from what is told from now on; the pages already read are not read again for them. A goal can still stand under Ideas as well. All 1,563 tests pass.

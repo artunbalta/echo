@@ -5,10 +5,11 @@
  */
 import { inTurkish } from '../../(village)/dashboard/english';
 import { when as dayOf } from '../../(village)/dashboard/when';
+import { legOf } from '../../(village)/dashboard/leg';
 import { flat, lines } from './mind';
 
 export const SORTS = ['gorusme', 'takvim', 'hedef', 'karar', 'fikir'] as const;
-export type Plan = { sort: (typeof SORTS)[number]; title: string; quote: string; when: string; who: string[]; state: 'olacak' | 'oldu' };
+export type Plan = { sort: (typeof SORTS)[number] | 'proje'; title: string; quote: string; when: string; who: string[]; state: 'olacak' | 'oldu' };
 export type News = { of: number; state: 'oldu' | 'olmadi' | 'ertelendi'; quote: string; when: string; how?: 0 | 1 | 2 };
 type Ask = (system: string, turns: string[], tokens: number) => Promise<string>;
 
@@ -26,6 +27,7 @@ Kurallar:
 - Olmuş bir görüşmeyi de yaz (oldu). Yapıp bitirdiği günlük işleri (alışveriş, spor, yemek yapmak, dizi) yazma.
 - Geçici istekleri, alışkanlıkları, eski anıları ve "belki", "keşke", "olsa", "bir ara" diye ortada kalanları yazma. Söylerken iptal olduğunu söylediğini yazma.
 - Her işi bir kez yaz. Hem insanla hem günlü ise gorusme.
+- Yolculuğun gidişi ile dönüşü iki ayrı takvim kaydıdır, her biri kendi zamanıyla: "cumartesi Roma'ya gidiyorum, salı dönüyorum" iki satırdır (Roma'ya gidiş, cumartesi; Roma'dan dönüş, salı). Yalnız dönüş söylendiyse yalnız dönüşü yaz.
 Hiçbiri yoksa yalnızca "yok" yaz. Başka hiçbir şey yazma.`;
 const EX_IN = `[1] Bugün çok yoruldum ya.
 [2] Öğlen Göktürk'le oturduk, Pırıl'ın kirasını konuştuk.
@@ -114,10 +116,46 @@ export async function readPlans(text: string, known: string[], ask: Ask, story =
     // A title is about the sentence it points at, or about the ones around it. "Cuma mammogram'ım var" is titled in the desk's language: then the words for its time, copied from that very sentence, say what it is about, if no other row is about it (C173).
     const here = all.indexOf(quote) + 1, near = all.slice(Math.max(0, here - 3), here + 3).join(' '), body = flat(near + ' ' + known.join(' ')); const when = timeOf(r[3], text, quote, 80); const unlike = !flat(title).split(' ').some((w) => w.length > 2 && body.includes(w.slice(0, 4))) && !(foreign(near) && (when || !none(r[4]))); if (unlike && !(when && dayOf(r[3], 0)?.day && stands(r[3], quote))) continue;
     const who = none(r[4]) ? [] : r[4].split(/[;,]/).map((x) => x.trim().replace(/['’].*$/, '')).filter((x) => x && flat(x) !== 'ben' && (stands(x, text) || known.some((k) => flat(k) === flat(x)) || flat(near).includes(flat(x).slice(0, 4)))).slice(0, 8);
-    if (out.some((p) => (p.sort === sort && flat(p.title) === flat(title)) || (story && sort === 'hedef' && p.quote === quote.slice(0, 460) && flat(p.title).split(' ')[0].slice(0, 5) === flat(title).split(' ')[0].slice(0, 5)))) continue;
+    if (out.some((p) => (p.sort === sort && flat(p.title) === flat(title) && !(when && p.when && flat(when) !== flat(p.when) && legOf(title))) || (story && sort === 'hedef' && p.quote === quote.slice(0, 460) && flat(p.title).split(' ')[0].slice(0, 5) === flat(title).split(' ')[0].slice(0, 5)))) continue;
     const plan: Plan = { sort, title: title[0].toLocaleUpperCase('tr-TR') + title.slice(1), quote: quote.slice(0, 460), when, who, state: /^old/.test(flat(r[5])) ? 'oldu' : 'olacak' }; out.push(plan); if (unlike) faint.add(plan);
   }
   return out.filter((p) => !faint.has(p) || !out.some((x) => !faint.has(x) && x.quote === p.quote)).slice(0, 40);
+}
+/** What they have in hand for weeks (C177): asked by itself, since most of it has no name and nobody calls it a plan. */
+const WORKS = `${HOW}
+Bu insanın elinde, haftalar ya da aylar süren ve sonunda ortaya bir şey çıkacak hangi işler var? Tez, bitirme projesi, araştırma, makale, uygulama, site, kitap, albüm, sergi, film, tasarım, evin tadilatı, açmaya hazırlandığı dükkân gibi. Adı konmamış olsa da yaz. Her satır bir iş, üç alan, aralarında "|":
+cümle no | ad | durum
+- cümle no: işin en açık söylendiği cümle.
+- ad: iki ila beş kelime, Türkçe (metin başka dildeyse de): konusu ve ne olduğu ("… tezi", "… uygulaması", "… tadilatı"). Özel adı varsa o adla. Konusu söylenmemişse yalnız ne olduğu ("Belgesel"); örnekteki konuları kullanma. Fiille bitmesin, içinde "ben" olmasın.
+- durum: sürüyor ya da bitti.
+Kurallar:
+- Defterinde olan bir iş geçiyorsa onu defterdeki adıyla AYNEN yaz, ikinci bir adla yazma.
+- Yalnız kendisinin yaptığı ya da başkasıyla birlikte yaptığı iş. İşyerinde ona verilen, konusu belli büyük bir iş de yazılır. Başkasının işi yazılmaz.
+- Başlamış olduğu iş. Yalnızca istediği, hayal ettiği, düşündüğü ("bir kitap yazsam", "belki bir site") ve yıllar önce bitmiş olan yazılmaz.
+- Şunlar iş değildir, yazma: çalıştığı yer ve mesleği, okulu, bölümü, dersi, ödevi, sınavı, kursu, dil öğrenmesi, sporu, alışkanlığı, sağlığı, para biriktirmesi, iş araması, başvurusu, seyahati, taşınması, düğünü, tek günlük ya da bir haftalık işler.
+Hiçbiri yoksa yalnızca "yok" yaz. Başka hiçbir şey yazma.`;
+const WORKS_IN = `Defterindeki işler: Balıkçılar belgeseli.
+
+[1] Bugün yine Balat'taydım, teknede iki saat çekim yaptık Göktürk'le.
+[2] Kurgusu herhalde yaza kalacak.
+[3] Sonra okula geçtim, hocam bitirmenin üçüncü bölümünü beğenmemiş, mahalle hafızası kısmı zayıf diyor.
+[4] Akşam İspanyolca kursum vardı.
+[5] Alara da kendi dükkânına raf yaptırıyor bu ara.
+[6] Bir gün bir podcast yapsam diyorum.`, WORKS_OUT = `1 | Balıkçılar belgeseli | sürüyor
+3 | Mahalle hafızası bitirme tezi | sürüyor`;
+/** Words of the shown answer: where the page has none of them they were carried over from it. */
+const LENT = ['balik', 'mahal', 'hafiz'];
+export async function readWorks(text: string, works: string[], ask: Ask): Promise<Plan[]> {
+  const all = lines(text), out: Plan[] = []; if (!all.length) return out;
+  const said = await ask(WORKS, [WORKS_IN, WORKS_OUT, `Defterindeki işler: ${works.length ? works.join('; ').replaceAll('|', '/') : 'yok'}.\n\n${shown(all)}`], Math.min(400, 100 + all.length * 6));
+  for (const r of rows(said, 2)) {
+    const no = parseInt(r[0].replace(/\D/g, ''), 10), whole = flat(text + ' ' + works.join(' ')), name = r[1].replace(/[.;:]+$/, '').split(/\s+/).filter((w) => !LENT.some((x) => flat(w).startsWith(x) && !whole.includes(x))).join(' ').slice(0, 80).trim().replace(/^(\p{L}{3,}?)(?:s[ıiuü]|[ıiuü])$/u, (m, x) => (r[1].trim().includes(' ') ? x : m)), had = works.find((w) => flat(w) === flat(name)), quote = all[no - 1]; if (!name || none(name) || !quote) continue;
+    // It is about the sentence it points at or the ones around it, unless it is one they are known to be at.
+    const near = all.slice(Math.max(0, no - 3), no + 2).join(' '), body = ' ' + flat(near); if (!had && !foreign(near) && !flat(name).split(' ').some((w) => w.length > 2 && body.includes(' ' + w.slice(0, 4)))) continue;
+    const title = had ?? name[0].toLocaleUpperCase('tr-TR') + name.slice(1); if (out.some((p) => flat(p.title) === flat(title))) continue;
+    out.push({ sort: 'proje', title, quote: quote.slice(0, 460), when: '', who: [], state: /^bit/.test(flat(r[2] ?? '')) ? 'oldu' : 'olacak' });
+  }
+  return out.slice(0, 8);
 }
 /** Words for a thing that goes to another day. */
 const LATER = /\b(ertele|kaldi\b|kalmis|kaliyor|kaydi\b|kaymis|kaydir|sonraya|ileri|baska (gun|zaman|hafta|sefer|bahar)|degis|birakti|birakal|birakmis|vakit yok|[gy]\w*emedi|olmadi|olmuyor|yetismedi|belli degil|askida|postpon|pushed|moved|resched|delay|later|another (day|time|week)|not today|on hold|put (it )?(off|back)|been put|called off|fell through|didn t happen|couldn t|not yet)/;
@@ -128,7 +166,7 @@ export async function readNews(text: string, today: string, open: string[], ask:
   for (const r of rows(said, 3)) {
     const of = parseInt(r[0].replace(/\D/g, ''), 10) - 1, quote = all[parseInt(r[2].replace(/\D/g, ''), 10) - 1], s = flat(r[1]), state = /^old/.test(s) ? 'oldu' : /^olma/.test(s) ? 'olmadi' : /^ertel/.test(s) ? 'ertelendi' : undefined; if (!open[of] || !quote || !state || out.some((n) => n.of === of)) continue;
     // A goal or a decision is not over because its day went by: the page has to be speaking of it.
-    const no = all.indexOf(quote), near = ' ' + flat(all.slice(Math.max(0, no - 1), no + 2).join(' ')), root = flat(open[of].split('|').slice(1).join(' ')).split(' ').filter((w) => w.length > 3).map((w) => w.slice(0, 5)); if (/^(hedef|karar|fikir)/.test(open[of]) && !root.some((w) => near.includes(' ' + w))) continue;
+    const no = all.indexOf(quote), near = ' ' + flat(all.slice(Math.max(0, no - 1), no + 2).join(' ')), root = flat(open[of].split('|').slice(1).join(' ')).split(' ').filter((w) => w.length > 3).map((w) => w.slice(0, 5)); if (/^(hedef|karar|fikir|proje)/.test(open[of]) && !root.some((w) => near.includes(' ' + w))) continue;
     const how = flat(r[4] ?? ''), when = r[3] ? timeOf(r[3], text, quote, 80) : '';
     // Put off to no day at all: then the page has to say that something was. "My father's check-up is on the seventh" put off a call with somebody else (C175).
     if (state === 'ertelendi' && !when && !LATER.test(near)) continue;

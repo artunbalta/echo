@@ -33,7 +33,7 @@ export function memory(p: Profile): Memory {
     }
     for (const x of parts) for (const s of bits(x.text).flatMap(breathe)) { if (had.has(s.t)) continue; const of = about1(s.raw); for (const who of of.length ? of : [MINE]) facts.push({ id: n.id, at: x.at, text: s.raw, who }); }
   }
-  return { rows: rows(facts), people: folk, things: [...new Set(p.items.filter((n) => ['places', 'education', 'projects', 'groups', 'skills', 'career'].includes(n.kind)).map((n) => n.title))] };
+  return { rows: rows(facts), people: folk, things: [...new Set(p.items.filter((n) => !n.filled && ['places', 'education', 'projects', 'groups', 'skills', 'career'].includes(n.kind)).map((n) => n.title))] };
 }
 export type Told = { id: string; text: string; at: string };
 /** `first` is what answers it, `beside` what was said with it, `before` what was said of the same thing earlier, `near` the closest where nothing answers it. `month` where that month was asked about and nothing said of it. */

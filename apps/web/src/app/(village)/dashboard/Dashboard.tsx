@@ -373,7 +373,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       : id === 'saved'
         ? items.filter((n) => p.saved.includes(n.id))
         : items.filter((n) => shelfOf(n) === id);
-  const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : ['events', 'meetings', 'goals', 'decisions', 'ideas'].includes(id) ? (({ next, loose }) => next.length + loose.length)(coming(p, id as Kind, now)) : byPage(id).length);
+  const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : ['events', 'meetings', 'goals', 'decisions', 'ideas', 'projects'].includes(id) ? (({ next, loose }) => next.length + loose.length)(coming(p, id as Kind, now)) : byPage(id).length);
   const mapped = useMemo(() => graphItems(p), [p]),
     connections = mapped.reduce((s, n) => s + n.links.length, 0);
   function alertUser(text: string, ms = 3500) {

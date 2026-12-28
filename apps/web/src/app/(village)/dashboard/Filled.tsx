@@ -10,6 +10,7 @@ const NONE: Partial<Record<Kind, string>> = {
   goals: 'Neye ulaşmak istediğini anlat. Buraya ben yazarım.',
   decisions: 'Bir karar verdiğinde söyle. Buraya ben yazarım.',
   ideas: 'Aklına geleni söyle. Buraya ben yazarım.',
+  projects: 'Üzerinde çalıştığın bir işi anlat: tezin, uygulaman, kitabın. Buraya ben yazarım.',
 };
 export const FILLED = Object.keys(NONE) as Kind[];
 const at = (n: Item) => Date.parse(n.at) || 0, last = (n: Item) => n.over ?? at(n);

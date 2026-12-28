@@ -1,4 +1,4 @@
-import { lower, me, tieKey, uid, type Item, type Profile } from './memory';
+import { lower, me, shelfOf, tieKey, uid, type Item, type Profile } from './memory';
 import { names } from './hear';
 import { apart, pairs, past, type Past } from './past';
 import { gist, merge } from './gist';
@@ -8,6 +8,7 @@ import { asked, held, MANY, put as posed, reunions, settled, standing, until, ty
 import { awaits, said as heardOf } from './due';
 import { real, struck, type Real, type Unreal } from './unsaid';
 import { dated, saidOn, waiting, type Found, type News, type Plan } from './agenda';
+import { legOf } from './leg';
 import { around, spelled, twin } from './mates';
 import type { Company } from '@/lib/desk/people';
 import { choices, counted, standingAs, type Hour, type Pointed } from './choice';
@@ -274,7 +275,7 @@ export function whois(p: Profile, name: string): string {
   return [n.derived ? n.text.slice(0, 40) : '', ...new Set(to)].filter(Boolean).slice(0, 4).join('; ');
 }
 /** Everybody and everything met anywhere but in this entry, for the reader to know them by. */
-export const met = (p: Profile, entry: Item) => { const own = new Set(entry.autoLinks ?? []), other = new Set(p.items.filter((n) => n.id !== entry.id && !n.filled).flatMap((n) => n.links)); return p.items.filter((n) => ['people', 'education', 'projects', 'groups', 'places'].includes(n.kind) && (n.named || !own.has(n.id) || other.has(n.id))).map((n) => n.title).slice(0, 80); };
+export const met = (p: Profile, entry: Item) => { const own = new Set(entry.autoLinks ?? []), other = new Set(p.items.filter((n) => n.id !== entry.id && !n.filled).flatMap((n) => n.links)); return p.items.filter((n) => !n.filled && ['people', 'education', 'projects', 'groups', 'places'].includes(n.kind) && (n.named || !own.has(n.id) || other.has(n.id))).map((n) => n.title).slice(0, 80); };
 /** Who among them know one another, as the rules hear it, where the reader left it out. */
 export function among(u: Understood, quick: Understood): Understood['ties'] {
   const people = u.things.filter((t) => t.sort === 'kisi'), who = (n: string) => { const k = clean(n), at = people.find((t) => clean(t.name) === k); if (at) return at.name; const long = people.filter((t) => clean(t.name).startsWith(k + ' ')); return long.length === 1 ? long[0].name : undefined; };
@@ -294,9 +295,11 @@ async function book(p: Profile, entry: Item, jobs: string[] | undefined, signal:
   if (!reads()) return null; const of = new Map(mates(entry.text).map((m) => [m.name, m.who])), out = { plans: [] as Plan[], news: [] as News[], hours: [] as Hour[] }, known = [...new Set([...of.keys(), ...met(p, entry)])].map((n) => { const w = [whois(p, n), of.get(n)].filter(Boolean).join('; '); return w ? `${n} (${w.replace(/[()]/g, '').slice(0, 60)})` : n; }), first = Date.parse(entry.at) || 0;
   for (const part of jobs ? jobs.map((text) => ({ text, at: first })) : (entry.parts ?? [{ text: entry.text, at: first }])) for (let rest = part.text.trim(); rest; ) {
     const end = rest.length <= 5200 ? rest.length : Math.max(rest.slice(0, 5200).lastIndexOf('. ') + 1, rest.slice(0, 5200).lastIndexOf('\n'), 3200), text = rest.slice(0, end), at = part.at > 1e9 ? part.at : first; rest = rest.slice(end).trim();
-    const open = waiting(p, { ...entry, at: new Date(at).toISOString() }), c = spelled(p, firm?.c, firm?.own ?? '', so.fix(text)), r = await askReader('defter', { text: c.text, known, today: saidOn(at), open: open.map((o) => o.line), story: !!entry.story, ...(entry.story ? {} : { hours: standingAs(choices({ ...p, items: p.items.filter((n) => n.id !== entry.id) }, at)[0]) }) }, signal); const found = (await r.json()) as Found & { hours?: Pointed[] }; if (!r.ok || !Array.isArray(found.plans) || !Array.isArray(found.news)) throw Error('defter');
+    // What they are at work on goes along by the name it has here, so that it is met again under it (C177).
+    const works = [...new Set([...p.items.filter((n) => shelfOf(n) === 'projects' && (!n.filled || !!jobs || n.from?.some((g) => g !== entry.id))).map((n) => n.title), ...out.plans.filter((x) => x.sort === 'proje').map((x) => x.title)])].slice(0, 24);
+    const open = waiting(p, { ...entry, at: new Date(at).toISOString() }), c = spelled(p, firm?.c, firm?.own ?? '', so.fix(text)), r = await askReader('defter', { text: c.text, known, today: saidOn(at), open: open.map((o) => o.line), works, story: !!entry.story, ...(entry.story ? {} : { hours: standingAs(choices({ ...p, items: p.items.filter((n) => n.id !== entry.id) }, at)[0]) }) }, signal); const found = (await r.json()) as Found & { hours?: Pointed[] }; if (!r.ok || !Array.isArray(found.plans) || !Array.isArray(found.news)) throw Error('defter');
     const hours = Array.isArray(found.hours) ? found.hours : []; for (const x of [...found.plans, ...found.news, ...hours]) x.quote = c.back(x.quote); out.hours.push(...counted(hours, at).map((h) => ({ ...h, quote: so.back(h.quote) })));
-    const f = dated(found, at, open); /* The days are counted from what is so, and quoted from what was said. */ for (const x of [...f.plans, ...f.news]) x.quote = so.back(x.quote); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title))); out.news.push(...f.news);
+    const f = dated(found, at, open); /* The days are counted from what is so, and quoted from what was said. */ for (const x of [...f.plans, ...f.news]) x.quote = so.back(x.quote); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title && !(y.at !== x.at && legOf(x.title, x.who))))); out.news.push(...f.news);
   }
   return out;
 }

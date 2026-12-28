@@ -24,7 +24,7 @@ export const kinds = {
 export type Kind = keyof typeof kinds;
 const HERE = /(?<!\p{L})(çalıştığın(?!\p{L})|çalışıyorsun|çalıştığınız|staj yap(?:tığın|ıyorsun)|you (?:work|intern))/iu, FIRM = /(?<!\p{L})(çalıştığı|ofis|şirket|firma|iş yer|işyer|ajans|banka|klinik|hastane|fabrika|mağaza|stajı?(?!\p{L})|office|company|firm|employer|agency|clinic|hospital)/iu, OWN = /(?<!\p{L})(proje|uygulama|girişim|kurdu|kendi|project|startup|founded|your own|app(?!\p{L}))/iu;
 /** On which shelf it stands (C175). The reader has one word for a place of work and for something one builds: where they worked is what they have done, somebody else's firm is no project of theirs. */
-export const shelfOf = (n: Pick<Item, 'kind' | 'derived' | 'text'>): Kind => (n.kind !== 'projects' || !n.derived || OWN.test(n.text) ? n.kind : HERE.test(n.text) ? 'career' : FIRM.test(n.text) ? 'groups' : n.kind);
+export const shelfOf = (n: Pick<Item, 'kind' | 'derived' | 'text' | 'filled'>): Kind => (n.kind !== 'projects' || !n.derived || n.filled || OWN.test(n.text) ? n.kind : HERE.test(n.text) ? 'career' : FIRM.test(n.text) ? 'groups' : n.kind);
 /** Where it came from, said only when it was brought from somewhere: what they told needs no label. */
 export const broughtBy = (n: Pick<Item, 'src'>): string => (['El ile', 'Whisper', 'Ses'].includes(n.src) ? '' : n.src);
 /** Of a long sentence, the part that says it: three wishes told in one breath are not each shown with all of it (C175). */
