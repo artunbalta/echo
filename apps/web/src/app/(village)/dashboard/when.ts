@@ -11,32 +11,36 @@ const DAYS = ['pazar', 'pazartesi', 'sali', 'carsamba', 'persembe', 'cuma', 'cum
 /** A number in figures or in words, with whatever ending speech put on it. */
 const WORD = '(?:bir|iki|uc|dor[td]|bes|alti|yedi|sekiz|dokuz)', NUM = `(?:\\d{1,2}|(?:on|yirmi|otuz|kirk|elli)(?: ?${WORD})?|${WORD})`, END = '(?:y?[iu]|s[iu]|n?[iu]n?|(?:s?[iu])?n?[dt][ae]|(?:s?[iu])?n?[dt][ae]n|y?[ae]|s?[iu]n[ae])?';
 const value = (s: string): number => { const t = s.trim(); if (/^\d+$/.test(t)) return +t; const m = new RegExp(`^(on|yirmi|otuz|kirk|elli)? ?(${WORD})?$`).exec(t); return m ? (ONES[m[1]] ?? 0) + (ONES[m[2]] ?? 0) : NaN; };
-const flat = (s: string) => inTurkish(' ' + lower(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/(\d)[.:](?=\d\d(?!\d))/g, '$1:').replace(/[^\p{L}\d: ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
+const flat = (s: string) => inTurkish(' ' + lower(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/(day|tomorrow|tonight)['’]s(?![\p{L}])/gu, '$1').replace(/['’]/g, '').replace(/(\d)[.:](?=\d\d(?!\d))/g, '$1:').replace(/[^\p{L}\d: ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
+/** "Gece vardiyası" is the name of a thing and not the part of the day somebody is met in. */
+const NAMED = (s: string) => s.replace(new RegExp(`(?<![\\p{L}\\d])(?:gece|aksam|sabah) (?=(?:vardiya|mesai|nobet|bekci|kulub|klub|okul|lise|shift|club|school|bus|train)\\w* (?!(?:saat )?${NUM}))`, 'gu'), '');
 const has = (t: string, r: string) => new RegExp(`(?<![\\p{L}\\d:])(?:${r})(?![\\p{L}\\d:])`, 'u').exec(t);
 
 /** `back` is for what has already been: "cuma" is then the last one and not the next. */
 export function when(said: string, from: number, back = false): When | undefined {
   const t = flat(said), now = new Date(from), d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), week = (d.getDay() + 6) % 7; let day: Date | undefined, sure = true;
   const plus = (n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), on = (m: number, n: number, y = d.getFullYear()) => new Date(y, m, n), /** That day of that month, and the last of it where the month is shorter: a month after the 31st of January is the 28th of February. */ least = (m: number, n: number, y = d.getFullYear()) => new Date(y, m, Math.min(n, new Date(y, m + 1, 0).getDate())), reach = (m: number, n: number, y = d.getFullYear()) => new Date(y, m + 1, 0).getDate() >= n, month = MONTHS.map((m, i) => [has(t, `${m}(?:in|i|ta|da|a|taki|daki|tan|dan|ayi\\w*)?`), i] as const).find(([m]) => m), full = MONTHS.map((m, i) => [has(t, `${NUM}${END} ${m}\\w*|${m}(?:in|ayinin)? ${NUM}${END}`), i] as const).find(([m]) => m);
+  /** The next day of that number, or the last one. */ const ofMonth = (n: number) => { let k = d.getMonth(); while (!reach(k, n) || (ago ? on(k, n) > d : on(k, n) < d)) k += ago ? -1 : 1; return on(k, n); };
   let m: RegExpExecArray | null; const next = has(t, 'haftaya|(?:gelecek|onumuzdeki|oteki) hafta(?:nin|ya)?'), end = '(?:ye|ya|yi|a|i|in|la|si|leri|den|dan|da|nin|yla|yle|ki|gunu|gunune|gunleri)?', name = DAYS.map((x, i) => [has(t, x + end), i] as const).find(([x]) => x), ago = back || !!has(t, 'gecen(?: hafta)?|gectigimiz');
-  if ((m = has(t, `(${NUM}) (gun|hafta|ay) (sonra\\w*|icinde|once\\w*|oncesi)`))) { const n = value(m[1]) * (/^once/.test(m[3]) ? -1 : 1); day = m[2] === 'gun' ? plus(n) : m[2] === 'hafta' ? plus(7 * n) : least(d.getMonth() + n, d.getDate()); }
+  if ((m = has(t, `(${NUM}) (gun|hafta|ay) (sonra\\w*|icinde|once\\w*|oncesi)`))) { const n = value(m[1]) * (/^once/.test(m[3]) ? -1 : 1); day = m[2] === 'gun' ? plus(n) : m[2] === 'hafta' ? /* "İki hafta sonra cuma": the Friday of that week. */ plus(7 * n + (name && n > 0 ? ((name[1] + 6) % 7) - week : 0)) : least(d.getMonth() + n, d.getDate()); }
   else if (full && (m = has(t, `(${NUM})${END} ${MONTHS[full[1]]}\\w*`) ?? has(t, `${MONTHS[full[1]]}(?:in|ayinin)? (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) { const y = has(t, '(20\\d\\d)\\w*'), n = value(m[1]); let of = y ? +y[1] : d.getFullYear(); const gap = (+on(full[1], n, of) - +d) / 864e5; if (!y) of += !ago && gap < -45 ? 1 : ago && gap > 45 ? -1 : 0;
     // The 29th of February is in the next year that has one; the 31st of April is in none, and then only the month was said.
     if (!y && full[1] === 1 && n === 29) while (!reach(1, 29, of)) of += ago ? -1 : 1; if (reach(full[1], n, of)) day = on(full[1], n, of); else { day = on(full[1], 1, of); sure = false; } }
-  else if ((m = has(t, `ayin (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) { const n = value(m[1]), to = ago ? -1 : 1; let k = d.getMonth(); while (!reach(k, n) || (ago ? on(k, n) > d : on(k, n) < d)) k += to; day = on(k, n); }
-  // "Yirmi dokuzuna attılar": with that ending it is a day of the month, where "dokuza" is an hour.
-  else if ((m = has(t, `(\\d{1,2}|(?:on|yirmi)(?: ?${WORD})?|otuz(?: ?bir)?)(?:s?[iu]n)(?:[ae]|[dt][ae]n?)`)) && value(m[1]) > 4 && value(m[1]) < 32 && !name) { const n = value(m[1]); let k = d.getMonth(); while (!reach(k, n) || (ago ? on(k, n) > d : on(k, n) < d)) k += ago ? -1 : 1; day = on(k, n); }
+  else if ((m = has(t, `ayin (${NUM})${END}`)) && value(m[1]) > 0 && value(m[1]) < 32) day = ofMonth(value(m[1]));
+  // "Yirmi dokuzuna attılar": with that ending it is a day of the month, where "dokuza" is an hour. A weekday beside it has to be that day's own.
+  else if ((m = has(t, `(\\d{1,2}|(?:on|yirmi)(?: ?${WORD})?|otuz(?: ?bir)?)(?:s?[iu]n)(?:[ae]|[dt][ae]n?)`)) && value(m[1]) > 4 && value(m[1]) < 32 && (!name || ofMonth(value(m[1])).getDay() === name[1])) day = ofMonth(value(m[1]));
   else if (has(t, 'ay(?:in)? sonu\\w*')) day = on(d.getMonth() + (has(t, '(?:gelecek|onumuzdeki) ay(?:in)?') ? 2 : 1), 0);
   else if (has(t, 'yil ?sonu\\w*|yilbasi\\w*')) day = on(11, 31);
   else if (has(t, 'yarindan sonra|obur ?gun\\w*|yarin degil obur\\w*')) day = plus(2);
-  else if (name) { const i = (name[1] + 6) % 7; if (has(t, 'gecen hafta(?:ki)?')) day = plus(i - week - 7); else if (ago) day = plus(((i - week - 7) % 7) || (has(t, 'gecen|gectigimiz') ? -7 : 0)); else if (next) day = plus(7 - week + i); else day = plus((i - week + 7) % 7 || 7); }
-  else if (has(t, 'hafta ?sonu\\w*')) day = ago ? plus(-2 - ((week + 0) % 7)) : has(t, '(?:gelecek|onumuzdeki|bu) hafta ?sonu\\w*') || !next ? plus(week > 4 ? (week === 5 ? 0 : 6) : 5 - week) : plus(12 - week);
+  else if (name) { const i = (name[1] + 6) % 7; if (has(t, 'gecen hafta(?:ki)?')) day = plus(i - week - 7); else if (ago) day = plus(((i - week - 7) % 7) || (has(t, 'gecen|gectigimiz') ? -7 : 0)); else if (has(t, `obur ${DAYS[name[1]]}\\w*`)) day = plus(((i - week + 7) % 7 || 7) + 7); else if (has(t, 'obur hafta\\w*')) day = plus(14 - week + i); else if (next) day = plus(7 - week + i); else day = plus((i - week + 7) % 7 || 7); }
+  else if (has(t, 'hafta ?sonu\\w*')) day = ago ? plus(-2 - ((week + 0) % 7)) : has(t, 'obur hafta ?sonu\\w*') ? plus(12 - week) : has(t, '(?:gelecek|onumuzdeki|bu) hafta ?sonu\\w*') || !next ? plus(week > 4 ? (week === 5 ? 0 : 6) : 5 - week) : plus(12 - week);
   else if (has(t, 'haftaya bugun')) day = plus(7);
   else if (has(t, 'bugun\\w*|bu (?:aksam|gece|sabah|ogle\\w*)|birazdan')) day = d;
   else if (has(t, 'yarin\\w*')) day = plus(1);
   else if (has(t, 'evvelsi gun|evvelki gun|onceki gun')) day = plus(-2);
   else if (has(t, 'dun|dunku')) day = plus(-1);
   else if (has(t, 'gecen hafta\\w*')) { day = plus(-7); sure = false; }
+  else if (has(t, 'obur hafta\\w*')) { day = plus(14); sure = false; }
   else if (next) { day = plus(7); sure = false; }
   else if (has(t, 'bu hafta\\w*')) { day = plus(Math.max(1, 4 - week)); sure = false; }
   else if (has(t, '(?:gelecek|onumuzdeki) ay\\w*')) { day = on(d.getMonth() + 1, 1); sure = false; }
@@ -49,7 +53,7 @@ export function when(said: string, from: number, back = false): When | undefined
 }
 /** The words for the time, held against the sentence they come from: the date may stand there beside the weekday, and the hour after it. `alone` is that nothing else in the sentence has a time. */
 export function whenIn(said: string, sentence: string, from: number, back = false, alone = true): When | undefined {
-  const w = when(said, from, back), s = alone ? when(sentence, from, back) : undefined; if (!w || !s) return w; const a = new Date(w.at), b = new Date(s.at), dated = has(flat(sentence), `${NUM}${END} (?:${MONTHS.join('|')})\\w*`), far = dated && !has(flat(said), MONTHS.map((m) => m + '\\w*').join('|')) && s.day && a.getDay() === b.getDay(), day = far ? b : a, /** "Bu akşam, balığa… dokuza çeyrek kala": the part of the day stands beside the hour and not in it. */ late = w.clock && s.clock && Math.abs(a.getHours() - b.getHours()) === 12 && a.getMinutes() === b.getMinutes() && !has(flat(said), PART), hour = late ? b : w.clock ? a : s.clock ? b : undefined;
+  const w = when(said, from, back), s = alone ? when(NAMED(flat(sentence)), from, back) : undefined; if (!w || !s) return w; const a = new Date(w.at), b = new Date(s.at), dated = has(flat(sentence), `${NUM}${END} (?:${MONTHS.join('|')})\\w*`), far = dated && !has(flat(said), MONTHS.map((m) => m + '\\w*').join('|')) && s.day && a.getDay() === b.getDay(), day = far ? b : a, /** "Bu akşam, balığa… dokuza çeyrek kala": the part of the day stands beside the hour and not in it. */ late = w.clock && s.clock && Math.abs(a.getHours() - b.getHours()) === 12 && a.getMinutes() === b.getMinutes() && !has(flat(said), PART), hour = late ? b : w.clock ? a : s.clock ? b : undefined;
   if (!far && !late && (w.clock || !hour)) return w; return { at: +new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour?.getHours() ?? 12, hour?.getMinutes() ?? 0), clock: !!hour, day: w.day || !!far };
 }
 /** The hour in it. Nobody says "in the afternoon" of three o'clock. */

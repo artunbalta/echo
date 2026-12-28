@@ -44,19 +44,19 @@ export function fill(p: Profile): Profile {
   const right = (x: string) => written(x, p.fixes), no = new Set((p.not ?? []).map(clean)), once = new Map<string, string>(), known = (r: Item) => [r.id, once.get(r.id) ?? r.id];
   for (const g of pages) {
     // A sentence taken out of the page takes with it what stood on it, and a name put right is right here too.
-    const text = clean(g.text), stands = (q: string) => text.includes(clean(right(q)).slice(0, 200));
+    const text = clean(g.text), stands = (q: string) => text.includes(clean(right(q)).slice(0, 200)), put = new Set<Item>();
     for (const n of g.news ?? []) {
       if (!stands(n.quote)) continue;
       const r = all.find((x) => known(x).some((id) => n.of.includes(id))) ?? all.find((x) => x.title === right(n.about)); if (!r) continue; r.from!.push(g.id);
-      if (n.state === 'ertelendi') { if (n.at !== undefined) { const t = new Date(n.at), was = new Date(time(r)); r.at = new Date(n.clock || !r.clock ? n.at : t.setHours(was.getHours(), was.getMinutes(), 0, 0)).toISOString(); r.day = true; r.clock ||= n.clock; r.loose = undefined; } else { r.day = r.clock = undefined; r.loose = 'ertelendi'; } r.state = 'olacak'; continue; }
+      if (n.state === 'ertelendi') { if (n.at !== undefined) { const t = new Date(n.at), was = new Date(time(r)); r.at = new Date(n.clock || !r.clock ? n.at : t.setHours(was.getHours(), was.getMinutes(), 0, 0)).toISOString(); r.day = true; r.clock ||= n.clock; r.loose = undefined; } else { r.day = r.clock = undefined; r.loose = 'ertelendi'; } r.state = 'olacak'; put.add(r); continue; }
       r.state = n.state; r.result = n.quote; r.over = time(g); if (n.how !== undefined) r.actualChoice = n.how;
     }
     for (const raw of g.plans ?? []) {
       if (!stands(raw.quote)) continue; const w = { ...raw, title: right(raw.title), quote: right(raw.quote), who: raw.who.map(right).filter((x) => !no.has(clean(x))) }; /* A meeting with somebody who, they said, is nobody. */ if (w.sort === 'gorusme' && raw.who.length && !w.who.length) continue; const at = w.at, r = all.find((x) => same(x, w, time(g)));
       if (r) {
         r.from!.push(g.id); for (const x of w.who) if (!r.who!.some((y) => person(x, y))) r.who!.push(x);
-        if (at !== undefined && w.state === 'olacak' && r.state === 'olacak' && !(r.day && sameDay(time(r), at) && !w.clock)) { r.at = new Date(at).toISOString(); r.day = true; r.clock = w.clock ?? (r.day && sameDay(time(r), at) ? r.clock : undefined); r.loose = undefined; } else if (w.loose && !r.day) r.loose = w.loose;
-        if (w.state === 'oldu' && r.state === 'olacak' && w.sort !== 'karar') { r.state = 'oldu'; r.over = time(g); r.result ??= w.quote; } continue;
+        if (at !== undefined && w.state === 'olacak' && r.state === 'olacak' && !(r.day && sameDay(time(r), at) && !w.clock)) { /* Another day and no hour said: the hour it had goes with it. */ const was = new Date(time(r)); r.at = new Date(w.clock || !r.clock ? at : new Date(at).setHours(was.getHours(), was.getMinutes(), 0, 0)).toISOString(); r.day = true; r.clock ||= w.clock; r.loose = undefined; } else if (w.loose && !r.day) r.loose = w.loose;
+        /* "We signed it. Well, he walked out; Wednesday again": what was put off on this page is not over on it. */ if (w.state === 'oldu' && r.state === 'olacak' && w.sort !== 'karar' && !put.has(r)) { r.state = 'oldu'; r.over = time(g); r.result ??= w.quote; } continue;
       }
       if (at !== undefined && given.some((x) => sameDay(time(x), at) && (near(bag(x.title), bag(w.title)) >= 0.5 || w.who.some((a) => clean(x.title + ' ' + x.text).includes(clean(a).split(' ')[0]))))) continue;
       // It is known by its name as it was first heard: a name put right later is not another meeting, and what came of it, or was put right in it, stays with it.
@@ -71,25 +71,30 @@ export function fill(p: Profile): Profile {
   return { ...p, items: [...out, ...rest] };
 }
 /** What is still to be seen, as it stood before this page: it is asked of the page what became of it. */
-export function waiting(p: Profile, entry: Item): { ids: string[]; about: string; line: string }[] {
+/** Something was moved, in whatever words. */
+const MOVED = /\b(ertele\w*|kaldi|kaydi\w*|kaydir\w*|att[iu]\w*|atil\w*|atmis\w*|al(?:di|in)\w*|cek(?:t|il)\w*|oldu|yine|gene|tekrar|ayni|yerine|degil\w*|artik|again|same|still|now|instead|moved?|moving|push\w*|postpon\w*|resched\w*|put (?:it )?(?:off|back)|brought|bumped|changed|not|until|till)\b/;
+export type Open = { ids: string[]; about: string; line?: string; at?: number; clock?: true };
+export function waiting(p: Profile, entry: Item): (Open & { line: string })[] {
   const at = time(entry), before = fill({ ...p, items: p.items.filter((n) => n.id !== entry.id && (n.kind === 'people' || time(n) < at)) }), rows = before.items.filter((n) => n.filled && !n.over && (n.state === 'olacak' || n.kind === 'decisions') && (!n.day || (time(n) > at - 45 * DAY && time(n) < at + 90 * DAY))).sort((a, b) => Math.abs(time(a) - at) - Math.abs(time(b) - at)).slice(0, 24);
-  const on = (n: Item) => (n.day ? new Date(n.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (n.clock ? new Date(n.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(/^/, ' ') : '') : n.loose ?? ''), out = rows.map((n) => ({ ids: [n.id], about: n.title, line: [SORT[n.kind], n.title, on(n), n.who?.join(', ')].filter(Boolean).join(' | '), quote: clean(n.text) }));
+  const on = (n: Item) => (n.day ? new Date(n.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (n.clock ? new Date(n.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(/^/, ' ') : '') : n.loose ?? ''), out = rows.map((n): Open & { line: string; quote: string } => ({ ids: [n.id], about: n.title, ...(n.day ? { at: time(n), ...(n.clock ? { clock: true as const } : {}) } : {}), line: [SORT[n.kind], n.title, on(n), n.who?.join(', ')].filter(Boolean).join(' | '), quote: clean(n.text) }));
   // A word they gave is closed in an envelope too. It is the same thing said once, or a thing of its own.
   for (const g of before.items) for (const s of g.seals ?? []) { if (s.told !== undefined || s.at >= at || s.due < at - 45 * DAY || before.items.some((n) => n.news?.some((x) => x.of.includes(s.id) && x.state !== 'ertelendi'))) continue; const q = clean(s.text), hit = out.find((r) => r.quote.includes(q) || q.includes(r.quote)); if (hit) hit.ids.push(s.id); else if (out.length < 30) out.push({ ids: [s.id], about: s.text, line: 'soz | ' + s.text + ' | ' + saidOn(s.due), quote: q }); }
-  return out.map(({ ids, about, line }) => ({ ids, about, line }));
+  return out.map(({ quote: _, ...o }) => o);
 }
 export const saidOn = (t: number) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
 
 /** What the reader found, with its days counted from the day of the page. */
 export type Found = { plans: { sort: Sort; title: string; quote: string; when: string; who: string[]; state: 'olacak' | 'oldu' }[]; news: { of: number; state: News['state']; quote: string; when: string; how?: 0 | 1 | 2 }[] };
-export function dated(f: Found, at: number, open: { ids: string[]; about: string }[]): { plans: Plan[]; news: News[] } {
+export function dated(f: Found, at: number, open: Open[]): { plans: Plan[]; news: News[] } {
   const on = (said: string, back: boolean, quote: string) => { const w = said ? whenIn(said, quote, at, back, f.plans.filter((p) => p.quote === quote && p.when).length < 2) : undefined; return !w ? (said ? { loose: said } : {}) : w.day ? { at: w.at, ...(w.clock ? { clock: true as const } : {}) } : { loose: said }; };
   // Without anybody in it, or with a doctor or an examiner in it, it is a day and not a meeting.
   const plans = f.plans.map(({ when: said, ...p }): Plan => { const sort = p.sort === 'gorusme' && (!p.who.length || CLINIC.test(clean(p.title))) ? 'takvim' : p.sort, back = p.state === 'oldu', t: { at?: number; clock?: true; loose?: string } = on(said, back, p.quote), day = sort === 'gorusme' && back && t.at === undefined ? { at: midnight(at) + DAY / 2 } : t; return { ...p, sort, ...(sort === 'karar' || (sort === 'hedef' && day.at !== undefined && day.at - at < 7 * DAY) ? {} : day) }; });
   const news = f.news.flatMap(({ of, when: said, ...n }): News[] => {
     const o = open[of]; if (!o) return []; const t: { at?: number; clock?: true; loose?: string } = n.state === 'ertelendi' ? on(said, false, n.quote) : {}, row = { ...n, of: o.ids, about: o.about, ...(t.at !== undefined ? { at: t.at, ...(t.clock ? { clock: true as const } : {}) } : {}) };
+    // It stands on that day already: nothing was put off.
+    if (n.state === 'ertelendi' && t.at !== undefined && o.at !== undefined && sameDay(t.at, o.at) && (!t.clock || !o.clock || t.at === o.at)) return [];
     // "I could not go, they gave me the third": the same thing on another day, and not two things.
-    const again = n.state === 'oldu' ? -1 : plans.findIndex((p) => p.state === 'olacak' && p.at !== undefined && ['gorusme', 'takvim'].includes(p.sort) && near(bag(p.title, p.who), bag(o.about, p.who)) >= (n.state === 'ertelendi' && t.at === undefined ? 0.5 : 0.6)); if (again < 0) return [row];
+    const again = n.state === 'oldu' ? -1 : plans.findIndex((p) => p.state === 'olacak' && p.at !== undefined && ['gorusme', 'takvim'].includes(p.sort) && near(bag(p.title, p.who), bag(o.about, p.who)) >= (n.state === 'ertelendi' && t.at === undefined ? 0.5 : 0.6)); if (again < 0) { /* The new day of it, written down once more under another name; or a new thing taken for the old one, where the sentence neither speaks of it nor of anything being moved. */ const twice = t.at === undefined ? [] : plans.filter((p) => p.quote === n.quote && p.state === 'olacak' && ['gorusme', 'takvim'].includes(p.sort) && p.at !== undefined && sameDay(p.at, t.at!) && (!p.clock || !t.clock || p.at === t.at) && p.who.every((x) => clean(o.line ?? o.about).includes(clean(x).split(' ')[0]))); if (twice.length !== 1) return [row]; const q = clean(n.quote); if (!MOVED.test(q) && !near(bag((o.line ?? o.about).split(' | ').slice(o.line ? 1 : 0).join(' ')), bag(n.quote))) return []; plans.splice(plans.indexOf(twice[0]), 1); return [row]; }
     const [p] = plans.splice(again, 1); return [{ ...row, state: 'ertelendi', at: p.at, ...(p.clock ? { clock: true as const } : {}) }];
   });
   return { plans, news };
