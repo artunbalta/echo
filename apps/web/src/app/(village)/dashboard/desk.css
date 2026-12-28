@@ -2017,7 +2017,13 @@
 .forenodDesk .nowPanel .nowLine::first-letter { text-transform: uppercase; }
 
 /* What is left of the month: a ring in the corner that empties, and what it says. */
-.forenodDesk .rail:has(> .limit) { overflow: visible; }
+.forenodDesk .rail:has(> :is(.limit, .outMark)) { overflow: visible; }
+/* The way out, last on the strip; its name stands beside it at once under the pointer or the keyboard. */
+.forenodDesk .rail .outMark { flex: none; }
+.forenodDesk .outMark span { position: absolute; left: calc(100% + 8px); bottom: 0; z-index: 30; padding: 6px 11px; background: #1b1b1b; border: 1px solid #3a3a3a; color: #fff; font-size: 14px; line-height: 1.4; white-space: nowrap; visibility: hidden; }
+.forenodDesk .outMark:is(:hover, :focus-visible) span { visibility: visible; }
+.forenodDesk .outMark:hover { color: #fff; }
+.forenodDesk .deskLeft .outLine { flex: none; height: 46px; padding-left: 14px; border-top: 1px solid var(--edge); }
 .forenodDesk .limit { position: relative; flex: none; }
 .forenodDesk .limit svg { width: 20px; height: 20px; transform: rotate(-90deg); display: block; }
 .forenodDesk .limit circle { fill: none; stroke: #3a3a3a; stroke-width: 2.4; }

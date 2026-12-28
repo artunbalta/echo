@@ -5,7 +5,7 @@ import { hearBy } from './far';
 import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
-import { Whose } from './Whose';
+import { Out, Whose } from './Whose';
 import { leavePlace, resume, saying, stand, type Half } from './place';
 import { againAccount, flushAccount, forget, keepAccount, meet, moveUp, newer, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
 import { glance, met, nextUp, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
@@ -1441,6 +1441,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
           {ring && !compact && <Limit me={ring} plans={plans} />}
+          {acct && !compact && <Out leave={() => void leave()} />}
         </nav>
         {left && (
           <aside className="deskLeft">
@@ -1523,6 +1524,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 </button>
               </section>
             </div>
+            {acct && compact && <Out wide leave={() => void leave()} />}
           </aside>
         )}
         <main className="deskMain">
