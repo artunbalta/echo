@@ -22,7 +22,7 @@ async function one(t) {
     else if (i === 1) { const s = { ...added(story, text, undefined, Date.parse(at)), analysis: 'pending', todo: [text] }; p = { ...p, items: p.items.map((n) => (n.story ? s : n)) }; id = 'gecmis'; }
     else p = { ...p, items: [{ id, title: 'Gün', autoTitle: true, kind: 'journal', text, src: 'Ses', at, links: [me], analysis: 'pending' }, ...p.items] };
     await read(() => p, id, new AbortController().signal, (x) => { p = x; }); p = fill(p);
-    if (kol === 'yeni' && st.crooked(p)) { const s = st.sheet(p); if (s) try { const f = await serve('dogru', { text: s.told.text, rows: s.rows, lines: s.lines, apart: s.apart }, AbortSignal.timeout(90_000), b); raw.push({ rows: s.rows, lines: s.lines, f }); p = fill(st.straighten(p, f, s, Date.parse(at))); } catch (e) { b.fails.push('look ' + e.message); p = st.unlooked(p, Date.parse(at)); } }
+    if (kol === 'yeni' && st.crooked(p)) { const s = st.sheet(p); if (s) try { const f = await serve('dogru', { text: s.told.text, rows: s.rows, lines: s.lines, apart: s.apart, days: s.days, fresh: s.fresh }, AbortSignal.timeout(90_000), b); raw.push({ rows: s.rows, lines: s.lines, f }); p = fill(st.straighten(p, f, s, Date.parse(at))); } catch (e) { b.fails.push('look ' + e.message); p = st.unlooked(p, Date.parse(at)); } }
     steps.push({ id, durum: p.items.find((n) => n.id === id)?.analysis });
   } });
   if (process.env.MASA) writeFileSync(process.env.MASA + '/' + t.id + '-' + kol + '.json', JSON.stringify(p));

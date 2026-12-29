@@ -30,6 +30,7 @@ Konuşma dağınıktır: cümleler kısa ve yarımdır, konu gider gelir, çevir
 - Yan yana iki ad iki ayrı insan olabilir. Metin onlardan ayrı ayrı ya da "ikisi", "birbirini", "kendi aralarında", "üç kişiydik" diye söz ediyorsa iki kayıt aç. Ad, ikinci ad ve soyad ise tek insandır.
 - Aynı adı taşıyan iki ayrı insan olabilir. Soyadından, nereden tanındığından anla, ayrı kayıt aç ve soyadıyla ya da nereden olduğuyla ayır.
 - Bazı insan adları sıradan sözcük gibidir (Umut, Deniz, Barış). İnsandan söz ediliyorsa insandır.
+- Soyadı da sıradan bir sözcük ya da meslek adı olabilir, makine onu küçük harfle yazar: "Kerem demirci tasarıma bakıyor", "Nilay uzun aradı" Kerem Demirci ile Nilay Uzun'dur, soyadıyla yazılır ve o sözcük kimliği sayılmaz. "Yardımcım Furkan", "ustam Cemil", yaptığı iş gerçekten o olan "Cemil usta" ise soyad değildir.
 - Anlatan ya da makine bir adı yanlış söyleyip hemen düzeltirse ("Pırlı'ya, Pırıl'a yani", "Koray değil, Tolga", "Elif'le, ay pardon, Esra'yla", "Jake rang, no, sorry, Jack did") yalnız doğrusu vardır. Yanlış söylenen ad tanıdık biri olsa da o cümlede yoktur, yazılmaz.
 - Adı söylenmeden sonra adı söylenen kişi ("patronum … Haluk Bey") tek kayıttır. Unvanı ada katma.
 - Rüya, dizi, film, kitap, oyun ve şakada olanlar gerçek değildir: oradaki uydurma kişiler ve olaylar yazılmaz.`;
@@ -39,6 +40,7 @@ Sorulan cümlelerde adı geçen gerçek şeylerin HEPSİNİ listele. Bir kez, ge
 ad | tür | kim | yazılışlar
 - ad: doğru ve tam adı.
 - tür: kisi (insan), okul (okul, üniversite), alan (okunan bölüm, program ya da meslek alanı), is (şirket, girişim, proje, uygulama, dükkân), yer (şehir, ülke, semt), topluluk (kulüp, takım, koro, dernek; "tiyatro kulübü" gibi küçük harfle geçse de).
+- Sınav, ödev, teslim, randevu, toplantı, uçuş gibi bir günde olup biten iş yazılmaz: o takvimin işidir.
 - kim: anlatanın gözünden kim ya da ne, en çok dört kelime, ikinci tekil kişi ("liseden arkadaşın", "kurduğun şirket", iş bittiyse "eski patronun").
 - yazılışlar: metinde addan FARKLI yazılmışsa o yazılışlar aynen, aralarında ";". Farklı yazılmamışsa boş bırak.
 Anlatanın kendisi için "ben | anlatan |" yazıp adını koy. Adı olmayan genel sözleri (lise, üniversite, staj, uygulama, hocam) yazma. Sorulan cümlelerde hiçbir şey yoksa "yok" yaz. Başka hiçbir şey yazma.`;
@@ -429,7 +431,7 @@ export async function readThings(text: string, known: string[], pairs: string[],
   const more = (known.length ? '\n\nDaha önceden tanınanlar, aynısı geçiyorsa bu adla yaz: ' + told.slice(0, 80).join(', ') : '') + (pairs.length ? '\n\nŞu yan yana adlar büyük ihtimalle iki ayrı insan, metne bakıp karar ver: ' + pairs.join(', ') : '') + (self ? '\n\nAnlatanın adı: ' + self : ''); self = flat(self);
   const raw = lines(text).flatMap((l) => l.split(/\s+/).map((w, i) => ({ i, w: w.replace(/^[^\p{L}]+/u, '').replace(/['’].*$/, '').replace(/[^\p{L}]+$/u, '') }))), small = new Set(raw.filter((x) => /^\p{Ll}/u.test(x.w)).map((x) => flat(x.w))), big = new Set(raw.filter((x) => /^\p{Lu}/u.test(x.w)).map((x) => flat(x.w)));
   const page = shown(parted(mended(all, known), two)) + more, take = (said: string) => { for (const row of rows(said)) { const [whole, rawSort, given = '', as = ''] = relative(row), rawName = bare(whole), who = clear(given); if (!rawName) continue;
-    if (flat(rawSort).startsWith('anlatan')) { if (!self && teller(seen, flat(who))) self = flat(who); continue; } const sort = flat(rawSort) as Sort, name = sort === 'kisi' ? called(proper(cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80)), told, things, has, self) : (sort === 'yer' && from(rawName)) || cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80);
+    if (flat(rawSort).startsWith('anlatan')) { if (!self && teller(seen, flat(who))) self = flat(who); continue; } const sort = flat(rawSort) as Sort, /* Two of one name, told apart by what they are to the teller (C179). */ kept = known.find((k) => k.endsWith(')') && flat(k) === flat(whole)), name = kept ?? (sort === 'kisi' ? called(proper(cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80)), told, things, has, self) : (sort === 'yer' && from(rawName)) || cut(rawName.replace(/\s*\([^)]*\)?$/, ''), 80));
     if (sort !== 'yer' && from(name)) continue;
     // Whoever tells it is nobody on their own map, also where the reader wrote them down among the others (C175).
     if (/^((anlatan|anlatanin|kendisi|konusan|ben|sen|kendin) ?)+$/.test(flat(who))) { if (!self && teller(seen, flat(name))) self = flat(name); continue; } if (!name || !KINDS.includes(sort) || LEFT.test(given) || LEFT.test(as) || TOLD.test(given) || (sort !== 'kisi' && (DATE.test(flat(name)) || /^(yok|degil)( |$)/.test(flat(who)))) || TITLES.has(flat(name)) || flat(name) === 'ben' || (sort === 'kisi' && self && (flat(name) === self || flat(name) === self.split(' ')[0]))) continue;

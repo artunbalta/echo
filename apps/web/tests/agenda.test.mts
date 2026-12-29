@@ -82,3 +82,8 @@ test('what is still to come is asked after once it has been', async () => {
   const p: any = { name: 'A', items: [{ id: 'g', kind: 'journal', title: '', text: '', links: [], at: '2026-12-27', asks: [{ id: 'q', text: 'Sunum nasıl geçti?', why: '', at, from: at + 5 }] }] };
   assert.equal(standing(p, at).length, 0); assert.equal(standing(p, at + 6).length, 1);
 });
+test('a meeting goes to the right one of two people with one first name', () => {
+  const long: Item = { ...person('Okan Yardımcı'), aka: ['Okan Yardımcı', 'Okan'] }, son: Item = { ...person('Okan (oğlun)'), aka: ['Okan (oğlun)', 'Okan'] }, met = (id: string, ...links: string[]) => page(id, 'Yarın Okan’la buluşacağım.', T0, { plans: [plan('gorusme', 'Okan ile buluşma', 'Yarın Okan’la buluşacağım.', { at: T0 + DAY, who: ['Okan'] })], links: [me, ...links] });
+  assert.deepEqual(one(desk(met('a', 'k-Okan', 'k-Okan Yardımcı'), long), 'Okan ile buluşma').links, ['k-Okan'], 'both were told of: the one whose name it is');
+  assert.deepEqual(one(desk(met('b', 'k-Okan Yardımcı'), long), 'Okan ile buluşma').links, ['k-Okan Yardımcı'], 'only he was told of that day'); assert.deepEqual(one(desk(met('c', 'k-Okan (oğlun)'), son), 'Okan ile buluşma').links, ['k-Okan (oğlun)']);
+});

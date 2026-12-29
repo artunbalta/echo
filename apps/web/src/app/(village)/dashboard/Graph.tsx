@@ -1,4 +1,4 @@
-import { graphItems, thoughts, tieKey, tieWords } from './memory';
+import { graphItems, onMap, passes, thoughts, tieKey, tieWords } from './memory';
 import { settle, type Spot } from './lay';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { glow } from './ball';
@@ -200,7 +200,7 @@ export function Graph({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const nodes = useMemo(() => [owner(profile), ...graphItems(profile)], [profile]);
+  const nodes = useMemo(() => [owner(profile), ...(filter && passes({ kind: filter as Kind }) ? graphItems : (p: typeof profile) => onMap(graphItems(p)))(profile)], [profile, filter]);
   const shown = useMemo(
     () => nodes.filter((n) => !filter || n.kind === filter || n.id === me),
     [nodes, filter],

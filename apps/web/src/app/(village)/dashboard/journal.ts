@@ -197,7 +197,7 @@ export function organize(p: Profile, entry: Item, parts: Extracted[]): Profile {
 }
 
 /** What the mind says there is (`api/dashboard/mind.ts`). */
-export type Understood = { things: { name: string; sort: 'kisi' | 'okul' | 'alan' | 'is' | 'yer' | 'topluluk'; as: string[]; who?: string }[]; ties: { a: string; b: string; how: string; quote: string; /** Nobody said it: it follows from what was said. */ thought?: true }[]; /** Where the reader takes each of them to be now, and where it knows a school to be. */ homes?: Home[]; seats?: Record<string, Spot> };
+export type Understood = { things: { name: string; sort: 'kisi' | 'okul' | 'alan' | 'is' | 'yer' | 'topluluk'; as: string[]; who?: string; /** Told of beside somebody whose name begins the same: another person (C179). */ other?: true }[]; ties: { a: string; b: string; how: string; quote: string; /** Nobody said it: it follows from what was said. */ thought?: true }[]; /** Where the reader takes each of them to be now, and where it knows a school to be. */ homes?: Home[]; seats?: Record<string, Spot> };
 const SHELF: Record<Understood['things'][number]['sort'], Item['kind']> = { kisi: 'people', okul: 'education', alan: 'skills', is: 'projects', yer: 'places', topluluk: 'groups' };
 const YOU = /^(Annem|Babam|Ablam|Abim|Kardeşim|Eşim|Oğlum|Kızım|Sevgilim|Teyzem|Dayım|Halam|Amcam|Dedem)$/;
 /** "Alp Bosch'a girdi": two names already known, side by side, are not a first name and a surname. */
@@ -218,15 +218,17 @@ export async function comprehend(text: string, signal: AbortSignal, known: strin
   for (let rest = text.trim(); rest; ) {
     const end = rest.length <= 6500 ? rest.length : Math.max(rest.slice(0, 6500).lastIndexOf('. ') + 1, rest.slice(0, 6500).lastIndexOf('\n'), 4000), part = comma(rest.slice(0, end), [...all.things.map((t) => t.name), ...known]); rest = rest.slice(end).trim();
     // Whoever is known goes along with who they are: "bizde" on an ordinary day is the company told about on the first.
-    const { things } = (await ask({ text: part, known: [...new Map([...known.map((n) => [n, who(n)]), ...all.things.map((t) => [t.name, t.who ?? ''])] as [string, string][])].map(([n, w]) => (w ? `${n} (${w.replace(/[()]/g, '').slice(0, 90)})` : n)), pairs: both(part), two: both(part).filter((x) => apart(part, x)), self })) as Pick<Understood, 'things'>;
+    const { things } = (await ask({ text: part, known: [...new Map([...known.map((n) => [n, who(n)]), ...all.things.map((t) => [t.name, t.who ?? ''])] as [string, string][])].map(([n, w]) => (w ? `${n} (${w.replace(/[()]/g, '').slice(0, 90)})` : n)), pairs: both(part), two: both(part).filter((x) => apart(part, x)), self })) as Pick<Understood, 'things'>; twoOf(things);
     for (const t of things) { const had = all.things.find((x) => x.name === t.name && x.sort === t.sort); if (had) { had.as = [...new Set([...had.as, ...t.as])]; had.who ||= t.who; } else all.things.push(t); }
     sofar(all); const { ties, homes: h = [], seats: s = {} } = (await ask({ text: part, things, two: both(part).filter((x) => apart(part, x)), live, day })) as Pick<Understood, 'ties'> & { homes?: Home[]; seats?: Record<string, Spot> }; all.ties.push(...ties); homes = [...homes.filter((x) => !h.some((y) => y.who === x.who)), ...h]; Object.assign(seats, s); if (rest) sofar(all);
   }
   return { ...all, homes, seats };
 }
-/** Same name, or one of the ways it was written; a first name alone is the one person who has it. */
-function meet(all: Item[], kind: Item['kind'], name: string, as: string[] = []) {
-  const key = clean(name), same = all.filter((n) => n.kind === kind), by = (k: string) => same.find((n) => clean(n.title) === k) ?? same.find((n) => n.aka?.some((x) => clean(x) === k)), hit = by(key) ?? as.map((x) => by(clean(x))).find(Boolean);
+/** "Kerem demirci sahaya gidiyor. Bir de liseden Kerem var": whoever read it wrote both down, and so they are two. */
+const twoOf = (things: Understood['things']) => { for (const t of things) if (t.sort === 'kisi' && things.some((x) => x.sort === 'kisi' && clean(x.name).startsWith(clean(t.name) + ' '))) t.other = true; return things; };
+/** Same name, or one of the ways it was written; a first name alone is the one person who has it, unless it was said to be another. */
+function meet(all: Item[], kind: Item['kind'], name: string, as: string[] = [], other = false) {
+  const key = clean(name), same = all.filter((n) => n.kind === kind); if (other) return same.find((n) => clean(n.title) === key); const by = (k: string) => same.find((n) => clean(n.title) === k) ?? same.find((n) => n.aka?.some((x) => clean(x) === k)), hit = by(key) ?? as.map((x) => by(clean(x))).find(Boolean);
   if (hit || kind !== 'people') return hit;
   const longer = same.filter((n) => clean(n.title).startsWith(key + ' ')), shorter = same.filter((n) => !clean(n.title).includes(' ') && key.startsWith(clean(n.title) + ' '));
   return longer.length === 1 ? longer[0] : !longer.length && shorter.length === 1 && as.some((x) => clean(x) === clean(shorter[0].title)) ? shorter[0] : undefined;
@@ -237,13 +239,13 @@ export function weave(p: Profile, entry: Item, u: Understood, kin: string[] = []
   // What only this entry's earlier reading made is made anew; what they named, saved or met elsewhere stays.
   const base = others.filter((n) => !(auto.has(n.id) && n.derived && !n.named && !held.has(n.id) && !p.saved.includes(n.id) && !n.links.length)), gone = others.filter((n) => !base.includes(n)), created: Item[] = [], at = new Map<string, Item[]>(), no = new Set((p.not ?? []).map(clean)), right = (s: string) => p.fixes?.find((f) => !f.soft && clean(f.from) === clean(s))?.to ?? s;
   // One name they corrected into two is two people.
-  const each = [...u.things, ...kin.filter((k) => YOU.test(k)).map((name) => ({ name, sort: 'kisi' as const, as: [name], who: '' }))].flatMap((t) => { const to = right(t.name), all = t.sort === 'kisi' ? several(to) : [to]; return all.map((name) => ({ ...t, from: t.name, name, as: all.length > 1 ? [name] : t.as })); });
+  const each: (Understood['things'][number] & { from: string })[] = [...u.things, ...kin.filter((k) => YOU.test(k)).map((name) => ({ name, sort: 'kisi' as const, as: [name], who: '' }))].flatMap((t) => { const to = right(t.name), all = t.sort === 'kisi' ? several(to) : [to]; return all.map((name) => ({ ...t, from: t.name, name, as: all.length > 1 ? [name] : t.as })); });
   for (const t of each) {
     const name = t.name.trim().slice(0, 80), kind = SHELF[t.sort], key = clean(name); if (key.length < 2 || ignored.has(key) || no.has(key) || no.has(clean(t.from)) || key === clean(p.name)) continue;
     // "Annem" is nobody of her own once her name was said as such.
     if (YOU.test(t.name) && u.things.some((x) => x.name !== t.name && x.who && clean(x.who).split(' ').includes(clean(t.name).slice(0, -1) + 'n'))) continue;
-    let node = meet([...created, ...base], kind, name, t.as); const aka = [...new Set([...(node?.aka ?? []), ...t.as.map((x) => x.replace(/['’].*$/, ''))])].slice(0, 12);
-    if (!node) { const was = meet(gone, kind, name, t.as); node = { id: was && !created.some((n) => n.id === was.id) ? was.id : 'u-' + uid(), title: name, kind, text: t.who ?? '', links: [], src: entry.src, at: entry.at, derived: true, aka }; created.push(node); }
+    let node = meet([...created, ...base], kind, name, t.as, t.other); const aka = [...new Set([...(node?.aka ?? []), ...t.as.map((x) => x.replace(/['’].*$/, ''))])].slice(0, 12);
+    if (!node) { const was = meet(gone, kind, name, t.as, t.other); node = { id: was && !created.some((n) => n.id === was.id) ? was.id : 'u-' + uid(), title: name, kind, text: t.who ?? '', links: [], src: entry.src, at: entry.at, derived: true, aka }; created.push(node); }
     else { const better = { ...node, aka, title: !node.named && node.derived && clean(name).startsWith(clean(node.title) + ' ') ? name : node.title, text: node.text || t.who || '' }; const i = created.indexOf(node); if (i >= 0) created[i] = better; else base[base.indexOf(node)] = better; for (const [k, v] of at) at.set(k, v.map((x) => (x === node ? better : x))); node = better; }
     at.set(t.from, [...(at.get(t.from) ?? []), node]);
   }
@@ -256,7 +258,7 @@ const opening = (t: string) => { const s = t.trim().split(/(?<=[.!?…])\s+|\n/)
 /** What an entry is already understood to say, so that a line added to it is read on its own. */
 export function remembered(p: Profile, entry: Item): Understood {
   const back = Object.fromEntries(Object.entries(SHELF).map(([k, v]) => [v, k])) as Record<string, Understood['things'][number]['sort']>, ids = new Set([...(entry.autoLinks ?? []), ...(entry.ties ?? []).flatMap((t) => [t.a, t.b])]), mine = p.items.filter((n) => ids.has(n.id) && back[n.kind]), name = (id: string) => (id === me ? 'ben' : mine.find((n) => n.id === id)?.title);
-  return { things: mine.map((n) => ({ name: n.title, sort: back[n.kind], as: n.aka?.length ? n.aka : [n.title], who: n.text || undefined })), ties: (entry.ties ?? []).flatMap((t) => { const a = name(t.a), b = name(t.b); return a && b ? [{ a, b, how: t.as ?? '', quote: t.quote, ...(t.thought ? { thought: true as const } : {}) }] : []; }) };
+  return { things: twoOf(mine.map((n) => ({ name: n.title, sort: back[n.kind], as: n.aka?.length ? n.aka : [n.title], who: n.text || undefined }))), ties: (entry.ties ?? []).flatMap((t) => { const a = name(t.a), b = name(t.b); return a && b ? [{ a, b, how: t.as ?? '', quote: t.quote, ...(t.thought ? { thought: true as const } : {}) }] : []; }) };
 }
 /** "Ada ve Bora" is two. */
 export const several = (name: string) => name.split(/\s+ve\s+|\s*[,&]\s*/u).map((s) => s.trim()).filter(Boolean);

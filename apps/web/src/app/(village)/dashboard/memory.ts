@@ -525,6 +525,14 @@ export function graphItems(profile: Profile) {
   for (const id of [...loose].sort((a, b) => (near.get(b)?.size ?? 0) - (near.get(a)?.size ?? 0))) if (byId.has(id) && !reached.has(id)) { join(id, me); spread(id); }
   return [...byId.values()];
 }
+/** What happens on a day and is over: it stands in the calendar and on the card of what it belongs to. "First exam", "second exam" are no points on a map of a life (C179). */
+export const passes = (n: Pick<Item, 'kind'>) => n.kind === 'events' || n.kind === 'meetings' || n.kind === 'plays';
+/** What of these stands on the map: what stays. Whoever hung on them only by such a day hangs on whoever told it. */
+export function onMap(items: Item[]): Item[] {
+  const left = items.filter((n) => !passes(n)); if (left.length === items.length) return items; const reach = (xs: Item[]) => { const near = touching(xs), seen = new Set([me]), queue = [me]; for (let q = queue.pop(); q; q = queue.pop()) for (const o of near.get(q) ?? []) if (!seen.has(o)) { seen.add(o); queue.push(o); } return { near, seen }; };
+  const before = reach(items).seen, out = new Map(left.map((n) => [n.id, n])); let now = reach(left); for (const n of [...left].sort((a, b) => (now.near.get(b.id)?.size ?? 0) - (now.near.get(a.id)?.size ?? 0))) if (before.has(n.id) && !now.seen.has(n.id)) { out.set(n.id, { ...n, links: [...n.links, me] }); now = { ...now, seen: reach([...out.values()]).seen }; }
+  return [...out.values()];
+}
 /** Who stands beside whom among these, by what ties them. */
 export function touching(items: Item[]) {
   const near = new Map<string, Set<string>>([[me, new Set()], ...items.map((n) => [n.id, new Set<string>()] as [string, Set<string>])]);

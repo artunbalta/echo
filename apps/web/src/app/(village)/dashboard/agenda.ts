@@ -66,7 +66,11 @@ export function fill(p: Profile): Profile {
   const rest = p.items.filter((n) => !n.filled), people = rest.filter((n) => n.kind === 'people'), all: Item[] = [], took = new Set<string>(), works = new Set(rest.flatMap((n) => n.works ?? []));
   // What another calendar already holds is not written twice.
   const given = rest.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && n.external), places = rest.filter((n) => n.kind === 'places').map((n) => n.title), named = rest.filter((n) => n.kind === 'projects' && shelfOf(n) === 'projects');
-  const who = (name: string) => people.find((n) => clean(n.title) === clean(name) || n.aka?.some((x) => clean(x) === clean(name))) ?? (() => { const l = people.filter((n) => person(n.title, name)); return l.length === 1 ? l[0] : undefined; })();
+  // Two may answer to one first name: the one whose name it is, unless only the other was told of on that page (C179).
+  const who = (name: string, from: string[] = []) => {
+    const l = people.filter((n) => clean(n.title) === clean(name) || n.aka?.some((x) => clean(x) === clean(name))), on = l.length > 1 ? new Set(pages.filter((g) => from.includes(g.id)).flatMap((g) => [...g.links, ...(g.autoLinks ?? [])])) : new Set<string>(), here = l.filter((n) => on.has(n.id));
+    if (here.length === 1) return here[0]; if (l.length) return l.find((n) => clean(n.title) === clean(name)) ?? l[0]; const near = people.filter((n) => person(n.title, name)); return near.length === 1 ? near[0] : undefined;
+  };
   const soft = (p.fixes ?? []).filter((f) => f.soft), hard = (x: string) => written(x, p.fixes), healed = (x: string) => soft.reduce((t, f) => respelled(t, f.from, f.to), hard(x)), no = new Set((p.not ?? []).map(clean)), once = new Map<string, string>(), known = (r: Item) => [r.id, once.get(r.id) ?? r.id];
   for (const g of pages) {
     // A sentence taken out of the page takes with it what stood on it, and a name put right is right here too.
@@ -96,7 +100,7 @@ export function fill(p: Profile): Profile {
     }
   }
   const out = all.filter((r) => !known(r).some((id) => p.deaf?.['plan.' + id])).map((r): Item => {
-    const own = known(r).map((id) => had.get(id)).find((x) => x?.named) ?? had.get(r.id), ids = [...new Set(r.who!.map((x) => who(x)?.id).filter((x): x is string => !!x))]; r.links = ids.length ? ids : [me]; r.from = [...new Set(r.from)];
+    const own = known(r).map((id) => had.get(id)).find((x) => x?.named) ?? had.get(r.id), ids = [...new Set(r.who!.map((x) => who(x, r.from)?.id).filter((x): x is string => !!x))]; r.links = ids.length ? ids : [me]; r.from = [...new Set(r.from)];
     return own?.named ? { ...r, named: true, title: own.title, ...(own.moved ? { moved: true as const, at: own.at, day: own.day, clock: own.clock, loose: undefined } : {}) } : r;
   });
   return { ...p, items: [...out, ...rest] };

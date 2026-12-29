@@ -9292,3 +9292,21 @@ The founder told their own desk about their life, and the map had one friend sta
 **Cost.** 2 to 4 cents a look, 9 to 13 the first time on a very full desk. A new name is looked at at once, a page about those already known once a day, at most 10 a day and 70 a month, 24 on the free plan. It takes none of anybody's tellings.
 
 **Not known.** The lives are invented and the voice is a machine's. Of a hundred names heard, eight still do not stand right, and most of those are not asked about either. The look is off on one's own computer: the small model there was not tried at this. All 1,579 tests pass.
+
+## C179 — A surname that is a word, two people of one name, and exams that are no points on the map
+
+The founder looked at their own desk again with C178 on it. Somebody at their company whose surname is also an ordinary word stood on the map under the first name alone, tied to the founder as if he worked for them. Two exams stood there as two points of their own. In their words: keep an exam in the memory, what use is it to see it; and know that it belongs to the university.
+
+**The surname.** The ear writes surnames in small letters, so "Kerem demirci" reads as Kerem, a smith. Whoever reads a page is now told so, and the look over the whole map (C178) is too: a trade, a job or a thing right behind a first name, where the sentence has no other use for it, is the surname. "Yardımcım Furkan" and "Cemil usta" stay what they are.
+
+**Two of one name.** A friend from school and somebody at work who share a first name had become one row, and what was said of one was tied to the other. Told of on one page they are two from the start. Where they had already run together the look takes them apart, and they are never joined again. Where both have nothing but the first name the second goes by who he is: "Burak" and "Burak (oğlun)". A meeting with one of them goes to the one that page was about.
+
+**Exams, hand-ins, appointments, calls** are not on the map any more. They are in the calendar, in the memory, and on the card of what they belong to: the exam on the card of the university, of the programme and of the course, the hand-in on the thesis. The look says whose each of them is. Somebody met only on such a day stays on the map. Choosing events as the filter still shows them.
+
+**What one look understood, the next threw out.** The ear had written a town's name as a scrap of it. The first look understood the town, the second found the name nowhere in the text and took it off, sure of itself. Where two looks do not agree it is asked now.
+
+**Every desk is looked at once more** when it is next opened, a minute at the most on a full one. Nobody has to tell anything again.
+
+**Measured** on invented lives only, and on ones we built with, so these numbers are not an exam. The six practice lives of C178: heard, names 92.2 of a hundred and ties 97.5; from the text 98.7 and 98.3; no two people taken for one. Nine new lives written for these faults: every such surname stands whole, all the exams of a course hang on their school, and three pairs of one first name are two rows each. One look on desks of 57 and 122 rows took 55 to 60 seconds. The 120 practice records, read before the last small changes: people 96.2, ties 81.1, wrong person 0. That is where they were.
+
+**Not known.** Whether it holds on the founder's own desk: nobody but them can look. Of a hundred heard names seven still do not stand right, most of them foreign ones. All 1,587 tests pass.

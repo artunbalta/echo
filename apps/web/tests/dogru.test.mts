@@ -10,8 +10,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fill } from '../src/app/(village)/dashboard/agenda';
 import { joined } from '../src/app/(village)/dashboard/joined';
-import { empty, me, respelled, shelfOf, type Item, type Profile } from '../src/app/(village)/dashboard/memory';
+import { remembered, weave } from '../src/app/(village)/dashboard/journal';
+import { empty, graphItems, me, onMap, respelled, shelfOf, touching, type Item, type Profile } from '../src/app/(village)/dashboard/memory';
 import { crooked, doubted, MANY, meantBy, righted, settled, sheet, straighten, undone, unlooked, type Found } from '../src/app/(village)/dashboard/straight';
+import { readThings } from '../src/app/api/dashboard/mind';
 import { heldTo, readStraight } from '../src/app/api/dashboard/straight';
 
 const at = (d: number) => new Date(2027, 0, d, 12).toISOString(), now = +new Date(2027, 0, 20, 12), HOUR = 3_600_000;
@@ -21,7 +23,7 @@ const desk = (x: Partial<Profile> = {}, ...more: Item[]): Profile => ({ ...empty
   page('s', 1, 'Ben Ezgi. Bursa’da büyüdüm. Uludağ Üniversitesi’nde kimya okuyorum. Arkadaşım Melisa Anadolu Üniversitesi’nde.', { story: true, links: ['melisa', 'uludag', 'anadolu', 'kimya'], ties: [{ a: me, b: 'uludag', quote: 'Uludağ Üniversitesi’nde kimya okuyorum.', as: 'okuyor' }, { a: 'melisa', b: 'anadolu', quote: 'Arkadaşım Melisa Anadolu Üniversitesi’nde.', as: 'okuyor' }] }),
   page('g', 9, 'Melis’le buluştum. Tezim boya duyarlı hücreler üzerine, Dirsun Hoca bakıyor. Siioyum artık kulüpte.', { links: ['melis', 'tez', 'hoca'], ties: [{ a: 'melis', b: 'uludag', quote: 'Melis’le buluştum.', thought: true }] }),
   it('melisa', 'Melisa', 'people', 'arkadaşın'), it('melis', 'Melis', 'people', 'buluştuğun kişi'), it('uludag', 'Uludağ Üniversitesi', 'education', 'okulun'), it('anadolu', 'Anadolu Üniversitesi', 'education'), it('kimya', 'Kimya', 'skills', 'bölümün'), it('tez', 'Boya duyarlı hücreler', 'skills', 'tezinin konusu'), it('hoca', 'Dirsun', 'people', 'hocan'), ...more], ...x });
-const none: Found = { same: [], names: [], made: [], ties: [], wrong: [], none: [], words: [] }, no = (p: Profile, id: string) => sheet(p)!.ids.indexOf(id) + 1, of = (p: Profile, id: string) => p.items.find((n) => n.id === id), tied = (p: Profile, a: string, b: string) => p.items.flatMap((n) => n.ties ?? []).find((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a)), look = (p: Profile, f: Partial<Found>) => straighten(p, { ...none, ...f }, sheet(p)!, now), line = (p: Profile, q: string) => sheet(p)!.told.at.findIndex((x) => x.quote.includes(q)) + 1;
+const none: Found = { same: [], names: [], made: [], ties: [], wrong: [], none: [], words: [], days: [] }, no = (p: Profile, id: string) => sheet(p)!.ids.indexOf(id) + 1, of = (p: Profile, id: string) => p.items.find((n) => n.id === id), tied = (p: Profile, a: string, b: string) => p.items.flatMap((n) => n.ties ?? []).find((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a)), look = (p: Profile, f: Partial<Found>) => straighten(p, { ...none, ...f }, sheet(p)!, now), line = (p: Profile, q: string) => sheet(p)!.told.at.findIndex((x) => x.quote.includes(q)) + 1;
 
 test('the map goes to the reader with where each thing was said, and only what is new sends it again', () => {
   const p = desk(), s = sheet(p)!; assert.equal(s.rows.length, 7); assert.match(s.rows[no(p, 'melisa') - 1], /^\d+ \| Melisa \| kisi \| arkadaşın \| \[4\]$/); assert.match(s.lines.join('\n'), /Melis \| bağlı \(çıkarım\) \| Uludağ Üniversitesi/); assert.ok(crooked(p, now));
@@ -82,13 +84,36 @@ test('what they work on has one name on the shelf, and what nobody ever said is 
   const p0 = desk({}, it('hava', 'Zonguldak', 'places')), p = fill({ ...p0, items: p0.items.map((n) => (n.id === 'g' ? { ...n, plans: [{ sort: 'proje', title: 'Boya duyarlı hücre tezi', quote: 'Tezim boya duyarlı hücreler üzerine, Dirsun Hoca bakıyor.', who: [], state: 'olacak' }] } : n)) as Item[] }), work = p.items.find((n) => n.filled)!; assert.equal(shelfOf(work), 'projects');
   const q = fill(look(p, { same: [{ a: no(p, work.id), b: no(p, 'tez'), name: 'Boya duyarlı hücreler', sure: true, why: '' }] })); assert.deepEqual(q.items.filter((n) => shelfOf(n) === 'projects').map((n) => n.title), ['Boya duyarlı hücreler']); assert.equal(of(q, 'hava'), undefined); assert.ok(!crooked(q, now));
 });
+test('a work met again under a field of its name stays one work', () => {
+  const p0 = desk(), p = fill({ ...p0, items: p0.items.map((n) => (n.id === 'g' ? { ...n, plans: [{ sort: 'proje', title: 'Boya duyarlı hücre tezi', quote: 'Tezim boya duyarlı hücreler üzerine, Dirsun Hoca bakıyor.', who: [], state: 'olacak' }] } : n)) as Item[] }), work = p.items.find((n) => n.filled)!, q = fill(look(p, { same: [{ a: no(p, work.id), b: no(p, 'tez'), name: 'Boya duyarlı hücreler', sure: true, why: '' }] }));
+  const r0 = { ...q, items: [...q.items, it('alan', 'Boya duyarlı hücreler', 'skills', 'tez konun')] }, r = fill(look(r0, { same: [{ a: no(r0, 'tez'), b: no(r0, 'alan'), name: 'Boya duyarlı hücreler', sure: true, why: '' }] })); assert.deepEqual(r.items.filter((n) => shelfOf(n) === 'projects' || n.kind === 'skills').map((n) => [n.title, n.kind]).sort(), [['Boya duyarlı hücreler', 'projects'], ['Kimya', 'skills']]);
+});
+test('an exam is of its school: it stands on that card and not on the map', () => {
+  const p0 = desk(), p = fill({ ...p0, items: p0.items.map((n) => (n.id === 'g' ? { ...n, text: n.text + ' Birinci sınavım salı günü.', plans: [{ sort: 'takvim', title: 'Birinci sınav', quote: 'Birinci sınavım salı günü.', who: [], state: 'olacak', at: +new Date(2027, 0, 26) }] } : n)) as Item[] }), s = sheet(p)!, day = p.items.find((n) => n.kind === 'events')!; assert.deepEqual(s.days, ['T1 | Birinci sınav | Birinci sınavım salı günü.']);
+  assert.ok(graphItems(p).some((n) => n.id === day.id)); assert.ok(!onMap(graphItems(p)).some((n) => n.id === day.id)); const q = fill(look(p, { days: [{ t: 1, no: no(p, 'uludag') }, { t: 1, no: no(p, 'bursa') }, { t: 9, no: 1 }] })); assert.ok(tied(q, day.id, 'uludag')); assert.ok(!tied(q, day.id, 'bursa'), 'a town nobody named that day'); assert.ok(touching(graphItems(q)).get('uludag')!.has(day.id)); assert.deepEqual(sheet(q)!.days, []); assert.ok(!crooked(q, now)); assert.deepEqual(look(q, { days: [{ t: 1, no: 1 }] }).items.length, q.items.length);
+});
+test('whoever was met only on such a day stays on the map, on whoever told it', () => {
+  const xs = [{ ...it('r', 'Rüya', 'people'), links: ['gun'] }, { ...it('k', 'Konser', 'events'), id: 'gun', links: [me] }, { ...it('b', 'Bursa', 'places'), links: ['r'] }, { ...it('o', 'Oyun', 'plays'), links: [me] }] as Item[], m = onMap(xs); assert.deepEqual(m.map((n) => n.id), ['r', 'b']); assert.ok(m[0].links.includes(me)); assert.ok(!m[1].links.includes(me));
+});
+test('two of one first name are two: on the page that tells of both, and where they had become one', () => {
+  const g = page('g', 9, 'Kerem Demirci sahaya gidiyor. Bir de liseden Kerem var, o başka.'), t = (name: string, who: string, other?: true) => ({ name, sort: 'kisi' as const, as: [name], who, ...(other ? { other } : {}) }), names = (p: Profile) => p.items.filter((n) => n.kind === 'people').map((n) => n.title).sort(), p0 = { ...empty('Ezgi'), items: [g] };
+  const both = weave(p0, g, { things: [t('Kerem Demirci', 'iş arkadaşın'), t('Kerem', 'liseden arkadaşın', true)], ties: [] }); assert.deepEqual(names(both), ['Kerem', 'Kerem Demirci']); const said = both.items.find((n) => n.id === 'g')!; assert.deepEqual(names(weave(both, said, remembered(both, said))), ['Kerem', 'Kerem Demirci']);
+  // A first name alone is still the one who has it.
+  assert.deepEqual(names(weave(p0, g, { things: [t('Kerem Demirci', 'iş arkadaşın'), t('Kerem', '')], ties: [] })), ['Kerem Demirci']);
+  const p1 = desk({}, it('kerem', 'Kerem', 'people', 'arkadaşın', { aka: ['Kerem'] })), p = { ...p1, items: p1.items.map((n) => (n.id === 'g' ? { ...n, text: n.text + ' Kerem demirci sahada. Liseden Kerem Bursa’da, o başka.', links: [...n.links, 'kerem'], ties: [{ a: 'kerem', b: me, quote: 'Liseden Kerem Bursa’da, o başka.', as: 'lise' }] } : n)) };
+  const f = { names: [{ no: no(p, 'kerem'), name: 'Kerem Demirci', say: 'Kerem Demirci', sort: 'kisi' as const, who: 'iş arkadaşın', sure: true, why: '' }], made: [{ key: 'Y1', name: 'Kerem', say: 'Kerem', sort: 'kisi' as const, who: 'liseden arkadaşın', said: line(p, 'Liseden'), off: no(p, 'kerem') }], ties: [{ a: 'Y1', b: 'ben', how: 'liseden arkadaşı', said: line(p, 'Liseden') }], wrong: [sheet(p)!.bonds.findIndex((b) => b.a === 'kerem') + 1] };
+  const q = look(p, f), two = q.items.filter((n) => n.title.startsWith('Kerem')); assert.deepEqual(two.map((n) => [n.title, n.text]).sort((x, y) => x[0].length - y[0].length), [['Kerem', 'liseden arkadaşın'], ['Kerem Demirci', 'iş arkadaşın']]); const other = two.find((n) => n.title === 'Kerem')!.id; assert.ok(tied(q, other, me)); assert.equal(tied(q, 'kerem', me), undefined); assert.ok(!of(q, 'kerem')!.aka!.includes('Kerem')); assert.deepEqual(q.look!.apart, [['kerem', other]]); assert.ok(!crooked(q, now));
+  // Both go by the first name alone: the other one is told apart by who he is, and is met again so.
+  const same = look(p, { made: [{ key: 'Y1', name: 'Kerem', say: 'Kerem', sort: 'kisi', who: 'oğlun', said: line(p, 'Liseden'), off: no(p, 'kerem') }] }); assert.deepEqual(same.items.filter((n) => n.title.startsWith('Kerem')).map((n) => n.title).sort(), ['Kerem', 'Kerem (oğlun)']);
+  assert.equal(look(q, { same: [{ a: no(q, 'kerem'), b: no(q, other), name: 'Kerem Demirci', sure: true, why: '' }] }).items.length, q.items.length); assert.match(sheet(q)!.apart.join(), /Kerem Demirci ile Kerem/);
+});
 test('two copies of a desk keep what was asked, put right and said to be two', () => {
   const p = desk(), q = look(p, { same: [{ a: no(p, 'melis'), b: no(p, 'melisa'), name: 'Melisa', sure: false, why: '' }] }), two = settled(q, doubted(q)[0].id, '-', now), j = joined({ ...two, updated: 5 }, { ...look(p, {}), updated: 9 })!; assert.deepEqual(j.look!.apart, [['melis', 'melisa']]);
 });
 test('a big map is gone through once, and after that only what is new is held against it', async () => {
   const many = Array.from({ length: MANY }, (_, i) => it('yer' + i, 'Kasaba ' + i, 'places', '', { named: true })), p = desk({}, ...many); assert.equal(sheet(p)!.fresh, undefined); const q = look(p, {}); assert.equal(sheet(q)!.fresh, undefined);
   const more = { ...q, items: [...q.items, it('ruya', 'Rüya', 'people', 'kuzenin'), page('g2', 11, 'Rüya geldi. Melisa’yla tanıştı.', { links: ['ruya', 'melisa'] })] }, s = sheet(more)!; assert.deepEqual(s.fresh, { rows: [no(more, 'ruya')], said: [line(more, 'Rüya'), line(more, 'tanıştı')] });
-  await readStraight(s.told.text, s.rows, s.lines, s.apart, async (_, t) => { assert.match(t.at(-1)!, /YENİ olan satırlar: \d+\. Yeni cümleler: \d+-\d+\./); return '{}'; }, s.fresh); assert.ok(!crooked(look(more, {}), now)); assert.equal(sheet({ ...desk(), look: q.look })!.fresh, undefined);
+  await readStraight(s.told.text, s.rows, s.lines, s.apart, async (_, t) => { assert.match(t.at(-1)!, /YENİ olan satırlar: \d+\. Yeni cümleler: \d+-\d+\./); return '{}'; }, s.days, s.fresh); assert.ok(!crooked(look(more, {}), now)); assert.equal(sheet({ ...desk(), look: q.look })!.fresh, undefined);
 });
 test('a shelf filled anew from a page that was read then is nothing new', () => {
   const p0 = desk(), plan = (title: string) => ({ plans: [{ sort: 'proje', title, quote: 'Tezim boya duyarlı hücreler üzerine, Dirsun Hoca bakıyor.', who: [], state: 'olacak' }] }), at = (title: string, id = 'g') => (p: Profile) => fill({ ...p, items: p.items.map((n) => (n.id === id ? { ...n, ...plan(title) } : n)) as Item[] }), q = look(at('Boya duyarlı hücre tezi')(p0), {}); assert.ok(!crooked(q, now));
@@ -101,4 +126,17 @@ test('an answer is held to what was sent', async () => {
 });
 test('a name is written right with whatever hangs on it', () => {
   assert.equal(respelled('Melis’e, Melis’in, Melis’ten', 'Melis', 'Melisa'), 'Melisa’ya, Melisa’nın, Melisa’dan'); assert.equal(respelled('Uludak Üniversitesi’nde', 'Uludak Üniversitesi', 'Uludağ Üniversitesi'), 'Uludağ Üniversitesi’nde'); assert.equal(respelled('Boğaz’a, Boğaz’da', 'Boğaz', 'Boğaziçi Üniversitesi'), 'Boğaziçi Üniversitesi’ne, Boğaziçi Üniversitesi’nde'); assert.equal(respelled('Selina geldi', 'Selin', 'Selen'), 'Selina geldi');
+});
+test('two of one name are met again each under their own', async () => {
+  const got = await readThings('Kerem bugün maçta on iki sayı attı.', ['Kerem (vinç operatörün)', 'Kerem (oğlun) (oğlun)'], [], [], async () => 'Kerem (oğlun) | kisi | oğlun |'); assert.deepEqual(got.map((t) => [t.name, t.as]), [['Kerem (oğlun)', ['Kerem']]]);
+  const plainly = await readThings('Kerem bugün vinçteydi.', ['Kerem (vinç operatörün)', 'Kerem (oğlun) (oğlun)'], [], [], async () => 'Kerem | kisi | vinç operatörün |'); assert.deepEqual(plainly.map((t) => t.name), ['Kerem']);
+});
+test('what one look understood from a word heard wrong is not thrown out by the next because nobody said it', () => {
+  const p = look(desk(), { made: [{ key: 'Y1', name: 'Mudanya', say: 'Mudanya', sort: 'yer', who: 'kulübün olduğu yer', said: line(desk(), 'Siioyum') }] }), town = p.items.find((n) => n.title === 'Mudanya')!; assert.ok(town);
+  const q = look(p, { none: [{ no: no(p, town.id), sure: true, why: 'Mudanya’dan hiç söz etmedin.' }] }); assert.ok(of(q, town.id)); assert.deepEqual(q.look!.doubts.map((d) => [d.kind, d.from]), [['yok', 'Mudanya']]);
+  const said = look(p, { none: [{ no: no(p, 'melis'), sure: true, why: 'Öyle biri yok.' }] }); assert.ok(!of(said, 'melis'), 'what does stand in a page can be sure');
+});
+test('a letter of another alphabet that looks the same is the same letter, and one name is not asked about twice', () => {
+  const f = heldTo('{"adlar":[{"no":1,"soylenis":"Melis","ad":"Meлiса","tur":"kisi","emin":true}],"yeni":[{"no":"Y1","ad":"Москва","tur":"yer","cumle":1},{"no":"Y2","ad":"Anneм","tur":"kisi","cumle":1}]}', 3, 3, 0)!; assert.deepEqual(f.made.map((x) => x.name), ['Москва', 'Annem']);
+  const p = desk({}, it('anne1', 'Annem', 'people', 'annen'), it('anne2', 'Annem', 'people', 'annen')), q = look(p, { same: [{ a: no(p, 'anne1'), b: no(p, 'anne2'), name: 'Annem', sure: false, why: '' }] }); assert.deepEqual(q.look!.doubts, []);
 });

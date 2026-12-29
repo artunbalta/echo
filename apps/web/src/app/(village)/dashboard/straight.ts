@@ -9,19 +9,21 @@ import { drop, rename, respelt } from './card';
 import { clean } from './hear';
 import { mark, toldOf, type Told } from './hinges';
 import { plain } from './life';
-import { isTelling, me, respelled, shelfOf, tieKey, uid, type Item, type Kind, type Profile } from './memory';
+import { graphItems, isTelling, me, passes, respelled, shelfOf, tieKey, uid, type Item, type Kind, type Profile } from './memory';
 
 export type Sort = 'kisi' | 'okul' | 'alan' | 'is' | 'yer' | 'topluluk' | 'calisma';
 /** What the server hands back: rows, ties and sentences by the numbers they were sent with. */
 export type Found = {
   same: { a: number; b: number; name: string; sure: boolean; why: string }[];
   names: { no: number; name: string; /** How it is written within a sentence. */ say: string; sort?: Sort; who: string; sure: boolean; why: string }[];
-  made: { key: string; name: string; say: string; sort: Sort; who: string; said: number }[];
+  made: { key: string; name: string; say: string; sort: Sort; who: string; said: number; /** The row this one was taken for, and is not. */ off?: number }[];
   ties: { a: string; b: string; how: string; said: number }[];
   wrong: number[];
   /** Nobody and nothing: a scrap of a sentence taken for a name. */
   none: { no: number; sure: boolean; why: string }[];
   words: { said: number; heard: string; right: string }[];
+  /** A day in the calendar, by its number, and the row it belongs to (C179). */
+  days: { t: number; no: number }[];
 };
 /** Not sure: asked, and nothing done until it is answered. */
 export type Doubt = { id: string; kind: 'ayni' | 'ad' | 'yok'; a: string; b?: string; from: string; to: string; say?: string; why: string };
@@ -29,7 +31,7 @@ export type Doubt = { id: string; kind: 'ayni' | 'ad' | 'yok'; a: string; b?: st
 export type Did = { id: string; from: string; to: string; one?: true; at: number; /** It was nobody, and is kept to be brought back. */ gone?: Item };
 export type Look = { v: number; /** A mark for each thing and each telling it was looked at with. */ of: string; at: number; doubts: Doubt[]; did: Did[]; /** Said to be two. */ apart: [string, string][] };
 /** Raised when the looking gets better: every desk is looked at once more. */
-export const LOOK = 1;
+export const LOOK = 2;
 /** So much of what was told goes with it: the past, and the newest pages that fit. */
 export const ROOM = { most: 30_000, story: 20_000 };
 const SORT: Partial<Record<Kind, Sort>> = { people: 'kisi', education: 'okul', skills: 'alan', projects: 'is', places: 'yer', groups: 'topluluk' }, SHELF: Record<Sort, Kind> = { kisi: 'people', okul: 'education', alan: 'skills', is: 'projects', yer: 'places', topluluk: 'groups', calisma: 'projects' };
@@ -47,15 +49,16 @@ export const crooked = (p: Profile, now = Date.now()): boolean => { if (!things(
 export const MANY = 45;
 /** Whether it is named in a sentence, with an ending run into it as well: "Melisa" is not a "Melis". `others` are the names there are. */
 const heardIn = (said: string, n: Item, others: string[]) => [n.title, ...(n.aka ?? [])].map(clean).some((x) => x.length > 1 && others.filter((o) => o.length > x.length && (' ' + o).includes(' ' + x)).reduce((t, o) => t.replaceAll(' ' + o, ' '), said).includes(' ' + x)), calledAll = (p: Profile) => [...new Set(things(p).filter((n) => !n.filled).flatMap((n) => [n.title, ...(n.aka ?? [])].map(clean)))];
-export type Sheet = { rows: string[]; ids: string[]; bonds: { a: string; b: string }[]; lines: string[]; apart: string[]; /** Rows and sentences that are new since the last look. */ fresh?: { rows: number[]; said: number[] }; told: Told };
+export type Sheet = { rows: string[]; ids: string[]; bonds: { a: string; b: string }[]; lines: string[]; apart: string[]; /** Days in the calendar that hang on nothing yet, or on nothing but a field: an exam in statistics is also of the school. */ days: string[]; dayIds: string[]; /** Rows and sentences that are new since the last look. */ fresh?: { rows: number[]; said: number[] }; told: Told };
 /** The map, a line for each thing and each tie, with where it was said. */
 export function sheet(p: Profile): Sheet | null {
   const told = toldOf(p, ROOM); if (!told) return null; const all_ = calledAll(p), said = told.at.map((x) => ' ' + clean(x.quote) + ' '), at = (n: Item) => (n.filled ? told.at.flatMap((x, i) => (clean(n.text).includes(clean(x.quote)) || clean(x.quote).includes(clean(n.text)) ? [i + 1] : [])) : said.flatMap((s, i) => (heardIn(s, n, all_) ? [i + 1] : [])));
   const all = things(p).map((n) => ({ n, at: at(n) })).sort((x, y) => (x.at[0] ?? 1e9) - (y.at[0] ?? 1e9)).slice(0, 130), ids = all.map((x) => x.n.id), name = new Map([[me, 'ben'], ...all.map((x): [string, string] => [x.n.id, x.n.title])]), had = new Set<string>(), bonds: Sheet['bonds'] = [], lines: string[] = [];
   for (const n of p.items) for (const t of n.ties ?? []) { const k = tieKey(t.a, t.b), a = name.get(t.a), b = name.get(t.b); if (!a || !b || had.has(k) || bonds.length >= 180) continue; had.add(k); bonds.push({ a: t.a, b: t.b }); lines.push(`${a} | ${t.as || 'bağlı'}${t.thought ? ' (çıkarım)' : ''} | ${b}`); }
   const rows = all.map(({ n, at }, i) => `${i + 1} | ${n.title}${locked(n) ? '*' : ''} | ${n.filled ? 'calisma' : SORT[n.kind]} | ${n.filled ? (n.who ?? []).join(', ') : [n.derived ? n.text.slice(0, 60) : '', n.ear?.length ? `bazen ${n.ear.slice(-3).join(', ')} diye duyulur` : ''].filter(Boolean).join('; ')} | ${at.slice(0, 8).map((x) => `[${x}]`).join('')}`.replace(/\n/g, ' '));
+  const open = new Set(all.filter((x) => x.n.kind !== 'skills').map((x) => x.n.id)), loose = graphItems(p).filter((n) => n.filled && passes(n) && !n.links.some((l) => open.has(l))).sort((x, y) => y.at.localeCompare(x.at)).slice(0, 30);
   const x = p.look?.v === LOOK && ids.length > MANY ? news(p) : null, fresh = x && { rows: ids.flatMap((k, i) => (x.things.has(k) ? [i + 1] : [])), said: told.at.flatMap((y, i) => (x.pages.has(y.page) ? [i + 1] : [])) };
-  return { rows, ids, bonds, lines, told, ...(fresh && (fresh.rows.length || fresh.said.length) ? { fresh } : {}), apart: (p.look?.apart ?? []).flatMap(([a, b]) => { const x = name.get(a), y = name.get(b); return x && y ? [`${x} ile ${y}`] : []; }) };
+  return { rows, ids, bonds, lines, told, dayIds: loose.map((n) => n.id), days: loose.map((n, i) => `T${i + 1} | ${n.title} | ${n.text.slice(0, 160)}`.replace(/\n/g, ' ')), ...(fresh && (fresh.rows.length || fresh.said.length) ? { fresh } : {}), apart: (p.look?.apart ?? []).flatMap(([a, b]) => { const x = name.get(a), y = name.get(b); return x && y ? [`${x} ile ${y}`] : []; }) };
 }
 
 const once = (xs: string[]) => [...new Set(xs)], esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -100,7 +103,8 @@ function fused(p: Profile, from: string, to: string): Profile {
   const items = p.items.filter((n) => n.id !== from).map((n): Item => ({
     ...n, links: ids(n.links).filter((x) => x !== n.id), ...(n.autoLinks ? { autoLinks: ids(n.autoLinks) } : {}),
     ...(n.ties ? { ties: n.ties.map((t) => ({ ...t, a: at(t.a), b: at(t.b) })).filter((t, i, all) => t.a !== t.b && all.findIndex((x) => tieKey(x.a, x.b) === tieKey(t.a, t.b)) === i) } : {}),
-    ...(n.id === to ? { text: n.text || a.text, ...(a.named ? { named: true as const } : {}), aka: once([...(n.aka ?? [n.title]), ...(a.kind === 'people' ? [] : [a.title, ...(a.aka ?? [])])]).slice(0, 12), ear: once([...(n.ear ?? []), ...(a.ear ?? []), ...(plain(a.title) === plain(n.title) ? [] : [a.title])]).slice(-6), links: ids([...n.links, ...a.links]).filter((x) => x !== to) } : {}),
+    // What is worked on stays a work, whichever of the two went by it, and is not written on the shelf a second time.
+    ...(n.id === to ? { ...(n.kind === 'skills' && a.kind === 'projects' ? { kind: a.kind } : {}), ...(a.works || n.works ? { works: once([...(n.works ?? []), ...(a.works ?? [])]).slice(-12) } : {}), text: n.text || a.text, ...(a.named ? { named: true as const } : {}), aka: once([...(n.aka ?? [n.title]), ...(a.kind === 'people' ? [] : [a.title, ...(a.aka ?? [])])]).slice(0, 12), ear: once([...(n.ear ?? []), ...(a.ear ?? []), ...(plain(a.title) === plain(n.title) ? [] : [a.title])]).slice(-6), links: ids([...n.links, ...a.links]).filter((x) => x !== to) } : {}),
   }));
   return { ...p, items, saved: once(p.saved.map(at)), ...(p.team?.[from] && !p.team[to] ? { team: { ...p.team, [to]: p.team[from] } } : {}), ...(p.look ? { look: { ...p.look, apart: p.look.apart.map(([x, y]): [string, string] => [at(x), at(y)]).filter(([x, y]) => x !== y) } } : {}) };
 }
@@ -128,22 +132,25 @@ export function straighten(p: Profile, f: Found, s: Sheet, now: number): Profile
     if (locked(a) || (!locked(b) && plain(a.title) === plain(x.name) && plain(b.title) !== plain(x.name))) [a, b] = [b, a]; const people = a.kind === 'people';
     if (a.filled || b.filled) { if (a.filled === b.filled) continue; const [work, it] = a.filled ? [a, b] : [b, a]; if (x.sure && (it.kind === 'skills' || it.kind === 'projects')) { p = working(p, work.id, it.id, locked(it) ? it.title : x.name || it.title); moved.set(work.id, it.id); } else f.ties.push({ a: String(x.a), b: String(x.b), how: 'konusu', said: 0 }); continue; }
     if (a.kind !== b.kind && (people || b.kind === 'people' || a.kind === 'places' || b.kind === 'places')) continue; const name = locked(b) ? b.title : x.name || b.title, side = people && beside(a, b);
-    if (x.sure && !side) { if (a.title !== name) did.push({ id: b.id, from: a.title, to: name, one: true, at: now }); p = one(p, a.id, b.id, name); moved.set(a.id, b.id); } else if (!(side && !x.sure)) doubt({ kind: 'ayni', a: a.id, b: b.id, from: plain(a.title) === plain(name) ? b.title : a.title, to: name, why: x.why });
+    if (x.sure && !side) { if (a.title !== name) did.push({ id: b.id, from: a.title, to: name, one: true, at: now }); p = one(p, a.id, b.id, name); moved.set(a.id, b.id); } else if (!(side && !x.sure) && plain(a.title) !== plain(b.title)) /* "Annem ile Annem aynı kişi mi?" asks nothing. */ doubt({ kind: 'ayni', a: a.id, b: b.id, from: plain(a.title) === plain(name) ? b.title : a.title, to: name, why: x.why });
   }
   for (const x of f.names) {
     const n = of(id(x.no)); if (!n || locked(n) || n.filled || moved.has(s.ids[x.no - 1])) continue; const kind = x.sort && SHELF[x.sort], other = plain(n.title) !== plain(x.name), /* The same name in its right letters. */ dress = !other && n.title !== x.name, shelf = !!kind && kind !== n.kind && n.kind !== 'people' && kind !== 'people'; if (!other && !dress && !shelf && (!x.who || x.who === n.text)) continue; if (x.sort && (n.kind === 'people') !== (kind === 'people')) continue;
     if (!x.sure) { if (other) doubt({ kind: 'ad', a: n.id, from: n.title, to: x.name, say: x.say, why: x.why }); continue; }
     if (other) did.push({ id: n.id, from: n.title, to: x.name, at: now }); const twin = p.items.find((y) => y.id !== n.id && !y.filled && y.kind === (shelf ? kind : n.kind) && plain(y.title) === plain(x.name)); p = called(p, n.id, { name: x.name, say: x.say, sort: x.sort, who: x.who }); if (twin && !of(n.id)) { moved.set(n.id, twin.id); for (const d of did) if (d.id === n.id) { d.id = twin.id; if (n.kind === 'people') d.one = true; } }
   }
+  const told = ' ' + clean(p.items.filter(isTelling).map((n) => n.text).join(' ')) + ' ', heard = (n: Item) => [n.title, ...(n.aka ?? [])].some((x) => told.includes(' ' + clean(x)));
   for (const x of f.none) {
-    const n = of(id(x.no)); if (!n || locked(n) || n.filled || moved.has(s.ids[x.no - 1]) || did.some((d) => d.id === n.id)) continue; if (!x.sure) { doubt({ kind: 'yok', a: n.id, from: n.title, to: '', why: x.why }); continue; }
+    const n = of(id(x.no)); if (!n || locked(n) || n.filled || moved.has(s.ids[x.no - 1]) || did.some((d) => d.id === n.id)) continue; /* An earlier look understood it from a word heard wrong: the two do not agree, so it is asked (C179). */ if (!x.sure || (n.derived && n.text && !heard(n))) { doubt({ kind: 'yok', a: n.id, from: n.title, to: '', why: x.why }); continue; }
     // A second row of one that stays, on the wrong shelf: nothing they would miss.
     if (!p.items.some((y) => y.id !== n.id && !isTelling(y) && plain(y.title) === plain(n.title))) did.push({ id: n.id, from: n.title, to: '', at: now, gone: { ...n, from: p.items.filter((y) => y.links.includes(n.id) && isTelling(y)).map((y) => y.id), ties: p.items.flatMap((y) => y.ties ?? []).filter((t) => t.a === n.id || t.b === n.id) } }); p = without(p, n.id);
   }
-  const page = (said: number) => { const x = s.told.at[said - 1], n = of(x?.page); return n && { n, quote: x.quote }; }, keys = new Map<string, string>();
-  for (const x of f.made) {
-    const on = page(x.said), kind = SHELF[x.sort]; if (!on) continue; const same = p.items.filter((n) => n.kind === kind && !isTelling(n) && [n.title, ...(n.aka ?? [])].some((y) => plain(y) === plain(x.name))), had = same.find((n) => shorter(n.title, x.name)); if (had) { keys.set(x.key, had.id); continue; } /* Two firms of nearly one name had been taken for one. */ if (same.length) p = { ...p, items: p.items.map((n) => (same.includes(n) ? { ...n, aka: n.aka?.filter((y) => plain(y) !== plain(x.name)) } : n)) }; if ((p.not ?? []).some((y) => plain(y) === plain(x.name)) || plain(x.name) === plain(p.name)) continue;
-    const key = 'u-' + uid(); keys.set(x.key, key); p = { ...p, items: [{ id: key, title: x.name, kind, text: x.who, links: [], src: on.n.src, at: on.n.at, derived: true, aka: once([x.name, ...(/^\p{Lu}/u.test(x.say) ? [x.say] : [])]) }, ...p.items.map((n) => (n.id === on.n.id ? { ...n, links: once([...n.links, key]), autoLinks: once([...(n.autoLinks ?? []), key]) } : n))] };
+  const page = (said: number) => { const x = s.told.at[said - 1], n = of(x?.page); return n && { n, quote: x.quote }; }, keys = new Map<string, string>(), /* Two of one first name that had become one. */ parts: [string, string][] = [];
+  for (const y of f.made) {
+    // "Burak, vinç operatörün" and a son who is Burak too: the second one goes by what he is to them.
+    const lone = y.off && y.sort === 'kisi' && y.who ? of(id(y.off)) : undefined, x = lone?.kind === 'people' && plain(lone.title) === plain(y.name) ? { ...y, name: `${y.name} (${y.who})`.slice(0, 80) } : y;
+    const on = page(x.said), kind = SHELF[x.sort]; if (!on) continue; const same = p.items.filter((n) => n.kind === kind && !isTelling(n) && [n.title, ...(n.aka ?? [])].some((y) => plain(y) === plain(x.name))), off = x.off && x.sort === 'kisi' ? of(id(x.off)) : undefined, split = off?.kind === 'people' && plain(off.title) !== plain(x.name) && !same.some((n) => n.id !== off.id) ? off : undefined, had = split ? undefined : same.find((n) => shorter(n.title, x.name)); if (had) { keys.set(x.key, had.id); continue; } /* Two firms of nearly one name had been taken for one. */ if (same.length) p = { ...p, items: p.items.map((n) => (same.includes(n) ? { ...n, aka: n.aka?.filter((y) => plain(y) !== plain(x.name)) } : n)) }; if ((p.not ?? []).some((y) => plain(y) === plain(x.name)) || plain(x.name) === plain(p.name)) continue;
+    const key = 'u-' + uid(); keys.set(x.key, key); if (split) parts.push([split.id, key]); p = { ...p, items: [{ id: key, title: x.name, kind, text: x.who, links: [], src: on.n.src, at: on.n.at, derived: true, aka: once([x.name, ...(x === y ? [] : [y.name]), ...(/^\p{Lu}/u.test(x.say) ? [x.say] : [])]) }, ...p.items.map((n) => (n.id === on.n.id ? { ...n, links: once([...n.links, key]), autoLinks: once([...(n.autoLinks ?? []), key]) } : n))] };
   }
   const end = (x: string) => (x === 'ben' ? me : /^Y/.test(x) ? keys.get(x) : id(+x));
   for (const x of f.ties) {
@@ -152,13 +159,15 @@ export function straighten(p: Profile, f: Found, s: Sheet, now: number): Profile
     const t = ' ' + clean(on.quote) + ' ', in_ = (i: string) => i === me || !!of(i)?.filled || [of(i)!.title, ...(of(i)!.aka ?? [])].some((y) => t.includes(' ' + clean(y))), thought = !in_(a) && !in_(b), tie = { a, b, quote: on.quote.slice(0, 460), ...(x.how ? { as: x.how } : {}), ...(thought ? { thought: true as const } : {}) };
     p = { ...p, items: p.items.map((n) => { const ties = n.ties?.filter((y) => tieKey(y.a, y.b) !== k); return n.id === on.n.id ? { ...n, ties: [...(ties ?? []), tie] } : ties && ties.length !== n.ties!.length ? { ...n, ties } : n; }) };
   }
+  // An exam is of the school it is at: it stands on that card, and not on the map.
+  for (const x of f.days ?? []) { const d = of(s.dayIds[x.t - 1]), b = of(id(x.no)); if (!d || !b || !passes(d)) continue; /* A town only where the day itself names it. */ if (b.kind === 'places' && !heardIn(' ' + clean(d.title + ' ' + d.text) + ' ', b, calledAll(p))) continue; const on = p.items.find((n) => n.id === d.from?.[0]), k = tieKey(d.id, b.id); if (!on || on.ties?.some((t) => tieKey(t.a, t.b) === k)) continue; p = { ...p, items: p.items.map((n) => (n.id === on.id ? { ...n, ties: [...(n.ties ?? []), { a: d.id, b: b.id, quote: d.text.slice(0, 460) }] } : n)) }; }
   // A word heard wrong, only where it was said and only where it still stands.
   for (const x of f.words) { const on = page(x.said), open = doubts.some((d) => [d.from, ...(d.kind === 'ayni' ? [d.to] : [])].some((y) => (' ' + clean(y) + ' ').includes(' ' + clean(x.heard) + ' '))); if (on && !open) p = reworded(p, on.n.id, on.quote, x.heard, x.right); }
   // What no page has ever named and nothing is tied to was made up by whoever read it.
   const words = ' ' + clean(p.items.filter(isTelling).map((n) => n.text).join(' ')) + ' ', tied = new Set(p.items.flatMap((n) => (n.ties ?? []).flatMap((t) => [t.a, t.b]))), fresh = new Set(keys.values()), airy = new Set(p.items.filter((n) => n.derived && !n.filled && !n.named && !n.text && !tied.has(n.id) && !fresh.has(n.id) && SORT[n.kind] && ![n.title, ...(n.aka ?? [])].some((x) => words.includes(' ' + clean(x)))).map((n) => n.id)); if (airy.size) p = { ...p, items: p.items.filter((n) => !airy.has(n.id)), saved: p.saved.filter((x) => !airy.has(x)) };
   // Nobody is left hanging on what is no longer there.
   const there = new Set([me, ...p.items.map((n) => n.id)]); p = { ...p, items: p.items.map((n) => (n.links.every((l) => there.has(l)) ? n : { ...n, links: n.links.filter((l) => there.has(l)) })) };
-  return { ...p, look: { v: LOOK, of: stamp(p), at: now, doubts: doubts.slice(0, 8), did: [...(start.look?.did ?? []), ...did].slice(-40), apart: p.look?.apart ?? [] } };
+  return { ...p, look: { v: LOOK, of: stamp(p), at: now, doubts: doubts.slice(0, 8), did: [...(start.look?.did ?? []), ...did].slice(-40), apart: [...(p.look?.apart ?? []), ...parts] } };
 }
 /** It could not be looked at: not tried again until something new is there. */
 export const unlooked = (p: Profile, now: number): Profile => ({ ...p, look: { doubts: [], did: [], apart: [], ...p.look, v: LOOK, of: stamp(p), at: now } });

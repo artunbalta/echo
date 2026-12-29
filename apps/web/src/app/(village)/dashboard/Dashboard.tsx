@@ -30,7 +30,7 @@ import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
 import { You, type Spoken } from './You';
 import { useVoice } from './useVoice';
-import { graphItems, isTelling, touching } from './memory';
+import { graphItems, isTelling, onMap, touching } from './memory';
 import { nearby, readBy, reads } from './nearby';
 import { said as why, Settings } from './Settings';
 import { Now } from './Now';
@@ -377,7 +377,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         : items.filter((n) => shelfOf(n) === id);
   const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : ['events', 'meetings', 'goals', 'decisions', 'ideas', 'projects'].includes(id) ? (({ next, loose }) => next.length + loose.length)(coming(p, id as Kind, now)) : byPage(id).length);
   const mapped = useMemo(() => graphItems(p), [p]),
-    connections = mapped.reduce((s, n) => s + n.links.length, 0);
+    drawn = useMemo(() => onMap(mapped), [mapped]),
+    connections = drawn.reduce((s, n) => s + n.links.length, 0);
   function alertUser(text: string, ms = 3500) {
     msg(text);
     window.clearTimeout(noticeTimer.current);
@@ -1797,7 +1798,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             : ''}
         </button>
         <div className="spacer" />
-        <span>{fmt(mapped.length + 1)} düğüm</span>
+        <span>{fmt(drawn.length + 1)} düğüm</span>
         <span>{fmt(connections)} bağlantı</span>
       </footer>
       {modal && (

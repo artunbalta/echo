@@ -18,9 +18,9 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Dünyam | `Parallel.tsx`, `Opens.tsx`, `useHinges.ts`, `hinges.ts`, `worlds.ts`, `scenes.ts`, `stage.ts`; okuyan: `api/dashboard/hinges.ts` | anlatılanların ucu açık kalanları; anlatılmadıysa dünya yok | `hinges`, `worlds` |
 | Başkaları ne yaşadı? | `Numbers.tsx`, `crossroads.ts` | `research/` sayıları, gerçek insanlar | `crossroads`, `yol` |
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
-| Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, bağlar | `place`, `dashboard` |
+| Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, okullar, işler ve bağları. Sınav, teslim, randevu, görüşme haritada durmaz; takvimde ve ait olduğu okulun, işin kartında durur (C179) | `place`, `dashboard` |
 | Günlük, takvim, hedefler, projeler | `Diary.tsx`, `Filled.tsx`, `agenda.ts`, `leg.ts` (gidiş ve dönüş), `when.ts`; okuyan: `api/dashboard/plans.ts` | okuyucunun buldukları; adı olmasa da haftalar süren iş Projeler'de durur (C177) | `agenda`, `yolculuk` |
-| Yanlış duyulanı düzeltme | `straight.ts`, `useStraight.ts`; okuyan: `api/dashboard/straight.ts` | bütün harita bütün anlatılanla karşılaştırılır; emin olduğunu düzeltir, olmadığını düğmeyle sorar, düzelttiği Sen kartında geri alınır (C178) | `dogru` |
+| Yanlış duyulanı düzeltme | `straight.ts`, `useStraight.ts`; okuyan: `api/dashboard/straight.ts` | bütün harita bütün anlatılanla karşılaştırılır; emin olduğunu düzeltir, olmadığını düğmeyle sorar, düzelttiği Sen kartında geri alınır (C178); sözcük olan soyadı, aynı adlı iki kişi, sınavın hangi okulun olduğu (C179) | `dogru` |
 | Açıklanması gerekenler | `asks.ts`, `hinges.ts` (`owed`), `value.ts` | hepsini okuyanın eksik bulduğu; günü gelen ucu açık iş düğmeyle sorulur (C175) | `gunu`, `past`, `deger` |
 | Forenod'a sor | `Ask.tsx`, `answered.ts`; okuyan: `api/dashboard/answer.ts`; okuyucu yoksa `told.ts`, `recall.ts` | bütün anlatılanlar ve takvim; cevap hep kendi cümlesine dayanır (C175) | `sorulan`, `told`, `recall` |
 | Şirket | `Firm.tsx`, `mates.ts`, `lib/desk/company.ts` | herkesin kendi bastığı düğme | `company` |
@@ -77,5 +77,5 @@ Bunun için yazılan 200 kapalı kayıtta gerileme görülmedi: canlıdaki sür�
 - Dünyam'daki aylar gerçek insanda sınanmadı (C174). Beş uydurma kişiyle denendi, gözle okundu.
 - "Forenod'a sor" 48 soruyla, dokuz uydurma kişide denendi (C175); kapalı sınav değil.
 - Projeler ve yolculuklar yalnız uydurma metinlerle denendi (C177). Projeler bundan sonra anlatılanlardan çıkar; eski sayfalar yeniden okunmaz. Okuyucu arada bir dönüşü kaçırıyor.
-- Yanlış duyulan adlar ve günler arası bağlar on iki uydurma hayatta, bilgisayar sesiyle ölçüldü (C178, `research/kulak/`). Sesten yüz addan sekizi hâlâ doğru durmuyor ve çoğu sorulmuyor. Kendi bilgisayarında bu bakış kapalı.
+- Yanlış duyulan adlar ve günler arası bağlar on iki uydurma hayatta, bilgisayar sesiyle ölçüldü (C178, `research/kulak/`). Sesten yüz addan sekizi hâlâ doğru durmuyor ve çoğu sorulmuyor. Kendi bilgisayarında bu bakış kapalı. C179'un ölçüleri alıştırma hayatlarındandır, kapalı sınav değil.
 - İnsan deneyi yok. Rehberin H1–H3'ü 30, sonra 120 gönüllü istiyor.

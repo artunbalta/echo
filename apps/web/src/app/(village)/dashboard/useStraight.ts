@@ -14,7 +14,7 @@ export function useStraight(p: Profile, on: boolean, busy: boolean, latest: () =
     if (!due || busy) return; const ctl = new AbortController(), wait = setTimeout(() => void go().catch(() => { if (ctl.signal.aborted) return; if (++tries.current < 3) again((n) => n + 1); else { tries.current = 0; keep(unlooked(latest(), Date.now())); } }), tries.current ? 8000 : 600);
     async function go() {
       const s = sheet(latest()); if (!s || !s.rows.length) return keep(unlooked(latest(), Date.now()));
-      const r = await askReader('dogru', { text: s.told.text, rows: s.rows, lines: s.lines, apart: s.apart, fresh: s.fresh }, ctl.signal); if (!r.ok) throw Error('dogru'); const found = (await r.json()) as Found; if (ctl.signal.aborted) return; tries.current = 0;
+      const r = await askReader('dogru', { text: s.told.text, rows: s.rows, lines: s.lines, apart: s.apart, days: s.days, fresh: s.fresh }, ctl.signal); if (!r.ok) throw Error('dogru'); const found = (await r.json()) as Found; if (ctl.signal.aborted) return; tries.current = 0;
       keep(straighten(latest(), found, s, Date.now()));
     }
     return () => { clearTimeout(wait); ctl.abort(); };
