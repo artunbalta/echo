@@ -28,7 +28,7 @@
  * conversation token, caps answered 413 before any provider call, a zero-key path, and a rate limit
  * that fails CLOSED.
  *
- * THE MODEL. `claude-opus-5-5` unless VILLAGER_MODEL names another, at low effort, with the refusal
+ * THE MODEL. `claude-sonnet-5-6` unless VILLAGER_MODEL names another (C187), at low effort, with the refusal
  * fallback on (`fallbacks: "default"`), and the reply constrained to {@link REPLY_SCHEMA}.
  */
 import Anthropic from "@anthropic-ai/sdk";
@@ -69,7 +69,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const key = () => keyOf("ANTHROPIC_API_KEY");
-const MODEL = process.env.VILLAGER_MODEL || "claude-opus-5-5";
+const MODEL = process.env.VILLAGER_MODEL || "claude-sonnet-5-6";
 /** Claude Haiku 5.5 has no server-side fallback; the parameter is only sent where it means something. */
 const FALLBACKS = !MODEL.startsWith("claude-haiku");
 

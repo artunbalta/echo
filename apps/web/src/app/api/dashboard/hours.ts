@@ -3,7 +3,7 @@
  * long the way is. The reader only points: at the sentence, at the words for the time, at whose it is. How many minutes those words are, and
  * what is short, is counted by rule (`dashboard/choice.ts`), and words that do not stand in the page are let go.
  */
-import { minutesIn } from '../../(village)/dashboard/choice';
+import { minutesIn, someOf } from '../../(village)/dashboard/choice';
 import { flat, lines } from './mind';
 
 export const HOURS = ['bos', 'is', 'istek', 'ustlendi', 'geri', 'yol', 'iptal'] as const;
@@ -69,8 +69,8 @@ export async function readHours(text: string, open: string, ask: Ask): Promise<H
   for (const r of said.split('\n').map((l) => l.replace(/^[-*•\s]+/, '').split('|').map((x) => x.trim())).filter((x) => x.length >= 5)) {
     const no = parseInt(r[0].replace(/\D/g, ''), 10), sort = HOURS.find((s) => s === flat(r[1])); if (!sort) continue;
     // The words for the time are held against the sentence pointed at, then against those beside it: a small reader miscounts.
-    const near = [no, no - 1, no + 1, no - 2, no + 2].map((i) => all[i - 1]).filter(Boolean), length = none(r[2]) ? '' : r[2].slice(0, 60), long = length ? minutesIn(length)[0] : undefined, /* Said in the reader's own language, it is known by how long it is. */ quote = length ? near.find((s) => stands(length, s)) ?? (long ? near.find((s) => minutesIn(s).includes(long)) : undefined) : all[no - 1]; if (!quote || (!length && (sort === 'bos' || sort === 'is' || sort === 'yol'))) continue;
-    out.push({ sort, said: length, who: none(r[3]) || !stands(r[3].split(/\s+/)[0].replace(/['’].*$/, '').slice(0, 4), text + ' ' + open) ? '' : r[3].replace(/['’].*$/, '').slice(0, 40), what: none(r[4]) ? '' : r[4].slice(0, 40), when: none(r[5]) || !stands(r[5], text) ? '' : r[5].slice(0, 40), quote: quote.slice(0, 460) });
+    const near = [no, no - 1, no + 1, no - 2, no + 2].map((i) => all[i - 1]).filter(Boolean), length = none(r[2]) ? '' : r[2].slice(0, 60), some = length ? someOf(length, all.slice(0, Math.max(1, no)).reverse()) : undefined, long = length ? minutesIn(length)[0] : undefined, /* Said in the reader's own language, it is known by how long it is. */ quote = length ? near.find((s) => stands(length, s)) ?? (long ? near.find((s) => minutesIn(s).includes(long)) : undefined) : all[no - 1]; if (!quote || (!length && (sort === 'bos' || sort === 'is' || sort === 'yol'))) continue;
+    out.push({ sort, said: some ?? length, who: none(r[3]) || !stands(r[3].split(/\s+/)[0].replace(/['’].*$/, '').slice(0, 4), text + ' ' + open) ? '' : r[3].replace(/['’].*$/, '').slice(0, 40), what: none(r[4]) ? '' : r[4].slice(0, 40), when: none(r[5]) || !stands(r[5], text) ? '' : r[5].slice(0, 40), quote: quote.slice(0, 460) });
   }
   return out.slice(0, 20);
 }

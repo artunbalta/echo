@@ -75,6 +75,10 @@ test("a villager's facts name only people of their own village, and say who they
     const { facts, names } = villagerContext(s, plan, me, 0);
     assert.ok(facts.includes(`You are ${me.given} ${me.family}, ${Math.floor(ageYears(me, 0))} years old`), `${me.id}: does not say who they are`);
     assert.ok(facts.includes(s.name), `${me.id}: does not name the village`);
+    // Said outright (C187): a small model made a wife of a husband where the facts left it open.
+    assert.ok(facts.includes(`You are a ${me.sex === "f" ? "woman" : "man"}.`), `${me.id}: is not told whether they are a man or a woman`);
+    const other = me.partner === null ? null : s.people[me.partner]!;
+    if (other && facts.includes("You are married to")) assert.ok(facts.includes(`married to ${other.given}, your ${other.sex === "f" ? "wife" : "husband"}.`), me.id);
     // The facts themselves pass the check the replies are held to: nobody in them is invented.
     const strangers = unknownNames(facts.replace(/\n/g, " "), names, []).filter((w) => !["You", "Your", "Who", "Children", "There", "By", "Speak", "This", "When", "A", "What", "Lately"].includes(w));
     assert.deepEqual(strangers, [], `${me.id}: the facts name someone outside the village`);
@@ -177,7 +181,7 @@ before(() => {
         id: "msg_test",
         type: "message",
         role: "assistant",
-        model: "claude-opus-5-5",
+        model: "claude-sonnet-5-6",
         content: next.stop === "refusal" ? [] : [{ type: "text", text: next.text }],
         stop_reason: next.stop ?? "end_turn",
         stop_sequence: null,
@@ -309,7 +313,7 @@ test("a real caller is answered, and the request is the one C42 and C44 describe
   const [call] = spend();
   assert.ok(call, "the model was never asked");
   const body = call.body!;
-  assert.equal(body.model, "claude-opus-5-5");
+  assert.equal(body.model, "claude-sonnet-5-6");
   assert.equal(body.fallbacks, "default");
   const output = body.output_config as { effort: string; format: { type: string; schema: unknown } };
   assert.equal(output.effort, "low");

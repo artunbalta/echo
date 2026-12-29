@@ -1,0 +1,295 @@
+[
+{
+"id": "p01",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Bugün depoda sayım vardı, belim koptu. Müdür yine geç kalanları yazdı. Ablam Sevda ayın yirmi yedisinde evleniyor. Annem ayakkabı diye tutturdu, aradı üç kere. Akşam makarna yaptım, dizi izledim.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Ablam Sevda ayın yirmi yedisinde evleniyor."
+}
+],
+"mustNot": []
+},
+{
+"id": "p02",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Sabah servise zor yetiştim. Kuzenim Haluk'un nişanı cumartesi akşamıymış, yeni öğrendim. Dayımlar Bursa'ya taşınıyor haftaya salı. Yarın raporu bitirmem lazım. Kafam dağınık bugün.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Kuzenim Haluk'un nişanı cumartesi akşamıymış, yeni öğrendim."
+}
+],
+"mustNot": [
+{
+"quote": "Dayımlar Bursa'ya taşınıyor haftaya salı."
+}
+]
+},
+{
+"id": "p03",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Kızımın mezuniyeti on dokuz Haziran'da, okul bugün yazdı. Dükkânda iş yoktu. Karşı komşunun düğünü de o hafta ama biz gitmeyeceğiz. Akşam çorba içtik yattık.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Kızımın mezuniyeti on dokuz Haziran'da, okul bugün yazdı."
+}
+],
+"mustNot": [
+{
+"quote": "Karşı komşunun düğünü de o hafta ama biz gitmeyeceğiz."
+}
+]
+},
+{
+"id": "p04",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Dün gece dizide Leyla ile Tarık cuma günü evleniyordu, tam nikâhta silah patladı. Güldük Meral'le. Bugün hastanede üç yatış aldım. Üniversiteden can dostum Ferit'in düğünü martın altısında. Elbise bakmadım daha.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Üniversiteden can dostum Ferit'in düğünü martın altısında."
+}
+],
+"mustNot": [
+{
+"quote": "Dün gece dizide Leyla ile Tarık cuma günü evleniyordu, tam nikâhta silah patladı."
+}
+]
+},
+{
+"id": "p05",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Rahmetli dedemin kırkı pazar günü okunuyor. Köyden minibüs kalkacakmış. İşten çok bunaldım, istifa etsem diyorum bazen. Kardeşim Umut perşembe Ankara'da iş görüşmesine giriyor.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Rahmetli dedemin kırkı pazar günü okunuyor."
+}
+],
+"mustNot": [
+{
+"quote": "Kardeşim Umut perşembe Ankara'da iş görüşmesine giriyor."
+}
+]
+},
+{
+"id": "p06",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Geçen cumartesi yeğenimin sünnet düğünü vardı, ayaklarım hâlâ ağrıyor. Bugün pazara gittim. Domates kırk lira olmuş. Teyzemin kızı bir gün evlenirse ben de kurtulacağım bu sorulardan. Yarın dişçi var saat onda.",
+"must": [],
+"mustNot": [
+{
+"quote": "Geçen cumartesi yeğenimin sünnet düğünü vardı, ayaklarım hâlâ ağrıyor."
+},
+{
+"quote": "Teyzemin kızı bir gün evlenirse ben de kurtulacağım bu sorulardan."
+}
+]
+},
+{
+"id": "p07",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Halamın oğlu Cihan'ın düğünü yirmi bir Şubat'taydı ama iptal olmuş, ayrılmışlar. Annem çok üzüldü. Oyuncu Bade Sönmez cuma evleniyormuş, magazinde yazıyordu. Ben de bütün gün fatura kestim.",
+"must": [],
+"mustNot": [
+{
+"quote": "Halamın oğlu Cihan'ın düğünü yirmi bir Şubat'taydı ama iptal olmuş, ayrılmışlar."
+},
+{
+"quote": "Oyuncu Bade Sönmez cuma evleniyormuş, magazinde yazıyordu."
+}
+]
+},
+{
+"id": "p08",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Bugün stüdyoda iki çekim vardı. Kardeşim Nehir'in kınası perşembe, düğünü cumartesi. Ev arkadaşım Tolga pazartesi vize sınavına giriyor. Işıkları iade ettim. Uykum var.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Kardeşim Nehir'in kınası perşembe, düğünü cumartesi."
+}
+],
+"mustNot": [
+{
+"quote": "Ev arkadaşım Tolga pazartesi vize sınavına giriyor."
+}
+]
+},
+{
+"id": "p09",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Long shift again, my feet are done. My sister Amara gets married on the sixth of March. Mum rang twice about the cloth. The bus broke down on the way home. I ate standing up.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "My sister Amara gets married on the sixth of March."
+}
+],
+"mustNot": []
+},
+{
+"id": "p10",
+"kind": "day",
+"today": "2027-02-16",
+"text": "We buried the hamster, the kids cried. Grandpa's funeral is on Thursday at eleven. Work said take the day. My brother Owen flies to Lisbon on Friday for a stag do. I still have to call the plumber.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Grandpa's funeral is on Thursday at eleven."
+}
+],
+"mustNot": [
+{
+"quote": "My brother Owen flies to Lisbon on Friday for a stag do."
+}
+]
+},
+{
+"id": "p11",
+"kind": "day",
+"today": "2027-02-16",
+"text": "The clinic was packed today. My goddaughter's baptism is on the twenty-eighth. My cousin Ravi is getting married on Saturday but I'm not going, we don't speak. I bought rice and forgot the oil.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "My goddaughter's baptism is on the twenty-eighth."
+}
+],
+"mustNot": [
+{
+"quote": "My cousin Ravi is getting married on Saturday but I'm not going, we don't speak."
+}
+]
+},
+{
+"id": "p12",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Watched my soap, Dr. Lane marries Vivian on Friday, about time. My best friend Teresa turns fifty on the twentieth, big dinner at her place. The sink is leaking. I walked to the market and back.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "My best friend Teresa turns fifty on the twentieth, big dinner at her place."
+}
+],
+"mustNot": [
+{
+"quote": "Watched my soap, Dr. Lane marries Vivian on Friday, about time."
+}
+]
+},
+{
+"id": "p13",
+"kind": "day",
+"today": "2027-02-16",
+"text": "My son has his final exam on Monday, he's a wreck. I drove eleven hours yesterday. My niece Pilar's graduation is in two weeks, on the Saturday. The new tyres are good.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "My niece Pilar's graduation is in two weeks, on the Saturday."
+}
+],
+"mustNot": [
+{
+"quote": "My son has his final exam on Monday, he's a wreck."
+}
+]
+},
+{
+"id": "p14",
+"kind": "day",
+"today": "2027-02-16",
+"text": "I dreamt my ex was getting married on Sunday and I was the waiter. Woke up sweating. The office was quiet. Last month my cousin's wedding ate all my savings. I need to do the taxes by Friday.",
+"must": [],
+"mustNot": [
+{
+"quote": "I dreamt my ex was getting married on Sunday and I was the waiter."
+},
+{
+"quote": "Last month my cousin's wedding ate all my savings."
+}
+]
+},
+{
+"id": "p15",
+"kind": "day",
+"today": "2027-02-16",
+"text": "My brother's bar mitzvah boy, my nephew Ilan, is up on the thirteenth of March. I sold two sofas today. My sister starts her new job on Wednesday. Rain all day.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "My brother's bar mitzvah boy, my nephew Ilan, is up on the thirteenth of March."
+}
+],
+"mustNot": [
+{
+"quote": "My sister starts her new job on Wednesday."
+}
+]
+},
+{
+"id": "p16",
+"kind": "day",
+"today": "2027-02-16",
+"text": "Amcamın cenazesi yarın öğle namazından sonra. Sesim çıkmıyor ağlamaktan. Müdüre yazdım, izin verdi. Eniştem çarşamba ameliyat olacak bir de. Üst üste geldi.",
+"must": [
+{
+"sorts": [
+"takvim",
+"gorusme"
+],
+"quote": "Amcamın cenazesi yarın öğle namazından sonra."
+}
+],
+"mustNot": []
+}
+]

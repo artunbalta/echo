@@ -321,6 +321,8 @@ export function villagerContext(
   const lines: string[] = [];
   const child = age < 13;
   lines.push(`You are ${me.given} ${me.family}, ${age} years old${child ? ", a child" : `, a ${occupationOn(me, day)}`}, of ${s.name} — a ${summary.kind}${setting ? ` ${setting}` : ""}, where ${summary.population} people live in ${summary.households} households.`);
+  // Said outright (C187): from "married to Dri" alone a small model made a wife of a husband, in both languages.
+  lines.push(`You are a ${child ? (me.sex === "f" ? "girl" : "boy") : me.sex === "f" ? "woman" : "man"}.`);
   const words = temperamentWords(temperamentOf(s, me));
   if (words.length) lines.push(`By temperament you are ${words.join("; ")}.`);
   if (child) lines.push("Speak like the child you are: simply, and about the things a child notices.");
@@ -333,7 +335,7 @@ export function villagerContext(
       p.leftDay <= day && p.leftDay < p.deathDay
         ? `Your ${p.sex === "f" ? "wife" : "husband"} ${p.given} left ${s.name} ${when(day, p.leftDay).toLowerCase()}.`
         : p.deathDay > day
-          ? `You are married to ${p.given}.`
+          ? `You are married to ${p.given}, your ${p.sex === "f" ? "wife" : "husband"}.`
           : `Your ${p.sex === "f" ? "wife" : "husband"} ${p.given} ${DEATH[causeOfDeath(p)] ?? "died"} ${when(day, p.deathDay).toLowerCase()}.`,
     );
   }
@@ -341,14 +343,15 @@ export function villagerContext(
   const gone = kids.filter((c) => c.deathDay > day && c.leftDay <= day);
   if (gone.length) family.push(`Children who have left ${s.name}: ${gone.map((c) => c.given).join(", ")}.`);
   const living = kids.filter((c) => c.deathDay > day && c.leftDay > day);
-  if (living.length) family.push(`Your children: ${living.map((c) => `${c.given} (${Math.floor(ageYears(c, day))})`).join(", ")}.`);
+  if (living.length) family.push(`Your children: ${living.map((c) => `${c.given} (${c.sex === "f" ? "daughter" : "son"}, ${Math.floor(ageYears(c, day))})`).join(", ")}.`);
   const lost = kids.filter((c) => c.deathDay <= day);
   if (lost.length) family.push(`Children you lost: ${lost.map((c) => `${c.given}, ${when(day, c.deathDay).toLowerCase()}`).join("; ")}.`);
+  if (!kids.length && age >= 18) family.push("You have no children.");
   if (me.parents) {
     const [m, f] = [s.people[me.parents[0]], s.people[me.parents[1]]];
     family.push(`Your mother is ${m.given}${m.deathDay <= day ? " (dead)" : ""}; your father is ${f.given}${f.deathDay <= day ? " (dead)" : ""}.`);
     const sibs = s.people[me.parents[0]].children.map((i) => s.people[i]).filter((x) => x.index !== me.index && x.birthDay <= day && x.deathDay > day && x.leftDay > day);
-    if (sibs.length) family.push(`Your living brothers and sisters: ${sibs.map((x) => x.given).join(", ")}.`);
+    if (sibs.length) family.push(`Your living brothers and sisters: ${sibs.map((x) => `${x.given} (${x.sex === "f" ? "sister" : "brother"})`).join(", ")}.`);
   } else if (me.incomer) {
     family.push("Your own people are far away; you have not seen them in years.");
   }

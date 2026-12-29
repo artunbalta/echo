@@ -192,7 +192,7 @@ export function narration(o: Outing): string {
 
 // ── the villager's side ─────────────────────────────────────────────────────────
 
-const MODEL = () => process.env.VILLAGER_MODEL || "claude-opus-5-5";
+const MODEL = () => process.env.VILLAGER_MODEL || "claude-sonnet-5-6";
 
 /** A villager's reply to the echo, exactly as to the stranger, but with no decision offered. */
 async function villagerReply(args: {

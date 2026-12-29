@@ -1526,11 +1526,10 @@ lang={tongue()}
               {nav('game')}
               {office && nav('sirket')}
               {nav('inbox', true)}
-{/* The film is made of a diary in Turkish. */}
-              {tongue() === 'tr' && <a className="navItem" href="/dashboard/life">
+              <a className="navItem" href="/dashboard/life">
                 <Film />
                 <span>{either('One life, five years', 'Bir hayat, beş yıl')}</span>
-              </a>}
+              </a>
               {groups.map(([label, ids]) => (
                 <section key={label}>
                   <button

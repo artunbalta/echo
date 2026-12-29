@@ -11,6 +11,8 @@ const AT = KEY + 'lang', got = (at: string): unknown => { try { return JSON.pars
 const known = (x: unknown): x is Tongue => x === 'en' || x === 'tr';
 /** What a desk says of itself; nothing where nothing was told. */
 export const ownTongue = (p: Pick<Profile, 'lang' | 'items'> | null | undefined): Tongue | undefined => (p?.lang ? p.lang : p?.items?.length ? 'tr' : undefined);
+/** What the desk last opened here spoke, for a page beside it (C187). */
+export const keptTongue = (): Tongue | undefined => { const t = (got(AT) as { t?: unknown } | null)?.t; return known(t) ? t : undefined; };
 /** Kept in this browser for the one whose desk it is. */
 export const keepTongue = (who: string, t: Tongue) => { try { localStorage.setItem(AT, JSON.stringify({ who, t })); } catch { /* it is found out again next time */ } };
 export async function tongueOf(who: string | null, site: Tongue, ask: () => Promise<Response>, wait = 6000): Promise<Tongue> {

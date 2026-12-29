@@ -53,6 +53,11 @@ export function span(t: string): Span | undefined {
 }
 /** Every length of time that stands in a text, in minutes. */
 export function minutesIn(text: string): number[] { const out: number[] = []; for (let t = inTurkish(flat(text)), s = span(t); s; s = span(t)) { out.push(s.high); t = ' ' + t.slice(s.to).trimStart(); } return out; }
+/** "Five of them", "beşi": so many of the hours spoken of just before, said as a length of time of its own (C187). `before` is what was said up to there, the nearest first. */
+export function someOf(words: string, before: string[]): string | undefined {
+  const m = new RegExp(`^ (?:(\\d+|${one}) of (?:them|those|these)|(\\d+|${one}) ?s?[iu](?:n[iu]|n[ea])?) $`).exec(inTurkish(flat(words))); if (!m) return;
+  const unit = before.map((s) => inTurkish(flat(s)).match(new RegExp(`(?<![a-z\\d])${N}(?: bucuk)? (saat|dakika|dk)`, 'g'))?.at(-1)).find(Boolean); return unit && `${num(m[1] ?? m[2])} ${/saat$/.test(unit) ? 'saat' : 'dakika'}`;
+}
 const has = (t: string, r: string) => new RegExp(`(?<![a-z\\d])(?:${r})(?![a-z\\d])`).test(t);
 const DATED = '(?:pazar|pazartesi|sali|carsamba|persembe|cuma|cumartesi)(?!a )\\w*|bugun\\w*|yarin\\w*|obur ?gun\\w*|hafta ?son\\w*|bu (?:aksam|gece|sabah|ogle\\w*)|ayin|(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)\\w*|(?:gun|hafta) sonra';
 const EVID = '(?:mis|mus)?', NOT = 'yok\\w*|vardi\\w*|olsa\\w*|olsaydi|varsa\\w*|lazimdi\\w*|gerekirdi\\w*|gerekiyordu\\w*|degil\\w*';

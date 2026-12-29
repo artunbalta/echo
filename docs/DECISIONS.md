@@ -9428,3 +9428,25 @@ The site was in English and the desk behind it in Turkish. The desk now speaks b
 **Tried.** Two invented people were told in English on a real desk, from the first telling to their worlds. What Turkish was still seen was mended, and one of them told again from the start: none was left on their pages. The Turkish practice records of C171 were read again before and after: the two readings differ by a few records in 120, some up and some down, and every one of 1,052 practice sentences gives the same day as before. Old desk, new desk and the change in Settings were gone through both ways; on a phone all 23 pages were opened and 255 buttons pressed, with no error. All 1,668 tests pass.
 
 **Not there yet.** The film of an invented life, five years long, is spoken in Turkish and is not shown on an English desk. The wedding of somebody in the family reaches the calendar about half the time, in both languages; mending it means changing the prompt, and then measuring the Turkish side again.
+
+## C187 — What was still open before anybody else is asked in
+
+While the founder uses the desk for a week, what was on our own list and hung on nobody was closed.
+
+**The wedding of somebody close reaches the calendar.** "My sister gets married on the twenty-seventh" was written down about half the time, in both languages: the reader is told to keep to what the teller does themselves. A ceremony of family or a close friend with a day is now an exception, like their operation or a birth already was: whoever is close is invited, also where they do not say so. On 40 sealed days written by somebody who did not know the instruction it went from 55% to 97%. What must not be written and was, a series, a wedding they will not go to, one that is over, went from 14% to 7%. The bar set beforehand was 5%, so that one was **not held** (`research/toren`).
+
+**An hour of tomorrow is tomorrow's.** "I am off tomorrow. Berfin wants to talk about the rent. She is home at a quarter past five." The reader copied the hour and lost the day, and the calendar said today. An hour said within four sentences of one that begins with tomorrow is tomorrow's now, unless another day comes between (`carried` in `plans.ts`). Only tomorrow: after "Saturday is the wedding" an hour may well be today's.
+
+**"Five of them."** "I have six hours free on Sunday, the stock count will eat five of them" counted as no length at all, and so did "beşi stok sayımına gider". Both are hours where hours were just spoken of (`someOf` in `choice.ts`).
+
+**What it did to everything else.** The 120 practice records of C171, four readings before and four after. What goes into the calendar stayed as good (91.8 before, 91.7 after, of 100), and so did the people (95.6, 95.5). A wrong day came in 0 to 2.4% of a reading before; in the two readings after with everything in place it did not come at all. What was said not to be so and was written all the same came 20 times in 356 before and 27 in 356 after: every one of them is a tie between two people or places, which another reader draws that was not touched, and nearly all are the same few, coming and going from one reading to the next. That is what chance looks like at this size; it is no proof that nothing is there. The English practice records: single days 77% to 88%, whole lives 84% to 88%, what must not be written 6% to 2% and 5% to 5%.
+
+**The film of five years is in English too.** All 820 sentences of the diary and of what the desk answered were put into English once and lie beside the Turkish (`kerem.en.json`); the village it plays in is built of the same things. It opens in the language of the desk it was opened from, and stands on the English desk again.
+
+**The villagers speak through Sonnet.** For when their talk is opened. Asked about their family and their past, the model used so far said something wrong of its own life in 1 of 22 talks, and Sonnet in 1 of 22, for half the money and in half the time; Haiku, a seventeenth of the price, in 5 (`research/koylu`). A villager is also told now whether they are a woman or a man: a small model had a wife speak of "my wife". `VILLAGER_MODEL` still names another.
+
+**Looked at again and found closed:** everything that spends money has its limit; that a flatmate is doing a doctorate is not taken for the teller's own wish, 0 of 32 readings.
+
+**Tried.** Two invented people, one in Turkish and one in English, on a real desk: a sister's wedding, a cousin's engagement, coffee tomorrow at three and five hours of stock count all stand where they belong, and the brother-in-law's driving test does not. The film was gone through wide in both languages and on a phone. All 1,674 tests pass; the one that measures a time does so when nothing else is running.
+
+**Not there yet.** Pages already read are not read again for this: a wedding told of last week and missed is found when it is told of again. Only a later telling shows whether 7% is much in somebody's real week.
