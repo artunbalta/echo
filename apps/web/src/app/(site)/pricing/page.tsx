@@ -46,8 +46,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
                 {t('If you stop paying', 'Ödemeyi bırakırsan')}
                 <small>
                   {t(
-                    'You keep the plan to the end of the month you paid for. Nothing is deleted after it: you see your three likeliest worlds again, and what you write waits to be read.',
-                    'Ödediğin ayın sonuna kadar kullanırsın. Sonra da hiçbir şey silinmez: yine en olası üç dünyanı görürsün, yazdıkların okunmayı bekler.',
+                    'You keep the plan to the end of the month you paid for. Nothing is deleted after it: you see three of your worlds again, and what you write waits to be read.',
+                    'Ödediğin ayın sonuna kadar kullanırsın. Sonra da hiçbir şey silinmez: yine üç dünyanı görürsün, yazdıkların okunmayı bekler.',
                   )}
                 </small>
               </span>

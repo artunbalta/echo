@@ -1668,10 +1668,10 @@
 .forenodDesk .worldFoot button { flex: none; min-height: 32px; margin: 0; }
 .forenodDesk .worldFoot .lifeGo { width: 32px; justify-content: center; color: #fff; }
 .forenodDesk .worldSide { position: relative; display: flex; flex-direction: column; min-height: 0; }
-.forenodDesk .worldSide > header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1px 10px; padding: 0 2px 8px; }
+.forenodDesk .worldSide > header { display: grid; gap: 2px; padding: 0 2px 12px; }
 .forenodDesk .worldSide > header strong { font-size: 15px; font-weight: 500; color: #fff; }
-.forenodDesk .worldSide > header span { grid-column: 1; font-size: 12px; color: #a6a6a6; }
-.forenodDesk .worldSide > header div { grid-column: 2; grid-row: 1 / 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.forenodDesk .worldSide > header span { font-size: 12px; color: #a6a6a6; text-wrap: pretty; }
+.forenodDesk .worldSide > header div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .forenodDesk .worldSide > header button { margin: 0; white-space: nowrap; }
 .forenodDesk .worldTiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .forenodDesk .worldTiles button { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0; padding: 14px 7px 5px; margin: 0; border-radius: 0; text-align: left; color: #fff; min-width: 0; overflow: hidden; background: linear-gradient(transparent 38%, #000000b8); }
@@ -1708,7 +1708,24 @@
 .forenodDesk .worldScroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 4px 84px 0; }
 .forenodDesk .worldScroll .worldTiles { grid-template-rows: none; grid-auto-rows: 92px; }
 .forenodDesk .worldScroll .worldTiles b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.forenodDesk .worldScroll .worldTiles i { left: 0; right: auto; top: auto; bottom: 0; height: 2px; padding: 0; background: #f1c09e; }
+/* Whoever is new has it said over them, the way the others have their names. */
+.forenodDesk .worldSign.soft { padding: 1px 7px; background: #f1c09e; color: #221710; font-size: 11.5px; font-weight: 600; transition: none; }
+/* Worlds that go alike stand together, under how many of a hundred do. */
+.forenodDesk .worldStory { margin: 0 0 14px; }
+.forenodDesk .worldStory h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 5px; padding: 0 2px; font-size: 13px; font-weight: 500; line-height: 1.35; color: #fff; }
+.forenodDesk .worldStory h3 b { font-weight: 500; text-wrap: pretty; } .forenodDesk .worldStory h3 span { flex: none; color: #f1c09e; font-variant-numeric: tabular-nums; }
+.forenodDesk .worldTurns small { margin-left: 8px; color: #f1c09e; font-size: 11.5px; white-space: nowrap; }
+.forenodDesk .worldLater ul, .forenodDesk .worldSeldom ul { margin: 0; padding: 0; list-style: none; }
+.forenodDesk .worldLater li { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; padding: 6px 7px; border-bottom: 1px solid #1c1c1c; line-height: 1.4; }
+.forenodDesk .worldLater time { color: #a6a6a6; } .forenodDesk .worldLater b, .forenodDesk .worldSeldom li b { flex: none; font-weight: 500; color: #f1c09e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.forenodDesk .worldSeldom li button { display: flex; justify-content: space-between; gap: 12px; width: 100%; height: auto; min-height: 34px; margin: 0; padding: 6px 7px; border-radius: 0; border-bottom: 1px solid #1c1c1c; text-align: left; white-space: normal; color: #d6d6d6; }
+.forenodDesk .worldSeldom li button:hover, .forenodDesk .worldSeldom li [aria-pressed='true'] { color: #fff; background: #171717; }
+.forenodDesk .worldSeldom > button { margin: 10px 0 0; } .forenodDesk .worldSeldom > button svg { transition: transform 0.2s; } .forenodDesk .worldSeldom > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.forenodDesk .worldSeldom p, .forenodDesk .worldRates p { margin: 8px 7px 10px; font-size: 12.5px; line-height: 1.5; color: #a6a6a6; text-wrap: pretty; }
+.forenodDesk .worldRates { margin: 18px 0 22px; } .forenodDesk .worldRates summary { padding: 8px 2px; cursor: pointer; font-size: 14px; color: #fff; }
+.forenodDesk .worldRates table { width: 100%; border-collapse: collapse; line-height: 1.35; } .forenodDesk .worldRates th { padding: 4px 7px; text-align: left; font-size: 12px; font-weight: 400; color: #a6a6a6; }
+.forenodDesk .worldRates td { padding: 6px 7px; border-top: 1px solid #1c1c1c; vertical-align: top; } .forenodDesk .worldRates :is(td, th) + :is(td, th) { width: 58px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.forenodDesk .worldRates small { display: block; margin-top: 2px; font-size: 11.5px; color: #8f8f8f; } .forenodDesk .worldRates a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .forenodDesk .worldTurns { margin: 10px 0 0; padding: 0; list-style: none; }
 .forenodDesk .worldTurns button { display: grid; grid-template-columns: 92px 1fr; gap: 10px; width: 100%; height: auto; min-height: 32px; margin: 0; padding: 5px 7px; border-radius: 0; border-bottom: 1px solid #1c1c1c; text-align: left; white-space: normal; color: #d6d6d6; }
 .forenodDesk .worldTurns time { color: #a6a6a6; font-variant-numeric: tabular-nums; }
@@ -1739,9 +1756,8 @@
   .forenodDesk .worlds.play, .forenodDesk .worlds.end { grid-template-rows: 1fr; padding-bottom: 8px; }
   .forenodDesk .worldTiles { overflow-y: auto; grid-template-rows: none; grid-auto-rows: 88px; padding-bottom: 76px; }
   .forenodDesk .worldScroll .worldTiles { overflow: visible; padding-bottom: 0; }
-  .forenodDesk .worldSide > header { grid-template-columns: 1fr; } .forenodDesk .worldSide > header div { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 7px; }
   .forenodDesk .worlds.bare { grid-template-rows: 1fr; padding-bottom: 8px; } .forenodDesk .worldEmpty { bottom: 96px; }
-  .forenodDesk .worldHead, .forenodDesk .worldYear { top: 8px; padding: 7px 10px; } .forenodDesk .worldHead { left: 8px; max-width: calc(100% - 118px); } .forenodDesk .worldYear { right: 8px; } .forenodDesk .worldHead strong { font-size: 14px; }
+  .forenodDesk .worldHead, .forenodDesk .worldYear { top: 8px; padding: 7px 10px; } .forenodDesk .worldHead { left: 8px; max-width: calc(100% - 126px); } .forenodDesk .worldYear { right: 8px; } .forenodDesk .worldYear span, .forenodDesk .worldHead strong + small { display: none; } .forenodDesk .worldHead strong { font-size: 14px; }
   .forenodDesk footer.worldFoot { height: auto; left: 8px; right: 8px; bottom: 8px; gap: 8px; padding: 5px; } .forenodDesk .worldNow { left: 8px; bottom: 58px; }
 }
 @media (max-width: 929px) {

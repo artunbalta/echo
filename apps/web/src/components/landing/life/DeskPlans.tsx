@@ -17,7 +17,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
           <ul>
             <li>{t('Your card, your diary, your map', 'Ana kartın, günlüğün, haritan')}</li>
             <li>{t('Calendar and goals that write themselves', 'Kendiliğinden yazılan takvim ve hedefler')}</li>
-            <li>{t(`Your ${DESK.free.worlds} likeliest worlds; step into the first`, `En olası ${DESK.free.worlds} dünyan; birincisine girebilirsin`)}</li>
+            <li>{t(`${DESK.free.worlds} of your worlds; step into the first`, `${DESK.free.worlds} dünyan; birincisine girebilirsin`)}</li>
             <li>{t(`Your first ${DESK.free.credits} tellings, about a week`, `İlk ${DESK.free.credits} anlatışın, bir hafta kadar`)}</li>
           </ul>
           <Link className="btn plain" href="/start">{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>

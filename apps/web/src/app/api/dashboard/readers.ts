@@ -1,11 +1,11 @@
 /**
- * The four readings of a page (`gercek`: what was said and is not so; `anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar), the two of everything they told together
- * (`yol`: what is open in their life; `ay`: the months ahead of it), the map of it held against all of it (`dogru`, C178), the hearing of a question (`soru`) and its answer out of all they told (`cevap`), held
+ * The four readings of a page (`gercek`: what was said and is not so; `anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar), the three of everything they told together
+ * (`yol`: what is open in their life; `ay`: the ways it can go; `gun`: what their days are made of, C180), the map of it held against all of it (`dogru`, C178), the hearing of a question (`soru`) and its answer out of all they told (`cevap`), held
  * to their limits in one place. Who answers is given: the model on one's own computer (`route.ts`), or the paid one where somebody is
  * signed in (`api/masa/oku`).
  */
 import { readAnswer } from './answer';
-import { readHinges, readLife } from './hinges';
+import { readDays, readHinges, readLife } from './hinges';
 import { KINDS, readAsks, readHomes, readSeats, readThings, readTies } from './mind';
 import { readAsked } from './heed';
 import { readHours } from './hours';
@@ -14,10 +14,10 @@ import { readUnreal } from './real';
 import { readStraight } from './straight';
 
 type Ask = (system: string, turns: string[], tokens: number, weigh?: boolean | 'hard') => Promise<string>;
-export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500, yol: 260_000, ay: 260_000, dogru: 260_000, cevap: 260_000 } as const;
+export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500, yol: 260_000, ay: 260_000, gun: 260_000, dogru: 260_000, cevap: 260_000 } as const;
 export type Reading = keyof typeof READINGS;
 /** Read from all of it at once, by the better reader, and counted by itself. */
-export const deep = (type: Reading): type is 'yol' | 'ay' | 'dogru' => type === 'yol' || type === 'ay' || type === 'dogru';
+export const deep = (type: Reading): type is 'yol' | 'ay' | 'gun' | 'dogru' => type === 'yol' || type === 'ay' || type === 'gun' || type === 'dogru';
 export const isReading = (x: string | null): x is Reading => !!x && Object.hasOwn(READINGS, x);
 /** The first listening to a page: the one that is counted. */
 export const first = (type: Reading, body: { things?: unknown }) => type === 'anla' && !Array.isArray(body.things);
@@ -32,8 +32,8 @@ export async function reading(type: Reading, body: any, ask: Ask): Promise<objec
     if (type === 'dogru') { const rows = words(body.rows, 140, 400), f = body.fresh as { rows?: unknown; said?: unknown } | undefined, whole = (x: unknown, most: number) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n) && n > 0 && n <= most) : []); return rows.length ? readStraight(text, rows, words(body.lines, 180, 260), words(body.apart, 40, 180), ask, words(body.days, 30, 300), f && typeof f === 'object' ? { rows: whole(f.rows, rows.length), said: whole(f.said, 5000) } : undefined) : null; }
     const today = String(body.today ?? '').slice(0, 40), open = words(body.open, 30, 420);
     if (type === 'yol') return readHinges(text, today, new Date(), open, ask, words(body.stand, 3, 200), words(body.asked, 60, 200));
-    const months = words(body.months, 12, 8).filter((m) => /^\d{4}-\d{2}$/.test(m));
-    return months.length ? readLife(text, today, months, open, ask) : null;
+    if (type === 'gun') return readDays(text, today, open, words(body.may, 40, 20), words(body.names, 40, 60), ask);
+    return open.length ? readLife(text, today, open, ask) : null;
   }
   // Asked of all of it, and answered with their own sentences (C175).
   if (type === 'cevap') return text.trim() && typeof body.question === 'string' && body.question.trim() ? readAnswer(text, body.question, String(body.today ?? '').slice(0, 40), words(body.rows, 60, 240), ask) : null;

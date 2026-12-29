@@ -15,7 +15,7 @@ Yollar `apps/web/src/app/(village)/dashboard/` altındadır.
 | Dışarıda değişen | `Away.tsx`, `outside.ts`, `week.ts` | `/api/dashboard/disari` | `disari` |
 | Resmî sayfalar | `Rules.tsx`, `official.ts`; dışarı çıkan: `src/lib/disari` (`izin` liste, `getir` kapı, `resmi` okuyucu, `nobet` tur, `depo` kayıt) | `/api/dashboard/disari` | `kapsam` |
 | Taşınma | `Moving.tsx`, `move.ts`, `days.ts`, `climate.ts`, `street.ts`, `coat.ts` | günlükte söylenen günler; hava uydurma | `tasinma` |
-| Dünyam | `Parallel.tsx`, `Opens.tsx`, `useHinges.ts`, `hinges.ts`, `worlds.ts`, `scenes.ts`, `stage.ts`; okuyan: `api/dashboard/hinges.ts` | anlatılanların ucu açık kalanları; anlatılmadıysa dünya yok | `hinges`, `worlds` |
+| Dünyam | `Parallel.tsx`, `Opens.tsx`, `useHinges.ts`, `hinges.ts`, `worlds.ts`; 10.000 dünya: `lived.ts`, sıklıklar ve kaynakları: `rates.ts`, sözler: `says.ts`, oynanan: `stepin.ts`; resim: `scenes.ts`, `happenings.ts`, `stage.ts`; okuyan: `api/dashboard/hinges.ts` | anlatılanların ucu açık kalanları ve kimsenin anlatmadığı şeylerin gerçek hayattaki sıklığı (C180); anlatılmadıysa dünya yok | `hinges`, `worlds`, `yasanan` |
 | Başkaları ne yaşadı? | `Numbers.tsx`, `crossroads.ts` | `research/` sayıları, gerçek insanlar | `crossroads`, `yol` |
 | Sen | `You.tsx`, `card.ts`, `Which.tsx` | anlatılan geçmiş | `card`, `past` |
 | Harita | `Graph.tsx`, `atlas.ts`, `circle.ts` | kişiler, yerler, okullar, işler ve bağları. Sınav, teslim, randevu, görüşme haritada durmaz; takvimde ve ait olduğu okulun, işin kartında durur (C179) | `place`, `dashboard` |
@@ -33,7 +33,7 @@ Okuma zinciri: `journal.ts` → `nearby.ts` (kendi bilgisayarında) ya da `/api/
 
 | Nerede | Ne | Gerçek mi |
 |---|---|---|
-| Dünyam | yüzde yok (C174). Sıra ve "biraz daha olası" sözü okuyucunun tahmininden gelir | Gerçek insanda sınanmadı. Belli oldukça önceden bilinip bilinmediği sayılıp yazılır. |
+| Dünyam | "100 dünyanın 34'ünde" (C180): yaşatılan 10.000 dünyanın sayımı. Anlatılanın ihtimali okuyucunun tahmini, anlatılmayanınki `rates.ts`'teki sıklık. "Ne sıklıkta, nereden biliyorum" listesinde her sayının kaynağı ve ölçüm mü, başka ülkeden ödünç mü, tahmin mi olduğu yazar | Dokuz büyük olayın sıklığı 4.226 gerçek hayatta tuttu, fark en çok 1,1 puan (`research/ufuk`). Ötekiler yayınlardan. Birinin kendi üç ayıyla hiç karşılaştırılmadı. Belli oldukça önceden bilinip bilinmediği sayılıp yazılır. |
 | Başkaları ne yaşadı? | benzer hayatlardan kaçının böyle gittiği | 855 gerçek kişide sınandı: yirmi yolun içinde olma %86,5, söylenen %88,7 (`research/twenty`). |
 | Zarflar | sözünü tutma tahmini | Yüzde yazmaz (C175). Açılınca "yaparsın demiştim" ya da demediğim yazar. |
 | Vaktin yetmiyor, Dışarıda değişen, Taşınma | yüzde yok | Yalnız dakika ve gün. Sonucu anlatılınca hesabın tutup tutmadığı yazılır. |
@@ -74,7 +74,8 @@ Bunun için yazılan 200 kapalı kayıtta gerileme görülmedi: canlıdaki sür�
 - Gerçek telefonda (iOS, Android) denenmedi; yalnız telefon genişliğinde tarayıcıda.
 - Canlıda Groq dinliyor (C168): herkesin toplamı günde 95 kayıt. Dolunca tarayıcı dinler; o iki kat yanlış duyar. Telefonda ve Safari'de sözler konuşurken değil bitince görünür.
 - "Vaktin yetmiyor", "Dışarıda değişen" ve "Taşınma" yalnız uydurma günlüklerle ölçüldü.
-- Dünyam'daki aylar gerçek insanda sınanmadı (C174). Beş uydurma kişiyle denendi, gözle okundu.
+- Dünyam gerçek insanda sınanmadı (C174, C180). Sıklıklar ABD ağırlıklı, 20-31 yaşta sınandı; Türkiye ve Avrupa'nın kendi sayısı olan yerde o kullanılır, olmayanda ödünç olduğu yazar. Yapay zekâ, rakip ve kural değişimi bizim tahminimiz. Hızı gerçek telefonda ölçülmedi.
+- Zor dünyalar (hastane, tükenmek, ailede hastalık) yalnız "Zor olanları da göster" denince açılır. Bir klinisyen bakmadan gönüllülere açılmamalı.
 - "Forenod'a sor" 48 soruyla, dokuz uydurma kişide denendi (C175); kapalı sınav değil.
 - Projeler ve yolculuklar yalnız uydurma metinlerle denendi (C177). Projeler bundan sonra anlatılanlardan çıkar; eski sayfalar yeniden okunmaz. Okuyucu arada bir dönüşü kaçırıyor.
 - Yanlış duyulan adlar ve günler arası bağlar on iki uydurma hayatta, bilgisayar sesiyle ölçüldü (C178, `research/kulak/`). Sesten yüz addan sekizi hâlâ doğru durmuyor ve çoğu sorulmuyor. Kendi bilgisayarında bu bakış kapalı. C179'un ölçüleri alıştırma hayatlarındandır, kapalı sınav değil.

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ahead, before, lines, monthsFrom, settle, stale, toldOf, unlived, type Found, type Life } from './hinges';
+import { ahead, before, lifeMark, lines, monthsFrom, settle, stale, toldOf, unkitted, unlived, type Found, type Kit, type Life } from './hinges';
 import { asked, raised, standing } from './asks';
 import type { Profile } from './memory';
 import { askReader, nearby, reads } from './nearby';
-import { heldOf } from './worlds';
+import { whoOf } from './lived';
+import { may } from './rates';
+import { heldOf, plan } from './worlds';
 
 /** `bos`: nothing was told, so there is no world to show. `okuyor`: it is being read. `az`: it was read, and nothing in it is open. `yok`: nobody reads here. `olmadi`: it was tried and did not come through. */
 export type Reading = 'bos' | 'az' | 'okuyor' | 'hazir' | 'yok' | 'olmadi';
@@ -17,7 +19,7 @@ export function useHinges(p: Profile, on: boolean, busy: boolean, latest: () => 
   useEffect(() => {
     if (!due) return; const ctl = new AbortController(), wait = setTimeout(() => void go().catch(() => { if (!ctl.signal.aborted) fail(told); }), 1200);
     async function go() {
-      const day = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }), ask = async <T,>(what: 'yol' | 'ay', body: object): Promise<T> => { const r = await askReader(what, body, ctl.signal); if (!r.ok) throw Error(what); return (await r.json()) as T; };
+      const day = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }), ask = async <T,>(what: 'yol' | 'ay' | 'gun', body: object): Promise<T> => { const r = await askReader(what, body, ctl.signal); if (!r.ok) throw Error(what); return (await r.json()) as T; };
       const at = latest(), all = toldOf(at); if (!all) return;
       if (stale(at, all, Date.now())) {
         // The same words are not sent over and over where nothing comes back of them.
@@ -26,9 +28,12 @@ export function useHinges(p: Profile, on: boolean, busy: boolean, latest: () => 
         // Whoever has read all of it knows best what is missing. The small model of one's own computer is asked that page by page (C175).
         keep(nearby() ? read : raised(read, (found.asks ?? []).map((a) => ({ text: a.text, why: a.why, page: all.at[a.said - 1]?.page })), (found.answered ?? []).flatMap((n) => stand[n - 1]?.id ?? []), Date.now()));
       }
-      const then = latest(); if (!then.hinges || !unlived(then, Date.now())) return void fail('');
-      const text = toldOf(then); if (!text) return; const months = monthsFrom(Date.now()), life = await ask<Life>('ay', { text: text.text, today: day, months, open: lines(then.hinges.list) }); if (ctl.signal.aborted) return;
-      const last = latest(); if (last.hinges) keep({ ...last, hinges: { ...last.hinges, life, lived: Date.now() } }); fail('');
+      const then = latest(), text = toldOf(then); if (!then.hinges || !text) return void fail('');
+      if (unlived(then, Date.now())) { const life = await ask<Life>('ay', { text: text.text, today: day, open: lines(then.hinges.list) }); if (ctl.signal.aborted) return; const last = latest(); if (last.hinges) keep({ ...last, hinges: { ...last.hinges, life, lived: Date.now() } }); }
+      fail('');
+      // What their days are made of comes last: the worlds stand by then, and until it is there they are told in plainer words. Where it does not come through nothing is missing, and it is tried again another day.
+      const at2 = latest(), p2 = plan(at2, Date.now()), k = 'gun' + new Date().toDateString(); if (!p2 || !at2.hinges || !unkitted(at2, Date.now()) || (tries.current.get(k) ?? 0) > 1) return; tries.current.set(k, (tries.current.get(k) ?? 0) + 1);
+      try { const kit = await ask<Omit<Kit, 'at' | 'of'>>('gun', { text: text.text, today: day, open: lines(at2.hinges.list), may: may(whoOf(p2)).map((x) => x.id), names: p2.pals.map((x) => x.name) }); if (ctl.signal.aborted) return; const last = latest(); if (last.hinges) keep({ ...last, hinges: { ...last.hinges, kit: { ...kit, at: Date.now(), of: lifeMark(last.hinges.ground) } } }); } catch { /* told in plainer words */ }
     }
     return () => { clearTimeout(wait); ctl.abort(); };
   }, [due, told, month, n]); // eslint-disable-line react-hooks/exhaustive-deps

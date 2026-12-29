@@ -46,15 +46,23 @@ export type Hinge = {
   on: { page: string; quote: string }[];
 };
 /** Their life as it is today. */
-export type Ground = { days: Place; city: string; /** Whoever they share a home with as a couple. */ mate?: string; pair: boolean; kids: number; young?: string[]; near: string[] };
+export type Ground = { days: Place; city: string; /** Whoever they share a home with as a couple. */ mate?: string; pair: boolean; kids: number; young?: string[]; near: string[];
+  /** What changes how often things happen to somebody (C180), where it was said: nothing here is asked for. */ age?: number; woman?: boolean; works?: boolean; own?: boolean; studies?: boolean; love?: 'var' | 'yok' | ''; married?: boolean; land?: string; /** In a country that is not theirs. */ abroad?: boolean; /** Most of their work is done at a screen. */ screen?: boolean };
 /** One sentence of a month: what happens, who is beside them, and where in the village it is seen. */
 export type Line = { text: string; with: string[]; at: Spot };
 /** Once a hinge has gone one way: that day, what it is like afterwards, and how it sits with them, 1 to 5. */
 export type Way = { day: Line; after: Line; mood: number };
 export type Life = { /** By month, 2027-01: what happens whichever way things go. */ months: Record<string, Line>; /** By hinge and side: kade=0. */ ways: Record<string, Way>; /** How old whoever is in it is, and whether a woman: only for drawing them. */ folk?: Record<string, { age?: number; woman?: boolean }> };
+/** Somebody they meet: that hour, where it stays at that, and where it does not. */
+export type Met = { day: Line; gone: string; stayed: string };
+/**
+ * What days of theirs are made of (C180): ordinary ones, and how what nobody told of would go with them. It says how a thing goes, never
+ * that it happens or how often. `of` is a mark of the life it was written for.
+ */
+export type Kit = { at: number; of: string; /** `on`: the day it belongs to, where it belongs to one. */ days: (Line & { on?: string })[]; may: Record<string, { day: Line; after: Line }[]>; met: Met[]; outs: Line[] };
 /** One that has ended: which way it went, and how likely that had been held beforehand. */
 export type Shut = { id: string; ask: string; name: string; was: Which; p: number; at: number; by: Hinge['by']; /** What the reader alone had held of the first way, and what kind of choice it was: for the leaning. */ q: number; bold: number; work: number };
-export type Held = { at: number; /** A mark of everything it was read from. */ of: string; pages: string[]; ground: Ground; list: Hinge[]; life?: Life; /** When the months were written. */ lived?: number; shut: Shut[] };
+export type Held = { at: number; /** A mark of everything it was read from. */ of: string; pages: string[]; ground: Ground; list: Hinge[]; life?: Life; /** When the months were written. */ lived?: number; kit?: Kit; shut: Shut[] };
 /** What the server hands back for the first reading: the same, standing on numbered sentences. */
 export type Found = { ground: Ground; list: (Omit<Hinge, 'on'> & { said: number[] })[]; shut: { id: string; was: Which }[]; /** What it would have to know to live these months well, and which of what stood asked is answered by now (C175). */ asks?: { text: string; why: string; said: number }[]; answered?: number[] };
 
@@ -100,10 +108,15 @@ export const lines = (list: Hinge[]) => list.map((h) => `${h.id} | ${h.ask} | ${
 // ── what is due ───────────────────────────────────────────────────────────────────────
 /** Whether what is open has to be looked for again: something was told or taken back since, or the month has turned. */
 export const stale = (p: Profile, told: Told, now: number) => !p.hinges || p.hinges.of !== told.of || monthsFrom(p.hinges.at, 1)[0] !== monthsFrom(now, 1)[0];
-/** Whether the months have to be lived again: one of the ways or one of the months is not there, or much has been told since. */
+/** Whether the ways have to be lived again: one of them is not there, or much has been told since. */
 export function unlived(p: Profile, now: number): boolean {
   const h = p.hinges, open = ahead(p, now); if (!h || !open.length) return false; if (!h.life) return true; const ways = open.every((x) => h.life!.ways[x.id + '=0'] && h.life!.ways[x.id + '=1']);
-  return !ways || monthsFrom(now).filter((m) => !h.life!.months[m]).length > 1 || (h.at > (h.lived ?? 0) && now - (h.lived ?? 0) > LIVES_FOR);
+  return !ways || (h.at > (h.lived ?? 0) && now - (h.lived ?? 0) > LIVES_FOR);
+}
+/** What their days are made of is written anew about once a month, and sooner where they live otherwise than they did. */
+export const lifeMark = (g: Ground) => mark([g.days, g.city, g.works, g.own, g.studies, g.love, g.pair, g.kids].join());
+export function unkitted(p: Profile, now: number): boolean {
+  const h = p.hinges; if (!h?.life || !ahead(p, now).length) return false; const k = h.kit; return !k || now - k.at > 30 * 864e5 || (k.of !== lifeMark(h.ground) && now - k.at > 3 * 864e5);
 }
 /** The same open end told the other way round keeps the sides it had: what they played and what was written of each way hangs on them. */
 function upright<T extends Pick<Hinge, 'id' | 'a' | 'b' | 'p' | 'shifts' | 'bold' | 'work' | 'if'>>(list: T[], old: Hinge[]): T[] {
@@ -119,7 +132,7 @@ export function settle(p: Profile, found: Found, told: Told, now: number, held: 
   const list = upright(found.list, old?.list ?? []).map((h) => { const due = waits(h); return due ? { ...h, due } : h; }), same = new Set(list.filter((h) => { const o = old?.list.find((x) => x.id === h.id); return o && o.a.name === h.a.name && o.b.name === h.b.name; }).map((h) => h.id));
   // What was written of a way goes with the way: another question under the same name is lived anew.
   const life = old?.life && { ...old.life, ways: Object.fromEntries(Object.entries(old.life.ways).filter(([k]) => same.has(k.slice(0, -2)))) };
-  return { at: now, of: told.of, pages: told.pages, ground: found.ground, list: list.filter((h) => !gone(p, h.id) && ![...(old?.shut ?? []), ...ended].some((s) => s.id === h.id)).map(({ said, ...h }) => ({ ...h, on: said.map((n) => told.at[n - 1]).filter(Boolean).slice(0, 4) })), life, lived: old?.lived, shut: [...(old?.shut ?? []), ...ended].slice(-60) };
+  return { at: now, of: told.of, pages: told.pages, ground: found.ground, list: list.filter((h) => !gone(p, h.id) && ![...(old?.shut ?? []), ...ended].some((s) => s.id === h.id)).map(({ said, ...h }) => ({ ...h, on: said.map((n) => told.at[n - 1]).filter(Boolean).slice(0, 4) })), life, lived: old?.lived, ...(old?.kit ? { kit: old.kit } : {}), shut: [...(old?.shut ?? []), ...ended].slice(-60) };
 }
 
 // ── its day has passed ────────────────────────────────────────────────────────────────
@@ -145,9 +158,9 @@ export function ended(p: Profile, id: string, was: Which, now: number, held: num
 export function pruned(p: Profile): Profile {
   const h = p.hinges; if (!h) return p; const here = new Set(p.items.map((n) => n.id)); if (h.pages.every((id) => here.has(id))) return p;
   const pages = h.pages.filter((id) => here.has(id)); if (!pages.length) { const { hinges: _, ...rest } = p; return rest; }
-  return { ...p, hinges: { ...h, pages, of: '', life: undefined, lived: undefined, list: h.list.map((x) => ({ ...x, on: x.on.filter((q) => here.has(q.page)) })).filter((x) => x.on.length) } };
+  return { ...p, hinges: { ...h, pages, of: '', life: undefined, lived: undefined, kit: undefined, list: h.list.map((x) => ({ ...x, on: x.on.filter((q) => here.has(q.page)) })).filter((x) => x.on.length) } };
 }
 /** Two copies of a desk: the later reading of the two, and everything either of them saw end. */
 export function later(a: Held | undefined, b: Held | undefined): Held | undefined {
-  if (!a || !b) return a ?? b; const [now, old] = a.at >= b.at ? [a, b] : [b, a], shut = [...new Map([...old.shut, ...now.shut].map((s) => [s.id, s])).values()].sort((x, y) => x.at - y.at).slice(-60); return { ...now, shut, ...(!now.life && old.life ? { life: old.life, lived: old.lived } : {}) };
+  if (!a || !b) return a ?? b; const [now, old] = a.at >= b.at ? [a, b] : [b, a], shut = [...new Map([...old.shut, ...now.shut].map((s) => [s.id, s])).values()].sort((x, y) => x.at - y.at).slice(-60); return { ...now, shut, ...(!now.life && old.life ? { life: old.life, lived: old.lived } : {}), ...(!now.kit && old.kit ? { kit: old.kit } : {}) };
 }
