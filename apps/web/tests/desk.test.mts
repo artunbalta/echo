@@ -188,3 +188,28 @@ test('asking takes nothing from what is left to be listened to, and has an end o
   assert.equal(await used(db, who, at), 0); assert.equal((await turn(db, who, true, at)).ok, true, 'a page is still read');
   const jar = (await fresh()).jar, r = await oku(ask({ text: 'x' }, '', {}, 'http://masa.test/api/masa/oku?source=soru')); assert.ok([401, 503].includes(r.status), 'nobody who is not signed in is listened to'); assert.ok(jar);
 });
+
+test('a key for meeting notes goes to Granola and nowhere else, only for whoever is signed in and has apps in their plan', async () => {
+  const { POST: granola } = await import('../src/app/api/masa/granola/route.ts'), key = 'grn_' + 'x'.repeat(66), url = 'http://masa.test/api/masa/granola', call = (body: unknown, jar = '', more = {}) => granola(ask(body, jar, more, url));
+  const real = globalThis.fetch, warn = console.warn, seen: { url: string; auth: string }[] = [], lines: string[] = []; let next: () => Response = () => Response.json({});
+  globalThis.fetch = (async (u: string, init: { headers: { Authorization: string } }) => (seen.push({ url: String(u), auth: init.headers.Authorization }), next())) as never; console.warn = (...a) => void lines.push(a.join(' '));
+  try {
+    const p = await fresh();
+    assert.equal((await call({ key })).status, 401);
+    assert.equal((await call({ key }, p.jar, { origin: 'https://baska.test', host: 'masa.test' })).status, 403);
+    assert.equal((await call({ key }, p.jar)).status, 402, 'the free plan has no apps in it');
+    assert.equal(seen.length, 0, 'and Granola was asked nothing');
+    await back()!.change(p.me.id, { plan: 'unlimited' });
+    for (const bad of [{}, { key: 'kisa' }, { key: key + '\nx: y' }, { key: 5 }, { key, note: '../users' }, { key, note: 'not_a?include=transcript' }]) assert.equal((await call(bad, p.jar)).status, 400, JSON.stringify(bad).slice(0, 40));
+    assert.equal(seen.length, 0);
+    next = () => Response.json({ notes: [{ id: 'not_1', title: null, created_at: '2026-12-28T10:00:00Z', owner: { name: 'Mert', email: 'mert@ornek.test' } }, { title: 'kimliksiz' }], hasMore: true, cursor: 'c' });
+    assert.deepEqual(await (await call({ key }, p.jar)).json(), { me: 'Mert', notes: [{ id: 'not_1', title: '', at: '2026-12-28T10:00:00Z' }] });
+    next = () => Response.json({ summary_text: 'Bütçe konuşuldu.', created_at: '2026-12-27T10:00:00Z', calendar_event: { scheduled_start_time: '2026-12-28T13:00:00Z' }, attendees: [{ name: 'Mert', email: 'mert@ornek.test' }], private_notes_text: 'özel', transcript: null });
+    const one = await call({ key, note: 'not_1' }, p.jar); assert.equal(one.headers.get('cache-control'), 'private, no-store');
+    assert.deepEqual(await one.json(), { summary: 'Bütçe konuşuldu.', at: '2026-12-28T13:00:00Z' }, 'who was there and what was scribbled beside it are not passed on');
+    assert.deepEqual(seen, [{ url: 'https://public-api.granola.ai/v1/notes?page_size=30', auth: 'Bearer ' + key }, { url: 'https://public-api.granola.ai/v1/notes/not_1', auth: 'Bearer ' + key }]);
+    for (const [theirs, ours] of [[401, 400], [403, 403], [404, 404], [429, 429], [500, 502], [302, 502]] as const) { next = () => new Response(null, { status: theirs }); const r = await call({ key }, p.jar), e = ((await r.json()) as any).error; assert.equal(r.status, ours, String(theirs)); assert.ok(e.length > 10 && !e.includes(key)); }
+    next = () => { throw Error(key); }; const down = await call({ key }, p.jar); assert.equal(down.status, 502); assert.ok(!(await down.text()).includes(key));
+    assert.ok(!lines.join().includes('grn_'), 'a key is written to no log');
+  } finally { globalThis.fetch = real; console.warn = warn; }
+});

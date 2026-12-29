@@ -9362,3 +9362,17 @@ How often things come to people was American almost throughout, and for the AI a
 **Our own assumptions, each written beside its number:** half of those who go from work to staying at home left by themselves; half of the sick notes for flu are a week in bed; a third of those who begin to study in Türkiye do so in a classroom; half of the British moves between two boroughs are to another city; how work goes with time spent in it is known from American lives only.
 
 **Not found for Türkiye or Europe,** and still American: new friends, losing touch, falling in love, a rise, an unexpected bill. Turkish numbers on crime, moving and leaving school were read in the press and not at the office of statistics, whose data asks for an account confirmed by phone. That these numbers make a world truer was not measured on anybody; that the engine brings them about as often as they say was. All 1,636 tests pass.
+
+## C183 — Meetings from Granola, on the live site
+
+The founder gave the live desk a key for Granola and was told that this works only on one's own computer. The door had been built for the local desk and never opened on the live one.
+
+**The door.** `POST /api/masa/granola`, for whoever is signed in and has apps in their plan. Granola answers no other page's browser, so the key passes through the server: used for the one question, written nowhere, never in an address or a log. Asked for: names and days of the last thirty notes, how the owner of the key is called there, the summary of each note that was ticked. Not asked for: transcript and recording. Who was there and what the owner scribbled beside it come along with a summary and are dropped on the server. What Granola answers is said in plain words, and a key it does not know is not taken for somebody who is signed out. The local desk goes by the same function (`api/dashboard/granola.ts`). Whisper is no longer offered under Sources on the live site: there it could only fail, and the microphone of the desk does its work.
+
+**Read as what it is.** A summary is not somebody telling their day: nobody in it says "I". Read as a diary, an English one gave nothing to the calendar twice out of three times. It now has a question of its own (`MET` in `plans.ts`): the next meeting, days that bind everybody and what fell to the owner are written down; what fell to others and what was left undecided is not.
+
+**Nobody meets themselves.** A desk often goes by a user name, and a meeting calls the same person by their own. In three tries out of three the owner stood on the map as somebody else. The name on most of the notes the key opens is kept with each note (`me`), and that one is the owner, for the map, the calendar and the worlds.
+
+**Tried** on four invented meetings, two in English and two in Turkish, three times each, bars set before: days that should be on the calendar 14 of 30 before and 29 of 30 now; the next meeting 9 of 12 and 12 of 12; somebody else's job on it 0; the owner as another person 0 of 12. The question was written with these four in view, so this is practice and no proof. A meeting takes about 13 seconds and half a cent. No real note of anybody's was looked at.
+
+**Not done:** the key is asked for each time, so new meetings do not come by themselves. That would mean keeping the key, which is the founder's to decide. All 1,639 tests pass.

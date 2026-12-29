@@ -50,6 +50,6 @@ export async function reading(type: Reading, body: any, ask: Ask): Promise<objec
     const own = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 3).map((a: { id: unknown; text: unknown; why: unknown; who: unknown }) => ({ ...(typeof a.who === 'string' ? { who: a.who.slice(0, 80) } : {}), id: String(a.id).slice(0, 90), text: String(a.text).slice(0, 130), why: String(a.why ?? '').slice(0, 90) }));
     return readAsks(text, words(body.facts, 60, 300), words(body.before, 60, 300), ask, own(body.first), own(body.open), String(body.today ?? '').slice(0, 40));
   }
-  const [news, plans, works, hours] = await Promise.all([readNews(text, String(body.today ?? '').slice(0, 40), words(body.open, 30, 400), ask), readPlans(text, words(body.known, 80, 400), ask, body.story === true), Array.isArray(body.works) ? readWorks(text, words(body.works, 24, 120), ask) : [], typeof body.hours === 'string' ? readHours(text, body.hours.slice(0, 400), ask) : undefined]);
+  const [news, plans, works, hours] = await Promise.all([readNews(text, String(body.today ?? '').slice(0, 40), words(body.open, 30, 400), ask), readPlans(text, words(body.known, 80, 400), ask, body.story === true, typeof body.met === 'string' ? body.met.slice(0, 48) : undefined), Array.isArray(body.works) ? readWorks(text, words(body.works, 24, 120), ask) : [], typeof body.hours === 'string' ? readHours(text, body.hours.slice(0, 400), ask) : undefined]);
   return { news, plans: [...plans, ...works], ...(hours ? { hours } : {}) };
 }

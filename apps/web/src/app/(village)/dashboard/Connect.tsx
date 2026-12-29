@@ -16,7 +16,7 @@ import {
   Moon,
   Trash2,
 } from 'lucide-react';
-import { type Draft, calendar, granola, parseFile, records, transcribe } from './imports';
+import { type Draft, calendar, meetings, parseFile, records, summaries, transcribe } from './imports';
 import { online } from './account';
 import { LOCAL_ONLY, nearby } from './nearby';
 import { type Item, type Source, kinds } from './memory';
@@ -42,7 +42,7 @@ export const connectors = [
     src: 'Granola',
     icon: Leaf,
     tag: 'Toplantı notları',
-    hint: 'Kişisel API anahtarınla son notları listele veya bir toplantı metni seç. Sadece seçtiğin özetler alınır.',
+    hint: 'Granola’da Connectors, Personal API keys sayfasından bir anahtar al, buraya yapıştır. Son 30 görüşmen listelenir, yalnız seçtiklerinin özeti alınır. Kimlerin katıldığı ve konuşmanın kendisi alınmaz. Aldıkların bir anlatma gibi okunur ve öyle sayılır.',
     accept: '.txt,.md',
   },
   {
@@ -173,14 +173,8 @@ export function Connect({
     wait(true);
     fail('');
     try {
-      const batch: Draft[] = [];
-      for (const i of selected) {
-        const d = drafts[i];
-        if (d.external && source === 'Granola' && !d.text) {
-          const { summary } = await granola(token.current!.value, d.external);
-          batch.push({ ...d, text: summary });
-        } else batch.push(d);
-      }
+      const picked = selected.map((i) => drafts[i]),
+        batch = source === 'Granola' && picked.every((d) => d.external) ? await summaries(token.current!.value, picked) : picked;
       if (active.current) save(records(source as Source, batch, items), batch.find((d) => d.self)?.title);
     } catch (e) {
       fail(e instanceof Error ? e.message : 'Kayıt alınamadı.');
@@ -203,7 +197,8 @@ export function Connect({
       <div className="sheet">
         <h1>Kaynaklar</h1>
         <p>{sampleNote} Hiçbir hesap kendiliğinden bağlanmaz.</p>
-        {connectors.map(({ src, icon: Icon, tag }) => {
+        {/* A recording is written down here by a program of one's own computer. On the live site the microphone of the desk does it. */}
+        {connectors.filter((c) => c.src !== 'Whisper' || nearby()).map(({ src, icon: Icon, tag }) => {
           const count = items.filter((i) => i.src === src).length;
           return (
             <button key={src} className="rowItem" onClick={() => pick(src)}>
@@ -251,21 +246,8 @@ export function Connect({
               Granola kişisel API anahtarı
               <input type="password" ref={token} autoComplete="off" placeholder="grn_…" />
             </label>
-            <p>Anahtar kaydedilmez. Yerel sunucu üzerinden Granola’ya gönderilir.</p>
-            <button
-              className="solid"
-              onClick={() =>
-                load(async () => {
-                  const data = await granola(token.current!.value);
-                  return data.notes.map((n: { title: string; id: string; at?: string }) => ({
-                    title: n.title || 'Görüşme',
-                    external: n.id,
-                    text: '',
-                    at: n.at,
-                  }));
-                })
-              }
-            >
+            <p>Anahtar yalnız Granola’ya sorarken kullanılır, hiçbir yere kaydedilmez.</p>
+            <button className="solid" onClick={() => load(() => meetings(token.current!.value, items))}>
               Son notları getir
             </button>
           </>
@@ -348,7 +330,9 @@ export function Connect({
                 ? drafts.some((d) => d.shy)
                   ? 'Yalnız işaretli olanlar alınır. Sağlık, inanç, siyaset ya da hukukla ilgili görünenleri işaretlemedim, istersen sen işaretle.'
                   : 'Yalnız işaretli olanlar alınır.'
-                : 'En çok 250 kayıt gösterilir. Her metnin ilk 16.000 karakteri alınır.'}{' '}
+                : source === 'Granola'
+                  ? 'Yalnız işaretli olanlar alınır.'
+                  : 'En çok 250 kayıt gösterilir. Her metnin ilk 16.000 karakteri alınır.'}{' '}
               {drafts.some((d) => d.self) ? 'Profil satırını seçersen haritadaki adın da güncellenir.' : ''}
             </p>
             {drafts.length > 1 && (
@@ -374,8 +358,8 @@ export function Connect({
                       {d.kind && <small className="warm">{d.self ? 'Profil adı' : kinds[d.kind]}</small>}
                       {d.title}
                       <small>
-                        {source === 'Takvim' && d.at
-                          ? new Date(d.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (d.text === 'Takvim kaydı' ? '' : ' · ' + d.text)
+                        {(source === 'Takvim' || (source === 'Granola' && d.external)) && d.at
+                          ? new Date(d.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (source === 'Granola' ? (d.shy ? ' · masanda var' : '') : d.text === 'Takvim kaydı' ? '' : ' · ' + d.text)
                           : d.place || d.text.slice(0, 90)}
                       </small>
                       {!!d.people?.length && <small>{d.people.slice(0, 50).join(', ')}</small>}

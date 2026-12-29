@@ -7,7 +7,7 @@ From the repository root, start the development server with `FORENOD_NO_CLOCK=1 
 - Put `whisper-cli` and `llama-completion` on the development server's PATH. The dashboard launches each program for a single request. It does not run a persistent model server.
 - For speech, put `ggml-large-v3-turbo-q5_0.bin` or `ggml-base.bin` in `apps/web/.data`, or set `FORENOD_WHISPER_MODEL` to an absolute model path.
 - For diary organization and scenario generation, put `Qwen3.5-4B-Q4_K_M.gguf` in `apps/web/.data`, or set `FORENOD_STORY_MODEL` to an absolute path to a compatible model. The prompt uses Qwen chat tokens. Model binaries are untracked.
-- This API accepts same-origin requests in local development only. Granola and Google Calendar require separate credentials. Neither integration is needed to record a diary.
+- This API accepts same-origin requests in local development only. Granola and Google Calendar require separate credentials. On the live site Granola is asked through `/api/masa/granola`, for whoever is signed in. Neither integration is needed to record a diary.
 
 ## Data and learning
 

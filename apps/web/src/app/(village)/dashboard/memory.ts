@@ -125,6 +125,8 @@ export type Item = {
   moved?: true;
   result?: string;
   external?: string;
+  /** How the one whose desk it is is called in it, where another program wrote it and nobody says “I” (C183). */
+  me?: string;
   /** Brought from another calendar: how many minutes it lasts, all the times it stands on where it comes again, and whether it is a day and no hour (C181). */
   long?: number;
   times?: number[];

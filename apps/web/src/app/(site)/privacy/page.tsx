@@ -132,6 +132,12 @@ export default async function Page() {
               'Takvimini getirirsen dosya tarayıcında okunur. İşaretlediğin kayıtların adı ve saatleri masanda kalır; kimlerin davetli olduğu, yeri ve içine yazılanlar hiçbir şey kaydedilmeden atılır. Masanda kalanı Anthropic anlattıklarınla birlikte okur, günler doğru olsun diye. Uykunun ya da nerede olduğunun dosyası da tarayıcında okunur, her biri ancak sen izin verince. Ondan birkaç sayı kalır: gecelerin kaçar saat sürdüğü ya da işte geçen gün ve saatler, yolun süresi ve evde olmadığın geceler. Bunlar o tarayıcıda durur, kimseye gitmez, çıkış yapınca silinir. Üçü de ayrı ayrı, ondan çıkarılanla birlikte silinebilir.',
             )}
           </p>
+          <p id="meetings">
+            {t(
+              'If you bring your meetings from Granola, your key passes through our server to Granola and is used for nothing else. We don’t keep it. We ask for the names and days of your last thirty notes, how you are called there, and the summary of each one you tick. The recording and the transcript are not asked for. With a summary Granola also sends who was there and the notes you typed beside it; both are dropped on our server and never saved. The summaries stay on your desk and are read by Anthropic, like what you tell. They hold what other people said too, so bring only the ones you may.',
+              'Görüşmelerini Granola’dan getirirsen anahtarın sunucumuzdan geçip Granola’ya gider, başka hiçbir işe kullanılmaz. Onu saklamayız. Son otuz notunun adı ve günü, orada adının nasıl geçtiği ve işaretlediğin her birinin özeti istenir. Ses kaydı ve konuşmanın dökümü istenmez. Granola özetle birlikte kimlerin katıldığını ve senin yanına yazdıklarını da gönderir; ikisi de sunucumuzda atılır, kaydedilmez. Özetler masanda durur ve anlattıkların gibi Anthropic tarafından okunur. İçlerinde başkalarının söyledikleri de olur, yalnız getirmeye hakkın olanları getir.',
+            )}
+          </p>
           <p>
             {t(
               'A desk is about other people too: your friends, your family. What you say of them stays in your desk. They are not told, not looked up, and not joined to anybody else’s desk.',

@@ -1,6 +1,6 @@
 /**
- * The microphone, the diary's reading, the scenes and Granola go through programs on one's own computer
- * (`/api/dashboard`). At any other address that route refuses, but by then what was said, or a key, would have
+ * The microphone, the diary's reading and the scenes go through programs on one's own computer
+ * (`/api/dashboard`). At any other address that route refuses, but by then what was said would have
  * been sent for nothing. So it is asked here first, and on the live site nothing is sent there. Speech on the live site is
  * written down by a listener of ours (`far.ts`) or by the browser (`voice.ts`), and only after somebody has read whose it is.
  */

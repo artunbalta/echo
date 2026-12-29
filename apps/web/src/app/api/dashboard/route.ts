@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdtemp, writeFile, rm, access, readFile, rename, mkdir } from 'node:fs/promises';
 import { writeScene, listen } from './scene';
+import { askGranola } from './granola';
 import { isReading, reading, READINGS } from './readers';
 import { askMind } from './server';
 
@@ -102,35 +103,9 @@ export async function POST(req: Request) {
     }
   }
   if (type === 'granola') {
-    const auth = req.headers.get('authorization');
-    if (!auth?.startsWith('Bearer grn_'))
-      return json({ error: 'Granola kişisel API anahtarını kontrol et.' }, 400);
-    const id = new URL(req.url).searchParams.get('note');
-    if (id && !/^not_[\w-]+$/.test(id)) return json({ error: 'Geçersiz not.' }, 400);
-    try {
-      const response = await fetch('https://public-api.granola.ai/v1/notes' + (id ? '/' + id : ''), {
-        headers: { Authorization: auth },
-        cache: 'no-store',
-        redirect: 'error',
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!response.ok)
-        return json(
-          { error: 'Granola erişimi başarısız (' + response.status + '). Hesap yetkilerini kontrol et.' },
-          response.status,
-        );
-      const data = await response.json();
-      if (id) return json({ summary: String(data.summary_text || '').slice(0, 16000) });
-      return json({
-        notes: data.notes.slice(0, 30).map((n: { id: string; title: string; created_at: string }) => ({
-          id: n.id,
-          title: n.title,
-          at: n.created_at,
-        })),
-      });
-    } catch {
-      return json({ error: 'Granola’ya ulaşılamadı.' }, 502);
-    }
+    const { key, note } = await req.json().catch(() => ({}));
+    const { status, data } = await askGranola(key, note, req.signal);
+    return json(data, status);
   }
   if (type !== 'whisper') return json({}, 400);
   if (running) return json({ error: 'Bir kayıt hâlâ işleniyor.' }, 429);

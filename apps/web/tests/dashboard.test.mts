@@ -5,8 +5,8 @@ import { forecast, decide, questions } from '../src/app/(village)/dashboard/fore
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { strToU8, zipSync } from 'fflate';
-import { granola, parseFile, records } from '../src/app/(village)/dashboard/imports.ts';
-import { LOCAL_ONLY } from '../src/app/(village)/dashboard/nearby.ts';
+import { meetings, parseFile, records, summaries, unmarked } from '../src/app/(village)/dashboard/imports.ts';
+import { askNearby, LOCAL_ONLY, readBy } from '../src/app/(village)/dashboard/nearby.ts';
 import {
   empty,
   example,
@@ -291,24 +291,71 @@ test('Editing or undoing a diary only removes the connections it introduced', ()
     [sampleJournal.baslik, 'Ece'],
   );
 });
-test('Away from one\'s own computer nothing said and no key leaves the browser', async () => {
+test('Away from one\'s own computer nothing said leaves the browser, and a key goes only to the door of the desk', async () => {
   const g = globalThis as { location?: unknown; fetch: unknown },
     was = [g.location, g.fetch];
   const sent: string[] = [];
-  g.fetch = async (url: string) => (sent.push(url), Response.json({ baslik: 'x' }));
+  g.fetch = async (url: string) => (sent.push(url), Response.json({ baslik: 'x', notes: [{ id: 'not_1', title: '', at: '2026-12-28T10:00:00Z' }] }));
   try {
     for (const hostname of ['forenod.com', 'echovirtualworld.com', 'localhost.example.com', '192.168.1.5']) {
       g.location = { hostname };
       // The rules read the names in the page itself.
       const [read] = await understand('Bugün Ayşe ile buluştum.', new AbortController().signal);
       assert.deepEqual([read.kisiler, read.yerler], [['Ayşe'], []]);
-      await assert.rejects(granola('grn_x'), { message: LOCAL_ONLY });
+      assert.deepEqual(sent, []);
+      await assert.rejects(askNearby('scene', {}), { message: LOCAL_ONLY });
+      assert.deepEqual(await meetings(' grn_ornek_anahtar ', []), [{ title: 'Görüşme', external: 'not_1', text: '', at: '2026-12-28T10:00:00Z' }]);
+      assert.deepEqual(sent.splice(0), ['/api/masa/granola']);
     }
-    assert.deepEqual(sent, []);
     g.location = { hostname: 'localhost' };
     await understand('Bugün Ayşe ile buluştum.', new AbortController().signal);
     assert.deepEqual(sent, ['/api/dashboard?source=journal']);
   } finally {
     [g.location, g.fetch] = was;
   }
+});
+
+test('Meetings are brought by the ones that were ticked: one without a summary ends nothing, one that is here is not ticked again', async () => {
+  const g = globalThis as { location?: unknown; fetch: unknown }, was = [g.location, g.fetch], asked: string[] = [];
+  let open = 0, most = 0;
+  g.location = { hostname: 'forenod.com' };
+  g.fetch = async (_: string, init: { body: string }) => {
+    const { key, note } = JSON.parse(init.body); assert.equal(key, 'grn_ornek_anahtar'); asked.push(note); most = Math.max(most, ++open); await new Promise((r) => setTimeout(r, 2)); open--;
+    if (!note) return Response.json({ notes: ['a', 'b'].map((id) => ({ id: 'not_' + id, title: 'Toplantı ' + id, at: '2026-12-20T09:00:00Z' })) });
+    if (note === 'not_yok') return Response.json({ error: 'Bu notun özeti yok.' }, { status: 404 });
+    if (note === 'not_kapali') return Response.json({ error: 'izin yok' }, { status: 403 });
+    return Response.json({ summary: note === 'not_bos' ? ' ' : 'Özet ' + note, at: '2026-12-21T09:00:00Z' });
+  };
+  const pick = (...ids: string[]) => ids.map((id) => ({ title: id, external: 'not_' + id, text: '', at: '2026-12-20T09:00:00Z' }));
+  try {
+    const have = records('Granola', [{ title: 'Toplantı a', external: 'not_a', text: 'x' }], []);
+    assert.deepEqual((await meetings('grn_ornek_anahtar', have)).map((d) => [d.external, !!d.shy]), [['not_a', true], ['not_b', false]]);
+    const got = await summaries('grn_ornek_anahtar', pick('1', 'yok', '2', 'bos', '3', '4'));
+    assert.deepEqual(got.map((d) => [d.text, d.at]), ['1', '2', '3', '4'].map((n) => ['Özet not_' + n + '.', '2026-12-21T09:00:00Z']), 'in the order they were ticked, on the day they were held');
+    assert.ok(most <= 3, 'Granola takes five a second');
+    await assert.rejects(summaries('grn_ornek_anahtar', pick('yok', 'bos')), { message: 'Seçtiğin notların özeti yok.' });
+    await assert.rejects(summaries('grn_ornek_anahtar', pick('1', 'kapali')), { message: 'izin yok' });
+    const [n] = records('Granola', got, []);
+    assert.deepEqual([n.kind, n.src, n.external, n.at, n.links], ['meetings', 'Granola', 'not_1', '2026-12-21T09:00:00.000Z', ['me']]);
+  } finally { [g.location, g.fetch] = was; }
+});
+
+test('A meeting is read as a meeting: whose desk it is is known by the name they have there, and is nobody else on the map', async () => {
+  assert.equal(unmarked('### Launch\n- New **date** is January 19\n  * Tom books the test.\n\n---\n1. See [the plan](https://ornek.test/x)\n'), 'Launch:\nNew date is January 19.\nTom books the test.\nSee the plan.');
+  const { readPlans } = await import('../src/app/api/dashboard/plans.ts'), { reading } = await import('../src/app/api/dashboard/readers.ts'), { read } = await import('../src/app/(village)/dashboard/journal.ts'), { toldOf } = await import('../src/app/(village)/dashboard/hinges.ts');
+  const text = 'Next steps:\nDeniz to send the deck by Friday.\nNext sync on Tuesday, January 5 at 10:00.', asked: [string, string][] = [];
+  const ask = async (system: string, turns: string[]) => (asked.push([system, turns.at(-1)!]), '3 | gorusme | Haftalık toplantı | Tuesday, January 5 at 10:00 | - | olacak');
+  assert.deepEqual((await readPlans(text, [], ask, false, 'Deniz Er')).map((x) => [x.sort, x.when]), [['gorusme', 'Tuesday, January 5 at 10:00']]);
+  await readPlans(text, [], ask, false, '|\n'); await readPlans(text, [], ask);
+  assert.ok(asked[0][0].includes('bir toplantının özeti') && asked[0][1].startsWith('Defterin sahibi: Deniz Er.')); assert.ok(asked[1][1].startsWith('Defterin sahibi: adı bilinmiyor.')); assert.ok(!asked[2][0].includes('bir toplantının özeti'), 'a diary is read as it was');
+  asked.length = 0; await reading('defter', { text, met: 'Deniz Er' }, ask); assert.ok(asked.some(([s]) => s.includes('bir toplantının özeti')));
+  // Their desk goes by a user name, as many do; the meeting calls them Deniz.
+  const g = globalThis as { location?: unknown; fetch: unknown }, was = [g.location, g.fetch], sent: { source: string; self?: string; met?: string }[] = [];
+  let p = addBatch(empty('denizer7'), records('Granola', [{ title: 'Weekly sync', external: 'not_1', text, at: '2026-12-22T10:00:00Z', me: 'Deniz Er' }], []).map((n) => ({ ...n, analysis: 'pending' as const })));
+  assert.match(toldOf(p)!.text, /görüşme özeti, içindeki Deniz Er kendisi/);
+  g.location = { hostname: 'forenod.com' }; readBy(true, () => {});
+  g.fetch = async (url: string, init: { body: string }) => { const source = url.split('source=')[1], b = JSON.parse(init.body); sent.push({ source, self: b.self, met: b.met }); return Response.json((await reading(source as never, b, async (s, t) => (/türü?/.test(s) && source === 'anla' && !b.things ? 'Deniz | kisi | katılan |\nTom | kisi | ekipten biri |' : 'yok'))) ?? {}); };
+  try { await read(() => p, p.items.find((n) => n.external)!.id, new AbortController().signal, (x) => (p = x)); } finally { [g.location, g.fetch] = was; readBy(false, () => {}); }
+  assert.equal(sent.find((x) => x.source === 'anla')?.self, 'Deniz Er'); assert.equal(sent.find((x) => x.source === 'defter')?.met, 'Deniz Er');
+  assert.ok(!p.items.some((n) => n.kind === 'people' && /deniz/i.test(n.title)), p.items.map((n) => n.title).join());
 });

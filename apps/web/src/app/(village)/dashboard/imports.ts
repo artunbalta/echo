@@ -1,5 +1,5 @@
 import { type Source, type Item, type Kind, uid } from './memory';
-import { askNearby } from './nearby';
+import { askNearby, nearby } from './nearby';
 export type Draft = {
   kind?: Kind;
   self?: boolean;
@@ -9,6 +9,8 @@ export type Draft = {
   at?: string;
   place?: string;
   people?: string[];
+  /** How they are called in it themselves. */
+  me?: string;
   /** Out of another calendar (`almanac.ts`): how long, how often, a whole day, called off, and whether it is left to them to tick. */
   long?: number;
   times?: number[];
@@ -65,6 +67,7 @@ export function records(src: Source, drafts: Draft[], existing: Item[]): Item[] 
       external: draft.external,
       at,
       links,
+      ...(draft.me ? { me: draft.me } : {}),
       ...(draft.long ? { long: draft.long } : {}),
       ...(draft.times ? { times: draft.times } : {}),
       ...(draft.whole ? { whole: true as const } : {}),
@@ -143,13 +146,38 @@ async function local(url: string, init: RequestInit) {
     headers: { 'x-forenod': 'local', ...init.headers },
   });
   const data = await res.json();
-  if (!res.ok) throw Error(data.error || 'İşlem tamamlanamadı.');
+  if (!res.ok) throw Object.assign(Error(data.error || 'İşlem tamamlanamadı.'), { status: res.status });
   return data;
 }
-export function granola(token: string, id?: string) {
-  return local('granola' + (id ? '&note=' + encodeURIComponent(id) : ''), {
-    headers: { Authorization: 'Bearer ' + token.trim() },
-  });
+/** On the live site it goes through the desk's own door, for whoever is signed in; Granola answers no other page's browser (C183). */
+async function granola(token: string, note?: string) {
+  const init = { method: 'POST', cache: 'no-store' as const, body: JSON.stringify({ key: token.trim(), note }) };
+  if (nearby()) return local('granola', { ...init, headers: { 'Content-Type': 'application/json' } });
+  const r = await fetch('/api/masa/granola', { ...init, headers: { 'Content-Type': 'application/json' } }), data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(Error(data.error || 'Granola’ya ulaşılamadı.'), { status: r.status });
+  return data;
+}
+/** The last thirty, by name and day. What is here already is left to them to tick again. */
+export async function meetings(token: string, items: readonly Item[]): Promise<Draft[]> {
+  const { me, notes } = (await granola(token)) as { me?: string; notes: { id: string; title: string; at: string }[] }, had = new Set(items.filter((n) => n.src === 'Granola').map((n) => n.external));
+  return notes.map((n) => ({ title: n.title || 'Görüşme', external: n.id, text: '', at: n.at, ...(me ? { me } : {}), ...(had.has(n.id) ? { shy: true as const } : {}) }));
+}
+/** A summary comes in headings and dots. It is kept as it reads: a line for each thing said, and a stop at its end. */
+export const unmarked = (s: string) => s.replace(/\r/g, '').split('\n').map((l) => l.replace(/^\s*(?:#+|[-*•]|\d+[.)])\s+/, (m) => (/#/.test(m) ? '\u0001' : '')).replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim()).filter((l) => /[\p{L}\d]/u.test(l)).map((l) => (l[0] === '\u0001' ? l.slice(1).replace(/[:.]*$/, ':') : /[.!?:…]$/.test(l) ? l : l + '.')).join('\n');
+/** What each of them comes to, a few at a time: Granola takes five a second. One that has no summary is passed over, and does not end the others. */
+export async function summaries(token: string, picked: readonly Draft[]): Promise<Draft[]> {
+  const out: (Draft | null)[] = [];
+  let n = 0;
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (n < picked.length) {
+      const i = n++, d = picked[i];
+      const got = (await granola(token, d.external).catch((e) => { if ((e as { status?: number }).status === 404) return null; throw e; })) as { summary: string; at: string } | null;
+      out[i] = got?.summary.trim() ? { ...d, text: unmarked(got.summary), at: got.at || d.at } : null;
+    }
+  }));
+  const found = out.filter((d) => d !== null);
+  if (!found.length) throw Error('Seçtiğin notların özeti yok.');
+  return found;
 }
 async function samples(context: AudioContext, blob: Blob) {
   const audio = await context.decodeAudioData(await blob.arrayBuffer());
