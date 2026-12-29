@@ -145,8 +145,8 @@ test('the plans: what costs more holds more, an unknown one is the free one, and
 });
 
 test('looking ahead is not a listening of theirs, and has a limit of its own', async () => {
-  const { looking, LOOKS } = await import('../src/lib/desk/keep'), n = new Map<string, number>(), hit = async (a: string, b: string, c: string) => { const k = [a, b, c].join(); n.set(k, (n.get(k) ?? 0) + 1); return n.get(k)!; }, day = 864e5, now = Date.parse('2026-12-28T10:00:00Z'), ask = (id: string, plan: 'free' | 'pro', at = now, what: 'yol' | 'ay' = 'yol') => looking({ hit } as never, { id, plan }, what, at);
-  for (let i = 0; i < LOOKS.day; i++) assert.equal((await ask('a', 'pro')).ok, true); assert.equal((await ask('a', 'pro')).ok, false); assert.equal((await ask('a', 'pro', now, 'ay')).ok, true, 'the months are counted by themselves'); assert.equal((await ask('b', 'pro')).ok, true); assert.equal((await ask('a', 'pro', now + day)).ok, true);
+  const { looking, LOOKS, OPENS } = await import('../src/lib/desk/keep'), n = new Map<string, number>(), hit = async (a: string, b: string, c: string) => { const k = [a, b, c].join(); n.set(k, (n.get(k) ?? 0) + 1); return n.get(k)!; }, day = 864e5, now = Date.parse('2026-12-28T10:00:00Z'), ask = (id: string, plan: 'free' | 'pro', at = now, what: 'yol' | 'ay' = 'yol') => looking({ hit } as never, { id, plan }, what, at);
+  for (let i = 0; i < OPENS.day; i++) assert.equal((await ask('a', 'pro')).ok, true); assert.equal((await ask('a', 'pro')).ok, false); assert.equal((await ask('a', 'pro', now, 'ay')).ok, true, 'the months are counted by themselves'); assert.equal((await ask('b', 'pro')).ok, true); assert.equal((await ask('a', 'pro', now + day)).ok, true);
   let free = 0; for (let d = 0; d < 40; d++) for (let i = 0; i < 3; i++) if ((await ask('c', 'free', now + d * day)).ok) free++; assert.equal(free, LOOKS.free); assert.equal((await looking({ hit: async () => { throw Error(); } } as never, { id: 'd', plan: 'pro' }, 'yol')).ok, false, 'where it cannot be counted it is not asked');
 });
 

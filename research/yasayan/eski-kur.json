@@ -1,0 +1,222 @@
+{
+ "evlenmek:0-ayri": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "is-arayan:31-12": {
+  "p": 0.55,
+  "yol": "a",
+  "of": "Önümüzdeki on bir ayda bir iş bulur musun? | Aradığın işi buldun ve çalışmaya başladın. | Henüz iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "is-arayan:19-0": {
+  "p": 0.88,
+  "yol": "a",
+  "of": "Önümüzdeki on bir ayda bir iş bulur musun? | Aradığın işi buldun ve çalışmaya başladın. | Henüz iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "is-arayan:25-3": {
+  "p": 0.7,
+  "yol": "a",
+  "of": "Yeni bir iş bulabilecek misin? | Aradığın iş çıktı, yeni işine başladın. | Beklediğin teklif gelmedi, iş aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "evlenmek:1-20-ayri": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "is-arayan:25-0": {
+  "p": 0.82,
+  "yol": "a",
+  "of": "Yeni bir iş bulabilecek misin? | Aradığın işi buldun ve çalışmaya başladın. | Henüz iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "evlenmek:21-49-ayri": {
+  "p": 0.1,
+  "yol": "a",
+  "of": "Önümüzdeki bir yıl içinde evlenir misin? | Evlendin, artık evli birisin. | Bu yıl evlenmedin, hayatına bekâr devam ettin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "evlenmek:50-ayri": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "is-arayan:19-3": {
+  "p": 0.65,
+  "yol": "a",
+  "of": "Bu bahar bitmeden bir iş bulur musun? | Aradığın işi buldun ve çalışmaya başladın. | Bahar bitti, sen hâlâ iş arıyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "evlenmek:50-birlikte": {
+  "p": 0.3,
+  "yol": "a",
+  "of": "Önümüzdeki bir yıl içinde sevgilinle evlenir misin? | Sevgilinle evlendin. | Sevgilinle aynı evde yaşamayı sürdürdün, evlilik sonraya kaldı.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:100-okuyor": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "okulda:90-99-okuyor": {
+  "p": 0.94,
+  "yol": "a",
+  "of": "On bir ay sonra hâlâ üniversitede okuyor olur musun? | Üniversitede okumayı sürdürdün. | Üniversiteden ayrıldın, günlerin artık başka geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:50-okumuyor": {
+  "p": 0.45,
+  "yol": "a",
+  "of": "Üniversiteye başlayacak mısın? | Üniversiteye başladın, günlerin artık kampüste geçiyor. | Bu güz üniversiteye başlamadın, okul şimdilik bekliyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:21-49-okumuyor": {
+  "p": 0.3,
+  "yol": "a",
+  "of": "Sonbaharda üniversiteye başlar mısın? | Üniversiteye başladın, günlerin artık kampüste geçiyor. | Bu sonbahar üniversiteye başlamadın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:51-89-okumuyor": {
+  "p": 0.7,
+  "yol": "a",
+  "of": "Üniversitede okumaya başlar mısın? | Üniversiteye başladın, günlerin artık kampüste geçiyor. | Bu güz üniversiteye başlamadın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "hamile:0": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "calisiyor:90-100-issiz": {
+  "p": 0.87,
+  "yol": "a",
+  "of": "On bir ay sonra bir işte çalışıyor olur musun? | Bir işe girdin ve çalışmaya başladın. | Henüz bir işe giremedin, günlerin evde geçiyor.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "evlenmek:90-99-ayri": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "calisiyor:51-89-iste": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "On bir ay sonra bir işte çalışıyor olacak mısın? | On bir ay sonra bir işte çalışıyorsun. | On bir ay sonra bir işte çalışmıyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "calisiyor:90-100-iste": {
+  "p": 0.91,
+  "yol": "a",
+  "of": "On bir ay sonra bir işte çalışıyor olacak mısın? | On bir ay geçti, bir işte çalışıyorsun. | On bir ay sonunda kendini işsiz buldun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "isyeri:12-1": {
+  "p": 0.72,
+  "yol": "a",
+  "of": "Bu işyerinde kalır mısın? | İşyerinde kaldın, sevdiğin işe devam ediyorsun. | İşyerinden ayrıldın, yeni bir yerde başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:0-3": {
+  "p": 0.65,
+  "yol": "a",
+  "of": "Bu işyerinde kalacak mısın? | Aynı işyerinde çalışmaya devam ettin. | Bu işyerinden ayrılıp yeni bir işe başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:0-4": {
+  "p": 0.55,
+  "yol": "b",
+  "of": "Bu işyerinde kalır mısın? | Sevmediğin işten ayrılıp yeni bir işyerinde başladın. | Aynı işyerinde kalmaya devam ettin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:48-1": {
+  "p": 0.75,
+  "yol": "a",
+  "of": "Bu işyerinde kalacak mısın? | Altı yıldır çalıştığın işyerinde kaldın. | İşyerinden ayrılıp yeni bir yerde başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "hamile:51-100": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:sevgili-24-iyi": {
+  "p": 0.82,
+  "yol": "a",
+  "of": "Bir yıl sonra sevgilinle hâlâ birlikte olur musun? | Sevgilinle hâlâ birliktesin, aynı evde yaşıyorsunuz. | Sevgilinle yollarınız ayrıldı, yeni bir düzen kurdun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:sevgili-72-iyi": {
+  "p": 0.85,
+  "yol": "a",
+  "of": "Bir yıl sonra sevgilinle hâlâ birlikte olur musunuz? | Sevgilinle hâlâ birliktesiniz, aynı evde yaşıyorsunuz. | Sevgilinle yollarınız ayrıldı, artık aynı evde değilsiniz.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "isyeri:48-3": {
+  "p": 0.72,
+  "yol": "a",
+  "of": "Bu işyerinde kalacak mısın? | Altı yıllık işyerinde çalışmaya devam ettin. | Altı yılın ardından yeni bir işyerinde başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "birlikte:evli-0-kotu": {
+  "p": 0.85,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ birlikte olur musunuz? | Eşinle birlikte yola devam ediyorsun. | Eşinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:evli-0-iyi": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:evli-72-kotu": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "birlikte:evli-24-iyi": {
+  "p": 0.88,
+  "yol": "a",
+  "of": "Bir yıl sonra eşinle hâlâ birlikte olur musunuz? | Bir yılın sonunda eşinle hâlâ birliktesin. | Eşinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ }
+}

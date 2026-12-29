@@ -126,6 +126,12 @@ export default async function Page() {
                   'Sesin bize hiç gelmez. Onu yazıya tarayıcın çevirir; yapabiliyorsa cihazının içinde. Yapamıyorsa önce sana sorar, sonra tarayıcıyı yapan şirketin hizmetini kullanır.',
                 )}
           </p>
+          <p id="brought">
+            {t(
+              'If you bring a calendar, the file is read in your browser. Of the entries you tick, the name and the times are kept on your desk; who was invited, where it is and what is written in it are dropped before anything is saved. What you keep of it is read by Anthropic together with what you told, so that the days are right. A file of your sleep or of where you were is read in your browser as well, each only after you say yes to it. A few numbers are left of it: the hours of each night, or the days and hours at work, the way there and the nights away. They stay in that browser, go to nobody, and are gone when you sign out. Each of the three can be deleted on its own, with what was worked out from it.',
+              'Takvimini getirirsen dosya tarayıcında okunur. İşaretlediğin kayıtların adı ve saatleri masanda kalır; kimlerin davetli olduğu, yeri ve içine yazılanlar hiçbir şey kaydedilmeden atılır. Masanda kalanı Anthropic anlattıklarınla birlikte okur, günler doğru olsun diye. Uykunun ya da nerede olduğunun dosyası da tarayıcında okunur, her biri ancak sen izin verince. Ondan birkaç sayı kalır: gecelerin kaçar saat sürdüğü ya da işte geçen gün ve saatler, yolun süresi ve evde olmadığın geceler. Bunlar o tarayıcıda durur, kimseye gitmez, çıkış yapınca silinir. Üçü de ayrı ayrı, ondan çıkarılanla birlikte silinebilir.',
+            )}
+          </p>
           <p>
             {t(
               'A desk is about other people too: your friends, your family. What you say of them stays in your desk. They are not told, not looked up, and not joined to anybody else’s desk.',
@@ -476,8 +482,8 @@ export default async function Page() {
             {LEGAL.company}
             {LEGAL.address ? `, ${LEGAL.address}` : ''}.{' '}
             {t(
-              'We are the controller of this data under UK law. Forenod is for people of 18 and over. We never ask about health, belief, politics or sexuality, and the game stays away from them.',
-              'Birleşik Krallık hukukuna göre bu verinin sorumlusu biziz. Forenod 18 yaş ve üstü içindir. Sağlık, inanç, siyaset ya da cinsellik sormayız; oyun da bunlardan uzak durur.',
+              'We are the controller of this data under UK law. Forenod is for people of 18 and over. We never ask about belief, politics or sexuality, and the game stays away from them and from health. The desk asks about health in one place: once a season, behind a press of its own, whether something hard happened. You can pass it by.',
+              'Birleşik Krallık hukukuna göre bu verinin sorumlusu biziz. Forenod 18 yaş ve üstü içindir. İnanç, siyaset ya da cinsellik sormayız; oyun bunlardan ve sağlıktan uzak durur. Masa sağlığı tek bir yerde sorar: mevsimde bir, ayrı bir düğmenin ardında, zor bir şey olup olmadığını. Geçebilirsin.',
             )}
           </p>
           {LEGAL.draft && (

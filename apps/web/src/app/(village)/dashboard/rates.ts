@@ -7,12 +7,14 @@
  * learnt from (`research/ufuk/SONUC.md`). The rest is from published surveys. Own death, and anybody's by name, is not here at all.
  */
 import type { Spot } from './hinges';
+import { CELLS, LIRA, QUAKES, SRC } from './landrates';
 
-export type Land = 'TR' | 'GB' | 'EU' | 'US' | 'AU' | '';
+/** The countries whose own numbers are here; `EU` is any other of the Union and its neighbours, '' everywhere else. */
+export type Land = 'TR' | 'GB' | 'DE' | 'NL' | 'FR' | 'ES' | 'IT' | 'PL' | 'EU' | 'US' | 'CA' | 'AU' | 'BR' | 'IN' | '';
 /** What is known of somebody that changes how often things happen to them. What was not said stays unsaid. */
-export type Who = { age: number; /** 1 a woman, 0 a man, ½ not known. */ woman: number; works: boolean; /** Their own business. */ own: boolean; studies: boolean; love: 'var' | 'yok' | ''; pair: boolean; married: boolean; kids: number; /** How many people they see most, whoever they live with left out. */ near: number; land: Land; /** In a country that is not theirs. */ abroad: boolean; /** Most of their work is done at a screen. */ screen: boolean };
+export type Who = { age: number; /** 1 a woman, 0 a man, ½ not known. */ woman: number; works: boolean; /** Their own business. */ own: boolean; studies: boolean; love: 'var' | 'yok' | ''; pair: boolean; married: boolean; kids: number; /** How many people they see most, whoever they live with left out. */ near: number; land: Land; /** In a country that is not theirs. */ abroad: boolean; /** Most of their work is done at a screen. */ screen: boolean; /** How often the ground shakes hard where they live, a month: only where it was counted. */ quake?: number };
 /** How somebody stands in a week of one of their worlds; `job`, `move`, `school`, `couple`: months since that last changed. */
-export type State = { who: Who; works: boolean; own: boolean; studies: boolean; love: Who['love']; month: number; job: number; school: number; couple: number; moved: number; left: number; hired: number; switched: number; /** Since they were let go of. */ let: number; slump: boolean };
+export type State = { who: Who; works: boolean; own: boolean; studies: boolean; love: Who['love']; month: number; job: number; school: number; couple: number; moved: number; left: number; hired: number; switched: number; /** Since they were let go of. */ let: number; slump: boolean; /** Months since a school whose end nobody told of may be behind them: it counts for finding work and is not shown. */ over?: number };
 export const LONG = 60;
 export type Base = 'olcum' | 'odunc' | 'tahmin';
 export type Kind = {
@@ -29,8 +31,10 @@ export type Kind = {
   at: Spot;
   rate: (s: State) => number;
   base: (w: Who) => Base;
-  src: keyof typeof SOURCES;
+  src: keyof typeof SOURCES | ((w: Who) => Said);
 };
+/** Who counted it and when, and where it can be read. */
+export type Said = readonly [string, string];
 
 export const SOURCES = {
   nlsy: ['Bizim ölçümümüz, NLSY97’den 8.984 kişi', 'https://www.nlsinfo.org/content/cohorts/nlsy97'],
@@ -43,6 +47,7 @@ export const SOURCES = {
   adp: ['ADP 2019', 'https://mediacenter.adp.com/2019-04-16-ADP-Research-Institute-Releases-2019-State-of-the-Workforce-Report-Pay-Promotions-and-Retention-Providing-Unprecedented-View-of-the-Organization-of-U-S-Firms'],
   census: ['ABD ve İngiltere nüfus sayımları', 'https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/migrationwithintheuk'],
   hilda: ['Evers ve ark. 2026', 'https://doi.org/10.1038/s44271-026-00394-y'],
+  hilda2: ['Frijters ve ark., HILDA 2002-2017', 'https://researchonline.lse.ac.uk/id/eprint/108421/3/dp1680.pdf'],
   nemesis: ['NEMESIS-3, 2026', 'https://www.cambridge.org/core/product/0937F0125323B4A7E63D384458A89C5D/core-reader'],
   cdc: ['CDC, 2018-19 kışı', 'https://archive.cdc.gov/www_cdc_gov/flu/about/burden/2018-2019.html'],
   shed: ['ABD Merkez Bankası, SHED 2025', 'https://www.federalreserve.gov/publications/files/2025-report-economic-well-being-us-households-202605.pdf'],
@@ -50,6 +55,12 @@ export const SOURCES = {
   students: ['OfS, NSC ve YÖK', 'https://www.officeforstudents.org.uk/media/vqofzprl/student-characteristics-data-outcomes-report-2025.pdf'],
   bed: ['ABD Çalışma İstatistikleri', 'https://www.bls.gov/bdm/us_age_naics_00_table7.txt'],
   imf: ['IMF, durgunluklar 1960-2007', 'https://www.imf.org/en/Publications/fandd/issues/series/back-to-basics/recession'],
+  baek: ['Baek ve ark. 2021', 'https://faculty.wharton.upenn.edu/wp-content/uploads/2016/11/My-Manager-Moved-Final-version_June-21st2021.pdf'],
+  lfs: ['Eurostat işgücü anketi 2025', 'https://ec.europa.eu/eurostat/databrowser/view/lfsa_egad'],
+  cps: ['ABD nüfus sayımı 2023, TÜİK 2025', 'https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2023/cps-2023/mig_01_2023_1yr.xlsx'],
+  fca: ['FCA, İngiltere 2024', 'https://www.fca.org.uk/publication/financial-lives/fls-2024-vulnerability-financial-resilience.pdf'],
+  ecb: ['Avrupa Merkez Bankası, 2005-2026', 'https://data.ecb.europa.eu/data/datasets/EXR/EXR.M.TRY.EUR.SP00.A'],
+  usgs: ['USGS deprem kataloğu, 1900’den beri', 'https://earthquake.usgs.gov/earthquakes/search/'],
   biz: ['Ölçülmüş bir oran bulamadık', ''],
 } as const;
 
@@ -60,6 +71,9 @@ const CURVES = {
   cik: [-1.4847, -0.373, 0.034, 0.1251, -1.4791, -0.2427, -0.0626, 0.1683, -0.625, -0.1922, 0.1112, 0.2612, 0.389, 0.1992, -0.09, -0.3369, -0.3576, 0.4815, -0.1167, 0.0249, 0.2191, 0.2443],
   degis: [-1.1422, -0.302, 0.0724, -0.0165, -1.1403, -0.0898, -0.016, -0.0414, -0.6183, -0.3956, -0.1013, -0.0954, 0.2056, 0.184, 0.3331, 0.1127, 0.1335, -0.2796, -0.3292, -0.2847, 0.402, -0.0312],
   okul: [-2.1386, -0.4412, 0.0193, 0.2981, -0.1295, -0.4973, 0.3118, 0, -0.461, -0.4895, -1.1897, -0.3102, 1.8419, 0.5026, 0, -0.2984, -0.5499, -0.2892, -0.6789, -0.8348, 0.0897, -0.203],
+  /* Two people under one roof, and a school that ends (C181). */
+  ayril: [-1.4048, -0.3736, 0.0466, -0.0009, -0.3301, -1.3944, -1.3478, -0.0442, -0.2295, -0.3479, -0.0865, 0.0552, 0.1692, 0.0632, 0.2933, 0.0021, 0.0149, 0.0239, 0.4203, -0.3058, -0.0196, -0.5772],
+  bitti: [-1.4409, 0.0963, -0.3132, -0.0212, 0.0558, -0.0889, -0.0337, -1.4227, -0.1147, -0.2971, 0.0598, 0.2063, 0.7242, 0.5315, 0.5315, 0.0064, 0.0583, -0.1756, -0.1774, 0.1217, 0.1435, 0.1131],
 } as const;
 export type Curve = keyof typeof CURVES;
 /** The chance in one month, by the curve. They were learnt between nineteen and thirty-five, and say nothing past that: nobody is taken for older or younger there. */
@@ -72,9 +86,30 @@ export function curve(k: Curve, s: State): number {
 // ── what may happen ───────────────────────────────────────────────────────────────────
 /** Out of a year, a month. */
 export const monthly = (year: number) => 1 - (1 - year) ** (1 / 12);
-const of = (w: Who, x: Partial<Record<Land, number>>, else_: number) => x[w.land] ?? else_, has = (...l: Land[]) => (w: Who): Base => (l.includes(w.land) ? 'olcum' : 'odunc'), young = (w: Who) => w.age < 35, guess = () => 'tahmin' as const, curved = (w: Who): Base => (w.land === 'US' && young(w) ? 'olcum' : 'odunc'), older = (s: State) => (s.who.age > 35 ? 0.6 : 1);
-/** Somebody they work for lets go of them, or they go: of ten who leave, about three were let go. */
-const leaving = (s: State) => (s.works && !s.own ? of(s.who, { TR: 0.0087, EU: 0.004, GB: 0.004 }, curve('cik', s) * older(s)) : 0), LET = 0.32;
+// By country and age (C182): counted there, or borrowed from whoever is nearest, or from the middle one of those who counted.
+export type Cell = { v: number; base: Base; src: Said };
+const BAND = (age: number) => (age < 25 ? 0 : age < 35 ? 1 : age < 45 ? 2 : age < 55 ? 3 : 4), LETTER = { m: 'olcum', b: 'odunc', g: 'tahmin' } as const, NONE: Said = ['', ''], cells = new Map<string, Cell>();
+/** How often `id` of `landrates.ts` comes to somebody of that country and age, a month. */
+export function cellOf(id: string, w: { land: Land; age: number }): Cell {
+  const i = BAND(w.age), key = id + w.land + i, had = cells.get(key); if (had) return had;
+  const row = CELLS[id], all = (row[w.land || 'any'] ?? row.any).split(' '), [, v, b, s] = (all[i] ?? all[0]).match(/^(\d+)([mbg])(\d*)$/)!, c: Cell = { v: +v / 1e5, base: LETTER[b as 'm'], src: s ? SRC[+s] : NONE }; cells.set(key, c); return c;
+}
+export const EUROPEAN = (l: Land) => ['DE', 'NL', 'FR', 'ES', 'IT', 'PL', 'EU'].includes(l), south = (l: Land) => l === 'AU' || l === 'BR';
+export const saidOf = (k: { src: Kind['src'] }, w: Who): Said => (typeof k.src === 'function' ? k.src(w) : SOURCES[k.src]);
+/** In the USA by what was counted there before, everywhere else by the table. */
+const us = (w: Who) => w.land === 'US', table = (id: string | ((w: Who) => string), src: keyof typeof SOURCES, base: (w: Who) => Base): Pick<Kind, 'base' | 'src'> => { const at = (w: Who) => cellOf(typeof id === 'string' ? id : id(w), w); return { base: (w) => (us(w) ? base(w) : at(w).base), src: (w) => (us(w) ? SOURCES[src] : at(w).src) }; }, plain_ = (id: string): Pick<Kind, 'base' | 'src'> => ({ base: (w) => cellOf(id, w).base, src: (w) => cellOf(id, w).src });
+/** The country says how often, the 8,984 lives say how it goes with how long somebody has been there: against whoever has been in their work as long as makes it come as often as it does on the whole. */
+const USUAL = { cik: [6, 7, 10], degis: [10, 17, 21] } as const;
+const against = (k: 'cik' | 'degis', s: State) => Math.min(3, Math.max(1 / 3, curve(k, s) / curve(k, { ...s, job: USUAL[k][Math.min(2, BAND(s.who.age))], left: LONG, hired: LONG, switched: LONG })));
+/** Out of work for a year, and it takes twice as long again to find any. */
+export const finds = (w: Who, months: number) => cellOf(months < 12 ? 'buldu' : 'buldu12', w).v;
+/** How a year is shared out over its months: school begins in two of them, flu comes with the cold. */
+const begins = (l: Land, m: number) => 12 * ((l === 'IN' ? m === 6 || m === 7 : south(l) ? m === 1 || m === 2 : m === 8 || m === 9) ? 0.35 : 0.03), cold = (l: Land, m: number) => { const x = south(l) ? (m + 6) % 12 : m; return 12 * (x <= 2 || x === 11 ? 0.2 : x === 9 || x === 10 ? 0.1 : 0); };
+const has = (...l: Land[]) => (w: Who): Base => (l.includes(w.land) ? 'olcum' : 'odunc'), young = (w: Who) => w.age < 35, guess = () => 'tahmin' as const, curved = (w: Who): Base => (w.land === 'US' && young(w) ? 'olcum' : 'odunc'), older = (s: State) => (s.who.age > 35 ? 0.6 : 1);
+/** What a recession does to a number that was counted over years of which one in seven was a recession: 26 months of the 180 from 1999 to 2013. */
+const slumped = (s: State, by: number) => (s.slump ? by : 1) / (0.855 + 0.145 * by);
+/** Somebody they work for lets go of them, or they go: in the USA of ten who leave about three were let go, elsewhere each was counted by itself. */
+const leaving = (s: State, let_: boolean) => (!s.works || s.own ? 0 : us(s.who) ? curve('cik', s) * older(s) * (let_ ? LET : 1 - LET) : cellOf(let_ ? 'cikarildi' : 'birakti', s.who).v * against('cik', s)), LET = 0.32;
 /** How many new people stay, a month: fewer with age. */
 export const stays = (age: number) => (age <= 30 ? 1.83 : age <= 49 ? 1.83 - ((age - 30) / 20) * 0.98 : 0.85) / 12;
 export const KINDS: Kind[] = [
@@ -83,39 +118,44 @@ export const KINDS: Kind[] = [
   { id: 'uzak', name: 'Yakın biriyle seyrek görüşür oldun', tag: 'Uzaklaşma', sort: 'insan', at: 'kafe', src: 'fischer', base: has('US'), rate: (s) => 0.016 * Math.min(4, s.who.near) },
   { id: 'kirgin', name: 'Bir arkadaşınla aran açıldı', tag: 'Kırgınlık', sort: 'insan', ill: true, at: 'kafe', src: 'offer', base: has('US'), rate: () => monthly(0.26) },
   { id: 'sevgili', name: 'Biriyle birlikte oldun', tag: 'Yeni bir ilişki', sort: 'insan', at: 'kafe', src: 'rosenfeld', base: (w) => (w.age < 30 ? has('US')(w) : 'tahmin'), rate: (s) => (s.love !== 'yok' || s.who.age < 18 ? 0 : s.who.age < 30 ? monthly(0.37 * s.who.woman + 0.24 * (1 - s.who.woman)) : s.who.age < 45 ? 0.015 : 0.006) },
-  { id: 'ayrilik', name: 'İlişkin bitti', tag: 'Ayrılık', sort: 'insan', hard: true, ill: true, at: 'iskele', src: 'rhoades', base: has('US'), rate: (s) => (s.love !== 'var' ? 0 : (s.who.pair && s.who.married ? monthly(0.015) : s.who.pair ? 0.015 : 0.0225) * (s.let < 6 ? 1.3 : 1)) },
-  { id: 'degisti', name: 'İşyerini değiştirdin', tag: 'Yeni iş', sort: 'is', at: 'yeni', src: 'nlsy', base: (w) => (w.age > 35 ? 'tahmin' : curved(w)), rate: (s) => (s.works && !s.own ? (s.who.land === 'GB' && young(s.who) ? (s.who.age < 25 ? 0.039 : 0.0231) : curve('degis', s) * older(s)) * (s.slump ? 0.8 : 1) : 0) },
-  { id: 'birakti', name: 'İşi bıraktın', tag: 'İşi bırakmak', sort: 'is', at: 'is', src: 'jolts', base: (w) => (w.age > 35 && !w.land ? 'tahmin' : curved(w)), rate: (s) => leaving(s) * (1 - LET) },
-  { id: 'cikarildi', name: 'İşten çıkarıldın', tag: 'İşten çıkarılmak', sort: 'is', hard: true, ill: true, at: 'is', src: 'jolts', base: (w) => (w.age > 35 && !w.land ? 'tahmin' : curved(w)), rate: (s) => leaving(s) * LET * (s.slump ? 1.5 : 1) },
-  { id: 'buldu', name: 'Bir iş buldun', tag: 'İş bulmak', sort: 'is', at: 'yeni', src: 'nlsy', base: (w) => (!w.studies && (w.land === 'TR' || w.land === 'EU') ? 'olcum' : curved(w)), rate: (s) => (s.works ? 0 : (!s.studies ? of(s.who, { TR: 0.115, EU: 0.083 }, curve('bul', s)) : curve('bul', s)) * (s.who.age > 62 ? 0.1 : 1) * (s.slump ? 0.7 : 1) * (s.who.screen && s.who.age >= 22 && s.who.age <= 25 ? 0.86 : 1)) },
+  { id: 'ayrilik', name: 'İlişkin bitti', tag: 'Ayrılık', sort: 'insan', hard: true, ill: true, at: 'iskele', base: (w) => (!w.pair || us(w) ? has('US')(w) : cellOf(w.married ? 'bosanma' : 'ayrilma', w).base), src: (w) => (!w.pair || us(w) ? SOURCES.rhoades : cellOf(w.married ? 'bosanma' : 'ayrilma', w).src), rate: (s) => (s.love !== 'var' ? 0 : (!s.who.pair ? 0.0225 : us(s.who) ? curve('ayril', s) * older(s) : cellOf(s.who.married ? 'bosanma' : 'ayrilma', s.who).v) * (s.let < 6 ? 1.1 : 1)) },
+  { id: 'degisti', name: 'İşyerini değiştirdin', tag: 'Yeni iş', sort: 'is', at: 'yeni', ...table('degisti', 'nlsy', (w) => (w.age > 35 ? 'tahmin' : 'olcum')), rate: (s) => (s.works && !s.own ? (us(s.who) ? curve('degis', s) * older(s) : cellOf('degisti', s.who).v * against('degis', s)) * slumped(s, 0.8) : 0) },
+  { id: 'birakti', name: 'İşi bıraktın', tag: 'İşi bırakmak', sort: 'is', at: 'is', ...table('birakti', 'jolts', (w) => (w.age > 35 ? 'odunc' : 'olcum')), rate: (s) => leaving(s, false) },
+  { id: 'cikarildi', name: 'İşten çıkarıldın', tag: 'İşten çıkarılmak', sort: 'is', hard: true, ill: true, at: 'is', ...table('cikarildi', 'jolts', (w) => (w.age > 35 ? 'odunc' : 'olcum')), rate: (s) => leaving(s, true) * slumped(s, 1.5) },
+  { id: 'buldu', name: 'Bir iş buldun', tag: 'İş bulmak', sort: 'is', at: 'yeni', base: (w) => (us(w) || w.studies ? curved(w) : cellOf('buldu', w).base), src: (w) => (us(w) || w.studies ? SOURCES.nlsy : cellOf('buldu', w).src), rate: (t) => { const s = t.over === undefined ? t : { ...t, studies: false, school: t.over }; return s.works ? 0 : (us(s.who) || s.studies ? curve('bul', s) : finds(s.who, s.job)) * (s.who.age > 62 ? 0.1 : 1) * slumped(s, 0.7) * (s.who.screen && s.who.age >= 22 && s.who.age <= 25 ? 0.86 : 1); } },
   { id: 'terfi', name: 'İşinde yükseldin', tag: 'Terfi', sort: 'is', at: 'is', src: 'adp', base: has('US'), rate: (s) => (s.works && !s.own ? monthly(0.089) : 0) },
-  { id: 'kapandi', name: 'Kendi işini kapattın', tag: 'İşi kapatmak', sort: 'is', hard: true, ill: true, at: 'dukkan', src: 'bed', base: has('US'), rate: (s) => (s.works && s.own ? 0.0127 * (s.slump ? 1.3 : 1) : 0) },
-  { id: 'okul', name: 'Okula ya da bir kursa başladın', tag: 'Okula başlamak', sort: 'is', at: 'kampus', src: 'nlsy', base: curved, rate: (s) => (s.studies || s.who.age >= 35 ? 0 : curve('okul', s)) },
-  { id: 'ara', name: 'Okula ara verdin', tag: 'Okula ara', sort: 'is', hard: true, at: 'kampus', src: 'students', base: has('TR', 'GB', 'US'), rate: (s) => (s.studies ? of(s.who, { TR: 0.0025, GB: 0.0101, US: 0.0214 }, 0.005) : 0) },
-  { id: 'ev', name: 'Aynı şehirde başka bir eve taşındın', tag: 'Yeni ev', sort: 'ev', at: 'ev', src: 'census', base: (w) => (w.age >= 35 ? 'tahmin' : has('US', 'GB')(w)), rate: (s) => (s.studies ? 0.0243 : s.who.age < 30 ? 0.0168 : s.who.age < 35 ? 0.01 : 0.006) },
-  { id: 'sehir', name: 'Başka bir şehre taşındın', tag: 'Başka şehir', sort: 'ev', at: 'iskele', src: 'census', base: has('US', 'TR'), rate: (s) => (s.who.age < 25 ? of(s.who, { TR: 0.0062 }, 0.0029) : s.who.age < 35 ? 0.0024 : 0.0012) },
-  { id: 'grip', name: 'Bir hafta gripten yattın', tag: 'Grip', sort: 'beden', at: 'ev', src: 'cdc', base: has('US'), rate: (s) => (s.month <= 2 || s.month === 11 ? 1 - (1 - 0.0709) ** 0.25 : 0) },
-  { id: 'kaza', name: 'Küçük bir kaza geçirdin', tag: 'Küçük kaza', sort: 'beden', ill: true, at: 'ev', src: 'eurostat', base: has('TR', 'EU'), rate: (s) => (s.who.age < 25 ? of(s.who, { TR: 0.0045 }, 0.0101) : of(s.who, { TR: 0.0034 }, 0.0067)) },
-  { id: 'hastane', name: 'Hastanede yattın', tag: 'Hastane', sort: 'beden', hard: true, ill: true, at: 'ev', src: 'eurostat', base: has('TR', 'EU', 'US'), rate: (s) => (s.who.age < 25 ? of(s.who, { TR: 0.0055 }, 0.005) : of(s.who, { TR: 0.0085, US: 0.005 }, 0.0063)) },
+  { id: 'mudur', name: 'İşyerinde yöneticin değişti', tag: 'Yeni yönetici', sort: 'is', at: 'is', src: 'baek', base: has('US'), rate: (s) => (s.works && !s.own ? 0.031 : 0) },
+  { id: 'kapandi', name: 'Kendi işini kapattın', tag: 'İşi kapatmak', sort: 'is', hard: true, ill: true, at: 'dukkan', ...table('kapandi', 'bed', () => 'olcum'), rate: (s) => (s.works && s.own ? (us(s.who) ? 0.0127 : cellOf('kapandi', s.who).v) * (s.slump ? 1.3 : 1) : 0) },
+  { id: 'okul', name: 'Okula ya da bir kursa başladın', tag: 'Okula başlamak', sort: 'is', at: 'kampus', ...table('okul', 'nlsy', (w) => (young(w) ? 'olcum' : 'odunc')), rate: (s) => (s.studies ? 0 : us(s.who) && young(s.who) ? curve('okul', s) : cellOf('okul', s.who).v * begins(s.who.land, s.month)) },
+  { id: 'ara', name: 'Okula ara verdin', tag: 'Okula ara', sort: 'is', hard: true, at: 'kampus', ...table('ara', 'students', () => 'olcum'), /* Counted in the first year, in which most who stop do; in Türkiye over all of them. */ rate: (s) => (s.studies ? (us(s.who) ? 0.0214 : cellOf('ara', s.who).v) * (s.who.land === 'TR' || s.school < 12 ? 1 : 0.5) : 0) },
+  { id: 'ev', name: 'Aynı şehirde başka bir eve taşındın', tag: 'Yeni ev', sort: 'ev', at: 'ev', ...table('ev', 'census', (w) => (w.age >= 35 ? 'tahmin' : 'olcum')), rate: (s) => (us(s.who) ? (s.studies ? 0.0243 : s.who.age < 30 ? 0.0168 : s.who.age < 35 ? 0.01 : 0.006) : cellOf('ev', s.who).v * (s.studies ? 1.45 : 1)) },
+  { id: 'sehir', name: 'Başka bir şehre taşındın', tag: 'Başka şehir', sort: 'ev', at: 'iskele', ...table('sehir', 'census', () => 'olcum'), rate: (s) => (us(s.who) ? (s.who.age < 25 ? 0.0029 : s.who.age < 35 ? 0.0024 : 0.0012) : cellOf('sehir', s.who).v) },
+  { id: 'grip', name: 'Bir hafta gripten yattın', tag: 'Grip', sort: 'beden', at: 'ev', ...table('grip', 'cdc', () => 'olcum'), rate: (s) => (us(s.who) ? (s.month <= 2 || s.month === 11 ? 1 - (1 - 0.0709) ** 0.25 : 0) : cellOf('grip', s.who).v * cold(s.who.land, s.month)) },
+  { id: 'kaza', name: 'Küçük bir kaza geçirdin', tag: 'Küçük kaza', sort: 'beden', ill: true, at: 'ev', ...plain_('kaza'), rate: (s) => cellOf('kaza', s.who).v },
+  { id: 'hastane', name: 'Hastanede yattın', tag: 'Hastane', sort: 'beden', hard: true, ill: true, at: 'ev', ...plain_('hastane'), rate: (s) => cellOf('hastane', s.who).v },
   { id: 'tukenme', name: 'Tükendin, her şeye ara verdin', tag: 'Tükenmek', sort: 'beden', hard: true, ill: true, at: 'iskele', src: 'nemesis', base: has('EU'), rate: (s) => (s.who.age < 25 ? 0.0076 : 0.0036) },
-  { id: 'aile', name: 'Ailenden biri ağır hastalandı', tag: 'Ailede hastalık', sort: 'beden', hard: true, ill: true, at: 'ev', src: 'hilda', base: has('AU'), rate: () => monthly(0.15) },
-  { id: 'masraf', name: 'Beklenmedik büyük bir masraf çıktı', tag: 'Masraf', sort: 'para', at: 'ev', src: 'shed', base: has('US'), rate: () => monthly(0.59) },
-  { id: 'kart', name: 'Kartından haberin olmadan para çekildi', tag: 'Kart dolandırıcılığı', sort: 'para', ill: true, at: 'ev', src: 'csew', base: has('GB'), rate: (s) => (s.who.age < 25 ? 0.0031 : 0.0035) },
-  { id: 'hirsiz', name: 'Telefonun ya da cüzdanın çalındı', tag: 'Hırsızlık', sort: 'para', ill: true, at: 'kafe', src: 'csew', base: has('GB'), rate: (s) => (s.studies ? 0.0024 : s.who.age < 25 ? 0.0022 : 0.0017) },
+  /* Close family gravely ill, 36 of a thousand British adults a year. The Australian count, four times as many, asks for any illness or injury. */
+  { id: 'aile', name: 'Ailenden biri ağır hastalandı', tag: 'Ailede hastalık', sort: 'beden', hard: true, ill: true, at: 'ev', src: 'fca', base: has('GB'), rate: () => monthly(0.036) },
+  { id: 'masraf', name: 'Beklenmedik büyük bir masraf çıktı', tag: 'Masraf', sort: 'para', at: 'ev', src: 'shed', base: has('US'), rate: (s) => monthly(s.who.age < 30 ? 0.49 : s.who.age < 45 ? 0.63 : 0.65) },
+  { id: 'kart', name: 'Kartından haberin olmadan para çekildi', tag: 'Kart dolandırıcılığı', sort: 'para', ill: true, at: 'ev', ...plain_('kart'), rate: (s) => cellOf('kart', s.who).v },
+  { id: 'hirsiz', name: 'Telefonun ya da cüzdanın çalındı', tag: 'Hırsızlık', sort: 'para', ill: true, at: 'kafe', ...plain_('hirsiz'), rate: (s) => cellOf('hirsiz', s.who).v },
   { id: 'ferah', name: 'Para işlerin belirgin düzeldi', tag: 'Paran rahatladı', sort: 'para', at: 'kafe', src: 'hilda', base: has('AU'), rate: () => 0.0027 },
   { id: 'darlik', name: 'Para işlerin çok kötüleşti', tag: 'Para sıkıntısı', sort: 'para', hard: true, ill: true, at: 'ev', src: 'hilda', base: has('AU'), rate: (s) => 0.0025 * (s.slump ? 1.5 : 1) },
-  { id: 'arac', name: 'Yapay zekâ işinin bir parçasını değiştirdi', tag: 'Yapay zekâ', sort: 'dis', at: 'is', src: 'biz', base: guess, rate: (s) => (!s.works && !s.studies ? 0 : s.who.screen ? 0.1 : 0.03) },
+  { id: 'arac', name: 'Yapay zekâ işinin bir parçasını değiştirdi', tag: 'Yapay zekâ', sort: 'dis', at: 'is', base: guess, src: (w) => cellOf(w.screen ? 'ekran' : 'eller', w).src, rate: (s) => (!s.works && !s.studies ? 0 : cellOf(s.who.screen ? 'ekran' : 'eller', s.who).v) },
   { id: 'rakip', name: 'Senin işini yapan biri daha çıktı', tag: 'Rakip', sort: 'dis', at: 'dukkan', src: 'biz', base: guess, rate: (s) => (s.works && s.own ? 0.05 : 0) },
   { id: 'kural', name: 'Yabancılar için bir kural değişti, sana da değdi', tag: 'Kural değişti', sort: 'dis', at: 'sahne', src: 'biz', base: guess, rate: (s) => (s.who.abroad ? 0.034 : 0) },
-  { id: 'durgun', name: 'Yaşadığın ülkede ekonomi durgunlaştı', tag: 'Durgunluk', sort: 'dis', at: 'sahne', src: 'imf', base: () => 'olcum', rate: (s) => (s.slump ? 0 : monthly(0.114)) },
+  { id: 'durgun', name: 'Yaşadığın ülkede ekonomi durgunlaştı', tag: 'Durgunluk', sort: 'dis', at: 'sahne', ...plain_('durgun'), rate: (s) => (s.slump ? 0 : cellOf('durgun', s.who).v) },
+  { id: 'kur', name: 'Lira bir ayda sert değer kaybetti', tag: 'Kur sıçradı', sort: 'dis', at: 'sahne', src: 'ecb', base: () => 'olcum', rate: (s) => (s.who.land === 'TR' ? LIRA / 1e5 : 0) },
+  { id: 'deprem', name: 'Yaşadığın yerde güçlü bir deprem oldu', tag: 'Deprem', sort: 'dis', hard: true, ill: true, at: 'ev', src: 'usgs', base: () => 'olcum', rate: (s) => s.who.quake ?? 0 },
 ];
 export const AT = Object.fromEntries(KINDS.map((k, i) => [k.id, i])) as Record<string, number>;
 /** What a world of theirs may hold at all: nobody without work is let go, and nobody with somebody meets a new love. */
-export const may = (w: Who): Kind[] => { const some = (x: Partial<State>) => ({ who: w, works: w.works, own: w.own, studies: w.studies, love: w.love, month: 0, job: 14, school: 18, couple: 30, moved: LONG, left: LONG, hired: LONG, switched: LONG, let: LONG, slump: false, ...x }); return KINDS.filter((k) => [some({}), some({ works: false }), some({ works: true })].some((s) => k.rate(s) > 0)); };
+export const may = (w: Who): Kind[] => { const some = (x: Partial<State>) => ({ who: w, works: w.works, own: w.own, studies: w.studies, love: w.love, month: 0, job: 14, school: 18, couple: 30, moved: LONG, left: LONG, hired: LONG, switched: LONG, let: LONG, slump: false, ...x }); return KINDS.filter((k) => [some({}), some({ works: false }), some({ works: true }), some({ month: 6 })].some((s) => k.rate(s) > 0)); };
 
-const EUROPE = 'almanya fransa hollanda belcika italya ispanya portekiz avusturya isvicre danimarka isvec norvec finlandiya irlanda polonya cekya macaristan romanya bulgaristan yunanistan hirvatistan slovenya slovakya litvanya letonya estonya luksemburg malta kibris germany france netherlands belgium italy spain portugal austria switzerland denmark sweden norway finland ireland poland czechia hungary romania bulgaria greece croatia slovenia slovakia lithuania latvia estonia luxembourg cyprus'.split(' ');
+const EUROPE = 'belcika portekiz avusturya isvicre danimarka isvec norvec finlandiya irlanda cekya macaristan romanya bulgaristan yunanistan hirvatistan slovenya slovakya litvanya letonya estonya luksemburg malta kibris belgium portugal austria switzerland denmark sweden norway finland ireland czechia hungary romania bulgaria greece croatia slovenia slovakia lithuania latvia estonia luxembourg cyprus'.split(' ');
+const OWN: [Land, RegExp][] = [['TR', /^(turkiye|turkey)/], ['GB', /(ingiltere|britanya|birlesik krallik|iskocya|galler|england|united kingdom|britain|scotland|wales|^uk$)/], ['US', /(amerika|birlesik devletler|united states|^abd$|^usa?$)/], ['AU', /(avustralya|australia)/], ['DE', /^(almanya|germany|deutschland)$/], ['NL', /^(hollanda|netherlands|the netherlands|holland)$/], ['FR', /^(fransa|france)$/], ['ES', /^(ispanya|spain|espana)$/], ['IT', /^(italya|italy|italia)$/], ['PL', /^(polonya|poland|polska)$/], ['CA', /^(kanada|canada)$/], ['BR', /^(brezilya|brazil|brasil)$/], ['IN', /^(hindistan|india)$/]];
+const flat = (said: string) => said.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z ]/g, '').trim();
 /** The country, as it was said, for the numbers that are kept by country. */
-export function landOf(said: string): Land {
-  const s = said.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z ]/g, '').trim();
-  return /^(turkiye|turkey)/.test(s) ? 'TR' : /(ingiltere|britanya|birlesik krallik|iskocya|galler|england|united kingdom|britain|scotland|wales|^uk$)/.test(s) ? 'GB' : /(amerika|birlesik devletler|united states|^abd$|^usa?$)/.test(s) ? 'US' : /(avustralya|australia)/.test(s) ? 'AU' : EUROPE.some((e) => s === e) ? 'EU' : '';
-}
+export function landOf(said: string): Land { const s = flat(said); return OWN.find(([, is]) => is.test(s))?.[0] ?? (EUROPE.includes(s) ? 'EU' : ''); }
+/** How often the ground shakes hard near the middle of that province; nothing for a town that is not one of the 81. */
+export function quakeOf(city: string): number | undefined { const s = flat(city); if (!s) return undefined; const x = QUAKES.find(([, all]) => all.split(' ').some((n) => flat(n) === s)); return x && x[0] / 1e5; }

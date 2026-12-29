@@ -5,8 +5,10 @@
  * What they decide themselves leans the way they have leaned: what they really did, and what they chose when they stepped into one.
  */
 import type { Listened } from './ahead';
+import { booked } from './almanac';
 import { ahead, monthsFrom, type Ground, type Held, type Hinge, type Kit, type Life, type Spot, type Which } from './hinges';
 import { CITIES, plain } from './life';
+import { slept, weekOf, type Measured } from './measured';
 import type { Profile } from './memory';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x)), logit = (p: number) => Math.log(p / (1 - p)), YEAR = 365 * 864e5;
@@ -64,15 +66,17 @@ export type Turn = { h: number; id: string; side: Which; by: Hinge['by']; ask: s
 export type Pal = { name: string; /** What stands over their head. */ tag: string; age?: number; woman?: boolean };
 /** `odds`: of the worlds it comes up in, how many go the first way; `comes`: in how many of them it comes up at all. */
 export type Weighed = Hinge & { odds: number; comes: number };
-export type Plan = { months: string[]; ground: Ground; home: string; /** Where they may move to. */ away: string; pals: Pal[]; hinges: Weighed[]; order: { h: number; x: Hinge }[]; lean: Lean; life?: Life; kit?: Kit };
+export type Plan = { months: string[]; ground: Ground; home: string; /** Where they may move to. */ away: string; pals: Pal[]; hinges: Weighed[]; order: { h: number; x: Hinge }[]; lean: Lean; life?: Life; kit?: Kit; /** Hours of each week from now on that their own calendar takes above their usual, and how they were measured to sleep (C181). */ busy?: number[]; slept?: { usual: number; lately?: number } };
 
 /** Everything they told that is open, and how likely each way of it is, over all the ways the rest can go. Null where nothing was read from them yet, or nothing of it is open: then there is no world either (`lived.ts`). */
-export function plan(p: Profile, now: number, home = ''): Plan | null {
+export function plan(p: Profile, now: number, home = '', seen: Measured | null = null): Plan | null {
   const h = p.hinges, list = ahead(p, now); if (!h || !list.length) return null; const months = monthsFrom(now), order = inOrder(list, months), k = lean(p, now), all = paths(order, k), known = list.filter((x) => order.some((o) => o.x === x)), city = h.ground.city || home;
   const hinges = known.map((x): Weighed => { const up = all.filter((w) => w.so.has(x.id)), n = up.reduce((s, w) => s + w.p, 0); return { ...x, comes: n, odds: n ? up.filter((w) => w.so.get(x.id) === 0).reduce((s, w) => s + w.p, 0) / n : x.p }; });
   // The city they are likeliest to move to is the one that is built beside theirs.
   const away = hinges.flatMap((x) => ([[x.a, x.odds], [x.b, 1 - x.odds]] as const).flatMap(([s, q]) => (s.city && plain(s.city) !== plain(city) ? [{ city: s.city, q: q * x.comes * (x.by === 'ben' ? 2 : 1) }] : []))).sort((a, b) => b.q - a.q)[0]?.city ?? '';
-  return { months, ground: h.ground, home: city, away, pals: palsOf(p, h), hinges, order, lean: k, life: h.life, kit: h.kit };
+  // What was measured stands only where they said nothing of it.
+  const busy = booked(p, now), rest = slept(seen, now), week = weekOf(seen, now), ground = { ...h.ground, ...(h.ground.hours === undefined && week.hours && h.ground.works ? { hours: week.hours } : {}), ...(h.ground.road === undefined && week.road ? { road: week.road } : {}) };
+  return { months, ground, ...(busy ? { busy } : {}), ...(rest ? { slept: rest } : {}), home: city, away, pals: palsOf(p, h), hinges, order, lean: k, life: h.life, kit: h.kit };
 }
 /** How likely one side of something had been, just before it was known. */
 export function heldOf(p: Profile, now: number, id: string, side: Which): number { const x = plan(p, now)?.hinges.find((q) => q.id === id), q = x ? x.odds : (p.hinges?.list.find((y) => y.id === id)?.p ?? 0.5); return side ? 1 - q : q; }

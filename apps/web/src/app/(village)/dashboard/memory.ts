@@ -2,8 +2,9 @@ import type { News, Plan } from './agenda';
 import type { Ask } from './asks';
 import type { Hour } from './choice';
 import type { Held } from './hinges';
+import type { Note } from './sealed';
 import type { Look } from './straight';
-import { openOf } from './ornek';
+import { openOf, sealedOf } from './ornek';
 import { saidDay } from './when';
 export const kinds = {
   career: 'Deneyim',
@@ -124,7 +125,13 @@ export type Item = {
   moved?: true;
   result?: string;
   external?: string;
+  /** Brought from another calendar: how many minutes it lasts, all the times it stands on where it comes again, and whether it is a day and no hour (C181). */
+  long?: number;
+  times?: number[];
+  whole?: true;
 };
+/** When it is, and where it comes again when it is next. */
+export const nextOf = (n: Pick<Item, 'at' | 'times'>, now: number): number => n.times?.find((t) => t > now - 36e5) ?? n.times?.at(-1) ?? Date.parse(n.at);
 export type Reminder = {
   id: string;
   label: string;
@@ -152,6 +159,8 @@ export type Profile = {
   team?: Record<string, string>;
   /** What is open in their life, read from everything they told, and the months ahead of it (C174). */
   hinges?: Held;
+  /** What it held of the coming months, closed before anybody knew (C181). */
+  sealed?: Note[];
   /** The map as it was last held against all of what was told (C178). */
   look?: Look;
 };
@@ -416,7 +425,7 @@ export function example(): Profile {
     [12, 'Selin', 'Selin Hollanda’da doktoraya başvurmuş. Ben de doktoraya başvursam mı diye düşündüm bütün gün.'],
     [15, 'Koşu', 'Uzun zaman sonra ilk kez koştum. Çok iyi geldi, keyfim yerinde.'],
     [18, 'Uykusuz', 'Yine gece geç saate kadar çalıştım. Uykusuzum, kimseyle konuşmak istemedim.'],
-    [20, 'Yeni fikir', 'Deniz’le uzun uzun konuştuk, güzeldi. Belki ocaktaki hackathona gireriz.'],
+    [20, 'Yeni fikir', 'Deniz’le uzun uzun konuştuk, güzeldi. Belki ocaktaki hackathona gireriz. Onu İstanbul’dan bir şirket aramış, gidip gitmeyeceğini bilmiyor.'],
     [22, 'Sahil lafı', 'Ece’yle yürüdük, keyifliydi. Mezun olunca İzmir’e taşınsam mı diye konuştum onunla.'],
     [24, 'Dört yıl', 'Sabah koştum. Doktora yine aklımda. Araştırma güzel ama dört yıl uzun geliyor.'],
   ];
@@ -424,6 +433,7 @@ export function example(): Profile {
   profile.saved = ['world', 'plan', 'test'];
   profile.items.sort((a, b) => b.at.localeCompare(a.at));
   profile.hinges = openOf(Date.now());
+  profile.sealed = sealedOf(Date.now());
   return profile;
 }
 export const fixtures: Reminder[] = [
@@ -451,7 +461,8 @@ export const fixtures: Reminder[] = [
 export function alerts(p: Profile, sample: boolean, now: number) {
   // Nothing is left for them to do here: only what is near on the calendar is said.
   const notices: Reminder[] = p.items
-    .filter((n) => (n.kind === 'events' || n.kind === 'meetings') && (!n.filled || (n.day && n.state === 'olacak')) && Date.parse(n.at) > now - 36e5 * (n.filled && !n.clock ? 12 : 1) && Date.parse(n.at) < now + 36 * 36e5)
+    .filter((n) => (n.kind === 'events' || n.kind === 'meetings') && (n.filled ? n.day && n.state === 'olacak' : n.state !== 'olmadi') && nextOf(n, now) > now - 36e5 * ((n.filled && !n.clock) || n.whole ? 12 : 1) && nextOf(n, now) < now + 36 * 36e5)
+    .map((n) => ({ ...n, at: new Date(nextOf(n, now)).toISOString() }))
     .sort((a, b) => a.at.localeCompare(b.at))
     .map((n) => ({
       id: 'gun.' + n.id + '.' + n.at.slice(0, 16),
@@ -459,7 +470,7 @@ export function alerts(p: Profile, sample: boolean, now: number) {
       at: n.at,
       target: n.id,
       title: n.title,
-      detail: saidDay(Date.parse(n.at), now, !n.filled || !!n.clock),
+      detail: saidDay(Date.parse(n.at), now, n.filled ? !!n.clock : !n.whole),
       type: 'play',
     }));
   return notices

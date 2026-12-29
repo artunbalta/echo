@@ -5,7 +5,7 @@
  */
 import { bits, breathe, clean, names } from './hear';
 import { alongside, legOf } from './leg';
-import { me, shelfOf, respelled, written, type Item, type Kind, type Profile } from './memory';
+import { me, nextOf, shelfOf, respelled, written, type Item, type Kind, type Profile } from './memory';
 import { past } from './past';
 import { promises } from './seal';
 import { saidDay, when, whenIn } from './when';
@@ -65,7 +65,7 @@ export function fill(p: Profile): Profile {
   const pages = p.items.filter((n) => !n.filled && (n.plans?.length || n.news?.length)).sort((a, b) => Number(!!b.story) - Number(!!a.story) || time(a) - time(b)), had = new Map(p.items.filter((n) => n.filled).map((n) => [n.id, n])); if (!pages.length && !had.size) return p;
   const rest = p.items.filter((n) => !n.filled), people = rest.filter((n) => n.kind === 'people'), all: Item[] = [], took = new Set<string>(), works = new Set(rest.flatMap((n) => n.works ?? []));
   // What another calendar already holds is not written twice.
-  const given = rest.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && n.external), places = rest.filter((n) => n.kind === 'places').map((n) => n.title), named = rest.filter((n) => n.kind === 'projects' && shelfOf(n) === 'projects');
+  const given = rest.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && n.external && n.state !== 'olmadi'), places = rest.filter((n) => n.kind === 'places').map((n) => n.title), named = rest.filter((n) => n.kind === 'projects' && shelfOf(n) === 'projects');
   // Two may answer to one first name: the one whose name it is, unless only the other was told of on that page (C179).
   const who = (name: string, from: string[] = []) => {
     const l = people.filter((n) => clean(n.title) === clean(name) || n.aka?.some((x) => clean(x) === clean(name))), on = l.length > 1 ? new Set(pages.filter((g) => from.includes(g.id)).flatMap((g) => [...g.links, ...(g.autoLinks ?? [])])) : new Set<string>(), here = l.filter((n) => on.has(n.id));
@@ -93,7 +93,7 @@ export function fill(p: Profile): Profile {
         if (at !== undefined && w.state === 'olacak' && r.state === 'olacak' && !(r.day && sameDay(time(r), at) && !w.clock)) { /* Another day and no hour said: the hour it had goes with it. */ const was = new Date(time(r)); r.at = new Date(w.clock || !r.clock ? at : new Date(at).setHours(was.getHours(), was.getMinutes(), 0, 0)).toISOString(); r.day = true; r.clock ||= w.clock; r.loose = undefined; } else if (w.loose && !r.day) r.loose = w.loose;
         /* "We signed it. Well, he walked out; Wednesday again": what was put off on this page is not over on it. */ if (w.state === 'oldu' && r.state === 'olacak' && w.sort !== 'karar' && !put.has(r)) { r.state = 'oldu'; r.over = time(g); r.result ??= w.quote; } continue;
       }
-      if (at !== undefined && given.some((x) => sameDay(time(x), at) && (near(bag(x.title), bag(w.title)) >= 0.5 || w.who.some((a) => clean(x.title + ' ' + x.text).includes(clean(a).split(' ')[0]))))) continue;
+      if (at !== undefined && given.some((x) => (x.times ?? [time(x)]).some((t) => sameDay(t, at)) && (near(bag(x.title), bag(w.title)) >= 0.5 || w.who.some((a) => clean(x.title + ' ' + x.text).includes(clean(a).split(' ')[0]))))) continue;
       // It is known by its name as it was first heard: a name put right later is not another meeting, and what came of it, or was put right in it, stays with it.
       const from = (x: string) => 'u-p.' + g.id + '.' + w.sort + '.' + (bag(x).slice(0, 2).join('-') || clean(x).slice(0, 8)), root = from(raw.title); let id = root, i = 2; for (; took.has(id); i++) id = root + '.' + i; took.add(id); if (w.sort === 'proje' && works.has(id)) continue; if (w.title !== raw.title) once.set(id, from(w.title) + (i > 2 ? '.' + (i - 1) : ''));
       all.push({ id, title: w.title, kind: SHELF[w.sort], text: w.quote, at: new Date(at ?? time(g)).toISOString(), src: g.src, links: [], derived: true, filled: true, who: [...w.who], from: [g.id], state: w.state, ...(at !== undefined ? { day: true as const } : {}), ...(w.clock ? { clock: true as const } : {}), ...(w.loose ? { loose: w.loose } : {}), ...(w.sort === 'proje' && w.state === 'oldu' ? { over: time(g) } : {}) });
@@ -155,11 +155,23 @@ export function ruled(entry: Pick<Item, 'text' | 'at' | 'story'>, known: string[
 }
 const WEEKDAY = /\b(pazar|sali|carsamba|persembe|cuma|(mon|tues|wednes|thurs|fri|satur|sun)day)/;
 /** How a record's time is said. */
-export const timed = (n: Item, now: number) => (n.filled && !n.day ? n.loose ?? '' : saidDay(time(n), now, n.filled ? !!n.clock : new Date(n.at).getHours() + new Date(n.at).getMinutes() > 0));
+export const timed = (n: Item, now: number) => (n.filled && !n.day ? n.loose ?? '' : saidDay(nextOf(n, now), now, n.filled ? !!n.clock : !n.whole && new Date(n.at).getHours() + new Date(n.at).getMinutes() > 0));
 /** The days ahead, in order, from what was told and from the calendars connected. */
-export const ahead = (p: Profile, now: number, days = 400) => p.items.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && (!n.filled || (n.day && n.state === 'olacak')) && time(n) >= (n.clock || !n.filled ? now - 36e5 : midnight(now)) && time(n) < now + days * DAY).sort((a, b) => time(a) - time(b));
+export const ahead = (p: Profile, now: number, days = 400) => p.items.filter((n) => (n.kind === 'events' || n.kind === 'meetings') && (n.filled ? n.day && n.state === 'olacak' : n.state !== 'olmadi') && nextOf(n, now) >= (n.clock || (!n.filled && !n.whole) ? now - 36e5 : midnight(now)) && nextOf(n, now) < now + days * DAY).sort((a, b) => nextOf(a, now) - nextOf(b, now));
 /** One record put right by hand, or taken off. */
 /** What a shelf has still to come, and what of it has no day yet: the page and the number beside its name in the list are the same (C175). */
 export const standing = (p: Profile, kind: Kind, now: number): { mine: Item[]; next: Item[]; loose: Item[] } => { const dated = kind === 'events' || kind === 'meetings', mine = p.items.filter((x) => (kind === 'events' ? x.kind === 'events' || x.kind === 'meetings' : shelfOf(x) === kind)); return { mine, next: dated ? ahead(p, now).filter((x) => mine.includes(x)) : mine.filter((x) => !x.over), loose: dated ? mine.filter((x) => x.filled && !x.day && x.state === 'olacak') : [] }; };
+/** Told as still to come, and called off in the calendar they brought: which of the two is right only they can say, and it is asked once (C181). */
+export const CROSSED = 'takvim.';
+export function crossed(p: Profile, now: number): { id: string; text: string; why: string; pick: [string, string][] } | undefined {
+  const off = p.items.filter((x) => x.src === 'Takvim' && !x.filled && x.state === 'olmadi'); if (!off.length) return undefined;
+  for (const n of ahead(p, now)) { const x = n.filled && n.day ? off.find((o) => sameDay(time(o), time(n)) && near(bag(o.title), bag(n.title)) >= 0.5) : undefined; if (x) return { id: CROSSED + n.id, text: `“${n.title}” takviminde iptal görünüyor. İptal mi oldu?`, why: 'Sen olacağını söylemiştin.', pick: [['1', 'İptal oldu'], ['0', 'Hayır, olacak']] }; }
+  return undefined;
+}
+/** Answered: whichever of the two was wrong goes. */
+export function uncrossed(p: Profile, id: string, off: boolean): Profile {
+  const n = p.items.find((x) => CROSSED + x.id === id); if (!n) return p; if (off) return strike(p, n.id);
+  return { ...p, items: p.items.filter((o) => !(o.src === 'Takvim' && !o.filled && o.state === 'olmadi' && sameDay(time(o), time(n)) && near(bag(o.title), bag(n.title)) >= 0.5)) };
+}
 export const mend = (p: Profile, id: string, to: { title?: string; at?: number }): Profile => ({ ...p, items: p.items.map((n) => (n.id === id ? { ...n, named: true, ...(to.title?.trim() ? { title: to.title.trim().slice(0, 120) } : {}), ...(to.at ? { at: new Date(to.at).toISOString(), moved: true, day: true, clock: true } : {}) } : n)) });
 export const strike = (p: Profile, id: string): Profile => ({ ...p, deaf: { ...p.deaf, ['plan.' + id]: Date.now() }, items: p.items.filter((n) => n.id !== id) });

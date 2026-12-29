@@ -9,6 +9,12 @@ export type Draft = {
   at?: string;
   place?: string;
   people?: string[];
+  /** Out of another calendar (`almanac.ts`): how long, how often, a whole day, called off, and whether it is left to them to tick. */
+  long?: number;
+  times?: number[];
+  whole?: true;
+  off?: true;
+  shy?: true;
 };
 export const when = (value?: string) =>
   value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : new Date().toISOString();
@@ -59,6 +65,10 @@ export function records(src: Source, drafts: Draft[], existing: Item[]): Item[] 
       external: draft.external,
       at,
       links,
+      ...(draft.long ? { long: draft.long } : {}),
+      ...(draft.times ? { times: draft.times } : {}),
+      ...(draft.whole ? { whole: true as const } : {}),
+      ...(draft.off ? { state: 'olmadi' as const } : {}),
     });
   }
   return additions;
@@ -74,26 +84,21 @@ export async function parseFile(src: Source, file: File): Promise<Draft[]> {
     const text = await transcribe(file);
     return [{ title, text }];
   }
-  const body = await file.text();
   if (src === 'Takvim') {
-    const { default: ICAL } = await import('ical.js');
-    const root = new ICAL.Component(ICAL.parse(body));
-    return root
-      .getAllSubcomponents('vevent')
-      .filter((c) => c.getFirstPropertyValue('status') !== 'CANCELLED')
-      .slice(0, 250)
-      .map((c) => {
-        const e = new ICAL.Event(c);
-        return {
-          title: e.summary || 'Etkinlik',
-          at: e.startDate.toJSDate().toISOString(),
-          external: e.uid,
-          place: e.location,
-          text: e.description || e.location || 'Takvim kaydı',
-          people: e.attendees.map((a) => String(a.getParameter('cn') || '')).filter(Boolean),
-        };
-      });
+    // One calendar, or all of them as Google gives them: nothing else in the archive is opened.
+    const { entries, shown } = await import('./almanac'),
+      now = Date.now();
+    let books: string[];
+    if (/\.zip$/i.test(file.name)) {
+      const { unzipSync, strFromU8 } = await import('fflate');
+      books = Object.values(unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => /\.ics$/i.test(f.name) && f.originalSize < 60e6 })).map((b) => strFromU8(b));
+      if (!books.length) throw Error('Arşivde takvim dosyası (.ics) yok.');
+    } else books = [await file.text()];
+    const all = (await Promise.all(books.map((b) => entries(b, now)))).flat();
+    if (!all.length) throw Error('Son üç ayda ve önündeki altı ayda bir kayıt yok.');
+    return shown(all, now);
   }
+  const body = await file.text();
   if (src === 'ChatGPT' && file.name.toLowerCase().endsWith('.json')) {
     type Turn = {
       parent?: string;
@@ -243,38 +248,18 @@ export async function calendar(clientId: string): Promise<Draft[]> {
       })
       .requestAccessToken();
   });
-  const now = Date.now();
-  const params = new URLSearchParams({
-    singleEvents: 'true',
-    maxResults: '100',
-    orderBy: 'startTime',
-    timeMin: new Date(now - 7 * 86400000).toISOString(),
-    timeMax: new Date(now + 30 * 86400000).toISOString(),
-  });
-  const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params, {
-    headers: { Authorization: 'Bearer ' + token },
-    cache: 'no-store',
-  });
-  if (!response.ok) throw Error('Google Takvim okunamadı. Uygulama iznini kontrol et.');
-  const data = await response.json();
-  return data.items.map(
-    (e: {
-      summary?: string;
-      location?: string;
-      id: string;
-      start: { dateTime?: string; date?: string };
-      description?: string;
-      attendees?: { displayName?: string; self?: boolean }[];
-    }) => ({
-      title: e.summary || 'Etkinlik',
-      text: e.description || e.location || 'Takvim kaydı',
-      place: e.location,
-      at: e.start.dateTime || e.start.date,
-      external: e.id,
-      people: e.attendees
-        ?.filter((p) => !p.self)
-        .map((p) => p.displayName || '')
-        .filter(Boolean),
-    }),
-  );
+  const { BACK, DAY, FIELDS, ON, rows, shown } = await import('./almanac'),
+    now = Date.now(),
+    all: Parameters<typeof rows>[0] = [];
+  // Only the name, the times and whether it was called off are asked for: who else is in it never gets here.
+  for (let page = '', n = 0; n < 5; n++) {
+    const params = new URLSearchParams({ singleEvents: 'true', showDeleted: 'true', maxResults: '2500', fields: FIELDS, timeMin: new Date(now - BACK * DAY).toISOString(), timeMax: new Date(now + ON * DAY).toISOString(), ...(page ? { pageToken: page } : {}) });
+    const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+    if (!response.ok) throw Error('Google Takvim okunamadı. Uygulama iznini kontrol et.');
+    const data = await response.json();
+    all.push(...(data.items ?? []));
+    page = data.nextPageToken ?? '';
+    if (!page) break;
+  }
+  return shown(rows(all, now), now);
 }

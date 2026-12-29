@@ -26,7 +26,7 @@ const agreed = (s: Sync | null): Seen | undefined => { try { return s?.id === na
 /** The other side's desk and this page's, made into one; from here on theirs is what both held. What this page would go back to is made one with it as well. */
 export function meet(theirs: Profile, ...own: Profile[]): Profile[] { const all = own.map((p) => joined(theirs, p, base)!); note(theirs); return all; }
 /** The browser's own copy goes with the person: somebody else signing in here finds nothing of it. */
-export function forget() { try { for (const k of ['self', 'mode', 'sync', 'hand']) localStorage.removeItem(KEY + k); } catch { /* nothing was kept */ } }
+export function forget() { try { for (const k of ['self', 'mode', 'sync', 'hand', 'olcum']) localStorage.removeItem(KEY + k); } catch { /* nothing was kept */ } }
 /** One made of two is newer than both of them: it is by the hour of its writing that a page knows whether somebody else was there (C169). */
 export const newer = (p: Profile): Profile => ({ ...p, updated: Math.max(Date.now(), (p.updated ?? 0) + 1) });
 const both = (file: Profile | null, own: Profile | null, was?: Seen) => { const one = joined(file, own, was); return one && file && own ? newer(one) : one; };

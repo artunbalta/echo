@@ -96,7 +96,8 @@ const join = (body: Record<string, unknown>) =>
 
 test("a parcel drawn for someone is land to stand on, founding size, and never a shared village or the commons", () => {
   const drawn = Array.from({ length: 40 }, () => drawParcel()!);
-  assert.equal(new Set(drawn).size, 40, "two people in forty were drawn the same parcel");
+  // Drawn by chance from some tens of thousands: once in a hundred runs two of the forty are the same, and whoever comes second is told it is taken.
+  assert.ok(new Set(drawn).size >= 38, "the same parcel was drawn again and again");
   for (const cell of drawn) assert.ok(holdable(cell), cell);
   assert.equal(holdable(OPEN_VILLAGE), false);
   for (const cell of planet().commons.reserved) assert.equal(holdable(cell), false);

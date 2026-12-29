@@ -1,0 +1,180 @@
+{
+ "baglanti": 0.312,
+ "n": 27668,
+ "ise_girdi": {
+  "mood": {
+   "kisiler": 1.134,
+   "z": 4.8,
+   "kendi": 1.044,
+   "kendi_z": 1.6
+  },
+  "money": {
+   "kisiler": 0.917,
+   "z": -3.1,
+   "kendi": 0.95,
+   "kendi_z": -1.6
+  },
+  "oran": 0.3969,
+  "n": 6110
+ },
+ "isten_cikti": {
+  "mood": {
+   "kisiler": 0.916,
+   "z": -4.1,
+   "kendi": 0.915,
+   "kendi_z": -3.2
+  },
+  "money": {
+   "kisiler": 0.826,
+   "z": -8.7,
+   "kendi": 0.929,
+   "kendi_z": -2.6
+  },
+  "oran": 0.1911,
+  "n": 21558
+ },
+ "cikarildi": {
+  "mood": {
+   "kisiler": 0.87,
+   "z": -4.9,
+   "kendi": 0.939,
+   "kendi_z": -1.3
+  },
+  "money": {
+   "kisiler": 0.813,
+   "z": -7.4,
+   "kendi": 0.904,
+   "kendi_z": -2.1
+  },
+  "oran": 0.0839,
+  "n": 21558
+ },
+ "birakti": {
+  "mood": {
+   "kisiler": 0.981,
+   "z": -0.8,
+   "kendi": 0.955,
+   "kendi_z": -1.3
+  },
+  "money": {
+   "kisiler": 0.857,
+   "z": -6.4,
+   "kendi": 0.822,
+   "kendi_z": -5.2
+  },
+  "oran": 0.1296,
+  "n": 21558
+ },
+ "is_degisti": {
+  "mood": {
+   "kisiler": 0.934,
+   "z": -3.1,
+   "kendi": 0.988,
+   "kendi_z": -0.4
+  },
+  "money": {
+   "kisiler": 0.859,
+   "z": -6.6,
+   "kendi": 0.813,
+   "kendi_z": -6.0
+  },
+  "oran": 0.1489,
+  "n": 21558
+ },
+ "birlesti": {
+  "mood": {
+   "kisiler": 1.029,
+   "z": 1.0,
+   "kendi": 1.005,
+   "kendi_z": 0.1
+  },
+  "money": {
+   "kisiler": 1.076,
+   "z": 2.4,
+   "kendi": 1.111,
+   "kendi_z": 2.4
+  },
+  "oran": 0.1234,
+  "n": 12684
+ },
+ "ayrildi": {
+  "mood": {
+   "kisiler": 0.782,
+   "z": -6.8,
+   "kendi": 0.752,
+   "kendi_z": -3.4
+  },
+  "money": {
+   "kisiler": 0.801,
+   "z": -6.0,
+   "kendi": 0.732,
+   "kendi_z": -3.8
+  },
+  "oran": 0.0782,
+  "n": 14984
+ },
+ "tasindi": {
+  "mood": {
+   "kisiler": 0.941,
+   "z": -3.0,
+   "kendi": 0.968,
+   "kendi_z": -1.2
+  },
+  "money": {
+   "kisiler": 0.998,
+   "z": -0.1,
+   "kendi": 0.999,
+   "kendi_z": -0.0
+  },
+  "oran": 0.1198,
+  "n": 27668
+ },
+ "cocuk": {
+  "mood": {
+   "kisiler": 1.091,
+   "z": 3.4,
+   "kendi": 1.138,
+   "kendi_z": 4.2
+  },
+  "money": {
+   "kisiler": 1.109,
+   "z": 3.9,
+   "kendi": 1.12,
+   "kendi_z": 3.7
+  },
+  "oran": 0.0796,
+  "n": 27668
+ },
+ "okula_basladi": {
+  "mood": {
+   "kisiler": 1.016,
+   "z": 0.5,
+   "kendi": 1.065,
+   "kendi_z": 1.3
+  },
+  "money": {
+   "kisiler": 0.965,
+   "z": -1.0,
+   "kendi": 0.925,
+   "kendi_z": -1.5
+  },
+  "oran": 0.0424,
+  "n": 24716
+ },
+ "okul_bitti": {
+  "mood": {
+   "kisiler": 1.049,
+   "z": 1.1,
+   "kendi": 1.006,
+   "kendi_z": 0.1
+  },
+  "money": {
+   "kisiler": 0.886,
+   "z": -2.8,
+   "kendi": 0.992,
+   "kendi_z": -0.1
+  },
+  "oran": 0.5047,
+  "n": 2952
+ }
+}

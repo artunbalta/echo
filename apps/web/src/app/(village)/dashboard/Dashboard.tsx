@@ -18,12 +18,17 @@ import { answer as answered, type Ask, expecting, FEW, standing, toward } from '
 import { choices, dayOf, verdict } from './choice';
 import { askRoad } from './value';
 import { heading, review, type Review, type Source as Watched } from './outside';
+import { withoutCalendar } from './almanac';
+import { measure } from './measured';
+import type { Kept } from './FromPhone';
 import { cover, headline, matters } from './official';
 import { listen } from './ahead';
 import { dayIn, gaps, moveName, moves } from './move';
 import { heldOf, holds, homeCity, plan as planOf } from './worlds';
 import { ended, notYet, OWED, owed, pruned } from './hinges';
 import { useHinges } from './useHinges';
+import { guessed, lost, MARK, pressed, season_, told as seasonTold, unsaid, unworded } from './sealed';
+import { useSealed } from './useSealed';
 import { useStraight } from './useStraight';
 import { DOUBT, doubted, meantBy, righted, settled, undone } from './straight';
 import { added, amend, drop, rename, vocabulary } from './card';
@@ -36,7 +41,7 @@ import { said as why, Settings } from './Settings';
 import { Now } from './Now';
 import { past as readPast } from './past';
 import { envelopes, seal } from './seal';
-import { ahead, fill, mend, ruled, standing as coming, strike, timed } from './agenda';
+import { ahead, crossed, CROSSED, fill, mend, ruled, standing as coming, strike, timed, uncrossed } from './agenda';
 import { Agenda, FILLED, Fix } from './Filled';
 import { useAhead } from './useAhead';
 import { KEY as key, read as keptAt } from './stored';
@@ -318,7 +323,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     [weighing, weigh] = useState(''),
     [watched, watch] = useState<Watched[]>([]),
     [numbers, showNumbers] = useState(false);
-  const [source, pick] = useState<Source>(),
+  const [source, pick] = useState<Source | Kept>(),
     [modal, dialog] = useState<'' | 'search' | 'edit' | 'tabs' | 'remove' | 'reset'>(''),
     [query, search] = useState('');
   const [left, leftOpen] = useState(true),
@@ -501,7 +506,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }, [ready, half, page]);
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
-    const updated = newer(fill(pruned(data)));
+    const fit = pruned(data), updated = newer(fill(fit.sealed ? { ...fit, sealed: unworded(fit.sealed, new Set(fit.items.map((n) => n.id))) } : fit));
     try {
       localStorage.setItem(key + (demo ? 'example' : 'self'), JSON.stringify(updated));
       if (!demo) {
@@ -652,6 +657,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     worlds = useHinges(p, ready && !sample, /* The first time nobody waits for the pages: it is read beside them. */ ((!!pending || unsure) && !!p.hinges?.life) || telling, () => personal.current, (now) => persist(now, false)),
     opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf]),
     begun = useRef(new Map<string, number>());
+  // What it holds of the coming months is closed before anybody knows, and opened once it is known.
+  useSealed(p, ready && !sample && !telling, () => personal.current, (now) => persist(now, false));
   useEffect(() => {
     if (!pending) return;
     // Begun over and over without an end: it is left as it is, and read again when they press for it.
@@ -765,10 +772,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
   /** An open end whose day has come and gone. */
-  const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 };
-  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
+  const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 }, lost_ = sample || !may('asks') ? undefined : lost(p, Date.now()), crossed_ = sample || !may('asks') ? undefined : crossed(p, Date.now());
+  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...(lost_ ? [{ ...lost_, at: 0 }] : []), ...(crossed_ ? [{ ...crossed_, at: 0 }] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
     // An answer would only wait as well; one that is pressed needs no listening.
-    asks = out ? open3.filter((a) => a.id === gone_?.id || a.id.startsWith(DOUBT)) : open3,
+    asks = out ? open3.filter((a) => a.id === gone_?.id || a.id === lost_?.id || a.id === crossed_?.id || a.id.startsWith(DOUBT)) : open3,
     later = sample || out || !may('asks') ? undefined : expecting(p);
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
   const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
@@ -777,6 +784,8 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   /** One of the answers there are was pressed. */
   function press(a: Ask & { item?: string }, what: string) {
     if (a.id.startsWith(DOUBT)) return persist(settled(personal.current, a.id, what, Date.now()), false);
+    if (a.id.startsWith(MARK)) return persist(pressed(personal.current, a.id, what, Date.now()), false);
+    if (a.id.startsWith(CROSSED)) return persist(uncrossed(personal.current, a.id, what === '1'), false);
     if (!a.id.startsWith(OWED)) return a.item ? meanFor(a.item, what) : false;
     const due = owed(personal.current, Date.now()), now = Date.now();
     if (!due || due.id !== a.id) return false;
@@ -860,10 +869,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     );
     if (name) updated.name = name.trim().slice(0, 48);
     if (!persist(updated, false)) return;
+    const days = list.length > 0 && list.every((n) => n.src === 'Takvim');
     if (sample) switchTo(false);
-    else open('graph');
+    else open(days ? 'events' : 'graph');
     const last = list.at(-1);
-    if (last && !compact)
+    if (last && !compact && !days)
       detail(
         updated.items.find(
           (n) => n.id === last.id || (!!last.external && n.external === last.external && n.src === last.src),
@@ -1353,6 +1363,9 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           pick={pick}
           items={personal.current.items}
           save={importItems}
+          drop={() => {
+            if (persist(withoutCalendar(personal.current, Date.now()))) alertUser('Takvimden gelen her şey ve ondan çıkardıklarım silindi.');
+          }}
           sample={sample}
           upgrade={may('apps') ? undefined : plans}
         />
@@ -1747,6 +1760,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   calendar={() => open('events')}
                   asks={asks}
+                  exam={{ all: p.sealed ?? [], due: may('asks') ? season_(p, Date.now()) : [], done: (yes) => persist(seasonTold(sample ? p : personal.current, yes, Date.now())), rather: () => persist(unsaid(sample ? p : personal.current, Date.now())), guess: (id, own) => persist(guessed(sample ? p : personal.current, id, own)) }}
                   later={later}
                   reply={(id) => {
                     open('sen');
@@ -1838,7 +1852,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     if (modal === 'remove' && active) remove(active);
                     else {
                       localStorage.removeItem(key + (sample ? 'example' : 'self'));
-                      if (!sample) persist({ ...empty(p.name), wiped: Date.now() }, false);
+                      if (!sample) {
+                        measure({ sleep: undefined, place: undefined });
+                        persist({ ...empty(p.name), wiped: Date.now() }, false);
+                      }
                       switchTo(sample);
                     }
                   }}

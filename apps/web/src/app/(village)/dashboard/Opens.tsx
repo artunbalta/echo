@@ -19,7 +19,7 @@ export function Opens({ list, show, watch, deaf, few }: { list: Weighed[]; /** O
               <h3>{h.ask}</h3>
               <button title="Bu böyle değil, kaldır" aria-label={h.ask + ' Bu böyle değil, kaldır'} onClick={() => deaf(h.id)}><X /></button>
             </header>
-            <small>{[whenOf(h.when), WHOSE[h.by]].filter(Boolean).join(' · ')}</small>
+            <small>{[whenOf(h.when), h.whose ? 'kararı ' + h.whose + ' verecek' : WHOSE[h.by]].filter(Boolean).join(' · ')}</small>
             <strong>{v.sure}: {v.name}</strong>
             {h.why && <p>{h.why}</p>}
             {q && <button className="heard" onClick={() => show(q.page)} title="Yazıyı aç">“{piece(q.quote, h.ask + ' ' + h.a.name + ' ' + h.b.name, 120)}”</button>}

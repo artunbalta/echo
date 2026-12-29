@@ -3,8 +3,10 @@
  * are made of this and of nothing else. This file is what a desk keeps of it, what is sent to be read, and what is let go of when a page
  * is taken out. The reading itself is on the server (`api/dashboard/hinges.ts`), the worlds are in `worlds.ts`.
  */
+import { calendarLines } from './almanac';
 import { written, type Item, type Profile } from './memory';
 import { nearby } from './nearby';
+import type { Sort } from './states';
 
 export const SPOTS = ['ev', 'is', 'yeni', 'kampus', 'dukkan', 'kafe', 'iskele', 'sahne'] as const, PLACES = ['kampus', 'is', 'dukkan', 'ev'] as const;
 /** Where in the village something is seen. */
@@ -42,12 +44,24 @@ export type Hinge = {
   /** How much of a risk the first way is, and how much of it is work before people: between -1 and 1. Only for what they decide themselves. */
   bold: number;
   work: number;
+  /** What kind of thing it is, which way of it is the one where it happens, and how many hours a week that would take of them (C181). */
+  sort?: Sort;
+  does?: Which;
+  hours?: number;
+  /** How often such a thing comes to pass for people who say it, where that was counted: half of `p` is of it, as the chance of the first way. */
+  base?: number;
+  /** Something open in the life of somebody close to them, and whose it is: what comes of it is theirs and moves nobody else. */
+  whose?: string;
   /** The words it stands on, and the page they are on. */
   on: { page: string; quote: string }[];
 };
+/** Somebody close to them, as far as it was told: how they are to them, what they do, whether they live elsewhere already. */
+export const TIES = ['es', 'arkadas', 'aile', 'ortak', 'hoca', 'ev', 'is'] as const;
+export type Close = { name: string; tie: (typeof TIES)[number]; does?: 'is' | 'okul'; far?: boolean; age?: number };
 /** Their life as it is today. */
 export type Ground = { days: Place; city: string; /** Whoever they share a home with as a couple. */ mate?: string; pair: boolean; kids: number; young?: string[]; near: string[];
-  /** What changes how often things happen to somebody (C180), where it was said: nothing here is asked for. */ age?: number; woman?: boolean; works?: boolean; own?: boolean; studies?: boolean; love?: 'var' | 'yok' | ''; married?: boolean; land?: string; /** In a country that is not theirs. */ abroad?: boolean; /** Most of their work is done at a screen. */ screen?: boolean };
+  /** What changes how often things happen to somebody (C180), where it was said: nothing here is asked for. */ age?: number; woman?: boolean; works?: boolean; own?: boolean; studies?: boolean; love?: 'var' | 'yok' | ''; married?: boolean; land?: string; /** In a country that is not theirs. */ abroad?: boolean; /** Most of their work is done at a screen. */ screen?: boolean;
+  /** How they said they are, against others: low, neither, well; and for money the same (C181). */ mood?: -1 | 0 | 1; money?: -1 | 0 | 1; /** Hours a night, hours of work or study a week, minutes there. */ sleep?: number; hours?: number; road?: number; /** Those close to them. */ close?: Close[]; /** What happened to them lately, by kind of `rates.ts`, and the month it was. */ since?: Record<string, string> };
 /** One sentence of a month: what happens, who is beside them, and where in the village it is seen. */
 export type Line = { text: string; with: string[]; at: Spot };
 /** Once a hinge has gone one way: that day, what it is like afterwards, and how it sits with them, 1 to 5. */
@@ -59,7 +73,7 @@ export type Met = { day: Line; gone: string; stayed: string };
  * What days of theirs are made of (C180): ordinary ones, and how what nobody told of would go with them. It says how a thing goes, never
  * that it happens or how often. `of` is a mark of the life it was written for.
  */
-export type Kit = { at: number; of: string; /** `on`: the day it belongs to, where it belongs to one. */ days: (Line & { on?: string })[]; may: Record<string, { day: Line; after: Line }[]>; met: Met[]; outs: Line[] };
+export type Kit = { at: number; of: string; /** `on`: the day it belongs to, where it belongs to one. */ days: (Line & { on?: string })[]; may: Record<string, { day: Line; after: Line }[]>; met: Met[]; outs: Line[]; /** The same for those close to them, by name and what they do (`people.ts`). */ folk?: Record<string, { day: Line; after: Line }> };
 /** One that has ended: which way it went, and how likely that had been held beforehand. */
 export type Shut = { id: string; ask: string; name: string; was: Which; p: number; at: number; by: Hinge['by']; /** What the reader alone had held of the first way, and what kind of choice it was: for the leaning. */ q: number; bold: number; work: number };
 export type Held = { at: number; /** A mark of everything it was read from. */ of: string; pages: string[]; ground: Ground; list: Hinge[]; life?: Life; /** When the months were written. */ lived?: number; kit?: Kit; shut: Shut[] };
@@ -74,7 +88,9 @@ export const NEAR = { most: 22_000, story: 12_000 };
 export const monthsFrom = (now: number, n = MONTHS): string[] => { const d = new Date(now); return Array.from({ length: n }, (_, i) => { const m = new Date(d.getFullYear(), d.getMonth() + i, 15); return m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0'); }); };
 /** Their own words: the past they told and the diary, and what they brought from elsewhere. What waits to be read is not among them yet. */
 const own = (n: Item) => !n.derived && !n.filled && !n.waits && !!n.text.trim() && (!!n.story || n.kind === 'journal' || n.kind === 'meetings');
-const brought = (n: Item) => !n.derived && !n.filled && !n.waits && !n.story && ['career', 'education', 'events', 'goals', 'decisions', 'notes'].includes(n.kind);
+/** What another calendar gave stands in lines of its own (`almanac.ts`). */
+const ruled = (n: Item) => n.src === 'Takvim' && !!n.external && !n.filled;
+const brought = (n: Item) => !ruled(n) && !n.derived && !n.filled && !n.waits && !n.story && ['career', 'education', 'events', 'goals', 'decisions', 'notes'].includes(n.kind);
 /** A sentence is a line; what a listener wrote down without a single stop is cut where it is too long to point at. */
 export function sentences(text: string): string[] {
   return text.split(/(?<=[.!?…])\s+|\n+/).map((s) => s.trim()).filter(Boolean).flatMap((s) => { if (s.length <= 320) return [s]; const out: string[] = []; let line = ''; for (const w of s.split(/\s+/)) { if (line.length + w.length > 220) { out.push(line); line = ''; } line += (line ? ' ' : '') + w; } return line ? [...out, line] : out; });
@@ -83,14 +99,16 @@ export function sentences(text: string): string[] {
 export function mark(s: string): string { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
 export type Told = { /** All of it, a number before each sentence. */ text: string; at: { page: string; quote: string }[]; of: string; pages: string[] };
 /** Everything they told, the past first and then the newest pages that fit, in the order they were written. Null where they told nothing. */
-export function toldOf(p: Profile, room: { most: number; story: number } = nearby() ? NEAR : { most: MOST, story: STORY }): Told | null {
+export function toldOf(p: Profile, room: { most: number; story: number } = nearby() ? NEAR : { most: MOST, story: STORY }, /** Whether the calendar they brought is read with it. */ book = true): Told | null {
   const say = (s: string) => written(s, p.fixes), day = (at: string) => new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), story = p.items.find((n) => n.story && own(n)), pages = p.items.filter((n) => own(n) && !n.story).sort((a, b) => b.at.localeCompare(a.at));
   if (!story && !pages.length) return null;
   // Of a very long past its beginning and its end are read: who they are, and where they are now.
   const long = story ? say(story.text) : '', past = long.length > room.story ? long.slice(0, room.story * 0.6) + '\n' + long.slice(-room.story * 0.4) : long; let left = room.most - past.length; const fit: Item[] = []; for (const n of pages) { if (n.text.length > left) break; left -= n.text.length; fit.push(n); }
   const cards = p.items.filter(brought).slice(0, 40), at: Told['at'] = [], block = (head: string, page: string, text: string) => '— ' + head + ' —\n' + sentences(text).map((s) => { at.push({ page, quote: s }); return `[${at.length}] ${s}`; }).join('\n');
   const text = [...(past ? [block('Geçmişi', story!.id, past)] : []), ...cards.map((n) => block('Kaydı, ' + day(n.at), n.id, n.title + (n.text ? ': ' + n.text.slice(0, 300) : ''))), ...fit.reverse().map((n) => block(day(n.at) + (n.kind === 'meetings' ? ', görüşme' : ', günlük'), n.id, say(n.text)))].join('\n');
-  return { text, at, of: mark(text), pages: [...(story ? [story.id] : []), ...cards.map((n) => n.id), ...fit.map((n) => n.id)] };
+  // Which of its days are near changes every morning; what is in it only when it is brought again.
+  const book_ = book ? p.items.filter(ruled) : [], days = book_.length ? calendarLines(p, Date.now()) : [], line = days.map((d) => { at.push({ page: d.id, quote: d.line }); return `[${at.length}] ${d.line}`; });
+  return { text: line.length ? [text, '— Takvimi: planlananlar, olup olmadıklarını söylemedi —', ...line].join('\n') : text, at, of: mark(text + book_.map((n) => n.id + n.title + (n.state ?? '')).sort().join()), pages: [...(story ? [story.id] : []), ...cards.map((n) => n.id), ...fit.map((n) => n.id)] };
 }
 export const REMOVED = 'uc.', LIVES_FOR = 14 * 864e5;
 /** Whether they said this one is not so. */

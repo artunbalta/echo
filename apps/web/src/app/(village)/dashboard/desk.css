@@ -1726,6 +1726,12 @@
 .forenodDesk .worldRates table { width: 100%; border-collapse: collapse; line-height: 1.35; } .forenodDesk .worldRates th { padding: 4px 7px; text-align: left; font-size: 12px; font-weight: 400; color: #a6a6a6; }
 .forenodDesk .worldRates td { padding: 6px 7px; border-top: 1px solid #1c1c1c; vertical-align: top; } .forenodDesk .worldRates :is(td, th) + :is(td, th) { width: 58px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .forenodDesk .worldRates small { display: block; margin-top: 2px; font-size: 11.5px; color: #8f8f8f; } .forenodDesk .worldRates a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.forenodDesk .worldHow dl { margin: 0; } .forenodDesk .worldHow dl > div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; padding: 5px 7px; border-bottom: 1px solid #1c1c1c; }
+.forenodDesk .worldHow dt { color: #a6a6a6; } .forenodDesk .worldHow dd { display: grid; grid-template-columns: minmax(70px, 120px) 1fr; gap: 14px; align-items: center; margin: 0; color: #d6d6d6; font-variant-numeric: tabular-nums; }
+.forenodDesk .worldHow svg { width: 100%; height: 20px; overflow: visible; } .forenodDesk .worldHow path { fill: none; stroke: #8f8f8f; stroke-width: 1.2; vector-effect: non-scaling-stroke; } .forenodDesk .worldHow circle { fill: #f1c09e; }
+.forenodDesk .worldIf details { border-bottom: 1px solid #1c1c1c; } .forenodDesk .worldIf summary { padding: 8px 7px; cursor: pointer; color: #d6d6d6; line-height: 1.4; } .forenodDesk .worldIf :is(summary:hover, details[open] summary) { color: #fff; }
+.forenodDesk .worldIf table { width: 100%; border-collapse: collapse; line-height: 1.35; } .forenodDesk .worldIf :is(th, td) { padding: 6px 7px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid #1c1c1c; } .forenodDesk .worldIf thead th { border-top: 0; font-size: 12px; color: #a6a6a6; } .forenodDesk .worldIf td { width: 29%; color: #fff; }
+.forenodDesk .worldIf small { font-size: 11.5px; color: #8f8f8f; } .forenodDesk .worldIf th small { display: block; margin-top: 2px; } .forenodDesk .worldIf a { color: inherit; text-decoration: underline; text-underline-offset: 2px; } .forenodDesk .worldIf p { margin: 8px 7px 10px; font-size: 13px; line-height: 1.5; color: #d6d6d6; text-wrap: pretty; } .forenodDesk .worldIf b { font-weight: 500; color: #fff; }
 .forenodDesk .worldTurns { margin: 10px 0 0; padding: 0; list-style: none; }
 .forenodDesk .worldTurns button { display: grid; grid-template-columns: 92px 1fr; gap: 10px; width: 100%; height: auto; min-height: 32px; margin: 0; padding: 5px 7px; border-radius: 0; border-bottom: 1px solid #1c1c1c; text-align: left; white-space: normal; color: #d6d6d6; }
 .forenodDesk .worldTurns time { color: #a6a6a6; font-variant-numeric: tabular-nums; }
@@ -1811,6 +1817,19 @@
 .forenodDesk .seals small, .forenodDesk .seals .ways { grid-column: 2; color: var(--muted); }
 .forenodDesk .seals .opened > svg { color: #7c7c7c; }
 .forenodDesk .seals .opened > button { color: #d6d6d6; }
+.forenodDesk .seals li > span { color: #fff; font-size: 13px; line-height: 1.4; }
+.forenodDesk .seals .opened > span { color: #d6d6d6; }
+.forenodDesk .seals details { grid-column: 2; }
+.forenodDesk .seals summary { width: max-content; padding: 2px 0; color: var(--warm); font-size: 12px; cursor: pointer; }
+.forenodDesk .seals .youPick, .forenodDesk .season .youPick { gap: 6px; margin: 5px 0 6px; }
+.forenodDesk .seals .youPick button, .forenodDesk .season .youPick button { padding: 5px 11px; font-size: 13px; white-space: normal; text-align: left; }
+.forenodDesk .season { margin: 2px 0 14px; }
+.forenodDesk .season .youPick + .youPick { margin-top: 12px; }
+.forenodDesk .season b { font-weight: 500; font-size: 14px; }
+.forenodDesk .season button[aria-pressed='true'] { background: #f1d3bb; border-color: #f1d3bb; color: #111; }
+.forenodDesk .bands { width: 100%; margin: 0 0 10px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.forenodDesk .bands th, .forenodDesk .bands td { padding: 4px 0; text-align: left; font-weight: 400; border-bottom: 1px solid #262626; }
+.forenodDesk .bands th { color: var(--muted); }
 .forenodDesk .seals .ways { display: flex; gap: 14px; }
 .forenodDesk .seals .ways button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0; color: var(--warm); }
 .forenodDesk .seals .ways svg { width: 12px; height: 12px; }
@@ -2111,4 +2130,14 @@
 @media (max-width: 929px) {
   .forenodDesk .worlds.deliver { grid-template-columns: minmax(0, 1fr); } .forenodDesk .worlds.deliver .worldTiles { grid-auto-columns: minmax(0, 1fr); }
   .forenodDesk .deliver .worldHead { max-width: calc(100% - 16px); } .forenodDesk .deliver .worldYear { top: auto; bottom: 58px; justify-items: end; }
+}
+
+.forenodDesk .measured {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.forenodDesk .measured li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge);
 }

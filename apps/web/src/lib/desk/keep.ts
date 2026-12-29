@@ -70,9 +70,9 @@ export async function asking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan
 }
 
 /** What is open in their life, and the months ahead of it, looked for once more after they told something (C174). No listening of theirs is spent on it; it costs us more than a page does, so it is counted by the day, by the month and for all of us. */
-export const LOOKS = { day: 10, month: 70, free: 24, all: 3000 };
+export const LOOKS = { day: 10, month: 70, free: 24, all: 3000 }, /** What is open is read by the dearest of them, and gives ten cents' worth of answer each time (C181). */ OPENS = { day: 4, month: 45 };
 export async function looking(db: Pick<Back, 'hit'>, p: Pick<Person, 'id' | 'plan'>, what: 'yol' | 'ay' | 'gun' | 'dogru', now = Date.now()): Promise<Turn> {
-  try { const key = hidden(p.id), day = new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString(), wide = DESK[p.plan].credits === null ? 4 : 1, [inDay, inMonth, today] = await Promise.all([db.hit('masa-' + what + '-gun', key, day), db.hit('masa-' + what + '-ay', key, counted(p, now)), db.hit('masa-' + what + '-hepsi', 'hepsi', day)]); return inDay > LOOKS.day * wide || inMonth > (DESK[p.plan].once ? LOOKS.free : LOOKS.month * wide) || today > LOOKS.all ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
+  try { const key = hidden(p.id), day = new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString(), wide = DESK[p.plan].credits === null ? 4 : 1, [inDay, inMonth, today] = await Promise.all([db.hit('masa-' + what + '-gun', key, day), db.hit('masa-' + what + '-ay', key, counted(p, now)), db.hit('masa-' + what + '-hepsi', 'hepsi', day)]); const most = what === 'yol' ? OPENS : LOOKS; return inDay > most.day * wide || inMonth > (DESK[p.plan].once ? LOOKS.free : most.month * wide) || today > LOOKS.all ? { ok: false, why: 'yogun' } : { ok: true, giveBack: async () => {}, used: 0 }; } catch { return { ok: false, why: 'yogun' }; }
 }
 
 /** What reading cost, written down for them and for all together (C158), also where the reading failed: it was paid for. Not being able to write it down stops nobody. */

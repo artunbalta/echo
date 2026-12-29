@@ -6,14 +6,18 @@ import { coarsePointer } from '@/lib/pointerKind';
 import type { Spot } from './hinges';
 import { dir, gap, turn as turned, villagesOf, type V } from './land';
 import { beatAt, dayAt, dayName, DAYS as SEEN, lasts, lived, ofHundred, startOf, weekOf, WORLDS, type Lived, type Often, type World } from './lived';
+import { measured } from './measured';
 import { me, type Item, type Profile } from './memory';
 import { NoPicture } from './NoPicture';
 import { Opens } from './Opens';
-import { KINDS, SOURCES } from './rates';
+import { deed } from './people';
+import { RENEWED } from './landrates';
+import { KINDS } from './rates';
 import { alone, around, doorOf, shot, wanted, type Build, type Shot } from './scenes';
 import type { Stage, Village, Window } from './stage';
 import { Walk, type Dilemma, type Step } from './stepin';
 import type { Reading } from './useHinges';
+import { How, Whatif } from './IfDone';
 import { useAgain } from './ways';
 import { known, plan as planOf, whenOf, type Plan, type Weighed } from './worlds';
 
@@ -39,7 +43,7 @@ export default function Parallel({ profile, sample, home, reading, again: reread
   const [failed, fail] = useState(false), [ready, drawn] = useState(false), [pick, choose] = useState(''), [held, hold] = useState(false), [at, turn] = useState(0), [rough, unfold] = useState(false), [playing, play] = useState(true), [touch] = useState(() => (coarsePointer() ? createTouchControls() : undefined)), [day] = useState(() => Date.now());
   const again = useAgain(() => fail(true)), game = useRef<Game | null>(null), [mode, setMode] = useState<'watch' | 'play' | 'end'>('watch'), [q, ask] = useState<Dilemma | null>(null), [step, say] = useState<Step | null>(null), [late, after] = useState<string[]>([]);
   // Made again whenever something was read, removed or played.
-  const all = useMemo(() => planOf(profile, day, home), [profile.hinges, profile.items, profile.deaf, day, home]);
+  const all = useMemo(() => planOf(profile, day, home, sample ? null : measured()), [profile.hinges, profile.items, profile.deaf, day, home, sample]);
   // A third of a second's work, and more on a telephone: the page is there first.
   const [L, live_] = useState<Lived | null>(null); useEffect(() => { if (!all) return live_(null); const t = setTimeout(() => live_(lived(all, day)), 30); return () => clearTimeout(t); }, [all, day]);
   const order = useMemo(() => turnabout(L), [L]), opened = L ? order.slice(0, most) : undefined, shut = (id: string) => !opened?.some((w) => w.id === id), seldom = enterAll ? (L?.rare ?? []) : [];
@@ -130,7 +134,7 @@ export default function Parallel({ profile, sample, home, reading, again: reread
 
   const g = game.current, walk = g?.walk, now = world?.film[Math.min(at, world.film.length - 1)], score = known(profile), to = (i: number) => { if (!world) return; clock.current = startOf(world, i) + 0.001; turn(i); }, look = (id: string) => { clock.current = 0; turn(0); choose(id); hold(true); };
   // How seldom it is, before what happens in it.
-  const share = ofHundred((odd ?? story)?.share ?? 0), title = `100 dünyanın ${share}${whose(share)}`, line = odd ? odd.name + '.' : (story?.name ?? ''), also = (world?.says ?? '').replace(line, '').trim(), what = now?.what ? KINDS.find((k) => k.id === now.what)?.tag : '', tale = now?.turn?.ask ?? (now?.k !== 'olay' ? '' : now.then ? (now.what === 'tanis' ? 'Orada kaldı' : 'Sonrası') : now.what === 'tanis' ? 'Yolun biriyle kesişti' : now.what === 'etkinlik' ? 'Bir akşam' : 'Anlatmadığın bir şey: ' + what);
+  const share = ofHundred((odd ?? story)?.share ?? 0), title = `100 dünyanın ${share}${whose(share)}`, line = odd ? odd.name + '.' : (story?.name ?? ''), also = (world?.says ?? '').replace(line, '').trim(), what = now?.what ? KINDS.find((k) => k.id === now.what)?.tag : '', tale = now?.turn?.ask ?? (now?.who ? (now.then ? 'Sonrası' : 'Yakının: ' + now.who) : now?.k !== 'olay' ? '' : now.then ? (now.what === 'tanis' ? 'Orada kaldı' : 'Sonrası') : now.what === 'tanis' ? 'Yolun biriyle kesişti' : now.what === 'etkinlik' ? 'Bir akşam' : 'Anlatmadığın bir şey: ' + what);
   const hit = walk?.picks.filter((x) => x.p >= 0.5 === x.yes).length ?? 0, leaned = mode === 'end' && g && all ? g.before.flatMap((h) => { const n = all.hinges.find((x) => x.id === h.id), by = n && h.by === 'ben' ? n.odds - h.odds : 0; return Math.abs(by) >= 0.02 ? [{ id: h.id, name: h.a.name, up: by > 0, by: Math.abs(by) }] : []; }).sort((a, b) => b.by - a.by).slice(0, 3) : [];
   return (
     <div className={'worlds ' + mode + (touch ? ' touch' : '') + (world ? '' : ' bare')}>
@@ -202,9 +206,11 @@ export default function Parallel({ profile, sample, home, reading, again: reread
               </section>
             ))}
             <Turns world={world} at={at} day={day} go={to} />
+            <How world={world} week={weekOf(now?.day ?? 0) - 1} />
             <Later world={world} plan={all} list={L.often} />
             {seldom.length > 0 && <Seldom list={seldom} on={world.id} open={rough} unfold={() => unfold(!rough)} look={look} />}
             <Rates list={L.often} />
+            <Whatif plan={all} now={day} />
             {all.hinges.length > 0 && <h3 className="nowHead">Dünyalarını ayıran</h3>}
             <Opens list={all.hinges} show={open} deaf={deaf} />
           </div>
@@ -216,7 +222,7 @@ export default function Parallel({ profile, sample, home, reading, again: reread
 }
 /** What happens in the one that is looked at: what they told, and what nobody told of. */
 function Turns({ world, at, day, go }: { world: World; at: number; day: number; go: (i: number) => void }) {
-  const list = world.film.flatMap((b, i) => (b.turn ? [{ i, day: b.day, text: b.turn.text, new_: false }] : b.k === 'olay' && !b.then && b.what !== 'etkinlik' && b.what !== 'tanis' ? [{ i, day: b.day, text: KINDS.find((k) => k.id === b.what)!.name + '.', new_: true }] : [])), now = world.film[at]?.day ?? 0; if (!list.length) return null;
+  const list = world.film.flatMap((b, i) => (b.turn ? [{ i, day: b.day, text: b.turn.text, new_: false }] : b.who && !b.then && b.what !== 'y.olmadi' ? [{ i, day: b.day, text: deed(b.what!.slice(2)).name(b.who) + '.', new_: true }] : b.k === 'olay' && !b.then && b.what !== 'etkinlik' && b.what !== 'tanis' ? [{ i, day: b.day, text: KINDS.find((k) => k.id === b.what)!.name + '.', new_: true }] : [])), now = world.film[at]?.day ?? 0; if (!list.length) return null;
   return <ol className="worldTurns" aria-label="Bu dünyada olanlar">{list.map((t) => <li key={t.i}><button aria-pressed={t.day === now} onClick={() => go(t.i)}><time>{dayName(day, t.day)}</time><span>{t.text}{t.new_ && <small>anlatmadığın</small>}</span></button></li>)}</ol>;
 }
 /** Past three months there is nothing to see: only which way it went in this one, and in how many of them it does. */
@@ -229,11 +235,12 @@ function Seldom({ list, on, open, unfold, look }: { list: Lived['rare']; on: str
   const row = (x: Lived['rare'][number]) => <li key={x.world.id}><button aria-pressed={x.world.id === on} onClick={() => look(x.world.id)}><span>{x.name}</span><b>100’de {ofHundred(x.share)}</b></button></li>, soft = list.filter((x) => !x.hard), hard = list.filter((x) => x.hard);
   return <section className="worldSeldom"><h3 className="nowHead">Seyrek dünyalar</h3><ul>{soft.map(row)}</ul>{hard.length > 0 && <><button className="subtle" aria-expanded={open} onClick={unfold}><ChevronDown /> {open ? 'Zor olanları gizle' : 'Zor olanları da göster'}</button><p>{open ? 'Her biri sonrasıyla birlikte. Böyle bir dönemden geçiyorsan güvendiğin birine söyle, bir doktora ya da ülkendeki destek hattına başvur.' : 'İşten çıkarılmak, ayrılık, hastalık gibi şeyler yukarıdaki yirmi dünyada yok. Olabilirler, ama yalnız sen istersen açılır.'}</p>{open && <ul>{hard.map(row)}</ul>}</>}</section>;
 }
-const FROM = { olcum: 'ölçülmüş', odunc: 'başka yerden ödünç', tahmin: 'tahmin', sen: 'anlattığından' };
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const FROM = { olcum: 'ölçülmüş', odunc: 'başka ülkelerden ödünç', tahmin: 'tahmin', sen: 'anlattığından' };
 /** How often, and where each number is from. What nobody has counted says so. */
 function Rates({ list }: { list: Often[] }) {
   const all = list.filter((x) => !x.hard && x.base !== 'sen' && x.year >= 0.005).sort((a, b) => b.year - a.year);
-  return <details className="worldRates"><summary>Ne sıklıkta, nereden biliyorum</summary><table><thead><tr><th>100 dünyanın kaçında</th><th>3 ay</th><th>1 yıl</th></tr></thead><tbody>{all.map((x) => <tr key={x.id}><td>{x.name}<small>{FROM[x.base]}{x.base !== 'tahmin' && x.src ? <>, {SOURCES[x.src][1] ? <a href={SOURCES[x.src][1]} target="_blank" rel="noreferrer">{SOURCES[x.src][0]}</a> : SOURCES[x.src][0]}</> : null}</small></td><td>{ofHundred(x.soon, x.base !== 'olcum')}</td><td>{ofHundred(x.year, x.base !== 'olcum')}</td></tr>)}</tbody></table><p>Bunlar sana benzeyen insanların sıklığı, senin hakkında bir kehanet değil. Listemde olmayan bir şey de olabilir. Ölüm ve kendine zarar verme hiçbir dünyada gösterilmez.</p></details>;
+  return <details className="worldRates"><summary>Ne sıklıkta, nereden biliyorum</summary><table><thead><tr><th>100 dünyanın kaçında</th><th>3 ay</th><th>1 yıl</th></tr></thead><tbody>{all.map((x) => <tr key={x.id}><td>{x.name}<small>{FROM[x.base]}{x.src?.[1] ? <>, {x.base === 'tahmin' ? 'dayanağı ' : ''}<a href={x.src[1]} target="_blank" rel="noreferrer">{x.src[0]}</a></> : null}</small></td><td>{ofHundred(x.soon, x.base !== 'olcum')}</td><td>{ofHundred(x.year, x.base !== 'olcum')}</td></tr>)}</tbody></table><p>Sayılar ülkene ve yaşına göre seçilir, son bakış {MONTHS[+RENEWED.slice(5) - 1]} {RENEWED.slice(0, 4)}. Yapay zekâ sayısına her çeyrek yeniden bakılır.</p><p>Bunlar sana benzeyen insanların sıklığı, senin hakkında bir kehanet değil. Listemde olmayan bir şey de olabilir. Ölüm ve kendine zarar verme hiçbir dünyada gösterilmez.</p></details>;
 }
 /** There is no world of theirs yet, and it is said why. None is made up in its place. */
 function Bare({ reading, again, tell, village }: { reading: Reading; again: () => void; tell?: () => void; village: () => void }) {

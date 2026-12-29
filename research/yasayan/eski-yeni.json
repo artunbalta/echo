@@ -1,0 +1,184 @@
+{
+ "cikarildim:19": {
+  "p": 0.85,
+  "yol": "a",
+  "of": "Yeni bir işe girebilecek misin? | Yeni bir iş buldun ve çalışmaya başladın. | İş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-is:19": {
+  "p": 0.6,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ bu işyerinde olur musun? | Yeni işinde kaldın, bir yılın dolmak üzere. | Bu işten ayrılıp başka bir işyerinde başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-anne-is:19": {
+  "p": 0.7,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ çalışıyor olacak mısın? | Bebeğin büyürken çalışmayı sürdürdün. | İşten ayrıldın, günlerin evde bebeğinle geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "cikarildim:25": {
+  "p": 0.85,
+  "yol": "a",
+  "of": "Yeni bir işe girer misin? | Yeni bir işe girdin, günlerin yine işte geçiyor. | Henüz yeni bir işe giremedin, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "yeni-ayrildim:19": {
+  "p": 0.2,
+  "yol": "a",
+  "of": "Yeniden biriyle aynı eve çıkar mısın? | Yeniden biriyle aynı evde yaşamaya başladın. | Bir yıl dolarken kimseyle aynı eve çıkmamıştın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-tasindim:25": {
+  "p": 0.21999999999999997,
+  "yol": "b",
+  "of": "Bir yıl dolmadan yine başka şehre taşınır mısın? | Taşınmadın, yeni şehrinde kalmaya devam ettin. | Eşyalarını toplayıp yine başka bir şehre taşındın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "evde-cocuk:19": {
+  "p": 0.28,
+  "yol": "b",
+  "of": "Önümüzdeki bir yılda çalışmaya başlar mısın? | Çalışmaya başlamadın, günlerin evde çocuğunla geçiyor. | Bir işte çalışmaya başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-tasindim:19": {
+  "p": 0.28,
+  "yol": "b",
+  "of": "Bir yıla kalmadan yine başka bir şehre taşınır mısın? | Taşındığın şehirde kaldın. | Bir kez daha başka bir şehre taşındın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-evli-cocuk:19": {
+  "p": 0.1,
+  "yol": "a",
+  "of": "On bir ay içinde çocuğunuz olur mu? | Çocuğunuz doğdu, evde artık üç kişisiniz. | Bu on bir ayda çocuğunuz olmadı, evde yine ikiniz varsınız.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-ayrildim:25": {
+  "p": 0.15,
+  "yol": "a",
+  "of": "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mısın? | Yeniden biriyle aynı evde yaşamaya başladın. | Yıl dolarken hâlâ kimseyle aynı evi paylaşmıyordun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-is:25": {
+  "p": 0.72,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ bu işyerinde olur musun? | Yeni işinde kaldın, ilk yılını doldurdun. | Bu işyerinden ayrılıp başka bir yerde başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "evde-cocuk:25": {
+  "p": 0.21999999999999997,
+  "yol": "b",
+  "of": "Bir yıl içinde çalışmaya başlar mısın? | Çalışmaya başlamadın, evde çocuğuna bakmayı sürdürdün. | Bir işe girdin, günlerin artık işte de geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-anne-is:25": {
+  "p": 0.75,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ çalışıyor olacak mısın? | Bebeğinle birlikte çalışmayı sürdürdün. | İşten ayrıldın, günlerin evde bebeğinle geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "cikarildim:31": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Yeni bir işe girer misin? | Yeni bir işe girdin. | Henüz işe giremedin, aramayı sürdürüyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-evli-cocuk:25": {
+  "p": 0.3,
+  "yol": "a",
+  "of": "Önümüzdeki on bir ayda çocuk yoluna girer misiniz? | Bir çocuğunuzun olacağını öğrendin ya da bebeğiniz kucağında. | Bu aylar çocuk haberi olmadan, eşinle ikiniz geçti.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "evde-cocuk:31": {
+  "p": 0.2,
+  "yol": "a",
+  "of": "Bir yıl içinde çalışmaya başlar mısın? | Bir işe girdin, günlerinin bir kısmı artık evin dışında geçiyor. | Evde çocuğuna bakmayı sürdürdün, işe başlamadın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-ayrildim:31": {
+  "p": 0.12,
+  "yol": "a",
+  "of": "Bir yıl dolmadan biriyle aynı eve çıkar mısın? | Yeniden biriyle aynı evi paylaşmaya başladın. | Yıl dolarken hâlâ biriyle aynı eve çıkmamıştın.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-is:31": {
+  "p": 0.72,
+  "yol": "a",
+  "of": "Bir yıl dolarken hâlâ bu işyerinde olur musun? | Aynı işyerinde çalışmayı sürdürdün. | Bu işyerinden ayrılıp başka bir yere geçtin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-tasindim:31": {
+  "p": 0.25,
+  "yol": "b",
+  "of": "Bir yıl dolmadan yine başka şehre taşınır mısın? | Yeni taşındığın şehirde kaldın. | Eşyalarını toplayıp yine başka bir şehre taşındın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "ogrenci:0": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Üniversitede okumaya devam edecek misin? | Üniversitede yeni döneme başladın, okumaya devam ediyorsun. | Üniversiteye devam etmedin, günlerin artık okul dışında geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-evli-cocuk:31": {
+  "p": 0.1,
+  "yol": "a",
+  "of": "On bir ay içinde bir çocuğunuz olur mu? | Eşinle bir çocuğunuz oldu. | Bu on bir ay eşinle ikiniz geçti, henüz çocuğunuz olmadı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-anne-is:31": {
+  "p": 0.78,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ çalışıyor olacak mısın? | Bebeğinle birlikte çalışmayı sürdürdün. | İşinden ayrıldın, günlerin evde bebeğinle geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "ogrenci:12": {
+  "p": 0.82,
+  "yol": "a",
+  "of": "Üniversiteye devam edecek misin? | Üniversitede okumayı sürdürdün. | Üniversiteden ayrıldın, günlerin artık başka geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulu-birakti:18": {
+  "p": 0.35,
+  "yol": "a",
+  "of": "Bir yıl içinde okula döner misin? | Yeniden okula başladın. | Bu yıl okula dönmedin, hayatını okulun dışında sürdürdün.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulu-birakti:22": {
+  "p": 0.25,
+  "yol": "a",
+  "of": "Üniversiteye geri döner misin? | Üniversiteye geri döndün, derslere yeniden başladın. | Bu dönem de okula dönmedin, hayatın okulsuz sürdü.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "ogrenci:30": {
+  "p": 0.25,
+  "yol": "b",
+  "of": "Üniversiteden zamanında mezun olur musun? | Dördüncü yılını tamamladın ve üniversiteden mezun oldun. | Okulun uzadı, üniversitede okumaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ }
+}

@@ -1,0 +1,288 @@
+[
+ {
+  "id": "cikarildim:19",
+  "tur": "cikarildim",
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay işten çıkarıldım, şu an işsizim.",
+   "On bir ay içinde yeni bir işe girer miyim bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-ayrildim:19",
+  "tur": "yeni-ayrildim",
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "İki ay önce birlikte yaşadığım kişiden ayrıldım, evden çıktım.",
+   "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra biriyle aynı evde yaşıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-tasindim:19",
+  "tur": "yeni-tasindim",
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay başka bir şehre taşındım.",
+   "Bir yıla kalmadan yine başka bir şehre taşınır mıyım bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde yeniden başka bir şehre taşındı",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-is:19",
+  "tur": "yeni-is",
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay yeni bir işe başladım.",
+   "Bir yıl sonra hâlâ bu işyerinde olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı",
+  "kume": "yeni"
+ },
+ {
+  "id": "evde-cocuk:19",
+  "tur": "evde-cocuk",
+  "metin": [
+   "22 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Çalışmıyorum, iş de aramıyorum, evde çocuğuma bakıyorum.",
+   "Bir yıl sonra çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-evli-cocuk:19",
+  "tur": "yeni-evli-cocuk",
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce evlendim, çocuğumuz yok.",
+   "On bir ay içinde bir çocuğumuz olur mu bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir çocuğu oldu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-anne-is:19",
+  "tur": "yeni-anne-is",
+  "metin": [
+   "22 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Dört aylık bir bebeğim var, bir işte çalışıyorum.",
+   "Bir yıl sonra hâlâ çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "cikarildim:25",
+  "tur": "cikarildim",
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay işten çıkarıldım, şu an işsizim.",
+   "On bir ay içinde yeni bir işe girer miyim bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-ayrildim:25",
+  "tur": "yeni-ayrildim",
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "İki ay önce birlikte yaşadığım kişiden ayrıldım, evden çıktım.",
+   "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra biriyle aynı evde yaşıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-tasindim:25",
+  "tur": "yeni-tasindim",
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay başka bir şehre taşındım.",
+   "Bir yıla kalmadan yine başka bir şehre taşınır mıyım bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde yeniden başka bir şehre taşındı",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-is:25",
+  "tur": "yeni-is",
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay yeni bir işe başladım.",
+   "Bir yıl sonra hâlâ bu işyerinde olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı",
+  "kume": "yeni"
+ },
+ {
+  "id": "evde-cocuk:25",
+  "tur": "evde-cocuk",
+  "metin": [
+   "27 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Çalışmıyorum, iş de aramıyorum, evde çocuğuma bakıyorum.",
+   "Bir yıl sonra çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-evli-cocuk:25",
+  "tur": "yeni-evli-cocuk",
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce evlendim, çocuğumuz yok.",
+   "On bir ay içinde bir çocuğumuz olur mu bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir çocuğu oldu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-anne-is:25",
+  "tur": "yeni-anne-is",
+  "metin": [
+   "27 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Dört aylık bir bebeğim var, bir işte çalışıyorum.",
+   "Bir yıl sonra hâlâ çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "cikarildim:31",
+  "tur": "cikarildim",
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay işten çıkarıldım, şu an işsizim.",
+   "On bir ay içinde yeni bir işe girer miyim bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-ayrildim:31",
+  "tur": "yeni-ayrildim",
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "İki ay önce birlikte yaşadığım kişiden ayrıldım, evden çıktım.",
+   "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra biriyle aynı evde yaşıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-tasindim:31",
+  "tur": "yeni-tasindim",
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay başka bir şehre taşındım.",
+   "Bir yıla kalmadan yine başka bir şehre taşınır mıyım bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde yeniden başka bir şehre taşındı",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-is:31",
+  "tur": "yeni-is",
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay yeni bir işe başladım.",
+   "Bir yıl sonra hâlâ bu işyerinde olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı",
+  "kume": "yeni"
+ },
+ {
+  "id": "evde-cocuk:31",
+  "tur": "evde-cocuk",
+  "metin": [
+   "34 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Çalışmıyorum, iş de aramıyorum, evde çocuğuma bakıyorum.",
+   "Bir yıl sonra çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-evli-cocuk:31",
+  "tur": "yeni-evli-cocuk",
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce evlendim, çocuğumuz yok.",
+   "On bir ay içinde bir çocuğumuz olur mu bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir çocuğu oldu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-anne-is:31",
+  "tur": "yeni-anne-is",
+  "metin": [
+   "34 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Dört aylık bir bebeğim var, bir işte çalışıyorum.",
+   "Bir yıl sonra hâlâ çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "ogrenci:0",
+  "tur": "ogrenci",
+  "metin": [
+   "21 yaşındayım, Amerika'da yaşıyorum.",
+   "Üniversiteye bu yıl başladım.",
+   "On bir ay sonra hâlâ üniversitede okuyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "ogrenci:12",
+  "tur": "ogrenci",
+  "metin": [
+   "21 yaşındayım, Amerika'da yaşıyorum.",
+   "Üniversitede ikinci yılımdayım.",
+   "On bir ay sonra hâlâ üniversitede okuyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "ogrenci:30",
+  "tur": "ogrenci",
+  "metin": [
+   "21 yaşındayım, Amerika'da yaşıyorum.",
+   "Üniversitede dördüncü yılımdayım.",
+   "On bir ay sonra hâlâ üniversitede okuyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "okulu-birakti:18",
+  "tur": "okulu-birakti",
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce üniversiteden ayrıldım, şu an okumuyorum.",
+   "Bir yıl içinde okula döner miyim bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "okulu-birakti:22",
+  "tur": "okulu-birakti",
+  "metin": [
+   "24 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce üniversiteden ayrıldım, şu an okumuyorum.",
+   "Bir yıl içinde okula döner miyim bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ }
+]

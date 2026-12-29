@@ -1,0 +1,1101 @@
+[
+ {
+  "id": "is-arayan:19-0",
+  "tur": "is-arayan",
+  "n": 490,
+  "pay": 0.8735,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Iki aydır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:19-3",
+  "tur": "is-arayan",
+  "n": 237,
+  "pay": 0.7975,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Yedi aydır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:19-12",
+  "tur": "is-arayan",
+  "n": 170,
+  "pay": 0.5824,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Iki yıldır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:25-0",
+  "tur": "is-arayan",
+  "n": 368,
+  "pay": 0.7473,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Iki aydır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:25-3",
+  "tur": "is-arayan",
+  "n": 330,
+  "pay": 0.603,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Yedi aydır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:25-12",
+  "tur": "is-arayan",
+  "n": 246,
+  "pay": 0.4228,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Iki yıldır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:31-0",
+  "tur": "is-arayan",
+  "n": 110,
+  "pay": 0.6818,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Iki aydır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:31-3",
+  "tur": "is-arayan",
+  "n": 87,
+  "pay": 0.6437,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Yedi aydır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "is-arayan:31-12",
+  "tur": "is-arayan",
+  "n": 120,
+  "pay": 0.3833,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Iki yıldır işsizim, iş arıyorum.",
+   "Okula gitmiyorum.",
+   "Önümüzdeki on bir ay içinde bir iş bulur muyum bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi"
+ },
+ {
+  "id": "evlenmek:0-ayri",
+  "tur": "evlenmek",
+  "n": 2044,
+  "pay": 0.0098,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde sıfır."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:0-birlikte",
+  "tur": "evlenmek",
+  "n": 89,
+  "pay": 0.0337,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde sıfır."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:1-20-ayri",
+  "tur": "evlenmek",
+  "n": 674,
+  "pay": 0.0178,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde on."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:1-20-birlikte",
+  "tur": "evlenmek",
+  "n": 48,
+  "pay": 0.0417,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde on."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:21-49-ayri",
+  "tur": "evlenmek",
+  "n": 182,
+  "pay": 0.022,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde otuz."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:50-ayri",
+  "tur": "evlenmek",
+  "n": 230,
+  "pay": 0.0435,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yarı yarıya."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:50-birlikte",
+  "tur": "evlenmek",
+  "n": 77,
+  "pay": 0.0519,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yarı yarıya."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:51-89-ayri",
+  "tur": "evlenmek",
+  "n": 76,
+  "pay": 0.0789,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde seksen."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:51-89-birlikte",
+  "tur": "evlenmek",
+  "n": 35,
+  "pay": 0.0857,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde seksen."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:90-99-ayri",
+  "tur": "evlenmek",
+  "n": 35,
+  "pay": 0.1429,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde doksan beş."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:100-ayri",
+  "tur": "evlenmek",
+  "n": 69,
+  "pay": 0.3043,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Evli değilim, kimseyle birlikte yaşamıyorum.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde yüz."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "evlenmek:100-birlikte",
+  "tur": "evlenmek",
+  "n": 72,
+  "pay": 0.4306,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz.",
+   "Önümüzdeki bir yıl içinde evlenme ihtimalim bence yüzde yüz."
+  ],
+  "soru": "Önündeki on bir ay içinde evlendi"
+ },
+ {
+  "id": "okulda:0-okumuyor",
+  "tur": "okulda",
+  "n": 247,
+  "pay": 0.0324,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde sıfır."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:1-20-okumuyor",
+  "tur": "okulda",
+  "n": 79,
+  "pay": 0.038,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde on."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:21-49-okumuyor",
+  "tur": "okulda",
+  "n": 64,
+  "pay": 0.0312,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde otuz."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:50-okumuyor",
+  "tur": "okulda",
+  "n": 162,
+  "pay": 0.0617,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yarı yarıya."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:51-89-okumuyor",
+  "tur": "okulda",
+  "n": 144,
+  "pay": 0.0694,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde seksen."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:51-89-okuyor",
+  "tur": "okulda",
+  "n": 34,
+  "pay": 0.6176,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Şu an üniversitede okuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde seksen."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:90-99-okumuyor",
+  "tur": "okulda",
+  "n": 64,
+  "pay": 0.2188,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde doksan beş."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:90-99-okuyor",
+  "tur": "okulda",
+  "n": 98,
+  "pay": 0.9082,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Şu an üniversitede okuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde doksan beş."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:100-okumuyor",
+  "tur": "okulda",
+  "n": 165,
+  "pay": 0.1758,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Lise bitti, şu an okumuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde yüz."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "okulda:100-okuyor",
+  "tur": "okulda",
+  "n": 427,
+  "pay": 0.8571,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Şu an üniversitede okuyorum.",
+   "On bir ay sonra üniversitede okuyor olma ihtimalim bence yüzde yüz."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu"
+ },
+ {
+  "id": "calisiyor:0-49-issiz",
+  "tur": "calisiyor",
+  "n": 33,
+  "pay": 0.2727,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum, okula gitmiyorum.",
+   "Şu an çalışmıyorum.",
+   "On bir ay sonra bir işte çalışıyor olma ihtimalim bence yüzde yirmi."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu"
+ },
+ {
+  "id": "calisiyor:50-issiz",
+  "tur": "calisiyor",
+  "n": 34,
+  "pay": 0.3235,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum, okula gitmiyorum.",
+   "Şu an çalışmıyorum.",
+   "On bir ay sonra bir işte çalışıyor olma ihtimalim bence yarı yarıya."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu"
+ },
+ {
+  "id": "calisiyor:51-89-issiz",
+  "tur": "calisiyor",
+  "n": 38,
+  "pay": 0.2368,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum, okula gitmiyorum.",
+   "Şu an çalışmıyorum.",
+   "On bir ay sonra bir işte çalışıyor olma ihtimalim bence yüzde seksen."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu"
+ },
+ {
+  "id": "calisiyor:51-89-iste",
+  "tur": "calisiyor",
+  "n": 37,
+  "pay": 0.8108,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum, okula gitmiyorum.",
+   "Bir işim var.",
+   "On bir ay sonra bir işte çalışıyor olma ihtimalim bence yüzde seksen."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu"
+ },
+ {
+  "id": "calisiyor:90-100-issiz",
+  "tur": "calisiyor",
+  "n": 206,
+  "pay": 0.5243,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum, okula gitmiyorum.",
+   "Şu an çalışmıyorum.",
+   "On bir ay sonra bir işte çalışıyor olma ihtimalim bence yüzde yüz."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu"
+ },
+ {
+  "id": "calisiyor:90-100-iste",
+  "tur": "calisiyor",
+  "n": 581,
+  "pay": 0.809,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum, okula gitmiyorum.",
+   "Bir işim var.",
+   "On bir ay sonra bir işte çalışıyor olma ihtimalim bence yüzde yüz."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu"
+ },
+ {
+  "id": "hamile:0",
+  "tur": "hamile",
+  "n": 1080,
+  "pay": 0.0815,
+  "metin": [
+   "20 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Önümüzdeki bir yıl içinde hamile kalma ihtimalim bence yüzde sıfır."
+  ],
+  "soru": "Önündeki on bir ay içinde hamile kaldı ve çocuğu oldu"
+ },
+ {
+  "id": "hamile:1-49",
+  "tur": "hamile",
+  "n": 303,
+  "pay": 0.0891,
+  "metin": [
+   "20 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Önümüzdeki bir yıl içinde hamile kalma ihtimalim bence yüzde on beş."
+  ],
+  "soru": "Önündeki on bir ay içinde hamile kaldı ve çocuğu oldu"
+ },
+ {
+  "id": "hamile:50",
+  "tur": "hamile",
+  "n": 111,
+  "pay": 0.2252,
+  "metin": [
+   "20 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Önümüzdeki bir yıl içinde hamile kalma ihtimalim bence yarı yarıya."
+  ],
+  "soru": "Önündeki on bir ay içinde hamile kaldı ve çocuğu oldu"
+ },
+ {
+  "id": "hamile:51-100",
+  "tur": "hamile",
+  "n": 55,
+  "pay": 0.1273,
+  "metin": [
+   "20 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Önümüzdeki bir yıl içinde hamile kalma ihtimalim bence yüzde doksan."
+  ],
+  "soru": "Önündeki on bir ay içinde hamile kaldı ve çocuğu oldu"
+ },
+ {
+  "id": "isyeri:0-1",
+  "tur": "isyeri",
+  "n": 2979,
+  "pay": 0.6177,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, altı aydır aynı işyerindeyim.",
+   "İşimi çok seviyorum.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:0-3",
+  "tur": "isyeri",
+  "n": 1702,
+  "pay": 0.4665,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, altı aydır aynı işyerindeyim.",
+   "İşim idare eder, ne iyi ne kötü.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:0-4",
+  "tur": "isyeri",
+  "n": 479,
+  "pay": 0.334,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, altı aydır aynı işyerindeyim.",
+   "İşimi sevmiyorum.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:12-1",
+  "tur": "isyeri",
+  "n": 3903,
+  "pay": 0.7428,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, iki yıldır aynı işyerindeyim.",
+   "İşimi çok seviyorum.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:12-3",
+  "tur": "isyeri",
+  "n": 2343,
+  "pay": 0.6061,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, iki yıldır aynı işyerindeyim.",
+   "İşim idare eder, ne iyi ne kötü.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:12-4",
+  "tur": "isyeri",
+  "n": 604,
+  "pay": 0.4983,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, iki yıldır aynı işyerindeyim.",
+   "İşimi sevmiyorum.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:48-1",
+  "tur": "isyeri",
+  "n": 2028,
+  "pay": 0.8817,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, altı yıldır aynı işyerindeyim.",
+   "İşimi çok seviyorum.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:48-3",
+  "tur": "isyeri",
+  "n": 1144,
+  "pay": 0.7841,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, altı yıldır aynı işyerindeyim.",
+   "İşim idare eder, ne iyi ne kötü.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "isyeri:48-4",
+  "tur": "isyeri",
+  "n": 239,
+  "pay": 0.6778,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum, altı yıldır aynı işyerindeyim.",
+   "İşimi sevmiyorum.",
+   "Önümüzdeki on bir ay boyunca bu işyerinde kalır mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı"
+ },
+ {
+  "id": "birlikte:sevgili-0-iyi",
+  "tur": "birlikte",
+  "n": 745,
+  "pay": 0.7879,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz, bir yıldır.",
+   "Son bir ayda çoğu zaman iyiydim, mutluydum.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:sevgili-0-kotu",
+  "tur": "birlikte",
+  "n": 388,
+  "pay": 0.683,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz, bir yıldır.",
+   "Son bir ayda çoğu zaman mutsuzdum, moralim bozuktu.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:sevgili-24-iyi",
+  "tur": "birlikte",
+  "n": 505,
+  "pay": 0.8871,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz, dört yıldır.",
+   "Son bir ayda çoğu zaman iyiydim, mutluydum.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:sevgili-24-kotu",
+  "tur": "birlikte",
+  "n": 230,
+  "pay": 0.8043,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz, dört yıldır.",
+   "Son bir ayda çoğu zaman mutsuzdum, moralim bozuktu.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:sevgili-72-iyi",
+  "tur": "birlikte",
+  "n": 247,
+  "pay": 0.9393,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz, sekiz yıldır.",
+   "Son bir ayda çoğu zaman iyiydim, mutluydum.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:sevgili-72-kotu",
+  "tur": "birlikte",
+  "n": 66,
+  "pay": 0.8485,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Sevgilimle aynı evde yaşıyoruz, evli değiliz, sekiz yıldır.",
+   "Son bir ayda çoğu zaman mutsuzdum, moralim bozuktu.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:evli-0-iyi",
+  "tur": "birlikte",
+  "n": 597,
+  "pay": 0.9682,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Evliyim, bir yıldır.",
+   "Son bir ayda çoğu zaman iyiydim, mutluydum.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:evli-0-kotu",
+  "tur": "birlikte",
+  "n": 171,
+  "pay": 0.8947,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Evliyim, bir yıldır.",
+   "Son bir ayda çoğu zaman mutsuzdum, moralim bozuktu.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:evli-24-iyi",
+  "tur": "birlikte",
+  "n": 1292,
+  "pay": 0.9659,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Evliyim, dört yıldır.",
+   "Son bir ayda çoğu zaman iyiydim, mutluydum.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:evli-24-kotu",
+  "tur": "birlikte",
+  "n": 393,
+  "pay": 0.9084,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Evliyim, dört yıldır.",
+   "Son bir ayda çoğu zaman mutsuzdum, moralim bozuktu.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:evli-72-iyi",
+  "tur": "birlikte",
+  "n": 1748,
+  "pay": 0.9788,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Evliyim, sekiz yıldır.",
+   "Son bir ayda çoğu zaman iyiydim, mutluydum.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "birlikte:evli-72-kotu",
+  "tur": "birlikte",
+  "n": 356,
+  "pay": 0.9185,
+  "metin": [
+   "28 yaşındayım, Amerika'da yaşıyorum.",
+   "Evliyim, sekiz yıldır.",
+   "Son bir ayda çoğu zaman mutsuzdum, moralim bozuktu.",
+   "Bir yıl sonra hâlâ birlikte olur muyuz, onu soruyorum."
+  ],
+  "soru": "On bir ay boyunca ayrılmadılar, hâlâ birlikte yaşıyorlardı"
+ },
+ {
+  "id": "cikarildim:19",
+  "tur": "cikarildim",
+  "n": 423,
+  "pay": 0.8558,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay işten çıkarıldım, şu an işsizim.",
+   "On bir ay içinde yeni bir işe girer miyim bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-ayrildim:19",
+  "tur": "yeni-ayrildim",
+  "n": 445,
+  "pay": 0.2876,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "İki ay önce birlikte yaşadığım kişiden ayrıldım, evden çıktım.",
+   "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra biriyle aynı evde yaşıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-tasindim:19",
+  "tur": "yeni-tasindim",
+  "n": 1495,
+  "pay": 0.3565,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay başka bir şehre taşındım.",
+   "Bir yıla kalmadan yine başka bir şehre taşınır mıyım bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde yeniden başka bir şehre taşındı",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-is:19",
+  "tur": "yeni-is",
+  "n": 2558,
+  "pay": 0.3256,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay yeni bir işe başladım.",
+   "Bir yıl sonra hâlâ bu işyerinde olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı",
+  "kume": "yeni"
+ },
+ {
+  "id": "evde-cocuk:19",
+  "tur": "evde-cocuk",
+  "n": 1333,
+  "pay": 0.3241,
+  "metin": [
+   "22 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Çalışmıyorum, iş de aramıyorum, evde çocuğuma bakıyorum.",
+   "Bir yıl sonra çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-evli-cocuk:19",
+  "tur": "yeni-evli-cocuk",
+  "n": 432,
+  "pay": 0.2384,
+  "metin": [
+   "22 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce evlendim, çocuğumuz yok.",
+   "On bir ay içinde bir çocuğumuz olur mu bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir çocuğu oldu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-anne-is:19",
+  "tur": "yeni-anne-is",
+  "n": 267,
+  "pay": 0.8202,
+  "metin": [
+   "22 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Dört aylık bir bebeğim var, bir işte çalışıyorum.",
+   "Bir yıl sonra hâlâ çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "cikarildim:25",
+  "tur": "cikarildim",
+  "n": 303,
+  "pay": 0.6898,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay işten çıkarıldım, şu an işsizim.",
+   "On bir ay içinde yeni bir işe girer miyim bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-ayrildim:25",
+  "tur": "yeni-ayrildim",
+  "n": 355,
+  "pay": 0.2225,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "İki ay önce birlikte yaşadığım kişiden ayrıldım, evden çıktım.",
+   "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra biriyle aynı evde yaşıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-tasindim:25",
+  "tur": "yeni-tasindim",
+  "n": 972,
+  "pay": 0.2726,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay başka bir şehre taşındım.",
+   "Bir yıla kalmadan yine başka bir şehre taşınır mıyım bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde yeniden başka bir şehre taşındı",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-is:25",
+  "tur": "yeni-is",
+  "n": 1751,
+  "pay": 0.4535,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay yeni bir işe başladım.",
+   "Bir yıl sonra hâlâ bu işyerinde olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı",
+  "kume": "yeni"
+ },
+ {
+  "id": "evde-cocuk:25",
+  "tur": "evde-cocuk",
+  "n": 1494,
+  "pay": 0.2309,
+  "metin": [
+   "27 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Çalışmıyorum, iş de aramıyorum, evde çocuğuma bakıyorum.",
+   "Bir yıl sonra çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-evli-cocuk:25",
+  "tur": "yeni-evli-cocuk",
+  "n": 381,
+  "pay": 0.1286,
+  "metin": [
+   "27 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce evlendim, çocuğumuz yok.",
+   "On bir ay içinde bir çocuğumuz olur mu bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir çocuğu oldu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-anne-is:25",
+  "tur": "yeni-anne-is",
+  "n": 264,
+  "pay": 0.8447,
+  "metin": [
+   "27 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Dört aylık bir bebeğim var, bir işte çalışıyorum.",
+   "Bir yıl sonra hâlâ çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "cikarildim:31",
+  "tur": "cikarildim",
+  "n": 107,
+  "pay": 0.6449,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay işten çıkarıldım, şu an işsizim.",
+   "On bir ay içinde yeni bir işe girer miyim bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir işe girdi",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-ayrildim:31",
+  "tur": "yeni-ayrildim",
+  "n": 127,
+  "pay": 0.126,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "İki ay önce birlikte yaşadığım kişiden ayrıldım, evden çıktım.",
+   "Bir yıla kalmadan yeniden biriyle aynı evde yaşar mıyım bilmiyorum."
+  ],
+  "soru": "On bir ay sonra biriyle aynı evde yaşıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-tasindim:31",
+  "tur": "yeni-tasindim",
+  "n": 257,
+  "pay": 0.1556,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay başka bir şehre taşındım.",
+   "Bir yıla kalmadan yine başka bir şehre taşınır mıyım bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde yeniden başka bir şehre taşındı",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-is:31",
+  "tur": "yeni-is",
+  "n": 780,
+  "pay": 0.6295,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Geçen ay yeni bir işe başladım.",
+   "Bir yıl sonra hâlâ bu işyerinde olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra hâlâ aynı işyerindeydi, hiç ayrılmadı",
+  "kume": "yeni"
+ },
+ {
+  "id": "evde-cocuk:31",
+  "tur": "evde-cocuk",
+  "n": 1003,
+  "pay": 0.1844,
+  "metin": [
+   "34 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Çalışmıyorum, iş de aramıyorum, evde çocuğuma bakıyorum.",
+   "Bir yıl sonra çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-evli-cocuk:31",
+  "tur": "yeni-evli-cocuk",
+  "n": 102,
+  "pay": 0.1961,
+  "metin": [
+   "34 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce evlendim, çocuğumuz yok.",
+   "On bir ay içinde bir çocuğumuz olur mu bilmiyorum."
+  ],
+  "soru": "Önündeki on bir ay içinde bir çocuğu oldu",
+  "kume": "yeni"
+ },
+ {
+  "id": "yeni-anne-is:31",
+  "tur": "yeni-anne-is",
+  "n": 124,
+  "pay": 0.9032,
+  "metin": [
+   "34 yaşında bir kadınım, Amerika'da yaşıyorum.",
+   "Dört aylık bir bebeğim var, bir işte çalışıyorum.",
+   "Bir yıl sonra hâlâ çalışıyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra bir işte çalışıyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "ogrenci:0",
+  "tur": "ogrenci",
+  "n": 3696,
+  "pay": 0.7054,
+  "metin": [
+   "21 yaşındayım, Amerika'da yaşıyorum.",
+   "Üniversiteye bu yıl başladım.",
+   "On bir ay sonra hâlâ üniversitede okuyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "ogrenci:12",
+  "tur": "ogrenci",
+  "n": 3081,
+  "pay": 0.7838,
+  "metin": [
+   "21 yaşındayım, Amerika'da yaşıyorum.",
+   "Üniversitede ikinci yılımdayım.",
+   "On bir ay sonra hâlâ üniversitede okuyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "ogrenci:30",
+  "tur": "ogrenci",
+  "n": 1556,
+  "pay": 0.5906,
+  "metin": [
+   "21 yaşındayım, Amerika'da yaşıyorum.",
+   "Üniversitede dördüncü yılımdayım.",
+   "On bir ay sonra hâlâ üniversitede okuyor olur muyum bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "okulu-birakti:18",
+  "tur": "okulu-birakti",
+  "n": 339,
+  "pay": 0.2301,
+  "metin": [
+   "20 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce üniversiteden ayrıldım, şu an okumuyorum.",
+   "Bir yıl içinde okula döner miyim bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ },
+ {
+  "id": "okulu-birakti:22",
+  "tur": "okulu-birakti",
+  "n": 836,
+  "pay": 0.1567,
+  "metin": [
+   "24 yaşındayım, Amerika'da yaşıyorum.",
+   "Birkaç ay önce üniversiteden ayrıldım, şu an okumuyorum.",
+   "Bir yıl içinde okula döner miyim bilmiyorum."
+  ],
+  "soru": "On bir ay sonra üniversitede okuyordu",
+  "kume": "yeni"
+ }
+]

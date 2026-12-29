@@ -1,0 +1,184 @@
+{
+ "yeni-anne-is:19": {
+  "p": 0.68,
+  "yol": "a",
+  "of": "Bebeğinle birlikte işine devam eder misin? | Bebeğini büyütürken çalışmayı sürdürdün. | İşten ayrıldın, günlerin evde bebeğinle geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "evde-cocuk:19": {
+  "p": 0.25,
+  "yol": "a",
+  "of": "Bir yıl içinde çalışmaya başlar mısın? | Bir işe başladın, günlerinin bir kısmı artık dışarıda geçiyor. | Çalışmaya başlamadın, günlerin evde çocuğunla geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-tasindim:19": {
+  "p": 0.18000000000000005,
+  "yol": "b",
+  "of": "Bir yıl dolmadan yine başka şehre taşınır mısın? | Taşındığın şehirde kaldın. | Bir kez daha başka bir şehre taşındın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "cikarildim:25": {
+  "p": 0.77,
+  "yol": "a",
+  "of": "Yeni bir işe girer misin? | Yeni bir işe girdin, günlerin yeniden doldu. | İş aramaya devam ettin, henüz bir yere girmedin.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "yeni-tasindim:25": {
+  "p": 0.18000000000000005,
+  "yol": "b",
+  "of": "Bir yıl dolmadan yine başka şehre taşınır mısın? | Yeni şehrinde kaldın, yeniden taşınmadın. | Eşyalarını toplayıp yine başka bir şehre taşındın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-ayrildim:19": {
+  "p": 0.12,
+  "yol": "a",
+  "of": "Bir yıl dolmadan yeniden biriyle aynı eve çıkar mısın? | Yeniden biriyle aynı evde yaşamaya başladın. | Kimseyle aynı eve çıkmadın, kendi düzenini kurdun.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-is:19": {
+  "p": 0.55,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ bu işyerinde olur musun? | Aynı işyerinde çalışmaya devam ettin. | Bu işyerinden ayrıldın, yeni bir yol aramaya başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "cikarildim:19": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Yeni bir işe girer misin? | Yeni bir işe girdin. | Henüz bir iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "yeni-evli-cocuk:19": {
+  "p": 0.08,
+  "yol": "a",
+  "of": "On bir ay içinde bir çocuğunuz olur mu? | Bir çocuğunuz oldu, evde artık üç kişisiniz. | Bu süre içinde çocuğunuz olmadı, eşinle iki kişi devam ettiniz.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-ayrildim:25": {
+  "p": 0.1,
+  "yol": "a",
+  "of": "Bir yıl dolmadan yeniden biriyle aynı evde yaşar mısın? | Yeni biriyle aynı evde yaşamaya başladın. | Bu süre boyunca sevgilinle aynı eve çıkmadın.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-is:25": {
+  "p": 0.62,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ bu işyerinde olur musun? | Geçen yıl girdiğin işyerinde çalışmayı sürdürüyorsun. | Bu işyerinden ayrıldın.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "evde-cocuk:25": {
+  "p": 0.19999999999999996,
+  "yol": "b",
+  "of": "Bir yıl içinde çalışmaya başlar mısın? | Evde çocuğuna bakmaya devam ettin. | Bir işe girip çalışmaya başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-evli-cocuk:25": {
+  "p": 0.1,
+  "yol": "a",
+  "of": "Bu on bir ayda bir çocuğunuz olur mu? | Eşinle bir çocuğunuz oldu. | Bu süre içinde çocuğunuz olmadı, eşinle iki kişi devam ettiniz.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-anne-is:25": {
+  "p": 0.78,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ çalışıyor olacak mısın? | Bebeğin büyürken sen çalışmayı sürdürdün. | İşten ayrıldın, günlerin artık evde bebeğinle geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-tasindim:31": {
+  "p": 0.15000000000000002,
+  "yol": "b",
+  "of": "Bir yıl dolmadan yine başka bir şehre taşınır mısın? | Yeni taşındığın şehirde kaldın. | Yine başka bir şehre taşındın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "cikarildim:31": {
+  "p": 0.78,
+  "yol": "a",
+  "of": "Yeni bir işe girer misin? | Yeni bir iş buldun ve çalışmaya başladın. | Henüz yeni bir işe giremedin, aramayı sürdürüyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "yeni-evli-cocuk:31": {
+  "p": 0.07,
+  "yol": "a",
+  "of": "On bir ay içinde bir çocuğunuz olur mu? | Bir çocuğunuz oldu, evde artık üç kişisiniz. | Bu süre içinde çocuğunuz olmadı, evde yine ikiniz varsınız.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "yeni-ayrildim:31": {
+  "p": 0.09999999999999998,
+  "yol": "b",
+  "of": "Bir yıla kalmadan biriyle aynı eve çıkar mısın? | Kimseyle aynı eve çıkmadın, kendi düzeninde yaşıyorsun. | Biriyle yeniden aynı evde yaşamaya başladın.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "evde-cocuk:31": {
+  "p": 0.18000000000000005,
+  "yol": "b",
+  "of": "Bir yıl sonra çalışıyor olur musun? | Evde çocuğuna bakmayı sürdürdün. | Bir işte çalışmaya başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-anne-is:31": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Bir yıl sonra hâlâ çalışıyor olur musun? | Bebeğin büyürken çalışmayı sürdürdün. | İşinden ayrıldın, günlerin evde bebeğinle geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "yeni-is:31": {
+  "p": 0.65,
+  "yol": "a",
+  "of": "Bir yıl dolarken hâlâ bu işyerinde olur musun? | Yeni işinde bir yılını doldurdun, hâlâ oradasın. | Bir yıl dolmadan bu işyerinden ayrıldın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "ogrenci:0": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Üniversitede okumaya devam eder misin? | Yeni döneme kaydoldun, üniversitede okumayı sürdürüyorsun. | Yeni döneme kaydolmadın, üniversiteden ayrı kaldın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "ogrenci:12": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "On bir ay sonra hâlâ üniversitede okuyor olacak mısın? | Yeni dönemde de üniversitede okumayı sürdürdün. | Üniversiteden ayrıldın, günlerin artık kampüs dışında geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulu-birakti:18": {
+  "p": 0.22,
+  "yol": "a",
+  "of": "Bir yıl içinde okula döner misin? | Okula döndün, yeniden derslere giriyorsun. | Güz dönemi başladı, sen okula dönmedin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulu-birakti:22": {
+  "p": 0.2,
+  "yol": "a",
+  "of": "Bir yıl içinde okula döner misin? | Okula döndün, yeniden derslere giriyorsun. | Okula dönmedin, hayatın okul dışında sürdü.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "ogrenci:30": {
+  "p": 0.19999999999999996,
+  "yol": "b",
+  "of": "Üniversiteyi bitirir misin? | Üniversiteden mezun oldun. | Üniversite bitmedi, hâlâ okuyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ }
+}

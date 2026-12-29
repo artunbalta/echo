@@ -12,11 +12,16 @@ import {
   MessagesSquare,
   ChevronRight,
   LoaderCircle,
+  MapPin,
+  Moon,
+  Trash2,
 } from 'lucide-react';
 import { type Draft, calendar, granola, parseFile, records, transcribe } from './imports';
 import { online } from './account';
 import { LOCAL_ONLY, nearby } from './nearby';
 import { type Item, type Source, kinds } from './memory';
+import { measured } from './measured';
+import { MeasuredFrom, type Kept } from './FromPhone';
 
 export const connectors = [
   {
@@ -50,9 +55,9 @@ export const connectors = [
   {
     src: 'Takvim',
     icon: CalendarDays,
-    tag: 'Etkinlik ve mekânlar',
-    hint: 'Bir iCalendar dosyası seç veya Google Takvim’den geçen 7 ve gelecek 30 günün etkinliklerine salt okunur erişim ver.',
-    accept: '.ics',
+    tag: 'Ne zaman ne var',
+    hint: 'Google Takvim’de bilgisayardan Ayarlar, İçe ve dışa aktar, Dışa aktar: çıkan ZIP’i olduğu gibi getir. Mac’te Takvim uygulamasında Dosya, Dışa Aktar. Yalnız etkinliğin adı, saati, tekrarı ve iptal olup olmadığı alınır; son üç ay ve önündeki altı ay. Davetliler, yer, bağlantılar ve notlar atılır. Aldıkların, anlattıklarınla birlikte okunur.',
+    accept: '.ics,.zip',
   },
   {
     src: 'ChatGPT',
@@ -68,13 +73,16 @@ export function Connect({
   source,
   save,
   sample,
+  drop,
   upgrade,
 }: {
   items: Item[];
-  pick: (s: Source | undefined) => void;
-  source?: Source;
+  pick: (s: Source | Kept | undefined) => void;
+  source?: Source | Kept;
   save: (n: Item[], name?: string) => void;
   sample: boolean;
+  /** Everything a calendar brought is taken back, with what was worked out from it. */
+  drop: () => void;
   /** Their plan has no files of other apps in it: where it says what does. */
   upgrade?: () => void;
 }) {
@@ -82,7 +90,8 @@ export function Connect({
     [selected, select] = useState<number[]>([]),
     [busy, wait] = useState(false),
     [error, fail] = useState(''),
-    [record, recording] = useState(false);
+    [record, recording] = useState(false),
+    [sure, ask] = useState(false);
   const token = useRef<HTMLInputElement>(null),
     recorder = useRef<MediaRecorder | null>(null),
     active = useRef(true),
@@ -108,7 +117,8 @@ export function Connect({
       const result = await get();
       if (!result.length) throw Error('Okunabilir bir kayıt bulunamadı.');
       set(result);
-      select(result.map((_, i) => i));
+      // What its name may say of them that is nobody's business is theirs to tick.
+      select(result.flatMap((d, i) => (d.shy ? [] : [i])));
     } catch (e) {
       fail(
         e instanceof Error && !(e instanceof SyntaxError)
@@ -171,7 +181,7 @@ export function Connect({
           batch.push({ ...d, text: summary });
         } else batch.push(d);
       }
-      if (active.current) save(records(source!, batch, items), batch.find((d) => d.self)?.title);
+      if (active.current) save(records(source as Source, batch, items), batch.find((d) => d.self)?.title);
     } catch (e) {
       fail(e instanceof Error ? e.message : 'Kayıt alınamadı.');
     } finally {
@@ -186,7 +196,9 @@ export function Connect({
         <button className="solid" onClick={upgrade}>Pro’da neler var</button>
       </div>
     );
-  if (!source || !def)
+  if (source === 'Uyku' || source === 'Konum') return <MeasuredFrom key={source} kind={source} back={() => pick(undefined)} />;
+  if (!source || !def) {
+    const has = measured();
     return (
       <div className="sheet">
         <h1>Kaynaklar</h1>
@@ -205,9 +217,21 @@ export function Connect({
             </button>
           );
         })}
+        {([['Uyku', Moon, 'Gecede kaç saat', has?.sleep], ['Konum', MapPin, 'Haftan nerede geçiyor', has?.place]] as const).map(([src, I, tag, on]) => (
+          <button key={src} className="rowItem" onClick={() => pick(src)}>
+            <I />
+            <span>
+              <strong>{src}</strong>
+              <small>{tag}. Yalnız bu tarayıcıda</small>
+            </span>
+            <small>{on ? 'Kullanılıyor' : 'Bağla'}</small>
+            <ChevronRight />
+          </button>
+        ))}
       </div>
     );
-  const Icon = def.icon;
+  }
+  const Icon = def.icon, brought = source === 'Takvim' ? items.filter((i) => i.src === 'Takvim' && i.external && !i.filled).length : 0;
   return (
     <div className="sheet">
       <button className="subtle" onClick={() => pick(undefined)}>
@@ -246,7 +270,7 @@ export function Connect({
             </button>
           </>
         )}
-        {source === 'Takvim' && (
+        {source === 'Takvim' && (nearby() || process.env.NEXT_PUBLIC_FORENOD_GOOGLE_ID) && (
           <>
             <label>
               Google OAuth istemci kimliği
@@ -291,7 +315,7 @@ export function Connect({
             Dosya seç
             <input
               type="file"
-              multiple={source === 'LinkedIn' || source === 'Dosyalar'}
+              multiple={source === 'LinkedIn' || source === 'Dosyalar' || source === 'Takvim'}
               accept={def.accept}
               onChange={(e) => {
                 const files = Array.from(e.target.files || []);
@@ -300,7 +324,7 @@ export function Connect({
                   void load(async () => {
                     if (files.length > 15) throw Error('Bir defada en çok 15 dosya seç.');
                     const all: Draft[] = [];
-                    for (const file of files) all.push(...(await parseFile(source, file)));
+                    for (const file of files) all.push(...(await parseFile(source as Source, file)));
                     return all.slice(0, 250);
                   });
               }}
@@ -320,10 +344,11 @@ export function Connect({
         {drafts.length > 0 && !record && (
           <>
             <p>
-              En çok 250 kayıt gösterilir. Her metnin ilk 16.000 karakteri alınır.{' '}
               {source === 'Takvim'
-                ? 'Takvimden etkinlik adı, tarihi, yeri ve adı görünen katılımcılar eklenir.'
-                : ''}{' '}
+                ? drafts.some((d) => d.shy)
+                  ? 'Yalnız işaretli olanlar alınır. Sağlık, inanç, siyaset ya da hukukla ilgili görünenleri işaretlemedim, istersen sen işaretle.'
+                  : 'Yalnız işaretli olanlar alınır.'
+                : 'En çok 250 kayıt gösterilir. Her metnin ilk 16.000 karakteri alınır.'}{' '}
               {drafts.some((d) => d.self) ? 'Profil satırını seçersen haritadaki adın da güncellenir.' : ''}
             </p>
             {drafts.length > 1 && (
@@ -348,7 +373,11 @@ export function Connect({
                     <span>
                       {d.kind && <small className="warm">{d.self ? 'Profil adı' : kinds[d.kind]}</small>}
                       {d.title}
-                      <small>{d.place || d.text.slice(0, 90)}</small>
+                      <small>
+                        {source === 'Takvim' && d.at
+                          ? new Date(d.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (d.text === 'Takvim kaydı' ? '' : ' · ' + d.text)
+                          : d.place || d.text.slice(0, 90)}
+                      </small>
                       {!!d.people?.length && <small>{d.people.slice(0, 50).join(', ')}</small>}
                     </span>
                   </label>
@@ -366,6 +395,12 @@ export function Connect({
           </>
         )}
       </fieldset>
+      {brought > 0 && !drafts.length && (
+        <button className="subtle" onClick={() => (sure ? (ask(false), drop()) : ask(true))}>
+          <Trash2 />
+          {sure ? 'Emin misin? Bir daha bas, hepsi silinsin' : `Takvimden gelen ${brought} kaydı sil`}
+        </button>
+      )}
     </div>
   );
 }

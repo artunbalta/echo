@@ -16,6 +16,7 @@ export const SAY: Record<string, [string, string][]> = {
   cikarildi: [['İşten çıkarıldın. Eşyanı bir kutuya koyup öğleden önce eve döndün.', 'Bir ay sonra günlerin yine bir düzeni vardı, iki görüşmeye gittin. İşini kaybedenlerin çoğu yeniden iş buluyor.']],
   buldu: [['Aradılar, işi aldın. Telefonu kapatınca odada iki tur attın.', 'Sabahların erken başlıyor, akşam eve yorgun ama rahat dönüyorsun.']],
   terfi: [['Müdürün seni çağırdı, bundan sonra bir basamak yukarıdasın.', 'Toplantıların arttı, kendi işine ancak öğleden sonra oturuyorsun.']],
+  mudur: [['Yöneticin başka bir bölüme geçti, öğleden sonra yenisi gelip herkesle tek tek tanıştı.', 'Yeni yöneticin toplantıları sabaha aldı, ne istediğini üçüncü haftada anladın.']],
   kapandi: [['Kendi işini kapattın, tabelayı kendin indirdin.', 'Borçları bir listeye yazdın. Birkaç hafta sonra eski bir müşterin sana iş sordu.']],
   okul: [['Yeni bir kursa başladın, ilk derste en arkada oturdun.', 'Haftanın iki akşamı artık orada geçiyor, not defterin yarıya geldi.']],
   ara: [['Okula ara verdin, dolabını boşaltıp kampüsten çıktın.', 'Bir süre sonra günlerin yavaşladı. Ara verenlerin bir kısmı geri dönüyor, kapın açık.']],
@@ -35,6 +36,8 @@ export const SAY: Record<string, [string, string][]> = {
   rakip: [['Senin yaptığını yapan biri daha çıktı, tanıtımını iki kez izledin.', 'Üç müşterin onu sordu, ikisi sende kaldı.']],
   kural: [['Yabancılar için bir kural değişti, haberi görünce belgelerini çıkarıp baktın.', 'Bir danışmana sordun, iki yeni belgeyle iş çözüldü.']],
   durgun: [['Haberlerde ekonomi durgunlaştı dendi, işe alımlar her yerde yavaşladı.', 'Büyük harcamaları ertelediniz, çevrende iki kişi iş aramaya başladı.']],
+  kur: [['Bir sabah dolar ve euro fırladı, herkes telefonundan kura baktı.', 'Yurt dışından alacağın bir şeyi erteledin, markette birkaç etiket değişti.'], ['Kur birkaç günde sıçradı, haberlerde başka bir şey konuşulmadı.', 'Ay sonunda hesabı baştan yaptın, bir harcamayı sonraya bıraktın.']],
+  deprem: [['Gece güçlü bir deprem oldu, herkesle birlikte dışarı çıktın, bina ayakta kaldı.', 'Birkaç gece bir arkadaşında kaldın, çantan kapının yanında durdu. Haftalar geçtikçe günlerin eski haline döndü.']],
 };
 /** Somebody met: that hour, where it stays at that, and where it does not. */
 export const MEET: [string, string, string][] = [

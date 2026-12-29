@@ -32,7 +32,7 @@ export async function reading(type: Reading, body: any, ask: Ask): Promise<objec
     if (type === 'dogru') { const rows = words(body.rows, 140, 400), f = body.fresh as { rows?: unknown; said?: unknown } | undefined, whole = (x: unknown, most: number) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n) && n > 0 && n <= most) : []); return rows.length ? readStraight(text, rows, words(body.lines, 180, 260), words(body.apart, 40, 180), ask, words(body.days, 30, 300), f && typeof f === 'object' ? { rows: whole(f.rows, rows.length), said: whole(f.said, 5000) } : undefined) : null; }
     const today = String(body.today ?? '').slice(0, 40), open = words(body.open, 30, 420);
     if (type === 'yol') return readHinges(text, today, new Date(), open, ask, words(body.stand, 3, 200), words(body.asked, 60, 200));
-    if (type === 'gun') return readDays(text, today, open, words(body.may, 40, 20), words(body.names, 40, 60), ask);
+    if (type === 'gun') return readDays(text, today, open, words(body.may, 40, 20), words(body.names, 40, 60), ask, words(body.close, 60, 12));
     return open.length ? readLife(text, today, open, ask) : null;
   }
   // Asked of all of it, and answered with their own sentences (C175).

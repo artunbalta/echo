@@ -1,0 +1,223 @@
+{
+ "evlenmek:0-ayri": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "is-arayan:19-3": {
+  "p": 0.74,
+  "yol": "a",
+  "of": "Önümüzdeki aylarda bir iş bulur musun? | Aradığın işi buldun ve çalışmaya başladın. | Henüz iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "is-arayan:25-3": {
+  "p": 0.7,
+  "yol": "a",
+  "of": "Önümüzdeki aylarda bir iş bulur musun? | Aradığın işi buldun ve çalışmaya başladın. | İş bulamadın, başvurmaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "evlenmek:50-birlikte": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "is-arayan:31-12": {
+  "p": 0.35,
+  "yol": "a",
+  "of": "Önümüzdeki on bir ayda bir iş bulur musun? | Uzun bir arayıştan sonra yeni bir işe başladın. | İş aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "evlenmek:1-20-ayri": {
+  "p": 0.030000000000000027,
+  "yol": "b",
+  "of": "Önümüzdeki bir yıl içinde evlenir misin? | Bu yıl evlenmedin. | Bu yıl evlendin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "is-arayan:19-0": {
+  "p": 0.83,
+  "yol": "a",
+  "of": "Bir iş bulur musun? | Bir iş buldun ve çalışmaya başladın. | Henüz bir iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "is-arayan:25-0": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Önümüzdeki aylarda bir iş bulur musun? | Aradığın işi buldun ve çalışmaya başladın. | Henüz bir iş bulamadın, aramaya devam ediyorsun.",
+  "uc": 1,
+  "kim": "baska"
+ },
+ "evlenmek:50-ayri": {
+  "p": 0.1,
+  "yol": "a",
+  "of": "Önümüzdeki bir yıl içinde evlenir misin? | Evlendin. | Bu yıl evlenmedin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "evlenmek:21-49-ayri": {
+  "p": 0.06999999999999995,
+  "yol": "b",
+  "of": "Bu bir yıl içinde evlenir misin? | Bu yıl evlenmedin, bekâr hayatın sürdü. | Bu yıl evlendin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:50-okumuyor": {
+  "p": 0.2,
+  "yol": "a",
+  "of": "Üniversiteye başlar mısın? | Üniversitede derslere başladın. | Güz geldi, üniversiteye başlamadın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:90-99-okuyor": {
+  "p": 0.93,
+  "yol": "a",
+  "of": "On bir ay sonra hâlâ üniversitede okuyor olacak mısın? | Üniversitede okumayı sürdürüyorsun. | Üniversitede okumaya ara verdin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "evlenmek:90-99-ayri": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:100-okuyor": {
+  "p": 0.94,
+  "yol": "a",
+  "of": "On bir ay sonra hâlâ üniversitede okuyor olur musun? | Üniversitede okumayı sürdürüyorsun. | Üniversiteye ara verdin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:21-49-okumuyor": {
+  "p": 0.12,
+  "yol": "a",
+  "of": "Üniversiteye başlar mısın? | Üniversitede derslere başladın. | Bu dönem üniversiteye başlamadın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "okulda:51-89-okumuyor": {
+  "p": 0.3,
+  "yol": "a",
+  "of": "Üniversiteye başlar mısın? | Üniversiteye başladın. | Bu güz üniversiteye başlamadın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "calisiyor:90-100-issiz": {
+  "p": 0.4,
+  "yol": "a",
+  "of": "On bir ay sonra bir işte çalışıyor olur musun? | Bir işe girdin, artık çalışıyorsun. | Henüz bir işe girmedin, günlerin çoğu evde geçiyor.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "calisiyor:51-89-iste": {
+  "p": 0.82,
+  "yol": "a",
+  "of": "On bir ay sonra bir işte çalışıyor olacak mısın? | Hâlâ bir işte çalışıyorsun. | Şu an bir işte çalışmıyorsun.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "hamile:0": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 0
+ },
+ "calisiyor:90-100-iste": {
+  "p": 0.86,
+  "yol": "a",
+  "of": "On bir ay sonra bir işte çalışıyor olur musun? | Bir işte çalışmayı sürdürüyorsun. | Şu sıralar bir işte çalışmıyorsun.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:0-3": {
+  "p": 0.62,
+  "yol": "a",
+  "of": "On bir ay sonra hâlâ aynı işyerinde misin? | Aynı işyerinde çalışmayı sürdürdün. | İşinden ayrılıp başka bir işyerinde başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:0-4": {
+  "p": 0.6,
+  "yol": "b",
+  "of": "Bu işyerinde kalır mısın? | Bu işyerinden ayrılıp başka bir işe başladın. | Sevmesen de aynı işyerinde kaldın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:12-1": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "Önümüzdeki on bir ay bu işyerinde kalır mısın? | Aynı işyerinde çalışmayı sürdürdün. | O işyerinden ayrıldın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:48-3": {
+  "p": 0.8,
+  "yol": "a",
+  "of": "On bir ay sonra hâlâ aynı işyerinde misin? | Aynı işyerinde çalışmayı sürdürdün. | İşyerinden ayrılıp yeni bir işe başladın.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "isyeri:48-1": {
+  "p": 0.82,
+  "yol": "a",
+  "of": "Önümüzdeki on bir ayda bu işyerinde kalır mısın? | Aynı işyerinde çalışmayı sürdürdün. | İşyerinden ayrılıp yeni bir işe geçtin.",
+  "uc": 1,
+  "kim": "ben"
+ },
+ "birlikte:sevgili-72-iyi": {
+  "p": 0.95,
+  "yol": "a",
+  "of": "Bir yıl sonra sevgilinle hâlâ birlikte olur musunuz? | Sevgilinle hâlâ birliktesin, aynı evde yaşıyorsunuz. | Sevgilinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "hamile:51-100": {
+  "p": null,
+  "yol": "",
+  "of": "",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:sevgili-24-iyi": {
+  "p": 0.91,
+  "yol": "a",
+  "of": "Bir yıl sonra sevgilinle hâlâ birlikte misiniz? | Sevgilinle hâlâ birliktesiniz, aynı evde yaşıyorsunuz. | Sevgilinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:evli-0-iyi": {
+  "p": 0.94,
+  "yol": "a",
+  "of": "Eşinle bir yıl sonra hâlâ birlikte olacak mısınız? | Eşinle birliktesin, evliliğiniz sürüyor. | Eşinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:evli-0-kotu": {
+  "p": 0.87,
+  "yol": "a",
+  "of": "Bir yıl sonra eşinle hâlâ birlikte olur musunuz? | Eşinle hâlâ birliktesin, evliliğiniz sürüyor. | Eşinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:evli-72-kotu": {
+  "p": 0.85,
+  "yol": "a",
+  "of": "Bir yıl sonra eşinle hâlâ birlikte olur musun? | Eşinle birlikteliğin sürüyor. | Eşinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "kismet"
+ },
+ "birlikte:evli-24-iyi": {
+  "p": 0.94,
+  "yol": "a",
+  "of": "Bir yıl sonra eşinle hâlâ birlikte misiniz? | Eşinle birlikteliğiniz sürüyor. | Eşinle yollarınız ayrıldı.",
+  "uc": 1,
+  "kim": "ben"
+ }
+}

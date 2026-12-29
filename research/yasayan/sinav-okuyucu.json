@@ -1,0 +1,40 @@
+{
+ "a": -0.39,
+ "s": 1.093,
+ "dene": {
+  "grup": 23,
+  "eski": 17.2,
+  "yeni": 13.1,
+  "egriyle": 10.7,
+  "egilim_eski": 13.8,
+  "egilim_yeni": 10.0,
+  "kazanc": [
+   -5.0,
+   12.0
+  ]
+ },
+ "yeni": {
+  "grup": 26,
+  "eski": 10.9,
+  "yeni": 9.8,
+  "egriyle": 12.6,
+  "egilim_eski": 1.2,
+  "egilim_yeni": -3.8,
+  "kazanc": [
+   -1.2,
+   3.4
+  ]
+ },
+ "ikisi": {
+  "grup": 49,
+  "eski": 13.9,
+  "yeni": 11.4,
+  "egriyle": 11.7,
+  "egilim_eski": 7.1,
+  "egilim_yeni": 2.7,
+  "kazanc": [
+   -2.0,
+   6.5
+  ]
+ }
+}

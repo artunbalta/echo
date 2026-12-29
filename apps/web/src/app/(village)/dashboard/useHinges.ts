@@ -4,6 +4,7 @@ import { asked, raised, standing } from './asks';
 import type { Profile } from './memory';
 import { askReader, nearby, reads } from './nearby';
 import { whoOf } from './lived';
+import { keyOf, mayOf } from './people';
 import { may } from './rates';
 import { heldOf, plan } from './worlds';
 
@@ -33,7 +34,7 @@ export function useHinges(p: Profile, on: boolean, busy: boolean, latest: () => 
       fail('');
       // What their days are made of comes last: the worlds stand by then, and until it is there they are told in plainer words. Where it does not come through nothing is missing, and it is tried again another day.
       const at2 = latest(), p2 = plan(at2, Date.now()), k = 'gun' + new Date().toDateString(); if (!p2 || !at2.hinges || !unkitted(at2, Date.now()) || (tries.current.get(k) ?? 0) > 1) return; tries.current.set(k, (tries.current.get(k) ?? 0) + 1);
-      try { const kit = await ask<Omit<Kit, 'at' | 'of'>>('gun', { text: text.text, today: day, open: lines(at2.hinges.list), may: may(whoOf(p2)).map((x) => x.id), names: p2.pals.map((x) => x.name) }); if (ctl.signal.aborted) return; const last = latest(); if (last.hinges) keep({ ...last, hinges: { ...last.hinges, kit: { ...kit, at: Date.now(), of: lifeMark(last.hinges.ground) } } }); } catch { /* told in plainer words */ }
+      try { const kit = await ask<Omit<Kit, 'at' | 'of'>>('gun', { text: text.text, today: day, open: lines(at2.hinges.list), may: may(whoOf(p2)).map((x) => x.id), close: mayOf(p2.ground, p2.hinges).map((c) => keyOf(c.x.name, c.d.id)).slice(0, 12), names: p2.pals.map((x) => x.name) }); if (ctl.signal.aborted) return; const last = latest(); if (last.hinges) keep({ ...last, hinges: { ...last.hinges, kit: { ...kit, at: Date.now(), of: lifeMark(last.hinges.ground) } } }); } catch { /* told in plainer words */ }
     }
     return () => { clearTimeout(wait); ctl.abort(); };
   }, [due, told, month, n]); // eslint-disable-line react-hooks/exhaustive-deps

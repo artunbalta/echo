@@ -80,7 +80,8 @@ test('Turkish CV sections are categorized and auto-linked independent of import 
   }
 });
 
-test('iCalendar retains a single event with person and place and omits cancelled events', async () => {
+test('iCalendar gives an entry and its time, nobody and no place of it, and knows what was called off', async () => {
+  const soon = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10).replaceAll('-', '');
   const file = new File(
     [
       [
@@ -89,7 +90,7 @@ test('iCalendar retains a single event with person and place and omits cancelled
         'BEGIN:VEVENT',
         'UID:one',
         'SUMMARY:Sunum',
-        'DTSTART:20261231T080000Z',
+        'DTSTART:' + soon + 'T080000Z',
         'LOCATION:Bilkent',
         'ATTENDEE;CN=Ece:mailto:test@example.com',
         'END:VEVENT',
@@ -97,25 +98,17 @@ test('iCalendar retains a single event with person and place and omits cancelled
         'UID:two',
         'STATUS:CANCELLED',
         'SUMMARY:Cancelled',
-        'DTSTART:20261231T120000Z',
+        'DTSTART:' + soon + 'T120000Z',
         'END:VEVENT',
         'END:VCALENDAR',
       ].join('\r\n'),
     ],
     'test.ics',
   );
+  // Nobody who was asked to it and no place comes with it (C181); what was called off is known as that.
   const p = await upload(file, 'Takvim', await upload(file, 'Takvim'));
-  assert.equal(p.items.length, 3);
-  assert.deepEqual(
-    neighbors(
-      p,
-      p.items.find((n) => n.kind === 'events')!,
-    )
-      .map((i) => i.title)
-      .sort(),
-    ['Ben', 'Bilkent', 'Ece'],
-  );
-  assert.doesNotMatch(JSON.stringify(p), /@example.com|Cancelled/);
+  assert.deepEqual(p.items.map((n) => [n.title, n.state]), [['Cancelled', 'olmadi'], ['Sunum', undefined]]);
+  assert.doesNotMatch(JSON.stringify(p), /@example.com|Bilkent|Ece/);
 });
 
 test('ChatGPT import follows the active branch and keeps only user text', async () => {
