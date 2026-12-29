@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   if (!earOn()) return answer({ error: 'kapali' }, 503);
   const db = back(), p = db && (await whoIs(req, db));
   if (!db || !p) return answer({ error: 'giris' }, 401);
+  if (!p.yes) return answer({ error: 'evet' }, 403);
   const key = hidden(p.id);
   if (!sound) {
     const body = (await req.json().catch(() => null)) as { op?: unknown; kisa?: unknown } | null;

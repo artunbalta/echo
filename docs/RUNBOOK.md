@@ -10,7 +10,7 @@ The site, the API and the MCP server are one Node program (`apps/web`), and the 
 
 - [ ] Buy the domain. The code assumes `forenod.com`, `api.forenod.com` for the program on people's computers, and `mcp.forenod.com` for other agents.
 - [ ] Take the name `forenod` on npm and as a GitHub organisation. Both were free on 19 December 2026.
-- [ ] Company, ICO fee, and a lawyer for the two legal pages and [DPIA.md](DPIA.md). The pages say "draft" at the bottom until `LEGAL.draft` in `apps/web/src/lib/legal.ts` is set to `false`.
+- [ ] ICO fee, and a lawyer for the two legal pages and [DPIA.md](DPIA.md). The pages say "draft" at the bottom, and nothing is sold for a desk on the live site, until `LEGAL_NAME` and `LEGAL_ADDRESS` are both set.
 - [ ] Start the Stripe account early: its check of Managed Payments takes time.
 
 ## 2. Keys
@@ -34,6 +34,7 @@ Only the first five are needed to open the doors. Each of the others switches on
 | `FORENOD_INVITE_ONLY` | `1`: a new account needs a code from you (section 8) | Anybody can make an account |
 | `ADMIN_EMAILS` | Who may see `/app/health`, let people in, and gets the alarm letters | Nobody |
 | `SUPPORT_EMAIL` | The address on the site | `info@echovirtualworld.com`, for now |
+| `LEGAL_NAME`, `LEGAL_ADDRESS` | Who runs Forenod and where a letter reaches them, for the terms and the privacy page. Any address where documents can be served; never in this repository, which is public | The two pages say they are a draft, and a desk sells nothing on the live site |
 | `MCP_URL` | `https://mcp.forenod.com/mcp`, the address in the plugin. Point that name at the same program | The site's address with `/mcp` |
 | `FORENOD_HOLD` | `1` stops every automatic answer for everybody, in an emergency | Nothing is stopped |
 
@@ -122,7 +123,7 @@ One key and nothing else: `STRIPE_SECRET_KEY` on the site. No webhook, no databa
 
 1. In a Stripe sandbox, switch on Managed Payments and take its `sk_test_…` key. It works only where the site is not in production (`npm run dev`).
 2. Buy Pro with `4242 4242 4242 4242`, go over to Ultra, end it, and delete the account; look at each in Stripe. Done on 29 December 2026 (C188).
-3. In the live account, switch on Managed Payments, set the `sk_live_…` key on Vercel for Production and deploy again. The buttons are there at once.
+3. In the live account, switch on Managed Payments. On Vercel, for Production, set `LEGAL_NAME`, `LEGAL_ADDRESS` and the `sk_live_…` key, and deploy again. The buttons are there at once.
 4. Write to those who asked to be told (`forenod_asked` on the account).
 
 To stop selling, take the key away. Whoever pays keeps their plan as long as no key is there to ask with, and Stripe goes on taking their money: end the subscriptions in Stripe first.

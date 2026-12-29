@@ -917,6 +917,11 @@
 .forenodDesk .modal h2 {
   margin-bottom: 14px;
 }
+.forenodDesk .yours a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .forenodDesk .cross {
   position: absolute;
   right: 12px;

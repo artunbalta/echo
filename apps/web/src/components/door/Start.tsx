@@ -31,7 +31,7 @@ export default function Start({ lang, way, token, invite }: { lang: Lang; way: W
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); if (busy) return;
     const f = new FormData(e.currentTarget), of = (k: string) => String(f.get(k) ?? '');
-    const body = way === 'up' ? { op: 'kayit', name: of('name'), mail: of('mail'), password: of('password'), davet: invite?.code } : way === 'in' ? { op: 'gir', mail: of('mail'), password: of('password') } : way === 'lost' ? { op: 'unuttum', mail: of('mail') } : { op: 'yenile', token, password: of('password') };
+    const body = way === 'up' ? { op: 'kayit', name: of('name'), mail: of('mail'), password: of('password'), davet: invite?.code, yes: of('yes') === 'on' } : way === 'in' ? { op: 'gir', mail: of('mail'), password: of('password') } : way === 'lost' ? { op: 'unuttum', mail: of('mail') } : { op: 'yenile', token, password: of('password') };
     work(true); setBad('');
     try {
       const r = await fetch('/api/masa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), data = (await r.json().catch(() => ({}))) as { error?: string };
@@ -55,6 +55,7 @@ export default function Start({ lang, way, token, invite }: { lang: Lang; way: W
         {way === 'up' && <label className={p.field}><span>{t('Your name', 'Adın')}</span><input name="name" required maxLength={48} autoComplete="name" autoFocus /></label>}
         {way !== 'new' && <label className={p.field}><span>{t('Your email', 'E-postan')}</span><input name="mail" type="email" required autoComplete={way === 'up' ? 'email' : 'username'} autoFocus={way !== 'up'} /></label>}
         {way !== 'lost' && <label className={p.field}><span>{way === 'new' ? t('New password', 'Yeni şifren') : t('Password', 'Şifre')}{way !== 'in' && <small> · {t('at least 8 characters', 'en az 8 karakter')}</small>}</span><input name="password" type="password" required minLength={way === 'in' ? 1 : 8} autoComplete={way === 'in' ? 'current-password' : 'new-password'} /></label>}
+        {way === 'up' && <label className={p.yes}><input name="yes" type="checkbox" required /><span>{t('I am 18 or over. What I tell may hold my health, beliefs, politics or love life; I agree that it is kept and read by AI for my desk.', '18 yaşından büyüğüm. Anlattıklarımda sağlığım, inancım, siyasi görüşüm ya da aşk hayatım olabilir; bunların saklanmasına ve masam için yapay zekâ tarafından okunmasına evet diyorum.')}</span></label>}
         {bad && <p role="alert" className={p.bad}>{bad}</p>}
         <button className="btn" disabled={busy}>
           {busy ? t('One moment…', 'Bir saniye…') : way === 'up' ? t('Start telling', 'Anlatmaya başla') : way === 'in' ? t('Sign in', 'Giriş yap') : way === 'lost' ? t('Send me a link', 'Bağlantı gönder') : t('Save and go in', 'Kaydet ve gir')} <Right />
@@ -64,7 +65,7 @@ export default function Start({ lang, way, token, invite }: { lang: Lang; way: W
         {way === 'up' ? <Link className="link" href={at('in')}>{t('I have an account', 'Hesabım var')}</Link> : <Link className="link" href={at('up')}>{t('I’m new here', 'Yeniyim')}</Link>}
         {way === 'in' && <Link className="link" href={at('lost')}>{t('I forgot my password', 'Şifremi unuttum')}</Link>}
       </div>
-      {way === 'up' && <p className="note" style={{ marginTop: 18 }}>{!invite && t(`Your first ${DESK.free.credits} tellings are free. `, `İlk ${DESK.free.credits} anlatışın ücretsiz. `)}{t('What you tell is kept in your account and sent to an AI service to be understood. You can take it all with you or delete it, any time. ', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. İstediğin an hepsini alabilir ya da silebilirsin. ')}<a href="/privacy">{t('Privacy', 'Gizlilik')}</a>{' · '}<a href="/terms">{t('Terms', 'Koşullar')}</a></p>}
+      {way === 'up' && <p className="note" style={{ marginTop: 18 }}>{!invite && t(`Your first ${DESK.free.credits} tellings are free. `, `İlk ${DESK.free.credits} anlatışın ücretsiz. `)}{t('What you tell is kept in your account and sent to an AI service to be understood. You can take it all with you or delete it, any time. ', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir. İstediğin an hepsini alabilir ya da silebilirsin. ')}{t('By starting you accept the ', 'Başlayınca ')}<a href="/terms">{t('terms', 'koşulları')}</a>{t('. How your data is kept: ', ' kabul etmiş olursun. Verinin nasıl saklandığı: ')}<a href="/privacy">{t('privacy', 'gizlilik')}</a>.</p>}
     </div>
   );
 }

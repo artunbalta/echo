@@ -1,6 +1,7 @@
 import 'server-only';
 import { deskTillFor, type DeskPaid, type DeskTill, type DeskTongue } from '@forenod/api/desk.ts';
 import type { Back, Person } from './back';
+import { draft } from '../legal';
 import { BUY, DESK, type Buy } from './plans';
 
 /** WHO HAS PAID (C154). What Stripe says of somebody is kept beside their plan, and asked again once a day, or when what was paid for is over. */
@@ -8,7 +9,7 @@ export type Paid = DeskPaid & { /** When Stripe was last asked. */ seen: number 
 const DAY = 86_400_000;
 const key = () => process.env.STRIPE_SECRET_KEY ?? '';
 /** A trial key takes no money, so on the live site it sells nothing: anybody could have Pro there with Stripe's trial card. */
-export const sells = (k = key(), production = process.env.NODE_ENV === 'production') => /^(sk|rk)_live_\w/.test(k) || (!production && /^(sk|rk)_test_\w/.test(k));
+export const sells = (k = key(), production = process.env.NODE_ENV === 'production', /** Nobody's name and address on the site: nothing is sold there (C189). */ nobody = draft()) => (/^(sk|rk)_live_\w/.test(k) && !(production && nobody)) || (!production && /^(sk|rk)_test_\w/.test(k));
 export const till = (): DeskTill => deskTillFor(key(), { pro: DESK.pro.month, ultra: DESK.ultra.month });
 const bought = (p: Person) => (BUY as readonly string[]).includes(p.plan);
 

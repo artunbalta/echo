@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { here } from '@/server/lang';
 import { site } from '@/server/api';
 import { Paper } from '@/components/Site';
-import { LEGAL, legalDay } from '@/lib/legal';
-import { DESK } from '@/lib/desk/plans';
+import { draft, legalDay, owner } from '@/lib/legal';
+import { DESK, dollars } from '@/lib/desk/plans';
 import p from '@/components/Paper.module.css';
 import s from '@/components/check/Check.module.css';
 
@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Page() {
   const [{ lang, t }, env] = [await here(), await site()];
-  const mail = <a href={`mailto:${env.support}`}>{env.support}</a>;
+  const mail = <a href={`mailto:${env.support}`}>{env.support}</a>,
+    { name, address } = owner();
   return (
     <Paper on="/terms">
       <div className={p.main}>
@@ -29,8 +30,8 @@ export default async function Page() {
           <h2>{t('Your desk', 'Masan')}</h2>
           <p>
             {t(
-              'You tell, and it writes your people, your calendar and your goals, and lives the months ahead of you in the ways they might go. It can mishear you and it can be wrong. Don’t take it for advice about your health, your money or the law, and don’t let it be the reason for a decision you can’t take back.',
-              'Sen anlatırsın; o insanlarını, takvimini ve hedeflerini yazar, önündeki ayları gidebilecekleri yollardan yaşar. Seni yanlış duyabilir, yanılabilir. Onu sağlık, para ya da hukuk tavsiyesi sayma; geri alamayacağın bir kararın sebebi yapma.',
+              'You tell, and an AI writes your people, your calendar and your goals, and lives the months ahead of you in the ways they might go. It can mishear you and it can be wrong. Don’t take it for advice about your health, your money or the law, and don’t let it be the reason for a decision you can’t take back.',
+              'Sen anlatırsın; bir yapay zekâ insanlarını, takvimini ve hedeflerini yazar, önündeki ayları gidebilecekleri yollardan yaşar. Seni yanlış duyabilir, yanılabilir. Onu sağlık, para ya da hukuk tavsiyesi sayma; geri alamayacağın bir kararın sebebi yapma.',
             )}
           </p>
           <p>
@@ -126,12 +127,49 @@ export default async function Page() {
             </li>
           </ul>
 
-          <h2>{t('Paying', 'Ödeme')}</h2>
+          <h2 id="paying">{t('Paying for your desk', 'Masan için ödeme')}</h2>
           <ul>
             <li>
-              {t('Free stays free. ', 'Ücretsiz plan ücretsiz kalır. ')}
-              <Link href="/pricing">{t('The prices', 'Fiyatlar')}</Link>
-              {t(' are in US dollars. Tax is in the price of Pro and Ultra for a desk of your own; the plans for coding agents are before tax.', ' ABD doları cinsindendir. Kişisel masanın Pro ve Ultra fiyatına vergi dahildir; kodlama ajanlarının planlarına değildir.')}
+              {t(
+                `Free is your first ${DESK.free.credits} tellings, without a card. Pro is ${dollars(DESK.pro.month)} a month and Ultra ${dollars(DESK.ultra.month)}, tax included. `,
+                `Ücretsiz plan ilk ${DESK.free.credits} anlatışındır, kart istemez. Pro ayda ${dollars(DESK.pro.month)}, Ultra ${dollars(DESK.ultra.month)}; vergi içindedir. `,
+              )}
+              {t('What each one holds: ', 'Hangisinde ne var: ')}
+              <Link href="/pricing">{t('the prices', 'fiyatlar')}</Link>.
+            </li>
+            <li>
+              {t(
+                'Stripe sells it to you, under the name Onelink, and takes care of the payment and the tax. The receipt comes from Onelink, and on your statement you see LINK.COM* and our name. Stripe may show the price in your own currency, at its own rate.',
+                'Satışı Stripe, Onelink adıyla yapar; ödemeyi ve vergiyi o yürütür. Fişin Onelink’ten gelir, hesap özetinde LINK.COM* ve bizim adımız yazar. Stripe fiyatı kendi kuruyla, senin para biriminde gösterebilir.',
+              )}
+            </li>
+            <li>
+              {t(
+                `A plan renews every month until you end it: Settings, “End the subscription”, and yes on Stripe’s page. You keep what you paid for to its last day. Then you are on Free, and nothing you told is deleted.`,
+                `Plan, sen bitirene kadar her ay yenilenir: Ayarlar, “Aboneliği bitir”, sonra Stripe’ın sayfasında onay. Ödediğin sürenin son gününe kadar kullanırsın. Sonra ücretsiz plana geçersin; anlattığın hiçbir şey silinmez.`,
+              )}
+            </li>
+            <li>
+              {t(
+                'Changed your mind in the first 14 days? Write to us and you get all of it back, also if you have used it.',
+                'İlk 14 günde fikrin mi değişti? Bize yaz, kullanmış olsan da hepsini geri verelim.',
+              )}
+            </li>
+            <li>
+              {t(
+                `It reads so many tellings a month: ${DESK.pro.credits} on Pro, ${DESK.ultra.credits!.toLocaleString('en-US')} on Ultra. What you say past that is kept, and read when the month is new. If you delete your account the plan ends with it, at once.`,
+                `Ayda belli sayıda anlatış okur: Pro’da ${DESK.pro.credits}, Ultra’da ${DESK.ultra.credits!.toLocaleString('tr-TR')}. Üstüne söylediklerin saklanır, yeni ay gelince okunur. Hesabını silersen planın da o an biter.`,
+              )}
+            </li>
+          </ul>
+
+          <h2>{t('Paying for a coding agent', 'Kodlama ajanı için ödeme')}</h2>
+          <ul>
+            <li>
+              {t(
+                'Free stays free. These prices are in US dollars, before tax.',
+                'Ücretsiz plan ücretsiz kalır. Bu fiyatlar ABD dolarıdır, vergi hariçtir.',
+              )}
             </li>
             <li>
               {t(
@@ -147,8 +185,8 @@ export default async function Page() {
             </li>
             <li>
               {t(
-                'Stripe sells the paid plans, takes the payment and handles the tax. A plan renews until you cancel, and you can cancel in two presses.',
-                'Ücretli planları Stripe satar, ödemeyi ve vergiyi o yürütür. Plan sen iptal edene kadar yenilenir; iptal iki basıştır.',
+                'A plan renews until you cancel, and you can cancel in two presses.',
+                'Plan sen iptal edene kadar yenilenir; iptal iki basıştır.',
               )}
             </li>
             <li>
@@ -159,14 +197,8 @@ export default async function Page() {
             </li>
             <li>
               {t(
-                `A desk of your own reads so many tellings a month: ${DESK.pro.credits} on Pro, ${DESK.ultra.credits!.toLocaleString('en-US')} on Ultra. What you say past that is kept, and read when the month is new. If you delete your account the plan ends with it, at once.`,
-                `Kişisel masan ayda belli sayıda anlatış okur: Pro’da ${DESK.pro.credits}, Ultra’da ${DESK.ultra.credits!.toLocaleString('tr-TR')}. Üstüne söylediklerin saklanır, yeni ay gelince okunur. Hesabını silersen planın da o an biter.`,
-              )}
-            </li>
-            <li>
-              {t(
-                'Changed your mind in the first 14 days? Write to us and we give it back.',
-                'İlk 14 günde fikrin mi değişti? Bize yaz, geri verelim.',
+                'The first 14 days hold here too: write to us and you get it back.',
+                'İlk 14 gün burada da geçerli: bize yaz, geri al.',
               )}
             </li>
           </ul>
@@ -199,14 +231,23 @@ export default async function Page() {
             )}
             {mail}.
           </p>
-          {LEGAL.draft && (
-            <p className={s.draft}>
-              {t(
-                `A draft of ${legalDay(lang)}. A lawyer has not read it yet, and the company it speaks for is not formed yet.`,
-                `${legalDay(lang)} tarihli taslak. Henüz bir avukat okumadı ve adına konuştuğu şirket henüz kurulmadı.`,
-              )}
-            </p>
-          )}
+
+          <h2 id="who">{t('Who runs it', 'Kim işletiyor')}</h2>
+          <p>
+            {name && t(`${name}, trading as Forenod`, `${name}, Forenod adıyla`)}
+            {address && `, ${address}`}
+            {(name || address) && '. '}
+            {t('Write to ', 'Bize yaz: ')}
+            {mail}.
+          </p>
+          <p className={draft() ? s.draft : undefined}>
+            {draft()
+              ? t(
+                  'A draft: the name and address of whoever runs Forenod are not written here yet, and until they are nothing is sold.',
+                  'Taslak: Forenod’u işletenin adı ve adresi henüz burada yazmıyor. Yazılana kadar bir şey satılmaz.',
+                )
+              : t(`In force since ${legalDay(lang)}.`, `${legalDay(lang)} tarihinden beri geçerli.`)}
+          </p>
         </div>
       </div>
     </Paper>

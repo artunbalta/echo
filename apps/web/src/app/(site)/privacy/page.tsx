@@ -5,7 +5,8 @@ import { site } from '@/server/api';
 import { me, Paper } from '@/components/Site';
 import { readerOn } from '@/lib/desk/cloud';
 import { earOn } from '@/lib/desk/hearing';
-import { LEGAL, legalDay } from '@/lib/legal';
+import { draft, legalDay, owner } from '@/lib/legal';
+import { sells } from '@/lib/desk/paid';
 import Blackout from '@/components/check/Blackout';
 import p from '@/components/Paper.module.css';
 import s from '@/components/check/Check.module.css';
@@ -17,21 +18,22 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The privacy notice. What it says is what the code does; if one changes, change the other. */
 export default async function Page() {
   const [{ lang, t }, env, who] = [await here(), await site(), await me()];
-  const mail = <a href={`mailto:${env.support}`}>{env.support}</a>;
+  const mail = <a href={`mailto:${env.support}`}>{env.support}</a>,
+    { name, address } = owner();
   const settings = (text: string, at = '') =>
     who.user ? <Link href={`/app/settings${at}`}>{text}</Link> : <>{text}</>;
   const helpers: [string, string, boolean][] = [
     [
       'Vercel',
-      t('Runs the site and its server, in the United States.', 'Siteyi ve sunucusunu çalıştırır, ABD’de.'),
+      t(
+        'Runs the site and its server, in the United States. Like any host it sees your IP address.',
+        'Siteyi ve sunucusunu çalıştırır, ABD’de. Her barındırıcı gibi IP adresini görür.',
+      ),
       !env.local,
     ],
     [
       'Supabase',
-      t(
-        'Keeps the accounts, the desks and the village.',
-        'Hesapları, masaları ve köyü saklar.',
-      ),
+      t('Keeps the accounts, the desks and the village.', 'Hesapları, masaları ve köyü saklar.'),
       !env.local,
     ],
     [
@@ -45,10 +47,10 @@ export default async function Page() {
     [
       'Stripe',
       t(
-        'Sells the plans and takes the payment. We never see your card; we keep which plan you have and to when it is paid.',
-        'Planları satar, ödemeyi alır. Kartını biz hiç görmeyiz; hangi planda olduğunu ve ne zamana kadar ödendiğini tutarız.',
+        'Sells the plans, under the name Onelink, takes the payment and sends the receipt. It gets your address and your card from you, and keeps its own books of the sale. We never see your card; we keep which plan you have and to when it is paid.',
+        'Planları Onelink adıyla satar, ödemeyi alır, fişi yollar. Adresini ve kartını senden alır, satışın kaydını kendisi tutar. Kartını biz hiç görmeyiz; hangi planda olduğunu ve ne zamana kadar ödendiğini tutarız.',
       ),
-      !!env.stripe.key,
+      !!env.stripe.key || sells(),
     ],
     [
       'GitHub',
@@ -112,7 +114,13 @@ export default async function Page() {
           <p>
             {t(
               'To be understood, what you tell and the questions you ask it are sent to Anthropic, whose model reads them and sends back what is in them. By its terms for businesses it does not learn from what we send. The same model also reads all of it together, to find what is still open in your life, to write the months ahead of you and to answer what you ask. The map, how likely each world is and the suggestions are worked out in your own browser.',
-              'Anlaşılması için anlattığın ve sorduğun soru Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Aynı model, hayatında neyin ucu açık bulmak, önündeki ayları yazmak ve sorduğunu cevaplamak için hepsini bir arada da okur. Harita, dünyalarının ne kadar olası olduğu ve öneriler kendi tarayıcında hesaplanır.',
+              'Anlaşılması için anlattığın ve sorduğun soru Anthropic’e gönderilir; modeli okur ve içindekini geri yollar. Şirketlere verdiği koşullara göre gönderdiklerimizden öğrenmez. Aynı model, hayatında neyin ucunun açık kaldığını bulmak, önündeki ayları yazmak ve sorduğunu cevaplamak için hepsini bir arada da okur. Harita, dünyalarının ne kadar olası olduğu ve öneriler kendi tarayıcında hesaplanır.',
+            )}
+          </p>
+          <p id="yes">
+            {t(
+              'What you tell may hold your health, your beliefs, your politics, your love life or where your family is from. The law guards these most, so nothing is read before you have said yes to exactly this. You can take that back in Settings, as easily as you gave it. From then on nothing you tell is read; what is already there stays until you delete it, one press further down.',
+              'Anlattıklarında sağlığın, inancın, siyasi görüşün, aşk hayatın ya da ailenin kökeni olabilir. Kanun en çok bunları korur; bu yüzden sen tam olarak buna evet demeden hiçbir şey okunmaz. Evetini Ayarlar’dan verdiğin kadar kolay geri alırsın. O andan sonra anlattığın hiçbir şey okunmaz; önceden yazılanlar sen silene kadar durur, silme düğmesi hemen altındadır.',
             )}
           </p>
           <p id="voice">
@@ -140,8 +148,8 @@ export default async function Page() {
           </p>
           <p>
             {t(
-              'A desk is about other people too: your friends, your family. What you say of them stays in your desk. They are not told, not looked up, and not joined to anybody else’s desk.',
-              'Bir masada başkaları da vardır: arkadaşların, ailen. Onlar için söylediğin senin masanda kalır. Onlara haber verilmez, haklarında araştırma yapılmaz, başkasının masasıyla birleştirilmez.',
+              'A desk is about other people too: your friends, your family. What you say of them stays in your desk and is read only to understand your own life. They are not told, not looked up, and not joined to anybody else’s desk. If you think you are spoken of on somebody’s desk and mind it, write to us; every such letter is answered.',
+              'Bir masada başkaları da vardır: arkadaşların, ailen. Onlar için söylediğin senin masanda kalır, yalnız senin hayatını anlamak için okunur. Onlara haber verilmez, haklarında araştırma yapılmaz, başkasının masasıyla birleştirilmez. Birinin masasında senden söz edildiğini düşünüyor ve istemiyorsan bize yaz; böyle her mektup cevaplanır.',
             )}
           </p>
           <p id="company">
@@ -158,8 +166,8 @@ export default async function Page() {
           </p>
           <p>
             {t(
-              'In Settings you can take all of it as a file, delete what you told, or close the account. Closing it deletes the desk at once.',
-              'Ayarlardan hepsini dosya olarak alabilir, anlattıklarını silebilir ya da hesabını kapatabilirsin. Kapatınca masan o an silinir.',
+              'You can correct or delete any one thing where it stands on your desk. In Settings you can take all of it as a file, delete what you told, or close the account. Closing it deletes the desk at once.',
+              'Masandaki her şeyi durduğu yerde düzeltebilir ya da silebilirsin. Ayarlardan hepsini dosya olarak alabilir, anlattıklarını silebilir ya da hesabını kapatabilirsin. Kapatınca masan o an silinir.',
             )}
           </p>
         </div>
@@ -313,8 +321,14 @@ export default async function Page() {
           <h2>{t('It guesses about you', 'Senin hakkında tahmin yürütür')}</h2>
           <p>
             {t(
-              'That is the whole product: from how you answered before, Forenod works out what you are likely to answer next. The law calls this profiling. You see every guess in your record, with what it was based on.',
-              'Ürünün kendisi bu: önceki cevaplarından, bir sonrakine ne diyeceğini çıkarır. Hukuk buna profil çıkarma der. Her tahmini, neye dayandığıyla birlikte kaydında görürsün.',
+              'That is the whole product, and the law calls it profiling. Your desk works out, from what you told, what is still open in your life and how the months ahead might go. Those are guesses, shown as guesses, to you alone; nothing is decided about you by them.',
+              'Ürünün kendisi bu; hukuk buna profil çıkarma der. Masan, anlattıklarından hayatında neyin ucunun açık olduğunu ve önündeki ayların nasıl gidebileceğini çıkarır. Bunlar tahmindir, tahmin olarak ve yalnız sana gösterilir; senin hakkında bunlarla hiçbir karar verilmez.',
+            )}
+          </p>
+          <p>
+            {t(
+              'With a coding agent it works out, from how you answered before, what you are likely to answer next. You see every guess in your record, with what it was based on.',
+              'Kodlama ajanında, önceki cevaplarından bir sonrakine ne diyeceğini çıkarır. Her tahmini, neye dayandığıyla birlikte kaydında görürsün.',
             )}
           </p>
           <p>
@@ -351,8 +365,8 @@ export default async function Page() {
           ) : (
             <p>
               {t(
-                'These companies work for us and see only what is written here. Some are in the United States; the transfer is covered by the UK–US data bridge or by the standard contract terms.',
-                'Bu şirketler bizim için çalışır ve yalnız burada yazanı görür. Bazıları ABD’de; aktarım UK–US veri köprüsü ya da standart sözleşme hükümleriyle yapılır.',
+                'These companies see only what is written here, and only for that. Most are in the United States. What goes there is covered by the standard contract terms approved for the UK, or by the UK–US data bridge where the company has joined it. Write to us if you want to read them.',
+                'Bu şirketler yalnız burada yazanı, yalnız onun için görür. Çoğu ABD’de. Oraya giden, Birleşik Krallık için onaylanmış standart sözleşme hükümleriyle ya da şirket katıldıysa UK–US veri köprüsüyle korunur. Okumak istersen bize yaz.',
               )}
             </p>
           )}
@@ -379,14 +393,26 @@ export default async function Page() {
           <ul>
             <li>
               {t(
-                'To do what you signed up for: your record, the guesses, the letters about your week, the plans. That is our contract with you.',
-                'Kaydolduğun şeyi yapmak için: kaydın, tahminler, haftanı anlatan mektuplar, planlar. Bu, seninle sözleşmemiz.',
+                'To do what you signed up for: your desk, your record, the guesses, the letters, the plan you pay for. That is our contract with you.',
+                'Kaydolduğun şeyi yapmak için: masan, kaydın, tahminler, mektuplar, ödediğin plan. Bu, seninle sözleşmemiz.',
               )}
             </li>
             <li>
               {t(
-                'To let an app ask about you, to lend your echo to teammates, to learn from your past reviews, to remind you of the evening minute, to send more than the few words: only as long as you say yes.',
-                'Bir uygulamanın seni sorması, yankını takım arkadaşlarına ödünç vermek, geçmiş incelemelerinden öğrenmek, akşam dakikasını hatırlatmak, birkaç sözden fazlasını göndermek için: yalnız sen evet dedikçe.',
+                'To keep and read what is most your own, such as health, belief, politics and love life: only because you said yes to exactly that, and only as long as you do.',
+                'Sağlık, inanç, siyaset, aşk hayatı gibi en özel olanı saklamak ve okumak için: yalnız tam olarak buna evet dediğin için ve evet dedikçe.',
+              )}
+            </li>
+            <li>
+              {t(
+                'To hold what you say of other people: you can’t tell your own life without them. That is a legitimate interest, yours and ours.',
+                'Başkaları hakkında söylediklerini tutmak için: kendi hayatını onlarsız anlatamazsın. Bu, senin ve bizim meşru menfaatimiz.',
+              )}
+            </li>
+            <li>
+              {t(
+                'To write down your voice at Groq, to bring your calendar, your sleep or your meetings, to let an app ask about you, to lend your echo to teammates, to learn from your past reviews, to remind you of the evening minute, to send more than the few words: only as long as you say yes.',
+                'Sesini Groq’ta yazıya çevirmek, takvimini, uykunu ya da görüşmelerini getirmek, bir uygulamanın seni sorması, yankını takım arkadaşlarına ödünç vermek, geçmiş incelemelerinden öğrenmek, akşam dakikasını hatırlatmak, birkaç sözden fazlasını göndermek için: yalnız sen evet dedikçe.',
               )}
             </li>
             <li>
@@ -403,9 +429,22 @@ export default async function Page() {
             </li>
           </ul>
 
+          <h2 id="object">{t('You can object', 'İtiraz edebilirsin')}</h2>
+          <p>
+            {t(
+              'Where we go by a legitimate interest, you may object at any time, for reasons of your own. Write to us. We stop, unless we have a reason that weighs more, and then we tell you which. We send no advertising; if we ever did, one word would end it.',
+              'Meşru menfaate dayandığımız her yerde, kendi durumundan gelen bir sebeple istediğin an itiraz edebilirsin. Bize yaz. Dururuz; daha ağır basan bir sebebimiz varsa onu sana söyleriz. Reklam göndermeyiz; bir gün göndersek tek sözün yeter.',
+            )}
+          </p>
+
           <h2>{t('How long', 'Ne kadar süre')}</h2>
           <ul>
-            <li>{t('Your desk and your record: as long as you have an account.', 'Masan ve kaydın: hesabın olduğu sürece.')}</li>
+            <li>
+              {t(
+                'Your desk and your record: as long as you have an account.',
+                'Masan ve kaydın: hesabın olduğu sürece.',
+              )}
+            </li>
             <li>
               {t(
                 'What you wrote in your own words, what agents asked your echo, and what was learnt from your past reviews: until you delete it on your own page, or the whole account.',
@@ -416,6 +455,12 @@ export default async function Page() {
               {t(
                 'When you delete the account: gone at once from the service, and within 35 days from the backups.',
                 'Hesabını silince: hizmetten hemen, yedeklerden 35 gün içinde gider.',
+              )}
+            </li>
+            <li>
+              {t(
+                'What was paid and when: as long as tax law asks us to keep it, with nothing in it of what you told.',
+                'Ne zaman ne ödendiği: vergi hukuku ne kadar saklamamızı isterse o kadar; içinde anlattıklarından hiçbir şey olmaz.',
               )}
             </li>
             <li>
@@ -441,12 +486,20 @@ export default async function Page() {
           <h2>{t('What you can do', 'Neler yapabilirsin')}</h2>
           <ul>
             <li>
-              {who.user ? (
-                <Link href="/app/record">{t('See and take everything', 'Her şeyi gör ve al')}</Link>
-              ) : (
-                t('See and take everything', 'Her şeyi gör ve al')
+              <Link href="/dashboard">{t('On your desk', 'Masanda')}</Link>
+              {t(
+                ': correct any one thing, take everything as a file, take your yes back, delete what you told, close the account.',
+                ': tek bir şeyi düzelt, hepsini dosya olarak al, evetini geri al, anlattıklarını sil, hesabını kapat.',
               )}
-              {t(', as a file you can check yourself.', '; kendin denetleyebileceğin bir dosya olarak.')}
+            </li>
+            <li>
+              {t('With a coding agent: ', 'Kodlama ajanında: ')}
+              {who.user ? (
+                <Link href="/app/record">{t('see and take everything', 'her şeyi gör ve al')}</Link>
+              ) : (
+                t('see and take everything', 'her şeyi gör ve al')
+              )}
+              {t(', as a file you can check yourself.', ', kendin denetleyebileceğin bir dosya olarak.')}
             </li>
             <li>
               {settings(
@@ -469,8 +522,13 @@ export default async function Page() {
               {t('Write to ', 'Bize yaz: ')}
               {mail}
               {t(
-                '. If our answer isn’t good enough you can go to the Information Commissioner’s Office in the UK, or to the authority where you live.',
-                '. Cevabımız yetmezse Birleşik Krallık’ta Information Commissioner’s Office’e ya da yaşadığın yerdeki kuruma gidebilirsin.',
+                ' for anything else: to see, correct, delete, hold still or hand over what we have of you. You get an answer within a month. If it isn’t good enough you can go to the ',
+                '. Senden ne tuttuğumuzu görmek, düzelttirmek, sildirmek, durdurmak ya da devralmak için. Bir ay içinde cevap alırsın. Cevabımız yetmezse ',
+              )}
+              <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>
+              {t(
+                ' in the UK, or to the authority where you live.',
+                '’e (Birleşik Krallık) ya da yaşadığın yerdeki kuruma gidebilirsin.',
               )}
             </li>
           </ul>
@@ -478,28 +536,35 @@ export default async function Page() {
           <h2>{t('Cookies', 'Çerezler')}</h2>
           <p>
             {t(
-              'Three, all ours: one keeps you signed in, one remembers your language, one remembers who sent you. If you play “Who’s human?”, two more: your way into the game, for twelve hours, and the pass if you have one. There are no others, so there is no banner.',
-              'Üç tane, hepsi bizim: biri girişini, biri dilini, biri seni kimin yolladığını tutar. “Kim insan?” oynarsan iki tane daha: oyuna girişin, on iki saat, ve varsa geçişin. Başkası yok; o yüzden uyarı da yok.',
+              'All of them are ours, and each does one thing. Your sign-in, for 90 days or until you sign out. Your language, for a year. Who sent you, if you came by a link that says so, for 30 days; not if your browser asks not to be followed. A code you came in with, for a year. If you play “Who’s human?”, your way into the game for twelve hours, and the pass if you have one. If you join a first night, your place in it, until it is over. None of them follows you anywhere else.',
+              'Hepsi bizim ve her biri tek bir iş görür. Girişin: 90 gün ya da çıkış yapana kadar. Dilin: bir yıl. Seni kimin yolladığı, bunu söyleyen bir bağlantıyla geldiysen: 30 gün; tarayıcın izlenmek istemediğini söylüyorsa hiç. Girdiğin davet kodu: bir yıl. “Kim insan?” oynarsan oyuna girişin on iki saat, bir de varsa geçişin. Bir ilk geceye katılırsan oradaki yerin, gece bitene kadar. Hiçbiri seni başka yerde izlemez.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Your browser itself also keeps a copy of your desk and what you did in the village and the games. Signing out empties the desk; the village has an erase of its own.',
+              'Tarayıcının kendisi masanın bir kopyasını, köyde ve oyunlarda yaptıklarını da tutar. Çıkış yapınca masa boşalır; köyün kendi silme düğmesi vardır.',
             )}
           </p>
 
           <h2>{t('Who we are', 'Biz kimiz')}</h2>
           <p>
-            {LEGAL.company}
-            {LEGAL.address ? `, ${LEGAL.address}` : ''}.{' '}
+            {name && t(`${name}, trading as Forenod`, `${name}, Forenod adıyla`)}
+            {address && `, ${address}`}
+            {(name || address) && '. '}
             {t(
-              'We are the controller of this data under UK law. Forenod is for people of 18 and over. We never ask about belief, politics or sexuality, and the game stays away from them and from health. The desk asks about health in one place: once a season, behind a press of its own, whether something hard happened. You can pass it by.',
-              'Birleşik Krallık hukukuna göre bu verinin sorumlusu biziz. Forenod 18 yaş ve üstü içindir. İnanç, siyaset ya da cinsellik sormayız; oyun bunlardan ve sağlıktan uzak durur. Masa sağlığı tek bir yerde sorar: mevsimde bir, ayrı bir düğmenin ardında, zor bir şey olup olmadığını. Geçebilirsin.',
+              'Forenod is run by one person, not a company. That person is the controller of this data under UK law. Forenod is for people of 18 and over. We never ask about belief, politics or sexuality, and the game stays away from them and from health; what you tell of them by yourself is under the yes you gave. The desk asks about health in one place: once a season, behind a press of its own, whether something hard happened. You can pass it by.',
+              'Forenod’u bir şirket değil, tek bir kişi işletir; Birleşik Krallık hukukuna göre bu verinin sorumlusu odur. Forenod 18 yaş ve üstü içindir. İnanç, siyaset ya da cinsellik sormayız; oyun bunlardan ve sağlıktan uzak durur; kendiliğinden anlattıkların verdiğin evetin içindedir. Masa sağlığı tek bir yerde sorar: mevsimde bir, ayrı bir düğmenin ardında, zor bir şey olup olmadığını. Geçebilirsin.',
             )}
           </p>
-          {LEGAL.draft && (
-            <p className={s.draft}>
-              {t(
-                `A draft of ${legalDay(lang)}. It describes what the program does today. A lawyer has not read it yet.`,
-                `${legalDay(lang)} tarihli taslak. Programın bugün ne yaptığını anlatır. Henüz bir avukat okumadı.`,
-              )}
-            </p>
-          )}
+          <p className={draft() ? s.draft : undefined}>
+            {draft()
+              ? t(
+                  'A draft: it describes what the program does today, but the name and address of whoever runs Forenod are not written here yet.',
+                  'Taslak: programın bugün ne yaptığını anlatır, ama Forenod’u işletenin adı ve adresi henüz burada yazmıyor.',
+                )
+              : t(`Last changed on ${legalDay(lang)}.`, `Son değişiklik: ${legalDay(lang)}.`)}
+          </p>
         </div>
       </div>
     </Paper>

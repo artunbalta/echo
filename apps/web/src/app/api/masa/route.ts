@@ -41,7 +41,9 @@ export async function POST(req: Request) {
     if (p === 'taken') return answer({ error: 'kayitli' }, 409);
     if (p === 'weak') return answer({ error: 'kisa' }, 400);
     if (!p) return answer({ error: 'olmadi' }, 502);
-    return answer({ me: await about(db, p, readerOn()) }, 200, { 'Set-Cookie': inside(p) });
+    // Said at the door. Where it could not be written down the desk asks once more.
+    const said = body.yes === true ? await db.change(p.id, { yes: Date.now() }).catch(() => null) : null;
+    return answer({ me: await about(db, said ?? p, readerOn()) }, 200, { 'Set-Cookie': inside(p) });
   }
   if (op === 'gir') {
     const mail = mailOf(body.mail), password = typeof body.password === 'string' ? body.password.slice(0, 200) : '';
@@ -88,12 +90,18 @@ export async function POST(req: Request) {
     const now = await db.change(p.id, { asked: true });
     return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
   }
-  if (op === 'ode' || op === 'kart') {
+  if (op === 'evet') {
+    // As easy to take back as to give (C189): from then on nothing they told is read, until they say it again.
+    const now = await db.change(p.id, { yes: body.yes === true ? Date.now() : 0 });
+    return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
+  }
+  if (op === 'ode' || op === 'kart' || op === 'bitir') {
     if (!sells()) return answer({ error: 'satis' }, 503);
     if (!(await within(db, 'ode', hidden(p.id), 20))) return answer({ error: 'yavas' }, 429);
     const lang = body.lang === 'tr' ? 'tr' : 'en';
     try {
       if (op === 'kart') return p.paid ? answer({ url: await till().manage({ customer: p.paid.customer, app: homeOf(req), lang }) }) : answer({ error: 'eksik' }, 400);
+      if (op === 'bitir') return p.paid && !p.paid.ending ? answer({ url: await till().manage({ customer: p.paid.customer, sub: p.paid.sub, end: true, app: homeOf(req), lang }) }) : answer({ error: 'eksik' }, 400);
       const plan = BUY.find((x) => x === body.plan);
       if (!plan || p.plan === plan || p.plan === 'company' || p.plan === 'unlimited') return answer({ error: 'eksik' }, 400);
       const to = await toPay(db, p, plan, homeOf(req), till(), lang);

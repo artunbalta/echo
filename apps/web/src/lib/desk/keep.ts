@@ -99,5 +99,5 @@ export const kept = async (db: Back, id: string, profile: object, rev: number): 
 export const closed = (db: Back, id: string) => shut(db, desk(id));
 export async function about(db: Back, who: Person, reader: boolean): Promise<Me> {
   const p = await arrived(db, who), cost = DESK[p.plan].credits === null ? await spent(db, p).catch(() => undefined) : undefined;
-  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, ear: earOn(), asked: p.asked, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, ear: earOn(), asked: p.asked, yes: p.yes > 0, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
 }

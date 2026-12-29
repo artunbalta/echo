@@ -6,6 +6,7 @@ import { Say } from './Say';
 import { DESK, gives, type Buy, type Gift, type Me } from '@/lib/desk/plans';
 import { Limit } from './Limit';
 import { Out, Whose } from './Whose';
+import { Yours } from './Yours';
 import { leavePlace, resume, saying, stand, type Half } from './place';
 import { againAccount, flushAccount, forget, keepAccount, meet, moveUp, newer, openAccount, settleAccount, signedIn, tell, toStripe } from './account';
 import { glance, met, nextUp, read as readEntry, READER, remembered, weave, withoutItem, workWith } from './journal';
@@ -1835,6 +1836,7 @@ lang={tongue()}
         <span>{fmt(drawn.length + 1)}{either(drawn.length ? ' dots' : ' dot', ' düğüm')}</span>
         <span>{fmt(connections)}{either(connections === 1 ? ' tie' : ' ties', ' bağlantı')}</span>
       </footer>
+      {acct && !acct.yes && !sample && page !== 'profile' && <Yours leave={() => void leave()} settings={() => open('profile')} />}
       {modal && (
         <div
           className="shade modalBg"

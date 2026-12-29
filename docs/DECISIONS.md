@@ -9476,3 +9476,31 @@ for the exchange in it and dollars one press away; the desk says so beside the b
 when Stripe gives up on a card after its last try has been seen only in the tests.
 
 All 1,675 tests pass.
+
+## C189 — Whose Forenod is, and a yes for what is most one's own
+
+Before anything is sold the two legal pages had to say who sells it and what really happens. They were written for the coding agent, spoke of a company that
+was never formed, and hardly knew the desk. The tax stays inside of the price, as it was built.
+
+**Who runs it.** A person trading under a name has to give their own and an address where a letter reaches them. Both come from `LEGAL_NAME` and
+`LEGAL_ADDRESS` on the host, because this repository is public. As long as one of them is missing the pages call themselves a draft, and a live key sells
+nothing for a desk: whoever forgets them cannot sell by accident.
+
+**A yes for what is most one's own.** People tell a desk of their health, belief, politics and love life. The law asks for a yes that names exactly that, not
+one hidden in the terms. At sign-up it is one box, empty, together with being 18; whoever had an account before is asked once, by a card over the desk. The
+server keeps the day it was said and neither reads nor listens without it, so the page alone cannot get around it. It is taken back in Settings with one press.
+What could not be read in between waits, and is read when the page opens after the next yes.
+
+Two boxes, or a page of consents, were not built: one sentence that names the things is clearer than five that get ticked unread.
+
+**Ending in two presses.** The terms promised it and it took four. "End the subscription" now goes straight to Stripe's page for that, one press there, and
+back to the desk with the last day on it. Tried in the sandbox, in both languages.
+
+**The pages.** Paying for a desk stands apart from paying for a coding agent. Who the seller is (Stripe, as Onelink), what the statement says, the 14 days, the
+bases for each use, the right to object under a heading of its own, every cookie with how long it lives (they said three; there were more), and that AI does the
+reading. They no longer say that a lawyer is about to read them, and they do not say that one has.
+
+**Not there yet.** The name and the address, which the founder sets on the host. The fee to the ICO. A lawyer, for what is told of other people above all
+([DPIA.md](DPIA.md), section 11).
+
+All 1,678 tests pass.

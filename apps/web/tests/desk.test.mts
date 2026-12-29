@@ -13,6 +13,7 @@ const { asking, book, kept, opened, spent, turn, used, month, within, whoIs } = 
 const { POST: masa } = await import('../src/app/api/masa/route.ts');
 const { POST: defter } = await import('../src/app/api/masa/defter/route.ts');
 const { POST: oku } = await import('../src/app/api/masa/oku/route.ts');
+const { POST: dinle } = await import('../src/app/api/masa/dinle/route.ts');
 
 const ask = (body: unknown, jar = '', more: Record<string, string> = {}, url = 'http://masa.test/api/masa') => new Request(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': more.ip ?? '10.0.0.1', ...(jar ? { cookie: jar } : {}), ...more }, body: JSON.stringify(body) });
 const jarOf = (r: Response) => r.headers.get('set-cookie')?.split(';')[0] ?? '';
@@ -131,6 +132,7 @@ test('nobody is read for without a session, and only what is a reading is read',
   const p = await fresh(), at = (s: string) => 'http://masa.test/api/masa/oku?source=' + s, key = process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_API_KEY = 'yok';
   try {
     assert.equal((await oku(ask({}, '', {}, at('anla')))).status, 401);
+    await masa(ask({ op: 'evet', yes: true }, p.jar));
     assert.equal((await oku(ask({}, p.jar, {}, at('whisper')))).status, 400);
     assert.equal((await oku(ask({ text: 'x'.repeat(400_000) }, p.jar, {}, at('anla')))).status, 413);
   } finally { if (key === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = key; }
@@ -212,4 +214,21 @@ test('a key for meeting notes goes to Granola and nowhere else, only for whoever
     next = () => { throw Error(key); }; const down = await call({ key }, p.jar); assert.equal(down.status, 502); assert.ok(!(await down.text()).includes(key));
     assert.ok(!lines.join().includes('grn_'), 'a key is written to no log');
   } finally { globalThis.fetch = real; console.warn = warn; }
+});
+
+test('what is most their own is read only for somebody who said yes to it, and the yes is taken back as easily (C189)', async () => {
+  const keys = { ANTHROPIC_API_KEY: 'yok', GROQ_API_KEY: 'yok', FORENOD_EAR: '1' }, was = Object.keys(keys).map((k) => [k, process.env[k]] as const); Object.assign(process.env, keys);
+  try {
+    const look = (jar: string) => oku(ask({}, jar, {}, 'http://masa.test/api/masa/oku?source=bilinmeyen')).then(async (r) => [r.status, ((await r.json()) as any).error]);
+    const hear = (jar: string) => dinle(ask({ op: 'yer', kisa: true }, jar, {}, 'http://masa.test/api/masa/dinle')).then(async (r) => [r.status, ((await r.json()) as any).error]);
+    const p = await fresh(); assert.equal(p.me.yes, false, 'an account made without the tick has not said it');
+    assert.deepEqual(await look(p.jar), [403, 'evet']); assert.deepEqual(await hear(p.jar), [403, 'evet']);
+    for (const no of ['true', 1, null, undefined]) assert.equal(((await (await masa(ask({ op: 'evet', yes: no }, p.jar))).json()) as any).me.yes, false, 'only a yes is a yes');
+    const said = await masa(ask({ op: 'evet', yes: true }, p.jar)); assert.equal(((await said.json()) as any).me.yes, true);
+    assert.deepEqual(await look(p.jar), [400, 'eksik'], 'from here on it is looked at what was asked'); assert.notEqual((await hear(p.jar))[1], 'evet');
+    assert.equal(((await (await masa(ask({ op: 'evet', yes: false }, p.jar))).json()) as any).me.yes, false); assert.deepEqual(await look(p.jar), [403, 'evet']);
+    assert.equal((await masa(ask({ op: 'evet', yes: true }))).status, 401, 'and nobody says it for somebody else');
+    const r = await masa(ask({ op: 'kayit', mail: 'evetli@ornek.test', name: 'Deniz Er', password: 'uzun-sifre-1', yes: true }, '', { ip: '10.1.9.1' })); assert.equal(((await r.json()) as any).me.yes, true, 'said at the door');
+    const again = await masa(ask({ op: 'gir', mail: 'evetli@ornek.test', password: 'uzun-sifre-1' }, '', { ip: '10.1.9.2' })); assert.equal(((await again.json()) as any).me.yes, true, 'and kept');
+  } finally { for (const [k, v] of was) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
 });

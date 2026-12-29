@@ -14,6 +14,7 @@ export async function POST(req: Request) {
   if (!readerOn()) return answer({ error: 'kapali' }, 503);
   const type = new URL(req.url).searchParams.get('source'), db = back(), p = db && (await whoIs(req, db));
   if (!db || !p) return answer({ error: 'giris' }, 401);
+  if (!p.yes) return answer({ error: 'evet' }, 403);
   if (!isReading(type)) return answer({ error: 'eksik' }, 400);
   const text = await req.text();
   if (Buffer.byteLength(text) > READINGS[type]) return answer({ error: 'buyuk' }, 413);

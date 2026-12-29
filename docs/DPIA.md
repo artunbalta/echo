@@ -1,6 +1,6 @@
 # Data protection impact assessment
 
-**Draft of 19 December 2026, for a lawyer to review. It has to be finished before the first outside user.** It describes what the program does today. Open points are marked **[open]**.
+**Draft of 19 December 2026, for a lawyer to review; the desk (section 11) added on 29 December. It has to be finished before the first outside user.** It describes what the program does today. Open points are marked **[open]**.
 
 ## 1. Why this is needed
 
@@ -20,13 +20,13 @@ Forenod builds a profile of how a person decides, talks and treats others, from 
 | After at least 30 such answers, over at least 7 days, with nearly no mistakes | An offer to answer this kind of question for them. They accept it on the site, after a recent sign-in, or they don't | Server |
 | Other apps they connect ask what they would say | A short description written by that app. Only its kind is kept, unless the person chose to keep the words | Server |
 
-**People:** adults who use AI agents, and members of teams that pay for them. **Not collected:** code, files, conversations with agents, secrets, location, card numbers, special categories of data. The game stays away from health, belief, politics, sexuality and identity, and no direction is named after any of them. A person or an agent could still write about such things in their own words; the tools tell agents not to, and each entry can be deleted **[open: whether to look for them]**.
+**People:** adults who use AI agents, and members of teams that pay for them. **Not collected from a coding agent or in the game** (the desk is another matter, section 11)**:** code, files, conversations with agents, secrets, location, card numbers, special categories of data. The game stays away from health, belief, politics, sexuality and identity, and no direction is named after any of them. A person or an agent could still write about such things in their own words; the tools tell agents not to, and each entry can be deleted **[open: whether to look for them]**.
 
 **How long:** as long as the account exists. Single lines and decisions can be deleted on `/me` at any time, and then count no more. A deleted account is gone from the service at once and from backups within 35 days. Guests who never sign in: 30 days. Letters: 90 days. Page counts: 13 months. The public log keeps one number a day for everybody together.
 
 ## 3. Who is responsible
 
-Controller: the company behind Forenod **[open: not yet incorporated]**. For the product used inside somebody else's product, a data processing agreement is needed **[open]**.
+Controller: the founder, a sole trader under the name Forenod. Name and address stand on the two legal pages, from `LEGAL_NAME` and `LEGAL_ADDRESS`; until both are set the pages call themselves a draft and nothing is sold. For the product used inside somebody else's product, a data processing agreement is needed **[open]**.
 
 | Processor | For | Sees | Where |
 |---|---|---|---|
@@ -85,8 +85,31 @@ See and take everything: one file, which can be checked without us. Correct, obj
 
 ## 10. Before the first outside user
 
-- [ ] Company, ICO fee, controller's address on the privacy page
+- [ ] ICO fee, controller's name and address on the privacy page (`LEGAL_NAME`, `LEGAL_ADDRESS`)
 - [ ] Hosting chosen, processor agreements signed, transfers checked
 - [ ] People asked, risks above reviewed
 - [ ] Türkiye: check the duties under KVKK before inviting people there
 - [ ] Signed off by: ____________ Date: ____________ Next review: after the pilot
+
+## 11. The desk
+
+A desk is a different thing from the rest: somebody tells it their life in their own words. That is a great deal more, and much of it is what the law guards most.
+
+**What is used.** What they told, in writing (a recording is turned into words and dropped); what was understood from it: people, places, plans, days, how they have been; calendar entries they ticked; summaries of meetings they ticked; a few numbers about sleep and place, which stay in the browser. From these, guesses about what is open in their life and how the months ahead might go.
+
+**Special categories.** Health, belief, politics, love life and origin will come up, because people are telling their life. Nothing is read before they have said a yes of its own to exactly that: a box that is not ticked for them at sign-up, or a card over the desk for accounts older than the box. The day it was said is kept with the account. The server refuses to read or to listen without it, whatever the page does. It is taken back in Settings with one press; from then on nothing is read, and deleting what is there is one press below.
+
+**Other people.** A life has others in it, who were not asked. What is said of them stays on that one desk, is not looked up, not told to them and not joined to another desk. The basis is legitimate interest. **[open: a lawyer has to say whether that carries what is told of somebody else's health or belief, and what follows for telling them (Article 14)]**
+
+**Bases.** Contract for the desk itself and what is paid; explicit consent for the special categories; consent for a listener outside the browser, for sleep, place, calendar and meetings; legitimate interest for other people and for keeping the service safe.
+
+**Who sees it.** Anthropic reads what is told; Groq writes down speech, if they agreed; Supabase keeps the desk; Vercel runs the server; Resend sends the letters; Stripe sells the plan as merchant of record, for itself and not for us. All of them have standard terms with the UK Addendum; Vercel's cover only its Pro and Enterprise plans. **[open: agreements to be accepted in the controller's name; an EU and a Türkiye representative]**
+
+| Risk | How likely, how bad | What stands against it | What is left |
+|---|---|---|---|
+| Somebody gets into a desk | Low, high | Password kept as a hash, sessions that end when it is changed, limits on tries, no desk reachable from another account | Medium: whoever runs the server could open it, and the privacy page says so |
+| It writes something wrong about somebody as if it were so | Medium, medium | Whatever is not sure is asked with one press; anything can be corrected or deleted where it stands; the whole map is held against what was told | Low to medium |
+| Somebody takes a guess about their future for a fact, or it harms them when they are not well | Medium, high | Shown as shares and worlds and never as what will happen; the hard ones stand behind a press of their own, with how people come out of them, and death and self-harm are not among them; no advice on health, money or law | Medium **[open: a clinician before volunteers]** |
+| What was told of a friend reaches that friend | Low, high | One desk, one person; a company sees only what was told to it by a press of its own | Low |
+| The yes is not a free one, because without it there is no desk | Medium, medium | Said in so many words, not ticked for them, taken back as easily, the example desk is open without it | Low to medium **[open: lawyer to confirm]** |
+

@@ -129,7 +129,7 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
       return x && stands(x);
     },
     /** Stripe's page for the card, the bills and ending it; or, with `to`, the one that says what going over to that plan costs today, for them to press. */
-    async manage(o: { customer: string; app: string; lang: DeskTongue; sub?: string; to?: DeskBuy }): Promise<string> {
+    async manage(o: { customer: string; app: string; lang: DeskTongue; sub?: string; to?: DeskBuy; /** Straight to where it is ended: one press there, and it is (C189). */ end?: boolean }): Promise<string> {
       home ||= o.app;
       const back = `${o.app}/api/masa/odendi`,
         item = o.sub && o.to ? (await s.subscriptions.retrieve(o.sub)).items.data[0] : undefined;
@@ -147,7 +147,9 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
                   after_completion: { type: 'redirect' as const, redirect: { return_url: back } },
                 },
               }
-            : {}),
+            : o.end && o.sub
+              ? { flow_data: { type: 'subscription_cancel' as const, subscription_cancel: { subscription: o.sub }, after_completion: { type: 'redirect' as const, redirect: { return_url: back } } } }
+              : {}),
         })
       ).url;
     },

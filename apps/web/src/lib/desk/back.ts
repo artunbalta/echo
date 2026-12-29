@@ -12,8 +12,8 @@ import { asPlan, type DeskPlan } from './plans';
  *
  * What a person may do (their plan, their company, which session is good) is in `app_metadata`, which only the server can write.
  */
-export interface Person { id: string; mail: string; name: string; plan: DeskPlan; v: number; asked: boolean; company: string | null; /** What they pay for themselves. */ paid: Paid | null; /** A page to pay on that was opened for them. */ till: string | null; /** Who they were to Stripe when they paid before. */ was: string | null }
-export type Change = { name?: string; password?: string; plan?: DeskPlan; v?: number; asked?: boolean; company?: string | null; paid?: Paid | null; till?: string | null; was?: string };
+export interface Person { id: string; mail: string; name: string; plan: DeskPlan; v: number; asked: boolean; /** When they said that what is said of their health, beliefs and love life may be kept and read (C189); 0 is not said, or taken back. */ yes: number; company: string | null; /** What they pay for themselves. */ paid: Paid | null; /** A page to pay on that was opened for them. */ till: string | null; /** Who they were to Stripe when they paid before. */ was: string | null }
+export type Change = { name?: string; password?: string; plan?: DeskPlan; v?: number; asked?: boolean; yes?: number; company?: string | null; paid?: Paid | null; till?: string | null; was?: string };
 export interface Back {
   create(mail: string, password: string, name: string): Promise<Person | 'taken' | 'weak' | null>;
   enter(mail: string, password: string): Promise<Person | null>;
@@ -41,7 +41,7 @@ type Row = { id: string; email?: string; user_metadata?: Record<string, unknown>
 const paidOf = (x: unknown): Paid | null => { const p = x as Paid | null | undefined; return p && typeof p === 'object' && typeof p.sub === 'string' && typeof p.customer === 'string' ? { plan: p.plan === 'ultra' ? 'ultra' : 'pro', sub: p.sub, customer: p.customer, until: Number(p.until) || 0, ending: !!p.ending, late: !!p.late, seen: Number(p.seen) || 0 } : null; };
 const from = (u: Row): Person => {
   const mail = u.email ?? '', name = u.user_metadata?.name, app = u.app_metadata ?? {};
-  return { id: u.id, mail, name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 48) : mail.split('@')[0], plan: asPlan(app.forenod_plan), v: Number(app.forenod_v) || 0, asked: app.forenod_asked === true, company: typeof app.forenod_company === 'string' ? app.forenod_company : null, paid: paidOf(app.forenod_paid), till: typeof app.forenod_till === 'string' ? app.forenod_till : null, was: typeof app.forenod_was === 'string' ? app.forenod_was : null };
+  return { id: u.id, mail, name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 48) : mail.split('@')[0], plan: asPlan(app.forenod_plan), v: Number(app.forenod_v) || 0, asked: app.forenod_asked === true, yes: Number(app.forenod_yes) || 0, company: typeof app.forenod_company === 'string' ? app.forenod_company : null, paid: paidOf(app.forenod_paid), till: typeof app.forenod_till === 'string' ? app.forenod_till : null, was: typeof app.forenod_was === 'string' ? app.forenod_was : null };
 };
 function supabase(db: SupabaseClient): Back {
   const files = db.storage.from(BUCKET), auth = db.auth.admin;
@@ -73,7 +73,7 @@ function supabase(db: SupabaseClient): Back {
       return null;
     },
     async change(id, c) {
-      const app = { ...(c.plan ? { forenod_plan: c.plan } : {}), ...(c.v !== undefined ? { forenod_v: c.v } : {}), ...(c.asked !== undefined ? { forenod_asked: c.asked } : {}), ...(c.company !== undefined ? { forenod_company: c.company } : {}), ...(c.paid !== undefined ? { forenod_paid: c.paid } : {}), ...(c.till !== undefined ? { forenod_till: c.till } : {}), ...(c.was !== undefined ? { forenod_was: c.was } : {}) };
+      const app = { ...(c.plan ? { forenod_plan: c.plan } : {}), ...(c.v !== undefined ? { forenod_v: c.v } : {}), ...(c.asked !== undefined ? { forenod_asked: c.asked } : {}), ...(c.yes !== undefined ? { forenod_yes: c.yes } : {}), ...(c.company !== undefined ? { forenod_company: c.company } : {}), ...(c.paid !== undefined ? { forenod_paid: c.paid } : {}), ...(c.till !== undefined ? { forenod_till: c.till } : {}), ...(c.was !== undefined ? { forenod_was: c.was } : {}) };
       const { data, error } = await auth.updateUserById(id, { ...(c.password ? { password: c.password } : {}), ...(c.name !== undefined ? { user_metadata: { name: c.name } } : {}), ...(Object.keys(app).length ? { app_metadata: app } : {}) });
       return error || !data.user ? null : from(data.user);
     },
@@ -142,7 +142,7 @@ export function memory(): Back {
   const out = (p?: Person & { password: string }): Person | null => { if (!p) return null; const { password: _, ...rest } = p; return { ...rest }; };
   const by = (mail: string) => [...people.values()].find((p) => p.mail === tidy(mail));
   return {
-    async create(mail, password, name) { if (by(mail)) return 'taken'; const p = { id: randomUUID(), mail: tidy(mail), name, /* To try a company with: `sirket@…` may found one. */ plan: tidy(mail).startsWith('sirket') ? ('company' as const) : ('free' as const), v: 0, asked: false, company: null, paid: null, till: null, was: null, password }; people.set(p.id, p); return out(p); },
+    async create(mail, password, name) { if (by(mail)) return 'taken'; const p = { id: randomUUID(), mail: tidy(mail), name, /* To try a company with: `sirket@…` may found one. */ plan: tidy(mail).startsWith('sirket') ? ('company' as const) : ('free' as const), v: 0, asked: false, yes: 0, company: null, paid: null, till: null, was: null, password }; people.set(p.id, p); return out(p); },
     async enter(mail, password) { const p = by(mail); return p?.password === password ? out(p) : null; },
     async person(id) { return out(people.get(id)); },
     async find(mail) { return out(by(mail)); },

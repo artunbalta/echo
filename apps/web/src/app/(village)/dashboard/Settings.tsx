@@ -109,7 +109,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, spea
                   <>
                     <span>{me.paid.late ? either('The last payment could not be taken from your card. Renew your card.', 'Son ödeme kartından çekilemedi. Kartını yenile.') : me.paid.ending ? either(`Your subscription ends on ${dayOf(me.paid.until)}. You can use it until then.`, `Aboneliğin ${dayOf(me.paid.until)} günü bitiyor. O güne kadar kullanırsın.`) : either(`Your subscription renews on ${dayOf(me.paid.until)}.`, `Aboneliğin ${dayOf(me.paid.until)} günü yenilenir.`)}</span>
                     <button className={me.paid.late ? 'solid' : 'subtle'} disabled={busy} onClick={() => void toPay('kart', { op: 'kart' })}>{either('Card and invoices', 'Kart ve faturalar')}</button>
-                    <small>{either('Ending it and changing plans are there too.', 'Bitirmek ve plan değiştirmek de orada.')}</small>
+                    {!me.paid.ending && <button className="subtle" disabled={busy} onClick={() => void toPay('kart', { op: 'bitir' })}>{either('End the subscription', 'Aboneliği bitir')}</button>}
                   </>
                 )}
                 {line('kart')}
@@ -169,6 +169,13 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, spea
           <div className="flexLine">
             {(['groq', 'tarayici'] as const).map((c) => <button key={c} className={(ear === 'tarayici') === (c === 'tarayici') ? 'solid' : 'subtle'} aria-pressed={(ear === 'tarayici') === (c === 'tarayici')} onClick={() => { choose(c); turnTo(c); }}>{c === 'groq' ? 'Groq' : either('Only my browser', 'Yalnız tarayıcım')}</button>)}
           </div>
+        </>
+      )}
+      {me && !sample && (
+        <>
+          <h2>{either('What is most your own', 'En özel olanlar')}</h2>
+          <p>{me.yes ? either('You said yes: what you tell of your health, beliefs, politics and love life is kept and read by AI, only for your desk.', 'Evet dedin: sağlığın, inancın, siyasi görüşün ve aşk hayatın hakkında anlattıkların saklanıyor ve yapay zekâ okuyor, yalnız senin masan için.') : either('There is no yes from you, so nothing you tell is read. If you don’t want it kept either, delete it below.', 'Evetin yok, o yüzden anlattığın hiçbir şey okunmuyor. Saklanmasını da istemiyorsan aşağıdan sil.')}</p>
+          <button className={me.yes ? 'subtle' : 'solid'} disabled={busy} onClick={async () => { work(true); const r = await tell({ op: 'evet', yes: !me.yes }); work(false); if (r.ok) { if (me.yes) know(r.data.me); else location.reload(); } else say({ at: 'evet', text: said(r.error) }); }}>{me.yes ? either('Take it back', 'Geri al') : either('Yes, that is all right', 'Evet, olur')}</button> {line('evet')}
         </>
       )}
       <h2>{either('Your data', 'Verilerin')}</h2>

@@ -13,6 +13,7 @@ const { turn, used } = await import('../src/lib/desk/keep.ts');
 const { deskTill } = await import('../../api/src/desk.ts');
 const { POST: masa } = await import('../src/app/api/masa/route.ts');
 const { GET: odendi } = await import('../src/app/api/masa/odendi/route.ts');
+const { draft, owner } = await import('../src/lib/legal.ts');
 
 const DAY = 864e5, NOW = Date.UTC(2027, 0, 10), MONTH = NOW + 30 * DAY;
 /** As much of Stripe as a desk uses. */
@@ -131,7 +132,7 @@ test('leaving ends what is paid, and closes a page left open', async () => {
 });
 
 test('a trial key sells nothing on the live site, and without a key nothing is sold at all', async () => {
-  assert.deepEqual([sells('sk_test_x', true), sells('sk_test_x', false), sells('sk_live_x', true), sells('rk_live_x', true), sells('', false), sells('pk_live_x', true)], [false, true, true, true, false, false]);
+  assert.deepEqual([sells('sk_test_x', true, false), sells('sk_test_x', false, false), sells('sk_live_x', true, false), sells('rk_live_x', true, false), sells('', false, false), sells('pk_live_x', true, false)], [false, true, true, true, false, false]);
   const ask = (body: unknown, jar = '') => new Request('http://masa.test/api/masa', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.0.1', cookie: jar }, body: JSON.stringify(body) });
   const r = await masa(ask({ op: 'kayit', mail: 's@ornek.test', name: 'S', password: 'uzun-sifre-1' })), jar = r.headers.get('set-cookie')!.split(';')[0], { me } = (await r.json()) as any;
   assert.deepEqual([me.sells, me.paid, me.plan], [false, null, 'free']);
@@ -139,6 +140,24 @@ test('a trial key sells nothing on the live site, and without a key nothing is s
   const back = (q: string, c = jar) => odendi(new Request('http://masa.test/api/masa/odendi' + q, { headers: { cookie: c, host: 'masa.test' } })).then((x) => x.headers.get('location'));
   assert.equal(await back('?session=cs_test_1'), 'http://masa.test/dashboard'); assert.equal(await back('?session=cs_test_1', ''), 'http://masa.test/start?in');
   assert.equal(((await (await masa(ask({ op: 'ben' }, jar))).json()) as any).me.plan, 'free');
+});
+
+test('nothing is sold on the live site while nobody’s name and address stand on it', () => {
+  assert.deepEqual([draft({ name: '', address: '' }), draft({ name: 'Deniz Er', address: '' }), draft({ name: '', address: 'Bir Sokak 1' }), draft({ name: 'Deniz Er', address: 'Bir Sokak 1' })], [true, true, true, false]);
+  assert.deepEqual([sells('sk_live_x', true, true), sells('sk_test_x', false, true)], [false, true], 'a trial at home needs neither');
+  const was = [process.env.LEGAL_NAME, process.env.LEGAL_ADDRESS];
+  try {
+    delete process.env.LEGAL_NAME; delete process.env.LEGAL_ADDRESS; assert.equal(sells('sk_live_x', true), false);
+    process.env.LEGAL_NAME = ' Deniz  Er '; process.env.LEGAL_ADDRESS = 'Bir Sokak 1,\n Londra'; assert.equal(sells('sk_live_x', true), true);
+    assert.deepEqual(owner(), { name: 'Deniz Er', address: 'Bir Sokak 1, Londra' });
+  } finally { for (const [i, k] of (['LEGAL_NAME', 'LEGAL_ADDRESS'] as const).entries()) if (was[i] === undefined) delete process.env[k]; else process.env[k] = was[i]; }
+});
+
+test('ending it is a page of its own, one press away, and only for what somebody pays for', async () => {
+  const { s, p } = await buys(); await s.till.manage({ customer: p.paid!.customer, sub: p.paid!.sub, end: true, app: APP, lang: 'en' });
+  const at = s.portal.at(-1); assert.deepEqual([at.flow_data.type, at.flow_data.subscription_cancel.subscription, at.locale], ['subscription_cancel', p.paid!.sub, 'en']);
+  assert.equal(at.flow_data.after_completion.redirect.return_url, APP + '/api/masa/odendi');
+  await s.till.manage({ customer: p.paid!.customer, app: APP, lang: 'en' }); assert.equal(s.portal.at(-1).flow_data, undefined, 'the card and the bills are the whole page');
 });
 
 test('a long telling is two, both are given back, and the last one is heard to its end', async () => {
