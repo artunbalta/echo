@@ -6,9 +6,10 @@
 import { above, meant, seen, type Company, type Line, type Told } from '@/lib/desk/people';
 import { between, changed, end, enough, nth, plus, run, spare, works, type Change, type Day, type End, type Hand, type Job, type Plan, type Run, type Shut } from '@/lib/desk/teslim';
 import { clean } from './hear';
-import { alike, BARE, called, day, dayOf, minutes, noon, overheard, same, shut, waits } from './said';
+import { alike, ANSWER, BARE, MORE, SOME, called, day, dayOf, minutes, noon, overheard, same, shut, waits } from './said';
 import { flat } from './choice';
 import { settle, type Doubt, type Kind } from './doubt';
+import { locale } from './tongue';
 
 /** Whose word it is, and which. */
 export type By = { who: string; told: string; at: number; quote: string };
@@ -23,7 +24,7 @@ export interface Ledger { deals: Deal[]; /** So many minutes a day, in all or fo
 
 const GENERIC = /(?<![\p{L}])(?:teslim\p{L}*|proje\p{L}*|sipariş\p{L}*|iş|işi|işin|işinin|müşteri\p{L}*)(?![\p{L}])/giu, bare = (s: string) => s.replace(GENERIC, ' ').replace(/['’]\p{L}+/gu, '').replace(/\s+/g, ' ').trim();
 /** What comes before what, where nobody said: it is first settled, then made, then looked over, then brought. */
-const STAGE: [number, RegExp][] = [[0, /(kapsam|analiz|olcu|kesif|tasari|cizim|plan(?!t)|sartname|metraj|brif|brief|eskiz|taslak|arastirma)/], [3, /(kurulum|kurma|montaj|nakliye|sevk|teslimat|egitim|sunum|servis|dagitim|yukleme|kargo|yayin|tasima|paket)/], [2, /(test|kontrol|kabul|onay|prova|redaksiyon|duzelti|deneme|son oku|denetim|muayene)/]];
+const STAGE: [number, RegExp][] = [[0, /(kapsam|analiz|olcu|kesif|tasari|cizim|plan(?!t)|sartname|metraj|brif|brief|eskiz|taslak|arastirma|scope|analysis|survey|discovery|measur|drawing|sketch|draft|research|requirement)/], [3, /(kurulum|kurma|montaj|nakliye|sevk|teslimat|egitim|sunum|servis|dagitim|yukleme|kargo|yayin|tasima|paket|install|assembl|transport|shipping|shipment|training|presentation|upload|publish|launch|packing|handover)/], [2, /(test|kontrol|kabul|onay|prova|redaksiyon|duzelti|deneme|son oku|denetim|muayene|check|acceptance|approval|rehearsal|proof|review|inspection)/]];
 export const stage = (what: string): number => STAGE.find(([, r]) => r.test(clean(what)))?.[0] ?? 1;
 const COIN: [RegExp, string][] = [[/dolar|\$|usd/i, '$'], [/euro|avro|€/i, '€'], [/sterlin|£|pound/i, '£'], [/lira|₺|\btl\b/i, '₺']];
 /** "60 dolar", "bin beş yüz lira" only in figures: a sum that is guessed is worse than none. */
@@ -49,9 +50,9 @@ function person(L: Ledger, c: Company, teller: string, who: string, quote: strin
   if (/^(ekip|biz|hepimiz|herkes|musteri|onlar|birisi|biri)$/.test(w)) return null; const id = 'x.' + w; L.outside[id] = who.trim(); return id;
 }
 /** What the words themselves settle, whatever was made of them: who says "gelemem" speaks of themself, hours for "both of them" are for all there is, and where no word says what comes first nothing does. */
-const SELF = /(?<![a-z])(?:yokum|izinliyim|[a-z]+(?:[ae]mam|[ae]mem|m[ae]y[ae]ca[g]im|m[ae]y[ae]ce[g]im|[iu]yorum|degilim|[dt][ae]yim|luyum|liyim))(?![a-z])/, BOTH = /(?<![a-z])(?:ikisine|ikisi icin|ucune|hepsine|hepsi icin|toplam|toplamda|birden|her ise)(?![a-z])/, FIRST = /(?<![a-z])(?:once\w*|sonra\w*|ardindan|pesinden|bitmis|bitsin|gelsin|bekl\w+|[a-z]+(?:ince|unca|m[ae]d[ae]n|[dt][iu]kt[ae]n))(?![a-z])/;
+const SELF = /(?<![a-z])(?:yokum|izinliyim|[a-z]+(?:[ae]mam|[ae]mem|m[ae]y[ae]ca[g]im|m[ae]y[ae]ce[g]im|[iu]yorum|degilim|[dt][ae]yim|luyum|liyim)|i am|im|i will|ill|i cant|i cannot|i wont|i have to)(?![a-z])/, BOTH = /(?<![a-z])(?:ikisine|ikisi icin|ucune|hepsine|hepsi icin|toplam|toplamda|birden|her ise|both|all of them|in total|altogether)(?![a-z])/, FIRST = /(?<![a-z])(?:once\w*|sonra\w*|ardindan|pesinden|bitmis|bitsin|gelsin|bekl\w+|[a-z]+(?:ince|unca|m[ae]d[ae]n|[dt][iu]kt[ae]n)|before|after|until|first|then|when|wait\w*|needs?)(?![a-z])/;
 /** Whoever says they can do what was asked for has not said yes to the customer. */
-const DECIDED = /(?<![a-z])(?:kabul|anlas|ayni|birlikte|beraber|dahil|ekli?y|ekled|aliyoruz|alalim|aldik|karar|tamam|olur|gitsin|girsin|verelim|veriyoruz|soyledi[mk]|dedi[mk]|onay)/;
+const DECIDED = /(?<![a-z])(?:kabul|anlas|ayni|birlikte|beraber|dahil|ekli?y|ekled|aliyoruz|alalim|aldik|karar|tamam|olur|gitsin|girsin|verelim|veriyoruz|soyledi[mk]|dedi[mk]|onay|accept|agree|includ|same|together|adding|added|decided|taking|take it|do it|yes|fine)/;
 const HANDED = /(?<![a-z])(?:astik|taktik|kurduk|goturduk|biraktik|verdik|gonderdik|yolladik|teslim|imza|yayinda|yayina|musteri\w* (?:aldi|begendi)|begendiler|aldilar)(?![a-z])/;
 /** Putting it up is how such a thing is handed over, and no piece of making it. */
 const HANDING = /^(?:asma|asmak|asilma|asilmasi|takma|takmak|takilma|takilmasi|kurma|kurmak|kurulum|montaj|teslim|teslimat|teslim etmek?)$/;
@@ -72,9 +73,9 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
   if (!d.words.some((w) => w.told === by.told && w.quote === by.quote)) d.words.push(by);
   const own = d.pieces.filter((p) => !p.off), hit = l.what ? own.map((p) => ({ p, n: alike(p.what, l.what) + (p.who && p.who === who ? 0.5 : 0) })).filter((x) => x.n >= 1).sort((a, b) => b.n - a.n)[0]?.p : undefined, asked = own.filter((p) => p.extra), extra = asked.find((p) => l.what && alike(p.what, l.what)) ?? asked.at(-1);
   if (l.what && !hit && !alike(l.what, t.text)) l = { ...l, what: '' };
-  const loose = own.find((p) => p.what === 'iş' && p.min === null && p.who && (p.who === who || !who)); // "onu Kaan yapacak", and only later what it is
+  const loose = own.find((p) => p.what === SOME && p.min === null && p.who && (p.who === who || !who)); // "onu Kaan yapacak", and only later what it is
   const spoken: Piece[] = []; // what this line speaks of
-  const fresh = (more: Partial<Piece> = {}): Piece => { if (loose && l.what && !more.wait && !more.extra && min !== undefined && who) { Object.assign(loose, { what: called(l.what), min, by, ...more }); spoken.push(loose); return loose; } const p: Piece = { id, what: called(l.what) || 'iş', who, min: min ?? null, done: 0, after: [], by, others: [], ...more }; d!.pieces.push(p); spoken.push(p); return p; };
+  const fresh = (more: Partial<Piece> = {}): Piece => { if (loose && l.what && !more.wait && !more.extra && min !== undefined && who) { Object.assign(loose, { what: called(l.what), min, by, ...more }); spoken.push(loose); return loose; } const p: Piece = { id, what: called(l.what) || SOME, who, min: min ?? null, done: 0, after: [], by, others: [], ...more }; d!.pieces.push(p); spoken.push(p); return p; };
   const before = (p: Piece) => { for (const a of l.after.split(/,| ve /).map((x) => x.trim()).filter(Boolean)) { const x = own.map((q) => ({ q, n: q === p ? 0 : alike(q.what, a) })).filter((y) => y.n).sort((u, v) => v.n - u.n)[0]?.q; if (x && !p.after.includes(x.id) && !leads(x, p)) p.after.push(x.id); } }, leads = (from: Piece, to: Piece, seen_ = new Set<string>()): boolean => from.after.some((a) => a === to.id || (!seen_.has(a) && !!seen_.add(a) && !!own.find((q) => q.id === a) && leads(own.find((q) => q.id === a)!, to, seen_))); // what was said first about the order stands: two things cannot each come before the other
   switch (l.sort) {
     case 'teslim': { const x = due(l.when, t.at, last?.due?.by.told === t.id ? last.due.day : undefined); if (x) d.due = { day: x, by }; break; }
@@ -93,11 +94,11 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
       // "Tabelaları astık" is the whole of it, and no piece: handed over where the words say so, else everything in it is done.
       if (!hit && min === undefined && ((l.what && alike(l.what, d.name)) || (HANDING.test(flat(line.what).trim()) && HANDED.test(flat(l.quote)) && alike(d.name, l.quote)))) { if (HANDED.test(flat(l.quote))) d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; else for (const p of own) if (!p.wait && p.extra !== 'ayri' && p.extra !== 'acik') { p.finished ??= dayOf(t.at); spoken.push(p); } break; }
       const p = hit ?? (own.filter((x) => x.who === (who ?? teller) && !x.finished).length === 1 ? own.find((x) => x.who === (who ?? teller) && !x.finished) : undefined); if (!p) { if (l.what) fresh({ finished: dayOf(t.at) }); break; } spoken.push(p); if (min !== undefined && p.min !== null && p.done + min < p.min) p.done += min; else if (min === undefined || p.min !== null) p.finished = dayOf(t.at); break; }
-    case 'bekle': { const on = l.when ? day(l.when, t.at) : undefined, n = waits(l.long) ?? waits(l.when) ?? (on && on > dayOf(t.at) ? between({}, plus(dayOf(t.at), 1), on) : undefined) ?? waits(l.quote), p = hit && (hit.wait || hit.out) ? hit : fresh({ who: null, min: 0, what: called(l.what) || 'yanıt' }); spoken.push(p); if (n) { p.wait = n; p.out = undefined; } else if (!p.wait) p.out = true;
+    case 'bekle': { const on = l.when ? day(l.when, t.at) : undefined, n = waits(l.long) ?? waits(l.when) ?? (on && on > dayOf(t.at) ? between({}, plus(dayOf(t.at), 1), on) : undefined) ?? waits(l.quote), p = hit && (hit.wait || hit.out) ? hit : fresh({ who: null, min: 0, what: called(l.what) || ANSWER }); spoken.push(p); if (n) { p.wait = n; p.out = undefined; } else if (!p.wait) p.out = true;
       // "Onlar gelmeden başlayamam" names what waits, "o bitince çağıracağız" what it comes after.
       const said = flat(l.quote), rest = l.after ? own.find((q) => q !== p && alike(q.what, l.after)) : undefined; if (rest && /(?:m[ae]d[ae]n|once)(?![a-z])/.test(said) && !/(?:ince|unca|kten sonra|ktan sonra)(?![a-z])/.test(said)) { if (!rest.after.includes(p.id) && !leads(p, rest)) rest.after.push(p.id); } else before(p);
       break; }
-    case 'ek': { const p = extra && (!l.what || l.what === 'ek istek' || alike(extra.what, l.what) || extra.what === 'ek istek') ? extra : fresh({ extra: 'acik', what: called(l.what) || 'ek istek' }); spoken.push(p); if (p === extra) { if (min !== undefined) { p.min = min; p.by = by; } if (who) p.who = who; if (l.what && p.what === 'ek istek') p.what = called(l.what); } break; }
+    case 'ek': { const p = extra && (!l.what || l.what === MORE || alike(extra.what, l.what) || extra.what === MORE) ? extra : fresh({ extra: 'acik', what: called(l.what) || MORE }); spoken.push(p); if (p === extra) { if (min !== undefined) { p.min = min; p.by = by; } if (who) p.who = who; if (l.what && p.what === MORE) p.what = called(l.what); } break; }
     case 'ekal': case 'ekayri': case 'ekyok': { const p = extra && (extra.extra === 'acik' || !hit) ? extra : (hit ?? (l.what ? fresh({ extra: 'acik' }) : undefined)); if (!p || (p === hit && !p.extra && l.sort === 'ekal')) break; spoken.push(p); if (l.sort === 'ekyok') p.off = true; else p.extra = l.sort === 'ekal' ? 'icinde' : 'ayri'; if (min !== undefined) p.min = min; if (who && !p.who) p.who = who; break; }
     case 'birlikte': { const p = hit ?? own.find((x) => stage(x.what) === 0); if (p && min !== undefined) p.quick = { min, by }; break; }
     case 'verildi': { d.delivered = { day: (l.when && day(l.when, t.at, true)) || dayOf(t.at), by }; break; }
@@ -110,7 +111,7 @@ function put(L: Ledger, c: Company, teller: string, t: Told, line: Line, id: str
 }
 /** "Ondan iki gün önce", "bir hafta sonra", "13'ünde": counted from the day that was said just before it in the same breath. */
 function due(said: string, at: number, prev?: Day): Day | undefined { const w = flat(said).trim(); return prev && (BARE.test(w) || /(?:gun|hafta) (?:once|sonra)\w*$/.test(w)) ? day(said.replace(/^\s*(?:ondan|bundan)\s+/iu, ''), noon(prev)) : day(said, at); }
-function made(L: Ledger, name: string, id: string, by: By): Deal { const d: Deal = { id: 't.' + id, name: name[0].toLocaleUpperCase('tr-TR') + name.slice(1), pieces: [], spend: [], words: [by] }; L.deals.push(d); return d; }
+function made(L: Ledger, name: string, id: string, by: By): Deal { const d: Deal = { id: 't.' + id, name: name[0].toLocaleUpperCase(locale()) + name.slice(1), pieces: [], spend: [], words: [by] }; L.deals.push(d); return d; }
 
 // ─── The plan they make ──────────────────────────────────────────────────────────────────────
 /** Whether today still counts as a day of work. */

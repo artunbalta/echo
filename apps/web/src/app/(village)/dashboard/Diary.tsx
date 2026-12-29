@@ -9,11 +9,12 @@ import { useVoice } from './useVoice';
 import { asks, during, why } from './far';
 import type { End } from './Now';
 import { holds, type Weighed } from './worlds';
+import { either, locale } from './tongue';
 
 /** What of it went where, in a line. */
 function wrote(plans: Plan[]): string {
-  const n = (k: Plan['sort'][]) => plans.filter((p) => k.includes(p.sort)).length, all: [number, string][] = [[n(['gorusme', 'takvim']), 'takvimine'], [n(['hedef']), 'hedeflerine'], [n(['karar']), 'kararlarına'], [n(['fikir']), 'fikirlerine']], some = all.filter(([k]) => k), s = some.map(([k, w]) => w + ' ' + k + ' şey').join(', ') + ' yazdım.';
-  return s[0].toLocaleUpperCase('tr-TR') + s.slice(1);
+  const n = (k: Plan['sort'][]) => plans.filter((p) => k.includes(p.sort)).length, all: [number, string][] = [[n(['gorusme', 'takvim']), either('your calendar', 'takvimine')], [n(['hedef']), either('your goals', 'hedeflerine')], [n(['karar']), either('your decisions', 'kararlarına')], [n(['fikir']), either('your ideas', 'fikirlerine')]], some = all.filter(([k]) => k), s = either('I wrote ' + some.map(([k, w]) => k + (k === 1 ? ' thing in ' : ' things in ') + w).join(', ') + '.', some.map(([k, w]) => w + ' ' + k + ' şey').join(', ') + ' yazdım.');
+  return s[0].toLocaleUpperCase(locale()) + s.slice(1);
 }
 export function Diary({
   save,
@@ -149,7 +150,7 @@ export function Diary({
   function keep() {
     const s = words.trim();
     if (!s) return;
-    if (!(open ? teller.current?.(s, 'El ile', true) : current.current(s, 'El ile'))) return fail('Kaydedilemedi. Depolama alanını kontrol et.');
+    if (!(open ? teller.current?.(s, 'El ile', true) : current.current(s, 'El ile'))) return fail(either('Could not save. Check your storage space.', 'Kaydedilemedi. Depolama alanını kontrol et.'));
     write('');
     fail('');
     pen(false);
@@ -165,39 +166,39 @@ export function Diary({
       <div className="diaryDock">
         <button type="button" className="diaryMic" onClick={guest}>
           <Mic />
-          <span>Kendi masanı aç</span>
+          <span>{either('Open your own desk', 'Kendi masanı aç')}</span>
         </button>
       </div>
     ) : null;
-  const title = active ? (story ? 'Bitir' : 'Bitir ve günlüğe kaydet') : state === 'error' ? 'Tekrar dene' : story ? (mute ? 'Kendini yaz' : 'Kendini anlat') : mute ? 'Günlüğü yaz' : 'Günlüğünü anlat';
+  const title = active ? (story ? either('Finish', 'Bitir') : either('Finish and save to the diary', 'Bitir ve günlüğe kaydet')) : state === 'error' ? either('Try again', 'Tekrar dene') : story ? (mute ? either('Write about yourself', 'Kendini yaz') : either('Tell about yourself', 'Kendini anlat')) : mute ? either('Write in the diary', 'Günlüğü yaz') : either('Tell about your day', 'Günlüğünü anlat');
   if (!visible && state === 'idle' && !writing) return null;
   if (open && middle && state === 'idle' && !writing)
     return (
-      <section className="begin" aria-label="Kendini anlat">
-        <h1>{past ? 'Kartına ekle.' : name ? 'Merhaba ' + name.split(' ')[0] + '. Kendini anlat.' : 'Kendini anlat.'}</h1>
+      <section className="begin" aria-label={either('Tell about yourself', "Kendini anlat")}>
+        <h1>{past ? either('Add to your card.', 'Kartına ekle.') : name ? either('Hello ', 'Merhaba ') + name.split(' ')[0] + either('. Tell me about yourself.', '. Kendini anlat.') : either('Tell me about yourself.', 'Kendini anlat.')}</h1>
         <p>
           {!past
-            ? 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun? Beş altı dakika, arkadaşına anlatır gibi. Başka hiçbir şey doldurmayacaksın.'
-            : 'Bugüne değil sana ait olanlar: insanlar, okul, iş, ne istediğin.'}
+            ? either('Who are you, where do you come from, what do you do, who is in your life, what do you want? Five or six minutes, the way you would tell a friend. You will not fill in anything else.', 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun? Beş altı dakika, arkadaşına anlatır gibi. Başka hiçbir şey doldurmayacaksın.')
+            : either('Not today, but what is yours: people, school, work, what you want.', 'Bugüne değil sana ait olanlar: insanlar, okul, iş, ne istediğin.')}
         </p>
         {!past && (
           <ol className="beginSteps">
-            <li>Sen anlat</li>
-            <li>Haritan kurulsun</li>
-            <li>Önündeki aylar yaşansın</li>
+            <li>{either('You tell', 'Sen anlat')}</li>
+            <li>{either('Your map is made', 'Haritan kurulsun')}</li>
+            <li>{either('The months ahead are lived', 'Önündeki aylar yaşansın')}</li>
           </ol>
         )}
         <button className="beginMic" onClick={mute ? type : speak} aria-label={title} title={title}>
           {mute ? <PenLine /> : <Mic />}
         </button>
         <div className="beginWays">
-          {!mute && <button onClick={type}>Yazarak anlat</button>}
-          {first ? <button onClick={() => skip(true)}>Bugünden başla</button> : <button onClick={() => setTelling(false)}>Vazgeç</button>}
-          {first && <button onClick={example}>Örneğe bak</button>}
+          {!mute && <button onClick={type}>{either('Tell it in writing', 'Yazarak anlat')}</button>}
+          {first ? <button onClick={() => skip(true)}>{either('Start from today', 'Bugünden başla')}</button> : <button onClick={() => setTelling(false)}>{either('Cancel', 'Vazgeç')}</button>}
+          {first && <button onClick={example}>{either('See an example', 'Örneğe bak')}</button>}
         </div>
         {first && sent && (
           <small className="beginNote">
-            Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir.{left !== undefined && ' İlk ' + left + ' anlatışın ücretsiz.'} <a href="/privacy" target="_blank">Gizlilik</a>
+            {either('What you tell is kept in your account. To be understood, it is sent to an AI service.', 'Anlattıkların hesabında durur, anlaşılması için bir yapay zekâ hizmetine gönderilir.')}{left !== undefined && either(' Your first ', ' İlk ') + left + either(left === 1 ? ' telling is free.' : ' tellings are free.', ' anlatışın ücretsiz.')} <a href="/privacy" target="_blank">{either('Privacy', 'Gizlilik')}</a>
           </small>
         )}
       </section>
@@ -231,16 +232,16 @@ export function Diary({
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) keep();
               if (e.key === 'Escape') pen(false);
             }}
-            aria-label={open ? 'Geçmişin' : 'Günlüğün'}
-            placeholder={open ? 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun?' : 'Bugün ne oldu?'}
+            aria-label={open ? either('Your past', 'Geçmişin') : either('Your diary', 'Günlüğün')}
+            placeholder={open ? either('Who are you, where do you come from, what do you do, who is in your life, what do you want?', 'Kimsin, nereden geldin, ne yapıyorsun, kimler var, ne istiyorsun?') : either('What happened today?', 'Bugün ne oldu?')}
           />
           {failed && <p>{failed}</p>}
           <div className="flexLine">
             <button type="button" className="subtle" onClick={() => pen(false)}>
-              Vazgeç
+              {either('Cancel', 'Vazgeç')}
             </button>
             <button className="solid end" disabled={!words.trim()}>
-              Kaydet
+              {either('Save', 'Kaydet')}
             </button>
           </div>
         </form>
@@ -249,20 +250,20 @@ export function Diary({
           <div>
             <strong>
               {active
-                ? 'Dinliyorum · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+                ? either('Listening · ', 'Dinliyorum · ') + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
                 : state === 'working'
-                  ? 'Baştan, dikkatle dinliyorum…'
+                  ? either('Listening again from the start, carefully…', 'Baştan, dikkatle dinliyorum…')
                   : state === 'waiting'
                     ? voice.way === 'pack'
-                      ? 'Türkçe ses paketi iniyor. Bir kez gerekiyor.'
-                      : 'Mikrofon açılıyor…'
+                      ? either('The language pack is downloading. This is needed once.', 'Türkçe ses paketi iniyor. Bir kez gerekiyor.')
+                      : either('Opening the microphone…', 'Mikrofon açılıyor…')
                     : state === 'asking'
                       ? asks(voice.way)
                       : voice.error}
             </strong>
             {active && (
               <small>
-                {during(voice.way, online() ? 'Yazısı hesabına yazılıyor.' : 'Yazısı bu tarayıcıda kalıyor.')}
+                {during(voice.way, online() ? either('The text is going to your account.', 'Yazısı hesabına yazılıyor.') : either('The text stays in this browser.', 'Yazısı bu tarayıcıda kalıyor.'))}
               </small>
             )}
             {active && story && (
@@ -277,22 +278,22 @@ export function Diary({
             )}
             {state === 'asking' && (
               <>
-                <small>{why(voice.way, online() ? 'Yazısı hesabına yazılır.' : 'Yazısı yalnız bu tarayıcıda kalır.')} <a href="/privacy#voice" target="_blank">Gizlilik</a></small>
+                <small>{why(voice.way, online() ? either('The text goes to your account.', 'Yazısı hesabına yazılır.') : either('The text stays in this browser only.', 'Yazısı yalnız bu tarayıcıda kalır.'))} <a href="/privacy#voice" target="_blank">{either('Privacy', 'Gizlilik')}</a></small>
                 <div className="flexLine">
-                  <button onClick={voice.agree}>Konuş</button>
-                  <button onClick={type}>Yaz</button>
+                  <button onClick={voice.agree}>{either('Speak', 'Konuş')}</button>
+                  <button onClick={type}>{either('Write', 'Yaz')}</button>
                 </div>
               </>
             )}
             {(state === 'error' || (state === 'waiting' && voice.way === 'pack')) && (
               <div className="flexLine">
-                {state === 'error' && <button onClick={speak}>Tekrar dene</button>}
-                <button onClick={type}>Yaz</button>
+                {state === 'error' && <button onClick={speak}>{either('Try again', 'Tekrar dene')}</button>}
+                <button onClick={type}>{either('Write', 'Yaz')}</button>
               </div>
             )}
           </div>
           {!busy && (
-            <button aria-label="Vazgeç" onClick={drop}>
+            <button aria-label={either('Cancel', "Vazgeç")} onClick={drop}>
               <X />
             </button>
           )}
@@ -305,26 +306,26 @@ export function Diary({
             <div>
               <strong>
                 {entry.waits
-                  ? 'Yazdım, ama okumadım.'
+                  ? either('I wrote it down but have not read it.', 'Yazdım, ama okumadım.')
                   : entry.story
-                  ? past?.line || 'Geçmişin kaydedildi.'
+                  ? past?.line || either('Your past is saved.', 'Geçmişin kaydedildi.')
                   : entry.analysis === 'pending'
-                  ? 'Günlüğün kaydedildi. Bağlantıları kuruyorum…'
+                  ? either('Your diary is saved. Making the connections…', 'Günlüğün kaydedildi. Bağlantıları kuruyorum…')
                   : entry.analysis === 'failed'
-                    ? 'Günlüğün kaydedildi. Bağlantılar bekliyor.'
+                    ? either('Your diary is saved. The connections are waiting.', 'Günlüğün kaydedildi. Bağlantılar bekliyor.')
                     : entry.title}
               </strong>
-              {entry.waits && <small>{wall?.plan === 'free' ? 'Ücretsiz anlatışların bitti. Pro’ya geçince okurum.' : 'Bu ayki kredin bitti. Ayın birinde okurum.'}</small>}
+              {entry.waits && <small>{wall?.plan === 'free' ? either('Your free tellings are used up. I will read it once you move to Pro.', 'Ücretsiz anlatışların bitti. Pro’ya geçince okurum.') : either('This month’s credit is used up. I will read it on the first of the month.', 'Bu ayki kredin bitti. Ayın birinde okurum.')}</small>}
               {entry.story && !entry.waits && past && (
                 <small>
-                  {[entry.analysis === 'pending' && 'Baştan sona okuyorum', entry.analysis !== 'pending' && people > 0 && people + ' insan', entry.analysis !== 'pending' && (building ? 'dünyan kuruluyor…' : opens.length > 0 && opens.length + ' şeyin ucu açık')]
+                  {[entry.analysis === 'pending' && either('Reading it from start to end', 'Baştan sona okuyorum'), entry.analysis !== 'pending' && people > 0 && people + either(people === 1 ? ' person' : ' people', ' insan'), entry.analysis !== 'pending' && (building ? either('your world is being made…', 'dünyan kuruluyor…') : opens.length > 0 && opens.length + either(opens.length === 1 ? ' thing still open' : ' things still open', ' şeyin ucu açık'))]
                     .filter(Boolean)
                     .join(' · ')}
                 </small>
               )}
               {!entry.story && entry.analysis === 'done' && (
                 <small>
-                  Günlüğüne eklendi{entry.ties?.length ? ' · ' + entry.ties.length + ' kişi bağlantısı' : ''}
+                  {either('Added to your diary', 'Günlüğüne eklendi')}{entry.ties?.length ? ' · ' + entry.ties.length + either(entry.ties.length === 1 ? ' connection to people' : ' connections to people', ' kişi bağlantısı') : ''}
                 </small>
               )}
               {opens.slice(0, 2).map((h) => {
@@ -342,38 +343,38 @@ export function Diary({
               )}
               {!!entry.seals?.length && (
                 <p className="closed">
-                  <Mail /> {entry.seals.length === 1 ? '“' + entry.seals[0].text + '” dedin. Tahminimi mühürledim.' : entry.seals.length + ' sözün için tahminimi mühürledim.'}
+                  <Mail /> {either(entry.seals.length === 1 ? 'You said “' + entry.seals[0].text + '”. I sealed my guess.' : 'You said ' + entry.seals.length + ' things you will do. I sealed my guess for each.', entry.seals.length === 1 ? '“' + entry.seals[0].text + '” dedin. Tahminimi mühürledim.' : entry.seals.length + ' sözün için tahminimi mühürledim.')}
                 </p>
               )}
               <div className="flexLine">
-                {entry.waits && wall && (wall.plan === 'free' || (wall.plan === 'pro' && wall.sells)) && <button onClick={wall.go}>{wall.plan === 'free' ? 'Pro' : 'Ultra'}’ya geç</button>}
-                {!entry.waits && (opens.length > 0 || entry.story) && <button onClick={more}>Ne gördüm?</button>}
-                {entry.story && <button onClick={card}>Kartını aç</button>}
+                {entry.waits && wall && (wall.plan === 'free' || (wall.plan === 'pro' && wall.sells)) && <button onClick={wall.go}>{either('Move to ' + (wall.plan === 'free' ? 'Pro' : 'Ultra'), (wall.plan === 'free' ? 'Pro' : 'Ultra') + '’ya geç')}</button>}
+                {!entry.waits && (opens.length > 0 || entry.story) && <button onClick={more}>{either('What did I see?', 'Ne gördüm?')}</button>}
+                {entry.story && <button onClick={card}>{either('Open your card', 'Kartını aç')}</button>}
                 {work && <button onClick={() => { hide(entry.id); work.go(); }}>{work.label}</button>}
-                {!entry.story && <button onClick={() => show(entry)}>Günlüğü aç</button>}
+                {!entry.story && <button onClick={() => show(entry)}>{either('Open the diary', 'Günlüğü aç')}</button>}
                 {!entry.story && (
                   <button onClick={undo}>
                     <Undo2 />
-                    Geri al
+                    {either('Undo', 'Geri al')}
                   </button>
                 )}
               </div>
             </div>
-            <button title="Gizle" onClick={() => hide(entry.id)}>
+            <button title={either('Hide', "Gizle")} onClick={() => hide(entry.id)}>
               <X />
             </button>
           </div>
         )
       )}
-      {state === 'idle' && !writing && !entryShown && left !== undefined && left > 0 && left <= 3 && <small className="diaryLeft">Ücretsiz {left} anlatışın kaldı</small>}
+      {state === 'idle' && !writing && !entryShown && left !== undefined && left > 0 && left <= 3 && <small className="diaryLeft">{either('You have ', 'Ücretsiz ')}{left}{either(left === 1 ? ' free telling left' : ' free tellings left', ' anlatışın kaldı')}</small>}
       {state === 'idle' && !writing && !open && tell && (
-        <button type="button" className="diaryAdd" title="Ana kartına ekle: insanlar, okul, iş, ne istediğin" onClick={add}>
+        <button type="button" className="diaryAdd" title={either('Add to your main card: people, school, work, what you want', "Ana kartına ekle: insanlar, okul, iş, ne istediğin")} onClick={add}>
           <UserRoundPlus />
-          <span>Kartına ekle</span>
+          <span>{either('Add to your card', 'Kartına ekle')}</span>
         </button>
       )}
       {state === 'idle' && !writing && !mute && (
-        <button type="button" className="diaryPen" title="Yaz" aria-label="Günlüğü yaz" onClick={type}>
+        <button type="button" className="diaryPen" title={either('Write', "Yaz")} aria-label={either('Write in the diary', "Günlüğü yaz")} onClick={type}>
           <PenLine />
         </button>
       )}
@@ -387,8 +388,8 @@ export function Diary({
         disabled={busy}
       >
         {active ? <Square fill="currentColor" /> : busy ? <LoaderCircle className="spinner" /> : mute ? <PenLine /> : <Mic />}
-        {state === 'idle' && <span>{open ? 'Kendini anlat' : 'Bugün ne oldu?'}</span>}
-        {active && story && <span>Bitir</span>}
+        {state === 'idle' && <span>{open ? either('Tell about yourself', 'Kendini anlat') : either('What happened today?', 'Bugün ne oldu?')}</span>}
+        {active && story && <span>{either('Finish', 'Bitir')}</span>}
       </button>}
     </div>
   );

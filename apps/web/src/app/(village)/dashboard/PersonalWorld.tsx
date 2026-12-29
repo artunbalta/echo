@@ -7,6 +7,7 @@ import { NoPicture } from './NoPicture';
 import { canDrawVillage } from '@/lib/canDraw';
 import { circleLayer, type Circle, type Speech } from './circle';
 import { type Profile, type Item, canPlay, neighbors, kinds } from './memory';
+import { either, tongue } from './tongue';
 
 export default function PersonalWorld({
   village,
@@ -38,7 +39,7 @@ export default function PersonalWorld({
   const who = n ? friends.find((i) => i.id === chosen) || friends[0] : contact;
   const related = contact ? neighbors(profile, contact).filter((i) => i.id !== 'me') : [];
   const place = links.find((i) => i.kind === 'places')?.title;
-  const cast = n ? (friends.length ? friends : [{ id: 'visitor', title: 'Yol arkadaşı' }]) : people;
+  const cast = n ? (friends.length ? friends : [{ id: 'visitor', title: either('Companion', 'Yol arkadaşı') }]) : people;
   const actors = [...(who ? [who] : []), ...cast.filter((x) => x !== who)]
     .slice(0, 3)
     .map(({ id, title }) => ({ id, title }));
@@ -72,10 +73,10 @@ export default function PersonalWorld({
   return (
     <div className="personalWorld">
       {dark ? (
-        <NoPicture what="Köy" again={() => shade(!canDrawVillage(true))} />
+        <NoPicture what={either('The village', 'Köy')} again={() => shade(!canDrawVillage(true))} />
       ) : (
         <div className="villageHolder" data-village>
-          <ServedLang lang="tr">
+          <ServedLang lang={tongue()}>
             <Village {...village} localLayer={layer} exitWorld={exit} />
           </ServedLang>
         </div>
@@ -83,18 +84,18 @@ export default function PersonalWorld({
       <div className="worldActions">
         <button className="subtle" onClick={() => menu('people')}>
           <UsersRound />
-          Kişilerim · {people.length}
+          {either('My people · ', 'Kişilerim · ')}{people.length}
         </button>
         <button className="subtle" onClick={() => menu('stories')}>
           <NotebookPen />
-          Anılarım
+          {either('My memories', 'Anılarım')}
         </button>
       </div>
       {(n || panel) && (
         <section className="worldSheet" onKeyDown={(e) => e.stopPropagation()}>
           <header>
             {(n || panel === 'profile') && (
-              <button title="Listeye dön" onClick={() => menu(n ? 'stories' : 'people')}>
+              <button title={either('Back to the list', "Listeye dön")} onClick={() => menu(n ? 'stories' : 'people')}>
                 <ArrowLeft />
               </button>
             )}
@@ -104,8 +105,8 @@ export default function PersonalWorld({
                 : panel === 'profile'
                   ? contact?.title
                   : panel === 'people'
-                    ? 'Kişilerim'
-                    : 'Anılarım'}
+                    ? either('My people', 'Kişilerim')
+                    : either('My memories', 'Anılarım')}
             </strong>
             {n && place && (
               <small>
@@ -113,7 +114,7 @@ export default function PersonalWorld({
                 {place}
               </small>
             )}
-            <button className="end" title="Dünyaya dön" onClick={close}>
+            <button className="end" title={either('Back to the world', "Dünyaya dön")} onClick={close}>
               <X />
             </button>
           </header>
@@ -124,7 +125,7 @@ export default function PersonalWorld({
                 profile={profile}
                 sample={sample}
                 scene={n.id}
-                person={who?.title || 'Yol arkadaşı'}
+                person={who?.title || either('Companion', 'Yol arkadaşı')}
                 speak={speak}
                 save={save}
               />
@@ -132,7 +133,7 @@ export default function PersonalWorld({
               <>
                 {panel === 'profile' && contact && (
                   <>
-                    <p>{contact.text || 'Hafızandaki kişi · Yalnızca sana görünen karakter'}</p>
+                    <p>{contact.text || either('A person from your memory · A character only you see', 'Hafızandaki kişi · Yalnızca sana görünen karakter')}</p>
                     <button
                       className="subtle"
                       onClick={() => {
@@ -140,17 +141,16 @@ export default function PersonalWorld({
                         open('');
                       }}
                     >
-                      Yanıma çağır
+                      {either('Call them to me', 'Yanıma çağır')}
                     </button>
                   </>
                 )}
                 {panel === 'people' && (
                   <p>
-                    {sample ? 'Örnek profil. ' : ''}Burada görünen karakterler hafızandaki kişilerin
-                    temsilleridir. İsimleri yalnızca sen görürsün.
+                    {sample ? either('Example profile. ', 'Örnek profil. ') : ''}{either('The characters here stand for the people in your memory. Only you see their names. ', 'Burada görünen karakterler hafızandaki kişilerin temsilleridir. İsimleri yalnızca sen görürsün.')}
                   </p>
                 )}
-                {panel === 'stories' && <p>Bir anı seçtiğinde o kayıttaki kişiler köyde yanına gelir.</p>}
+                {panel === 'stories' && <p>{either('When you pick a memory, the people in it come to you in the village.', 'Bir anı seçtiğinde o kayıttaki kişiler köyde yanına gelir.')}</p>}
                 {(panel === 'profile' ? related : panel === 'people' ? people : stories)
                   .filter((i) => canPlay(i) || i.kind === 'people')
                   .map((i) => (
@@ -170,7 +170,7 @@ export default function PersonalWorld({
                     </button>
                   ))}
                 {((panel === 'people' && !people.length) || (panel === 'stories' && !stories.length)) && (
-                  <p>Sağ alttaki mikrofondan gününü anlat. Tanıştığın insanlar ve anılar burada belirecek.</p>
+                  <p>{either('Tell your day with the microphone at the bottom right. The people you met and your memories will appear here.', 'Sağ alttaki mikrofondan gününü anlat. Tanıştığın insanlar ve anılar burada belirecek.')}</p>
                 )}
               </>
             )}

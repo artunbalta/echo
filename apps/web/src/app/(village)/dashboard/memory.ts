@@ -6,22 +6,23 @@ import type { Note } from './sealed';
 import type { Look } from './straight';
 import { openOf, sealedOf } from './ornek';
 import { saidDay } from './when';
+import { either, locale } from './tongue';
 export const kinds = {
-  career: 'Deneyim',
-  education: 'Eğitim',
-  skills: 'Beceriler',
-  people: 'Kişiler',
-  places: 'Mekânlar',
-  groups: 'Topluluklar',
-  projects: 'Projeler',
-  goals: 'Hedefler',
-  decisions: 'Kararlar',
-  ideas: 'Fikirler',
-  events: 'Takvim',
-  meetings: 'Görüşmeler',
-  journal: 'Günlük',
-  notes: 'Notlar',
-  plays: 'Oyun geçmişi',
+  career: either('Experience', 'Deneyim'),
+  education: either('Education', 'Eğitim'),
+  skills: either('Skills', 'Beceriler'),
+  people: either('People', 'Kişiler'),
+  places: either('Places', 'Mekânlar'),
+  groups: either('Groups', 'Topluluklar'),
+  projects: either('Projects', 'Projeler'),
+  goals: either('Goals', 'Hedefler'),
+  decisions: either('Decisions', 'Kararlar'),
+  ideas: either('Ideas', 'Fikirler'),
+  events: either('Calendar', 'Takvim'),
+  meetings: either('Meetings', 'Görüşmeler'),
+  journal: either('Diary', 'Günlük'),
+  notes: either('Notes', 'Notlar'),
+  plays: either('Game history', 'Oyun geçmişi'),
 };
 export type Kind = keyof typeof kinds;
 const HERE = /(?<!\p{L})(çalıştığın(?!\p{L})|çalışıyorsun|çalıştığınız|staj yap(?:tığın|ıyorsun)|you (?:work|intern))/iu, FIRM = /(?<!\p{L})(çalıştığı|ofis|şirket|firma|iş yer|işyer|ajans|banka|klinik|hastane|fabrika|mağaza|stajı?(?!\p{L})|office|company|firm|employer|agency|clinic|hospital)/iu, OWN = /(?<!\p{L})(proje|uygulama|girişim|kurdu|kendi|project|startup|founded|your own|app(?!\p{L}))/iu;
@@ -163,6 +164,9 @@ export type Profile = {
   hinges?: Held;
   /** What it held of the coming months, closed before anybody knew (C181). */
   sealed?: Note[];
+/** The language the desk speaks to them, where it is not the one it always spoke; and what it wrote, in that language (C186). */
+  lang?: 'en' | 'tr';
+  words?: Record<string, string>;
   /** The map as it was last held against all of what was told (C178). */
   look?: Look;
 };
@@ -171,7 +175,7 @@ export function empty(name: string): Profile {
   return { name, items: [], done: [], snooze: {}, saved: [], updated: 0 };
 }
 export const shortDate = (date: string) =>
-  new Date(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  new Date(date).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 export const lower = (str: string) => str.toLocaleLowerCase('tr-TR').replaceAll('ı', 'i');
 export const uid = () => crypto.randomUUID();
 export function owner(profile: Profile): Item {
@@ -179,7 +183,7 @@ export function owner(profile: Profile): Item {
     id: me,
     title: profile.name,
     src: 'El ile',
-    text: 'Kişisel hafıza ve dünyam',
+    text: either('Personal memory and my world', 'Kişisel hafıza ve dünyam'),
     kind: 'people',
     at: '',
     links: [],
@@ -223,137 +227,137 @@ export function example(): Profile {
   }
   add(
     'study',
-    'Bilgisayar Bilimi',
+    either('Computer Science', 'Bilgisayar Bilimi'),
     'education',
     [me, 'uni'],
-    'Bilkent Üniversitesi · Kampüs ve laboratuvar projeleri.',
+    either('Bilkent University · Campus and lab projects.', 'Bilkent Üniversitesi · Kampüs ve laboratuvar projeleri.'),
     18,
   );
-  add('build', 'Kurucu', 'career', [me, 'lab'], 'Forenod Lab · İnsan davranışı ve etkileşimli dünyalar.', 22);
+  add('build', either('Founder', 'Kurucu'), 'career', [me, 'lab'], either('Forenod Lab · Human behaviour and interactive worlds.', 'Forenod Lab · İnsan davranışı ve etkileşimli dünyalar.'), 22);
   add(
     'design',
-    'Oyun tasarımı',
+    either('Game design', 'Oyun tasarımı'),
     'skills',
     [me, 'world', 'build'],
-    'Kişisel deneyimlerden oynanabilir sahneler oluşturmak.',
+    either('Making playable scenes out of personal experience.', 'Kişisel deneyimlerden oynanabilir sahneler oluşturmak.'),
     20,
   );
   add(
     'research',
-    'Davranış bilimi',
+    either('Behavioural science', 'Davranış bilimi'),
     'skills',
     [me, 'study', 'lab'],
-    'İnsanların belirsizlik altında karar vermesi.',
+    either('How people decide under uncertainty.', 'İnsanların belirsizlik altında karar vermesi.'),
     20,
   );
-  add('lab', 'Forenod Lab', 'projects', [me], 'Davranışlardan öğrenen, kişisel ve oynanabilir dünyalar.', 24);
+  add('lab', 'Forenod Lab', 'projects', [me], either('Personal, playable worlds that learn from what one does.', 'Davranışlardan öğrenen, kişisel ve oynanabilir dünyalar.'), 24);
   add(
     'uni',
-    'Bilkent Üniversitesi',
+    either('Bilkent University', 'Bilkent Üniversitesi'),
     'places',
     [me],
-    'Merkez Kampüs · Ankara. Proje ekibinin buluşma noktası.',
+    either('Main Campus · Ankara. Where the project team meets.', 'Merkez Kampüs · Ankara. Proje ekibinin buluşma noktası.'),
     23,
   );
   add(
     'demo',
-    'Proje sunumu',
+    either('Project presentation', 'Proje sunumu'),
     'events',
     ['uni', 'ece', me, 'ea'],
-    'Yarınki demoyu Ece mi sunsun? Son denemede bağlantı koptu. Kayıt yedekte dursun.',
+    either('Should Ece present tomorrow’s demo? The connection dropped in the last try. Keep the recording as a backup.', 'Yarınki demoyu Ece mi sunsun? Son denemede bağlantı koptu. Kayıt yedekte dursun.'),
     25,
   );
   add(
     'plan',
-    'Ürün toplantısı',
+    either('Product meeting', 'Ürün toplantısı'),
     'meetings',
     ['lab', 'deniz', me, 'office'],
-    'Sesli prototipi bu hafta da erteleyelim mi? Lansman haftası iki mühendis ayıramıyorum.',
+    either('Shall we put off the voice prototype this week too? I cannot spare two engineers in launch week.', 'Sesli prototipi bu hafta da erteleyelim mi? Lansman haftası iki mühendis ayıramıyorum.'),
     24,
   );
   add(
     'voice',
-    'Sesli günlük',
+    either('Voice diary', 'Sesli günlük'),
     'journal',
     ['demo', 'ece', me],
-    'Bu kez demoyu kendim sunmak istiyorum. Takılırsak Ece kayda geçebilir.',
+    either('This time I want to present the demo myself. If we get stuck, Ece can switch to the recording.', 'Bu kez demoyu kendim sunmak istiyorum. Takılırsak Ece kayda geçebilir.'),
     24,
   );
   add(
     'tom',
-    'Tasarım provası',
+    either('Design rehearsal', 'Tasarım provası'),
     'events',
     ['lab', 'deniz', 'office'],
-    'Prototipi beş kişiyle test edecek bir akış seç.',
+    either('Choose a flow to test the prototype with five people.', 'Prototipi beş kişiyle test edecek bir akış seç.'),
     25,
   );
   add(
     'focus',
-    'Tek iş haftası',
+    either('A one-task week', 'Tek iş haftası'),
     'decisions',
     ['lab', me, 'plan'],
-    'Lansman ekibini bölmeden sesli prototipi denemek istiyorum.',
+    either('I want to try the voice prototype without splitting the launch team.', 'Lansman ekibini bölmeden sesli prototipi denemek istiyorum.'),
     23,
   );
   add(
     'role',
-    'Görev paylaşımı',
+    either('Sharing the tasks', 'Görev paylaşımı'),
     'decisions',
     ['demo', 'uni', 'ece'],
-    'Projede hangi bölümü ben üstlenmeliyim? Ece ile sunum sırasını konuş.',
+    either('Which part of the project should I take on? Talk to Ece about the order of the presentation.', 'Projede hangi bölümü ben üstlenmeliyim? Ece ile sunum sırasını konuş.'),
     23,
   );
   add(
     'test',
-    'İlk beş kullanıcı',
+    either('First five users', 'İlk beş kullanıcı'),
     'goals',
     ['lab', me, 'tom'],
-    'İlk görüşmelerde insanların dünyalarına neden geri döndüğünü sor.',
+    either('In the first interviews, ask why people come back to their worlds.', 'İlk görüşmelerde insanların dünyalarına neden geri döndüğünü sor.'),
     20,
   );
   add(
     'world',
-    'Paralel dünyalar',
+    either('Parallel worlds', 'Paralel dünyalar'),
     'ideas',
     ['lab', me],
-    'Bir anıyı yeniden oynamak hangi yeni karara yol açar?',
+    either('What new decision does replaying a memory lead to?', 'Bir anıyı yeniden oynamak hangi yeni karara yol açar?'),
     21,
   );
   add(
     'coffee',
-    'Kahve molası',
+    either('Coffee break', 'Kahve molası'),
     'journal',
     ['uni', 'ece', 'library'],
-    'Kütüphanede sunumdan önceki son yarım saati birlikte geçirmek iyi geldi.',
+    either('It was good to spend the last half hour before the presentation together in the library.', 'Kütüphanede sunumdan önceki son yarım saati birlikte geçirmek iyi geldi.'),
     22,
   );
   add(
     'archive',
-    'Hafıza izinleri',
+    either('Memory permissions', 'Hafıza izinleri'),
     'notes',
     ['lab', 'world'],
-    'Ses kaydını saklamadan onaylanan metni aktarmak.',
+    either('Passing on the approved text without keeping the voice recording.', 'Ses kaydını saklamadan onaylanan metni aktarmak.'),
     20,
   );
   add(
     'pitch',
-    'Prova · İlk tur',
+    either('Rehearsal · First round', 'Prova · İlk tur'),
     'plays',
     ['demo', 'ece'],
-    'Sunumu paylaşmayı seçtin. Ece ilk bölümü üstlendi.',
+    either('You chose to share the presentation. Ece took the first part.', 'Sunumu paylaşmayı seçtin. Ece ilk bölümü üstlendi.'),
     19,
     1,
   );
   add(
     'pitch2',
-    'Prova · İkinci tur',
+    either('Rehearsal · Second round', 'Prova · İkinci tur'),
     'plays',
     ['demo', 'ece'],
-    'Ece açılışı yaptı. Sorulara sen yanıt verdin.',
+    either('Ece did the opening. You answered the questions.', 'Ece açılışı yaptı. Sorulara sen yanıt verdin.'),
     21,
     1,
   );
-  add('delay', 'Lansman provası', 'plays', ['plan', 'lab'], 'Ekibi bölecek işi erteledin.', 20, 1);
+  add('delay', either('Launch rehearsal', 'Lansman provası'), 'plays', ['plan', 'lab'], either('You put off the work that would split the team.', 'Ekibi bölecek işi erteledin.'), 20, 1);
   // Each subgraph shares a place or project and has its own contacts and memories.
   const branch = (parent: string, entries: [Kind, string][]) => {
     const root = profile.items.find((x) => x.id === parent)!;
@@ -380,56 +384,56 @@ export function example(): Profile {
   branch('uni', [
     [
       'people',
-      'Ece Kaya/Proje ortağı/ece|Emre Aras/Laboratuvar ekibi|Selin Uzun/Tasarım kulübü|Doruk Akay/Fizik topluluğu|İpek Yılmaz/Bitirme projesi|Can Güneş/Ders arkadaşı|Lara Tan/Sunum grubu|Bora Şen/Kampüs radyosu',
+      either('Ece Kaya/Project partner/ece|Emre Aras/Lab team|Selin Uzun/Design club|Doruk Akay/Physics society|İpek Yılmaz/Graduation project|Can Güneş/Course friend|Lara Tan/Presentation group|Bora Şen/Campus radio', 'Ece Kaya/Proje ortağı/ece|Emre Aras/Laboratuvar ekibi|Selin Uzun/Tasarım kulübü|Doruk Akay/Fizik topluluğu|İpek Yılmaz/Bitirme projesi|Can Güneş/Ders arkadaşı|Lara Tan/Sunum grubu|Bora Şen/Kampüs radyosu'),
     ],
     [
       'places',
-      'EA Binası/Proje sunumları/ea|Merkez Kütüphane/Çalışma grubu/library|Çim Alan|Doğu Kampüs|Bilkent Cyberpark|Mithat Çoruh|B Blok',
+      either('EA Building/Project presentations/ea|Main Library/Study group/library|The Lawn|East Campus|Bilkent Cyberpark|Mithat Çoruh|B Block', 'EA Binası/Proje sunumları/ea|Merkez Kütüphane/Çalışma grubu/library|Çim Alan|Doğu Kampüs|Bilkent Cyberpark|Mithat Çoruh|B Blok'),
     ],
-    ['groups', 'Robotik Kulübü|Bilkent ACM|Tasarım ekibi|Sinematek'],
-    ['events', 'Dönem jürisi|Proje teslimi|Sunum provası|Atölye günü'],
-    ['meetings', 'Danışman görüşmesi|Araştırma grubu|Kampüs buluşması'],
-    ['notes', 'Olasılık notları|Jüri soruları|Ders planı|Son deneme'],
+    ['groups', either('Robotics Club|Bilkent ACM|Design team|Film club', 'Robotik Kulübü|Bilkent ACM|Tasarım ekibi|Sinematek')],
+    ['events', either('Term jury|Project deadline|Presentation rehearsal|Workshop day', 'Dönem jürisi|Proje teslimi|Sunum provası|Atölye günü')],
+    ['meetings', either('Adviser meeting|Research group|Campus meet-up', 'Danışman görüşmesi|Araştırma grubu|Kampüs buluşması')],
+    ['notes', either('Probability notes|Jury questions|Lesson plan|Last try', 'Olasılık notları|Jüri soruları|Ders planı|Son deneme')],
   ]);
   branch('lab', [
     [
       'people',
-      'Deniz Yalçın/Ürün tasarımı/deniz|Fatih Aydın/Araştırma|Arda Tan/Mühendislik|Sena Köse/Ürün geliştirme|Mert Ceylan/Veri bilimi|Kaan Ersoy/Geliştirici|Elif Güner/Araştırmacı|Barış Polat/Görüşme grubu|Sinan Uslu/Tasarımcı|Cem İzmir/Yazılım ekibi',
+      either('Deniz Yalçın/Product design/deniz|Fatih Aydın/Research|Arda Tan/Engineering|Sena Köse/Product development|Mert Ceylan/Data science|Kaan Ersoy/Developer|Elif Güner/Researcher|Barış Polat/Interview group|Sinan Uslu/Designer|Cem İzmir/Software team', 'Deniz Yalçın/Ürün tasarımı/deniz|Fatih Aydın/Araştırma|Arda Tan/Mühendislik|Sena Köse/Ürün geliştirme|Mert Ceylan/Veri bilimi|Kaan Ersoy/Geliştirici|Elif Güner/Araştırmacı|Barış Polat/Görüşme grubu|Sinan Uslu/Tasarımcı|Cem İzmir/Yazılım ekibi'),
     ],
-    ['places', 'Stüdyo/Ürün odası/office|Toplantı odası|Sanat atölyesi|İstanbul'],
-    ['projects', 'Davranış modeli|Kişisel dünya|Forenod Köyü|Canlı ağ|Sesli arşiv'],
-    ['goals', 'İlk pilot|Demo günü|Model doğrulama|Dünya tasarımı'],
-    ['ideas', 'Bağlam hafızası|Karar provası|Kişisel ajan|Niyet modeli|Sosyal öğrenme'],
-    ['meetings', 'Haftalık plan|Model incelemesi|İlk görüşmeler|Tasarım kritiği|Yol haritası'],
-    ['decisions', 'Dar pilot|İki kişilik ekip|Önce gizlilik|Kapsam sınırı'],
+    ['places', either('Studio/Product room/office|Meeting room|Art workshop|Istanbul', 'Stüdyo/Ürün odası/office|Toplantı odası|Sanat atölyesi|İstanbul')],
+    ['projects', either('Behaviour model|Personal world|Forenod Village|Live network|Voice archive', 'Davranış modeli|Kişisel dünya|Forenod Köyü|Canlı ağ|Sesli arşiv')],
+    ['goals', either('First pilot|Demo day|Testing the model|World design', 'İlk pilot|Demo günü|Model doğrulama|Dünya tasarımı')],
+    ['ideas', either('Context memory|Decision rehearsal|Personal agent|Intent model|Social learning', 'Bağlam hafızası|Karar provası|Kişisel ajan|Niyet modeli|Sosyal öğrenme')],
+    ['meetings', either('Weekly plan|Model review|First interviews|Design critique|Roadmap', 'Haftalık plan|Model incelemesi|İlk görüşmeler|Tasarım kritiği|Yol haritası')],
+    ['decisions', either('Narrow pilot|Team of two|Privacy first|Scope limit', 'Dar pilot|İki kişilik ekip|Önce gizlilik|Kapsam sınırı')],
   ]);
   branch('world', [
-    ['ideas', 'Alternatif gelecek|Hafıza grafiği|Aktif öğrenme|Rol değişimi|Köyde bir gün'],
-    ['notes', 'Sosyal simülasyon|Geri bildirim|Güven aralığı|Karar günlüğü|Oyun içi hedefler'],
-    ['projects', 'Kampüs haritası|Zaman çizgisi|Yankı deneyi'],
+    ['ideas', either('Alternative future|Memory graph|Active learning|Changing roles|A day in the village', 'Alternatif gelecek|Hafıza grafiği|Aktif öğrenme|Rol değişimi|Köyde bir gün')],
+    ['notes', either('Social simulation|Feedback|Confidence interval|Decision diary|In-game goals', 'Sosyal simülasyon|Geri bildirim|Güven aralığı|Karar günlüğü|Oyun içi hedefler')],
+    ['projects', either('Campus map|Timeline|Echo experiment', 'Kampüs haritası|Zaman çizgisi|Yankı deneyi')],
   ]);
   branch('coffee', [
     ['people', 'Ada Karaca|Ozan Avcı|Ceren Soylu|Alara Koç|Berk Arı|Naz Eren'],
-    ['places', 'Ankara|Tunalı|Seğmenler|Kuğulu Park'],
-    ['notes', 'Sabah yürüyüşü|Uzun bir gün|Ekip yemeği|Hafta sonu|Dönüm noktası'],
-    ['events', 'Akşam kahvesi|Kitap buluşması|Ankara gezisi'],
-    ['goals', 'Koşu rutini|Daha çok okumak|Birlikte üretmek'],
+    ['places', either('Ankara|Tunalı|Seğmenler|Kuğulu Park', 'Ankara|Tunalı|Seğmenler|Kuğulu Park')],
+    ['notes', either('Morning walk|A long day|Team dinner|Weekend|Turning point', 'Sabah yürüyüşü|Uzun bir gün|Ekip yemeği|Hafta sonu|Dönüm noktası')],
+    ['events', either('Evening coffee|Book meet-up|Trip to Ankara', 'Akşam kahvesi|Kitap buluşması|Ankara gezisi')],
+    ['goals', either('Running routine|Reading more|Making things together', 'Koşu rutini|Daha çok okumak|Birlikte üretmek')],
   ]);
   // Its diary, in its own words. What it is turning over is only ever said in passing.
   const pages: [number, string, string][] = [
-    [-13, 'Plan günü', 'Ders, lab, yine ders. Ece’yle bitirme projesinin planını yaptık, iyi geldi. Bilgisayar mühendisliği son sınıf böyle bir şeymiş.'],
-    [-9, 'Tunalı', 'Deniz’le Tunalı’da kahve içtik, çok güldük. Eve yürüyerek döndüm.'],
-    [-6, 'Hocayla', 'Danışman hocamla konuştum. Doktora yapmayı hiç düşündün mü dedi. Güldüm geçtim ama aklımda kaldı.'],
-    [-2, 'Yetişmedi', 'Gece geç saate kadar çalıştım, sunum yine yetişmedi. Yorgunum, keyfim yok.'],
-    [1, 'Kuğulu', 'Ece’yle kütüphanede çalıştık, sonra Kuğulu Park’ta yürüdük. İyi geldi.'],
-    [5, 'Doğum günü', 'Artık 23 yaşındayım. Deniz’le Ece sürpriz yapmış, çok mutlu oldum.'],
-    [8, 'Bozulan demo', 'Demo bozuldu, gece geç saate kadar çalıştık. Moralim bozuk.'],
-    [12, 'Selin', 'Selin Hollanda’da doktoraya başvurmuş. Ben de doktoraya başvursam mı diye düşündüm bütün gün.'],
-    [15, 'Koşu', 'Uzun zaman sonra ilk kez koştum. Çok iyi geldi, keyfim yerinde.'],
-    [18, 'Uykusuz', 'Yine gece geç saate kadar çalıştım. Uykusuzum, kimseyle konuşmak istemedim.'],
-    [20, 'Yeni fikir', 'Deniz’le uzun uzun konuştuk, güzeldi. Belki ocaktaki hackathona gireriz. Onu İstanbul’dan bir şirket aramış, gidip gitmeyeceğini bilmiyor.'],
-    [22, 'Sahil lafı', 'Ece’yle yürüdük, keyifliydi. Mezun olunca İzmir’e taşınsam mı diye konuştum onunla.'],
-    [24, 'Dört yıl', 'Sabah koştum. Doktora yine aklımda. Araştırma güzel ama dört yıl uzun geliyor.'],
+    [-13, either('Planning day', 'Plan günü'), either('Class, lab, class again. Ece and I planned our graduation project, and it was good. So this is what the final year of computer engineering is like.', 'Ders, lab, yine ders. Ece’yle bitirme projesinin planını yaptık, iyi geldi. Bilgisayar mühendisliği son sınıf böyle bir şeymiş.')],
+    [-9, 'Tunalı', either('Deniz and I had coffee in Tunalı and laughed a lot. I walked home.', 'Deniz’le Tunalı’da kahve içtik, çok güldük. Eve yürüyerek döndüm.')],
+    [-6, either('With my professor', 'Hocayla'), either('I talked with my supervisor, who asked if I had ever thought of doing a PhD. I laughed it off, but it stayed on my mind.', 'Danışman hocamla konuştum. Doktora yapmayı hiç düşündün mü dedi. Güldüm geçtim ama aklımda kaldı.')],
+    [-2, either('Not finished', 'Yetişmedi'), either('I worked until late at night, and the presentation was still not finished. I am tired and in a low mood.', 'Gece geç saate kadar çalıştım, sunum yine yetişmedi. Yorgunum, keyfim yok.')],
+    [1, 'Kuğulu', either('Ece and I studied in the library, then walked in Kuğulu Park. It did me good.', 'Ece’yle kütüphanede çalıştık, sonra Kuğulu Park’ta yürüdük. İyi geldi.')],
+    [5, either('Birthday', 'Doğum günü'), either('I am 23 now. Deniz and Ece had planned a surprise, and I was very happy.', 'Artık 23 yaşındayım. Deniz’le Ece sürpriz yapmış, çok mutlu oldum.')],
+    [8, either('The broken demo', 'Bozulan demo'), either('The demo broke, and we worked until late at night. I feel low.', 'Demo bozuldu, gece geç saate kadar çalıştık. Moralim bozuk.')],
+    [12, 'Selin', either('Selin has applied for a PhD in the Netherlands. All day I wondered whether I should apply for a PhD too.', 'Selin Hollanda’da doktoraya başvurmuş. Ben de doktoraya başvursam mı diye düşündüm bütün gün.')],
+    [15, either('A run', 'Koşu'), either('I ran for the first time in a long while. It felt very good, and I am in a good mood.', 'Uzun zaman sonra ilk kez koştum. Çok iyi geldi, keyfim yerinde.')],
+    [18, either('Sleepless', 'Uykusuz'), either('I worked until late at night again. I have not slept, and I did not want to talk to anyone.', 'Yine gece geç saate kadar çalıştım. Uykusuzum, kimseyle konuşmak istemedim.')],
+    [20, either('A new idea', 'Yeni fikir'), either('Deniz and I talked for a long time, and it was lovely. Maybe we will enter the hackathon in January. A company in Istanbul has called Deniz, who does not know whether to go.', 'Deniz’le uzun uzun konuştuk, güzeldi. Belki ocaktaki hackathona gireriz. Onu İstanbul’dan bir şirket aramış, gidip gitmeyeceğini bilmiyor.')],
+    [22, either('Talk of the seaside', 'Sahil lafı'), either('Ece and I went for a walk, and it was fun. We talked about whether I should move to Izmir after I graduate.', 'Ece’yle yürüdük, keyifliydi. Mezun olunca İzmir’e taşınsam mı diye konuştum onunla.')],
+    [24, either('Four years', 'Dört yıl'), either('I ran in the morning. The PhD is on my mind again. Research is lovely, but four years feels long.', 'Sabah koştum. Doktora yine aklımda. Araştırma güzel ama dört yıl uzun geliyor.')],
   ];
   pages.forEach(([day, title, text], i) => add('g' + (i + 1), title, 'journal', [me, ...(/Ece/.test(text) ? ['ece'] : []), ...(/Deniz/.test(text) ? ['deniz'] : [])], text, day));
   profile.saved = ['world', 'plan', 'test'];
@@ -439,18 +443,18 @@ export function example(): Profile {
   return profile;
 }
 export const fixtures: Reminder[] = [
-  ['Karar', 'Ürün toplantısı', 'Sesli prototipi lansmanı geciktirmeden dene.', 'plan', 'play'],
-  ['Yarın', 'Ece ile proje sunumu', 'Canlı demoyu kimin sunacağını kararlaştır.', 'demo', 'play'],
-  ['Takip', 'Deniz Yalçın', 'Tasarım ekibinden son prototipi iste.', 'deniz', 'task'],
-  ['Günlük', 'EA çıkışında', 'Dünkü konuşmayı Ece’nin gözünden tekrar oyna.', 'voice', 'play'],
-  ['Hatırlatma', 'İlk beş kullanıcı', 'Görüşmeler için üç soru hazırla.', 'test', 'task'],
-  ['Görüşme', 'Haftalık plan', 'Ürün ekibinin ertelediği işleri gözden geçir.', 'focus', 'task'],
-  ['Prova', 'Görev paylaşımı', 'Sunumun ilk kısmını üstlenseydin ne değişirdi?', 'role', 'play'],
-  ['Yarın', 'Tasarım provası', 'Beş kişilik deneme için akışı belirle.', 'tom', 'task'],
-  ['Not', 'Hafıza izinleri', 'Ses kayıtlarının saklama süresini belirle.', 'archive', 'task'],
-  ['Simülasyon', 'Paralel dünyalar', 'Aynı kararı başka bir rolle dene.', 'world', 'play'],
-  ['Takip', 'Kütüphanede buluşma', 'Sunum kaydını Ece ile kontrol et.', 'coffee', 'task'],
-  ['Oyun', 'İkinci tur', 'Provanı ilk turla karşılaştır.', 'pitch2', 'play'],
+  [either('Decision', 'Karar'), either('Product meeting', 'Ürün toplantısı'), either('Try the voice prototype without delaying the launch.', 'Sesli prototipi lansmanı geciktirmeden dene.'), 'plan', 'play'],
+  [either('Tomorrow', 'Yarın'), either('Project presentation with Ece', 'Ece ile proje sunumu'), either('Decide who will present the live demo.', 'Canlı demoyu kimin sunacağını kararlaştır.'), 'demo', 'play'],
+  ['Takip', 'Deniz Yalçın', either('Ask the design team for the latest prototype.', 'Tasarım ekibinden son prototipi iste.'), 'deniz', 'task'],
+  [either('Diary', 'Günlük'), either('On the way out of EA', 'EA çıkışında'), either('Play yesterday’s conversation again through Ece’s eyes.', 'Dünkü konuşmayı Ece’nin gözünden tekrar oyna.'), 'voice', 'play'],
+  [either('Reminder', 'Hatırlatma'), either('First five users', 'İlk beş kullanıcı'), either('Prepare three questions for the interviews.', 'Görüşmeler için üç soru hazırla.'), 'test', 'task'],
+  [either('Meeting', 'Görüşme'), either('Weekly plan', 'Haftalık plan'), either('Go over the work the product team put off.', 'Ürün ekibinin ertelediği işleri gözden geçir.'), 'focus', 'task'],
+  ['Prova', either('Sharing the tasks', 'Görev paylaşımı'), either('What would have changed if you had taken the first part of the presentation?', 'Sunumun ilk kısmını üstlenseydin ne değişirdi?'), 'role', 'play'],
+  [either('Tomorrow', 'Yarın'), either('Design rehearsal', 'Tasarım provası'), either('Settle the flow for the test with five people.', 'Beş kişilik deneme için akışı belirle.'), 'tom', 'task'],
+  [either('Note', 'Not'), either('Memory permissions', 'Hafıza izinleri'), either('Settle how long voice recordings are kept.', 'Ses kayıtlarının saklama süresini belirle.'), 'archive', 'task'],
+  [either('Simulation', 'Simülasyon'), either('Parallel worlds', 'Paralel dünyalar'), either('Try the same decision in another role.', 'Aynı kararı başka bir rolle dene.'), 'world', 'play'],
+  ['Takip', either('Meet in the library', 'Kütüphanede buluşma'), either('Go over the presentation recording with Ece.', 'Sunum kaydını Ece ile kontrol et.'), 'coffee', 'task'],
+  ['Oyun', either('Second round', 'İkinci tur'), either('Compare your rehearsal with the first round.', 'Provanı ilk turla karşılaştır.'), 'pitch2', 'play'],
 ].map(([label, title, detail, target, type], i) => ({
   id: 'alert-' + target,
   label,

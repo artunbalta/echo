@@ -7,11 +7,14 @@ import { plain } from './life';
 import { me, tieKey, uid, type Item, type Profile } from './memory';
 import { several, withoutItem } from './journal';
 import { past, TOPICS, type Topic } from './past';
+import { aboutIn } from './toldIn';
+import { SENTENCE } from './stops';
+import { either, tongue } from './tongue';
 
 export type Shelf = Topic | 'hikaye';
 export const SHELVES: { id: Shelf; name: string; empty: string }[] = [
-  { id: 'kok', name: 'Nereden geldin', empty: 'Doğduğun yer, ailen, büyüdüğün ev.' }, { id: 'okul', name: 'Okul', empty: 'Okuduğun yerler, bölümün.' }, { id: 'is', name: 'Ne yapıyorsun', empty: 'İşin, projen, uğraştığın şey.' }, { id: 'kim', name: 'Hayatındakiler', empty: 'Arkadaşların, ailen, kim kimin nesi.' },
-  { id: 'istek', name: 'Ne istiyorsun', empty: 'Olsun dediğin şeyler.' }, { id: 'zor', name: 'Ne zorluyor', empty: 'Canını sıkan, yapamadığın.' }, { id: 'hikaye', name: 'Hikâyelerin', empty: 'Aklına gelen bir anı.' },
+  { id: 'kok', name: either('Where you come from', 'Nereden geldin'), empty: either('Where you were born, your family, the home you grew up in.', 'Doğduğun yer, ailen, büyüdüğün ev.') }, { id: 'okul', name: either('School', 'Okul'), empty: either('Where you studied, and what.', 'Okuduğun yerler, bölümün.') }, { id: 'is', name: either('What you do', 'Ne yapıyorsun'), empty: either('Your job, your project, what you work at.', 'İşin, projen, uğraştığın şey.') }, { id: 'kim', name: either('The people in your life', 'Hayatındakiler'), empty: either('Your friends, your family, who is what to whom.', 'Arkadaşların, ailen, kim kimin nesi.') },
+  { id: 'istek', name: either('What you want', 'Ne istiyorsun'), empty: either('What you wish would happen.', 'Olsun dediğin şeyler.') }, { id: 'zor', name: either('What weighs on you', 'Ne zorluyor'), empty: either('What troubles you, what you cannot get done.', 'Canını sıkan, yapamadığın.') }, { id: 'hikaye', name: either('Your stories', 'Hikâyelerin'), empty: either('A memory that comes to mind.', 'Aklına gelen bir anı.') },
 ];
 /** Where a sentence stands: which telling, and from where to where in it. */
 export type Line = { part: number; from: number; to: number; text: string; at: number };
@@ -30,9 +33,9 @@ export function shelves(story: Item | undefined): Record<Shelf, Line[]> {
   const out = Object.fromEntries(SHELVES.map((s) => [s.id, [] as Line[]])) as Record<Shelf, Line[]>; if (!story) return out;
   const posed = new Set((story.asks ?? []).map((a) => a.text)), parts = partsOf(story), p = past(joined(parts), new Date(story.at).getFullYear()), want = p.aims.map((a) => clean(a.quote)), hard = p.hard.map((h) => clean(h));
   parts.forEach((part, i) => {
-    for (const m of part.text.matchAll(/\S(?:[^.!?…\n]|[.!?…](?!\s|$))*[.!?…]*/gu)) {
+    for (const m of part.text.matchAll(SENTENCE)) {
       const text = m[0].trim(), t = clean(text), k = t; if (t.length < 3 || posed.has(text)) continue; const line = { part: i, from: m.index, to: m.index + m[0].length, text, at: part.at };
-      const id: Shelf = part.topic && part.topic in out ? (part.topic as Shelf) : hard.some((h) => h && k.includes(h)) ? 'zor' : want.some((w) => w.includes(k) || k.includes(w)) ? 'istek' : (ABOUT.find(([, r]) => r.test(t))?.[0] ?? (names(text).people.length ? 'kim' : 'hikaye')); out[id].push(line);
+      const id: Shelf = part.topic && part.topic in out ? (part.topic as Shelf) : hard.some((h) => h && k.includes(h)) ? 'zor' : tongue() === 'en' && aboutIn(text) ? aboutIn(text)! : want.some((w) => w.includes(k) || k.includes(w)) ? 'istek' : (ABOUT.find(([, r]) => r.test(t))?.[0] ?? (names(text).people.length ? 'kim' : 'hikaye')); out[id].push(line);
     }
   });
   return out;
@@ -73,7 +76,7 @@ export const respelt = (n: Item, put: (s: string) => string): Partial<Item> => (
 });
 /** One they took for two: everybody named, each with all the ties the one had, and with one another where they are said to be. */
 function divide(p: Profile, id: string, names: string[]): Profile {
-  const node = p.items.find((n) => n.id === id)!, from = node.title, to = names.length > 2 ? names.slice(0, -1).join(', ') + ' ve ' + names.at(-1) : names.join(' ve '), first = (n: string) => p.items.find((x) => x.id !== id && x.kind === 'people' && plain(x.title) === plain(n)), ids = names.map((n, i) => first(n)?.id ?? (i ? newId() : id)), on = (xs?: string[]) => xs && [...new Set(xs.flatMap((x) => (x === id ? ids : [x])))];
+  const node = p.items.find((n) => n.id === id)!, from = node.title, to = names.length > 2 ? names.slice(0, -1).join(', ') + either(' and ', ' ve ') + names.at(-1) : names.join(either(' and ', ' ve ')), first = (n: string) => p.items.find((x) => x.id !== id && x.kind === 'people' && plain(x.title) === plain(n)), ids = names.map((n, i) => first(n)?.id ?? (i ? newId() : id)), on = (xs?: string[]) => xs && [...new Set(xs.flatMap((x) => (x === id ? ids : [x])))];
   const put = (s: string) => s.replace(new RegExp(`(?<![\\p{L}\\d])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'gu'), to), made = names.flatMap((title, i): Item[] => (first(title) ? [] : [{ ...node, id: ids[i], title, named: true, derived: true, aka: [title] }]));
   const items = p.items.filter((n) => n.id !== id).map((n): Item => ({ ...n, links: on(n.links)!, autoLinks: on(n.autoLinks), ties: n.ties?.flatMap((t) => (t.a === id ? ids.map((a) => ({ ...t, a, quote: put(t.quote) })) : t.b === id ? ids.map((b) => ({ ...t, b, quote: put(t.quote) })) : [t])).filter((t, i, all) => t.a !== t.b && all.findIndex((x) => tieKey(x.a, x.b) === tieKey(t.a, t.b)) === i), ...(n.story || n.kind === 'journal' ? respelt(n, put) : {}) }));
   return { ...p, items: [...made, ...items], fixes: [...(p.fixes ?? []).filter((f) => f.from !== from), { from, to }].slice(-200) };

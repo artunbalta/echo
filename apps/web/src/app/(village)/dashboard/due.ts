@@ -5,6 +5,7 @@
  */
 import { plainly } from './atlas';
 import { when } from './when';
+import { either } from './tongue';
 
 /** A question after something somebody else decides and makes known. */
 const NEWS = /\b(haber\w*|sonuc\w*|cevap|cevab\w*|yanit\w*|aciklan\w*|belli ol\w*|kabul (?:edil|al|ol|geldi|cikti)\w*|onay\w*|karar\w*|donus\w*|geri don\w*|(?:cikti|geldi) m[iu])\b/, ASKS = /\b(mi|mu)(yd[iu])?$|\bne oldu$|\bne zaman \w+$/, WHEN = /\bne zaman\b/, flat = (s: string) => plainly(s.replace(/['’]/g, ' '));
@@ -37,6 +38,6 @@ export function said(q: string, page: string, at: number): number | undefined {
   const lines = page.split(/(?<=[.!?…])\s+|\n+/u).filter((s) => { const t = ' ' + flat(s); return s !== q && TOLD.test(t) && roots.some((r) => t.includes(' ' + r)); });
   for (const s of [...(reply && (TOLD.test(flat(reply)) || reply.split(/\s+/).length < 4) ? [reply] : []), ...lines]) { const w = when(s, at); if (w && w.at > at) return w.day ? w.at + 12 * 36e5 : /\b(hafta)/.test(flat(s)) ? w.at + 864e5 * 5 : after(key(new Date(w.at).getFullYear(), new Date(w.at).getMonth() + 1)); }
 }
-const IN = ['Ocak’ta', 'Şubat’ta', 'Mart’ta', 'Nisan’da', 'Mayıs’ta', 'Haziran’da', 'Temmuz’da', 'Ağustos’ta', 'Eylül’de', 'Ekim’de', 'Kasım’da', 'Aralık’ta'], NAME = IN.map((x) => x.split('’')[0]);
+const IN = [either('in January', 'Ocak’ta'), either('in February', 'Şubat’ta'), either('in March', 'Mart’ta'), either('in April', 'Nisan’da'), either('in May', 'Mayıs’ta'), either('in June', 'Haziran’da'), either('in July', 'Temmuz’da'), either('in August', 'Ağustos’ta'), either('in September', 'Eylül’de'), either('in October', 'Ekim’de'), either('in November', 'Kasım’da'), either('in December', 'Aralık’ta')], NAME = IN.map((x) => either(x.slice(3), x.split('’')[0]));
 /** "ISMRM sonucu Şubat’ta açıklanıyor, sonra sorarım." */
-export const line = (d: Due): string => `${d.of ? d.of + ' sonucu' : 'Beklediğin sonuç'} ${d.sure ? IN[+d.month.slice(5) - 1] + ' açıklanıyor' : NAME[+d.month.slice(5) - 1] + ' gibi belli olur'}, sonra sorarım.`;
+export const line = (d: Due): string => either(`${d.of ? 'The ' + d.of + ' result' : 'The result you are waiting for'} ${d.sure ? 'comes out ' + IN[+d.month.slice(5) - 1] : 'should be known around ' + NAME[+d.month.slice(5) - 1]}, I will ask after that.`, `${d.of ? d.of + ' sonucu' : 'Beklediğin sonuç'} ${d.sure ? IN[+d.month.slice(5) - 1] + ' açıklanıyor' : NAME[+d.month.slice(5) - 1] + ' gibi belli olur'}, sonra sorarım.`);

@@ -6,6 +6,7 @@
 import { inTurkish } from '../../(village)/dashboard/english';
 import { when as dayOf } from '../../(village)/dashboard/when';
 import { legOf } from '../../(village)/dashboard/leg';
+import { inEnglish as foreign, small } from '../../(village)/dashboard/toldIn';
 import { flat, lines } from './mind';
 
 export const SORTS = ['gorusme', 'takvim', 'hedef', 'karar', 'fikir'] as const;
@@ -125,8 +126,6 @@ K1 | ertelendi | 2 | perşembeye | -`;
 const shown = (all: string[]) => all.map((s, i) => `[${i + 1}] ${s}`).join('\n').replaceAll('<', '‹').replaceAll('>', '›').replaceAll('|', '/');
 const rows = (s: string, n: number) => s.split('\n').map((l) => l.replace(/^[-*•\s]+/, '').split('|').map((x) => x.trim())).filter((r) => r.length >= n);
 const none = (s: string) => /^[-–—\s]*$|^yok$/i.test(s);
-/** A title is given in the desk's language, and the page may be in another. */
-const foreign = (s: string) => (' ' + s.toLowerCase().replace(/[^\p{L}']+/gu, ' ') + ' ').match(/ (?:the|a|an|and|to|of|is|are|was|i|i'm|i've|we|my|she|he|it|it's|with|for|at|on|in|you|that|this|have|has|had|be) /g)?.length! >= 2;
 /** Its words stand in the page, in whatever order they were put together. */
 const stands = (words: string, text: string) => { const body = ' ' + flat(text) + ' '; return flat(words).split(' ').filter((w) => w.length > 1 && !/^(gunu|saat|gun)$/.test(w)).every((w) => body.includes(' ' + w)); };
 /** The words for the time as they stand in the page. A reader that was told to copy them now and then says them in its own language: then the sentence speaks for itself, if there is a day in it (C171). */
@@ -142,6 +141,9 @@ export function spoken(all: string[], no: number, title: string, when: string, w
   const best = all.map((line, i) => ({ line, s: worth(line), d: Math.abs(i + 1 - (no || 1)) })).sort((a, b) => b.s - a.s || a.d - b.d)[0];
   return best && (at === undefined || best.s >= worth(at) + 1) && best.s > 0 ? best.line : at;
 }
+/** A page in another language shares no word with its title, so the words cannot say whether the title is of the page. There only what was carried over from the example shown is let go (C186): before, every goal without a day that was told in English was. */
+const LEARNT = new Set(flat(EX_OUT + ' ' + AFTER_OUT + ' ' + MET_OUT).split(' ').filter((w) => w.length > 3).map((w) => w.slice(0, 5))), PLAIN = /^(yapma|almak|etmek|gitme|olmak|vermek|kendi|icin|acmak|bitir|birak)/;
+const borrowed = (title: string) => { const w = flat(title).split(' ').filter((x) => x.length > 3 && !PLAIN.test(x)); return !w.length || w.every((x) => LEARNT.has(x.slice(0, 5))); };
 export async function readPlans(text: string, known: string[], ask: Ask, story = false, /** Of a meeting somebody else's program wrote down: how the one whose desk it is is called there, or nothing where that is not known. */ met?: string): Promise<Plan[]> {
   const all = lines(text); if (!all.length) return []; const people = known.length ? `Tanıdıkları: ${known.slice(0, 60).join(', ')}.\n\n` : '', out: Plan[] = [], faint = new Set<Plan>();
   const said = await (met === undefined ? ask(FIRST, [EX_IN, EX_OUT, people + shown(all)], Math.min(1200, 220 + all.length * 14)) : ask(MET, [MET_IN, MET_OUT, `Defterin sahibi: ${flat(met) ? met.replace(/[\n|<>]/g, ' ') : 'adı bilinmiyor'}.\n\n${people}${shown(all)}`], Math.min(1200, 260 + all.length * 16)));
@@ -149,12 +151,14 @@ export async function readPlans(text: string, known: string[], ask: Ask, story =
   for (const r of [...rows(said, 6).filter((r) => !story || flat(r[1]) !== 'hedef'), ...after]) {
     const no = parseInt(r[0].replace(/\D/g, ''), 10), sort = SORTS.find((s) => s === flat(r[1])), title = r[2].replace(/[.;:]+$/, '').slice(0, 80).trim(), quote = spoken(all, no, title, r[3], r[4]); if (!sort || !quote || !title || none(title)) continue;
     // A title is about the sentence it points at, or about the ones around it. "Cuma mammogram'ım var" is titled in the desk's language: then the words for its time, copied from that very sentence, say what it is about, if no other row is about it (C173).
-    const here = all.indexOf(quote) + 1, near = all.slice(Math.max(0, here - 3), here + 3).join(' '), body = flat(near + ' ' + known.join(' ')); const when = timeOf(r[3], text, quote, 80); const unlike = !flat(title).split(' ').some((w) => w.length > 2 && body.includes(w.slice(0, 4))) && !(foreign(near) && (when || !none(r[4]))); if (unlike && !(when && dayOf(r[3], 0)?.day && stands(r[3], quote))) continue;
+    const here = all.indexOf(quote) + 1, near = all.slice(Math.max(0, here - 3), here + 3).join(' '), body = flat(near + ' ' + known.join(' ')); const when = timeOf(r[3], text, quote, 80); const unlike = !flat(title).split(' ').some((w) => w.length > 2 && body.includes(w.slice(0, 4))) && !(foreign(near) && (when || !none(r[4]) || !borrowed(title))); if (unlike && !(when && dayOf(r[3], 0)?.day && stands(r[3], quote))) continue;
     const who = none(r[4]) ? [] : r[4].split(/[;,]/).map((x) => x.trim().replace(/['’].*$/, '')).filter((x) => x && flat(x) !== 'ben' && (stands(x, text) || known.some((k) => flat(k) === flat(x)) || flat(near).includes(flat(x).slice(0, 4)))).slice(0, 8);
     if (out.some((p) => (p.sort === sort && flat(p.title) === flat(title) && !(when && p.when && flat(when) !== flat(p.when) && legOf(title))) || (story && sort === 'hedef' && p.quote === quote.slice(0, 460) && flat(p.title).split(' ')[0].slice(0, 5) === flat(title).split(' ')[0].slice(0, 5)))) continue;
     const plan: Plan = { sort, title: title[0].toLocaleUpperCase('tr-TR') + title.slice(1), quote: quote.slice(0, 460), when, who, state: /^old/.test(flat(r[5])) ? 'oldu' : 'olacak' }; out.push(plan); if (unlike) faint.add(plan);
   }
-  return out.filter((p) => !faint.has(p) || !out.some((x) => !faint.has(x) && x.quote === p.quote)).slice(0, 40);
+  // Thought of and wanted in one breath is wanted: it was on the map twice, once as an idea and once as a goal (C186).
+  const wanted = (p: Plan) => story && p.sort === 'fikir' && out.some((x) => x.sort === 'hedef' && x.quote === p.quote);
+  return out.filter((p) => !wanted(p) && (!faint.has(p) || !out.some((x) => !faint.has(x) && x.quote === p.quote))).slice(0, 40);
 }
 /** What they have in hand for weeks (C177): asked by itself, since most of it has no name and nobody calls it a plan. */
 const WORKS = `${HOW}
@@ -201,7 +205,7 @@ export async function readNews(text: string, today: string, open: string[], ask:
   for (const r of rows(said, 3)) {
     const of = parseInt(r[0].replace(/\D/g, ''), 10) - 1, quote = all[parseInt(r[2].replace(/\D/g, ''), 10) - 1], s = flat(r[1]), state = /^old/.test(s) ? 'oldu' : /^olma/.test(s) ? 'olmadi' : /^ertel/.test(s) ? 'ertelendi' : undefined; if (!open[of] || !quote || !state || out.some((n) => n.of === of)) continue;
     // A goal or a decision is not over because its day went by: the page has to be speaking of it.
-    const no = all.indexOf(quote), near = ' ' + flat(all.slice(Math.max(0, no - 1), no + 2).join(' ')), root = flat(open[of].split('|').slice(1).join(' ')).split(' ').filter((w) => w.length > 3).map((w) => w.slice(0, 5)); if (/^(hedef|karar|fikir|proje)/.test(open[of]) && !root.some((w) => near.includes(' ' + w))) continue;
+    const no = all.indexOf(quote), near = ' ' + flat(all.slice(Math.max(0, no - 1), no + 2).join(' ')), root = flat(open[of].split('|').slice(1).join(' ')).split(' ').filter((w) => w.length > 3 && !small(w)).map((w) => w.slice(0, 5)); if (/^(hedef|karar|fikir|proje)/.test(open[of]) && !root.some((w) => near.includes(' ' + w))) continue;
     const how = flat(r[4] ?? ''), when = r[3] ? timeOf(r[3], text, quote, 80) : '';
     // Put off to no day at all: then the page has to say that something was. "My father's check-up is on the seventh" put off a call with somebody else (C175).
     if (state === 'ertelendi' && !when && !LATER.test(near)) continue;

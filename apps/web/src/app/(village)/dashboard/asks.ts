@@ -7,6 +7,8 @@ import { plainly, seat, spot, type Home, type Spot } from './atlas';
 import { after, asksWhen, known, line, near, said, type Due } from './due';
 import type { Item, Profile } from './memory';
 import { when } from './when';
+import { either, locale } from './tongue';
+import { worded } from './words';
 export type Ask = { id: string; text: string; why: string; at: number; /** Not before then: what it asks after has yet to happen. */ from?: number; /** What it asks after is made known then (C170). */ due?: Due; /** Somebody else decides it and makes it known. */ waits?: true; /** Where there are only so many answers, they are pressed: what each stands for, and how it reads. */ pick?: [string, string][]; /** Asked by whoever has read all of it, and not page by page (C175). */ whole?: true };
 /** `who` is whom it is about, so that nobody is asked about twice. */
 export type Own = Omit<Ask, 'at'> & { who: string };
@@ -41,7 +43,7 @@ export function reunions(u: { things: { name: string; sort: string; as: string[]
     const near = !!here.city && here.city === mine.city, at = low.flatMap((s, i) => ([t.name, ...t.as].some((n) => (' ' + s).includes(' ' + plainly(n))) ? [i] : [])), rest = u.things.filter((x) => x.sort === 'kisi' && x !== t).flatMap((x) => [x.name, ...x.as]).map((n) => ' ' + plainly(n)), all = [...new Set(at.flatMap((i) => { const run = [i]; for (let j = i + 1; j < low.length && j < i + 7 && !other(said[j], [t.name, ...t.as]) && !rest.some((n) => (' ' + low[j]).includes(n)); j++) run.push(j); return run; }))].sort((a, b) => a - b), /* What follows is still about them until somebody else is named. */ last = all.filter((i) => PARTED.test(low[i])).at(-1) ?? -1;
     if (all.some((i) => i > last && MET.test(low[i]) && !/\b(lise|orada|eskiden|cocuk)/.test(low[i])) || !(NEAR.test(who) || all.some((i) => /\b(baba|anne|abi|abla|kardes)\w* gibi/.test(low[i])))) return [];
     if (abroad ? (from ? from.land === mine.land : !BEFORE.test(who) && last < 0) : !near || last < 0 || !/(arkadaş|dost)/.test(who)) return [];
-    return [{ id: 'bulus.' + plainly(t.name), who: t.name, text: abroad ? `${toward(mine.land)} geldiğinden beri ${along(t.name)} hiç görüştün mü?` : `${along(t.name)} yeniden görüştünüz mü?`, why: abroad ? 'İkiniz de aynı ülkedesiniz, görüştüğünüzü söylemedin.' : 'İkiniz de aynı şehirdesiniz, görüştüğünüzü söylemedin.' }];
+    return [{ id: 'bulus.' + plainly(t.name), who: t.name, text: either(abroad ? `Have you seen ${t.name} at all since you came to ${worded(mine.land)}?` : `Have you seen ${t.name} again?`, abroad ? `${toward(mine.land)} geldiğinden beri ${along(t.name)} hiç görüştün mü?` : `${along(t.name)} yeniden görüştünüz mü?`), why: abroad ? either('You are both in the same country, and you have not said you met.', 'İkiniz de aynı ülkedesiniz, görüştüğünüzü söylemedin.') : either('You are both in the same city, and you have not said you met.', 'İkiniz de aynı şehirdesiniz, görüştüğünüzü söylemedin.') }];
   });
 }
 /** A question worth putting to somebody: short, one thing, about somebody or something they named, and not one that stands there or stood there already. */
@@ -93,5 +95,5 @@ const WAY = /\s*yol ne kadar sürer\?$/;
 /** An answer is kept with what was asked: "Evet, iki kez" says nothing by itself. */
 export function answer(q: string, said: string): string {
   const s = said.trim(), bare = s.replace(/[.!…]+$/, ''); if (WAY.test(q)) return q.replace(WAY, /(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? '' : ' yol ' + bare + ' sürüyor.').trim() + (/(sür|tut|dakikalık|saatlik|yol)/i.test(bare) ? ' ' + s : '');
-  return `${q} ${s.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('tr-TR'))}`;
+  return `${q} ${s.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase(locale()))}`;
 }

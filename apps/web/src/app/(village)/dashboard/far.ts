@@ -4,6 +4,7 @@
  */
 import { nearby } from './nearby';
 import { shows, whose, type Way } from './voice';
+import { either } from './tongue';
 
 let open = false;
 /** Whether there is such a listener, for the one who is signed in. */
@@ -28,7 +29,7 @@ const rest = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 export async function writeFar(sound: Blob, names: string[], pause: (ms: number) => Promise<unknown> = rest): Promise<string> {
   for (let i = 0; ; i++) {
     let r: Response | null = null;
-    try { r = await fetch('/api/masa/dinle', { method: 'POST', headers: { 'Content-Type': sound.type.split(';')[0] || 'audio/webm', ...(names.length ? { 'x-forenod-names': encodeURIComponent(names.join(', ').slice(0, 600)) } : {}) }, cache: 'no-store', body: sound }); } catch { if (i) throw Error('baglanti'); }
+    try { r = await fetch('/api/masa/dinle' + either('?dil=en', ''), { method: 'POST', headers: { 'Content-Type': sound.type.split(';')[0] || 'audio/webm', ...(names.length ? { 'x-forenod-names': encodeURIComponent(names.join(', ').slice(0, 600)) } : {}) }, cache: 'no-store', body: sound }); } catch { if (i) throw Error('baglanti'); }
     if (r?.ok) return String(((await r.json()) as { text?: string }).text ?? '');
     if (r && r.status !== 429 && (i || r.status < 500 || ((await r.json().catch(() => null)) as { error?: string } | null)?.error === 'dolu')) throw Error('duyulmadi');
     if (i > 1) throw Error('duyulmadi');
@@ -39,6 +40,6 @@ export async function writeFar(sound: Blob, names: string[], pause: (ms: number)
 export const fuller = (along: string, sound: string) => (sound.length > along.length * 0.5 ? sound : along);
 
 /** Whose ear it is, said before the first time and while it listens. */
-export const asks = (w: Way) => 'Sesini ' + (w === 'cloud' ? 'Groq' : whose()) + ' yazıya çevirecek';
-export const why = (w: Way, kept: string) => (w === 'cloud' ? 'Kaydı saklamıyoruz, yalnız yazısı hesabında kalır. Adlar doğru yazılsın diye tanıdığın kişi ve yer adları da gider.' + (shows() ? ' Konuşurken gördüğün sözleri ' + whose() + ' yazar.' : '') : 'Bu tarayıcı bunu cihazın içinde yapamıyor. ' + kept) + ' Bir kez soruyorum.';
-export const during = (w: Way, kept: string) => (w === 'cloud' ? (shows() ? 'Asıl yazısını bitirince Groq çıkarır.' : 'Bitirince Groq yazıya çevirir.') : w === 'browser' ? 'Sesini ' + whose() + ' yazıya çeviriyor. ' + kept : 'Sesin bu cihazdan çıkmıyor.');
+export const asks = (w: Way) => either((w === 'cloud' ? 'Groq' : whose()) + ' will turn your voice into text', 'Sesini ' + (w === 'cloud' ? 'Groq' : whose()) + ' yazıya çevirecek');
+export const why = (w: Way, kept: string) => (w === 'cloud' ? either('We do not keep the recording, only its text stays in your account. The names of people and places you know go too, so that they are spelled right.' + (shows() ? ' The words you see while speaking are written by ' + whose() + '.' : ''), 'Kaydı saklamıyoruz, yalnız yazısı hesabında kalır. Adlar doğru yazılsın diye tanıdığın kişi ve yer adları da gider.' + (shows() ? ' Konuşurken gördüğün sözleri ' + whose() + ' yazar.' : '')) : either('This browser cannot do it on the device itself. ', 'Bu tarayıcı bunu cihazın içinde yapamıyor. ') + kept) + either(' I ask only once.', ' Bir kez soruyorum.');
+export const during = (w: Way, kept: string) => (w === 'cloud' ? (shows() ? either('Groq writes the real text when you finish.', 'Asıl yazısını bitirince Groq çıkarır.') : either('Groq turns it into text when you finish.', 'Bitirince Groq yazıya çevirir.')) : w === 'browser' ? either(whose() + ' is turning your voice into text. ', 'Sesini ' + whose() + ' yazıya çeviriyor. ') + kept : either('Your voice does not leave this device.', 'Sesin bu cihazdan çıkmıyor.'));

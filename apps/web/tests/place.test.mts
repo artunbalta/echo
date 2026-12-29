@@ -106,3 +106,10 @@ test('a name with its ending written onto it is still a name', async () => {
   const text = 'Liseden sonra Erdemire girdim. Orada Hanefi ile tanıştım. Sonra ODTÜyü kazandım. Şimdi Ankarada oturuyorum. Hanefi de Ankarada.', got = await readThings(text, [], [], [], saying('Erdemir | is | eski işin |\nODTÜ | okul | okulun |\nHanefi | kisi | arkadaşın |\nMavi Otel | is | oteli |', ''));
   assert.deepEqual(got.map((t) => t.name).filter((n) => n !== 'Hanefi'), ['Erdemir', 'ODTÜ']);
 });
+test('a dot taken off as never told does not come back by a guess, and comes back once it is told', () => {
+  const day = (text: string): Item => ({ id: 'd', kind: 'journal', title: 'Gün', src: 'Ses', text, at: '2026-01-05T10:00:00.000Z', links: [me] }), was = { ...thing('İsveç', 'yer'), id: 'x', title: 'İsveç', kind: 'places' as const, text: '', links: [], src: 'Ses' as const, at: '2026-01-01T10:00:00.000Z' };
+  const on = (text: string, u: Understood, off: boolean) => { const e = day(text), p = { ...empty('Ben'), items: [e], ...(off ? { look: { key: 'k', at: 1, doubts: [], apart: [], did: [{ id: 'x', from: 'İsveç', to: '', at: 1, gone: was }] } } : {}) } as unknown as Profile; return weave(p, e, u).items.filter((n) => n.kind === 'places').map((n) => n.title); };
+  const guess = dwell({ things: [thing('Ilgaz', 'kisi')], ties: [] }, [{ who: 'ben', place: 'İsveç', why: '' }, { who: 'Ilgaz', place: 'İsveç', why: 'buradan yeni arkadaşı' }]);
+  assert.deepEqual(on('Ilgaz’la buluştuk.', guess, false), ['İsveç']); assert.deepEqual(on('Ilgaz’la buluştuk.', guess, true), []);
+  assert.deepEqual(on('Bugün İsveç çok soğuktu.', { things: [thing('İsveç', 'yer')], ties: [] }, true), ['İsveç']);
+});

@@ -1,5 +1,7 @@
 import { type Source, type Item, type Kind, uid } from './memory';
 import { askNearby, nearby } from './nearby';
+import { worded } from './words';
+import { either } from './tongue';
 export type Draft = {
   kind?: Kind;
   self?: boolean;
@@ -36,7 +38,7 @@ export function records(src: Source, drafts: Draft[], existing: Item[]): Item[] 
         at,
         src,
         links: ['me'],
-        text: kind === 'places' ? 'Etkinlik konumu' : 'Etkinlik katılımcısı',
+        text: kind === 'places' ? either('Place of an event', 'Etkinlik konumu') : either('Taking part in an event', 'Etkinlik katılımcısı'),
       });
     }
     return id;
@@ -62,7 +64,7 @@ export function records(src: Source, drafts: Draft[], existing: Item[]): Item[] 
               ? 'journal'
               : 'notes'),
       src,
-      title: draft.self ? 'LinkedIn profili' : draft.title.slice(0, 120),
+      title: draft.self ? either('LinkedIn profile', 'LinkedIn profili') : draft.title.slice(0, 120),
       text: (draft.self ? draft.title + ' · ' + draft.text : draft.text).slice(0, 16000),
       external: draft.external,
       at,
@@ -77,7 +79,7 @@ export function records(src: Source, drafts: Draft[], existing: Item[]): Item[] 
   return additions;
 }
 export async function parseFile(src: Source, file: File): Promise<Draft[]> {
-  if (file.size > 40 * 1024 * 1024) throw Error('40 MB’tan küçük bir dosya seç.');
+  if (file.size > 40 * 1024 * 1024) throw Error(either('Choose a file smaller than 40 MB.', '40 MB’tan küçük bir dosya seç.'));
   if (src === 'LinkedIn' || src === 'Dosyalar') {
     const { profileFile } = await import('./profileFiles');
     return profileFile(file);
@@ -95,10 +97,10 @@ export async function parseFile(src: Source, file: File): Promise<Draft[]> {
     if (/\.zip$/i.test(file.name)) {
       const { unzipSync, strFromU8 } = await import('fflate');
       books = Object.values(unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => /\.ics$/i.test(f.name) && f.originalSize < 60e6 })).map((b) => strFromU8(b));
-      if (!books.length) throw Error('Arşivde takvim dosyası (.ics) yok.');
+      if (!books.length) throw Error(either('There is no calendar file (.ics) in the archive.', 'Arşivde takvim dosyası (.ics) yok.'));
     } else books = [await file.text()];
     const all = (await Promise.all(books.map((b) => entries(b, now)))).flat();
-    if (!all.length) throw Error('Son üç ayda ve önündeki altı ayda bir kayıt yok.');
+    if (!all.length) throw Error(either('No record in the last three months or the next six.', 'Son üç ayda ve önündeki altı ayda bir kayıt yok.'));
     return shown(all, now);
   }
   const body = await file.text();
@@ -130,7 +132,7 @@ export async function parseFile(src: Source, file: File): Promise<Draft[]> {
           id = t.parent;
         }
         return {
-          title: c.title || 'Sohbet',
+          title: c.title || either('Chat', 'Sohbet'),
           text: prompts.join('\n\n').slice(0, 16000),
           external: c.id,
           at: c.create_time ? new Date(c.create_time * 1000).toISOString() : undefined,
@@ -146,7 +148,7 @@ async function local(url: string, init: RequestInit) {
     headers: { 'x-forenod': 'local', ...init.headers },
   });
   const data = await res.json();
-  if (!res.ok) throw Object.assign(Error(data.error || 'İşlem tamamlanamadı.'), { status: res.status });
+  if (!res.ok) throw Object.assign(Error(worded(data.error || '') || either('It could not be completed.', 'İşlem tamamlanamadı.')), { status: res.status });
   return data;
 }
 /** On the live site it goes through the desk's own door, for whoever is signed in; Granola answers no other page's browser (C183). */
@@ -154,13 +156,13 @@ async function granola(token: string, note?: string) {
   const init = { method: 'POST', cache: 'no-store' as const, body: JSON.stringify({ key: token.trim(), note }) };
   if (nearby()) return local('granola', { ...init, headers: { 'Content-Type': 'application/json' } });
   const r = await fetch('/api/masa/granola', { ...init, headers: { 'Content-Type': 'application/json' } }), data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(Error(data.error || 'Granola’ya ulaşılamadı.'), { status: r.status });
+  if (!r.ok) throw Object.assign(Error(worded(data.error || '') || either('Granola could not be reached.', 'Granola’ya ulaşılamadı.')), { status: r.status });
   return data;
 }
 /** The last thirty, by name and day. What is here already is left to them to tick again. */
 export async function meetings(token: string, items: readonly Item[]): Promise<Draft[]> {
   const { me, notes } = (await granola(token)) as { me?: string; notes: { id: string; title: string; at: string }[] }, had = new Set(items.filter((n) => n.src === 'Granola').map((n) => n.external));
-  return notes.map((n) => ({ title: n.title || 'Görüşme', external: n.id, text: '', at: n.at, ...(me ? { me } : {}), ...(had.has(n.id) ? { shy: true as const } : {}) }));
+  return notes.map((n) => ({ title: n.title || either('Meeting', 'Görüşme'), external: n.id, text: '', at: n.at, ...(me ? { me } : {}), ...(had.has(n.id) ? { shy: true as const } : {}) }));
 }
 /** A summary comes in headings and dots. It is kept as it reads: a line for each thing said, and a stop at its end. */
 export const unmarked = (s: string) => s.replace(/\r/g, '').split('\n').map((l) => l.replace(/^\s*(?:#+|[-*•]|\d+[.)])\s+/, (m) => (/#/.test(m) ? '\u0001' : '')).replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim()).filter((l) => /[\p{L}\d]/u.test(l)).map((l) => (l[0] === '\u0001' ? l.slice(1).replace(/[:.]*$/, ':') : /[.!?:…]$/.test(l) ? l : l + '.')).join('\n');
@@ -176,12 +178,12 @@ export async function summaries(token: string, picked: readonly Draft[]): Promis
     }
   }));
   const found = out.filter((d) => d !== null);
-  if (!found.length) throw Error('Seçtiğin notların özeti yok.');
+  if (!found.length) throw Error(either('The notes you chose have no summary.', 'Seçtiğin notların özeti yok.'));
   return found;
 }
 async function samples(context: AudioContext, blob: Blob) {
   const audio = await context.decodeAudioData(await blob.arrayBuffer());
-  if (audio.duration > 300) throw Error('En fazla 5 dakikalık bir kayıt seç.');
+  if (audio.duration > 300) throw Error(either('Choose a recording of at most 5 minutes.', 'En fazla 5 dakikalık bir kayıt seç.'));
   const pcm = new Int16Array(audio.length);
   for (let j = 0; j < audio.numberOfChannels; j++) {
     const channel = audio.getChannelData(j);
@@ -235,7 +237,7 @@ export async function transcribe(blob: Blob, turkish = false, names: string[] = 
       body: pcm,
       headers: { 'Content-Type': 'audio/pcm', ...(names.length ? { 'x-forenod-names': encodeURIComponent(names.join(', ').slice(0, 480)) } : {}) },
     });
-    if (!text) throw Error('Kayıtta konuşma algılanmadı.');
+    if (!text) throw Error(either('No speech was heard in the recording.', 'Kayıtta konuşma algılanmadı.'));
     return text;
   } finally {
     await context.close();
@@ -261,12 +263,12 @@ export async function calendar(clientId: string): Promise<Draft[]> {
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.onload = () => resolve();
-      script.onerror = () => reject(Error('Google oturum penceresi açılamadı.'));
+      script.onerror = () => reject(Error(either('The Google sign-in window could not be opened.', 'Google oturum penceresi açılamadı.')));
       document.head.append(script);
     });
   }
   const token = await new Promise<string>((resolve, reject) => {
-    const fail = () => reject(Error('Takvime izin verilmedi veya oturum kapandı.'));
+    const fail = () => reject(Error(either('Calendar access was not given, or the window was closed.', 'Takvime izin verilmedi veya oturum kapandı.')));
     get()!
       .accounts.oauth2.initTokenClient({
         client_id: clientId,
@@ -283,7 +285,7 @@ export async function calendar(clientId: string): Promise<Draft[]> {
   for (let page = '', n = 0; n < 5; n++) {
     const params = new URLSearchParams({ singleEvents: 'true', showDeleted: 'true', maxResults: '2500', fields: FIELDS, timeMin: new Date(now - BACK * DAY).toISOString(), timeMax: new Date(now + ON * DAY).toISOString(), ...(page ? { pageToken: page } : {}) });
     const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-    if (!response.ok) throw Error('Google Takvim okunamadı. Uygulama iznini kontrol et.');
+    if (!response.ok) throw Error(either('Google Calendar could not be read. Check what the app is allowed to do.', 'Google Takvim okunamadı. Uygulama iznini kontrol et.'));
     const data = await response.json();
     all.push(...(data.items ?? []));
     page = data.nextPageToken ?? '';

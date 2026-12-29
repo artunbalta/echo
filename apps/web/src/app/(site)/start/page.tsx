@@ -37,7 +37,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   : t('Your other sessions will be closed.', 'Öbür cihazlardaki oturumların kapanır.')}
           </p>
           {way === 'up' && !to && <p style={{ marginTop: 22 }}><Link className="link" href="/dashboard?ornek" prefetch={false}>{t('Look at an example first', 'Önce bir örneğe bak')}</Link></p>}
-          {lang === 'en' && way === 'up' && <p className="note" style={{ marginTop: 8 }}>The desk speaks Turkish for now.</p>}
         </div>
         {/* Which of them it is stands in the address, so that every link to one of them opens that one. */}
         <Start key={way} lang={lang} way={way} token={token} invite={to ? { code, name: to.name } : undefined} />

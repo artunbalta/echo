@@ -1,8 +1,9 @@
 import { Live, Net, gameMoment, chances, fnv, rng, type Weights } from '@echo/brain';
 import { choseGame, weighGame, type Weighed } from '@/lib/brain/games';
 import { type Profile, type Item, canPlay, lower } from './memory';
+import { either } from './tongue';
 
-export const paths = ['Üstlen', 'Devret veya ertele', 'Birlikte dene'];
+export const paths = [either('Take it on', 'Üstlen'), either('Hand it over or put it off', 'Devret veya ertele'), either('Try it together', 'Birlikte dene')];
 export type Axis = 'katki' | 'risk';
 export const axes: Axis[] = ['katki', 'risk'];
 // The village sees *amount committed* or *risk taken*. These are analogies, not a

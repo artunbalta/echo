@@ -11,6 +11,8 @@ import { seatAt, sits, turnOf, type Actor, type Shot } from './scenes';
 import type { Stage, Village } from './stage';
 import { NoPicture } from './NoPicture';
 import { useWays } from './ways';
+import { either, locale } from './tongue';
+import { worded } from './words';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
 
@@ -26,7 +28,7 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
   const latest = useMemo(() => choices(profile, Date.now()).find((c) => c.id === id), [profile, id]), c = useMemo(() => (then === null ? latest : choices(profile, then).find((x) => x.id === id)) ?? latest, [profile, id, then, latest]);
   const hang = c?.hangs.reduce((s, f) => s + f.min, 0) ?? 0, w = useMemo(() => (c ? (sure ? c.now : { ...c.now, taken: Math.max(0, c.now.taken - hang) }) : null), [c, sure, hang]), all = c && w ? ways(c) : [], fits = w ? most(w) : 0, first = all.includes(fits) ? fits : (all.find((m) => m === (c?.want ?? 60)) ?? all[0] ?? 0), on = pick !== null && all.includes(pick) ? pick : first;
   const outs = useRef(new Map<number, Outing>()); outs.current = new Map(c && w ? all.map((m) => [m, outingOf(c.id, w, m, c.facts, sure)]) : []); const cur = useRef(on), win = useRef(w), ch = useRef(c); cur.current = on; win.current = w; ch.current = c; going.current = playing;
-  const mate = c?.who[0] ?? '', helper = c?.facts.find((f) => f.part === 'taken')?.who ?? '', pals = useRef([mate, helper]); pals.current = [mate ? upper(mate) : 'Arkadaşın', helper ? upper(helper) : 'Yardımcı'];
+  const mate = c?.who[0] ?? '', helper = c?.facts.find((f) => f.part === 'taken')?.who ?? '', pals = useRef([mate, helper]); pals.current = [mate ? upper(mate) : either('Your friend', 'Arkadaşın'), helper ? upper(helper) : either('The helper', 'Yardımcı')];
 
   const shown = useRef(-1), { host, stage, village, ready, failed, retry, name, goal, sign, tile } = useWays({
     key: id, place, home, pals: pals.current, touch, finger, test: () => ({ clock, game }),
@@ -49,16 +51,16 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
   }
   function finish() {
     const g = game.current, x = win.current, k = ch.current; if (!g || g.over || !x || !k) return; g.over = true; village.current?.go(null); setMode('end');
-    save({ id: 'u-' + crypto.randomUUID(), kind: 'plays', src: 'Oyun', at: new Date().toISOString(), title: (dayOf(k) ? dayOf(k) + ' gününü' : 'Bu kararı') + ' oynadın', text: told(g).join(' '), links: [me] });
+    save({ id: 'u-' + crypto.randomUUID(), kind: 'plays', src: 'Oyun', at: new Date().toISOString(), title: either('You played ' + (dayOf(k) || 'this decision'), (dayOf(k) ? dayOf(k) + ' gününü' : 'Bu kararı') + ' oynadın'), text: told(g).join(' '), links: [me] });
   }
-  const told = (g: Game): string[] => { const x = win.current!, rest = Math.max(0, Math.round(x.need - x.taken - g.work)); return [g.with >= 1 ? `${mate ? upper(withWhom(mate)) + ' ' : 'Ona '}${spell(Math.round(g.with))} ayırdın.` : 'Bütün vaktini işe ayırdın.', rest ? `${upper(spell(rest))} iş kaldı.` : 'İş bitti.']; };
+  const told = (g: Game): string[] => { const x = win.current!, rest = Math.max(0, Math.round(x.need - x.taken - g.work)); return [g.with >= 1 ? either(`You gave ${spell(Math.round(g.with))} to ${mate ? worded(mate) : 'it'}.`, `${mate ? upper(withWhom(mate)) + ' ' : 'Ona '}${spell(Math.round(g.with))} ayırdın.`) : either('You gave all your time to the work.', 'Bütün vaktini işe ayırdın.'), rest ? either(`${upper(spell(rest))} of work left.`, `${upper(spell(rest))} iş kaldı.`) : either('The work is done.', 'İş bitti.')]; };
   function leave() { game.current = null; village.current?.leave(); setMode('watch'); clock.current = 0; again((n) => n + 1); }
   // The picture went while they were in it: nobody is left standing in a village that is not there.
   useEffect(() => { if (mode === 'play' && (!ready || failed)) leave(); }, [ready, failed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mode === 'watch') return; const down = (e: KeyboardEvent) => { if (e.code === 'Escape') leave(); }; addEventListener('keydown', down); return () => removeEventListener('keydown', down); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!latest || !c || !w) return <p className="worldWait">Bu karar artık açık değil. <button className="subtle" onClick={close}>Dünyana dön</button></p>;
-  const own = Math.max(0, w.need - w.taken), leg = legAt(course(w, on), Math.min(minute, w.capacity)), doing = { gidis: 'Yolda', orada: mate ? upper(withWhom(mate)) : 'Orada', donus: 'Dönüş yolu', is: 'İş', bos: 'Boş vakit' }[leg.doing], g = game.current, work = c.what ? upper(c.what) : 'İş';
+  if (!latest || !c || !w) return <p className="worldWait">{either('This decision is no longer open. ', 'Bu karar artık açık değil. ')}<button className="subtle" onClick={close}>{either('Back to your world', 'Dünyana dön')}</button></p>;
+  const own = Math.max(0, w.need - w.taken), leg = legAt(course(w, on), Math.min(minute, w.capacity)), doing = { gidis: either('On the way', 'Yolda'), orada: mate ? either('With ' + worded(mate), upper(withWhom(mate))) : either('There', 'Orada'), donus: either('The way back', 'Dönüş yolu'), is: either('Work', 'İş'), bos: either('Free time', 'Boş vakit') }[leg.doing], g = game.current, work = c.what ? upper(c.what) : either('The work', 'İş');
   return (
     <div className={'worlds choose ' + mode + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
@@ -66,49 +68,49 @@ export default function Choose({ profile, id, place, home, close, show, save }: 
         {failed && <NoPicture again={retry} />}
         {ready && !failed && (
           <>
-            {['Sen', ...pals.current].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}
+            {[either('You', 'Sen'), ...pals.current].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}
             {mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}
           </>
         )}
         {mode === 'watch' && (
           <>
-            <header className="worldHead"><small>{dayOf(c) || 'Bu karar'}{then !== null ? ', ' + new Date(then).toLocaleDateString('tr-TR', DATE) + ' akşamı bildiğimle' : ''}{!sure ? ', ' + upper(helper) + ' yapamazsa' : ''}</small><strong>{wayName(c, on)}: {ends(w, on).toLocaleLowerCase('tr-TR')}</strong></header>
+            <header className="worldHead"><small>{dayOf(c) || either('This decision', 'Bu karar')}{then !== null ? either(', with what I knew on the evening of ' + new Date(then).toLocaleDateString(locale(), DATE), ', ' + new Date(then).toLocaleDateString(locale(), DATE) + ' akşamı bildiğimle') : ''}{!sure ? either(', if ' + worded(helper) + ' cannot do it', ', ' + upper(helper) + ' yapamazsa') : ''}</small><strong>{wayName(c, on)}: {ends(w, on).toLocaleLowerCase(locale())}</strong></header>
             <div className="worldYear"><strong>{spell(Math.min(minute, w.capacity))}</strong><span>{doing}</span></div>
             <footer className="worldFoot">
-              <button className="lifeGo" disabled={failed} onClick={() => play(!playing)} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
-              <input type="range" min={0} max={w.capacity} step={5} value={Math.min(minute, w.capacity)} aria-label="Dakika" aria-valuetext={spell(Math.min(minute, w.capacity)) + ', ' + doing} onChange={(e) => { clock.current = Number(e.target.value); tell(Number(e.target.value)); play(false); }} />
-              <button className="solid" disabled={!ready || failed} onClick={enter}><Footprints /> Buradan sen oyna</button>
+              <button className="lifeGo" disabled={failed} onClick={() => play(!playing)} aria-label={playing ? either('Pause', 'Durdur') : either('Play', 'Oynat')}>{playing ? <Pause /> : <Play />}</button>
+              <input type="range" min={0} max={w.capacity} step={5} value={Math.min(minute, w.capacity)} aria-label={either('Minute', "Dakika")} aria-valuetext={spell(Math.min(minute, w.capacity)) + ', ' + doing} onChange={(e) => { clock.current = Number(e.target.value); tell(Number(e.target.value)); play(false); }} />
+              <button className="solid" disabled={!ready || failed} onClick={enter}><Footprints />{either(' Play from here yourself', ' Buradan sen oyna')}</button>
             </footer>
           </>
         )}
         {mode === 'play' && g && (
           <>
-            <header className="worldHead"><small>{spell(Math.max(0, Math.ceil(w.capacity - g.spent)))} vaktin var</small><strong>{g.at === 'is' ? 'İş yapıyorsun' : g.at ? (mate ? upper(withWhom(mate)) + 'sın' : 'Oradasın').replace(/([ae])sın$/, (_, v) => v + (v === 'a' ? 'sın' : 'sin')) : 'Nereye?'}</strong></header>
-            <button className="worldOut subtle" onClick={leave}><X /> Çık</button>
-            {[mate ? upper(toWhom(mate)) + ' git' : 'Oraya git', work].map((label, i) => <button key={i} className="worldGoal" ref={goal(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => { const m = village.current; if (m) { const p = spots(m.lands[0]); m.go(i ? p.is : p.istek); } }}>{label}</button>)}
+            <header className="worldHead"><small>{either('You have ' + spell(Math.max(0, Math.ceil(w.capacity - g.spent))), spell(Math.max(0, Math.ceil(w.capacity - g.spent))) + ' vaktin var')}</small><strong>{g.at === 'is' ? either('You are working', 'İş yapıyorsun') : g.at ? either(mate ? 'You are with ' + worded(mate) : 'You are there', (mate ? upper(withWhom(mate)) + 'sın' : 'Oradasın').replace(/([ae])sın$/, (_, v) => v + (v === 'a' ? 'sın' : 'sin'))) : either('Where to?', 'Nereye?')}</strong></header>
+            <button className="worldOut subtle" onClick={leave}><X />{either(' Leave', ' Çık')}</button>
+            {[either(mate ? 'Go to ' + worded(mate) : 'Go there', mate ? upper(toWhom(mate)) + ' git' : 'Oraya git'), work].map((label, i) => <button key={i} className="worldGoal" ref={goal(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => { const m = village.current; if (m) { const p = spots(m.lands[0]); m.go(i ? p.is : p.istek); } }}>{label}</button>)}
             {finger && <TouchControls handle={touch} />}
-            <div className="worldAsk" role="status"><strong>{g.work >= own - 0.5 && own > 0 ? 'İş bitti.' : `${upper(spell(Math.max(0, Math.round(own - g.work))))} iş var.`}</strong>{!g.spent && <span>Vakit, vardığın yerde işler. İstediğin an ötekine geç.</span>}{g.work >= own - 0.5 && <button className="subtle" onClick={finish}>Bitir</button>}</div>
+            <div className="worldAsk" role="status"><strong>{g.work >= own - 0.5 && own > 0 ? either('The work is done.', 'İş bitti.') : either(`${upper(spell(Math.max(0, Math.round(own - g.work))))} of work to do.`, `${upper(spell(Math.max(0, Math.round(own - g.work))))} iş var.`)}</strong>{!g.spent && <span>{either('Time runs where you arrive. Go over to the other whenever you like.', 'Vakit, vardığın yerde işler. İstediğin an ötekine geç.')}</span>}{g.work >= own - 0.5 && <button className="subtle" onClick={finish}>{either('Finish', 'Bitir')}</button>}</div>
           </>
         )}
-        {mode === 'end' && g && <div className="worldAsk worldEnd" role="status"><strong>{told(g).join(' ')}</strong><span>Bu bir oyundu. Günlüğüne yazılmadı.</span><div className="flexLine"><button className="solid" onClick={leave}>Geri dön</button></div></div>}
+        {mode === 'end' && g && <div className="worldAsk worldEnd" role="status"><strong>{told(g).join(' ')}</strong><span>{either('This was a game. It was not written in your diary.', 'Bu bir oyundu. Günlüğüne yazılmadı.')}</span><div className="flexLine"><button className="solid" onClick={leave}>{either('Go back', 'Geri dön')}</button></div></div>}
       </div>
       {mode === 'watch' && (
         <aside className="worldSide">
-          <header><strong>{dayOf(c) ? dayOf(c) + ', ' : ''}{spell(w.capacity)} vaktin var</strong><span>{work} {spell(w.need)}.{helper && sure && w.taken ? ` ${spell(w.taken)}${w.taken >= w.need ? ', hepsi' : ''} ${upper(helper)} üstünde.` : ''}</span><div><button className="subtle" onClick={close}><X /> Kapat</button></div></header>
+          <header><strong>{dayOf(c) ? dayOf(c) + ', ' : ''}{either((dayOf(c) ? 'you have ' : 'You have ') + spell(w.capacity), spell(w.capacity) + ' vaktin var')}</strong><span>{work} {spell(w.need)}.{helper && sure && w.taken ? either(` ${upper(worded(helper))} has ${w.taken >= w.need ? 'all of it' : spell(w.taken) + ' of it'}.`, ` ${spell(w.taken)}${w.taken >= w.need ? ', hepsi' : ''} ${upper(helper)} üstünde.`) : ''}</span><div><button className="subtle" onClick={close}><X />{either(' Close', ' Kapat')}</button></div></header>
           <div className="worldTiles">
-            {all.map((m) => <button key={m} ref={tile(String(m))} className={m === on ? 'on' : ''} aria-pressed={m === on} onClick={() => choose(m)}><b>{wayName(c, m)}</b><span>{ends(w, m)}{!short(w, m) && w.capacity - own - m - (m ? (w.travel ?? 0) : 0) >= 5 ? ', ' + spell(w.capacity - own - m - (m ? (w.travel ?? 0) : 0)) + ' boş' : ''}</span></button>)}
+            {all.map((m) => <button key={m} ref={tile(String(m))} className={m === on ? 'on' : ''} aria-pressed={m === on} onClick={() => choose(m)}><b>{wayName(c, m)}</b><span>{ends(w, m)}{!short(w, m) && w.capacity - own - m - (m ? (w.travel ?? 0) : 0) >= 5 ? ', ' + either(spell(w.capacity - own - m - (m ? (w.travel ?? 0) : 0)) + ' free', spell(w.capacity - own - m - (m ? (w.travel ?? 0) : 0)) + ' boş') : ''}</span></button>)}
           </div>
           <div className="chooseWhy">
-            {(c.hangs.length > 0 || w.travel === undefined) && <h3>Neyi varsaydım?</h3>}
-            {c.hangs.length > 0 && <button className="subtle" aria-pressed={!sure} onClick={() => trust(!sure)}>{sure ? `${upper(helper)} sözünü tutacak. Tutamazsa?` : `${upper(helper)} sözünü tutarsa`}</button>}
-            {w.travel === undefined ? <p>Yolu söylemedin, saymadım.</p> : null}
-            {latest.steps.length > 1 && <><h3>Ne zaman ne biliyordum?</h3><ol>{latest.steps.map((s, i) => { const now = i === latest.steps.length - 1, is = now ? then === null : then === s.at; return <li key={s.page}><button aria-pressed={is} onClick={() => { back(now ? null : s.at); trust(true); }}><time>{new Date(s.at).toLocaleDateString('tr-TR', DATE)}</time><span>{most(s.now) >= 15 ? 'En çok ' + spell(most(s.now)) + ' ' : 'Hiç '}{most(s.now) >= 15 ? (now ? 'sığıyor' : 'sığıyordu') : now ? 'sığmıyor' : 'sığmıyordu'}</span></button></li>; })}</ol></>}
-            <h3>Neye dayanıyor?</h3>
-            <ul>{c.facts.filter((f, i, l) => l.findIndex((x) => x.quote === f.quote) === i).map((f) => <li key={f.page + f.quote}><button onClick={() => show(f.page)}>{news([f])[0]}<small>{new Date(f.at).toLocaleDateString('tr-TR', DATE)}</small></button></li>)}</ul>
+            {(c.hangs.length > 0 || w.travel === undefined) && <h3>{either('What did I assume?', 'Neyi varsaydım?')}</h3>}
+            {c.hangs.length > 0 && <button className="subtle" aria-pressed={!sure} onClick={() => trust(!sure)}>{either(sure ? `That ${worded(helper)} will keep the promise. And if not?` : `If ${worded(helper)} keeps the promise`, sure ? `${upper(helper)} sözünü tutacak. Tutamazsa?` : `${upper(helper)} sözünü tutarsa`)}</button>}
+            {w.travel === undefined ? <p>{either('You did not say how you would get there. I did not count it.', 'Yolu söylemedin, saymadım.')}</p> : null}
+            {latest.steps.length > 1 && <><h3>{either('What did I know, and when?', 'Ne zaman ne biliyordum?')}</h3><ol>{latest.steps.map((s, i) => { const now = i === latest.steps.length - 1, is = now ? then === null : then === s.at; return <li key={s.page}><button aria-pressed={is} onClick={() => { back(now ? null : s.at); trust(true); }}><time>{new Date(s.at).toLocaleDateString(locale(), DATE)}</time><span>{either(most(s.now) >= 15 ? spell(most(s.now)) + ' at most ' + (now ? 'fits in' : 'fitted in') : now ? 'Nothing fits in' : 'Nothing fitted in', (most(s.now) >= 15 ? 'En çok ' + spell(most(s.now)) + ' ' : 'Hiç ') + (most(s.now) >= 15 ? (now ? 'sığıyor' : 'sığıyordu') : now ? 'sığmıyor' : 'sığmıyordu'))}</span></button></li>; })}</ol></>}
+            <h3>{either('What is it based on?', 'Neye dayanıyor?')}</h3>
+            <ul>{c.facts.filter((f, i, l) => l.findIndex((x) => x.quote === f.quote) === i).map((f) => <li key={f.page + f.quote}><button onClick={() => show(f.page)}>{news([f])[0]}<small>{new Date(f.at).toLocaleDateString(locale(), DATE)}</small></button></li>)}</ul>
           </div>
         </aside>
       )}
-      {!ready && !failed && <p className="worldWait">Dünyan kuruluyor…</p>}
+      {!ready && !failed && <p className="worldWait">{either('Making your world…', 'Dünyan kuruluyor…')}</p>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { lower, me, shelfOf, tieKey, uid, type Item, type Profile } from './memory';
 import { names } from './hear';
+import { STOP } from './stops';
 import { apart, pairs, past, type Past } from './past';
 import { gist, merge } from './gist';
 import { askNearby, askReader, nearby, reads, Spent } from './nearby';
@@ -105,7 +106,7 @@ export function organize(p: Profile, entry: Item, parts: Extracted[]): Profile {
     used = new Map<string, Item>(),
     people = new Map<string, Item>();
   const sentences = entry.text
-    .split(/(?<=[.!?])\s+|\n+/u)
+    .split(STOP)
     .map((s) => s.trim())
     .filter(Boolean);
   const words = clean(entry.text).split(' ');
@@ -240,8 +241,10 @@ export function weave(p: Profile, entry: Item, u: Understood, kin: string[] = []
   const base = others.filter((n) => !(auto.has(n.id) && n.derived && !n.named && !held.has(n.id) && !p.saved.includes(n.id) && !n.links.length)), gone = others.filter((n) => !base.includes(n)), created: Item[] = [], at = new Map<string, Item[]>(), no = new Set((p.not ?? []).map(clean)), right = (s: string) => p.fixes?.find((f) => !f.soft && clean(f.from) === clean(s))?.to ?? s;
   // One name they corrected into two is two people.
   const each: (Understood['things'][number] & { from: string })[] = [...u.things, ...kin.filter((k) => YOU.test(k)).map((name) => ({ name, sort: 'kisi' as const, as: [name], who: '' }))].flatMap((t) => { const to = right(t.name), all = t.sort === 'kisi' ? several(to) : [to]; return all.map((name) => ({ ...t, from: t.name, name, as: all.length > 1 ? [name] : t.as })); });
+  // What the whole map, held against everything told, was found never to have been said does not come back by being thought of once more (C186).
+  const off = new Set((p.look?.did ?? []).flatMap((d) => (d.gone && !d.to ? [clean(d.gone.title)] : []))), page = ' ' + clean(entry.text) + ' ';
   for (const t of each) {
-    const name = t.name.trim().slice(0, 80), kind = SHELF[t.sort], key = clean(name); if (key.length < 2 || ignored.has(key) || no.has(key) || no.has(clean(t.from)) || key === clean(p.name)) continue;
+    const name = t.name.trim().slice(0, 80), kind = SHELF[t.sort], key = clean(name); if (key.length < 2 || ignored.has(key) || no.has(key) || no.has(clean(t.from)) || key === clean(p.name) || (off.has(key) && !base.some((n) => clean(n.title) === key) && !t.as.some((x) => page.includes(' ' + clean(x))))) continue;
     // "Annem" is nobody of her own once her name was said as such.
     if (YOU.test(t.name) && u.things.some((x) => x.name !== t.name && x.who && clean(x.who).split(' ').includes(clean(t.name).slice(0, -1) + 'n'))) continue;
     let node = meet([...created, ...base], kind, name, t.as, t.other); const aka = [...new Set([...(node?.aka ?? []), ...t.as.map((x) => x.replace(/['’].*$/, ''))])].slice(0, 12);
@@ -254,7 +257,7 @@ export function weave(p: Profile, entry: Item, u: Understood, kin: string[] = []
   const used = [...new Set([...at.values()].flat().map((n) => n.id))], fixed = entry.links.filter((id) => !auto.has(id)), autoLinks = used.filter((id) => !fixed.includes(id));
   return prune({ ...p, items: [{ ...entry, ...(done ? { analysis: 'done' as const, read: READER, todo: undefined } : {}), ties, autoLinks, links: [...fixed, ...autoLinks], title: entry.autoTitle && done ? opening(entry.text) : entry.title }, ...created, ...filled, ...base] });
 }
-const opening = (t: string) => { const s = t.trim().split(/(?<=[.!?…])\s+|\n/)[0].replace(/[.!…]+$/, ''); return s.length <= 52 ? s : s.slice(0, 52).replace(/\s+\S*$/, '') + '…'; };
+const opening = (t: string) => { const s = t.trim().split(STOP)[0].replace(/[.!…]+$/, ''); return s.length <= 52 ? s : s.slice(0, 52).replace(/\s+\S*$/, '') + '…'; };
 /** What an entry is already understood to say, so that a line added to it is read on its own. */
 export function remembered(p: Profile, entry: Item): Understood {
   const back = Object.fromEntries(Object.entries(SHELF).map(([k, v]) => [v, k])) as Record<string, Understood['things'][number]['sort']>, ids = new Set([...(entry.autoLinks ?? []), ...(entry.ties ?? []).flatMap((t) => [t.a, t.b])]), mine = p.items.filter((n) => ids.has(n.id) && back[n.kind]), name = (id: string) => (id === me ? 'ben' : mine.find((n) => n.id === id)?.title);

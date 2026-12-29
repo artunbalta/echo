@@ -8,6 +8,8 @@ import { bits, clean } from './hear';
 import type { Day, Shut } from '@/lib/desk/teslim';
 import type { Line } from '@/lib/desk/people';
 import { when } from './when';
+import { heardAs } from './wrote';
+import { either } from './tongue';
 
 // ─── Days and hours ──────────────────────────────────────────────────────────────────────────
 export const dayOf = (at: number): Day => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -47,6 +49,9 @@ export const minutes = (said: string): number | undefined => span(flat(said))?.h
 /** Days of waiting in the words. */
 export function waits(said: string): number | undefined { const t = flat(said), m = /(?<![a-z\d])([a-z]+|\d+)(?: ?- ?| ila | |)([a-z]+|\d+)? ?(is gunu|gun|hafta)/.exec(t); if (!m) return; const n = [m[2], m[1]].map((x) => (x && (span(' ' + x + ' saat ')?.high ?? 0) / 60) || 0).find((x) => x >= 1) ?? 0; return n ? Math.round(n * (m[3] === 'hafta' ? 5 : 1)) : m[3] === 'hafta' ? 5 : undefined; }
 
+/** What work is called that nobody named. */
+export const SOME = either('the work', 'iş'), ANSWER = either('the answer', 'yanıt'), YES = either('the approval', 'onay'), MORE = either('the extra', 'ek istek');
+
 // ─── By rule, where nobody else reads ────────────────────────────────────────────────────────
 const has = (t: string, r: string) => new RegExp(`(?<![a-z\\d])(?:${r})(?![a-z\\d])`).test(t);
 export const NOUN = 'teslim\\w*|projes?i?\\w*|siparis\\w*|is[iı]?(?:n[iı]n?)?|lansman\\w*|etkinli[gk]\\w*|dugun\\w*|surum\\w*|katalog\\w*|brosur\\w*|santiye\\w*|dosya\\w*|fuar\\w*|parti\\w*|numune\\w*|sevkiyat\\w*|tadilat\\w*|menu\\w*|kitap\\w*|kitab\\w*|site\\w*|konser\\w*|sergi\\w*|davet\\w*|ihale\\w*|rapor\\w*';
@@ -64,6 +69,7 @@ export const alike = (a: string, b: string): number => { const x = stem(a), y = 
 export const same = (a: string, b: string): number => { const n = alike(a, b); return n && n >= Math.min(stem(a).length, stem(b).length) ? n + (clean(a) === clean(b) ? 1 : 0) : 0; };
 /** What the page says by the rules alone. It hears fewer things than a reader does, and is there when nobody reads. */
 export function overheard(text: string, k: Known): Line[] {
+  const other = heardAs(text); if (other) return overheard(other.text, k).map((l) => ({ ...l, quote: other.back(l.quote) }));
   const out: Line[] = [], first = (n: string) => clean(n).split(' ')[0], mine = first(k.teller); let deal = '';
   for (const b of bits(text)) {
     if (/\?\s*$/.test(b.raw)) continue; const t = flat(b.raw), dated = new RegExp(`(?<![a-z\\d])(?:${DATED})`).exec(t);
@@ -76,11 +82,11 @@ export function overheard(text: string, k: Known): Line[] {
     if (s && deal && has(t, 'birlikte|beraber|oturup|karsilikli') && has(t, WORKS + '|iner|duser')) { put('birlikte', { what, long, who: person ?? '' }); continue; }
     if (has(t, 'iptal|iptal oldu|vazgecti\\w*|vazgectik|rafa kalk\\w*')) { put('iptal', { what: old && !piece?.n ? '' : what }); continue; }
     if (deal && has(t, GIVEN) && !has(t, 'teslim edece\\w*')) { put('verildi', { when: on_ }); continue; }
-    if (deal && has(t, 'ek(?:i|ini|leri)?|ilave\\w*|fazladan|bir (?:\\w+ ){0,3}daha isti?(?:edi|yor)\\w*|bir (?:\\w+ ){0,3}daha istedi\\w*|\\w+ daha istiyor\\w*|\\w+ da istiyor\\w*|\\w+ da istedi\\w*') && !has(t, 'ekip\\w*')) { const yes = has(t, 'aliyoruz|kabul (?:ettik|ediyoruz)|ekliyoruz|yapalim|alalim|dahil\\w*'), later = has(t, 'ayri\\w*|sonraya|sonra (?:yapariz|veririz|teslim)|ikinci (?:teslim\\w*|asama\\w*)'), no = has(t, 'almiyoruz|kabul etmedik|yapmiyoruz|hayir dedik'); put(no ? 'ekyok' : later ? 'ekayri' : yes ? 'ekal' : 'ek', { what: later || yes || no ? '' : what || 'ek istek', who: person ?? (own ? 'ben' : ''), long }); continue; }
-    const w = waits(b.raw); if (deal && !s && w && has(t, 'onay\\w*|yanit\\w*|cevap\\w*|bekle\\w*|gelir|gelmesi|kurum\\w*|donus\\w*') && !has(t, PROMISE + '|' + EACH)) { put('bekle', { what: has(t, 'onay\\w*') ? 'onay' : what || 'yanıt', when: b.raw }); continue; }
+    if (deal && has(t, 'ek(?:i|ini|leri)?|ilave\\w*|fazladan|bir (?:\\w+ ){0,3}daha isti?(?:edi|yor)\\w*|bir (?:\\w+ ){0,3}daha istedi\\w*|\\w+ daha istiyor\\w*|\\w+ da istiyor\\w*|\\w+ da istedi\\w*') && !has(t, 'ekip\\w*')) { const yes = has(t, 'aliyoruz|kabul (?:ettik|ediyoruz)|ekliyoruz|yapalim|alalim|dahil\\w*'), later = has(t, 'ayri\\w*|sonraya|sonra (?:yapariz|veririz|teslim)|ikinci (?:teslim\\w*|asama\\w*)'), no = has(t, 'almiyoruz|kabul etmedik|yapmiyoruz|hayir dedik'); put(no ? 'ekyok' : later ? 'ekayri' : yes ? 'ekal' : 'ek', { what: later || yes || no ? '' : what || MORE, who: person ?? (own ? 'ben' : ''), long }); continue; }
+    const w = waits(b.raw); if (deal && !s && w && has(t, 'onay\\w*|yanit\\w*|cevap\\w*|bekle\\w*|gelir|gelmesi|kurum\\w*|donus\\w*') && !has(t, PROMISE + '|' + EACH)) { put('bekle', { what: has(t, 'onay\\w*') ? YES : what || ANSWER, when: b.raw }); continue; }
     if (deal && has(t, DONE) && (piece?.n || s) && !has(t, 'bitecek|bitmedi|hazir degil')) { put('bitti', { what, long, who: who }); continue; }
     if (s && has(t, 'kaldi|kaliyor|kalan') && (deal || piece?.n)) { put('kalan', { what, long, who, deal: piece?.n ? piece.p.deal : deal }); continue; }
-    if (deal && s && (own || person || unit || piece?.n) && (has(t, WORKS) || /(?:lik|luk)$/.test(s.end)) && !has(t, 'toplanti\\w*|surdu|sürdü|acik|uyku\\w*|dun|gecen')) { const prior = /(.+?)\s+(?:bitince|bittikten sonra|bitmeden|tamamlaninca|sonrasinda)/i.exec(b.raw); put('is', { what: what || 'iş', who, long, after: prior ? (k.pieces.find((p) => alike(p.what, prior[1]))?.what ?? '') : '' }); if (on && dated && has(t, PROMISE) && !own) put('teslim', { when: on_ }); continue; }
+    if (deal && s && (own || person || unit || piece?.n) && (has(t, WORKS) || /(?:lik|luk)$/.test(s.end)) && !has(t, 'toplanti\\w*|surdu|sürdü|acik|uyku\\w*|dun|gecen')) { const prior = /(.+?)\s+(?:bitince|bittikten sonra|bitmeden|tamamlaninca|sonrasinda)/i.exec(b.raw); put('is', { what: what || SOME, who, long, after: prior ? (k.pieces.find((p) => alike(p.what, prior[1]))?.what ?? '') : '' }); if (on && dated && has(t, PROMISE) && !own) put('teslim', { when: on_ }); continue; }
     if (deal && dated && has(t, PROMISE)) put('teslim', { when: on_ });
   }
   return out;

@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { Crowd, hashUnit, lookFor, type Look } from '@/game/world/crowd';
 import type { WorldLayer } from '@/game/world/PlanetWorld';
 import type { PlayerLayer } from '@/game/world/playerLayer';
+import { either } from './tongue';
 
 export type Friend = { id: string; title: string };
 export type Speech = { line: string; by: 'me' | 'friend' };
@@ -86,7 +87,7 @@ export function circleLayer(read: () => Circle): WorldLayer {
           button.type = 'button';
           button.className = 'friendTag';
           button.textContent = f.title;
-          button.title = f.title + ' · Anılar';
+          button.title = f.title + either(' · Memories', ' · Anılar');
           button.onclick = () => read().meet(f.id);
           host.appendChild(button);
           const look = lookFor(

@@ -3,6 +3,7 @@
  * a long telling used to be written only when it ended, and could last five minutes. Now it is cut where they draw breath, each piece
  * is written while the next is being said, and what is understood of it can already be lived.
  */
+import { either } from './tongue';
 export type Cut = { spoke: boolean; since: number; loud: number; /** For how long there was something to hear. */ sound?: number };
 /** Where to cut: at a breath, once there is enough to understand; and at the latest before the piece gets too long to wait for. */
 export const LEAST = 5000, BREATH = 550, MOST = 24000;
@@ -48,7 +49,7 @@ export function listenLong(stream: MediaStream, write: (b: Blob, /** Seconds of 
     if (due(cut, now, pace, pace?.bytes ? parts.reduce((n, b) => n + b.size, 0) : 0)) { const r = rec, c = cut, mine = parts; begin(); void end(r, c, mine); }
   }, 60);
   const close = () => { over = true; clearInterval(clock); stream.getTracks().forEach((t) => t.stop()); void ctx.close(); };
-  const rest = async () => { for (const p of pieces) if (p.text === undefined) await put(p); if (pieces.some((p) => p.text === undefined)) throw Object.assign(Error('Sesinin bir bölümü yazıya çevrilemedi.'), { text: text() }); return text(); };
+  const rest = async () => { for (const p of pieces) if (p.text === undefined) await put(p); if (pieces.some((p) => p.text === undefined)) throw Object.assign(Error(either('A part of what you said could not be written down.', 'Sesinin bir bölümü yazıya çevrilemedi.')), { text: text() }); return text(); };
   return {
     retry: rest,
     stop: async () => { clearInterval(clock); await end(rec, cut, parts); close(); await queue; await rest();

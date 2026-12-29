@@ -1,6 +1,6 @@
 /**
  * The four readings of a page (`gercek`: what was said and is not so; `anla`: who and what ties them; `sor`: what is left open; `defter`: what it puts on the calendar), the three of everything they told together
- * (`yol`: what is open in their life; `ay`: the ways it can go; `gun`: what their days are made of, C180), the map of it held against all of it (`dogru`, C178), the hearing of a question (`soru`) and its answer out of all they told (`cevap`), held
+ * (`yol`: what is open in their life; `ay`: the ways it can go; `gun`: what their days are made of, C180), the map of it held against all of it (`dogru`, C178), the hearing of a question (`soru`), its answer out of all they told (`cevap`), and what the desk wrote put into English (`dil`, C186), held
  * to their limits in one place. Who answers is given: the model on one's own computer (`route.ts`), or the paid one where somebody is
  * signed in (`api/masa/oku`).
  */
@@ -12,9 +12,10 @@ import { readHours } from './hours';
 import { readNews, readPlans, readWorks } from './plans';
 import { readUnreal } from './real';
 import { readStraight } from './straight';
+import { readEnglish } from './tongue';
 
 type Ask = (system: string, turns: string[], tokens: number, weigh?: boolean | 'hard') => Promise<string>;
-export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500, yol: 260_000, ay: 260_000, gun: 260_000, dogru: 260_000, cevap: 260_000 } as const;
+export const READINGS = { gercek: 60_000, anla: 400_000, sor: 60_000, defter: 60_000, soru: 1_500, yol: 260_000, ay: 260_000, gun: 260_000, dogru: 260_000, cevap: 260_000, dil: 60_000 } as const;
 export type Reading = keyof typeof READINGS;
 /** Read from all of it at once, by the better reader, and counted by itself. */
 export const deep = (type: Reading): type is 'yol' | 'ay' | 'gun' | 'dogru' => type === 'yol' || type === 'ay' || type === 'gun' || type === 'dogru';
@@ -46,6 +47,8 @@ export async function reading(type: Reading, body: any, ask: Ask): Promise<objec
     return { ties, seats, homes };
   }
   if (type === 'soru') return text.trim() ? readAsked(text, ask) : null;
+  // What the desk wrote, for one that speaks English (C186).
+  if (type === 'dil') { const list = words(body.texts, 60, 401); return list.length ? readEnglish(list, text, ask) : null; }
   if (type === 'sor') {
     const own = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 3).map((a: { id: unknown; text: unknown; why: unknown; who: unknown }) => ({ ...(typeof a.who === 'string' ? { who: a.who.slice(0, 80) } : {}), id: String(a.id).slice(0, 90), text: String(a.text).slice(0, 130), why: String(a.why ?? '').slice(0, 90) }));
     return readAsks(text, words(body.facts, 60, 300), words(body.before, 60, 300), ask, own(body.first), own(body.open), String(body.today ?? '').slice(0, 40));

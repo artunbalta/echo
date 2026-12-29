@@ -44,9 +44,9 @@ export const shut = (db: Pick<Back, 'hit'>, now = Date.now()) => db.hit('masa-se
 export function told(names: string): string { const s = names.replace(/[^\p{L}\d ,.'’&-]/gu, '').replace(/\s+/g, ' ').trim(); return s.length > 400 ? s.slice(0, 400).replace(/,[^,]*$/, '') : s; }
 
 export class Full extends Error { constructor(readonly wait: number) { super('dolu'); } }
-export async function hear(sound: ArrayBuffer, kind: string, names: string, signal?: AbortSignal): Promise<{ text: string; seconds: number }> {
+export async function hear(sound: ArrayBuffer, kind: string, names: string, signal?: AbortSignal, /** The language their desk speaks to them (C186). */ tongue: 'tr' | 'en' = 'tr'): Promise<{ text: string; seconds: number }> {
   const f = new FormData(), n = told(names);
-  f.set('file', new Blob([sound], { type: kind }), 'ses.' + KINDS[kind]); f.set('model', MODEL); f.set('language', 'tr'); f.set('temperature', '0'); f.set('response_format', 'verbose_json');
+  f.set('file', new Blob([sound], { type: kind }), 'ses.' + KINDS[kind]); f.set('model', MODEL); f.set('language', tongue); f.set('temperature', '0'); f.set('response_format', 'verbose_json');
   if (n) f.set('prompt', n + '.');
   const late = AbortSignal.timeout(45_000), r = await fetch(where(), { method: 'POST', headers: { Authorization: 'Bearer ' + keyOf('GROQ_API_KEY') }, body: f, signal: signal ? AbortSignal.any([signal, late]) : late });
   if (r.status === 429) throw new Full(Math.ceil(Number(r.headers.get('retry-after')) || 3600));

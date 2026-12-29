@@ -10,6 +10,8 @@ import { ahead, monthsFrom, type Ground, type Held, type Hinge, type Kit, type L
 import { CITIES, plain } from './life';
 import { slept, weekOf, type Measured } from './measured';
 import type { Profile } from './memory';
+import { asSaid } from './taught';
+import { either } from './tongue';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x)), logit = (p: number) => Math.log(p / (1 - p)), YEAR = 365 * 864e5;
 export const PLAYED = 'uc.';
@@ -70,7 +72,7 @@ export type Plan = { months: string[]; ground: Ground; home: string; /** Where t
 
 /** Everything they told that is open, and how likely each way of it is, over all the ways the rest can go. Null where nothing was read from them yet, or nothing of it is open: then there is no world either (`lived.ts`). */
 export function plan(p: Profile, now: number, home = '', seen: Measured | null = null): Plan | null {
-  const h = p.hinges, list = ahead(p, now); if (!h || !list.length) return null; const months = monthsFrom(now), order = inOrder(list, months), k = lean(p, now), all = paths(order, k), known = list.filter((x) => order.some((o) => o.x === x)), city = h.ground.city || home;
+const h = p.hinges && asSaid(p.hinges), list = h ? ahead({ ...p, hinges: h }, now) : []; if (!h || !list.length) return null; const months = monthsFrom(now), order = inOrder(list, months), k = lean(p, now), all = paths(order, k), known = list.filter((x) => order.some((o) => o.x === x)), city = h.ground.city || home;
   const hinges = known.map((x): Weighed => { const up = all.filter((w) => w.so.has(x.id)), n = up.reduce((s, w) => s + w.p, 0); return { ...x, comes: n, odds: n ? up.filter((w) => w.so.get(x.id) === 0).reduce((s, w) => s + w.p, 0) / n : x.p }; });
   // The city they are likeliest to move to is the one that is built beside theirs.
   const away = hinges.flatMap((x) => ([[x.a, x.odds], [x.b, 1 - x.odds]] as const).flatMap(([s, q]) => (s.city && plain(s.city) !== plain(city) ? [{ city: s.city, q: q * x.comes * (x.by === 'ben' ? 2 : 1) }] : []))).sort((a, b) => b.q - a.q)[0]?.city ?? '';
@@ -81,26 +83,26 @@ export function plan(p: Profile, now: number, home = '', seen: Measured | null =
 /** How likely one side of something had been, just before it was known. */
 export function heldOf(p: Profile, now: number, id: string, side: Which): number { const x = plan(p, now)?.hinges.find((q) => q.id === id), q = x ? x.odds : (p.hinges?.list.find((y) => y.id === id)?.p ?? 0.5); return side ? 1 - q : q; }
 // ── the people in it ──────────────────────────────────────────────────────────────────
-const head = (s: string) => plain(s.split(/\s+/)[0] ?? ''), TITLE = /^(bey|hanım|hoca|abi|abla|amca|teyze|dayı|hala|efendi)$/iu;
+const head = (s: string) => plain(s.split(/\s+/)[0] ?? ''), TITLE = /^(bey|hanım|hoca|abi|abla|amca|teyze|dayı|hala|efendi)$/iu, /** "Dr. Patel" is not called Dr. */ BEFORE = /^(dr|prof|doç|mr|mrs|ms|miss|uncle|aunt|auntie|coach)\.?$/iu;
 const said = (k?: Kit) => (k ? [...k.days, ...k.outs, ...k.met.map((m) => m.day), ...Object.values(k.may).flat().flatMap((x) => [x.day, x.after])].flatMap((x) => x.with) : []);
 function palsOf(p: Profile, h: Held): Pal[] {
   const g = h.ground, l = h.life, all = [...(g.mate ? [g.mate] : []), ...g.near, ...h.list.flatMap((x) => x.with), ...Object.values(l?.ways ?? {}).flatMap((w) => [...w.day.with, ...w.after.with]), ...said(h.kit), ...(g.young ?? [])], self = head(p.name), out: Pal[] = [];
   // "Pieter" and "Pieter de Wit" are one; two of the same first name with other surnames are two.
   for (const name of all) { const n = name.trim(); if (!n || (head(n) === self && !/\s/.test(n))) continue; const had = out.find((x) => plain(x.name) === plain(n) || (head(x.name) === head(n) && (!/\s/.test(n) || !/\s/.test(x.name)))); if (had) { if (n.length > had.name.length) had.name = n; } else out.push({ name: n, tag: n }); }
-  for (const x of out) { const [a, b] = x.name.split(/\s+/), same = out.filter((y) => head(y.name) === head(x.name)).length > 1, f = l?.folk?.[x.name] ?? Object.entries(l?.folk ?? {}).find(([k]) => head(k) === head(x.name))?.[1]; x.tag = same ? x.name : b && TITLE.test(b) ? a + ' ' + b : a; x.age = f?.age; x.woman = f?.woman; }
+  for (const x of out) { const [a, b] = x.name.split(/\s+/), same = out.filter((y) => head(y.name) === head(x.name)).length > 1, f = l?.folk?.[x.name] ?? Object.entries(l?.folk ?? {}).find(([k]) => head(k) === head(x.name))?.[1]; x.tag = same ? x.name : b && (TITLE.test(b) || BEFORE.test(a)) ? a + ' ' + b : a; x.age = f?.age; x.woman = f?.woman; }
   return out.slice(0, 14);
 }
 /** Which of them somebody named is. */
 export const palOf = (pals: Pal[], name: string) => { const i = pals.findIndex((x) => plain(x.name) === plain(name)); return i >= 0 ? i : pals.findIndex((x) => head(x.name) === head(name)); };
 
 // ── in words ──────────────────────────────────────────────────────────────────────────
-const TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const TR = [either('January', 'Ocak'), either('February', 'Şubat'), either('March', 'Mart'), either('April', 'Nisan'), either('May', 'Mayıs'), either('June', 'Haziran'), either('July', 'Temmuz'), either('August', 'Ağustos'), either('September', 'Eylül'), either('October', 'Ekim'), either('November', 'Kasım'), either('December', 'Aralık')];
 /** Ocak 2027; 15 Ocak where the day is known. */
 export const monthName = (m: string, year = true) => TR[Number(m.slice(5, 7)) - 1] + (year ? ' ' + m.slice(0, 4) : '');
 export const whenOf = (when: string) => (when.length > 7 ? Number(when.slice(8)) + ' ' + monthName(when, false) : monthName(when));
 /** Never a number: what it holds likelier, and how sure it is of it. */
 export function holds(h: Pick<Hinge, 'a' | 'b'>, p: number): { sure: string; name: string } {
-  const q = Math.max(p, 1 - p), one = p >= 0.5 ? h.a : h.b; return q < 0.56 ? { sure: 'Başa baş', name: h.a.name + ' ya da ' + h.b.name } : { sure: q >= 0.9 ? 'Neredeyse kesin' : q >= 0.7 ? 'Büyük ihtimalle' : 'Biraz daha olası', name: one.name };
+  const q = Math.max(p, 1 - p), one = p >= 0.5 ? h.a : h.b; return q < 0.56 ? { sure: either('Even', 'Başa baş'), name: h.a.name + either(' or ', ' ya da ') + h.b.name } : { sure: q >= 0.9 ? either('Almost certain', 'Neredeyse kesin') : q >= 0.7 ? either('Very likely', 'Büyük ihtimalle') : either('A little more likely', 'Biraz daha olası'), name: one.name };
 }
 /** How it did with what has ended: only what it had held one way or the other. */
 export function known(p: Profile): { n: number; hit: number } { const s = (p.hinges?.shut ?? []).filter((x) => Math.abs(x.p - 0.5) >= 0.06); return { n: s.length, hit: s.filter((x) => x.p > 0.5).length }; }
@@ -113,6 +115,6 @@ export function cityOf(l: Listened): string {
 /** Where they live now: what was read from all of it, what they said, or the city their pages speak of most. */
 export function homeCity(p: Profile, l: Listened): string {
   if (p.hinges?.ground.city) return p.hinges.ground.city;
-  const away = plain(cityOf(l)), seen = new Map<string, number>(), name = (k: string) => k[0].replace('i', 'İ').toLocaleUpperCase('tr-TR') + k.slice(1); if (l.self.city && plain(l.self.city) !== away) return name(plain(l.self.city));
+  const away = plain(cityOf(l)), seen = new Map<string, number>(), name = (k: string) => either(k[0].toUpperCase(), k[0].replace('i', 'İ').toLocaleUpperCase('tr-TR')) + k.slice(1); if (l.self.city && plain(l.self.city) !== away) return name(plain(l.self.city));
   for (const n of p.items) for (const w of (n.title + ' ' + n.text).split(/[\s,.;:!?()]+/)) { if (!/^\p{Lu}/u.test(w)) continue; const k = plain(w); if (k !== away && CITIES.includes(k)) seen.set(k, (seen.get(k) ?? 0) + 1); } const top = [...seen].sort((a, b) => b[1] - a[1])[0]; return top ? name(top[0]) : '';
 }

@@ -7,10 +7,11 @@ import { works } from '@/lib/desk/teslim';
 import { HOLIDAYS, ledger, live, noon } from './deals';
 import { nextOf, type Item, type Profile } from './memory';
 import { dayOf } from './said';
+import { either } from './tongue';
 
 const two = (n: number) => String(n).padStart(2, '0');
 /** "13 Ocak çarşamba 14.00-15.00 arasında uygun değilim." Where nobody said how long it lasts, an hour. */
-export const sentence = (at: number): string => { const d = new Date(at), e = new Date(at + 36e5); return `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })} ${two(d.getHours())}.${two(d.getMinutes())}-${two(e.getHours())}.${two(e.getMinutes())} arasında uygun değilim.`; };
+export const sentence = (at: number): string => { const d = new Date(at), e = new Date(at + 36e5); return either(`I am not free on ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', weekday: 'long' }).replace(',', '')} between ${two(d.getHours())}.${two(d.getMinutes())} and ${two(e.getHours())}.${two(e.getMinutes())}.`, `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })} ${two(d.getHours())}.${two(d.getMinutes())}-${two(e.getHours())}.${two(e.getMinutes())} arasında uygun değilim.`); };
 /** The next hours of theirs that stand in the way of a delivery they have a part in, and that nobody was told of. */
 export function busy(p: Profile, c: Company | null | undefined, own: string, now: number): { id: string; text: string }[] {
   if (!c) return []; const L = ledger(c, now), mine = L.deals.filter((d) => live(d) && d.pieces.some((x) => x.who === own && !x.finished && !x.off)); if (!mine.length) return [];

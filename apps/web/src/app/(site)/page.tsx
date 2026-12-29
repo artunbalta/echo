@@ -28,7 +28,7 @@ export default async function Home() {
               <Link className="btn" href="/start" prefetch={false}>{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
               <a className="link" href="/dashboard?ornek">{t('Look at an example', 'Bir örneğe bak')}</a>
             </div>
-            <p className="note" style={{ fontSize: 14 }}>{t('Free. No card. The desk speaks Turkish for now.', 'Ücretsiz. Kart istemez.')}</p>
+            <p className="note" style={{ fontSize: 14 }}>{t('Free. No card.', 'Ücretsiz. Kart istemez.')}</p>
           </div>
           <Telling lang={lang} />
         </main>

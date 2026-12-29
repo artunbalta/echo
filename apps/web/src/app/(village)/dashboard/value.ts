@@ -7,6 +7,7 @@
  */
 import type { Ask } from './asks';
 import { gap, most, ways, type Choice } from './choice';
+import { either } from './tongue';
 
 /** The way that costs least on the whole, and what it costs. Between two that cost the same it is the first by name, so that the same question always has the same answer. */
 export function best(chance: number[], loss: Record<string, number[]>): { act: string; risk: number } {
@@ -31,9 +32,9 @@ export function roadWorth(c: Pick<Choice, 'now' | 'want'>): Worth | null {
   const loss = Object.fromEntries(all.map((m) => [String(m).padStart(4, '0'), ROAD.min.map((travel) => Math.min(1, gap({ ...c.now, travel }, m) / 60) + ROAD.wish * (1 - Math.min(1, m / top)))]));
   return worthOf(ROAD.chance, loss, ROAD.min.map((_, i) => ROAD.min.map((__, j) => (i === j ? 1 : 0))), ROAD.ask);
 }
-const GO = /(gid|gel(?!i[nş])|yürü|buluş|uğra|in(elim|mek|iyor)|çık(alım|mak)|çağır|davet|ziyaret|gez|konser|maç|sinema|tiyatro|düğün|piknik|yemeğe|kahveye|çaya)/iu;
+const GO = /(gid|gel(?!i[nş])|yürü|buluş|uğra|in(elim|mek|iyor)|çık(alım|mak)|çağır|davet|ziyaret|gez|konser|maç|sinema|tiyatro|düğün|piknik|yemeğe|kahveye|çaya)|\b(?:go|going|come|coming|meet|meeting|visit|join|trip|concert|match|cinema|theatre|theater|wedding|picnic|dinner|lunch|coffee|walk|see)\b/iu;
 /** The question itself, or nothing: it is put only about going somewhere, for a day still ahead, and only where the answer would change what fits. */
 export function askRoad(c: Choice | undefined): (Ask & { item: string }) | null {
   const want = c?.facts.find((f) => f.part === 'want'); if (!c || c.over || !want || !GO.test(want.quote)) return null; const w = roadWorth(c); if (!w || w.net <= 0) return null;
-  const day = c.day !== undefined ? new Date(c.day).toLocaleDateString('tr-TR', { weekday: 'long' }) : ''; return { id: 'yol.' + c.id, item: want.page, at: want.at, text: `${day ? day[0].toLocaleUpperCase('tr-TR') + day.slice(1) + ' günü' : 'Gideceğin yere'} yol ne kadar sürer?`, why: 'Ne kadar vakit kalacağı buna bağlı.' };
+  const day = c.day !== undefined ? new Date(c.day).toLocaleDateString('tr-TR', { weekday: 'long' }) : ''; return { id: 'yol.' + c.id, item: want.page, at: want.at, text: either(`How long does it take to get there${c.day !== undefined ? ' on ' + new Date(c.day).toLocaleDateString('en-GB', { weekday: 'long' }) : ''}?`, `${day ? day[0].toLocaleUpperCase('tr-TR') + day.slice(1) + ' günü' : 'Gideceğin yere'} yol ne kadar sürer?`), why: either('How much time is left depends on it.', 'Ne kadar vakit kalacağı buna bağlı.') };
 }

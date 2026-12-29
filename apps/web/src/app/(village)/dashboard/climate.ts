@@ -5,19 +5,20 @@
  * Snow is not what December looks like: it lies where it was cold enough for it. Pure: the same city and the same moment are always the same answer.
  */
 import { KNOWN, plainly, spot } from './atlas';
+import { either } from './tongue';
 
 export type Kind = 'okyanus' | 'marmara' | 'akdeniz' | 'karasal' | 'soguk' | 'kurak' | 'muson' | 'tropik' | 'ilik';
 /** What it is like month by month, from the coldest half of the year on: January in the north, July in the south. How warm it is by day and night together, and how many days in ten are wet. Rounded from what is commonly known of such places; nobody's measurements. */
 export const KINDS: Record<Kind, { name: string; warm: number[]; wet: number[] }> = {
-  okyanus: { name: 'okyanus kıyısı', warm: [5, 5, 8, 10, 14, 17, 19, 19, 16, 12, 8, 6], wet: [5, 4.5, 4.2, 4, 3.8, 3.6, 3.5, 3.6, 3.8, 4.6, 5, 5.2] },
-  marmara: { name: 'ılıman kıyı', warm: [6, 6, 8, 12, 17, 22, 25, 25, 21, 16, 12, 8], wet: [4.8, 4.5, 4, 3.3, 2.5, 1.8, 1.2, 1.3, 2, 3.2, 4, 5] },
-  akdeniz: { name: 'Akdeniz kıyısı', warm: [10, 10, 12, 16, 21, 25, 28, 28, 24, 19, 14, 11], wet: [4, 3.6, 3, 2.4, 1.6, 0.7, 0.3, 0.3, 0.9, 2, 3.2, 4.2] },
-  karasal: { name: 'iç bölge', warm: [0, 1, 6, 11, 16, 20, 24, 24, 19, 13, 7, 2], wet: [4, 3.8, 3.8, 4, 4, 3, 1.8, 1.6, 1.8, 2.6, 3.4, 4.2] },
-  soguk: { name: 'soğuk bölge', warm: [-8, -7, -2, 5, 11, 15, 19, 18, 13, 7, 0, -5], wet: [4.2, 4, 3.8, 3.6, 4, 4, 3.6, 3.4, 3.4, 4, 4.6, 4.6] },
-  kurak: { name: 'kurak bölge', warm: [15, 17, 20, 25, 30, 33, 35, 35, 32, 28, 22, 17], wet: [0.8, 0.8, 0.7, 0.4, 0.2, 0, 0, 0, 0, 0.2, 0.4, 0.7] },
-  muson: { name: 'muson kıyısı', warm: [15, 16, 19, 23, 26, 28, 29, 29, 28, 25, 21, 17], wet: [1.8, 3, 3.5, 3.8, 4.7, 6, 5.7, 5.5, 4.7, 2.4, 2, 1.5] },
-  tropik: { name: 'tropik kıyı', warm: [27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], wet: [4.8, 3.6, 4.6, 5, 5, 4.4, 4.5, 4.6, 4.6, 5, 6, 6] },
-  ilik: { name: 'ılık kıyı', warm: [13, 14, 16, 18, 20, 22, 24, 24, 22, 20, 17, 14], wet: [3, 3, 3, 3.2, 3.4, 3.6, 3.6, 3.7, 3.8, 3.5, 3.3, 3] },
+  okyanus: { name: either('ocean coast', 'okyanus kıyısı'), warm: [5, 5, 8, 10, 14, 17, 19, 19, 16, 12, 8, 6], wet: [5, 4.5, 4.2, 4, 3.8, 3.6, 3.5, 3.6, 3.8, 4.6, 5, 5.2] },
+  marmara: { name: either('mild coast', 'ılıman kıyı'), warm: [6, 6, 8, 12, 17, 22, 25, 25, 21, 16, 12, 8], wet: [4.8, 4.5, 4, 3.3, 2.5, 1.8, 1.2, 1.3, 2, 3.2, 4, 5] },
+  akdeniz: { name: either('Mediterranean coast', 'Akdeniz kıyısı'), warm: [10, 10, 12, 16, 21, 25, 28, 28, 24, 19, 14, 11], wet: [4, 3.6, 3, 2.4, 1.6, 0.7, 0.3, 0.3, 0.9, 2, 3.2, 4.2] },
+  karasal: { name: either('inland', 'iç bölge'), warm: [0, 1, 6, 11, 16, 20, 24, 24, 19, 13, 7, 2], wet: [4, 3.8, 3.8, 4, 4, 3, 1.8, 1.6, 1.8, 2.6, 3.4, 4.2] },
+  soguk: { name: either('cold region', 'soğuk bölge'), warm: [-8, -7, -2, 5, 11, 15, 19, 18, 13, 7, 0, -5], wet: [4.2, 4, 3.8, 3.6, 4, 4, 3.6, 3.4, 3.4, 4, 4.6, 4.6] },
+  kurak: { name: either('dry region', 'kurak bölge'), warm: [15, 17, 20, 25, 30, 33, 35, 35, 32, 28, 22, 17], wet: [0.8, 0.8, 0.7, 0.4, 0.2, 0, 0, 0, 0, 0.2, 0.4, 0.7] },
+  muson: { name: either('monsoon coast', 'muson kıyısı'), warm: [15, 16, 19, 23, 26, 28, 29, 29, 28, 25, 21, 17], wet: [1.8, 3, 3.5, 3.8, 4.7, 6, 5.7, 5.5, 4.7, 2.4, 2, 1.5] },
+  tropik: { name: either('tropical coast', 'tropik kıyı'), warm: [27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], wet: [4.8, 3.6, 4.6, 5, 5, 4.4, 4.5, 4.6, 4.6, 5, 6, 6] },
+  ilik: { name: either('warm coast', 'ılık kıyı'), warm: [13, 14, 16, 18, 20, 22, 24, 24, 22, 20, 17, 14], wet: [3, 3, 3, 3.2, 3.4, 3.6, 3.6, 3.7, 3.8, 3.5, 3.3, 3] },
 };
 export type Town = { /** Told apart from every other city by this. */ id: string; city: string; land: string; lat: number; lon: number; zone: string; kind: Kind; /** Only the country was said: its largest city stands for it. */ guess?: true };
 
@@ -176,4 +177,4 @@ export function air(t: Town, at: number): Air {
   return { town: t.id, at, light: lightAt(t, at), kind: on ? (icy ? 'kar' : 'yagmur') : mist > 0.2 ? 'sis' : cloud > 0.45 ? 'bulutlu' : 'acik', fall, cloud, wind: clamp(0.12 + 0.5 * d.blow + (on ? 0.15 : 0)), fog: Math.max(mist, on ? (icy ? 0.2 : 0.1) : 0), wet: ground.wet, snow: clamp(ground.snow), turn, bare, dry, warm: d.warm, season: span < 4 ? (wetness > 3 ? 'yağışlı' : 'kuru') : k > 0.72 ? 'yaz' : k < 0.28 ? 'kış' : drops ? 'sonbahar' : 'ilkbahar' };
 }
 /** The weather in a word or two. */
-export const said = (a: Air): string => (a.kind === 'kar' ? 'Kar yağıyor' : a.kind === 'yagmur' ? (a.fall > 0.6 ? 'Sağanak' : 'Yağmurlu') : a.kind === 'sis' ? 'Sisli' : a.snow > 0.3 ? 'Yerde kar var' : a.kind === 'bulutlu' ? 'Bulutlu' : a.light < 0.25 || a.light > 0.75 ? 'Açık gece' : 'Açık');
+export const said = (a: Air): string => (a.kind === 'kar' ? either('Snowing', 'Kar yağıyor') : a.kind === 'yagmur' ? (a.fall > 0.6 ? either('Downpour', 'Sağanak') : either('Rainy', 'Yağmurlu')) : a.kind === 'sis' ? either('Foggy', 'Sisli') : a.snow > 0.3 ? either('Snow on the ground', 'Yerde kar var') : a.kind === 'bulutlu' ? either('Cloudy', 'Bulutlu') : a.light < 0.25 || a.light > 0.75 ? either('Clear night', 'Açık gece') : either('Clear', 'Açık'));

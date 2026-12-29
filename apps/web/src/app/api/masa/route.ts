@@ -3,6 +3,7 @@ import { back, secret, type Person } from '@/lib/desk/back';
 import { readerOn } from '@/lib/desk/cloud';
 import { about, addressOf, answer, closed, hidden, homeOf, whoIs, within } from '@/lib/desk/keep';
 import { post } from '@/lib/desk/letter';
+import { pick } from '@/lib/say';
 import { cookie, DAYS, seal, unseal } from '@/lib/desk/session';
 import { invited, left, MOST } from '@/lib/desk/company';
 import { sells, till, toPay } from '@/lib/desk/paid';
@@ -61,7 +62,8 @@ export async function POST(req: Request) {
     // The link goes only to an address of ours, whatever the request says its host is.
     const link = new URL('/start', homeOf(req));
     link.searchParams.set('yeni', seal({ uid: p.id, v: p.v, until: Date.now() + 3_600_000 }, secret(), 'sifre'));
-    return (await post(p.mail, 'Forenod şifren', ['Şifreni bu bağlantıdan yenileyebilirsin. Bir saat geçerli.', link.toString(), 'Bunu sen istemediysen bir şey yapmana gerek yok.'])) ? answer({ ok: true }) : answer({ error: 'postasiz' }, 503);
+    const turkish = pick(/(?:^|;\s*)lang=(\w+)/.exec(req.headers.get('cookie') ?? '')?.[1]) === 'tr';
+    return (await (turkish ? post(p.mail, 'Forenod şifren', ['Şifreni bu bağlantıdan yenileyebilirsin. Bir saat geçerli.', link.toString(), 'Bunu sen istemediysen bir şey yapmana gerek yok.']) : post(p.mail, 'Your Forenod password', ['You can choose a new password with this link. It works for one hour.', link.toString(), 'If you did not ask for this, there is nothing you need to do.']))) ? answer({ ok: true }) : answer({ error: 'postasiz' }, 503);
   }
   if (op === 'yenile') {
     const pass = unseal(typeof body.token === 'string' ? body.token : '', secret(), 'sifre'), password = wordOf(body.password);

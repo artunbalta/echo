@@ -1,0 +1,798 @@
+[
+  {
+    "id": "a01",
+    "kind": "story",
+    "today": "2027-01-14",
+    "text": "My name is Adaeze and I'm twenty-seven, from Enugu originally, but I've been in Lagos since my service year. I work in a pharmacy in Surulere, six days a week, and by evening my feet are finished. I grew up with my grandmother because my parents were traders and always on the road. When I was small I wanted to be an air hostess, but that one died a long time ago. My younger brother Kelechi is in his second year at Nsukka and I pay half his fees. My friend Bisi is moving to Manchester in March, everybody seems to be leaving. For me, I'm saving for a small shop of my own, a proper pharmacy with my name on the signboard. I keep telling myself I'll go back and do the full pharmacy degree, because right now I'm only a technician. The entrance exam for it is on the twentieth of February and I've already paid for the form. My cousin Ifeoma is getting married in Enugu on the sixth of March, so I must find money for the aso ebi too. I also wish I had more time for the church choir, I used to sing every Sunday. That's me, more or less.",
+    "must": [
+      {
+        "quote": "For me, I'm saving for a small shop of my own, a proper pharmacy with my name on the signboard.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "saving for a pharmacy of her own"
+      },
+      {
+        "quote": "I keep telling myself I'll go back and do the full pharmacy degree, because right now I'm only a technician.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "go back and do the full pharmacy degree"
+      },
+      {
+        "quote": "The entrance exam for it is on the twentieth of February and I've already paid for the form.",
+        "sorts": [
+          "takvim",
+          "hedef"
+        ],
+        "what": "entrance exam on 20 February"
+      },
+      {
+        "quote": "My cousin Ifeoma is getting married in Enugu on the sixth of March, so I must find money for the aso ebi too.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "cousin Ifeoma's wedding in Enugu on 6 March"
+      },
+      {
+        "quote": "I also wish I had more time for the church choir, I used to sing every Sunday.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "more time for the church choir"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "When I was small I wanted to be an air hostess, but that one died a long time ago.",
+        "why": "childhood dream, given up long ago"
+      },
+      {
+        "quote": "My friend Bisi is moving to Manchester in March, everybody seems to be leaving.",
+        "why": "the friend's move, the speaker has no part in it"
+      },
+      {
+        "quote": "My younger brother Kelechi is in his second year at Nsukka and I pay half his fees.",
+        "why": "plain fact about the brother"
+      }
+    ]
+  },
+  {
+    "id": "a02",
+    "kind": "story",
+    "today": "2026-10-05",
+    "text": "I'm Dale, I'm fifty-eight, born and raised outside Toledo, Ohio. I've been driving a truck for thirty-one years, mostly auto parts down to Kentucky and back. My wife Renee works the front desk at a dentist's office and she's the one who keeps us organized. We have two kids, Travis, who's a welder, and Kayla, who just had her second baby. I was going to open a bait shop with my brother once, but that was the nineties and we let it go. My knees are shot, so I'm getting the left one replaced on November 12. What I'm really working toward is getting off the road by the time I turn sixty. I've decided I'm not renewing my contract in the spring, that part is settled. After that I've been kicking around the idea of teaching at the truck driving school over in Perrysburg. I'm also trying to get my weight under 220 before the surgery, the doctor was pretty clear about it. Renee wants to learn Italian, God knows why. And one of these days I'm going to take her to see the Pacific, because in all these years I never once drove her there.",
+    "must": [
+      {
+        "quote": "My knees are shot, so I'm getting the left one replaced on November 12.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "left knee replacement on November 12"
+      },
+      {
+        "quote": "What I'm really working toward is getting off the road by the time I turn sixty.",
+        "sorts": [
+          "hedef",
+          "karar"
+        ],
+        "what": "off the road by sixty"
+      },
+      {
+        "quote": "I've decided I'm not renewing my contract in the spring, that part is settled.",
+        "sorts": [
+          "karar"
+        ],
+        "what": "not renewing the contract in the spring"
+      },
+      {
+        "quote": "After that I've been kicking around the idea of teaching at the truck driving school over in Perrysburg.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "teach at the truck driving school"
+      },
+      {
+        "quote": "I'm also trying to get my weight under 220 before the surgery, the doctor was pretty clear about it.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "weight under 220 before the surgery"
+      },
+      {
+        "quote": "And one of these days I'm going to take her to see the Pacific, because in all these years I never once drove her there.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "take Renee to see the Pacific"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "I was going to open a bait shop with my brother once, but that was the nineties and we let it go.",
+        "why": "old plan from the nineties, given up"
+      },
+      {
+        "quote": "Renee wants to learn Italian, God knows why.",
+        "why": "his wife's wish, not his"
+      },
+      {
+        "quote": "We have two kids, Travis, who's a welder, and Kayla, who just had her second baby.",
+        "why": "plain facts about the children, the birth is over"
+      }
+    ]
+  },
+  {
+    "id": "a03",
+    "kind": "story",
+    "today": "2027-02-08",
+    "text": "Hi, so I'm Harini, twenty-one, from Madurai, and I'm doing my final year of electronics engineering in Coimbatore. I share a hostel room with Sneha, who talks in her sleep. My father runs a hardware shop and my mother taught Tamil until my brother Karthik was born. Everyone at home thinks I should sit for bank exams like my cousin did. Honestly, what I'd love is to get into a master's in chip design, maybe in the Netherlands or Taiwan. For that I have my English test on the twenty-seventh of February, and I need at least a seven. My final project has to be submitted by the second of April, and half of it still doesn't work. I've been thinking about making short videos in Tamil that explain circuits, because I never found any good ones when I was in school. In eleventh standard I was mad about becoming a cricketer, but that's over now. Karthik is planning to buy a bike with his first salary and my mother is already worried. And I'm trying to be less scared of speaking in front of people, that's a slow one. Every morning I drink filter coffee at the same stall, it's the best part of the day.",
+    "must": [
+      {
+        "quote": "Honestly, what I'd love is to get into a master's in chip design, maybe in the Netherlands or Taiwan.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "a master's in chip design abroad"
+      },
+      {
+        "quote": "For that I have my English test on the twenty-seventh of February, and I need at least a seven.",
+        "sorts": [
+          "takvim",
+          "hedef"
+        ],
+        "what": "English test on 27 February, at least a seven"
+      },
+      {
+        "quote": "My final project has to be submitted by the second of April, and half of it still doesn't work.",
+        "sorts": [
+          "takvim",
+          "hedef"
+        ],
+        "what": "final project due on 2 April"
+      },
+      {
+        "quote": "I've been thinking about making short videos in Tamil that explain circuits, because I never found any good ones when I was in school.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "short videos in Tamil about circuits"
+      },
+      {
+        "quote": "And I'm trying to be less scared of speaking in front of people, that's a slow one.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "less scared of speaking in front of people"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "Everyone at home thinks I should sit for bank exams like my cousin did.",
+        "why": "what the family wants for her, not her own plan"
+      },
+      {
+        "quote": "In eleventh standard I was mad about becoming a cricketer, but that's over now.",
+        "why": "old dream, over"
+      },
+      {
+        "quote": "Karthik is planning to buy a bike with his first salary and my mother is already worried.",
+        "why": "the brother's plan"
+      },
+      {
+        "quote": "Every morning I drink filter coffee at the same stall, it's the best part of the day.",
+        "why": "a habit"
+      }
+    ]
+  },
+  {
+    "id": "a04",
+    "kind": "story",
+    "today": "2026-11-17",
+    "text": "I'm Eoghan, thirty-four, from a small place outside Ballina in Mayo. I teach woodwork and technical graphics in a secondary school, and I help my dad Seamus on the farm at the weekends. I did four years in Perth after college and came home when Mam got sick, and she's grand now, thank God. I'm living with my girlfriend Aisling in a rented house that's freezing nine months of the year. We're trying to get the deposit together for our own place, and we're about two thirds of the way there. The baby is due on the ninth of February, which still doesn't feel real. I've started thinking seriously about cutting down to a four-day week when it comes. My brother Cathal is mad to put up a wind turbine on his land, but that's his own headache. The other thing is the workshop, I'd like to turn the old cow shed into a place where I make furniture and sell it. I used to say I'd play football for Mayo, sure every young lad says that. And I'd give anything to be a bit more patient, especially with the second years. We have the mortgage meeting with a woman called Deirdre at the credit union on the first of December.",
+    "must": [
+      {
+        "quote": "We're trying to get the deposit together for our own place, and we're about two thirds of the way there.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "deposit for their own house"
+      },
+      {
+        "quote": "The baby is due on the ninth of February, which still doesn't feel real.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "baby due on 9 February"
+      },
+      {
+        "quote": "I've started thinking seriously about cutting down to a four-day week when it comes.",
+        "sorts": [
+          "hedef",
+          "fikir"
+        ],
+        "what": "a four-day week once the baby comes"
+      },
+      {
+        "quote": "The other thing is the workshop, I'd like to turn the old cow shed into a place where I make furniture and sell it.",
+        "sorts": [
+          "hedef",
+          "fikir"
+        ],
+        "what": "furniture workshop in the old cow shed"
+      },
+      {
+        "quote": "And I'd give anything to be a bit more patient, especially with the second years.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "be more patient"
+      },
+      {
+        "quote": "We have the mortgage meeting with a woman called Deirdre at the credit union on the first of December.",
+        "sorts": [
+          "gorusme",
+          "takvim"
+        ],
+        "what": "mortgage meeting with Deirdre on 1 December"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "My brother Cathal is mad to put up a wind turbine on his land, but that's his own headache.",
+        "why": "the brother's plan"
+      },
+      {
+        "quote": "I used to say I'd play football for Mayo, sure every young lad says that.",
+        "why": "boyhood dream, long over"
+      },
+      {
+        "quote": "I did four years in Perth after college and came home when Mam got sick, and she's grand now, thank God.",
+        "why": "past, a plain fact"
+      }
+    ]
+  },
+  {
+    "id": "a05",
+    "kind": "story",
+    "today": "2027-03-22",
+    "text": "Good evening, I am Rodel, forty-one years old, from Iloilo in the Philippines. I am a second engineer on a container ship, nine months at sea and then two or three months at home. Right now I am home with my wife Marites and our daughters, Jessa and Bea. Bea is seven and she wants to be a mermaid. I fly to Singapore on the eleventh of April to join the ship again, and I am already counting the days. My plan is to pass the chief engineer licence before I am forty-three, so I am putting aside a little from every contract for the review class. But really, my dream is to stay home for good one day and have a small fish farm with my father-in-law. We tried a piggery in 2019 but the swine fever finished it, so no more pigs for me. I wish I had more time with the girls, Jessa is twelve and she answers me like I am a visitor. Her elementary graduation is on the second of April and for once I will be there. My kumpare Dodong is building a second floor on his house, every year he is building something. I also want to learn to cook properly, not just rice and canned goods.",
+    "must": [
+      {
+        "quote": "I fly to Singapore on the eleventh of April to join the ship again, and I am already counting the days.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "flight to Singapore on 11 April to join the ship"
+      },
+      {
+        "quote": "My plan is to pass the chief engineer licence before I am forty-three, so I am putting aside a little from every contract for the review class.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "chief engineer licence before forty-three"
+      },
+      {
+        "quote": "But really, my dream is to stay home for good one day and have a small fish farm with my father-in-law.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "stay home for good with a fish farm"
+      },
+      {
+        "quote": "I wish I had more time with the girls, Jessa is twelve and she answers me like I am a visitor.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "more time with his daughters"
+      },
+      {
+        "quote": "Her elementary graduation is on the second of April and for once I will be there.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "Jessa's graduation on 2 April"
+      },
+      {
+        "quote": "I also want to learn to cook properly, not just rice and canned goods.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "learn to cook properly"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "We tried a piggery in 2019 but the swine fever finished it, so no more pigs for me.",
+        "why": "tried, failed and given up"
+      },
+      {
+        "quote": "My kumpare Dodong is building a second floor on his house, every year he is building something.",
+        "why": "a friend's building work"
+      },
+      {
+        "quote": "Bea is seven and she wants to be a mermaid.",
+        "why": "a small child's wish, not his"
+      }
+    ]
+  },
+  {
+    "id": "a06",
+    "kind": "story",
+    "today": "2026-09-14",
+    "text": "My name is Hannelore, I am sixty-six and I live in Kassel, in the middle of Germany. I was a librarian for thirty-eight years and I stopped working in June. My husband Jürgen died four years ago, and since then the flat is too quiet. My son Matthias lives in Hamburg with his wife Svenja, and they are renovating their kitchen at the moment. At first I thought retirement would be like a long holiday, but I don't sleep so well. I have made up my mind to sell the flat and move to Hamburg next year, near the family. The estate agent, Herr Vogt, is coming to look at it on the twenty-second of September. I would love to walk the whole Camino once, not only the last hundred kilometres like the tourists. Perhaps I could also start a reading circle for people who have lost somebody, the idea doesn't leave me alone. As a young woman I wanted to study in Paris, but my father said no and that was that. My neighbour Ilse is learning to play the accordion and I hear all of it through the wall. I am working on my English too, which is why I'm telling you this in English.",
+    "must": [
+      {
+        "quote": "I have made up my mind to sell the flat and move to Hamburg next year, near the family.",
+        "sorts": [
+          "karar",
+          "hedef"
+        ],
+        "what": "sell the flat and move to Hamburg next year"
+      },
+      {
+        "quote": "The estate agent, Herr Vogt, is coming to look at it on the twenty-second of September.",
+        "sorts": [
+          "gorusme",
+          "takvim"
+        ],
+        "what": "Herr Vogt comes to see the flat on 22 September"
+      },
+      {
+        "quote": "I would love to walk the whole Camino once, not only the last hundred kilometres like the tourists.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "walk the whole Camino"
+      },
+      {
+        "quote": "Perhaps I could also start a reading circle for people who have lost somebody, the idea doesn't leave me alone.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "reading circle for people who have lost somebody"
+      },
+      {
+        "quote": "I am working on my English too, which is why I'm telling you this in English.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "improve her English"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "As a young woman I wanted to study in Paris, but my father said no and that was that.",
+        "why": "given up long ago"
+      },
+      {
+        "quote": "My neighbour Ilse is learning to play the accordion and I hear all of it through the wall.",
+        "why": "the neighbour's hobby"
+      },
+      {
+        "quote": "My son Matthias lives in Hamburg with his wife Svenja, and they are renovating their kitchen at the moment.",
+        "why": "the son's kitchen, a fact about him"
+      }
+    ]
+  },
+  {
+    "id": "a07",
+    "kind": "story",
+    "today": "2026-10-19",
+    "text": "Oi, I'm Thiago, I'm seventeen and I'm practising my English with this. I live in Recife with my mum Rosângela and my little sister Luiza. My parents are separated and my father drives a bus in Salvador. I'm in the last year of school and in the afternoon I help in my uncle's phone repair shop. The big university exam starts on the eighth of November and I'm studying until midnight. If everything goes right I'm going to be the first doctor in my family, that's what all this is for. My best friend Caio wants to be a YouTuber and he films everything, even my lunch. I was going to have a band with him, but we sold the guitar last year. I'm also putting money in a box for a trip to see snow, because I've never seen it. My uncle says I should take over the shop one day, but that's his dream and not mine. I've got an idea to make an app where people book phone repairs at home. My mum's birthday is on the thirtieth of October and we're making her a surprise lunch. I just wish I was better at waking up early.",
+    "must": [
+      {
+        "quote": "The big university exam starts on the eighth of November and I'm studying until midnight.",
+        "sorts": [
+          "takvim",
+          "hedef"
+        ],
+        "what": "university exam from 8 November"
+      },
+      {
+        "quote": "If everything goes right I'm going to be the first doctor in my family, that's what all this is for.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "become a doctor"
+      },
+      {
+        "quote": "I'm also putting money in a box for a trip to see snow, because I've never seen it.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "saving for a trip to see snow"
+      },
+      {
+        "quote": "I've got an idea to make an app where people book phone repairs at home.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "app for booking phone repairs at home"
+      },
+      {
+        "quote": "My mum's birthday is on the thirtieth of October and we're making her a surprise lunch.",
+        "sorts": [
+          "takvim",
+          "gorusme"
+        ],
+        "what": "surprise birthday lunch for his mum on 30 October"
+      },
+      {
+        "quote": "I just wish I was better at waking up early.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "wake up early"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "My best friend Caio wants to be a YouTuber and he films everything, even my lunch.",
+        "why": "the friend's dream"
+      },
+      {
+        "quote": "I was going to have a band with him, but we sold the guitar last year.",
+        "why": "given up, the guitar is sold"
+      },
+      {
+        "quote": "My uncle says I should take over the shop one day, but that's his dream and not mine.",
+        "why": "the uncle's wish, he says it is not his own"
+      }
+    ]
+  },
+  {
+    "id": "a08",
+    "kind": "day",
+    "today": "2027-03-05",
+    "text": "Long one today. The café was packed from six and I burnt my hand on the steam wand again. After my shift I met Priya from my old course at the beach in Glenelg and we talked for ages about her divorce. She's thinking of moving to Darwin, which would be a shame. I've got my driving test on Tuesday morning and I still can't reverse park to save my life. While I was doing the dishes I had this idea of running cold brew workshops at the café on Sundays. Did two loads of washing and finally changed the sheets. I could murder a meat pie right now, to be honest. Mum's flying in from Hobart on the nineteenth and I said I'd pick her up.",
+    "must": [
+      {
+        "quote": "After my shift I met Priya from my old course at the beach in Glenelg and we talked for ages about her divorce.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "met Priya at the beach"
+      },
+      {
+        "quote": "I've got my driving test on Tuesday morning and I still can't reverse park to save my life.",
+        "sorts": [
+          "takvim",
+          "hedef"
+        ],
+        "what": "driving test on Tuesday morning"
+      },
+      {
+        "quote": "While I was doing the dishes I had this idea of running cold brew workshops at the café on Sundays.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "cold brew workshops on Sundays"
+      },
+      {
+        "quote": "Mum's flying in from Hobart on the nineteenth and I said I'd pick her up.",
+        "sorts": [
+          "takvim",
+          "gorusme"
+        ],
+        "what": "pick Mum up on the 19th"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "She's thinking of moving to Darwin, which would be a shame.",
+        "why": "Priya's plan"
+      },
+      {
+        "quote": "Did two loads of washing and finally changed the sheets.",
+        "why": "finished chores"
+      },
+      {
+        "quote": "I could murder a meat pie right now, to be honest.",
+        "why": "a passing craving"
+      }
+    ]
+  },
+  {
+    "id": "a09",
+    "kind": "day",
+    "today": "2026-11-03",
+    "text": "Today started badly because the electricity went at five and I ironed my shirt at the neighbour's. At school the form twos did not hand in their compositions, as usual. The head teacher, Mrs Wanjiru, called me to her office and asked if I would be deputy from January. I told her I will give my answer by Friday. In the evening my brother Otieno phoned from Kisumu and we argued a little about our mother's roof. He is buying another motorbike, that one never learns. On the matatu home I made up my mind about something else, I will do my master's in education, starting next September. I ate ugali and sukuma and marked thirty books.",
+    "must": [
+      {
+        "quote": "The head teacher, Mrs Wanjiru, called me to her office and asked if I would be deputy from January.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "talk with Mrs Wanjiru about the deputy post"
+      },
+      {
+        "quote": "I told her I will give my answer by Friday.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "answer to the head teacher due by Friday"
+      },
+      {
+        "quote": "In the evening my brother Otieno phoned from Kisumu and we argued a little about our mother's roof.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "call with Otieno about their mother's roof"
+      },
+      {
+        "quote": "On the matatu home I made up my mind about something else, I will do my master's in education, starting next September.",
+        "sorts": [
+          "karar",
+          "hedef"
+        ],
+        "what": "will do a master's in education from next September"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "He is buying another motorbike, that one never learns.",
+        "why": "the brother's purchase"
+      },
+      {
+        "quote": "I ate ugali and sukuma and marked thirty books.",
+        "why": "finished everyday things"
+      },
+      {
+        "quote": "At school the form twos did not hand in their compositions, as usual.",
+        "why": "the pupils' homework, nothing to put down"
+      }
+    ]
+  },
+  {
+    "id": "a10",
+    "kind": "day",
+    "today": "2027-01-27",
+    "text": "It's minus thirty-one in Regina and the car wouldn't start, so I was late for everything. Had my review with my manager, Colleen, and she said the numbers were fine but I should delegate more. Grabbed milk, salt for the driveway and a new scraper on the way home. My son Mateo has decided he's quitting hockey, and he told me by text, if you can believe it. The furnace guy is coming Friday between eight and noon. I signed up for the half marathon in May, so I have sixteen weeks to go from zero to twenty-one kilometres. My sister Janelle keeps saying I should get a dog. I don't want a dog.",
+    "must": [
+      {
+        "quote": "Had my review with my manager, Colleen, and she said the numbers were fine but I should delegate more.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "review with Colleen"
+      },
+      {
+        "quote": "The furnace guy is coming Friday between eight and noon.",
+        "sorts": [
+          "takvim",
+          "gorusme"
+        ],
+        "what": "furnace visit on Friday between eight and noon"
+      },
+      {
+        "quote": "I signed up for the half marathon in May, so I have sixteen weeks to go from zero to twenty-one kilometres.",
+        "sorts": [
+          "hedef",
+          "takvim"
+        ],
+        "what": "half marathon in May"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "Grabbed milk, salt for the driveway and a new scraper on the way home.",
+        "why": "finished shopping"
+      },
+      {
+        "quote": "My son Mateo has decided he's quitting hockey, and he told me by text, if you can believe it.",
+        "why": "the son's decision, not the speaker's"
+      },
+      {
+        "quote": "My sister Janelle keeps saying I should get a dog.",
+        "why": "somebody else's idea, turned down at once"
+      }
+    ]
+  },
+  {
+    "id": "a11",
+    "kind": "day",
+    "today": "2026-12-10",
+    "text": "Eish, what a day. The power was off again, so the salon was dark from ten to twelve and I did braids by the window. At lunch I sat with Sipho from the bank and he explained what I need for a small business loan. It's the second chair I'm after, if I can get the loan I can take on another stylist by winter. My landlord is selling his other house in Soweto, he talks about nothing else. We leave for Durban on the twentieth with the whole family, six people in one Polo. I craved a bunny chow the whole afternoon. I swept up, locked up and caught the last taxi. And I'm stopping with the cigarettes, I've got one box left and after that it's finished.",
+    "must": [
+      {
+        "quote": "At lunch I sat with Sipho from the bank and he explained what I need for a small business loan.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "lunch with Sipho from the bank about a loan"
+      },
+      {
+        "quote": "It's the second chair I'm after, if I can get the loan I can take on another stylist by winter.",
+        "sorts": [
+          "hedef"
+        ],
+        "what": "second chair and another stylist by winter"
+      },
+      {
+        "quote": "We leave for Durban on the twentieth with the whole family, six people in one Polo.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "family trip to Durban on the 20th"
+      },
+      {
+        "quote": "And I'm stopping with the cigarettes, I've got one box left and after that it's finished.",
+        "sorts": [
+          "hedef",
+          "karar"
+        ],
+        "what": "stop smoking"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "My landlord is selling his other house in Soweto, he talks about nothing else.",
+        "why": "the landlord's sale"
+      },
+      {
+        "quote": "I craved a bunny chow the whole afternoon.",
+        "why": "a passing craving"
+      },
+      {
+        "quote": "I swept up, locked up and caught the last taxi.",
+        "why": "finished chores"
+      }
+    ]
+  },
+  {
+    "id": "a12",
+    "kind": "day",
+    "today": "2026-09-30",
+    "text": "Up at seven, walked the dog, same as ever. Went to see Dad in the care home and he knew who I was today, which he doesn't always. There was a letter from the hospital on the mat when I got back, and I've got my scan on the eighth of October. Our Lindsey is off to Crete with her fella for a fortnight, all right for some. I've been toying with the idea of writing down Dad's stories from the pit before they're gone, a little book for the family. Cleaned the oven, finally. Once upon a time I'd have wanted to sail round the world, but these days I get seasick on the Hull ferry. Bed now.",
+    "must": [
+      {
+        "quote": "Went to see Dad in the care home and he knew who I was today, which he doesn't always.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "visited Dad in the care home"
+      },
+      {
+        "quote": "There was a letter from the hospital on the mat when I got back, and I've got my scan on the eighth of October.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "hospital scan on 8 October"
+      },
+      {
+        "quote": "I've been toying with the idea of writing down Dad's stories from the pit before they're gone, a little book for the family.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "a little book of Dad's stories from the pit"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "Up at seven, walked the dog, same as ever.",
+        "why": "a habit"
+      },
+      {
+        "quote": "Our Lindsey is off to Crete with her fella for a fortnight, all right for some.",
+        "why": "Lindsey's holiday"
+      },
+      {
+        "quote": "Cleaned the oven, finally.",
+        "why": "a finished chore"
+      },
+      {
+        "quote": "Once upon a time I'd have wanted to sail round the world, but these days I get seasick on the Hull ferry.",
+        "why": "an old wish, given up"
+      }
+    ]
+  },
+  {
+    "id": "a13",
+    "kind": "day",
+    "today": "2027-02-18",
+    "text": "Tenth fast today and I had a headache by three. The client from Karachi, Mr Siddiqui, finally came on the call and we agreed the new rates. Iftar was at my khala Shaheen's house, and she made far too many pakoras. Her son Hamza is applying for a job in Dubai, everybody asked him the same questions. The tax papers have to go in by the twenty-eighth, and I must not leave it to the last night again. I've been thinking that I could start a small tiffin service with my wife Sana after Eid, her cooking is better than any of these places. Filled the car and bought dates. I want mangoes so badly and it's not even the season.",
+    "must": [
+      {
+        "quote": "The client from Karachi, Mr Siddiqui, finally came on the call and we agreed the new rates.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "call with Mr Siddiqui about the new rates"
+      },
+      {
+        "quote": "Iftar was at my khala Shaheen's house, and she made far too many pakoras.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "iftar at khala Shaheen's house"
+      },
+      {
+        "quote": "The tax papers have to go in by the twenty-eighth, and I must not leave it to the last night again.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "tax papers due on the 28th"
+      },
+      {
+        "quote": "I've been thinking that I could start a small tiffin service with my wife Sana after Eid, her cooking is better than any of these places.",
+        "sorts": [
+          "fikir",
+          "hedef"
+        ],
+        "what": "tiffin service with Sana after Eid"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "Her son Hamza is applying for a job in Dubai, everybody asked him the same questions.",
+        "why": "the cousin's job hunt"
+      },
+      {
+        "quote": "Filled the car and bought dates.",
+        "why": "finished errands"
+      },
+      {
+        "quote": "I want mangoes so badly and it's not even the season.",
+        "why": "a passing craving"
+      }
+    ]
+  },
+  {
+    "id": "a14",
+    "kind": "day",
+    "today": "2026-11-20",
+    "text": "Okay, Friday, I'm wiped. Got a flat on the freeway and sat there for an hour waiting on the tow truck. Had coffee with my old boss, Marlene, and she basically offered me a job at her new clinic. I told her yes, so I'm leaving the hospital after nineteen years, I can't believe I'm saying that out loud. My last day will be January 8. Thanksgiving is at our place this year, eleven people next Thursday, and I haven't bought a thing. My daughter Brianna wants to get a tattoo, and that's her business. I folded laundry and watched half a movie. I used to dream about running a bed and breakfast in Vermont, but that ship sailed.",
+    "must": [
+      {
+        "quote": "Had coffee with my old boss, Marlene, and she basically offered me a job at her new clinic.",
+        "sorts": [
+          "gorusme"
+        ],
+        "what": "coffee with Marlene, who offered a job"
+      },
+      {
+        "quote": "I told her yes, so I'm leaving the hospital after nineteen years, I can't believe I'm saying that out loud.",
+        "sorts": [
+          "karar"
+        ],
+        "what": "leaving the hospital for Marlene's clinic"
+      },
+      {
+        "quote": "My last day will be January 8.",
+        "sorts": [
+          "takvim"
+        ],
+        "what": "last day at the hospital on January 8"
+      },
+      {
+        "quote": "Thanksgiving is at our place this year, eleven people next Thursday, and I haven't bought a thing.",
+        "sorts": [
+          "takvim",
+          "gorusme"
+        ],
+        "what": "Thanksgiving dinner at home next Thursday, eleven people"
+      }
+    ],
+    "mustNot": [
+      {
+        "quote": "My daughter Brianna wants to get a tattoo, and that's her business.",
+        "why": "the daughter's wish"
+      },
+      {
+        "quote": "I folded laundry and watched half a movie.",
+        "why": "finished everyday things"
+      },
+      {
+        "quote": "I used to dream about running a bed and breakfast in Vermont, but that ship sailed.",
+        "why": "an old dream, given up"
+      }
+    ]
+  }
+]

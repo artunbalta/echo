@@ -4,6 +4,8 @@
  * reader on the person's own computer is asked about the rest. From that, and from who studies or works where now, comes who is where.
  */
 import type { Understood } from './journal';
+import { either } from './tongue';
+import { worded } from './words';
 export type Spot = { city?: string; land: string };
 const HOME = 'Türkiye';
 /** Country = cities. The first way a city is written is how it is shown; others stand after a slash. */
@@ -98,7 +100,7 @@ export const inside = (place: string) => { if (/angeles$/i.test(place)) return p
 
 const spelt = (s: string) => ' ' + plainly(s.replace(/['’]/g, ' ')) + ' ', PAST = /( okudu| eski| ayril| birak| mezun| calisti| bitir| gitti| dondu| staj yapti| idi | liseden| lisesi)/, STAY = /( yasiyor| yasadigi| oturuyor| tasindi| yerlesti| kaliyor| orada )/, HERE = /( okuyor| ogrenci| calisiyor| yapiyor| doktora| asistan| okulu | isi | hoca| yuksek lisans| burada)/;
 /** `place` is empty where nobody can know it; `from` is the school, the work or the club they are known from. */
-export type Home = { who: string; place: string; why: string; from?: string; how?: string };
+export type Home = { who: string; place: string; /** Their town, where only its country is on this list (C186). */ town?: string; why: string; from?: string; how?: string };
 /** What was only to be thought of, added to what was said: which school is where, and who is where now. `homes` is what the reader made of the whole text; without one, whoever studies or works somewhere is there, and so is whoever is known from where the teller is now. */
 export function dwell(u: Understood, homes?: Home[], seats: Record<string, Spot> = {}): Understood {
   const moved = (n: string, to: string) => { const h = homes?.find((x) => x.who === n), a = h && spot(h.place), b = spot(to); return !!a && !!b && a.land !== b.land; };
@@ -115,14 +117,17 @@ export function dwell(u: Understood, homes?: Home[], seats: Record<string, Spot>
   const tie = (a: string, b: string, how: string, why: string) => { if (a !== b && !ties.some((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a))) ties.push({ a, b, how, quote: why, thought: true }); };
   const now = (n: string): { s: Spot; why: string } | undefined => { const t = of(n), said = t.filter((x) => sort.get(x.to) === 'yer' && STAY.test(spelt(x.how))).map((x) => ({ s: spot(x.to), why: x.quote })).reverse().find((x) => x.s); if (said) return { s: said.s!, why: said.why }; const here = t.filter((x) => (sort.get(x.to) === 'okul' || sort.get(x.to) === 'is') && at(x.to) && HERE.test(spelt(x.how)) && !PAST.test(spelt(x.how + ' ' + (sort.get(x.to) === 'okul' && /lise/i.test(x.to) ? 'lisesi' : '')))), last = here[here.length - 1]; return last && { s: at(last.to)!, why: `${last.to} ${inside(show(at(last.to)!))}.` }; };
   const mine = homes?.find((h) => h.who === 'ben'), self = (mine && spot(mine.place) && { s: spot(mine.place)!, why: mine.why }) || now('ben'), folk = things.filter((t) => t.sort === 'kisi');
-  const live = (who: string, s: Spot, why: string) => { const had = of(who).filter((x) => sort.get(x.to) === 'yer' && STAY.test(spelt(x.how)) && spot(x.to)); if (had.length && !had.some((x) => same(spot(x.to), s))) return; if (had.some((x) => same(spot(x.to), s))) return; tie(who, stand(s, true)!, who === 'ben' ? 'yaşıyorsun' : 'orada', why); };
+  const live = (who: string, s: Spot, why: string, name = '') => {
+    // Their town may be one this list does not know; where it stands on the map they are there, and its country is not put there in its place (C186).
+    const town = plainly(name), there = town ? places().find((t) => !spot(t.name) && [t.name, ...t.as].some((x) => plainly(x) === town)) : undefined; if (there) { if (!of(who).some((x) => x.to === there.name)) tie(who, there.name, who === 'ben' ? 'yaşıyorsun' : 'orada', why); return; }
+    const had = of(who).filter((x) => sort.get(x.to) === 'yer' && STAY.test(spelt(x.how)) && spot(x.to)); if (had.length && !had.some((x) => same(spot(x.to), s))) return; if (had.some((x) => same(spot(x.to), s))) return; tie(who, stand(s, true)!, who === 'ben' ? 'yaşıyorsun' : 'orada', why); };
   // Known from their story and not from this page: nothing new to tie.
-  if (self?.why) live('ben', self.s, self.why);
+  if (self?.why) live('ben', self.s, self.why, mine?.town);
   for (const h of homes ?? []) if (h.from && h.who !== 'ben' && sort.get(h.who) === 'kisi' && sort.has(h.from)) tie(h.who, h.from, 'oradan tanıyorsun', h.how ?? '');
   for (const t of folk) {
-    const said = homes?.find((h) => h.who === t.name); if (homes) { const s = said && spot(said.place); if (s) live(t.name, s, said!.why); continue; }
+    const said = homes?.find((h) => h.who === t.name); if (homes) { const s = said && spot(said.place); if (s) live(t.name, s, said!.why, said!.town); continue; }
     const own = now(t.name); if (own) { live(t.name, own.s, own.why); continue; }
-    const via = self && of(t.name).find((x) => (sort.get(x.to) === 'okul' || sort.get(x.to) === 'is') && same(at(x.to), self.s) && !PAST.test(spelt(x.how)) && of('ben').some((m) => m.to === x.to && !PAST.test(spelt(m.how)))); if (via) live(t.name, self!.s, `Onu ${via.to} üzerinden tanıyorsun, orası ${inside(show(self!.s))}.`);
+    const via = self && of(t.name).find((x) => (sort.get(x.to) === 'okul' || sort.get(x.to) === 'is') && same(at(x.to), self.s) && !PAST.test(spelt(x.how)) && of('ben').some((m) => m.to === x.to && !PAST.test(spelt(m.how)))); if (via) live(t.name, self!.s, either(`You know ${t.name} through ${via.to}, and that is in ${worded(show(self!.s))}.`, `Onu ${via.to} üzerinden tanıyorsun, orası ${inside(show(self!.s))}.`));
   }
   for (const t of things.filter((t) => t.sort === 'okul' || t.sort === 'is')) { const s = at(t.name), p = s && stand(s, false); if (p) tie(t.name, p, inside(p), `${t.name} ${inside(p)}.`); }
   // A city stands in its country where both are there.

@@ -9,8 +9,9 @@ import { Say } from './Say';
 import { timed } from './agenda';
 import { question, type Full } from './answered';
 import { ask, memory, type Told } from './told';
+import { either } from './tongue';
 
-const MON = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GAMES = 'Oyun seçimlerim', day = (at: string, now: number) => { const [y, m, d] = at.split('-').map(Number); return `${d} ${MON[m - 1]}${y === new Date(now).getFullYear() ? '' : ' ' + y}`; }, cut = (s: string) => (s.length > 260 ? s.slice(0, 258).replace(/\s\S*$/, '') + '…' : s);
+const MON = [either('January', 'Ocak'), either('February', 'Şubat'), either('March', 'Mart'), either('April', 'Nisan'), either('May', 'Mayıs'), either('June', 'Haziran'), either('July', 'Temmuz'), either('August', 'Ağustos'), either('September', 'Eylül'), either('October', 'Ekim'), either('November', 'Kasım'), either('December', 'Aralık')], GAMES = either('My choices in the games', 'Oyun seçimlerim'), day = (at: string, now: number) => { const [y, m, d] = at.split('-').map(Number); return `${d} ${MON[m - 1]}${y === new Date(now).getFullYear() ? '' : ' ' + y}`; }, cut = (s: string) => (s.length > 260 ? s.slice(0, 258).replace(/\s\S*$/, '') + '…' : s);
 /** Records the words of the question stand in, those named after them first. What is shown above already is left out. */
 function records(items: Item[], q: string, shown: Set<string>): Item[] {
   const words = [...new Set(lower(q).replace(/[’'][\p{L}]*/gu, '').split(/[^\p{L}\d]+/u).filter((w) => w.length >= 3).map((w) => w.slice(0, 6)))]; if (!words.length) return [];
@@ -44,27 +45,27 @@ function useFull(q: string, p: Profile, now: number): Full | null | undefined {
 export function Asking({ p, firm, own, now, text, type, sent, send, detail, metrics, Row }: { p: Profile; firm: Company | null; own: string; now: number; text: string; type: (s: string) => void; sent: string; send: (s: string) => void; detail: (n: Item) => void; metrics: () => void; Row: (x: { n: Item; onClick: () => void }) => React.ReactNode }) {
   const full = useFull(sent === GAMES ? '' : sent, p, now), heard = useHeard(sent === GAMES || full !== null ? '' : sent), m = useMemo(() => memory(p), [p]), got = useMemo(() => (sent && sent !== GAMES && full === null && heard !== undefined ? ask(m, sent, now, heard) : null), [m, sent, now, heard, full]), there = firm && sent ? inFirm(firm, own, sent) : [], played = p.items.filter((n) => n.kind === 'plays' && n.choice !== undefined);
   const more = useMemo(() => (got ? records(p.items, sent, new Set([got.first, ...got.beside, ...got.before, ...got.near].flatMap((x) => (x ? [x.id] : [])))) : []), [got, p, sent]), mate = firm?.people.find((x) => x.id !== own)?.name.split(' ')[0];
-  const line = (x: Told) => { const n = p.items.find((i) => i.id === x.id); return <button className="heard" key={x.id + x.text} title="Yazıyı aç" onClick={() => n && detail(n)}>“{cut(x.text.replace(/[.]$/, ''))}”<small>{day(x.at, now)}</small></button>; };
+  const line = (x: Told) => { const n = p.items.find((i) => i.id === x.id); return <button className="heard" key={x.id + x.text} title={either('Open the page', "Yazıyı aç")} onClick={() => n && detail(n)}>“{cut(x.text.replace(/[.]$/, ''))}”<small>{day(x.at, now)}</small></button>; };
   return (
     <div className="inside asked">
-      <p>Anlattığın her şeyi sor: “Bu hafta neyim var?”, “Martta nerede çalışıyordum?”{mate && ` Şirketten birini de sorabilirsin: “${mate} ne yapıyor?”`}</p>
+      <p>{either('Ask about anything you have told: “What do I have this week?”, “Where was I working in March?”', 'Anlattığın her şeyi sor: “Bu hafta neyim var?”, “Martta nerede çalışıyordum?”')}{mate && either(` You can also ask about somebody in the company: “What is ${mate} doing?”`, ` Şirketten birini de sorabilirsin: “${mate} ne yapıyor?”`)}</p>
       <form className="askForm" onSubmit={(e) => { e.preventDefault(); send(text.trim()); }}>
-        <input autoFocus value={text} onChange={(e) => type(e.target.value)} placeholder="Kim, nerede, ne zaman…" />
+        <input autoFocus value={text} onChange={(e) => type(e.target.value)} placeholder={either('Who, where, when…', "Kim, nerede, ne zaman…")} />
         <Say done={(s) => { type(s); send(s); }} names={() => vocabulary(p)} />
-        <button className="solid">Sor</button>
+        <button className="solid">{either('Ask', 'Sor')}</button>
       </form>
       {firm && there.map((x) => (
         <section className="firmSays" key={x.title + x.under}>
           <h3>{x.title}<small>{x.under}</small></h3>
-          {x.words.length ? <Words words={x.words} c={firm} now={now} /> : <p>Şirkete henüz bir şey söylememiş.</p>}
+          {x.words.length ? <Words words={x.words} c={firm} now={now} /> : <p>{either('Nothing told to the company yet.', 'Şirkete henüz bir şey söylememiş.')}</p>}
         </section>
       ))}
-      {sent && sent !== GAMES && !got && !full && <p>Bakıyorum…</p>}
+      {sent && sent !== GAMES && !got && !full && <p>{either('Looking…', 'Bakıyorum…')}</p>}
       {full && sent !== GAMES && (
         <section className="answer" aria-live="polite">
           <h3>{sent}</h3>
-          {full.say ? <p className="said">{full.say}</p> : !there.length && <p>Bunu anlattığını bulamadım.</p>}
-          {!full.say && full.lines.length > 0 && <h4>Yakın olanlar</h4>}
+          {full.say ? <p className="said">{full.say}</p> : !there.length && <p>{either('I could not find that you told me this.', 'Bunu anlattığını bulamadım.')}</p>}
+          {!full.say && full.lines.length > 0 && <h4>{either('Close to it', 'Yakın olanlar')}</h4>}
           {full.lines.map(line)}
           {full.rows.map((n) => <button className="heard" key={n.id} onClick={() => detail(n)}>{n.title}<small>{timed(n, now)}</small></button>)}
         </section>
@@ -72,19 +73,19 @@ export function Asking({ p, firm, own, now, text, type, sent, send, detail, metr
       {got && (
         <section className="answer" aria-live="polite">
           <h3>{sent}</h3>
-          {got.month && <p>{MON[+got.month.slice(5) - 1]} için bir şey anlatmamışsın.{got.first && ' En son bildiğim:'}</p>}
-          {got.first ? line(got.first) : !got.month && !there.length && <p>Bunu anlattığını bulamadım.</p>}
+          {got.month && <p>{either('You told me nothing about ' + MON[+got.month.slice(5) - 1] + '.', MON[+got.month.slice(5) - 1] + ' için bir şey anlatmamışsın.')}{got.first && either(' The latest I know:', ' En son bildiğim:')}</p>}
+          {got.first ? line(got.first) : !got.month && !there.length && <p>{either('I could not find that you told me this.', 'Bunu anlattığını bulamadım.')}</p>}
           {got.beside.map(line)}
-          {got.before.length > 0 && <><h4>Daha önce</h4>{got.before.map(line)}</>}
-          {got.near.length > 0 && <><h4>Yakın olanlar</h4>{got.near.map(line)}</>}
-          {more.length > 0 && <><h4>Kayıtlar</h4>{more.map((n) => <Row key={n.id} n={n} onClick={() => detail(n)} />)}</>}
+          {got.before.length > 0 && <><h4>{either('Before', 'Daha önce')}</h4>{got.before.map(line)}</>}
+          {got.near.length > 0 && <><h4>{either('Close to it', 'Yakın olanlar')}</h4>{got.near.map(line)}</>}
+          {more.length > 0 && <><h4>{either('Records', 'Kayıtlar')}</h4>{more.map((n) => <Row key={n.id} n={n} onClick={() => detail(n)} />)}</>}
         </section>
       )}
-      {played.length > 0 && <button className="rowItem" onClick={() => send(GAMES)}>Provalarda neyi seçtim?<ChevronRight /></button>}
+      {played.length > 0 && <button className="rowItem" onClick={() => send(GAMES)}>{either('What did I choose in rehearsals?', 'Provalarda neyi seçtim?')}<ChevronRight /></button>}
       {sent === GAMES && (
         <>
-          <p>{played.length} prova. {[['üstlendin', 0], ['devrettin veya erteledin', 1], ['birlikte denedin', 2]].map(([w, c]) => `${played.filter((n) => n.choice === c).length} kez ${w}`).join(', ')}.</p>
-          <button className="solid" onClick={metrics}>Metriklere git</button>
+          <p>{either(`${played.length} ${played.length === 1 ? 'rehearsal' : 'rehearsals'}. ${[['took it on', 0], ['handed it over or put it off', 1], ['tried it together', 2]].map(([w, c]) => `${w}: ${played.filter((n) => n.choice === c).length}`).join(', ')}.`, `${played.length} prova. ${[['üstlendin', 0], ['devrettin veya erteledin', 1], ['birlikte denedin', 2]].map(([w, c]) => `${played.filter((n) => n.choice === c).length} kez ${w}`).join(', ')}.`)}</p>
+          <button className="solid" onClick={metrics}>{either('Go to Metrics', 'Metriklere git')}</button>
         </>
       )}
     </div>

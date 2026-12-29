@@ -10,6 +10,7 @@ import { clean } from './hear';
 import { mark, toldOf, type Told } from './hinges';
 import { plain } from './life';
 import { graphItems, isTelling, me, passes, respelled, shelfOf, tieKey, uid, type Item, type Kind, type Profile } from './memory';
+import { either } from './tongue';
 
 export type Sort = 'kisi' | 'okul' | 'alan' | 'is' | 'yer' | 'topluluk' | 'calisma';
 /** What the server hands back: rows, ties and sentences by the numbers they were sent with. */
@@ -180,14 +181,14 @@ export function straighten(p: Profile, f: Found, s: Sheet, now: number): Profile
 /** It could not be looked at: not tried again until something new is there. */
 export const unlooked = (p: Profile, now: number): Profile => ({ ...p, look: { doubts: [], did: [], apart: [], ...p.look, v: LOOK, of: stamp(p), at: now } });
 
-const WHAT: Partial<Record<Kind, [string, string]>> = { people: ['aynı kişi mi', 'Ayrı kişiler'], education: ['aynı okul mu', 'Ayrı okullar'], places: ['aynı yer mi', 'Ayrı yerler'] };
+const WHAT: Partial<Record<Kind, [string, string]>> = { people: [either('the same person', 'aynı kişi mi'), either('Two people', 'Ayrı kişiler')], education: [either('the same school', 'aynı okul mu'), either('Two schools', 'Ayrı okullar')], places: [either('the same place', 'aynı yer mi'), either('Two places', 'Ayrı yerler')] };
 export const DOUBT = 'dogru.';
 /** What it is not sure it heard right, each with its answers to press. */
 export function doubted(p: Profile): (Ask & { item: string })[] {
   const by = new Map(p.items.map((n) => [n.id, n])), clear = (n: Item) => [...new Set([n.title])][0];
   return (p.look?.doubts ?? []).flatMap((d) => {
-    const a = by.get(d.a), b = d.b ? by.get(d.b) : undefined; if (!a || (d.kind === 'ayni' && !b) || p.deaf?.['soru.' + d.id]) return []; if (d.kind === 'yok' && p.look!.v < LOOK) return [] /* It is being looked at again. */; if (d.kind === 'yok') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: `“${d.from}” diye ${a.kind === 'people' ? 'biri' : a.kind === 'places' ? 'bir yer' : 'bir şey'} var mı?`, why: d.why, pick: [['1', 'Yok, yanlış duydun'], ['-', 'Var']] as [string, string][] }] : []; if (d.kind === 'ad') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: `“${d.from}” adını doğru mu duydum?`, why: d.why, pick: [['1', d.to], ['-', d.from + ' doğru']] as [string, string][] }] : [];
-    const [ask, two] = WHAT[a.kind] ?? ['aynı şey mi', 'Ayrı şeyler']; return [{ id: d.id, at: 0, item: b!.id, text: `${d.from} ile ${d.to} ${ask}?`, why: d.why, pick: [['1', 'Aynı, adı ' + d.to], ['2', 'Aynı, adı ' + d.from], ['-', two]] as [string, string][] }];
+    const a = by.get(d.a), b = d.b ? by.get(d.b) : undefined; if (!a || (d.kind === 'ayni' && !b) || p.deaf?.['soru.' + d.id]) return []; if (d.kind === 'yok' && p.look!.v < LOOK) return [] /* It is being looked at again. */; if (d.kind === 'yok') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: either(`Is there ${a.kind === 'people' ? 'somebody' : a.kind === 'places' ? 'a place' : 'anything'} called “${d.from}”?`, `“${d.from}” diye ${a.kind === 'people' ? 'biri' : a.kind === 'places' ? 'bir yer' : 'bir şey'} var mı?`), why: d.why, pick: [['1', either('No, you misheard', 'Yok, yanlış duydun')], ['-', either('There is', 'Var')]] as [string, string][] }] : []; if (d.kind === 'ad') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: either(`Did I hear the name “${d.from}” right?`, `“${d.from}” adını doğru mu duydum?`), why: d.why, pick: [['1', d.to], ['-', either(d.from + ' is right', d.from + ' doğru')]] as [string, string][] }] : [];
+    const [ask, two] = WHAT[a.kind] ?? [either('the same thing', 'aynı şey mi'), either('Two things', 'Ayrı şeyler')]; return [{ id: d.id, at: 0, item: b!.id, text: either(`Are ${d.from} and ${d.to} ${ask}?`, `${d.from} ile ${d.to} ${ask}?`), why: d.why, pick: [['1', either('The same, called ' + d.to, 'Aynı, adı ' + d.to)], ['2', either('The same, called ' + d.from, 'Aynı, adı ' + d.from)], ['-', two]] as [string, string][] }];
   });
 }
 /** One of its answers pressed. From then on it is so because they said so. */
@@ -201,7 +202,7 @@ export function settled(p: Profile, id: string, what: string, now: number): Prof
 export function meantBy(p: Profile, id: string, said: string): string | null {
   const d = p.look?.doubts.find((x) => x.id === id), s = ' ' + clean(said) + ' '; if (!d) return null; const has = (n: string) => s.includes(' ' + clean(n)), two = /\b(ayri|farkli|baska|ikisi de|degil)\b/.test(s);
   if (d.kind === 'ayni') return /\b(ayri|farkli|baska|degil)\b/.test(s) ? '-' : has(d.to) && !has(d.from) ? '1' : has(d.from) && !has(d.to) ? '2' : /\b(evet|ayni|dogru)\b/.test(s) ? '1' : null;
-  if (d.kind === 'yok' && /\b(yok|hayir|yanlis)\b/.test(s)) return '1'; if (d.kind === 'yok' && /\b(var|evet|dogru)\b/.test(s)) return '-'; if (d.to && has(d.to)) return '1'; if (!two && (has(d.from) || /\b(evet|dogru)\b/.test(s))) return '-'; const name = said.replace(/^(?:hayır|yok|değil|aslında|doğrusu)[,\s]+/giu, '').replace(/[.!?…]+$/, '').trim(); return !two && name.split(/\s+/).length < 5 && /^\p{Lu}/u.test(name) ? name : null;
+  if (d.kind === 'yok' && /\b(yok|hayir|yanlis|no|nobody|wrong|misheard)\b/.test(s)) return '1'; if (d.kind === 'yok' && /\b(var|evet|dogru|yes|right|there is)\b/.test(s)) return '-'; if (d.to && has(d.to)) return '1'; if (!two && (has(d.from) || /\b(evet|dogru|yes|right)\b/.test(s))) return '-'; const name = said.replace(/^(?:hayır|yok|değil|aslında|doğrusu|no|not|actually)[,\s]+/giu, '').replace(/[.!?…]+$/, '').trim(); return !two && name.split(/\s+/).length < 5 && /^\p{Lu}/u.test(name) ? name : null;
 }
 /** What it put right lately, the newest first: seen, and taken back where it was not so. */
 export const righted = (p: Profile): Did[] => (p.look?.did ?? []).filter((d) => (d.gone ? !p.items.some((n) => n.id === d.id) : p.items.some((n) => n.id === d.id && plain(n.title) === plain(d.to) && !n.named))).reverse();

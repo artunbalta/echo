@@ -18,6 +18,7 @@ import type { Profile } from './memory';
 import { KINDS } from './rates';
 import { STRANGER } from './seal';
 import { plan, type Plan } from './worlds';
+import { either } from './tongue';
 
 /** It came to pass, it did not, nobody can say, it does not hold any more, they would rather not say. */
 export type End = 1 | 0 | '?' | 'x' | '-';
@@ -93,7 +94,7 @@ const asksNow = (n: Note, now: number) => n.end === undefined && n.to <= now && 
 /** One of theirs that the desk no longer has among what is open and that never ended: only this still asks after it. The rest is asked where it always was (`owed`). */
 export function lost(p: Profile, now: number): { id: string; text: string; why: string; pick: [string, string][] } | undefined {
   const list = p.hinges?.list ?? [], n = (p.sealed ?? []).filter((x) => x.sort === 'uc' && asksNow(x, now) && !list.some((h) => h.id === x.of)).sort((a, b) => a.to - b.to)[0];
-  return n && { id: MARK + n.id, text: n.ask, why: 'Tahminim zarfta, açacağım.', pick: [['1', n.yes], ['0', n.no], ['?', 'Daha belli değil'], ['x', 'Artık konu değil']] };
+  return n && { id: MARK + n.id, text: n.ask, why: either('My guess is in the envelope, I will open it.', 'Tahminim zarfta, açacağım.'), pick: [['1', n.yes], ['0', n.no], ['?', either('Not known yet', 'Daha belli değil')], ['x', either('No longer a question', 'Artık konu değil')]] };
 }
 /** The season that is over, asked in one go. */
 export const season_ = (p: Profile, now: number): Note[] => (p.sealed ?? []).filter((n) => n.sort === 'olay' && asksNow(n, now));

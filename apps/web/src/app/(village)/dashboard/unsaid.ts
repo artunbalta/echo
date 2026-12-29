@@ -5,9 +5,10 @@
  * page itself stays as it was told, and whatever is quoted from it is quoted from there.
  */
 import { clean } from './hear';
+import { STOP } from './stops';
 
 export type Unreal = { /** The sentence, counted from one. */ no: number; sort: 'geri' | 'kurgu'; /** As it stands there; nothing where it is all of the sentence. */ said: string; /** What belongs in its place. */ put: string; /** People of the teller's own life who are named in what was made up. */ folk: string[] };
-export const lines = (text: string) => text.split(/(?<=[.!?…])\s+|\n+/u).map((s) => s.trim()).filter(Boolean);
+export const lines = (text: string) => text.split(STOP).map((s) => s.trim()).filter(Boolean);
 const words = (s: string) => [...s.matchAll(/[\p{L}\d]+(?:['’][\p{L}\d]+)*/gu)].map((m) => ({ from: m.index, to: m.index + m[0].length, w: clean(m[0]) }));
 /** Where these words stand in the sentence, whatever stands between them. */
 export function where(line: string, said: string): [number, number] | undefined {

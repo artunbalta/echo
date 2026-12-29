@@ -9,6 +9,8 @@ import { toWhom } from './choice';
 import { bits, clean } from './hear';
 import type { Item, Profile } from './memory';
 import { when } from './when';
+import { either, locale } from './tongue';
+import { worded } from './words';
 
 export type Part = 'tasin' | 'gun' | 'anahtar' | 'kontrat' | 'is' | 'uzaktan' | 'kira' | 'depozito' | 'yol' | 'oldu' | 'iptal';
 /** A day on the calendar, and an hour on the wall there where one was said. `month` is that only the month was. */
@@ -90,7 +92,7 @@ export function moves(p: Profile, upTo: number, home: string, zone = 'Europe/Ist
 }
 const last = (d: Draft, part: Part) => d.facts.filter((f) => f.part === part).at(-1);
 function plan(d: Draft, home: string, zone: string): Plan {
-  const lives = home ? townOf(home) : undefined, said = d.from ?? (lives && lives.id !== d.to?.id ? lives : undefined), near = townOfZone(zone) ?? townOf('İstanbul')!, from = said ?? (near.id === d.to?.id && !d.home ? { ...near, id: 'simdi', city: 'Şimdiki şehrin' } : near), to = d.to ?? from, same = from.id === to.id, km = same ? 0 : apart(from, to), guess: Plan['guess'] = {}; if (!said) guess.nereden = true; if (to.guess) guess.nereye = true;
+  const lives = home ? townOf(home) : undefined, said = d.from ?? (lives && lives.id !== d.to?.id ? lives : undefined), near = townOfZone(zone) ?? townOf('İstanbul')!, from = said ?? (near.id === d.to?.id && !d.home ? { ...near, id: 'simdi', city: either('The city you are in now', 'Şimdiki şehrin') } : near), to = d.to ?? from, same = from.id === to.id, km = same ? 0 : apart(from, to), guess: Plan['guess'] = {}; if (!said) guess.nereden = true; if (to.guess) guess.nereye = true;
   const at = (z: string, s: Said, h: number) => moment(z, s.y, s.m, s.d, s.h ?? h, s.min ?? 0), on = [last(d, 'gun')?.on, last(d, 'tasin')?.on ?? d.facts.find((f) => f.part === 'tasin' && f.on)?.on].filter((x): x is Said => !!x), day = on.find((x) => !x.month) ?? on[0], key = last(d, 'anahtar')?.on, work = last(d, 'is'), lease = last(d, 'kontrat')?.on;
   // Not said: the day of the key, a week before the work, or a month from when it was told.
   let leave: number; if (day) { leave = at(from.zone, day, 10); if (day.month) guess.gun = true; else if (day.h === undefined) guess.saat = true; } else { guess.gun = true; const l = local(from.zone, d.touched + 30 * DAY); leave = key ? at(from.zone, key, 10) : work?.on ? at(from.zone, work.on, 10) - 7 * DAY : moment(from.zone, l.y, l.m, l.d, 10); }
@@ -99,25 +101,25 @@ function plan(d: Draft, home: string, zone: string): Plan {
   return { id: d.id, from, to, same, place: d.place, sure: d.sure, facts: d.facts, at: d.touched, leave, arrive, key: Math.max(first, arrive), ...(lease ? { lease: at(to.zone, lease, 0) } : {}), ...(w ? { work: { at: w, what: work!.what ?? 'is' } } : {}), remote: !!last(d, 'uzaktan'), ...(r ? { rent: r } : {}), ...(dep ? { deposit: dep } : {}), km, guess };
 }
 /** An amount as it is written. */
-export const cash = (s: Sum) => (s.cur.length > 1 ? s.n.toLocaleString('tr-TR') + ' ' + s.cur : s.cur + s.n.toLocaleString('tr-TR'));
+export const cash = (s: Sum) => (s.cur.length > 1 ? s.n.toLocaleString(locale()) + ' ' + worded(s.cur) : s.cur + s.n.toLocaleString(locale()));
 /** What it is called. */
-export const moveName = (p: Plan) => (p.same ? (p.place ? toWhom(p.place) : 'Yeni eve') : toWhom(p.to.city)) + ' taşınma';
-const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }, HOURS = (h: number) => (h < 1 ? h * 60 + ' dakika' : Math.floor(h) + (h % 1 === 0.5 ? ' buçuk' : '') + ' saat' + (h % 1 && h % 1 !== 0.5 ? ' ' + (h % 1) * 60 + ' dakika' : ''));
+export const moveName = (p: Plan) => either('Moving to ' + (p.same ? (p.place ?? 'a new home') : p.to.city), (p.same ? (p.place ? toWhom(p.place) : 'Yeni eve') : toWhom(p.to.city)) + ' taşınma');
+const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }, HOURS = (h: number) => either(h < 1 ? h * 60 + ' minutes' : h % 1 === 0.5 ? Math.floor(h) + ' and a half hours' : Math.floor(h) + (Math.floor(h) === 1 ? ' hour' : ' hours') + (h % 1 ? ' ' + (h % 1) * 60 + ' minutes' : ''), h < 1 ? h * 60 + ' dakika' : Math.floor(h) + (h % 1 === 0.5 ? ' buçuk' : '') + ' saat' + (h % 1 && h % 1 !== 0.5 ? ' ' + (h % 1) * 60 + ' dakika' : ''));
 /** A day there: "3 Mart". */
-export const dayIn = (t: Town, at: number, more: Intl.DateTimeFormatOptions = {}) => new Date(at).toLocaleDateString('tr-TR', { ...DATE, ...more, timeZone: t.zone });
+export const dayIn = (t: Town, at: number, more: Intl.DateTimeFormatOptions = {}) => new Date(at).toLocaleDateString(locale(), { ...DATE, ...more, timeZone: t.zone });
 /** Nights between arriving and having the key, where both days were said. */
 export function nights(p: Plan): number { if (p.guess.gun || p.guess.anahtar) return 0; const a = local(p.to.zone, p.arrive), k = local(p.to.zone, p.key); return Math.round((Date.UTC(k.y, k.m - 1, k.d) - Date.UTC(a.y, a.m - 1, a.d)) / DAY); }
 /** What does not fit in what they said, and nothing where it does. */
 export function gaps(p: Plan): string[] {
-  const n = nights(p), out: string[] = []; if (n > 0) out.push(`${dayIn(p.to, p.arrive)} günü ${p.same ? 'taşınıyorsun' : 'varıyorsun'}, anahtar ${dayIn(p.to, p.key)} günü. Arada ${n} gece var; nerede kalacağını söylemedin.`);
-  if (p.work && !p.same && !p.guess.gun && p.work.at < p.arrive) out.push(`${p.work.what === 'okul' ? 'Okul' : 'İş'} ${dayIn(p.to, p.work.at)} günü başlıyor, sen o gün daha varmamış oluyorsun.`);
-  if (p.lease !== undefined && !p.guess.gun) { const d = Math.round((p.leave - p.lease) / DAY); if (d >= 3) out.push(`Kontrat sen gitmeden ${d} gün önce başlıyor.`); } return out;
+  const n = nights(p), out: string[] = []; if (n > 0) out.push(either(`You ${p.same ? 'move' : 'arrive'} on ${dayIn(p.to, p.arrive)} and get the keys on ${dayIn(p.to, p.key)}. There ${n === 1 ? 'is one night' : `are ${n} nights`} in between; you did not say where you will stay.`, `${dayIn(p.to, p.arrive)} günü ${p.same ? 'taşınıyorsun' : 'varıyorsun'}, anahtar ${dayIn(p.to, p.key)} günü. Arada ${n} gece var; nerede kalacağını söylemedin.`));
+  if (p.work && !p.same && !p.guess.gun && p.work.at < p.arrive) out.push(either(`${p.work.what === 'okul' ? 'School' : 'Work'} starts on ${dayIn(p.to, p.work.at)}, and you will not have arrived by then.`, `${p.work.what === 'okul' ? 'Okul' : 'İş'} ${dayIn(p.to, p.work.at)} günü başlıyor, sen o gün daha varmamış oluyorsun.`));
+  if (p.lease !== undefined && !p.guess.gun) { const d = Math.round((p.leave - p.lease) / DAY); if (d >= 3) out.push(either(`The lease starts ${d} days before you go.`, `Kontrat sen gitmeden ${d} gün önce başlıyor.`)); } return out;
 }
 /** What was not said, and what it was taken to be. */
 export function supposed(p: Plan): string[] {
-  const g = p.guess, out: string[] = []; if (g.nereden) out.push(p.from.id === 'simdi' ? 'Şimdi nerede yaşadığını söylemedin.' : `Nerede yaşadığını söylemedin, ${p.from.city} saydım.`); if (g.nereye) out.push(`Hangi şehir olduğunu söylemedin, ${p.to.city} saydım.`);
-  if (g.gun) out.push(`${p.facts.some((f) => (f.part === 'gun' || f.part === 'tasin') && f.on?.month) ? 'Yalnız ayı söyledin' : 'Günü söylemedin'}, ${dayIn(p.from, p.leave)} saydım.`); else if (g.saat) out.push('Saatini söylemedin, 10.00 saydım.');
-  if (g.yol) out.push(`Yolu ${HOURS((p.arrive - p.leave) / HOUR)} saydım.`); if (g.anahtar) out.push('Anahtarı vardığında alırsın saydım.'); return out;
+  const g = p.guess, out: string[] = []; if (g.nereden) out.push(p.from.id === 'simdi' ? either('You did not say where you live now.', 'Şimdi nerede yaşadığını söylemedin.') : either(`You did not say where you live, I took it as ${p.from.city}.`, `Nerede yaşadığını söylemedin, ${p.from.city} saydım.`)); if (g.nereye) out.push(either(`You did not say which city, I took it as ${p.to.city}.`, `Hangi şehir olduğunu söylemedin, ${p.to.city} saydım.`));
+  if (g.gun) out.push(either(`${p.facts.some((f) => (f.part === 'gun' || f.part === 'tasin') && f.on?.month) ? 'You said only the month' : 'You did not say the day'}, I took it as ${dayIn(p.from, p.leave)}.`, `${p.facts.some((f) => (f.part === 'gun' || f.part === 'tasin') && f.on?.month) ? 'Yalnız ayı söyledin' : 'Günü söylemedin'}, ${dayIn(p.from, p.leave)} saydım.`)); else if (g.saat) out.push(either('You did not say the time, I took it as 10:00.', 'Saatini söylemedin, 10.00 saydım.'));
+  if (g.yol) out.push(either(`I took the way to be ${HOURS((p.arrive - p.leave) / HOUR)}.`, `Yolu ${HOURS((p.arrive - p.leave) / HOUR)} saydım.`)); if (g.anahtar) out.push(either('I took it that you get the keys when you arrive.', 'Anahtarı vardığında alırsın saydım.')); return out;
 }
 /** Everybody on the map who lives in the city one would leave: the page that says so is theirs. */
 export function staying(p: Profile, city: Town): string[] {

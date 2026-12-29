@@ -2,15 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { ChevronRight, Trash2 } from 'lucide-react';
 import { standing, timed } from './agenda';
 import { kinds, piece, type Item, type Kind, type Profile } from './memory';
+import { either } from './tongue';
+import { worded } from './words';
 
 /** What is said where there is nothing yet: what to tell, and not what to fill in. */
 const NONE: Partial<Record<Kind, string>> = {
-  events: '“Yarın üçte dişçim var” demen yeter. Buraya ben yazarım.',
-  meetings: 'Kiminle görüştüğünü ya da görüşeceğini anlat. Buraya ben yazarım.',
-  goals: 'Neye ulaşmak istediğini anlat. Buraya ben yazarım.',
-  decisions: 'Bir karar verdiğinde söyle. Buraya ben yazarım.',
-  ideas: 'Aklına geleni söyle. Buraya ben yazarım.',
-  projects: 'Üzerinde çalıştığın bir işi anlat: tezin, uygulaman, kitabın. Buraya ben yazarım.',
+  events: either('Just say “I have the dentist at three tomorrow”. I write it here.', '“Yarın üçte dişçim var” demen yeter. Buraya ben yazarım.'),
+  meetings: either('Tell me whom you met or will meet. I write it here.', 'Kiminle görüştüğünü ya da görüşeceğini anlat. Buraya ben yazarım.'),
+  goals: either('Tell me what you want to reach. I write it here.', 'Neye ulaşmak istediğini anlat. Buraya ben yazarım.'),
+  decisions: either('Tell me when you make a decision. I write it here.', 'Bir karar verdiğinde söyle. Buraya ben yazarım.'),
+  ideas: either('Tell me what comes to mind. I write it here.', 'Aklına geleni söyle. Buraya ben yazarım.'),
+  projects: either('Tell me about something you are working on: your thesis, your app, your book. I write it here.', 'Üzerinde çalıştığın bir işi anlat: tezin, uygulaman, kitabın. Buraya ben yazarım.'),
 };
 export const FILLED = Object.keys(NONE) as Kind[];
 const at = (n: Item) => Date.parse(n.at) || 0, last = (n: Item) => n.over ?? at(n);
@@ -18,10 +20,10 @@ function Line({ n, now, open }: { n: Item; now: number; open: (n: Item) => void 
   const dated = n.kind === 'events' || n.kind === 'meetings', times = n.from?.length ?? 1;
   return (
     <button className={'agendaRow' + (n.state === 'olmadi' ? ' off' : '')} onClick={() => open(n)}>
-      {dated && <time>{timed(n, now) || 'Günü belli değil'}</time>}
+      {dated && <time>{timed(n, now) || either('No day known', 'Günü belli değil')}</time>}
       <span>
-        <strong>{n.title}</strong>
-        <small>{n.result ? (n.state === 'olmadi' ? 'Olmadı. ' : '') + '“' + n.result + '”' : [n.who?.join(', '), n.loose && !dated ? n.loose : '', !dated && times > 1 ? times + ' kez anlattın' : ''].filter(Boolean).join(' · ') || (n.filled ? '“' + piece(n.text, n.title) + '”' : n.text)}</small>
+        <strong>{worded(n.title)}</strong>
+        <small>{n.result ? (n.state === 'olmadi' ? either('Did not happen. ', 'Olmadı. ') : '') + '“' + n.result + '”' : [n.who?.join(', '), n.loose && !dated ? n.loose : '', !dated && times > 1 ? either('told ' + times + ' times', times + ' kez anlattın') : ''].filter(Boolean).join(' · ') || (n.filled ? '“' + piece(n.text, n.title) + '”' : n.text)}</small>
       </span>
       <ChevronRight />
     </button>
@@ -39,10 +41,10 @@ export function Agenda({ kind, p, now, open, connect }: { kind: Kind; p: Profile
       {!mine.length && <p>{NONE[kind]}</p>}
       {next.map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
       {loose.map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
-      {past.length > 0 && <h2>{dated ? 'Geçenler' : 'Sonuçlananlar'}</h2>}
+      {past.length > 0 && <h2>{dated ? either('Past', 'Geçenler') : either('Settled', 'Sonuçlananlar')}</h2>}
       {past.slice(0, n).map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
-      {past.length > n && <button className="subtle" onClick={() => more(n + 40)}>{past.length - n} kayıt daha</button>}
-      {dated && !p.items.some((x) => x.external && (x.src === 'Takvim' || x.src === 'Granola')) && <button className="subtle" onClick={connect}>{kind === 'events' ? 'Takvimini bağla' : 'Granola’yı bağla'}</button>}
+      {past.length > n && <button className="subtle" onClick={() => more(n + 40)}>{either(past.length - n + ' more', past.length - n + ' kayıt daha')}</button>}
+      {dated && !p.items.some((x) => x.external && (x.src === 'Takvim' || x.src === 'Granola')) && <button className="subtle" onClick={connect}>{kind === 'events' ? either('Connect your calendar', 'Takvimini bağla') : either('Connect Granola', 'Granola’yı bağla')}</button>}
     </div>
   );
 }
@@ -55,14 +57,14 @@ export function Fix({ base, save, remove, cancel }: { base: Item; save: (to: { t
   }
   return (
     <form className="itemEdit" onSubmit={submit}>
-      <h2>Düzelt</h2>
-      <label>{words ? 'Başlık' : 'Doğrusu'}<input autoFocus={!words} required maxLength={120} name="title" defaultValue={base.title} /></label>
-      {dated && <label>Günü<input type="datetime-local" name="at" defaultValue={was} /></label>}
-      {words && <label>Yazdıkların<textarea autoFocus rows={8} name="text" defaultValue={base.text} maxLength={16000} /></label>}
+      <h2>{either('Correct', 'Düzelt')}</h2>
+      <label>{words ? either('Title', 'Başlık') : either('What is right', 'Doğrusu')}<input autoFocus={!words} required maxLength={120} name="title" defaultValue={base.title} /></label>
+      {dated && <label>{either('Day', 'Günü')}<input type="datetime-local" name="at" defaultValue={was} /></label>}
+      {words && <label>{either('What you wrote', 'Yazdıkların')}<textarea autoFocus rows={8} name="text" defaultValue={base.text} maxLength={16000} /></label>}
       <div className="flexLine">
-        <button type="button" className="subtle" onClick={remove}><Trash2 /> Sil</button>
-        <button type="button" className="subtle end" onClick={cancel}>Vazgeç</button>
-        <button className="solid">Kaydet</button>
+        <button type="button" className="subtle" onClick={remove}><Trash2 />{either(' Delete', ' Sil')}</button>
+        <button type="button" className="subtle end" onClick={cancel}>{either('Cancel', 'Vazgeç')}</button>
+        <button className="solid">{either('Save', 'Kaydet')}</button>
       </div>
     </form>
   );

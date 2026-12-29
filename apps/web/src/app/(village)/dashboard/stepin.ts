@@ -9,12 +9,13 @@ import { plain } from './life';
 import type { Choice } from './memory';
 import { KINDS } from './rates';
 import { chance, comes, monthName, PLAYED, type Plan } from './worlds';
+import { either } from './tongue';
 
 export type Dilemma = { id: string; day: number; ask: string; yes: { label: string; at: Spot }; no: { label: string; at: Spot }; /** The echo's own answer, held before theirs. */ p: number; /** What came to them on the way here. */ news: string[] };
 export type Step = { day: number; id: string; ask: string; did: string; yes: boolean; p: number; then: string[] };
 /** Writing to somebody they have just met: the one choice that nobody told of, and that most worlds hold. */
 export const WRITES = { id: 'yeni-biri', by: 'ben', bold: 0.4, work: -0.4, p: 0.5, shifts: [] } as const;
-const TOLD_LATER = 'Yazdın, bir kez daha görüştünüz, sonra araya işler girdi.';
+const TOLD_LATER = either('You wrote, you met once more, then things got in the way.', 'Yazdın, bir kez daha görüştünüz, sonra araya işler girdi.');
 export class Walk {
   day: number; mood: number; work: Spot; /** Whether they live in the other city by now. */ gone = false; turn = 0; readonly picks: Choice[] = []; readonly log: Step[] = []; private readonly so = new Map<string, Which>(); private readonly done = new Set<string>(); private news: string[] = []; private wrote: boolean | null = null; private readonly meets: { day: number; i: number } | null; private readonly no: number;
   constructor(readonly plan: Plan, readonly all: Lived, from: World, day: number) {
@@ -41,7 +42,7 @@ export class Walk {
   /** On to the next thing that is theirs; null where there is none. */
   next(): Dilemma | null {
     const own = this.owns(this.day)[0], m = this.wrote === null ? this.meets : null; if (!own && !m) { this.pass(365); return null; }
-    if (m && (!own || m.day <= own.day)) { this.pass(m.day); const [x] = met(this.plan.kit, m.i), news = [...this.news, x.day.text]; this.news = []; return { id: WRITES.id, day: m.day, ask: 'Yeniden görüşmek için ona yazar mısın?', yes: { label: 'Yaz', at: 'kafe' }, no: { label: 'Yazma', at: 'ev' }, p: chance({ ...WRITES, shifts: [] }, this.so, this.plan.lean), news }; }
+    if (m && (!own || m.day <= own.day)) { this.pass(m.day); const [x] = met(this.plan.kit, m.i), news = [...this.news, x.day.text]; this.news = []; return { id: WRITES.id, day: m.day, ask: either('Do you write to them, to meet again?', 'Yeniden görüşmek için ona yazar mısın?'), yes: { label: either('Write', 'Yaz'), at: 'kafe' }, no: { label: either('Do not write', 'Yazma'), at: 'ev' }, p: chance({ ...WRITES, shifts: [] }, this.so, this.plan.lean), news }; }
     this.pass(own.day); const x = this.owns(this.day)[0]?.x ?? own.x, p = chance(x, this.live().so, this.plan.lean), news = this.news; this.news = []; return { id: x.id, day: this.day, ask: x.ask, yes: { label: x.a.name, at: x.a.at }, no: { label: x.b.name, at: x.b.at }, p, news };
   }
   /** Their choice, and what came of it. */

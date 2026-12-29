@@ -4,6 +4,7 @@
  */
 import { inTurkish } from './english';
 import { lower } from './memory';
+import { either, locale } from './tongue';
 
 export type When = { at: number; /** An hour was said. */ clock: boolean; /** A day was said, and not only a week, a month or a season. */ day: boolean };
 const ONES: Record<string, number> = { bir: 1, iki: 2, uc: 3, dort: 4, dord: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yirmi: 20, otuz: 30, kirk: 40, elli: 50 };
@@ -11,7 +12,11 @@ const DAYS = ['pazar', 'pazartesi', 'sali', 'carsamba', 'persembe', 'cuma', 'cum
 /** A number in figures or in words, with whatever ending speech put on it. */
 const WORD = '(?:bir|iki|uc|dor[td]|bes|alti|yedi|sekiz|dokuz)', NUM = `(?:\\d{1,2}|(?:on|yirmi|otuz|kirk|elli)(?: ?${WORD})?|${WORD})`, END = '(?:y?[iu]|s[iu]|n?[iu]n?|(?:s?[iu])?n?[dt][ae]|(?:s?[iu])?n?[dt][ae]n|y?[ae]|s?[iu]n[ae])?';
 const value = (s: string): number => { const t = s.trim(); if (/^\d+$/.test(t)) return +t; const m = new RegExp(`^(on|yirmi|otuz|kirk|elli)? ?(${WORD})?$`).exec(t); return m ? (ONES[m[1]] ?? 0) + (ONES[m[2]] ?? 0) : NaN; };
-const flat = (s: string) => inTurkish(' ' + lower(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/(day|tomorrow|tonight)['’]s(?![\p{L}])/gu, '$1').replace(/['’]/g, '').replace(/(\d)[.:](?=\d\d(?!\d))/g, '$1:').replace(/[^\p{L}\d: ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
+/** A day written in figures: 14/3, 3/14, 15.03.2027, 2027-03-14. It was taken for an hour, a quarter past three today. Where it may be either way round and is said in English it is no day at all: nobody is told a wrong one (C186). */
+const NAMES_ = ['ocak', 'subat', 'mart', 'nisan', 'mayis', 'haziran', 'temmuz', 'agustos', 'eylul', 'ekim', 'kasim', 'aralik'], IN_ENGLISH = /(?<![\p{L}])(?:the|on|at|by|due|is|my|to|for|from|until|and|of)(?![\p{L}])/iu;
+const dayFirst = (a: number, b: number, s: string, whole: boolean) => { const said = (d: number, m: number) => (d > 0 && d < 32 && m > 0 && m < 13 ? ` ${d} ${NAMES_[m - 1]} ` : ''); return a > 12 ? said(a, b) : b > 12 ? said(b, a) : whole && (a === b || !IN_ENGLISH.test(s)) ? said(a, b) : ''; };
+const figures = (s: string) => s.replace(/(?<![\d./-])(20\d\d)-(\d\d)-(\d\d)(?![\d-])/g, (w, y, m, d) => dayFirst(+d, +m, '', true) || w).replace(/(?<![\d./-])(\d{1,2})([./-])(\d{1,2})\2(20\d\d|\d\d)(?![\d/])/g, (w, a, dot, b) => dayFirst(+a, +b, dot === '.' ? '' : s, true) || ' ').replace(/(?<![\d./-])(\d{1,2})\/(\d{1,2})(?![\d/])/g, (w, a, b) => (w === '24/7' ? ' ' : dayFirst(+a, +b, s, false) || ' '));
+const flat = (s: string) => inTurkish(' ' + lower(figures(s)).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/(day|tomorrow|tonight)['’]s(?![\p{L}])/gu, '$1').replace(/['’]/g, '').replace(/(\d)[.:](?=\d\d(?!\d))/g, '$1:').replace(/[^\p{L}\d: ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
 /** "Gece vardiyası" is the name of a thing and not the part of the day somebody is met in. */
 const NAMED = (s: string) => s.replace(new RegExp(`(?<![\\p{L}\\d])(?:gece|aksam|sabah) (?=(?:vardiya|mesai|nobet|bekci|kulub|klub|okul|lise|shift|club|school|bus|train)\\w* (?!(?:saat )?${NUM}))`, 'gu'), '');
 const has = (t: string, r: string) => new RegExp(`(?<![\\p{L}\\d:])(?:${r})(?![\\p{L}\\d:])`, 'u').exec(t);
@@ -74,9 +79,9 @@ function clock(t: string): [number, number] | undefined {
   if (/^(aksam|ogleden|aksamustu|ikindi)/.test(side)) return [h < 12 ? h + 12 : side === 'aksam' ? 24 : 12, min]; if (side === 'gece') return [h < 6 || h === 12 ? (h % 12) + 24 : h + 12, min]; if (side === 'sabah') return [h, min];
   return [h < 8 ? h + 12 : h, min];
 }
-const NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const NAMES = [either('Sunday', 'Pazar'), either('Monday', 'Pazartesi'), either('Tuesday', 'Salı'), either('Wednesday', 'Çarşamba'), either('Thursday', 'Perşembe'), either('Friday', 'Cuma'), either('Saturday', 'Cumartesi')];
 /** How a day is said to somebody today: "Bugün 15.00", "Yarın", "Salı 09.30", "12 Ocak". */
 export function saidDay(at: number, now: number, hour = false): string {
-  const d = new Date(at), n = new Date(now), gap = Math.round((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5), time = hour ? ' ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0') : '';
-  return (gap === 0 ? 'Bugün' : gap === 1 ? 'Yarın' : gap === -1 ? 'Dün' : gap > 1 && gap < 7 ? NAMES[d.getDay()] : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(d.getFullYear() === n.getFullYear() ? {} : { year: 'numeric' }) })) + time;
+  const d = new Date(at), n = new Date(now), gap = Math.round((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5), time = hour ? ' ' + String(d.getHours()).padStart(2, '0') + either(':', '.') + String(d.getMinutes()).padStart(2, '0') : '';
+  return (gap === 0 ? either('Today', 'Bugün') : gap === 1 ? either('Tomorrow', 'Yarın') : gap === -1 ? either('Yesterday', 'Dün') : gap > 1 && gap < 7 ? NAMES[d.getDay()] : d.toLocaleDateString(locale(), { day: 'numeric', month: 'long', ...(d.getFullYear() === n.getFullYear() ? {} : { year: 'numeric' }) })) + time;
 }

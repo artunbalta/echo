@@ -6,6 +6,7 @@
 import { gap, spell, type Fact, type Window } from './choice';
 import { from, walk, type Land, type V } from './land';
 import { homeOf, seatAt, sits, stepSeat, TABLE, turnOf, type Actor, type Build, type Shot } from './scenes';
+import { either } from './tongue';
 
 export type Doing = 'gidis' | 'orada' | 'donus' | 'is' | 'bos';
 export type Leg = { doing: Doing; from: number; to: number };
@@ -40,11 +41,11 @@ export function outing(o: Outing, t: number, land: Land): Shot {
   }
   if (leg.doing === 'is') {
     const site = land.site('is'), rest = left(o.w, o.min, min), helped = s < (o.help / o.w.capacity) * LONG || (done && !!o.help), n = helped ? 2 : 1;
-    return { ...base, cut: 'is', slide: 0.7 * Math.sin(sec / 7), eye: land.eye('gunis', from(site, site.depthM / 2 + 2.6, 0), site.facing, [4.6, 3], [9, 7.5, 6]), cast: [sits('me', seatAt(site, 1), helped ? turnOf(0, n, f) : 0), ...(helped ? [sits('p1', seatAt(site, 0), turnOf(1, n, f))] : [])], signs: [{ text: rest > 0 ? (done ? '' : 'Kalan iş: ') + spell(Math.ceil(rest / 5) * 5) + (done ? ' iş kaldı' : '') : 'İş bitti', at: site, up: 5.6, on: done || rest <= 0 }] };
+    return { ...base, cut: 'is', slide: 0.7 * Math.sin(sec / 7), eye: land.eye('gunis', from(site, site.depthM / 2 + 2.6, 0), site.facing, [4.6, 3], [9, 7.5, 6]), cast: [sits('me', seatAt(site, 1), helped ? turnOf(0, n, f) : 0), ...(helped ? [sits('p1', seatAt(site, 0), turnOf(1, n, f))] : [])], signs: [{ text: rest > 0 ? either((done ? '' : 'Work left: ') + spell(Math.ceil(rest / 5) * 5) + (done ? ' of work left' : ''), (done ? '' : 'Kalan iş: ') + spell(Math.ceil(rest / 5) * 5) + (done ? ' iş kaldı' : '')) : either('Work done', 'İş bitti'), at: site, up: 5.6, on: done || rest <= 0 }] };
   }
   if (leg.doing === 'bos' || o.where === 'kapi') {
     const ev = land.site('ev'), c = stepSeat(ev), at = from(ev, ev.depthM / 2 + 0.75, c - 0.5), mate = leg.doing === 'orada' && o.mate; const over = leg.doing === 'bos';
-    return { ...base, cut: leg.doing, slide: 0.7 * Math.sin(sec / 7), cast: [sits('me', { at, to: ev.facing }, mate ? turnOf(0, 2, f) : 0), ...(mate ? [sits('p0', { at: from(ev, ev.depthM / 2 + 0.75, c + 0.5), to: ev.facing }, turnOf(1, 2, f))] : [])], eye: land.eye('ev' + ev.key, from(ev, ev.depthM / 2 + 1.6, c * 0.5), ev.facing, [4.7, 3], [9, 7.5, 6]), signs: over ? [{ text: 'İş bitti, vaktin kaldı', at: ev, up: 5.2, on: true }] : [] };
+    return { ...base, cut: leg.doing, slide: 0.7 * Math.sin(sec / 7), cast: [sits('me', { at, to: ev.facing }, mate ? turnOf(0, 2, f) : 0), ...(mate ? [sits('p0', { at: from(ev, ev.depthM / 2 + 0.75, c + 0.5), to: ev.facing }, turnOf(1, 2, f))] : [])], eye: land.eye('ev' + ev.key, from(ev, ev.depthM / 2 + 1.6, c * 0.5), ev.facing, [4.7, 3], [9, 7.5, 6]), signs: over ? [{ text: either('Work done, time to spare', 'İş bitti, vaktin kaldı'), at: ev, up: 5.2, on: true }] : [] };
   }
   if (o.where === 'masa') { const k = land.site('kafe'); return { ...base, cut: 'orada', slide: 0.7 * Math.sin(sec / 7), cast: [sits('me', seatAt(k, 1), o.mate ? turnOf(0, 2, f) : 0), ...(o.mate ? [sits('p0', seatAt(k, 0), turnOf(1, 2, f))] : [])], eye: land.eye('kafe', from(k, k.depthM / 2 + TABLE, 0), k.facing, [4.2, 2.8], [8.5, 7, 6], 2.5, 0.9, [0.95, -0.95, 1.2, -1.2, 0.6, -0.6]) }; }
   if (o.where === 'sahne') { const k = land.site('sahne'), see = (a: number, c: number) => ({ at: from(k, k.depthM / 2 + a, c), to: k.facing + Math.PI }); return { ...base, cut: 'orada', slide: 0.7 * Math.sin(sec / 7), cast: [{ who: 'u6', at: from(k, 0.6, -0.8), to: k.facing, act: 'stand', on: 0.42, wave: 0.5 + 0.5 * Math.sin(sec * 2), talk: 1 }, { who: 'u7', at: from(k, 0.6, 0.9), to: k.facing, act: 'stand', on: 0.42, wave: 0.5 - 0.5 * Math.sin(sec * 2) }, { who: 'me', ...see(2.8, -0.5), act: 'stand', tag: true }, ...(o.mate ? [{ who: 'p0', ...see(2.8, 0.6), act: 'stand' as const, tag: true }] : []), { who: 'u8', ...see(4.1, 1.7), act: 'stand' }, { who: 'u9', ...see(3.9, -1.9), act: 'stand' }], eye: land.eye('sahne', from(k, k.depthM / 2, 0), k.facing, [5, 3.3], [10.5, 8.5, 7], 3.2, 1.3) }; }

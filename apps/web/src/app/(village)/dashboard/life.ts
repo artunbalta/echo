@@ -7,13 +7,14 @@
  * Memory fades toward what is true of people in general, so somebody who changes is followed, not
  * remembered. A person who has left, a place that has shut and a job done are never suggested again.
  */
+import { either, locale, tongue } from './tongue';
 export const ACTS = {
-  kosu: 'koşu', yuruyus: 'yürüyüş', yuzme: 'yüzme', salon: 'spor salonu', halisaha: 'halı saha', bisiklet: 'bisiklet', gitar: 'gitar', kitap: 'kitap',
-  dizi: 'dizi veya film', oyun: 'bilgisayar oyunu', yemek: 'yemek yapma', konser: 'konser', gezi: 'şehir dışı gezi', bulusma: 'buluşma', aile: 'aileyle vakit',
-  telefon: 'telefon', icki: 'gece dışarı çıkma', gec: 'geç saate kadar çalışma', uyku: 'erken yatma',
+  kosu: either('running', 'koşu'), yuruyus: either('walking', 'yürüyüş'), yuzme: either('swimming', 'yüzme'), salon: either('the gym', 'spor salonu'), halisaha: either('football', 'halı saha'), bisiklet: either('cycling', 'bisiklet'), gitar: either('guitar', 'gitar'), kitap: either('books', 'kitap'),
+  dizi: either('series or films', 'dizi veya film'), oyun: either('computer games', 'bilgisayar oyunu'), yemek: either('cooking', 'yemek yapma'), konser: either('concerts', 'konser'), gezi: either('trips out of town', 'şehir dışı gezi'), bulusma: either('meeting up', 'buluşma'), aile: either('time with family', 'aileyle vakit'),
+  telefon: either('phone calls', 'telefon'), icki: either('nights out', 'gece dışarı çıkma'), gec: either('working late', 'geç saate kadar çalışma'), uyku: either('early nights', 'erken yatma'),
 } as const;
 export type Act = keyof typeof ACTS;
-export const TOPICS = { ekis: 'ek iş', borc: 'borç verme', mesai: 'hafta sonu mesaisi', sunum: 'sunum yapma' } as const;
+export const TOPICS = { ekis: either('extra work', 'ek iş'), borc: either('lending money', 'borç verme'), mesai: either('working weekends', 'hafta sonu mesaisi'), sunum: either('giving a talk', 'sunum yapma') } as const;
 export type Topic = keyof typeof TOPICS;
 export const NEWS = [
   'tanistim', 'sevgili_olduk', 'evlendik', 'dogdu', 'sahiplendim', 'tasindi', 'kustuk', 'baristik', 'ayrildik', 'oldu', 'hastalandi', 'iyilesti',
@@ -84,11 +85,15 @@ const nm = (w: string) => (own(w) ? you(w).toLocaleLowerCase('tr-TR') : w);
 export const acc = (w: string) => nm(w) + tick(w) + (open(w) ? 'y' : '') + ({ a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' } as Record<string, string>)[lastVowel(w)];
 export const wit = (w: string) => nm(w) + tick(w) + (open(w) ? 'y' : '') + (back(w) ? 'la' : 'le');
 export const gen = (w: string) => nm(w) + tick(w) + (open(w) ? 'n' : '') + ({ a: 'ın', ı: 'ın', o: 'un', u: 'un', e: 'in', i: 'in', ö: 'ün', ü: 'ün' } as Record<string, string>)[lastVowel(w)];
-const cap = (s: string) => s[0].toLocaleUpperCase('tr-TR') + s.slice(1);
-const span = (days: number) => (days < 14 ? days + ' gündür' : days < 60 ? Math.round(days / 7) + ' haftadır' : Math.round(days / 30.4) + ' aydır');
-const ago = (days: number) => (days < 14 ? days + ' gün' : days < 60 ? Math.round(days / 7) + ' hafta' : Math.round(days / 30.4) + ' ay');
+const cap = (s: string) => s[0].toLocaleUpperCase(locale()) + s.slice(1), some = (n: number, one: string) => n + ' ' + one + (n === 1 ? '' : 's');
+const span = (days: number) => either('for ' + ago(days), days < 14 ? days + ' gündür' : days < 60 ? Math.round(days / 7) + ' haftadır' : Math.round(days / 30.4) + ' aydır');
+const ago = (days: number) => either(days < 14 ? some(days, 'day') : days < 60 ? some(Math.round(days / 7), 'week') : some(Math.round(days / 30.4), 'month'), days < 14 ? days + ' gün' : days < 60 ? Math.round(days / 7) + ' hafta' : Math.round(days / 30.4) + ' ay');
 
-const DO: Record<Act, (who?: string, place?: string) => string> = {
+const along = (w?: string) => (w ? ' with ' + nm(w) : ''), DO: Record<Act, (who?: string, place?: string) => string> = tongue() === 'en' ? {
+  kosu: (_w, p) => (p ? 'Go for a run around ' + p : 'Go for a run'), yuruyus: (w, p) => 'Take a walk' + along(w) + (p ? ' around ' + p : ''), yuzme: (_w, p) => 'Go for a swim' + (p ? ': ' + p : ''), salon: (_w, p) => 'Go to the gym' + (p ? ': ' + p : ''), halisaha: (w) => 'Set up a game of football' + along(w),
+  bisiklet: () => 'Go for a ride', gitar: () => 'Pick up the guitar', kitap: () => 'Open your book tonight', dizi: () => 'Put on a series', oyun: () => 'Play something for a while', yemek: () => 'Cook for yourself tonight', konser: (w) => 'Go to a concert' + along(w), gezi: (w) => 'Get out of town at the weekend' + along(w),
+  bulusma: (w, p) => 'Meet up with ' + (w ? nm(w) : 'a friend') + (p ? ': ' + p : ''), aile: (w) => 'Have a meal with ' + (w ? nm(w) : 'your family'), telefon: (w) => 'Call ' + (w ? nm(w) : 'somebody'), icki: (w) => 'Go out one evening' + along(w), gec: () => '', uyku: () => 'Go to bed early tonight',
+} : {
   kosu: (_w, p) => (p ? p + ' tarafında koş' : 'Koşuya çık'), yuruyus: (w, p) => (w ? cap(wit(w)) + ' ' : p ? p + ' tarafında ' : 'Kısa bir ') + (w && p ? p + ' tarafında ' : '') + (w ? 'yürüyün' : p ? 'yürü' : 'yürüyüş yap'),
   yuzme: (_w, p) => (p ? 'Yüzmeye git: ' + p : 'Yüzmeye git'), salon: (_w, p) => (p ? 'Spora git: ' + p : 'Spora git'), halisaha: (w) => (w ? cap(wit(w)) + ' halı saha ayarla' : 'Halı saha ayarla'),
   bisiklet: () => 'Bisiklete bin', gitar: () => 'Gitarı eline al', kitap: () => 'Bu akşam kitabını aç', dizi: () => 'Bir dizi aç', oyun: () => 'Biraz oyun oyna', yemek: () => 'Bu akşam kendin pişir',
@@ -96,7 +101,7 @@ const DO: Record<Act, (who?: string, place?: string) => string> = {
   bulusma: (w, p) => (w ? cap(wit(w)) + ' buluş' : 'Bir arkadaşınla buluş') + (p ? ': ' + p : ''), aile: (w) => (w ? cap(wit(w)) + ' bir yemek ye' : 'Ailenle bir yemek ye'),
   telefon: (w) => (w ? cap(acc(w)) + ' ara' : 'Birini ara'), icki: (w) => (w ? cap(wit(w)) + ' bir akşam dışarı çık' : 'Bir akşam dışarı çık'), gec: () => '', uyku: () => 'Bu gece erken yat',
 };
-const DID: Record<Act, string> = {
+const DID: Record<Act, string> = tongue() === 'en' ? { kosu: 'you ran', yuruyus: 'you walked', yuzme: 'you swam', salon: 'you went to the gym', halisaha: 'you played football', bisiklet: 'you cycled', gitar: 'you played the guitar', kitap: 'you read', dizi: 'you watched a series', oyun: 'you played a game', yemek: 'you cooked', konser: 'you went to a concert', gezi: 'you went on a trip', bulusma: 'you met people', aile: 'you were with family', telefon: 'you talked on the phone', icki: 'you went out at night', gec: 'you worked late', uyku: 'you went to bed early' } : {
   kosu: 'Koştuğunu', yuruyus: 'Yürüdüğünü', yuzme: 'Yüzdüğünü', salon: 'Spora gittiğini', halisaha: 'Maç yaptığını', bisiklet: 'Bisiklete bindiğini', gitar: 'Gitar çaldığını', kitap: 'Kitap okuduğunu', dizi: 'Dizi izlediğini',
   oyun: 'Oyun oynadığını', yemek: 'Yemek yaptığını', konser: 'Konsere gittiğini', gezi: 'Gezdiğini', bulusma: 'Birileriyle buluştuğunu', aile: 'Ailenle olduğunu', telefon: 'Telefonda konuştuğunu', icki: 'Gece çıktığını', gec: 'Geç çalıştığını', uyku: 'Erken yattığını',
 };
@@ -272,23 +277,23 @@ export class Memory {
   /** One thing worth asking after, or nothing. What they told and left hanging, and what has gone quiet against their own habit. */
   ask(day: number): Advice | null {
     if (day - this.askedAt < 8) return null;
-    const out: { q: Omit<Advice, 'id' | 'day' | 'worth' | 'kind'>; w: number; t?: Thread }[] = [], since = (d: number) => ago(day - d) + ' önce yazmıştın';
-    const per = (b: Beat) => { const m = b.pace * 30; return m >= 6 ? 'Haftada ' + Math.round(m / 4.3) + ' kez' : m >= 1.5 ? 'Ayda ' + Math.round(m) + ' kez' : 'Ara sıra'; };
+    const out: { q: Omit<Advice, 'id' | 'day' | 'worth' | 'kind'>; w: number; t?: Thread }[] = [], since = (d: number) => either('you wrote it ' + ago(day - d) + ' ago', ago(day - d) + ' önce yazmıştın');
+    const per = (b: Beat) => { const m = b.pace * 30; return either(m >= 6 ? some(Math.round(m / 4.3), 'time') + ' a week' : m >= 1.5 ? some(Math.round(m), 'time') + ' a month' : 'now and then', m >= 6 ? 'Haftada ' + Math.round(m / 4.3) + ' kez' : m >= 1.5 ? 'Ayda ' + Math.round(m) + ' kez' : 'Ara sıra'); };
     const add = (about: About, line: string, why: string, k: number, o: Partial<Advice> = {}, t?: Thread) => !this.given.some((g) => g.about === about && g.who === o.who && day - g.day < (about === 'keyif' ? 60 : 30)) && out.push({ q: { about, line, why, ...o }, w: MATTERS[about] * k * this.chance('sor/' + about, 0.6, 2) * this.stale((g) => g.kind === 'sor' && g.about === about && g.who === o.who, day), t });
     for (const t of this.threads) {
       const wait = WAIT[t.about]! * (this.patience.get(t.about) ?? 1) * (t.asked ? 4 : 1);
       if (t.asked > 1 || day - t.last < wait || day - t.day > 170) continue;
-      const w = t.who, quiet = since(t.day) + (day - t.last > 20 || t.last === t.day ? ', sonra hiç söz etmedin.' : '.'), k = Math.min(1, 0.7 + (day - t.last) / 90);
-      const long = ago(day - t.day), line = { kustuk: () => cap(wit(w!)) + ' küsmüştünüz. Aranız nasıl?', ayrildik: () => cap(from(w!)) + ' ayrılalı ' + long + ' oldu. Nasılsın?', oldu: () => cap(acc(w!)) + ' kaybedeli ' + long + ' oldu. Nasılsın?', hastalandi: () => cap(nm(w!)) + ' nasıl oldu?', sakatlandim: () => 'Sakatlığın nasıl oldu?', ise_basladim: () => (t.yer ? t.yer + ' nasıl gidiyor?' : 'Yeni iş nasıl gidiyor?'), tasindim: () => (isCity(t.yer) ? cap(toward(t.yer!)) + ' alışabildin mi?' : 'Yeni eve alışabildin mi?'), tasindi: () => cap(nm(w!)) + ' gideli ' + long + ' oldu. Konuşuyor musunuz?', dogdu: () => cap(nm(w!)) + ' nasıl?', teklif: () => cap(TOPICS[t.topic!]) + ' konusu ne oldu?' }[t.about as 'kustuk']();
-      add(t.about, line, quiet[0].toLocaleUpperCase('tr-TR') + quiet.slice(1), k, { who: w, topic: t.topic }, t);
+      const w = t.who, quiet = since(t.day) + (day - t.last > 20 || t.last === t.day ? either(', and nothing about it since.', ', sonra hiç söz etmedin.') : '.'), k = Math.min(1, 0.7 + (day - t.last) / 90);
+      const long = ago(day - t.day), line = { kustuk: () => either('You and ' + nm(w!) + ' had fallen out. How are things now?', cap(wit(w!)) + ' küsmüştünüz. Aranız nasıl?'), ayrildik: () => either('It has been ' + long + ' since you and ' + nm(w!) + ' broke up. How are you?', cap(from(w!)) + ' ayrılalı ' + long + ' oldu. Nasılsın?'), oldu: () => either('It has been ' + long + ' since you lost ' + nm(w!) + '. How are you?', cap(acc(w!)) + ' kaybedeli ' + long + ' oldu. Nasılsın?'), hastalandi: () => either('How is ' + nm(w!) + ' now?', cap(nm(w!)) + ' nasıl oldu?'), sakatlandim: () => either('How is your injury?', 'Sakatlığın nasıl oldu?'), ise_basladim: () => (t.yer ? either('How is it going at ' + t.yer + '?', t.yer + ' nasıl gidiyor?') : either('How is the new job going?', 'Yeni iş nasıl gidiyor?')), tasindim: () => (isCity(t.yer) ? either('Have you settled into ' + nm(t.yer!) + '?', cap(toward(t.yer!)) + ' alışabildin mi?') : either('Have you settled into the new home?', 'Yeni eve alışabildin mi?')), tasindi: () => either('It has been ' + long + ' since ' + nm(w!) + ' left. Do you talk?', cap(nm(w!)) + ' gideli ' + long + ' oldu. Konuşuyor musunuz?'), dogdu: () => either('How is ' + nm(w!) + '?', cap(nm(w!)) + ' nasıl?'), teklif: () => either('What became of ' + TOPICS[t.topic!] + '?', cap(TOPICS[t.topic!]) + ' konusu ne oldu?') }[t.about as 'kustuk']();
+      add(t.about, line, cap(quiet), k, { who: w, topic: t.topic }, t);
     }
     for (const p of this.people.values()) {
       if (p.state === 'gitti' || ['bebek', 'kedi', 'yegen'].includes(p.role) || !this.odd(p)) continue;
       const b = this.beats.get('kisi/' + plain(p.name))!, near = { sevgili: 1.3, es: 1.3, anne: 1.1, baba: 1.1, kardes: 1 }[p.role] ?? (p.role === 'is' ? 0.6 : 0.95);
-      add('sessiz', p.role === 'sevgili' || p.role === 'es' ? cap(wit(p.name)) + ' aranız nasıl?' : cap(wit(p.name)) + ' bayağıdır görüşmedin. İyi misiniz?', per(b) + ' adı geçerdi, ' + span(day - p.last) + ' yok.', near * Math.min(1, this.missed('kisi/' + plain(p.name)) / 5), { who: p.name });
+      add('sessiz', either(p.role === 'sevgili' || p.role === 'es' ? 'How are things with ' + nm(p.name) + '?' : 'You have not seen ' + nm(p.name) + ' for quite a while. Are you two all right?', p.role === 'sevgili' || p.role === 'es' ? cap(wit(p.name)) + ' aranız nasıl?' : cap(wit(p.name)) + ' bayağıdır görüşmedin. İyi misiniz?'), either('The name used to come up ' + per(b) + ', and has not ' + span(day - p.last) + '.', per(b) + ' adı geçerdi, ' + span(day - p.last) + ' yok.'), near * Math.min(1, this.missed('kisi/' + plain(p.name)) / 5), { who: p.name });
     }
     const late = this.rows.slice(-4), before = this.rows.slice(-34, -4), avg = (x: Row[]) => x.reduce((s, v) => s + v.mood, 0) / Math.max(1, x.length);
-    if (before.length > 11) { const m = avg(before), sd = Math.sqrt(before.reduce((s, v) => s + (v.mood - m) ** 2, 0) / before.length) + 0.3, drop = (m - avg(late)) / (sd / 2); if (drop > 2.2) add('keyif', 'Bir süredir keyfin yok gibi. Ne oldu?', 'Son dört yazın her zamankinden belirgin düşük.', Math.min(1, drop / 4)); }
+    if (before.length > 11) { const m = avg(before), sd = Math.sqrt(before.reduce((s, v) => s + (v.mood - m) ** 2, 0) / before.length) + 0.3, drop = (m - avg(late)) / (sd / 2); if (drop > 2.2) add('keyif', either('You have seemed low for a while. What happened?', 'Bir süredir keyfin yok gibi. Ne oldu?'), either('The last four things you wrote are clearly lower than usual.', 'Son dört yazın her zamankinden belirgin düşük.'), Math.min(1, drop / 4)); }
     const best = out.sort((a, b) => b.w - a.w)[0]; if (!best || best.w < 0.2) return null;
     if (best.t) { best.t.asked++; best.t.last = day; } this.askedAt = day;
     const g: Advice = { id: 's' + day, day, kind: 'sor', ...best.q, worth: best.w }; this.given.push(g); return g;
@@ -373,7 +378,7 @@ export class Memory {
       .map((t) => ({ t, w: this.chance('bitir', 0.45) * Math.min(1, (day - t.day) / 24) * 0.7 ** t.nudged * this.stale((g) => g.kind === 'bitir' && g.text === t.text, day) })).sort((a, b) => b.w - a.w)[0];
     if (!best || best.w < 0.1) return null;
     best.t.nudged++;
-    const g: Advice = { id: 'h' + day, day, kind: 'bitir', text: best.t.text, line: cap(best.t.text) + ': hallettin mi?', why: ago(day - best.t.day) + ' önce yazmıştın.', worth: best.w };
+    const g: Advice = { id: 'h' + day, day, kind: 'bitir', text: best.t.text, line: cap(best.t.text) + either(': is it done?', ': hallettin mi?'), why: either('You wrote it ' + ago(day - best.t.day) + ' ago.', ago(day - best.t.day) + ' önce yazmıştın.'), worth: best.w };
     this.given.push(g);
     return g;
   }
@@ -403,11 +408,11 @@ export class Memory {
         const worth = take * (gain + tune.explore * Math.hypot(e.sd, w.sd) + 0.25 * due * (p ? 1 : 0.3) + 0.3 * alone * (p ? 1 : 0) - 0.3 * effort * Math.min(2, tired)) * this.stale((g) => g.act === a && (!p || g.who === p.name), day) * (p ? this.stale((g) => g.who === p.name, day) * Math.sqrt(this.stale((g) => g.act === a, day)) : 1);
         if (!DO[a](p?.name)) return;
         const place = ['bulusma', 'yuzme', 'salon', 'kosu', 'yuruyus'].includes(a) ? spot?.name : undefined;
-        const why = p && day - p.last > 24 ? cap(gen(p.name)) + ' adı ' + span(day - p.last) + ' geçmiyor.' + (w.mean > 0.12 && p.times > 2 ? ' Onunla geçen günler sana iyi geliyor.' : '')
-          : p && w.mean > 0.1 && p.times > 2 ? cap(wit(p.name)) + ' geçirdiğin günler ortalamandan iyi.'
+        const why = p && day - p.last > 24 ? either(nm(p.name) + ' has not come up ' + span(day - p.last) + '.' + (w.mean > 0.12 && p.times > 2 ? ' Days with them do you good.' : ''), cap(gen(p.name)) + ' adı ' + span(day - p.last) + ' geçmiyor.' + (w.mean > 0.12 && p.times > 2 ? ' Onunla geçen günler sana iyi geliyor.' : ''))
+          : p && w.mean > 0.1 && p.times > 2 ? either('The days you spend with ' + nm(p.name) + ' are better than your average.', cap(wit(p.name)) + ' geçirdiğin günler ortalamandan iyi.')
           : alone > 0.4 && p ? 'Bir süredir kimseyle görüştüğünü yazmadın.'
-          : rows.length > 2 && good / rows.length > 0.5 ? DID[a] + ' yazdığın ' + rows.length + ' seferin ' + good + ' tanesi iyi geçmiş.' + (lastDid !== undefined && day - lastDid > 14 ? ' Son sefer ' + ago(day - lastDid) + ' önceydi.' : '')
-          : habit > 0.2 && !rows.length ? 'İlk gün bunu sevdiğini yazmıştın.' : 'Çoğu insana iyi gelir. Sende nasıl olduğunu henüz bilmiyorum.';
+          : rows.length > 2 && good / rows.length > 0.5 ? either('Of the ' + rows.length + ' times you wrote that ' + DID[a] + ', ' + good + ' went well.' + (lastDid !== undefined && day - lastDid > 14 ? ' The last was ' + ago(day - lastDid) + ' ago.' : ''), DID[a] + ' yazdığın ' + rows.length + ' seferin ' + good + ' tanesi iyi geçmiş.' + (lastDid !== undefined && day - lastDid > 14 ? ' Son sefer ' + ago(day - lastDid) + ' önceydi.' : ''))
+          : habit > 0.2 && !rows.length ? either('On the first day you wrote that you like this.', 'İlk gün bunu sevdiğini yazmıştın.') : either('Most people feel better for it. How it is with you I do not know yet.', 'Çoğu insana iyi gelir. Sende nasıl olduğunu henüz bilmiyorum.');
         add({ kind: a === 'telefon' ? 'ara' : 'yap', act: a, who: p?.name, place, line: DO[a](p?.name, place) + '.', why, worth });
       };
       if (WITH.includes(a)) for (const p of this.people.values()) {
@@ -424,14 +429,14 @@ export class Memory {
     if (tired || sick) {
       const runs = this.late.filter((d) => this.rows.some((r) => r.ill && r.day >= d && r.day - d < 16)).length / Math.max(3, this.late.length), rest = this.sense('is/uyku');
       const n = this.rows.filter((r) => r.ill && this.late.some((d) => r.day >= d && r.day - d < 16)).length;
-      add({ kind: 'dur', line: 'Bu gece erken yat, işi yarına bırak.', why: n > 1 ? 'Geç saatlere kadar çalıştığın dönemlerin ardından ' + n + ' kez hastalandın.' : 'Bu hafta geç saate kadar çalıştığını yazdın.', worth: this.chance('dur', 0.45) * (rest.mean + 0.25 * Math.min(3, tired) + 0.9 * runs) * this.stale((g) => g.kind === 'dur', day) });
+      add({ kind: 'dur', line: either('Go to bed early tonight and leave the work for tomorrow.', 'Bu gece erken yat, işi yarına bırak.'), why: n > 1 ? either('After spells of working late you fell ill ' + n + ' times.', 'Geç saatlere kadar çalıştığın dönemlerin ardından ' + n + ' kez hastalandın.') : either('You wrote that you worked late this week.', 'Bu hafta geç saate kadar çalıştığını yazdın.'), worth: this.chance('dur', 0.45) * (rest.mean + 0.25 * Math.min(3, tired) + 0.9 * runs) * this.stale((g) => g.kind === 'dur', day) });
     }
     for (const [topic, d] of this.offers) {
       if (day - d > 8) { this.offers.delete(topic); continue; }
       const e = this.sense('teklif/' + topic), past = this.took.filter((t) => t.topic === topic);
       if (!past.length || Math.abs(e.mean) < 0.05) continue;
       const yes = e.mean > 0, last = past.at(-1)!;
-      add({ kind: 'karar', topic, say: yes ? 'evet' : 'hayir', line: cap(TOPICS[topic]) + ': ' + (yes ? 'bu kez de kabul et.' : 'bu kez geri çevir.'), why: ago(day - last.day) + ' önce kabul ettiğinde sonraki haftalar ' + (yes ? 'iyi geçmişti.' : 'keyfin düşmüştü.'), worth: 0.6 * 3.6 * Math.abs(e.mean) * this.stale((g) => g.kind === 'karar', day) });
+      add({ kind: 'karar', topic, say: yes ? 'evet' : 'hayir', line: cap(TOPICS[topic]) + ': ' + (yes ? either('say yes this time too.', 'bu kez de kabul et.') : either('turn it down this time.', 'bu kez geri çevir.')), why: either('When you said yes ' + ago(day - last.day) + ' ago, ' + (yes ? 'the weeks after went well.' : 'your mood fell in the weeks after.'), ago(day - last.day) + ' önce kabul ettiğinde sonraki haftalar ' + (yes ? 'iyi geçmişti.' : 'keyfin düşmüştü.')), worth: 0.6 * 3.6 * Math.abs(e.mean) * this.stale((g) => g.kind === 'karar', day) });
     }
     const best = out.sort((a, b) => b.worth - a.worth)[0];
     if (!best) return null;

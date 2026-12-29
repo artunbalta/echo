@@ -9,6 +9,7 @@ import { lot, type Air, type Kind, type Town } from './climate';
 import { along, inWords, stateAt, type Life, type Place, type State } from './days';
 import { dir, from, gap, walk, Land, type Eye, type Site, type V } from './land';
 import { seatAt, sits, stepSeat, TABLE, turnOf, type Actor, type Build, type Shot } from './scenes';
+import { either } from './tongue';
 
 /** The houses there are to live in, each of what is built with where such weather is: stone under tiles, plaster under slates, timber under a steep roof, and reed. */
 export const HOUSES = ['evtas', 'evsiva', 'evahsap', 'evsaz'] as const;
@@ -53,12 +54,12 @@ export function street(l: Life, at: number, lands: readonly [Land, Land | null])
     return { ...base, cut: 'yolda' + Number(m > all / 2), cast: [me], eye: follow(land, base.build, p, Math.floor(m / 2.5)) };
   }
   if (g.doing === 'yolda') return { ...base, cut: 'yok', cast: [], eye: dock(land) };
-  if (g.doing === 'uyku') return front(home, 'uyku', [], 'Uyuyor');
+  if (g.doing === 'uyku') return front(home, 'uyku', [], either('Asleep', 'Uyuyor'));
   if (g.doing === 'gece') return { ...base, cut: 'gece', cast: [], eye: green(land) };
-  if (g.doing === 'sofra' || g.doing === 'uzaktan') return inside(sky) ? front(home, 'icerde', [], g.doing === 'sofra' ? 'İçeride kahvaltıda' : 'İçeride çalışıyor') : seat(home, 'sofra', [sits('me', seatAt(home, 1), 0)]);
-  if (g.doing === 'ev') { if (inside(sky)) return front(home, 'icerde', [], 'Evde'); const c = stepSeat(home); return { ...base, cut: 'ev', cast: [sits('me', { at: from(home, home.depthM / 2 + 0.75, c), to: home.facing }, 0)], eye: land.eye('ev' + home.key, from(home, home.depthM / 2 + 1.6, c * 0.5), home.facing, [4.7, 3], [9, 7.5, 6]) }; }
-  if (g.doing === 'is') { const e = land.site('is'); if (inside(sky)) return front(e, 'icerde', [], p2(l, s) ? 'Okulda' : 'İşte'); return seat(e, 'is', [sits('me', seatAt(e, 1), turnOf(0, 3, f)), sits('u2', seatAt(e, 0), turnOf(1, 3, f), false), sits('u3', seatAt(e, 3), turnOf(2, 3, f), false)]); }
-  if (g.doing === 'arkadas') { const e = land.site('kafe'), who = l.friends.slice(0, 3).map((_, i) => 'p' + i); if (inside(sky, true)) return front(e, 'icerde', [], 'İçeride arkadaşlarıyla'); return seat(e, 'arkadas', [sits('me', seatAt(e, 1), turnOf(0, who.length + 1, f)), ...who.map((x, i) => sits(x, seatAt(e, [0, 3, 2][i]), turnOf(i + 1, who.length + 1, f)))]); }
+  if (g.doing === 'sofra' || g.doing === 'uzaktan') return inside(sky) ? front(home, 'icerde', [], g.doing === 'sofra' ? either('Inside, at breakfast', 'İçeride kahvaltıda') : either('Inside, working', 'İçeride çalışıyor')) : seat(home, 'sofra', [sits('me', seatAt(home, 1), 0)]);
+  if (g.doing === 'ev') { if (inside(sky)) return front(home, 'icerde', [], either('At home', 'Evde')); const c = stepSeat(home); return { ...base, cut: 'ev', cast: [sits('me', { at: from(home, home.depthM / 2 + 0.75, c), to: home.facing }, 0)], eye: land.eye('ev' + home.key, from(home, home.depthM / 2 + 1.6, c * 0.5), home.facing, [4.7, 3], [9, 7.5, 6]) }; }
+  if (g.doing === 'is') { const e = land.site('is'); if (inside(sky)) return front(e, 'icerde', [], p2(l, s) ? either('At school', 'Okulda') : either('At work', 'İşte')); return seat(e, 'is', [sits('me', seatAt(e, 1), turnOf(0, 3, f)), sits('u2', seatAt(e, 0), turnOf(1, 3, f), false), sits('u3', seatAt(e, 3), turnOf(2, 3, f), false)]); }
+  if (g.doing === 'arkadas') { const e = land.site('kafe'), who = l.friends.slice(0, 3).map((_, i) => 'p' + i); if (inside(sky, true)) return front(e, 'icerde', [], either('Inside, with friends', 'İçeride arkadaşlarıyla')); return seat(e, 'arkadas', [sits('me', seatAt(e, 1), turnOf(0, who.length + 1, f)), ...who.map((x, i) => sits(x, seatAt(e, [0, 3, 2][i]), turnOf(i + 1, who.length + 1, f)))]); }
   if (g.doing === 'topla' || g.doing === 'yerles') { const side = home.door > 0 ? 1 : -1, box = from(home, home.depthM / 2 + 1.1, home.door + side * 1.25), a = land.door(home, 0.7), b = from(home, home.depthM / 2 + 1.5, home.door + side * 0.7), k = (sec / 2.4) % 2, back = k > 1, m = back ? 2 - k : k, p = { x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m }, far = m > 0.12 && m < 0.88; return front(home, g.doing, [{ who: 'me', at: p, to: far ? (back ? dir(b, a) : dir(a, b)) : back ? dir(a, b) : dir(p, box), act: far ? 'walk' : 'stand', go: far ? 0.7 : 0, tag: true, ...((g.doing === 'topla') === back ? {} : { load: 'both' as const }) }]); }
   const b = bench(land); return { ...base, build: g.bag ? [...base.build, thing('bavul', { x: b.at.x - Math.sin(b.to) * 0.85, y: b.at.y + Math.cos(b.to) * 0.85 }, b.to)] : base.build, cut: 'meydan', cast: [sits('me', b, 0)], eye: green(land) };
 }

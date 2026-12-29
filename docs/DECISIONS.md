@@ -9403,3 +9403,28 @@ The founder wants to hold a dot and play with it, and wants it to behave as thin
 **What stays as it was.** A press without moving still opens the dot, the empty part of the map still moves the whole of it, and it works by finger and on the company's map. The page draws the dots where they belong; whoever is on the way is moved straight on the screen, so nothing else is drawn anew. It is lived in steps of one length, the same on a slow screen and a fast one. Whoever asked their computer for less movement gets it back without swinging.
 
 **Tried** in a browser, wide and by touch, on the example desk of 98 dots: the dot is under the hand to the pixel, and home 2.1 to 2.6 seconds after it was thrown. All 1,650 tests pass.
+
+## C186 — The desk in English
+
+The site was in English and the desk behind it in Turkish. The desk now speaks both.
+
+**Whose choice it is.** The language belongs to the desk and not to the browser: it is kept with what was told. A new desk opens in the language the site was read in, which is English unless somebody chose Turkish. A desk that had something on it before there was a choice stays Turkish. It is changed in Settings, both ways, at any time, and nothing told is touched by it.
+
+**What is translated and what is not.** Everything the desk says and writes itself is in English: the pages, the buttons, the titles it gives, the questions it asks, the worlds it lives and what it says of them, the example desk, the company's page. What somebody told stays word for word as they told it, in whatever language. The readers still work in Turkish inside, since they were measured in it; what they write is put into English once, kept with the desk (`words`), and never asked for again. A sentence of the person's own is never sent to be translated (`taught.ts`, tested).
+
+**How it is built.** Each text stands beside its Turkish in the code, `either('Settings', 'Ayarlar')`, and a page has one language from the first letter to the last (`tongue.ts`). Changing it opens the page anew. Two small lists hold the words that come back often, family words and the names of the shelves (`words.ts`, `found.ts`), and rules of their own read a life told in English for its age, town, work and worries (`toldIn.ts`).
+
+**Goals told in English were lost.** A goal without a day was let go where its title shares no word with the page. The titles are Turkish, so on a page in English this threw away nearly half of them. Now only a title carried over from the shown example is let go there. Measured on 28 invented tellings from many countries, with bars written down beforehand and half of them sealed: goals caught went from 46% to 79%, everything told in a life story from 51% to 81%, everything told in a day from 77% to 85%; what must not be written and was went from 2% to 5% (`research/dil`). No prompt was changed.
+
+**Put right on the way, in Turkish too.**
+- "Dr." and "Prof." no longer end a sentence, and a doctor keeps their name in the worlds.
+- A day in figures is that day: 14/3, 15.03.2027, 2027-03-14. "3/14" used to be heard as fourteen minutes past three today. Where 3/4 could be either of two days in English, no day is written.
+- A town the list does not know stays the town. Its country used to be put on the map in its stead.
+- Something thought of and wanted in one sentence of a life story is one dot and not two.
+- A dot the desk took off because nobody had ever told of it stays off until somebody does. A guess about where a school or a friend is used to put it back the next day.
+
+**Beside the desk.** The letter with a new password, the messages of the server and the name of the plan are in the language of the reader too. "How long does it take to get there?", asked where an hour decides what fits, is asked in English as well.
+
+**Tried.** Two invented people were told in English on a real desk, from the first telling to their worlds. What Turkish was still seen was mended, and one of them told again from the start: none was left on their pages. The Turkish practice records of C171 were read again before and after: the two readings differ by a few records in 120, some up and some down, and every one of 1,052 practice sentences gives the same day as before. Old desk, new desk and the change in Settings were gone through both ways; on a phone all 23 pages were opened and 255 buttons pressed, with no error. All 1,668 tests pass.
+
+**Not there yet.** The film of an invented life, five years long, is spoken in Turkish and is not shown on an English desk. The wedding of somebody in the family reaches the calendar about half the time, in both languages; mending it means changing the prompt, and then measuring the Turkish side again.

@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const mine = await seat(db, p, key);
   if (!mine) return answer({ error: 'dolu' }, 503);
   try {
-    const { text, seconds } = await hear(bytes, kind, names, req.signal);
+    const { text, seconds } = await hear(bytes, kind, names, req.signal, new URL(req.url).searchParams.get('dil') === 'en' ? 'en' : 'tr');
     await bill(db, p, cost(seconds));
     return answer({ text });
   } catch (e) {

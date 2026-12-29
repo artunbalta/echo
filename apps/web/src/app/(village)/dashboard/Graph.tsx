@@ -5,6 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEven
 import { glow } from './ball';
 import { Minus, Plus, Scan, Settings2, SlidersHorizontal } from 'lucide-react';
 import { type Item, type Kind, type Profile, kinds, me, owner } from './memory';
+import { either } from './tongue';
+import { worded } from './words';
 
 function random(seed: number) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -35,6 +37,7 @@ const hubs: Record<string, number[]> = {
   world: [0.54, 0.68],
 };
 const center = (id: string) => id === me || id === 'lab';
+const short = (s: string) => (s.length > 24 ? s.slice(0, 23) + '…' : s);
 function layout(items: Item[], w: number, h: number) {
   const rand = random(3278),
     dots: Dot[] = [],
@@ -46,7 +49,7 @@ function layout(items: Item[], w: number, h: number) {
   const small = items.length < 25;
   for (const [index, item] of order.entries()) {
     const hub = center(item.id),
-      title = item.title.length > 24 ? item.title.slice(0, 23) + '…' : item.title;
+      title = short(worded(item.title));
     const labelW = (title.length * 5.85 + 8) * (hub ? 1.21 : 1);
     const fixed = hubs[item.id];
     const origin = small ? [0.5, 0.48] : (hubs[item.links.find((l) => l in hubs) ?? me] ?? hubs.me);
@@ -162,9 +165,9 @@ function AskForenod({ ask }: { ask: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => glow(ref.current!), []);
   return (
-    <button className="askForenod" onClick={ask} aria-label="Forenod’a sor">
+    <button className="askForenod" onClick={ask} aria-label={either('Ask Forenod', "Forenod’a sor")}>
       <canvas ref={ref} aria-hidden="true" />
-      <span>Forenod’a sor</span>
+      <span>{either('Ask Forenod', 'Forenod’a sor')}</span>
     </button>
   );
 }
@@ -301,7 +304,7 @@ export function Graph({
     <div className="graphArea">
       <svg
         ref={ref}
-        aria-label={centre === 'Ben' ? 'Kişisel bağlantı haritası' : centre + ' haritası'}
+        aria-label={centre === 'Ben' ? either('Map of your connections', 'Kişisel bağlantı haritası') : either(worded(centre) + ' map', centre + ' haritası')}
         className="graphSvg"
         viewBox={`0 0 ${w} ${h}`}
         onWheel={(e) => {
@@ -398,7 +401,7 @@ export function Graph({
           {dots.map(({ item, x, y, label, hub, size: r }) => {
             const active = current === item.id,
               adjacent = lit.has(item.id),
-              text = item.title.length > 24 ? item.title.slice(0, 23) + '…' : item.title;
+              text = short(worded(item.title));
             return (
               <g
                 className="mapNode"
@@ -406,7 +409,7 @@ export function Graph({
                 data-id={item.id}
                 transform={`translate(${x} ${y})`}
                 role="button"
-                aria-label={item.title}
+                aria-label={worded(item.title)}
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -450,7 +453,7 @@ export function Graph({
                 )}
                 {hub && (
                   <text y="57" fontSize="10.6" textAnchor="middle" fill="#938e87">
-                    {item.id === me ? centre : 'Proje'}
+                    {item.id === me ? worded(centre) : either('Project', 'Proje')}
                   </text>
                 )}
               </g>
@@ -459,11 +462,11 @@ export function Graph({
         </g>
       </svg>
       <div className="graphTools toolBar">
-        <button title="Görünüm" onClick={() => menu(tools === 'show' ? '' : 'show')}>
+        <button title={either('View', "Görünüm")} onClick={() => menu(tools === 'show' ? '' : 'show')}>
           <SlidersHorizontal />
         </button>
         <button
-          title="Filtrele"
+          title={either('Filter', "Filtrele")}
           className={filter ? 'warm' : ''}
           onClick={() => menu(tools === 'filter' ? '' : 'filter')}
         >
@@ -475,15 +478,15 @@ export function Graph({
           {tools === 'show' ? (
             <>
               <label>
-                <input type="checkbox" checked={labels} onChange={() => toggle(!labels)} /> İsimler
+                <input type="checkbox" checked={labels} onChange={() => toggle(!labels)} />{either(' Names', ' İsimler')}
               </label>
               <label>
-                <input type="checkbox" checked={edges} onChange={() => lines(!edges)} /> Bağlantılar
+                <input type="checkbox" checked={edges} onChange={() => lines(!edges)} />{either(' Links', ' Bağlantılar')}
               </label>
             </>
           ) : (
             <select
-              aria-label="Kategori filtresi"
+              aria-label={either('Category filter', "Kategori filtresi")}
               value={filter}
               onChange={(e) => {
                 choose(e.target.value);
@@ -491,7 +494,7 @@ export function Graph({
                 fit();
               }}
             >
-              <option value="">Tüm kategoriler</option>
+              <option value="">{either('All categories', 'Tüm kategoriler')}</option>
               {Object.entries(kinds)
                 .filter(([key]) => nodes.some((n) => n.kind === key))
                 .map(([key, t]) => (
@@ -509,16 +512,16 @@ export function Graph({
         </button>
       )}
       <div className="graphZoom toolBar">
-        <button title="Uzaklaştır" onClick={() => zoom(0.84)}>
+        <button title={either('Zoom out', "Uzaklaştır")} onClick={() => zoom(0.84)}>
           <Minus />
         </button>
-        <button onClick={fit} title="Sıfırla">
+        <button onClick={fit} title={either('Reset', "Sıfırla")}>
           {Math.round(scene.z * 100)}%
         </button>
-        <button title="Yakınlaştır" onClick={() => zoom(1.18)}>
+        <button title={either('Zoom in', "Yakınlaştır")} onClick={() => zoom(1.18)}>
           <Plus />
         </button>
-        <button title="Ortala" onClick={fit}>
+        <button title={either('Centre', "Ortala")} onClick={fit}>
           <Scan />
         </button>
       </div>

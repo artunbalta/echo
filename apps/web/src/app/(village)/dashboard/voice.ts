@@ -5,6 +5,7 @@
 import { ENDS } from './hear';
 import { plain } from './life';
 import { nearby } from './nearby';
+import { either, locale } from './tongue';
 
 type Result = { isFinal: boolean; 0: { transcript: string } };
 export interface Recogniser {
@@ -17,16 +18,18 @@ type Maker = { new (): Recogniser; available?: (o: Options) => Promise<string>; 
 export type Way = 'cloud' | 'near' | 'device' | 'pack' | 'browser' | 'none' | 'ask';
 
 const maker = (): Maker | undefined => { const w = globalThis as unknown as { SpeechRecognition?: Maker; webkitSpeechRecognition?: Maker }; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
-const LOCAL: Options = { langs: ['tr-TR'], processLocally: true };
+/** The desk's own language; of the Englishes, theirs. */
+export const spoke = (mine: readonly string[] = globalThis.navigator?.languages ?? []): string => either(mine.find((l) => /^en-[A-Z]{2}$/.test(l)) ?? 'en-US', 'tr-TR');
+const LOCAL = (): Options => ({ langs: [spoke()], processLocally: true });
 /** What can be told without asking the browser anything: the asking waits for the first press, so that opening the page never depends on it. */
 export const wayNow = (): Way => { const m = maker(); return nearby() ? 'near' : !m ? 'none' : m.available ? 'ask' : 'browser'; };
 export async function wayHere(): Promise<Way> {
   const now = wayNow(), m = maker(); if (now !== 'ask' || !m) return now;
-  try { const s = await m.available?.(LOCAL); if (s === 'available') return 'device'; if (s === 'downloadable' || s === 'downloading') return 'pack'; } catch { /* an older browser: it only has the other way */ }
+  try { const s = await m.available?.(LOCAL()); if (s === 'available') return 'device'; if (s === 'downloadable' || s === 'downloading') return 'pack'; } catch { /* an older browser: it only has the other way */ }
   return 'browser';
 }
 /** Nobody is kept waiting for a download that does not come: it goes on by itself, and they speak the other way meanwhile. */
-export const fetchPack = async (wait = 40000) => { try { return !!(await Promise.race([maker()?.install?.(LOCAL), new Promise<boolean>((ok) => setTimeout(() => ok(false), wait))])); } catch { return false; } };
+export const fetchPack = async (wait = 40000) => { try { return !!(await Promise.race([maker()?.install?.(LOCAL()), new Promise<boolean>((ok) => setTimeout(() => ok(false), wait))])); } catch { return false; } };
 const agent = () => globalThis.navigator?.userAgent ?? '';
 /** Whose service hears it when it is not the device. */
 export const whose = (ua = agent()) => (/iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrom|Android/.test(ua)) ? 'Apple' : /Edg\//.test(ua) ? 'Microsoft' : 'Google');
@@ -40,7 +43,7 @@ const NOUN = /^(adim|yardim|tum|kadim|\w*(et|it)im|hayatim|saatim|sanatim|kanati
 export function sentences(parts: string[]): string {
   const words = parts.flatMap((p) => p.trim().split(/\s+/)).filter(Boolean); let fresh = true;
   return words.map((w, i) => {
-    const s = fresh ? w[0].toLocaleUpperCase('tr-TR') + w.slice(1) : w, k = plain(w), next = words[i + 1]; fresh = /[.!?…]$/.test(w); if (fresh || /,$/.test(w) || !ENDS.test(k) || NOUN.test(k) || (next && ON.test(plain(next)))) return s;
+    const s = fresh ? w[0].toLocaleUpperCase(locale()) + w.slice(1) : w, k = plain(w), next = words[i + 1]; fresh = /[.!?…]$/.test(w); if (fresh || /,$/.test(w) || !ENDS.test(k) || NOUN.test(k) || (next && ON.test(plain(next)))) return s;
     fresh = true; return s + '.';
   }).join(' ');
 }
@@ -51,7 +54,7 @@ export function dictate(o: { local: boolean; /** The microphone that is open alr
   const text = () => sentences([...kept, ...now, loose]), close = () => { if (dead) return; dead = true; done?.(text()); };
   const lose = (t: Trouble) => { if (dead) return; const s = text(); if (done) return close(); dead = true; o.fail(t, s); };
   const run = () => {
-    r = make(); r.lang = 'tr-TR'; r.interimResults = true; if (o.local) r.processLocally = true;
+    r = make(); r.lang = spoke(); r.interimResults = true; if (o.local) r.processLocally = true;
     // Chrome on Android gives every result again with the next when it is left running.
     r.continuous = !android; const began = Date.now(); let any = false;
     r.onresult = (e) => { any = true; empty = 0; last = Date.now(); now = []; loose = ''; for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) now.push(x[0].transcript); else loose += x[0].transcript; } o.say(text()); };

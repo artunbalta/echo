@@ -14,6 +14,7 @@ import type { Stage, Village } from './stage';
 import { lasts, street, streetAround, villageOf } from './street';
 import { NoPicture } from './NoPicture';
 import { useWays } from './ways';
+import { either, locale } from './tongue';
 
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5, DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }, cut = (s: string) => '“' + (s.length > 110 ? s.slice(0, 108).replace(/\s\S*$/, '') + '…' : s.replace(/[.]$/, '')) + '”', SHOWN = 6;
 /** How near is there: a table stands before every door. */
@@ -54,9 +55,9 @@ export default function Moving({ profile, id, place, home, works, close, show, s
   /** Where there is to go, and what each is called. */
   function spots(g: Game, l: Life, L: Land): { at: V; text: string; is: string }[] {
     const p = l.plan, out: { at: V; text: string; is: string }[] = [], newer = p.same ? 'yeni' : 'ev', green = L.plan.benches[0];
-    if (g.step === 'git') { if (friends[0] && !g.bye) { const k = L.site('kafe'); out.push({ at: from(k, k.depthM / 2 + 1.7, 0), text: upper(withWhom(friends[0].split(' ')[0])) + ' vedalaş', is: 'veda' }); } out.push(p.same ? { at: L.door(L.site('yeni'), 1.1), text: 'Yeni eve git', is: 'cik' } : { at: L.leave().in, text: 'Yola çık', is: 'cik' }); }
-    if (g.step === 'bekle') out.push({ at: green ? { x: green.x, y: green.y } : L.centre, text: 'Anahtarı bekle', is: 'bekle' }); if (g.step === 'gir') out.push({ at: L.door(L.site(newer), 1.1), text: 'Yeni evine gir', is: 'gir' });
-    if (g.step === 'gez') { const s = stateAt(l, g.at); out.push({ at: L.door(L.site(s.home === 'yeni' && p.same ? 'yeni' : 'ev'), 1.1), text: 'Ev', is: '' }, { at: green ? { x: green.x, y: green.y } : L.centre, text: 'Meydan', is: '' }); if (friends[0] && s.clock.id === p.from.id) { const k = L.site('kafe'); out.push({ at: from(k, k.depthM / 2 + 1.7, 0), text: friends[0].split(' ')[0], is: '' }); } }
+    if (g.step === 'git') { if (friends[0] && !g.bye) { const k = L.site('kafe'); out.push({ at: from(k, k.depthM / 2 + 1.7, 0), text: either('Say goodbye to ' + friends[0].split(' ')[0], upper(withWhom(friends[0].split(' ')[0])) + ' vedalaş'), is: 'veda' }); } out.push(p.same ? { at: L.door(L.site('yeni'), 1.1), text: either('Go to the new home', 'Yeni eve git'), is: 'cik' } : { at: L.leave().in, text: either('Set off', 'Yola çık'), is: 'cik' }); }
+    if (g.step === 'bekle') out.push({ at: green ? { x: green.x, y: green.y } : L.centre, text: either('Wait for the keys', 'Anahtarı bekle'), is: 'bekle' }); if (g.step === 'gir') out.push({ at: L.door(L.site(newer), 1.1), text: either('Go into your new home', 'Yeni evine gir'), is: 'gir' });
+    if (g.step === 'gez') { const s = stateAt(l, g.at); out.push({ at: L.door(L.site(s.home === 'yeni' && p.same ? 'yeni' : 'ev'), 1.1), text: either('Home', 'Ev'), is: '' }, { at: green ? { x: green.x, y: green.y } : L.centre, text: either('Square', 'Meydan'), is: '' }); if (friends[0] && s.clock.id === p.from.id) { const k = L.site('kafe'); out.push({ at: from(k, k.depthM / 2 + 1.7, 0), text: friends[0].split(' ')[0], is: '' }); } }
     return out;
   }
   function around(g: Game, l: Life, m: Stage): Shot | null { const s = streetAround(l, g.at, m.lands, m.time, g.step === 'git' || g.step === 'gez'); return s && { ...s, id: s.id + g.step }; }
@@ -70,66 +71,66 @@ export default function Moving({ profile, id, place, home, works, close, show, s
     if (near.is === 'veda') g.bye = true; else if (near.is === 'cik' && !p.same) { if (!m.lands[1]) return; const o = m.lands[1].leave(); g.at = p.arrive; g.step = p.key > p.arrive ? 'bekle' : 'gir'; m.enter(1, o.in, o.facing + Math.PI); } else if (near.is === 'bekle') { g.at = p.key; g.step = 'gir'; m.go(null); } else if (near.is === 'cik' && p.key > p.arrive) { g.at = p.arrive; g.step = 'bekle'; } else return finish(g, m);
     tell(g.at); again((n) => n + 1);
   }
-  const told = (g: Game): string => { const p = plan!, n = nights(p); return `${p.same ? 'Yeni evindesin.' : upper(where(p.to.city)) + 'sın.'}${n > 0 ? ` Arada ${n} gece anahtarsız kaldın.` : ''}${g.bye ? ` ${upper(withWhom(friends[0].split(' ')[0]))} vedalaştın.` : ''}`; };
-  function finish(g: Game, m: Stage) { g.over = true; g.at = plan!.key + 25 * MIN; m.go(null); tell(g.at); setMode('end'); save({ id: 'u-' + crypto.randomUUID(), kind: 'plays', src: 'Oyun', at: new Date().toISOString(), title: upper(moveName(plan!)) + ' oynandı', text: told(g), links: [me] }); }
+  const told = (g: Game): string => { const p = plan!, n = nights(p); return either(`${p.same ? 'You are in your new home.' : 'You are in ' + p.to.city + '.'}${n > 0 ? ` In between you were without keys for ${n} ${n === 1 ? 'night' : 'nights'}.` : ''}${g.bye ? ` You said goodbye to ${friends[0].split(' ')[0]}.` : ''}`, `${p.same ? 'Yeni evindesin.' : upper(where(p.to.city)) + 'sın.'}${n > 0 ? ` Arada ${n} gece anahtarsız kaldın.` : ''}${g.bye ? ` ${upper(withWhom(friends[0].split(' ')[0]))} vedalaştın.` : ''}`); };
+  function finish(g: Game, m: Stage) { g.over = true; g.at = plan!.key + 25 * MIN; m.go(null); tell(g.at); setMode('end'); save({ id: 'u-' + crypto.randomUUID(), kind: 'plays', src: 'Oyun', at: new Date().toISOString(), title: either('You played: ' + moveName(plan!), upper(moveName(plan!)) + ' oynandı'), text: told(g), links: [me] }); }
   function leave() { const g = game.current; game.current = null; village.current?.leave(); setMode('watch'); if (g) go(g.back, true); setTimeout(() => press.current?.focus(), 0); }
   useEffect(() => { if (mode === 'play' && (!ready || failed)) leave(); }, [ready, failed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mode === 'watch') return; const down = (e: KeyboardEvent) => { if (e.code === 'Escape') leave(); }; addEventListener('keydown', down); return () => removeEventListener('keydown', down); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const l = life(way); if (!plan || !l) return <p className="worldWait">Bu taşınma artık açık değil. <button className="subtle" onClick={close}>Dünyana dön</button></p>;
-  const w = inWords(l, at), s = stateAt(l, at), [begin, end] = dayOf(l, at), m = village.current, g = game.current, there = !m?.ready || !!m.lands[villageOf(l, s)], on = days.filter((d) => d.at <= at + MIN).at(-1), off = local(plan.to.zone, plan.arrive).off - local(plan.from.zone, plan.arrive).off, ways = [supposed(plan), gaps(plan)], money: [string, Fact | undefined, string][] = [['Kira', last(plan.facts, 'kira'), plan.rent ? 'ayda ' + cash(plan.rent) : ''], ['Depozito', last(plan.facts, 'depozito'), plan.deposit ? cash(plan.deposit) : '']];
+  const l = life(way); if (!plan || !l) return <p className="worldWait">{either('This move is no longer open. ', 'Bu taşınma artık açık değil. ')}<button className="subtle" onClick={close}>{either('Back to your world', 'Dünyana dön')}</button></p>;
+  const w = inWords(l, at), s = stateAt(l, at), [begin, end] = dayOf(l, at), m = village.current, g = game.current, there = !m?.ready || !!m.lands[villageOf(l, s)], on = days.filter((d) => d.at <= at + MIN).at(-1), off = local(plan.to.zone, plan.arrive).off - local(plan.from.zone, plan.arrive).off, ways = [supposed(plan), gaps(plan)], money: [string, Fact | undefined, string][] = [[either('Rent', 'Kira'), last(plan.facts, 'kira'), plan.rent ? either(cash(plan.rent) + ' a month', 'ayda ' + cash(plan.rent)) : ''], [either('Deposit', 'Depozito'), last(plan.facts, 'depozito'), plan.deposit ? cash(plan.deposit) : '']];
   const line = (t: number) => { const x = inWords(l, t); return [x.city, x.doing, x.sky].filter(Boolean).join(', '); };
-  const stopList = <ol>{days.map((d) => <li key={d.name}><button aria-pressed={on === d} onClick={() => go(d.at, true)}><time>{dayIn(stateAt(l, d.at).clock, d.at)}</time><span>{d.name}{d.said === false ? ' (tahmin)' : ''}{failed && <small>{line(d.at)}</small>}</span></button></li>)}</ol>;
+  const stopList = <ol>{days.map((d) => <li key={d.name}><button aria-pressed={on === d} onClick={() => go(d.at, true)}><time>{dayIn(stateAt(l, d.at).clock, d.at)}</time><span>{d.name}{d.said === false ? either(' (a guess)', ' (tahmin)') : ''}{failed && <small>{line(d.at)}</small>}</span></button></li>)}</ol>;
   return (
     <div className={'worlds choose moving ' + mode + (finger ? ' touch' : '')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
       <div className="worldMain" ref={stage}>
         {failed && <NoPicture again={retry} />}
-        {ready && !failed && <>{['Sen', ...friends.map((f) => f.split(' ')[0])].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}{mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}</>}
+        {ready && !failed && <>{[either('You', 'Sen'), ...friends.map((f) => f.split(' ')[0])].map((n, i) => <span key={i} className={'worldMe' + (i ? ' pal' : '')} ref={name(i)} aria-hidden="true">{n}</span>)}{mode === 'watch' && <span className="worldSign" ref={sign} aria-hidden="true" />}</>}
         {mode === 'watch' && (
           <>
             <header className="worldHead"><small>{w.day}</small><strong>{w.doing}</strong></header>
             <div className="worldYear"><strong>{w.clock}</strong><span>{w.city}</span>{w.sky && <span>{w.sky}</span>}</div>
-            {s.leg.doing === 'yolda' && <p className="roadCard"><strong>{plan.from.city} → {plan.to.city}</strong><span>{plan.km >= 20 ? 'Yaklaşık ' + (Math.round(plan.km / 10) * 10).toLocaleString('tr-TR') + ' km' : ''}{plan.guess.yol ? ', süresi tahmin' : ''}</span></p>}
-            {ready && !there && <p className="roadCard" role="status"><strong>{plan.to.city} kuruluyor…</strong></p>}
+            {s.leg.doing === 'yolda' && <p className="roadCard"><strong>{plan.from.city} → {plan.to.city}</strong><span>{plan.km >= 20 ? either('About ' + (Math.round(plan.km / 10) * 10).toLocaleString(locale()) + ' km', 'Yaklaşık ' + (Math.round(plan.km / 10) * 10).toLocaleString('tr-TR') + ' km') : ''}{plan.guess.yol ? either(', how long it takes is a guess', ', süresi tahmin') : ''}</span></p>}
+            {ready && !there && <p className="roadCard" role="status"><strong>{plan.to.city}{either(': being made…', ' kuruluyor…')}</strong></p>}
             <footer className="worldFoot">
-              <button className="lifeGo" onClick={() => { if (!playing && at >= (days.at(-1)?.at ?? 0) + 6 * HOUR) go(days[0].at); play(!playing); }} disabled={failed} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <Pause /> : <Play />}</button>
-              <button className="lifeGo" onClick={() => go(later(s.clock.zone, at, -1), true)} disabled={at < days[0].at + DAY / 2} aria-label="Bir gün geri"><ChevronLeft /></button>
-              <input type="range" min={0} max={Math.round((end - begin) / MIN) - 5} step={5} value={Math.round((at - begin) / MIN)} aria-label="Saat" aria-valuetext={`${w.day} ${w.clock}, ${w.city}, ${w.doing}`} onChange={(e) => go(begin + Number(e.target.value) * MIN, true)} />
-              <button className="lifeGo" onClick={() => go(later(s.clock.zone, at, 1), true)} disabled={at > plan.key + 400 * DAY} aria-label="Bir gün ileri"><ChevronRight /></button>
-              <button className="solid" ref={press} disabled={!ready || !there || failed} onClick={enter}><Footprints /> Sen oyna</button>
+              <button className="lifeGo" onClick={() => { if (!playing && at >= (days.at(-1)?.at ?? 0) + 6 * HOUR) go(days[0].at); play(!playing); }} disabled={failed} aria-label={playing ? either('Pause', 'Durdur') : either('Play', 'Oynat')}>{playing ? <Pause /> : <Play />}</button>
+              <button className="lifeGo" onClick={() => go(later(s.clock.zone, at, -1), true)} disabled={at < days[0].at + DAY / 2} aria-label={either('Back one day', "Bir gün geri")}><ChevronLeft /></button>
+              <input type="range" min={0} max={Math.round((end - begin) / MIN) - 5} step={5} value={Math.round((at - begin) / MIN)} aria-label={either('Hour', "Saat")} aria-valuetext={`${w.day} ${w.clock}, ${w.city}, ${w.doing}`} onChange={(e) => go(begin + Number(e.target.value) * MIN, true)} />
+              <button className="lifeGo" onClick={() => go(later(s.clock.zone, at, 1), true)} disabled={at > plan.key + 400 * DAY} aria-label={either('On one day', "Bir gün ileri")}><ChevronRight /></button>
+              <button className="solid" ref={press} disabled={!ready || !there || failed} onClick={enter}><Footprints />{either(' Play it yourself', ' Sen oyna')}</button>
             </footer>
           </>
         )}
         {mode === 'play' && g && (
           <>
-            <header className="worldHead"><small>{w.day}, {w.clock}</small><strong>{g.step === 'bekle' ? (plan.same ? 'Anahtarın yok' : 'Vardın, anahtarın yok') : g.step === 'gir' ? 'Anahtar sende' : g.step === 'git' ? 'Taşınıyorsun' : w.city}</strong></header>
-            <button className="worldOut subtle" onClick={leave}><X /> Çık</button>
+            <header className="worldHead"><small>{w.day}, {w.clock}</small><strong>{g.step === 'bekle' ? (plan.same ? either('You have no keys', 'Anahtarın yok') : either('You have arrived, without keys', 'Vardın, anahtarın yok')) : g.step === 'gir' ? either('You have the keys', 'Anahtar sende') : g.step === 'git' ? either('You are moving', 'Taşınıyorsun') : w.city}</strong></header>
+            <button className="worldOut subtle" onClick={leave}><X />{either(' Leave', ' Çık')}</button>
             {(m && m.lands[landOf(g, l)] ? spots(g, l, m.lands[landOf(g, l)]!) : []).map((x, i) => <button key={x.text} className="worldGoal" ref={goal(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => village.current?.go(x.at)}>{x.text}</button>)}
             {finger && <TouchControls handle={touch} />}
           </>
         )}
-        {mode === 'end' && g && <div className="worldAsk worldEnd" role="status"><strong>{told(g)}</strong><span>Bu bir oyundu. Günlüğüne yazılmadı.</span><div className="flexLine"><button className="solid" autoFocus onClick={leave}>Geri dön</button></div></div>}
+        {mode === 'end' && g && <div className="worldAsk worldEnd" role="status"><strong>{told(g)}</strong><span>{either('This was a game. It was not written in your diary.', 'Bu bir oyundu. Günlüğüne yazılmadı.')}</span><div className="flexLine"><button className="solid" autoFocus onClick={leave}>{either('Go back', 'Geri dön')}</button></div></div>}
       </div>
       {mode === 'watch' && (
         <aside className="worldSide">
-          <header><strong>{moveName(plan)}</strong><span>{plan.sure ? '' : 'Düşünüyorsun. '}{dayIn(plan.from, plan.leave, { year: 'numeric', weekday: 'long' })}</span><div><button className="subtle" onClick={close}><X /> Kapat</button></div></header>
-          <div className="worldTiles">{(['tasin', 'kal'] as const).map((k) => { const x = inWords(life(k)!, at); return <button key={k} ref={tile(k)} className={k === way ? 'on' : ''} aria-pressed={k === way} onClick={() => { choose(k); seen.current = 0; }}><b>{k === 'tasin' ? 'Taşınırsan' : 'Kalırsan'}</b><span>{x.city === 'Yolda' ? x.doing : x.city + ', ' + x.doing[0].toLocaleLowerCase('tr-TR') + x.doing.slice(1)}</span></button>; })}</div>
+          <header><strong>{moveName(plan)}</strong><span>{plan.sure ? '' : either('You are thinking about it. ', 'Düşünüyorsun. ')}{dayIn(plan.from, plan.leave, { year: 'numeric', weekday: 'long' })}</span><div><button className="subtle" onClick={close}><X />{either(' Close', ' Kapat')}</button></div></header>
+          <div className="worldTiles">{(['tasin', 'kal'] as const).map((k) => { const x = inWords(life(k)!, at); return <button key={k} ref={tile(k)} className={k === way ? 'on' : ''} aria-pressed={k === way} onClick={() => { choose(k); seen.current = 0; }}><b>{k === 'tasin' ? either('If you move', 'Taşınırsan') : either('If you stay', 'Kalırsan')}</b><span>{x.city === either('On the way', 'Yolda') ? x.doing : x.city + ', ' + x.doing[0].toLocaleLowerCase(locale()) + x.doing.slice(1)}</span></button>; })}</div>
           <div className="chooseWhy">
-            <h3>Günler</h3>
+            <h3>{either('Days', 'Günler')}</h3>
             {stopList}
-            {ways[1].length > 0 && <><h3>Dikkat</h3>{ways[1].map((x) => <p key={x}>{x}</p>)}</>}
-            {ways[0].length > 0 && <><h3>Neyi varsaydım?</h3><p>{ways[0].join(' ')}</p></>}
-            {money.some(([, f]) => f) && <><h3>Para</h3><ul>{money.map(([n, f, x]) => f && x && <li key={n}><button onClick={() => show(f.page)}>{n}: {x}<small>{new Date(f.at).toLocaleDateString('tr-TR', DATE)}</small></button></li>)}</ul></>}
-            {!plan.same && <><h3>Uzaklık</h3><p>{plan.km >= 20 ? `Yaklaşık ${(Math.round(plan.km / 10) * 10).toLocaleString('tr-TR')} km. ` : ''}{off ? `Saat farkı ${Math.abs(off) / 60 % 1 ? (Math.abs(off) / 60).toLocaleString('tr-TR') : Math.abs(off) / 60} saat. ` : 'Saat aynı. '}{friends.length ? `${friends.map((f) => f.split(' ')[0]).join(', ')} ${where(plan.from.city)} kalıyor.` : ''}</p></>}
-            <h3>Neye dayanıyor?</h3>
-            <ul>{plan.facts.filter((f, i, a) => a.findIndex((x) => x.quote === f.quote) === i).map((f) => <li key={f.page + f.quote}><button onClick={() => show(f.page)}>{cut(f.quote)}<small>{new Date(f.at).toLocaleDateString('tr-TR', DATE)}</small></button></li>)}</ul>
-            <h3>Neyi bilmiyorum?</h3>
-            <p>Havayı bilmiyorum, mevsime göre canlandırdım. {!plan.work && !plan.remote ? 'Orada ne yapacağını söylemedin. ' : ''}Evin ve mahallenin nasıl olduğunu da bilmiyorum.</p>
+            {ways[1].length > 0 && <><h3>{either('Watch out', 'Dikkat')}</h3>{ways[1].map((x) => <p key={x}>{x}</p>)}</>}
+            {ways[0].length > 0 && <><h3>{either('What did I assume?', 'Neyi varsaydım?')}</h3><p>{ways[0].join(' ')}</p></>}
+            {money.some(([, f]) => f) && <><h3>{either('Money', 'Para')}</h3><ul>{money.map(([n, f, x]) => f && x && <li key={n}><button onClick={() => show(f.page)}>{n}: {x}<small>{new Date(f.at).toLocaleDateString(locale(), DATE)}</small></button></li>)}</ul></>}
+            {!plan.same && <><h3>{either('Distance', 'Uzaklık')}</h3><p>{plan.km >= 20 ? either(`About ${(Math.round(plan.km / 10) * 10).toLocaleString(locale())} km. `, `Yaklaşık ${(Math.round(plan.km / 10) * 10).toLocaleString('tr-TR')} km. `) : ''}{off ? either(`A time difference of ${(Math.abs(off) / 60).toLocaleString(locale())} ${Math.abs(off) === 60 ? 'hour' : 'hours'}. `, `Saat farkı ${Math.abs(off) / 60 % 1 ? (Math.abs(off) / 60).toLocaleString('tr-TR') : Math.abs(off) / 60} saat. `) : either('Same time. ', 'Saat aynı. ')}{friends.length ? either(`Staying in ${plan.from.city}: ${friends.map((f) => f.split(' ')[0]).join(', ')}.`, `${friends.map((f) => f.split(' ')[0]).join(', ')} ${where(plan.from.city)} kalıyor.`) : ''}</p></>}
+            <h3>{either('What is it based on?', 'Neye dayanıyor?')}</h3>
+            <ul>{plan.facts.filter((f, i, a) => a.findIndex((x) => x.quote === f.quote) === i).map((f) => <li key={f.page + f.quote}><button onClick={() => show(f.page)}>{cut(f.quote)}<small>{new Date(f.at).toLocaleDateString(locale(), DATE)}</small></button></li>)}</ul>
+            <h3>{either('What do I not know?', 'Neyi bilmiyorum?')}</h3>
+            <p>{either('I do not know the weather, I drew it by the season. ', 'Havayı bilmiyorum, mevsime göre canlandırdım. ')}{!plan.work && !plan.remote ? either('You did not say what you will do there. ', 'Orada ne yapacağını söylemedin. ') : ''}{either('I also do not know what your home and neighbourhood are like.', 'Evin ve mahallenin nasıl olduğunu da bilmiyorum.')}</p>
           </div>
         </aside>
       )}
-      {!ready && !failed && <p className="worldWait">Dünyan kuruluyor…</p>}
+      {!ready && !failed && <p className="worldWait">{either('Making your world…', 'Dünyan kuruluyor…')}</p>}
     </div>
   );
 }

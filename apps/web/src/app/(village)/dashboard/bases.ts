@@ -7,11 +7,12 @@
 import type { Ground } from './hinges';
 import { curve, finds, landOf, LONG, type Who } from './rates';
 import type { Sort } from './states';
+import { either } from './tongue';
 
 /** `step`: what they have done for it so far, 0 nothing, 1 something, 2 its day, its money or the other's word is certain. `set`: whether somebody else set its day. */
 export type Says = { sort: Sort; step: 0 | 1 | 2; set?: boolean; /** Months until it is to be known. */ months: number };
 export const COUNTED = {
-  soz: 'NLSY97, kendi yılını tahmin eden 11.000 cevap', bul: 'İş arayanlar, kendi ülkesinde: Eurostat, ulusal işgücü anketleri, NLSY97', gun: 'Buehler ve ark. 1994, 2010',
+  soz: either('NLSY97, 11,000 answers from people guessing their own year', 'NLSY97, kendi yılını tahmin eden 11.000 cevap'), bul: either('People looking for work, in their own country: Eurostat, national labour force surveys, NLSY97', 'İş arayanlar, kendi ülkesinde: Eurostat, ulusal işgücü anketleri, NLSY97'), gun: either('Buehler et al. 1994, 2010', 'Buehler ve ark. 1994, 2010'),
 } as const;
 export type Base = { p: number; src: keyof typeof COUNTED };
 /** Of a hundred who gave it half to four in five, and of a hundred who gave it nearly all: so many did it within the year (`research/yasayan`, both halves). */

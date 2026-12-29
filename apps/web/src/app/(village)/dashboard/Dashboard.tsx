@@ -44,7 +44,11 @@ import { envelopes, seal } from './seal';
 import { ahead, crossed, CROSSED, fill, mend, ruled, standing as coming, strike, timed, uncrossed } from './agenda';
 import { Agenda, FILLED, Fix } from './Filled';
 import { useAhead } from './useAhead';
-import { KEY as key, read as keptAt } from './stored';
+import { EXAMPLE, KEY as key, read as keptAt } from './stored';
+import { putInto, untaught } from './taught';
+import { keepTongue, ownTongue, turnTo } from './tongueOf';
+import { setLang } from '@/lib/lang';
+import { learn, learnt, worded } from './words';
 import { useEffect, useMemo, useState, useRef, type ComponentProps, type ComponentType, type JSXElementConstructor } from 'react';
 import dynamic from 'next/dynamic';
 import brand from '@/components/Site.module.css';
@@ -128,6 +132,7 @@ import {
 import { Graph } from './Graph';
 import { paths } from './forecast';
 import { Connect } from './Connect';
+import { either, locale, tongue } from './tongue';
 
 /** next's own type for this has no React types to stand on here, and lets any prop through. */
 type Lazy<T extends JSXElementConstructor<any>> = ComponentType<ComponentProps<T>>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -135,44 +140,44 @@ const PersonalWorld: Lazy<typeof import('./PersonalWorld').default> = dynamic(
   () => import('./PersonalWorld'),
   {
     ssr: false,
-    loading: () => <div className="vLoading">Köy açılıyor…</div>,
+    loading: () => <div className="vLoading">{either('The village is opening…', 'Köy açılıyor…')}</div>,
   },
 );
 const Parallel: Lazy<typeof import('./Parallel').default> = dynamic(() => import('./Parallel'), {
   ssr: false,
-  loading: () => <div className="vLoading">Dünyalar kuruluyor…</div>,
+  loading: () => <div className="vLoading">{either('Making the worlds…', 'Dünyalar kuruluyor…')}</div>,
 });
 const Choose: Lazy<typeof import('./Choose').default> = dynamic(() => import('./Choose'), {
   ssr: false,
-  loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
+  loading: () => <div className="vLoading">{either('Making your world…', 'Dünyan kuruluyor…')}</div>,
 });
 const Away: Lazy<typeof import('./Away').default> = dynamic(() => import('./Away'), {
   ssr: false,
-  loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
+  loading: () => <div className="vLoading">{either('Making your world…', 'Dünyan kuruluyor…')}</div>,
 });
 const Moving: Lazy<typeof import('./Moving').default> = dynamic(() => import('./Moving'), {
   ssr: false,
-  loading: () => <div className="vLoading">Dünyan kuruluyor…</div>,
+  loading: () => <div className="vLoading">{either('Making your world…', 'Dünyan kuruluyor…')}</div>,
 });
 const Deliver: Lazy<typeof import('./Deliver').default> = dynamic(() => import('./Deliver'), {
   ssr: false,
-  loading: () => <div className="vLoading">Köy kuruluyor…</div>,
+  loading: () => <div className="vLoading">{either('Making the village…', 'Köy kuruluyor…')}</div>,
 });
 const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
 type Page = Kind | 'graph' | 'sen' | 'game' | 'sirket' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
 type Side = 'now' | 'notices' | 'detail' | 'ask' | 'saved' | 'history';
 const labels: Record<Page, string> = {
   ...kinds,
-  graph: 'Grafik görünümü',
-  sen: 'Sen',
-  game: 'Dünyam',
-  sirket: 'Şirket',
-  inbox: 'Gelen kutusu',
-  metrics: 'Metrikler',
-  all: 'Tüm kayıtlar',
-  saved: 'Kaydedilenler',
-  sources: 'Kaynaklar',
-  profile: 'Ayarlar',
+  graph: either('Graph view', 'Grafik görünümü'),
+sen: either('You', 'Sen'),
+  game: either('My world', 'Dünyam'),
+  sirket: either('Company', 'Şirket'),
+  inbox: either('Inbox', 'Gelen kutusu'),
+  metrics: either('Metrics', 'Metrikler'),
+  all: either('All records', 'Tüm kayıtlar'),
+  saved: either('Saved', 'Kaydedilenler'),
+  sources: either('Sources', 'Kaynaklar'),
+  profile: either('Settings', 'Ayarlar'),
 };
 const icons: Record<Page, LucideIcon> = {
   career: BriefcaseBusiness,
@@ -202,17 +207,17 @@ const icons: Record<Page, LucideIcon> = {
   plays: History,
 };
 const groups: [string, Page[]][] = [
-  ['Dünyam', ['people', 'places', 'groups', 'projects', 'goals']],
-  ['Hafıza', ['meetings', 'events', 'journal', 'notes']],
-  ['Davranış', ['decisions', 'ideas', 'plays', 'metrics']],
-  ['Geçmişim', ['career', 'education', 'skills']],
+  [either('My world', 'Dünyam'), ['people', 'places', 'groups', 'projects', 'goals']],
+  [either('Memory', 'Hafıza'), ['meetings', 'events', 'journal', 'notes']],
+  [either('Behaviour', 'Davranış'), ['decisions', 'ideas', 'plays', 'metrics']],
+  [either('My past', 'Geçmişim'), ['career', 'education', 'skills']],
 ];
 const right: [Side, string, LucideIcon][] = [
-  ['now', 'Şu an', Compass],
-  ['notices', 'Bildirimler', Bell],
-  ['saved', 'Kaydedilenler', Bookmark],
-  ['history', 'Son kayıtlar', History],
-  ['ask', 'Forenod’a sor', MessageSquareText],
+  ['now', either('Now', 'Şu an'), Compass],
+  ['notices', either('Notifications', 'Bildirimler'), Bell],
+  ['saved', either('Saved', 'Kaydedilenler'), Bookmark],
+  ['history', either('Latest records', 'Son kayıtlar'), History],
+  ['ask', either('Ask Forenod', 'Forenod’a sor'), MessageSquareText],
 ];
 const initial: Page[] = ['graph', 'sen', 'game'];
 function Icon({ page }: { page: Page }) {
@@ -220,17 +225,17 @@ function Icon({ page }: { page: Page }) {
   return <C />;
 }
 function fmt(n: number) {
-  return n.toLocaleString('tr-TR');
+  return n.toLocaleString(locale());
 }
 function Row({ n, onClick, as, why }: { n: Item; onClick: () => void; /** What it is to the one being looked at. */ as?: string; /** Where nobody said so: what it was worked out from. */ why?: string }) {
   return (
     <button className="rowItem" onClick={onClick}>
       <Icon page={shelfOf(n)} />
       <span>
-        <strong>{n.title}</strong>
-        <small>{as || n.text || kinds[shelfOf(n)]}{why && ' · kendim çıkardım: ' + why.replace(/\.$/, '')}</small>
+        <strong>{worded(n.title)}</strong>
+        <small>{worded(as || n.text) || kinds[shelfOf(n)]}{why && either(' · worked out by myself: ', ' · kendim çıkardım: ') + why.replace(/\.$/, '')}</small>
       </span>
-      <small>{broughtBy(n)}</small>
+      <small>{worded(broughtBy(n))}</small>
       <ChevronRight />
     </button>
   );
@@ -245,11 +250,11 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
   const checked = plays.filter((n) => really(n) !== undefined);
   return (
     <div className="sheet">
-      <h1>Davranış metrikleri</h1>
+      <h1>{either('Behaviour metrics', 'Davranış metrikleri')}</h1>
       <p>
-        {plays.length} kayıtlı prova · {results.length} gerçek sonuç
+        {plays.length}{either(' recorded rehearsals · ', ' kayıtlı prova · ')}{results.length}{either(' real outcomes', ' gerçek sonuç')}
       </p>
-      <h2>Provalarda seçtiğin yollar</h2>
+      <h2>{either('The ways you chose in rehearsals', 'Provalarda seçtiğin yollar')}</h2>
       {paths.map((label, i) => {
         const count = plays.filter((n) => n.choice === i).length;
         return (
@@ -264,32 +269,28 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
           </button>
         );
       })}
-      <p>Yalnızca kaydettiğin oyun seçimleri sayılır.</p>
-      <h2>Prova ve gerçek hayat</h2>
+      <p>{either('Only the choices you saved in the game are counted.', 'Yalnızca kaydettiğin oyun seçimleri sayılır.')}</p>
+      <h2>{either('Rehearsal and real life', 'Prova ve gerçek hayat')}</h2>
       <p>
         {checked.length
-          ? checked.length +
-            ' karşılaştırmanın ' +
-            checked.filter((n) => n.choice === really(n)).length +
-            ' tanesinde provadaki yolu seçtin.'
-          : 'Gerçekte ne yaptığını anlattığında provayla karşılaştıracağım.'}{' '}
-        Köyün sinir ağı ve kişisel kararların birlikte kullanılır. Anlattığın gerçek seçim, provadaki yanıtın önüne geçer.
-        Otomatik turlar bu sayılara girmez.
+          ? either('In ' + checked.filter((n) => n.choice === really(n)).length + ' of ' + checked.length + ' comparisons you chose the way you rehearsed.', checked.length + ' karşılaştırmanın ' + checked.filter((n) => n.choice === really(n)).length + ' tanesinde provadaki yolu seçtin.')
+          : either('When you tell me what you really did, I will compare it with the rehearsal.', 'Gerçekte ne yaptığını anlattığında provayla karşılaştıracağım.')}{' '}
+        {either('The village’s neural network and your own decisions are used together. A real choice you tell of comes before the answer in the rehearsal. Automatic rounds are not in these numbers.', 'Köyün sinir ağı ve kişisel kararların birlikte kullanılır. Anlattığın gerçek seçim, provadaki yanıtın önüne geçer. Otomatik turlar bu sayılara girmez.')}
       </p>
       <button className="subtle" onClick={() => go('plays')}>
-        Oyun geçmişini aç
+        {either('Open the game history', 'Oyun geçmişini aç')}
       </button>{' '}
       <button className="solid" onClick={() => go('game')}>
-        Yeni prova
+        {either('New rehearsal', 'Yeni prova')}
       </button>
-      <h2>Kaynaklara göre dağılım</h2>
+      <h2>{either('By source', 'Kaynaklara göre dağılım')}</h2>
       {sources.map((s) => (
         <div key={s} className="rowItem">
-          <span>{s}</span>
+          <span>{worded(s)}</span>
           {p.items.filter((n) => n.src === s).length}
         </div>
       ))}
-      <h2>En çok bağlantısı olanlar</h2>
+      <h2>{either('Most connected', 'En çok bağlantısı olanlar')}</h2>
       {near
         .map((n) => ({ n, count: by.get(n.id)?.size ?? 0 }))
         .sort((a, b) => b.count - a.count)
@@ -297,7 +298,7 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
         .map(({ n, count }) => (
           <button key={n.id} onClick={() => go(n.kind)} className="rowItem">
             <Icon page={n.kind} />
-            <span>{n.title}</span>
+            <span>{worded(n.title)}</span>
             {count}
           </button>
         ))}
@@ -306,7 +307,10 @@ function Metrics({ p, go }: { p: Profile; go: (page: Page) => void }) {
 }
 
 const peopleOf = (p: Profile) => p.items.filter((n) => n.kind === 'people').map((n) => n.title);
-export default function Dashboard({ village, me: given = null, guest = false }: { village: ComponentProps<typeof PersonalWorld>['village']; /** Whoever is signed in on the live site; nobody on one's own computer. */ me?: Me | null; /** Only looking at the example. */ guest?: boolean }) {
+export type DeskProps = { village: ComponentProps<typeof PersonalWorld>['village']; /** Whoever is signed in on the live site; nobody on one's own computer. */ me?: Me | null; /** Only looking at the example. */ guest?: boolean };
+/** What it asks, as this desk says it (C186). */
+const inOurs = <T extends Ask>(a: T): T => (tongue() === 'tr' ? a : { ...a, text: worded(a.text), why: worded(a.why), ...(a.pick ? { pick: a.pick.map(([k, v]) => [k, worded(v)]) } : {}) });
+export default function Dashboard({ village, me: given = null, guest = false }: DeskProps) {
   const [acct, know] = useState(given), [trouble, setTrouble] = useState('');
   const [sample, setSample] = useState(false),
     [p, set] = useState<Profile>(() => empty('Ben')),
@@ -358,9 +362,9 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     /** Straight to the page to pay on where it can be bought, and to the plans where it cannot yet. */
     buy = async (plan: Buy) => {
       if (!acct?.sells) return plans();
-      alertUser('Ödeme sayfası açılıyor…', 9000);
+      alertUser(either('Opening the payment page…', 'Ödeme sayfası açılıyor…'), 9000);
       const r = await toStripe({ op: 'ode', plan });
-      if (r) alertUser('me' in r ? DESK[r.me.plan].name + ' açık.' : why(r.error));
+      if (r) alertUser('me' in r ? DESK[r.me.plan].name + either(' is open.', ' açık.') : why(r.error));
       if (r && 'me' in r) know(r.me);
     };
   /** Listenings left to them; no end to it where nobody counts, or where there is no reader. */
@@ -401,17 +405,20 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         if (!demo) localStorage.setItem(key + 'mode', 'self');
         personal.current = read(false);
       } catch {
-        alertUser('Yerel hafıza okunamadı.');
+        alertUser(either('The local memory could not be read.', 'Yerel hafıza okunamadı.'));
       }
       // On their own computer the desk is also a file, and any browser there opens onto the same person.
       signedIn(guest ? null : given, { elsewhere: (theirs) => { const [now, had] = meet(theirs, personal.current, ...(before.current ? [before.current] : [])); if (had) before.current = had; persist(now, false); }, trouble: setTrouble });
       hearBy(!guest && !!given?.ear);
       readBy(!guest && !!given?.reader, (used) => {
         know((m) => m && { ...m, used: used ?? DESK[m.plan].credits ?? m.used });
-        if (used === null) alertUser('Kredin bitti. Anlattıkların saklanıyor.');
+        if (used === null) alertUser(either('Your credit is used up. What you tell is kept.', 'Kredin bitti. Anlattıkların saklanıyor.'));
       });
       const { profile: file, first } = guest ? { profile: null, first: false } : await openAccount(keptAt(false));
-      if (gone) return;
+if (gone) return;
+      // Another of their browsers chose another language for it since.
+      const speaks = guest ? undefined : ownTongue(file); if (speaks && speaks !== tongue() && turnTo(given?.id ?? 'bura', speaks)) return;
+      learn(file?.words);
       personal.current = fill(file ?? empty('Ben'));
       if (given && personal.current.name === 'Ben') personal.current = { ...personal.current, name: given.name };
       // What an earlier reader read, or was interrupted at, is read again by the one there is now.
@@ -452,7 +459,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       loaded(true);
       if (given && paid) {
         const open = paid === 'evet' && given.plan !== 'free';
-        alertUser(open ? 'Ödemen geldi. ' + DESK[given.plan].name + ' açık.' : paid === 'hayir' ? 'Ödeme tamamlanmadı.' : 'Ödemene bakıyorum, planın birazdan açılır.', 7000);
+        alertUser(open ? either('Your payment came through. ', 'Ödemen geldi. ') + DESK[given.plan].name + either(' is open.', ' açık.') : paid === 'hayir' ? either('The payment was not completed.', 'Ödeme tamamlanmadı.') : either('I am checking your payment. Your plan will open in a moment.', 'Ödemene bakıyorum, planın birazdan açılır.'), 7000);
         // Paid, and Stripe had not answered yet: it is asked once more, and the desk opens with what they bought.
         if (!open && paid !== 'hayir') setTimeout(async () => { const r = await tell({ op: 'ben' }); if (!gone && r.ok && r.data.me && r.data.me.plan !== given.plan) location.reload(); }, 8000);
       }
@@ -504,11 +511,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   useEffect(() => {
     if (ready && half && (page === 'sen' || half.slot === 'gun' || half.slot === 'gecmis')) halve(undefined);
   }, [ready, half, page]);
+/** On a desk that speaks English that is written on it, and what was put into English stays beside what it was made from (C186). */
+  const spoke = (data: Profile, demo: boolean): Profile => (tongue() === 'tr' || demo ? data : { ...data, lang: data.lang ?? 'en', ...(learnt() ? { words: learnt() } : {}) });
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
-    const fit = pruned(data), updated = newer(fill(fit.sealed ? { ...fit, sealed: unworded(fit.sealed, new Set(fit.items.map((n) => n.id))) } : fit));
+const fit = pruned(spoke(data, demo)), updated = newer(fill(fit.sealed ? { ...fit, sealed: unworded(fit.sealed, new Set(fit.items.map((n) => n.id))) } : fit));
     try {
-      localStorage.setItem(key + (demo ? 'example' : 'self'), JSON.stringify(updated));
+      localStorage.setItem(key + (demo ? EXAMPLE : 'self'), JSON.stringify(updated));
       if (!demo) {
         personal.current = updated;
         keepAccount(updated);
@@ -517,7 +526,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       if (demo === shown.current) set(updated);
       return true;
     } catch {
-      alertUser('Tarayıcıya kaydedilemedi. Boş alanı kontrol et.');
+      alertUser(either('Could not save to the browser. Check the free space.', 'Tarayıcıya kaydedilemedi. Boş alanı kontrol et.'));
       return false;
     }
   }
@@ -627,7 +636,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     if (n.derived) n.derived = false;
     if (persist(addBatch(p, [n]))) {
       detail(n);
-      alertUser('Hafızaya kaydedildi');
+      alertUser(either('Saved to memory', 'Hafızaya kaydedildi'));
     }
   }
   /** Put right where the desk got it wrong: a name everywhere it stands, a day on the calendar, or the words themselves. */
@@ -645,7 +654,17 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     [telling, setTelling] = useState(false);
   // Read and lived again behind every change; nobody asks for it.
   const heard = useMemo(() => (p.items.some((n) => n.waits && !n.story) ? { ...p, items: p.items.filter((n) => !n.waits || n.story) } : p), [p]);
-  const mind = useAhead(heard, ready, sample);
+const mind = useAhead(heard, ready, sample);
+  // Titles and questions that were written before this desk spoke English are put into it once, behind everything else.
+  useEffect(() => {
+    if (tongue() === 'tr' || !ready || sample || out || !reads()) return; const ctl = new AbortController(), t = setTimeout(() => { const now = personal.current, list = untaught(now); if (list.length) void putInto(list, now.items.filter((n) => n.story).map((n) => n.text).join('\n'), ctl.signal).then((ok) => { if (ok && !ctl.signal.aborted) persist({ ...personal.current }, false); }); }, 2500);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [p.items, p.hinges, ready, sample, out]);
+  /** The language it speaks, chosen in the settings: the whole of it is made again in that one. */
+  async function speak(t: 'en' | 'tr') {
+    if (t === tongue()) return; setLang(t); if (guest) return location.reload();
+    persist({ ...personal.current, lang: t }, false); await settleAccount(); keepTongue(given?.id ?? 'bura', t); turnTo(given?.id ?? 'bura', t, true);
+  }
   // The day there is a listening again, everything that waited for one is read.
   useEffect(() => {
     if (ready && !sample && acct && !out && personal.current.items.some((n) => n.waits)) persist({ ...personal.current, items: personal.current.items.map((n) => (n.waits ? { ...n, waits: undefined, analysis: 'pending' } : n)) }, false);
@@ -655,7 +674,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     // Then the whole map is held against everything that was told, before anything is made of it.
     unsure = useStraight(p, ready && !sample, !!pending || telling, () => personal.current, (now) => persist(now, false)),
     worlds = useHinges(p, ready && !sample, /* The first time nobody waits for the pages: it is read beside them. */ ((!!pending || unsure) && !!p.hinges?.life) || telling, () => personal.current, (now) => persist(now, false)),
-    opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf]),
+    opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf, p.words]),
     begun = useRef(new Map<string, number>());
   // What it holds of the coming months is closed before anybody knows, and opened once it is known.
   useSealed(p, ready && !sample && !telling, () => personal.current, (now) => persist(now, false));
@@ -682,14 +701,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     if (!text) return false;
     // Nothing is left to listen with: it is written down where it belongs, and waits.
     if (out) {
-      const kept = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: 'Geçmişim', src, text: '', at: '' }, text, topic, at),
+      const kept = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: either('My past', 'Geçmişim'), src, text: '', at: '' }, text, topic, at),
         entry: Item = { ...kept, at: new Date(at).toISOString(), analysis: 'failed', waits: true, todo: (old?.read ?? 0) >= READER ? [...(old?.todo ?? []), text] : undefined };
       if (done) before.current = null;
       if (!persist({ ...personal.current, items: [entry, ...personal.current.items.filter((n) => n.id !== entry.id)] }, false)) return false;
       if (done) rememberDiary(entry.id);
       return true;
     }
-    const whole = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: 'Geçmişim', src, text: '', at: '' }, text, topic, at),
+    const whole = added(old ?? { id: 'u-gecmis', kind: 'notes', links: [me], story: true, title: either('My past', 'Geçmişim'), src, text: '', at: '' }, text, topic, at),
       entry: Item = { ...whole, at: new Date(at).toISOString(), links: now?.links ?? whole.links, autoLinks: now?.autoLinks, ties: now?.ties, analysis: undefined, waits: undefined },
       told = readPast(entry.text, new Date(at).getFullYear()),
       had = old ? remembered(before.current, old) : { things: [], ties: [] },
@@ -729,7 +748,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     const text = written(said, personal.current.fixes);
     const entry: Item = {
       id: 'u-' + uid(),
-      title: (src === 'El ile' ? 'Günlük · ' : 'Sesli günlük · ') + new Date().toLocaleDateString('tr-TR'),
+      title: (src === 'El ile' ? either('Diary · ', 'Günlük · ') : either('Voice diary · ', 'Sesli günlük · ')) + new Date().toLocaleDateString(locale()),
       kind: 'journal',
       text,
       src,
@@ -773,7 +792,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
   /** An open end whose day has come and gone. */
   const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 }, lost_ = sample || !may('asks') ? undefined : lost(p, Date.now()), crossed_ = sample || !may('asks') ? undefined : crossed(p, Date.now());
-  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...(lost_ ? [{ ...lost_, at: 0 }] : []), ...(crossed_ ? [{ ...crossed_, at: 0 }] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
+  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...(lost_ ? [{ ...lost_, at: 0 }] : []), ...(crossed_ ? [{ ...crossed_, at: 0 }] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW).map(inOurs),
     // An answer would only wait as well; one that is pressed needs no listening.
     asks = out ? open3.filter((a) => a.id === gone_?.id || a.id === lost_?.id || a.id === crossed_?.id || a.id.startsWith(DOUBT)) : open3,
     later = sample || out || !may('asks') ? undefined : expecting(p);
@@ -790,13 +809,13 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     const due = owed(personal.current, Date.now()), now = Date.now();
     if (!due || due.id !== a.id) return false;
     if (what === '-') {
-      alertUser('Tamam, iki hafta sonra yine sorarım.');
+      alertUser(either('All right, I will ask again in two weeks.', 'Tamam, iki hafta sonra yine sorarım.'));
       return persist(notYet(personal.current, due.hinge, now), false);
     }
     // It is theirs, said with a press: it stands among their days in the same words, and what it changes is read from there.
     const side = what === '1' ? 1 : 0, name = due.pick[side][1], was = ended(personal.current, due.hinge, side, now, heldOf(personal.current, now, due.hinge, side));
-    alertUser('Not ettim, önündeki ayları buna göre yeniden kuruyorum.');
-    return persist(addBatch(was, [{ id: 'u-' + uid(), title: 'Günlük · ' + new Date().toLocaleDateString('tr-TR'), kind: 'journal', text: `${due.text} ${name}.`, src: 'El ile', at: new Date().toISOString(), links: [me], analysis: 'done', read: READER, autoTitle: true }]), false);
+    alertUser(either('Noted. I am making the months ahead again with this in mind.', 'Not ettim, önündeki ayları buna göre yeniden kuruyorum.'));
+    return persist(addBatch(was, [{ id: 'u-' + uid(), title: either('Diary · ', 'Günlük · ') + new Date().toLocaleDateString(locale()), kind: 'journal', text: `${worded(due.text)} ${worded(name)}.`, src: 'El ile', at: new Date().toISOString(), links: [me], analysis: 'done', read: READER, autoTitle: true }]), false);
   }
   /** Asked since the desk was opened: one that is being answered may have left the list by the time the answer is there. */
   const asked = useRef(new Map<string, Ask & { item?: string }>());
@@ -879,7 +898,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           (n) => n.id === last.id || (!!last.external && n.external === last.external && n.src === last.src),
         ) || last,
       );
-    alertUser(new Set(list.map((n) => n.external || n.id)).size + ' kayıt kişisel profiline işlendi');
+    alertUser(new Set(list.map((n) => n.external || n.id)).size + either(' records went into your personal profile', ' kayıt kişisel profiline işlendi'));
   }
   function beep() {
     if (!sound) return;
@@ -934,7 +953,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         <div className="segments">
           {['Tümü', 'Takip', 'Prova'].map((t) => (
             <button className={filter === t ? 'chosen' : ''} key={t} onClick={() => change(t)}>
-              {t}
+              {worded(t)}
             </button>
           ))}
         </div>
@@ -945,16 +964,16 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               <div className="notice" key={a.id}>
                 <div className="nActions">
                   <button
-                    title="1 saat ertele"
+                    title={either('Put off for 1 hour', "1 saat ertele")}
                     onClick={() => {
                       persist({ ...p, snooze: { ...p.snooze, [a.id]: Date.now() + 3600000 } });
-                      alertUser('Bir saat ertelendi');
+                      alertUser(either('Put off for an hour', 'Bir saat ertelendi'));
                     }}
                   >
                     <Clock3 />
                   </button>
                   <button
-                    title="Tamamla"
+                    title={either('Done', "Tamamla")}
                     onClick={() => {
                       persist({ ...p, done: [...p.done, a.id] });
                       beep();
@@ -972,16 +991,16 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 </button>
                 {a.type === 'play' && (
                   <button className="nLink" onClick={() => play(target)}>
-                    Dünyamda aç
+                    {either('Open in my world', 'Dünyamda aç')}
                   </button>
                 )}
               </div>
             );
           })}
-          {!visible.length && <div className="blank">Bekleyen bildirim yok.</div>}
+          {!visible.length && <div className="blank">{either('No notifications waiting.', 'Bekleyen bildirim yok.')}</div>}
           {(p.done.length > 0 || Object.keys(p.snooze).length > 0) && (
             <button className="subtle" onClick={() => persist({ ...p, done: [], snooze: {} })}>
-              Bildirimleri geri getir
+              {either('Bring the notifications back', 'Bildirimleri geri getir')}
             </button>
           )}
         </section>
@@ -1009,20 +1028,20 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     return (
       <div className="inside">
         <div className="flexLine">
-          <small className="warm">{n.id === me ? 'Kişisel profil' : [kinds[shelfOf(n)], broughtBy(n)].filter(Boolean).join(' · ')}</small>
+          <small className="warm">{n.id === me ? either('Personal profile', 'Kişisel profil') : [kinds[shelfOf(n)], worded(broughtBy(n))].filter(Boolean).join(' · ')}</small>
           {n.id !== me && (
-            <button className="end" title="Kaydet" onClick={() => toggleSave(n.id)}>
+            <button className="end" title={either('Save', "Kaydet")} onClick={() => toggleSave(n.id)}>
               <Bookmark fill={p.saved.includes(n.id) ? 'currentColor' : 'none'} />
             </button>
           )}
         </div>
-        <h2>{n.title}</h2>
-        <small>{n.filled ? [timed(n, now), n.who?.join(', ')].filter(Boolean).join(' · ') : n.at && new Date(n.at).toLocaleString('tr-TR')}</small>
-        <p className="wrapText">{n.filled ? '“' + n.text + '”' : n.text}</p>
-        {n.kind === 'plays' && n.choice !== undefined && <div>Prova · {paths[n.choice]}</div>}
-        {n.actualChoice !== undefined && <p>Gerçek seçim · {paths[n.actualChoice] || 'Başka bir yol'}</p>}
-        {n.analysis === 'pending' && <small>Kişiler ve ilişkiler çıkarılıyor…</small>}
-        {n.waits && <small>Saklandı, daha okunmadı. {acct?.plan === 'free' ? 'Pro’ya geçince' : 'Ayın birinde'} okurum.</small>}
+        <h2>{worded(n.title)}</h2>
+        <small>{n.filled ? [timed(n, now), n.who?.join(', ')].filter(Boolean).join(' · ') : n.at && new Date(n.at).toLocaleString(locale())}</small>
+        <p className="wrapText">{n.filled ? '“' + n.text + '”' : worded(n.text)}</p>
+        {n.kind === 'plays' && n.choice !== undefined && <div>{either('Rehearsal · ', 'Prova · ')}{paths[n.choice]}</div>}
+        {n.actualChoice !== undefined && <p>{either('Real choice · ', 'Gerçek seçim · ')}{paths[n.actualChoice] || either('Another way', 'Başka bir yol')}</p>}
+        {n.analysis === 'pending' && <small>{either('Working out people and relations…', 'Kişiler ve ilişkiler çıkarılıyor…')}</small>}
+        {n.waits && <small>{either('Kept, not read yet. ', 'Saklandı, daha okunmadı. ')}{either('I will read it ' + (acct?.plan === 'free' ? 'once you move to Pro.' : 'on the first of the month.'), (acct?.plan === 'free' ? 'Pro’ya geçince' : 'Ayın birinde') + ' okurum.')}</small>}
         {n.analysis === 'failed' && !n.waits && (
           <button
             className="subtle"
@@ -1033,19 +1052,19 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               })
             }
           >
-            Bağlantıları tekrar çıkar
+            {either('Work out the connections again', 'Bağlantıları tekrar çıkar')}
           </button>
         )}
-        {!!n.ties?.length && <small>Anlattıklarından çıkardığım olası bağlantılar</small>}
+        {!!n.ties?.length && <small>{either('Connections I think follow from what you told', 'Anlattıklarından çıkardığım olası bağlantılar')}</small>}
         {n.ties?.map((t, i) => (
           <div className="journalTie" key={t.a + t.b}>
             <strong>
-              {nodes.find((x) => x.id === t.a)?.title} ↔ {nodes.find((x) => x.id === t.b)?.title}
-              {t.as && ' · ' + t.as}
+              {worded(nodes.find((x) => x.id === t.a)?.title ?? '')} ↔ {worded(nodes.find((x) => x.id === t.b)?.title ?? '')}
+              {t.as && ' · ' + worded(t.as)}
             </strong>
-            <small>{t.thought ? 'Kendim çıkardım: ' + t.quote : t.quote}</small>
+            <small>{t.thought ? either('Worked out by myself: ', 'Kendim çıkardım: ') + t.quote : t.quote}</small>
             <button
-              title="Bu bağı kaldır"
+              title={either('Remove this tie', "Bu bağı kaldır")}
               onClick={() =>
                 persist({
                   ...p,
@@ -1061,36 +1080,36 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         ))}
         {firm && at && mate && (
           <section className="firmSays">
-            {'maybe' in mate ? <h3>{firm.name}: {at.name} mı?<small>{placeOf(firm, at)}</small></h3> : <h3>{firm.name}<small>{[at.name !== n.title && at.name, placeOf(firm, at)].filter(Boolean).join(' · ')}</small></h3>}
-            {'one' in mate && (doing(firm, at.id).length ? <Words words={doing(firm, at.id).slice(0, 3)} c={firm} now={now} /> : <p>Şirkete henüz bir şey söylememiş.</p>)}
-            {!sample && <div className="flexLine">{'maybe' in mate && <button className="solid" onClick={() => meanFor(n.id, at.id)}>Evet, o</button>}<button className="subtle" onClick={() => meanFor(n.id, NOT)}>Bu o değil</button></div>}
+            {'maybe' in mate ? <h3>{either(firm.name + ': is it ' + at.name + '?', firm.name + ': ' + at.name + ' mı?')}<small>{placeOf(firm, at)}</small></h3> : <h3>{firm.name}<small>{[at.name !== n.title && at.name, placeOf(firm, at)].filter(Boolean).join(' · ')}</small></h3>}
+            {'one' in mate && (doing(firm, at.id).length ? <Words words={doing(firm, at.id).slice(0, 3)} c={firm} now={now} /> : <p>{either('Has not told the company anything yet.', 'Şirkete henüz bir şey söylememiş.')}</p>)}
+            {!sample && <div className="flexLine">{'maybe' in mate && <button className="solid" onClick={() => meanFor(n.id, at.id)}>{either('Yes, that is them', 'Evet, o')}</button>}<button className="subtle" onClick={() => meanFor(n.id, NOT)}>{either('No, somebody else', 'Bu o değil')}</button></div>}
           </section>
         )}
         {firm && mate && 'some' in mate && (
           <section className="firmSays">
-            <h3>Şirkette hangisi?</h3>
+            <h3>{either('Which one in the company?', 'Şirkette hangisi?')}</h3>
             {mate.some.map((m) => <button className="rowItem" key={m.id} disabled={sample} onClick={() => meanFor(n.id, m.id)}><span><strong>{m.name}</strong><small>{placeOf(firm, m)}</small></span></button>)}
-            {!sample && <button className="subtle" onClick={() => meanFor(n.id, NOT)}>Şirketten değil</button>}
+            {!sample && <button className="subtle" onClick={() => meanFor(n.id, NOT)}>{either('Not from the company', 'Şirketten değil')}</button>}
           </section>
         )}
-        {work && <button className="subtle" onClick={() => tellWork(work)}><Building2 />{team} söyle</button>}
-        {n.result && <p>{n.state === 'olmadi' ? 'Olmadı' : 'Ne oldu'} · “{n.result}”</p>}
+        {work && <button className="subtle" onClick={() => tellWork(work)}><Building2 />{either('Tell ' + team, team + ' söyle')}</button>}
+        {n.result && <p>{n.state === 'olmadi' ? either('It did not happen', 'Olmadı') : either('What happened', 'Ne oldu')} · “{n.result}”</p>}
         <div className="flexLine">
           {canPlay(n) && (
             <button className="solid" onClick={() => play(n)}>
               <Gamepad2 />
-              Dünyamda aç
+              {either('Open in my world', 'Dünyamda aç')}
             </button>
           )}
           <button className="subtle" onClick={() => (n.id === me ? open('profile') : start('edit'))}>
-            Düzelt
+            {either('Correct', 'Düzelt')}
           </button>
         </div>
-        <h3>Bağlantılar · {linked.length}</h3>
+        <h3>{either('Connections · ', 'Bağlantılar · ')}{linked.length}</h3>
         {linked.map((i) => (
           <Row key={i.id} n={i} as={ties.get(tieKey(n.id, i.id))} why={why.get(tieKey(n.id, i.id))} onClick={() => detail(i)} />
         ))}
-        {told.length > 0 && <h3>Nerede söyledin · {told.length}</h3>}
+        {told.length > 0 && <h3>{either('Where you said it · ', 'Nerede söyledin · ')}{told.length}</h3>}
         {told.map((i) => (
           <Row key={i.id} n={i} onClick={() => detail(i)} />
         ))}
@@ -1102,7 +1121,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     // Going out empties this browser: what has not reached the account would be gone with it.
     if (!closed && !(await settleAccount()) && !unsent) {
       warn(true);
-      return alertUser('Son yazdıkların hesabına gitmedi, çıkarsan silinir. Yine de çıkmak için bir daha bas.', 9000);
+      return alertUser(either('The last things you wrote have not reached your account. If you sign out, they are deleted. Press again to sign out anyway.', 'Son yazdıkların hesabına gitmedi, çıkarsan silinir. Yine de çıkmak için bir daha bas.'), 9000);
     }
     await tell({ op: 'cik' });
     forget();
@@ -1124,6 +1143,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         }}
         name={p.name}
         rename={(name) => persist({ ...p, name })}
+speak={(t) => void speak(t)}
         exportAll={() => {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
@@ -1275,7 +1295,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             }}
             deaf={(id: string) => {
               persist({ ...p, deaf: { ...p.deaf, ['uc.' + id]: Date.now() } });
-              alertUser('Kaldırdım. Dünyalarından da çıktı.');
+              alertUser(either('Removed. It is gone from your worlds too.', 'Kaldırdım. Dünyalarından da çıktı.'));
             }}
             more={() => (may('roads') ? showNumbers(true) : plans())}
             dear={!may('roads')}
@@ -1305,7 +1325,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           }}
           save={(i: Item) => {
             const ok = persist(addBatch(p, [i]));
-            if (ok) alertUser('Oyun geçmişine eklendi');
+            if (ok) alertUser(either('Added to the game history', 'Oyun geçmişine eklendi'));
             return ok;
           }}
         />
@@ -1364,7 +1384,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           items={personal.current.items}
           save={importItems}
           drop={() => {
-            if (persist(withoutCalendar(personal.current, Date.now()))) alertUser('Takvimden gelen her şey ve ondan çıkardıklarım silindi.');
+            if (persist(withoutCalendar(personal.current, Date.now()))) alertUser(either('Everything from your calendar, and what I worked out from it, is deleted.', 'Takvimden gelen her şey ve ondan çıkardıklarım silindi.'));
           }}
           sample={sample}
           upgrade={may('apps') ? undefined : plans}
@@ -1374,7 +1394,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     if (page === 'inbox')
       return (
         <div className="sheet">
-          <h1>Gelen kutusu</h1>
+          <h1>{either('Inbox', 'Gelen kutusu')}</h1>
           {activity(true)}
         </div>
       );
@@ -1405,10 +1425,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         ))}
         {!rows.length && (
           <p>
-            Henüz kayıt yok.{' '}
+            {either('No records yet.', 'Henüz kayıt yok.')}{' '}
             {page === 'saved'
-              ? 'Bir kaydı açıp sağ üstteki yer imine bas.'
-              : 'Anlattıkça buraya ben yazarım.'}
+              ? either('Open a record and press the bookmark at the top right.', 'Bir kaydı açıp sağ üstteki yer imine bas.')
+              : either('I write here as you tell me things.', 'Anlattıkça buraya ben yazarım.')}
           </p>
         )}
       </div>
@@ -1422,12 +1442,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     <div
       className={'forenodDesk' + (compact ? ' compact' : '') + (ready ? ' hydrated' : '')}
       ref={el}
-      lang="tr"
+lang={tongue()}
     >
       <div className="deskBody">
         {compact && (left || rightOpen) && (
           <button
-            aria-label="Paneli kapat"
+            aria-label={either('Close the panel', "Paneli kapat")}
             className="shade"
             onClick={() => {
               leftOpen(false);
@@ -1436,7 +1456,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           />
         )}
         <nav className="rail">
-          <button title="Forenod’a sor" onClick={() => panel('ask')}>
+          <button title={either('Ask Forenod', "Forenod’a sor")} onClick={() => panel('ask')}>
             <MessageSquareText />
           </button>
           {(['graph', 'sen', 'game', ...(office ? ['sirket'] : []), 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
@@ -1450,18 +1470,18 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             </button>
           ))}
           <div className="spacer" />
-          <button title="Bildirimler" onClick={() => panel('notices')}>
+          <button title={either('Notifications', "Bildirimler")} onClick={() => panel('notices')}>
             <Bell />
             {currentAlerts > 0 && <em>{currentAlerts}</em>}
           </button>
-          <button title="Kaynakları yönet" onClick={() => open('sources')}>
+          <button title={either('Manage sources', "Kaynakları yönet")} onClick={() => open('sources')}>
             <RefreshCw />
           </button>
           <button
-            title={sound ? 'Sesi kapat' : 'Sesi aç'}
+            title={sound ? either('Turn sound off', 'Sesi kapat') : either('Turn sound on', 'Sesi aç')}
             onClick={() => {
               volume(!sound);
-              alertUser(sound ? 'Ses kapalı' : 'Bildirim sesi açık');
+              alertUser(sound ? either('Sound off', 'Ses kapalı') : either('Notification sound on', 'Bildirim sesi açık'));
             }}
           >
             {sound ? <Volume2 /> : <VolumeX />}
@@ -1476,27 +1496,27 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                 Forenod
               </a>
               <i />
-              <Whose name={sample ? 'Örnek profil' : p.name} me={acct} sample={sample} guest={guest} settings={() => open('profile')} leave={() => void leave()} />
+              <Whose name={sample ? either('Example profile', 'Örnek profil') : p.name} me={acct} sample={sample} guest={guest} settings={() => open('profile')} leave={() => void leave()} />
             </div>
             <button className="searchBox" onClick={() => start('search')}>
               <Search />
-              Ara
+              {either('Search', 'Ara')}
               <span>
-                <Command /> K
+                <Command />{either(' K', ' K')}
               </span>
             </button>
             <div className="folderBar">
-              <button title="Tüm kayıtlar" onClick={() => open('all')}>
+              <button title={either('All records', "Tüm kayıtlar")} onClick={() => open('all')}>
                 <Folder />
               </button>
               <div className="spacer" />
               <button
-                title="Grupları aç veya kapat"
+                title={either('Open or close the groups', "Grupları aç veya kapat")}
                 onClick={() => fold(collapsed.length ? [] : groups.map((x) => x[0]))}
               >
                 <ChevronsUpDown />
               </button>
-              <button title="Menüyü gizle" onClick={() => leftOpen(false)}>
+              <button title={either('Hide the menu', "Menüyü gizle")} onClick={() => leftOpen(false)}>
                 <PanelLeft />
               </button>
             </div>
@@ -1506,10 +1526,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               {nav('game')}
               {office && nav('sirket')}
               {nav('inbox', true)}
-              <a className="navItem" href="/dashboard/life">
+{/* The film is made of a diary in Turkish. */}
+              {tongue() === 'tr' && <a className="navItem" href="/dashboard/life">
                 <Film />
-                <span>Bir hayat, beş yıl</span>
-              </a>
+                <span>{either('One life, five years', 'Bir hayat, beş yıl')}</span>
+              </a>}
               {groups.map(([label, ids]) => (
                 <section key={label}>
                   <button
@@ -1535,7 +1556,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   onClick={() => open('sources')}
                 >
                   <Link2 />
-                  <span>Kaynaklar</span>
+                  <span>{either('Sources', 'Kaynaklar')}</span>
                 </button>
                 <button
                   className={'navItem ' + (page === 'sources' && source === 'LinkedIn' ? 'current' : '')}
@@ -1558,7 +1579,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             {!left && (
               <button
                 className="soloTab"
-                title="Menüyü aç"
+                title={either('Open the menu', "Menüyü aç")}
                 onClick={() => {
                   leftOpen(true);
                   if (compact) expand(false);
@@ -1577,28 +1598,28 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   <button
                     className="closeTab"
                     onClick={() => closeTab(id)}
-                    title={labels[id] + ' sekmesini kapat'}
+                    title={either('Close ' + labels[id], labels[id] + ' sekmesini kapat')}
                   >
                     <X />
                   </button>
                 </div>
               ))}
             </div>
-            <button className="soloTab" title="Sekme aç" onClick={() => start('tabs')}>
+            <button className="soloTab" title={either('Open a tab', "Sekme aç")} onClick={() => start('tabs')}>
               <Plus />
             </button>
             {!rightOpen && (
-              <button className="soloTab end" title="Sağ paneli aç" onClick={() => panel('now')}>
+              <button className="soloTab end" title={either('Open the right panel', "Sağ paneli aç")} onClick={() => panel('now')}>
                 <PanelRight />
               </button>
             )}
           </div>
           <div className="crumb">
             <div>
-              <button title="Geri" onClick={back} disabled={!past.length}>
+              <button title={either('Back', "Geri")} onClick={back} disabled={!past.length}>
                 <ArrowLeft />
               </button>
-              <button title="İleri" onClick={forward} disabled={!future.length}>
+              <button title={either('Forward', "İleri")} onClick={forward} disabled={!future.length}>
                 <ArrowRight />
               </button>
             </div>
@@ -1608,10 +1629,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               {labels[page]}
             </span>
             <div>
-              <button title="Kaydedilenler" onClick={() => panel('saved')}>
+              <button title={either('Saved', "Kaydedilenler")} onClick={() => panel('saved')}>
                 <Bookmark />
               </button>
-              <button title="Sağ panel" onClick={() => (rightOpen ? expand(false) : panel(side))}>
+              <button title={either('Right panel', "Sağ panel")} onClick={() => (rightOpen ? expand(false) : panel(side))}>
                 <PanelRight />
               </button>
             </div>
@@ -1625,12 +1646,12 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             )}
             {compact && page === 'graph' && !gone_ && mind.ahead?.state.line && !rightOpen && !left && (
               <button className="nowStrip" onClick={() => panel('now')}>
-                <b>{wall ? (wall.plan === 'free' ? 'Ücretsiz anlatışların bitti.' : 'Bu ayki kredin bitti.') : mind.ahead.state.line}</b>
+                <b>{wall ? (wall.plan === 'free' ? either('Your free tellings are used up.', 'Ücretsiz anlatışların bitti.') : either('This month’s credit is used up.', 'Bu ayki kredin bitti.')) : mind.ahead.state.line}</b>
                 <span>
                   {wall
                     ? wall.waits
-                      ? wall.waits + ' anlattığın okunmayı bekliyor.'
-                      : 'Yazdıkların saklanır.'
+                      ? wall.waits + either(wall.waits === 1 ? ' telling is waiting to be read.' : ' tellings are waiting to be read.', ' anlattığın okunmayı bekliyor.')
+                      : either('What you write is kept.', 'Yazdıkların saklanır.')
                     : news[0]
                     ? news[0].source.entity.name + ': ' + heading(news[0])
                     : rules[0]?.lines[0].turn
@@ -1649,7 +1670,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
             {page === 'graph' && pending?.story && recentDiary !== pending.id && (
               <small className="readingNow" role="status">
                 <LoaderCircle className="spinner" />
-                Anlattığını baştan sona okuyorum. Harita birazdan düzelecek.
+                {either('Reading what you told from start to end. The map will be put right in a moment.', 'Anlattığını baştan sona okuyorum. Harita birazdan düzelecek.')}
               </small>
             )}
           </div>
@@ -1684,7 +1705,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
               work={(() => {
                 const n = sample || !firm ? undefined : items.find((x) => x.id === recentDiary && x.kind === 'journal'),
                   text = n && forWork(firm, own, n.text);
-                return text ? { label: team + ' söyle', go: () => tellWork(text) } : undefined;
+                return text ? { label: either('Tell ' + team, team + ' söyle'), go: () => tellWork(text) } : undefined;
               })()}
               visible={!modal && page !== 'sen' && page !== 'sirket' && !(compact && (left || rightOpen))}
               card={() => open('sen')}
@@ -1704,11 +1725,11 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   {id === 'notices' && !!currentAlerts && <i />}
                 </button>
               ))}
-              <button title="Kaynaklar" onClick={() => open('sources')}>
+              <button title={either('Sources', "Kaynaklar")} onClick={() => open('sources')}>
                 <Link2 />
               </button>
               <div className="spacer" />
-              <button title="Sağ paneli gizle" onClick={() => expand(false)}>
+              <button title={either('Hide the right panel', "Sağ paneli gizle")} onClick={() => expand(false)}>
                 <PanelRight />
               </button>
             </div>
@@ -1721,7 +1742,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                 >
                   <ArrowLeft />
-                  Kayıt ayrıntısı
+                  {either('Record details', 'Kayıt ayrıntısı')}
                 </button>
               ) : (
                 right.find((r) => r[0] === side)?.[1]
@@ -1735,7 +1756,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   where={where_}
                   hush={(ids) => {
                     persist({ ...p, deaf: { ...p.deaf, ...Object.fromEntries(ids.map((i) => [i, Date.now()])) } });
-                    alertUser('Kaldırdım. Yeni bir şey değişirse tekrar söylerim.');
+                    alertUser(either('Removed. If something new changes, I will say so again.', 'Kaldırdım. Yeni bir şey değişirse tekrar söylerim.'));
                   }}
                   hang={hours[0]}
                   going={going}
@@ -1777,7 +1798,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   }}
                   deaf={(w) => {
                     persist({ ...p, deaf: { ...p.deaf, [w]: Date.now() } });
-                    alertUser(w.startsWith('uc.') ? 'Kaldırdım. Dünyalarından da çıktı.' : w.startsWith('soru.') ? 'Tamam, bunu sormam.' : w.startsWith('oneri.') ? 'Öneriyi kaldırdım.' : w.startsWith('karar.') || w.startsWith('tasin.') ? 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.' : w.startsWith('olay.') ? 'Kaldırdım. Yeniden değişirse söylerim.' : 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.');
+                    alertUser(w.startsWith('uc.') ? either('Removed. It is gone from your worlds too.', 'Kaldırdım. Dünyalarından da çıktı.') : w.startsWith('soru.') ? either('All right, I will not ask this.', 'Tamam, bunu sormam.') : w.startsWith('oneri.') ? either('I removed the suggestion.', 'Öneriyi kaldırdım.') : w.startsWith('karar.') || w.startsWith('tasin.') ? either('Removed. If you tell me something new, I will look again.', 'Kaldırdım. Yeni bir şey anlatırsan tekrar bakarım.') : w.startsWith('olay.') ? either('Removed. If it changes again, I will say so.', 'Kaldırdım. Yeniden değişirse söylerim.') : either('All right, you are not thinking of this. If you write of it again, I will look again.', 'Tamam, bunu düşünmüyorsun. Yeniden yazarsan tekrar bakarım.'));
                   }}
                 />
               </div>
@@ -1794,7 +1815,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     {(side === 'saved' ? byPage('saved') : items.slice(0, 20)).map((n) => (
                       <Row key={n.id} n={n} onClick={() => detail(n)} />
                     ))}
-                    {side === 'saved' && !p.saved.length && <p>Bir kaydı yer imi düğmesiyle buraya ekle.</p>}
+                    {side === 'saved' && !p.saved.length && <p>{either('Add a record here with the bookmark button.', 'Bir kaydı yer imi düğmesiyle buraya ekle.')}</p>}
                   </div>
                 )}
               </div>
@@ -1806,14 +1827,14 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
         {ring && compact && <Limit me={ring} plans={plans} wide />}
         <button onClick={() => (trouble === 'giris' ? location.assign('/start?in') : open('profile'))}>
           <i className={trouble && !sample ? 'off' : ''} />
-          {sample ? 'Örnek veriler' : ready && nearby() ? 'Bu bilgisayar' : trouble === 'giris' ? 'Oturumun kapanmış, yeniden gir' : trouble === 'buyuk' ? 'Hesabın doldu, kayıt bu tarayıcıda' : trouble ? 'Bağlantı yok, bu tarayıcıda duruyor' : acct ? 'Hesabında' : 'Bu tarayıcı'}
+          {sample ? either('Example data', 'Örnek veriler') : ready && nearby() ? either('This computer', 'Bu bilgisayar') : trouble === 'giris' ? either('You are signed out, sign in again', 'Oturumun kapanmış, yeniden gir') : trouble === 'buyuk' ? either('Your account is full, the record is in this browser', 'Hesabın doldu, kayıt bu tarayıcıda') : trouble ? either('No connection, kept in this browser', 'Bağlantı yok, bu tarayıcıda duruyor') : acct ? either('In your account', 'Hesabında') : either('This browser', 'Bu tarayıcı')}
           {p.updated
-            ? ' · ' + new Date(p.updated).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            ? ' · ' + new Date(p.updated).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
             : ''}
         </button>
         <div className="spacer" />
-        <span>{fmt(drawn.length + 1)} düğüm</span>
-        <span>{fmt(connections)} bağlantı</span>
+        <span>{fmt(drawn.length + 1)}{either(drawn.length ? ' dots' : ' dot', ' düğüm')}</span>
+        <span>{fmt(connections)}{either(connections === 1 ? ' tie' : ' ties', ' bağlantı')}</span>
       </footer>
       {modal && (
         <div
@@ -1823,7 +1844,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
           }}
         >
           <div className="pop modal" role="dialog" aria-modal="true">
-            <button title="Kapat" className="cross" onClick={() => dialog('')}>
+            <button title={either('Close', "Kapat")} className="cross" onClick={() => dialog('')}>
               <X />
             </button>
             {modal === 'edit' && active && <Fix base={active} save={(to) => fix(active, to)} remove={() => dialog('remove')} cancel={() => dialog('')} />}
@@ -1833,44 +1854,42 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   {modal === 'remove'
                     ? active?.title
                     : sample
-                      ? 'Örnek profili sıfırla'
-                      : 'Kişisel hafızayı sil'}
+                      ? either('Reset the example profile', 'Örnek profili sıfırla')
+                      : either('Delete the personal memory', 'Kişisel hafızayı sil')}
                 </h2>
                 <p>
                   {modal === 'remove'
-                    ? 'Kayıt ve haritadaki bağlantıları silinecek.'
-                    : 'Bu profilde eklediğin tüm kayıtlar ve oyun provaları ' +
-                      (sample ? 'bu tarayıcıdan' : nearby() ? 'bu tarayıcıdan ve bu bilgisayardaki hesap dosyandan' : acct ? 'hesabından' : 'bu tarayıcıdan') +
-                      ' silinecek.'}
+                    ? either('The record and its links on the map will be deleted.', 'Kayıt ve haritadaki bağlantıları silinecek.')
+                    : either('Everything you added to this profile, rehearsals in the game included, will be deleted from ' + (sample ? 'this browser' : nearby() ? 'this browser and your account file on this computer' : acct ? 'your account' : 'this browser') + '.', 'Bu profilde eklediğin tüm kayıtlar ve oyun provaları ' + (sample ? 'bu tarayıcıdan' : nearby() ? 'bu tarayıcıdan ve bu bilgisayardaki hesap dosyandan' : acct ? 'hesabından' : 'bu tarayıcıdan') + ' silinecek.')}
                 </p>
                 <button className="subtle" onClick={() => dialog('')}>
-                  Vazgeç
+                  {either('Cancel', 'Vazgeç')}
                 </button>{' '}
                 <button
                   className="solid"
                   onClick={() => {
                     if (modal === 'remove' && active) remove(active);
                     else {
-                      localStorage.removeItem(key + (sample ? 'example' : 'self'));
+                      localStorage.removeItem(key + (sample ? EXAMPLE : 'self'));
                       if (!sample) {
                         measure({ sleep: undefined, place: undefined });
-                        persist({ ...empty(p.name), wiped: Date.now() }, false);
+                        persist({ ...empty(p.name), ...(p.lang ? { lang: p.lang } : {}), wiped: Date.now() }, false);
                       }
                       switchTo(sample);
                     }
                   }}
                 >
-                  Sil
+                  {either('Delete', 'Sil')}
                 </button>
               </>
             )}
             {(modal === 'tabs' || modal === 'search') && (
               <>
-                <h2>{modal === 'search' ? 'Hafızada ara' : 'Sekme aç'}</h2>
+                <h2>{modal === 'search' ? either('Search the memory', 'Hafızada ara') : either('Open a tab', 'Sekme aç')}</h2>
                 <input
                   autoFocus
                   value={query}
-                  placeholder="Ad veya konu…"
+                  placeholder={either('Name or topic…', "Ad veya konu…")}
                   onChange={(e) => search(e.target.value)}
                 />
                 {modal === 'search' &&
@@ -1893,7 +1912,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                     </button>
                   ))}
                 {!matches.length && !tabList.some((id) => lower(labels[id]).includes(lower(query))) && (
-                  <p>Sonuç bulunamadı.</p>
+                  <p>{either('Nothing found.', 'Sonuç bulunamadı.')}</p>
                 )}
               </>
             )}

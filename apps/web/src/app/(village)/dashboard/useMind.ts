@@ -5,6 +5,7 @@ import { landingConsent, CONSENT_KEY } from '@/game/world/measure';
 import { seat } from '@/lib/ten/seat';
 import { axes, questions, type Forecast, type Signals } from './forecast';
 import type { Profile, Item } from './memory';
+import { spoken } from './tongue';
 
 export type Mind = Forecast & { connection: 'demo' | 'live' | 'saved' | 'empty' | 'off' };
 function permitted() {
@@ -67,7 +68,7 @@ export function useMind(profile: Profile, scene: Item | undefined, sample: boole
         });
     const worker = new Worker(new URL('./policy.worker.ts', import.meta.url), {
       type: 'module',
-      name: 'forenod-policy',
+name: spoken('forenod-policy'),
     });
     const timer = window.setTimeout(() => {
       worker.terminate();

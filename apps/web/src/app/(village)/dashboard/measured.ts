@@ -7,6 +7,7 @@
  * two weeks; it moves no chance (that would first have to be shown on thirty people, forward in time). Hours at work and the way there are only used where nobody told of
  * them, and only as hours of a week. No mood is read out of either.
  */
+import { either } from './tongue';
 const DAY = 864e5;
 
 export type Sleep = { at: number; /** The last ninety nights, hours each; null where nothing was measured. The newest is last. */ nights: (number | null)[] };
@@ -59,7 +60,7 @@ export async function sleepFrom(file: File, now: number, tell?: (part: number) =
     box.register(UnzipInflate); feed = (b, end) => box.push(b, end);
   }
   for (;;) { const { value, done } = await stream.read(); if (done) { feed(new Uint8Array(0), true); break; } feed(value, false); if (wrong) throw wrong; gone += value.length; tell?.(gone / file.size); }
-  if (!found) throw Error('Arşivde sağlık kaydı yok. Telefonun verdiği ZIP dosyasını olduğu gibi seç.'); return nights.done();
+  if (!found) throw Error(either('There is no health record in the archive. Choose the ZIP file just as the phone gave it.', 'Arşivde sağlık kaydı yok. Telefonun verdiği ZIP dosyasını olduğu gibi seç.')); return nights.done();
 }
 
 // ── where the week goes ───────────────────────────────────────────────────────────────

@@ -9,6 +9,8 @@ import { bits, clean, names, type Bit } from './hear';
 import { lower, type Item, type Profile } from './memory';
 import { inTurkish, shareOf } from './english';
 import { when } from './when';
+import { either, locale } from './tongue';
+import { worded } from './words';
 
 /** What a page can say of a choice. `want` is what the hours would go to, `back` that somebody cannot do what they had taken on, `did` that the teller has done some of it, `off` that it is called off. */
 export type Part = 'capacity' | 'need' | 'taken' | 'travel' | 'want' | 'back' | 'done' | 'did' | 'off' | 'fix';
@@ -216,27 +218,27 @@ export function choices(p: Profile, at: number): Choice[] {
   }).reverse();
 }
 /** An amount of time as it is said: "1 saat", "20 dakika", "1 saat 20 dakika". */
-export const spell = (min: number): string => [Math.floor(min / 60) && Math.floor(min / 60) + ' saat', (min % 60 || !min) && (min % 60) + ' dakika'].filter(Boolean).join(' ');
+const inTurkishWords = (min: number): string => [Math.floor(min / 60) && Math.floor(min / 60) + ' saat', (min % 60 || !min) && (min % 60) + ' dakika'].filter(Boolean).join(' '), inEnglishWords = (min: number): string => { const h = Math.floor(min / 60), m = min % 60; return [h && h + (h === 1 ? ' hour' : ' hours'), (m || !min) && m + (m === 1 ? ' minute' : ' minutes')].filter(Boolean).join(' '); }; export const spell = (min: number): string => either(inEnglishWords(min), inTurkishWords(min));
 /** What becomes of the work where that much goes to it, said. */
-export const ends = (w: Window, min: number): string => { const g = gap(w, min); return g ? spell(g) + ' eksik kalır' : 'İş yetişir'; };
+export const ends = (w: Window, min: number): string => { const g = gap(w, min); return either(g ? spell(g) + ' short' : 'The work gets done', g ? spell(g) + ' eksik kalır' : 'İş yetişir'); };
 /** Somebody who is called by what they are to them, and not by a name: nothing stands between the word and its ending. */
 const KIN = /^(kız|oğl|anne|baba|abi|ağabey|abla|kardeş|eş|karı|koca|dede|nine|babaanne|anneanne|teyze|hala|amca|dayı|arkadaş|sevgili|kuzen|yeğen|patron|hoca|müdür|komşu)\p{L}*(?:m|mız|miz|muz|müz)$/iu, joined = (n: string, s: string) => (/^\p{Lu}/u.test(n) && !KIN.test(n) ? s : s.replace('’', ''));
 /** "Nevra’yla", "kızımla". */
 export const withWhom = (n: string) => joined(n, along(n));
 /** "Nevra’ya", "kızıma". */
 export const toWhom = (n: string) => joined(n, toward(n));
-export const upper = (s: string) => (s ? s[0].toLocaleUpperCase('tr-TR') + s.slice(1) : s);
-export const dayOf = (c: Pick<Choice, 'day'>) => (c.day !== undefined ? upper(new Date(c.day).toLocaleDateString('tr-TR', { weekday: 'long' })) : '');
+export const upper = (s: string) => (s ? s[0].toLocaleUpperCase(locale()) + s.slice(1) : s);
+export const dayOf = (c: Pick<Choice, 'day'>) => (c.day !== undefined ? upper(new Date(c.day).toLocaleDateString(locale(), { weekday: 'long' })) : '');
 /** A way, named by what goes to it. */
-export const wayName = (c: Pick<Choice, 'who'> & { facts?: Fact[] }, min: number) => (!min ? 'Yalnız iş' : (c.who[0] ? upper(withWhom(c.who[0])) : wished(c.facts)) + ' ' + spell(min));
+export const wayName = (c: Pick<Choice, 'who'> & { facts?: Fact[] }, min: number) => either(!min ? 'Only the work' : spell(min) + (c.who[0] ? ' with ' + worded(c.who[0]) : ' for that'), !min ? 'Yalnız iş' : (c.who[0] ? upper(withWhom(c.who[0])) : wished(c.facts)) + ' ' + spell(min));
 /** "Dinlenmeye", "Konsere gitmeye": what the hours go to where nobody is in it. */
 const wished = (f: Fact[] = []) => { const m = /((?:[\p{L}’']+ )?\p{L}{2,}m[ae])k(?!\p{L})/u.exec(f.find((x) => x.part === 'want')?.quote ?? ''); return m ? upper(m[1]) + (m[1].endsWith('a') ? 'ya' : 'ye') : 'Ona'; };
 /** What it comes to, in a line. */
-export const verdict = (c: Choice): string => { const fits = most(c.now), at = c.want && fits >= c.want ? c.want : fits; return at >= 15 ? wayName(c, at) + ' sığıyor.' : 'İkisi birden sığmıyor.'; };
+export const verdict = (c: Choice): string => { const fits = most(c.now), at = c.want && fits >= c.want ? c.want : fits; return either(at >= 15 ? wayName(c, at) + ' fits in.' : 'The two do not both fit.', at >= 15 ? wayName(c, at) + ' sığıyor.' : 'İkisi birden sığmıyor.'); };
 /** What a page added, in the page's own words. */
 export const news = (f: Fact[]) => f.map((x) => '“' + (x.quote.length > 90 ? x.quote.slice(0, 88).replace(/\s\S*$/, '') + '…' : x.quote.replace(/[.]$/, '')) + '”').filter((x, i, l) => l.indexOf(x) === i);
 /** The choice that stands there, in a line, for whoever reads the next page. */
 export function standingAs(c: Choice | undefined): string {
   if (!c || c.over) return ''; const need = c.facts.filter((f) => f.part === 'need');
-  return [c.day !== undefined ? new Date(c.day).toLocaleDateString('tr-TR', { weekday: 'long' }) : '', `boş ${spell(c.now.capacity)}`, ...need.map((f) => `iş ${f.what ?? ''} ${spell(f.min)}`.replace(/\s+/g, ' ')), ...(c.who.length ? [`isteyen ${c.who[0]}`] : []), ...c.facts.filter((f) => f.part === 'taken').map((f) => `üstlenen ${f.who} ${spell(f.min)}`), ...(c.now.travel !== undefined ? [`yol ${spell(c.now.travel)}`] : [])].filter(Boolean).join('; ');
+  return [c.day !== undefined ? new Date(c.day).toLocaleDateString('tr-TR', { weekday: 'long' }) : '', `boş ${inTurkishWords(c.now.capacity)}`, ...need.map((f) => `iş ${f.what ?? ''} ${inTurkishWords(f.min)}`.replace(/\s+/g, ' ')), ...(c.who.length ? [`isteyen ${c.who[0]}`] : []), ...c.facts.filter((f) => f.part === 'taken').map((f) => `üstlenen ${f.who} ${inTurkishWords(f.min)}`), ...(c.now.travel !== undefined ? [`yol ${inTurkishWords(c.now.travel)}`] : [])].filter(Boolean).join('; ');
 }

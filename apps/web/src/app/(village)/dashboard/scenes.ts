@@ -11,6 +11,7 @@ import { air, moment, townOf, type Air } from './climate';
 import { happen } from './happenings';
 import { beatAt, DAY, SOON, type Beat, type World } from './lived';
 import { palOf, type Plan } from './worlds';
+import { either } from './tongue';
 
 /** Who somebody is: `me`, `p0` one of theirs, `c0` a child, `u0` anybody. */
 export type Actor = { who: string; at: V; /** The way they face, 0 east and a quarter turn north. */ to: number; act: Pose['activity']; go?: number; talk?: number; wave?: number; seat?: number; task?: Pose['task']; load?: Pose['load']; /** Metres they stand above the ground. */ on?: number; tag?: boolean };
@@ -22,7 +23,7 @@ export type Shot = { id: string; land: 0 | 1; cut: string; build: Build[]; cast:
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x)), smooth = (x: number) => { const v = clamp(x); return v * v * (3 - 2 * v); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const WALK = 1.45;
-export const SIGNS: Record<Spot, string> = { ev: 'Ev', is: 'İş', yeni: 'Yeni iş', kampus: 'Okul', dukkan: 'Kendi işin', kafe: 'Arkadaşların', iskele: 'Gitmek', sahne: 'Sahne' };
+export const SIGNS: Record<Spot, string> = { ev: either('Home', 'Ev'), is: either('Work', 'İş'), yeni: either('New job', 'Yeni iş'), kampus: either('School', 'Okul'), dukkan: either('Your business', 'Kendi işin'), kafe: either('Your friends', 'Arkadaşların'), iskele: either('Leaving', 'Gitmek'), sahne: either('The stage', 'Sahne') };
 /** The house grows with what is earned, against today. */
 export const homeOf = (pay: number) => (pay < 0.9 ? 'ev0' : pay < 1.9 ? 'ev1' : 'ev2');
 const spotOf = (land: Land, s: Spot): Site => (s === 'iskele' ? { ...land.leave().in, key: 'iskele', facing: land.leave().facing + Math.PI, depthM: 0, widthM: 2, door: 0 } : land.site(s));
@@ -56,7 +57,7 @@ export function shot(w: World, t: number, lands: [Land, Land | null], plan: Plan
 /** The hour it is told in: what is said to be in the morning is, and an evening is an evening. */
 type Hour = 8 | 12 | 16 | 18;
 const LIGHT: Record<Hour, number> = { 8: 0.32, 12: 0.47, 16: 0.64, 18: 0.73 };
-function hourOf(b: Beat): Hour { const t = b.text?.toLocaleLowerCase('tr-TR') ?? ''; return b.k === 'sabah' || /sabah/.test(t) ? 8 : b.k === 'aksam' || /akşam|gece/.test(t) ? 18 : (b.k === 'satir' || b.k === 'olay') && (b.at === 'ev' || b.at === 'kafe') ? 16 : 12; }
+function hourOf(b: Beat): Hour { const t = b.text?.toLocaleLowerCase('tr-TR') ?? ''; return b.k === 'sabah' || /sabah|morning/.test(t) ? 8 : b.k === 'aksam' || /akşam|gece|evening|night/.test(t) ? 18 : (b.k === 'satir' || b.k === 'olay') && (b.at === 'ev' || b.at === 'kafe') ? 16 : 12; }
 /** What that week of the year is like in their city; nothing where the city is not one we know. */
 const skies = new Map<string, Air | null>();
 function skyOf(city: string, d: Date, hour: Hour): Air | null { const day = Math.min(28, 1 + 7 * Math.floor(d.getDate() / 7)), k = city + d.getFullYear() + '.' + d.getMonth() + '.' + day + '.' + hour, had = skies.get(k); if (had !== undefined) return had; const t = city ? townOf(city) : undefined, a = t ? air(t, moment(t.zone, d.getFullYear(), d.getMonth() + 1, day, hour)) : null; if (skies.size > 900) skies.clear(); skies.set(k, a); return a; }

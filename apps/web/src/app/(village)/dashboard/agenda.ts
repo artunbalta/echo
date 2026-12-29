@@ -9,6 +9,8 @@ import { me, nextOf, shelfOf, respelled, written, type Item, type Kind, type Pro
 import { past } from './past';
 import { promises } from './seal';
 import { saidDay, when, whenIn } from './when';
+import { inEnglish } from './toldIn';
+import { either, locale } from './tongue';
 
 /** `proje` is what they are at work on for weeks, whether it has a name or not: a thesis, a book, the flat being done up (C177). */
 export type Sort = 'gorusme' | 'takvim' | 'hedef' | 'karar' | 'fikir' | 'proje';
@@ -109,7 +111,7 @@ export function fill(p: Profile): Profile {
 export type Open = { ids: string[]; about: string; at?: number; clock?: true; /** Somebody else is in it. */ with?: true };
 export function waiting(p: Profile, entry: Item): (Open & { line: string })[] {
   const at = time(entry), before = fill({ ...p, items: p.items.filter((n) => n.id !== entry.id && (n.kind === 'people' || time(n) < at)) }), rows = before.items.filter((n) => n.filled && !n.over && (n.state === 'olacak' || n.kind === 'decisions') && (!n.day || (time(n) > at - 45 * DAY && time(n) < at + 90 * DAY))).sort((a, b) => Math.abs(time(a) - at) - Math.abs(time(b) - at)).slice(0, 24);
-  const on = (n: Item) => (n.day ? new Date(n.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (n.clock ? new Date(n.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(/^/, ' ') : '') : n.loose ?? ''), out = rows.map((n): Open & { line: string; quote: string } => ({ ids: [n.id], about: n.title, ...(n.day ? { at: time(n), ...(n.clock ? { clock: true as const } : {}) } : {}), ...(shared(n) ? { with: true as const } : {}), line: [SORT[n.kind], n.title, on(n), n.who?.join(', ')].filter(Boolean).join(' | '), quote: clean(n.text) }));
+  const on = (n: Item) => (n.day ? new Date(n.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (n.clock ? new Date(n.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(/^/, ' ') : '') : n.loose ?? ''), out = rows.map((n): Open & { line: string; quote: string } => ({ ids: [n.id], about: n.title, ...(n.day ? { at: time(n), ...(n.clock ? { clock: true as const } : {}) } : {}), ...(shared(n) ? { with: true as const } : {}), line: [SORT[n.kind], n.title, on(n), n.who?.join(', '), /* The title is in another language than what they say of it; their own words are what it is known by (C186). */ inEnglish(n.text) ? '“' + n.text.replace(/[|\s]+/g, ' ').slice(0, 200) + '”' : ''].filter(Boolean).join(' | '), quote: clean(n.text) }));
   // A word they gave is closed in an envelope too. It is the same thing said once, or a thing of its own.
   for (const g of before.items) for (const s of g.seals ?? []) { if (s.told !== undefined || s.at >= at || s.due < at - 45 * DAY || before.items.some((n) => n.news?.some((x) => x.of.includes(s.id) && x.state !== 'ertelendi'))) continue; const q = clean(s.text), hit = out.find((r) => r.quote.includes(q) || q.includes(r.quote)); if (hit) hit.ids.push(s.id); else if (out.length < 30) out.push({ ids: [s.id], about: s.text, line: 'soz | ' + s.text + ' | ' + saidOn(s.due), quote: q }); }
   return out.map(({ quote: _, ...o }) => o);
@@ -141,13 +143,13 @@ const EVENT = /\b(sinav|vize|final|randevu|doktor|disci|ucus|ucag|ucak|teslim|ko
 const CLOCK = /^(yarin\w*|bugun\w*|obur|haftaya|hafta|gun|gunu|sonu\w*|saat|sabah\w*|aksam\w*|ogle\w*|gece|sonra|onumuzdeki|gelecek|ayin|bucuk\w*|ceyrek|(pazar|pazartesi|sali|carsamba|persembe|cuma|cumartesi)(ye|ya|yi|si|leri)?|(\d{1,2}|on|yirmi|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz)([td][ae])|\d+ \d+\w*|var|lazim|gerek|gibi)$/;
 /** By rule and at once, so that the day is on the calendar before the page has been read, and where there is no other reader. */
 export function ruled(entry: Pick<Item, 'text' | 'at' | 'story'>, known: string[]): Plan[] {
-  const at = time(entry), out: Plan[] = [], all = bits(entry.text).flatMap(breathe), cap = (s: string) => s[0].toLocaleUpperCase('tr-TR') + s.slice(1), short = (s: string) => { const x = s.replace(/^(ama|sonra|bir de|ya|yani|işte|neyse|bu arada)\s+/i, '').replace(/[.,!…\s]+$/, ''); return cap(x.length > 64 ? x.slice(0, 63).replace(/\s\S*$/, '') + '…' : x); };
+  const at = time(entry), out: Plan[] = [], all = bits(entry.text).flatMap(breathe), cap = (s: string) => s[0].toLocaleUpperCase(locale()) + s.slice(1), short = (s: string) => { const x = s.replace(/^(ama|sonra|bir de|ya|yani|işte|neyse|bu arada)\s+/i, '').replace(/[.,!…\s]+$/, ''); return cap(x.length > 64 ? x.slice(0, 63).replace(/\s\S*$/, '') + '…' : x); };
   for (const b of all) {
     if (/\?\s*$/.test(b.raw) || MAYBE.test(b.t)) continue; const heard = names(b.raw, known).people, others = heard.filter((x) => !heard.some((y) => y !== x && clean(x).startsWith(clean(y).split(' ')[0]) && /^(y?l[ae]|n?[iu]n|y?[aeiu]|[dt][ae]n?)$/.test(clean(x).slice(clean(y).split(' ')[0].length)))), bare = b.raw.split(/\s+/).filter((w) => !CLOCK.test(clean(w))).join(' '), first = /\w(yorum|yoruz|acagim|ecegim|acagiz|ecegiz|im|imiz|um|umuz|dik|duk|tik|tuk|dim|dum|tim|tum)\b/.test(b.t) || /\b(var|lazim|gerek)\b/.test(b.t);
     if (/\bkarar(imi)? (verdi[mk]|aldi[mk])\b/.test(b.t) && b.t.split(' ').length > 2) { out.push({ sort: 'karar', title: short(b.raw), quote: b.raw, who: [], state: 'oldu' }); continue; }
-    if (MET.test(b.t) && others.length) { const w = when(b.raw, at, true); out.push({ sort: 'gorusme', title: others.join(', ') + ' ile görüşme', quote: b.raw, at: w?.day ? w.at : midnight(at) + DAY / 2, ...(w?.clock ? { clock: true as const } : {}), who: others, state: 'oldu' }); continue; }
+    if (MET.test(b.t) && others.length) { const w = when(b.raw, at, true); out.push({ sort: 'gorusme', title: either('Meeting with ' + others.join(', '), others.join(', ') + ' ile görüşme'), quote: b.raw, at: w?.day ? w.at : midnight(at) + DAY / 2, ...(w?.clock ? { clock: true as const } : {}), who: others, state: 'oldu' }); continue; }
     const w = AHEAD.test(b.t) && first ? when(b.raw, at) : undefined; if (!w?.day || w.at < midnight(at)) continue; const meet = others.length > 0 && MEET.test(b.t), event = EVENT.test(b.t);
-    if (meet || event || promises(b.raw, at).length) out.push({ sort: meet ? 'gorusme' : 'takvim', title: meet && !event ? others.join(', ') + ' ile görüşme' : short(clean(bare) ? bare : b.raw), quote: b.raw, at: w.at, ...(w.clock ? { clock: true as const } : {}), who: others, state: 'olacak' });
+    if (meet || event || promises(b.raw, at).length) out.push({ sort: meet ? 'gorusme' : 'takvim', title: meet && !event ? either('Meeting with ' + others.join(', '), others.join(', ') + ' ile görüşme') : short(clean(bare) ? bare : b.raw), quote: b.raw, at: w.at, ...(w.clock ? { clock: true as const } : {}), who: others, state: 'olacak' });
   }
   const aims = entry.story ? past(entry.text, new Date(at).getFullYear()).aims.map((a) => ({ text: a.text, quote: a.quote })) : all.filter((b) => /\b(hedefim|amacim|hayalim)\b/.test(b.t)).map((b) => ({ text: b.raw, quote: b.raw }));
   for (const a of aims) if (!out.some((o) => o.quote === a.quote)) out.push({ sort: 'hedef', title: short(a.text), quote: a.quote, who: [], state: 'olacak' });
@@ -165,7 +167,7 @@ export const standing = (p: Profile, kind: Kind, now: number): { mine: Item[]; n
 export const CROSSED = 'takvim.';
 export function crossed(p: Profile, now: number): { id: string; text: string; why: string; pick: [string, string][] } | undefined {
   const off = p.items.filter((x) => x.src === 'Takvim' && !x.filled && x.state === 'olmadi'); if (!off.length) return undefined;
-  for (const n of ahead(p, now)) { const x = n.filled && n.day ? off.find((o) => sameDay(time(o), time(n)) && near(bag(o.title), bag(n.title)) >= 0.5) : undefined; if (x) return { id: CROSSED + n.id, text: `“${n.title}” takviminde iptal görünüyor. İptal mi oldu?`, why: 'Sen olacağını söylemiştin.', pick: [['1', 'İptal oldu'], ['0', 'Hayır, olacak']] }; }
+  for (const n of ahead(p, now)) { const x = n.filled && n.day ? off.find((o) => sameDay(time(o), time(n)) && near(bag(o.title), bag(n.title)) >= 0.5) : undefined; if (x) return { id: CROSSED + n.id, text: either(`“${n.title}” shows as cancelled in your calendar. Was it cancelled?`, `“${n.title}” takviminde iptal görünüyor. İptal mi oldu?`), why: either('You had said it would happen.', 'Sen olacağını söylemiştin.'), pick: [['1', either('It was cancelled', 'İptal oldu')], ['0', either('No, it is on', 'Hayır, olacak')]] }; }
   return undefined;
 }
 /** Answered: whichever of the two was wrong goes. */

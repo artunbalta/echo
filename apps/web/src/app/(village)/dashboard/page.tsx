@@ -7,11 +7,15 @@ import { about, whoIs } from '@/lib/desk/keep';
 import { planet } from '@/lib/planet';
 import { isPreview, PASS_COOKIE } from '@/lib/previewPass';
 import { OPEN_VILLAGE } from '@/lib/openVillage';
+import { here } from '@/server/lang';
 
-import Dashboard from './Dashboard';
+import Door from './Door';
 import './desk.css';
 
-export const metadata = { title: 'Forenod · Kişisel dünya', robots: { index: false, follow: false } };
+export async function generateMetadata() {
+  const { t } = await here();
+  return { title: t('Forenod · Your desk', 'Forenod · Kişisel dünya'), robots: { index: false, follow: false } };
+}
 
 /** On one's own computer the desk is a file beside it. Anywhere else it is somebody's, and opens for them; `?ornek` is the made-up life, for anyone. */
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -23,7 +27,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { world, calibration, commons } = planet();
   const look = isPreview(jar.get(PASS_COOKIE)?.value);
   return (
-    <Dashboard
+    <Door
+      site={(await here()).lang}
       me={guest ? null : me}
       guest={guest}
       village={{

@@ -9,6 +9,7 @@
  */
 import type { Close, Ground, Hinge, Line, Spot, Which } from './hinges';
 import { cellOf, landOf, SOURCES, type Base, type Land, type Said } from './rates';
+import { either } from './tongue';
 
 export type Own = 'is' | 'sehir' | 'ev';
 type Deed = { id: Own; tag: string; at: Spot; src: (x: Close, l: Land) => Said; base: (x: Close, l: Land) => Base; /** Out of a hundred in a month. */ rate: (x: Close, l: Land) => number; name: (who: string) => string; says: ((who: string) => [string, string])[] };
@@ -17,12 +18,12 @@ const kin = (x: Close) => x.tie === 'aile' && x.age === undefined, old = (x: Clo
 /** Whoever begins somewhere came from another job in two of three; in Türkiye and in the Union as one all who began were counted themselves (Eurostat, three months in it or less). */
 const BEGAN = 1.5, counted = (l: Land) => l === 'TR' || l === 'EU', at = (id: string, x: Close, l: Land) => cellOf(id, { land: l, age: old(x) });
 export const DEEDS: Deed[] = [
-  { id: 'is', tag: 'Yeni iş', at: 'kafe', src: (x, l) => (counted(l) ? SOURCES.lfs : at('degisti', x, l).src), base: (x, l) => (counted(l) ? 'olcum' : 'odunc'), rate: (x, l) => (x.does === 'okul' || x.tie === 'hoca' || old(x) > 62 || kin(x) ? 0 : (l === 'TR' ? by(x, 7.7, 2.25, 1.6) : l === 'EU' ? by(x, 4.8, 1.12, 0.47) : 100 * BEGAN * at('degisti', x, l).v) * (x.does === 'is' ? 1 : 0.65)), name: (w) => `${w} yeni bir işe başladı`,
-    says: [(w) => [`${w} yeni bir işe başladığını söyledi, ilk gününü uzun uzun anlattı.`, `${w} yeni işine alıştı, eskisi kadar sık görüşüyorsunuz.`], (w) => [`${w} aradı, işini değiştirmiş, kısa konuştunuz.`, `${w} ile yeni işinden sonra ilk kez oturdunuz.`]] },
-  { id: 'sehir', tag: 'Başka şehir', at: 'iskele', src: (x, l) => at('sehir', x, l).src, base: (x, l) => at('sehir', x, l).base, rate: (x, l) => (x.far || x.tie === 'es' || x.tie === 'hoca' || kin(x) ? 0 : 100 * at('sehir', x, l).v), name: (w) => `${w} başka bir şehre taşındı`,
-    says: [(w) => [`${w} başka bir şehre taşındı, giderken yanındaydın.`, `${w} ile artık telefonda konuşuyorsunuz, masadaki yeri boş.`]] },
-  { id: 'ev', tag: 'Yeni ev', at: 'ev', src: (x, l) => at('ev', x, l).src, base: (x, l) => at('ev', x, l).base, rate: (x, l) => (x.far || x.tie === 'es' || x.tie === 'hoca' || x.tie === 'ev' || kin(x) ? 0 : 100 * at('ev', x, l).v), name: (w) => `${w} yeni bir eve taşındı`,
-    says: [(w) => [`${w} aynı şehirde yeni bir eve taşındı, bir koliyi de sen taşıdın.`, `${w} seni yeni evine çağırdı, akşam geç döndün.`]] },
+  { id: 'is', tag: either('New job', 'Yeni iş'), at: 'kafe', src: (x, l) => (counted(l) ? SOURCES.lfs : at('degisti', x, l).src), base: (x, l) => (counted(l) ? 'olcum' : 'odunc'), rate: (x, l) => (x.does === 'okul' || x.tie === 'hoca' || old(x) > 62 || kin(x) ? 0 : (l === 'TR' ? by(x, 7.7, 2.25, 1.6) : l === 'EU' ? by(x, 4.8, 1.12, 0.47) : 100 * BEGAN * at('degisti', x, l).v) * (x.does === 'is' ? 1 : 0.65)), name: (w) => either(`${w} started a new job`, `${w} yeni bir işe başladı`),
+    says: [(w) => [either(`${w} said they had started a new job, and told you all about the first day.`, `${w} yeni bir işe başladığını söyledi, ilk gününü uzun uzun anlattı.`), either(`${w} settled into the new job, you see each other as often as before.`, `${w} yeni işine alıştı, eskisi kadar sık görüşüyorsunuz.`)], (w) => [either(`${w} called, they have changed jobs, you spoke briefly.`, `${w} aradı, işini değiştirmiş, kısa konuştunuz.`), either(`You sat down with ${w} for the first time since the new job.`, `${w} ile yeni işinden sonra ilk kez oturdunuz.`)]] },
+  { id: 'sehir', tag: either('Another city', 'Başka şehir'), at: 'iskele', src: (x, l) => at('sehir', x, l).src, base: (x, l) => at('sehir', x, l).base, rate: (x, l) => (x.far || x.tie === 'es' || x.tie === 'hoca' || kin(x) ? 0 : 100 * at('sehir', x, l).v), name: (w) => either(`${w} moved to another city`, `${w} başka bir şehre taşındı`),
+    says: [(w) => [either(`${w} moved to another city, you were there when they left.`, `${w} başka bir şehre taşındı, giderken yanındaydın.`), either(`You and ${w} talk on the phone now, their seat at the table is empty.`, `${w} ile artık telefonda konuşuyorsunuz, masadaki yeri boş.`)]] },
+  { id: 'ev', tag: either('New home', 'Yeni ev'), at: 'ev', src: (x, l) => at('ev', x, l).src, base: (x, l) => at('ev', x, l).base, rate: (x, l) => (x.far || x.tie === 'es' || x.tie === 'hoca' || x.tie === 'ev' || kin(x) ? 0 : 100 * at('ev', x, l).v), name: (w) => either(`${w} moved to a new home`, `${w} yeni bir eve taşındı`),
+    says: [(w) => [either(`${w} moved to a new home in the same city, you carried one of the boxes.`, `${w} aynı şehirde yeni bir eve taşındı, bir koliyi de sen taşıdın.`), either(`${w} invited you to the new home, you came back late.`, `${w} seni yeni evine çağırdı, akşam geç döndün.`)]] },
 ];
 export const deed = (id: string) => DEEDS.find((d) => d.id === id)!;
 /** What the reader wrote for one of them: how it would go, never that it does. */

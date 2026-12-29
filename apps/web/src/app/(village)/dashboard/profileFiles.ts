@@ -1,5 +1,6 @@
 import type { Draft } from './imports';
 import { lower, type Kind } from './memory';
+import { either } from './tongue';
 
 const heading = (s: string) =>
   lower(s.trim())
@@ -74,7 +75,7 @@ function sectionsFromText(text: string, file: string): Draft[] {
       });
     }
   }
-  if (!drafts.length) throw Error('Seçilebilir metin bulunamadı. Yazı içeren PDF veya metin dosyası kullan.');
+  if (!drafts.length) throw Error(either('No selectable text was found. Use a PDF with text, or a text file.', 'Seçilebilir metin bulunamadı. Yazı içeren PDF veya metin dosyası kullan.'));
   return drafts.slice(0, 250);
 }
 const allowed =
@@ -89,7 +90,7 @@ async function archive(file: File, docx = false) {
         : allowed.test(entry.name.split('/').at(-1) ?? '');
       if (!keep) return false;
       total += entry.originalSize;
-      if (total > 12 * 1024 * 1024) throw Error('Arşiv çok büyük. İlgili CSV dosyasını ayrı seç.');
+      if (total > 12 * 1024 * 1024) throw Error(either('The archive is very large. Choose the CSV file on its own.', 'Arşiv çok büyük. İlgili CSV dosyasını ayrı seç.'));
       return true;
     },
   });
@@ -178,13 +179,13 @@ export async function profileFile(file: File): Promise<Draft[]> {
     title = name.replace(/\.[^.]+$/, '');
   if (/\.csv$/i.test(name)) {
     if (/^(connections|messages|contacts|invitations|address book|imported contacts)\b/i.test(name))
-      throw Error('Kişi listeleri ve mesajlar içe aktarılmaz. Profil CSV dosyası seç.');
+      throw Error(either('Contact lists and messages are not imported. Choose the profile CSV file.', 'Kişi listeleri ve mesajlar içe aktarılmaz. Profil CSV dosyası seç.'));
     return linkedInCSV(name, await file.text());
   }
   if (/\.zip$/i.test(name)) {
     const entries = await archive(file);
     const parts = await Promise.all(entries.map((d) => linkedInCSV(d.name, d.body)));
-    if (!parts.flat().length) throw Error('Arşivde profil, iş, beceri veya eğitim kaydı bulunamadı.');
+    if (!parts.flat().length) throw Error(either('No profile, job, skill or education record was found in the archive.', 'Arşivde profil, iş, beceri veya eğitim kaydı bulunamadı.'));
     return parts
       .flat()
       .sort((a, b) => Number(!!b.self) - Number(!!a.self))
@@ -215,7 +216,7 @@ export async function profileFile(file: File): Promise<Draft[]> {
   }
   if (/\.docx$/i.test(name)) {
     const xml = (await archive(file, true))[0]?.body;
-    if (!xml) throw Error('Word belgesi açılamadı.');
+    if (!xml) throw Error(either('The Word document could not be opened.', 'Word belgesi açılamadı.'));
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     const lines = Array.from(doc.getElementsByTagNameNS('*', 'p'), (p) =>
       Array.from(p.getElementsByTagNameNS('*', 't'), (e) => e.textContent).join(''),

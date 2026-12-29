@@ -2,13 +2,14 @@
 import { askers, batch, listen, pour, roadsOf, say, sum, type Sum, type Turns } from './ahead';
 import type { Profile } from './memory';
 import { weigh, type Bundle } from './weigh';
+import { learn } from './words';
 
 export type Ask = { p: Profile; now: number; /** The page that shows the lives themselves wants them back whole. */ whole?: boolean };
 /** Only the page of numbers says what these lives came to, and it asks for all of them; beside the diary a few are enough (C174). */
 const SAID = [2], REST = 160;
 let turn = 0, book: Promise<Bundle & { turns: Turns }> | undefined;
 self.onmessage = async ({ data }: MessageEvent<Ask>) => {
-  const mine = ++turn, { p, now, whole } = data;
+  const mine = ++turn, { p, now, whole } = data; learn(p.words);
   try {
     const b = await (book ??= fetch('/life/yol.json').then((r) => (r.ok ? r.json() : Promise.reject(Error('yol')))));
     const l = listen(p, now), roads = roadsOf(l); let sums: Sum[] = [];

@@ -6,6 +6,7 @@
 import { bits, breathe, clean, DOES } from './hear';
 import type { Item, Profile, Seal } from './memory';
 import { when as whenever } from './when';
+import { locale } from './tongue';
 
 const DAY = 864e5;
 /** Of people who meant to do a thing, how many did: 54 of 100 in the largest count of it (Rhodes & de Bruijn 2013). It is all a stranger has. */
@@ -45,7 +46,7 @@ export function promises(text: string, at: number, far = 14): Word[] {
   }
   return out;
 }
-const short = (s: string) => { const x = s.replace(/^(ama|fakat|ancak|sonra|çünkü|bir de)\s+/i, '').replace(/[.!…\s]+$/, ''), y = x.length > 90 ? '…' + x.slice(-88).replace(/^\S*\s/, '') : x; return y[0].toLocaleUpperCase('tr-TR') + y.slice(1); };
+const short = (s: string) => { const x = s.replace(/^(ama|fakat|ancak|sonra|çünkü|bir de)\s+/i, '').replace(/[.!…\s]+$/, ''), y = x.length > 90 ? '…' + x.slice(-88).replace(/^\S*\s/, '') : x; return y[0].toLocaleUpperCase(locale()) + y.slice(1); };
 
 const DID = /^(\w{2,}?)(d[iu]m|t[iu]m|d[iu]k|t[iu]k|mist[iu]m)$/, NOT = /^(\w{2,}?)(y?a|y?e)?(madim|medim|madik|medik|mamistim|memistim|miyorum|muyorum)$/, OVER = /^(hallet|bitir|tamamla|yap|yolla|gonder|ver|bak|basla|yetis|ugras)/, CAME = /^(bitti|yetisti|hazirlandi|tamamlandi|halloldu|cozuldu|onaylandi|cikti|gitti)$/, FELL = /^(bitmedi|olmadi|cozulmedi|cikmadi|gitmedi|yetismedi)$/;
 /** Said with one verb and told with another. */

@@ -6,7 +6,9 @@
 import type { Field } from './crossroads';
 import { CITIES, plain, type Act, type News, type Reading } from './life';
 import type { Land } from './weigh';
-export const WISHES = { doktora: 'Doktora', yukseklisans: 'Yüksek lisans', is: 'Başka bir iş', kendi: 'Kendi işin', yarisma: 'Yarışma', tasinma: 'Taşınmak', birlikte: 'Birlikte yaşamak' } as const;
+import { STOP } from './stops';
+import { either, locale } from './tongue';
+export const WISHES = { doktora: either('A doctorate', 'Doktora'), yukseklisans: either('A master’s', 'Yüksek lisans'), is: either('Another job', 'Başka bir iş'), kendi: either('Your own business', 'Kendi işin'), yarisma: either('A competition', 'Yarışma'), tasinma: either('Moving', 'Taşınmak'), birlikte: either('Living together', 'Birlikte yaşamak') } as const;
 export type Wish = keyof typeof WISHES;
 /** Weighing it, settled on it, let it go, already done. What other people are planning is not here at all. */
 export type Stand = 'dusunuyor' | 'karar' | 'vazgecti' | 'oldu';
@@ -47,7 +49,7 @@ const DENY = /\b(benim|bende|ben|bana|kendi adima)\b (\w+ ){0,7}(yok|dusunmuyoru
 
 export const clean = (s: string) => plain(s.replace(/['’]/g, ''));
 export type Bit = { raw: string; t: string };
-export const bits = (text: string): Bit[] => text.split(/(?<=[.!?…\n])\s+|\n+/).map((raw) => ({ raw: raw.trim(), t: clean(raw) })).filter((b) => b.t);
+export const bits = (text: string): Bit[] => text.split(STOP).map((raw) => ({ raw: raw.trim(), t: clean(raw) })).filter((b) => b.t);
 /** A verb that closes a thought. */
 export const ENDS = /(d[iu]m|t[iu]m|d[iu]k|t[iu]k|yorum|yoruz|acagim|ecegim|ist[iı]rd[iı]|gerek|lazim)$/;
 /** Written in one breath, without a full stop: cut after every verb that closes a thought. */
@@ -187,7 +189,7 @@ export function readDay(text: string, known: string[] = []): Reading {
 export type Self = {
   born?: number; field?: Field; land?: Land; city?: string; works?: boolean; studies?: boolean; home?: boolean; love?: boolean; kids?: number; gpa?: number; pay?: number; grant?: number; places?: number; master?: boolean; hours?: number; weeks?: number;
 };
-export const SELF: Partial<Record<keyof Self, string>> = { born: 'yaşını', field: 'alanını', land: 'yaşadığın yeri', works: 'çalıştığını', home: 'biriyle yaşadığını', kids: 'çocuğunu', gpa: 'ortalamanı', grant: 'bursu', places: 'kaç yere başvurduğunu' };
+export const SELF: Partial<Record<keyof Self, string>> = { born: either('your age', 'yaşını'), field: either('your field', 'alanını'), land: either('where you live', 'yaşadığın yeri'), works: either('whether you work', 'çalıştığını'), home: either('whether you live with somebody', 'biriyle yaşadığını'), kids: either('whether you have children', 'çocuğunu'), gpa: either('your average mark', 'ortalamanı'), grant: either('the scholarship', 'bursu'), places: either('how many places you applied to', 'kaç yere başvurduğunu') };
 export const FIELD: [Field, RegExp][] = [
   ['bilgisayar', /\bbilgisayar (muh|bil|prog)\w*|\byazilim\w*|\bveri bilim\w*|\byapay zeka\w*|\bcomputer science\b|\bprogramci\w*/], ['muhendislik', /\b(makine|elektrik|elektronik|insaat|endustri|kimya|cevre|ucak|metalurji|gida|havacilik|mekatronik)\w* (elektronik )?muh\w*|\bmuhendis\w*|\bmimar\w*/],
   ['fizik', /\bfizik\w*|\bkimya (bol|oku|mez)\w*|\bmatematik\w*|\bistatistik\w*/], ['yasam', /\bbiyoloji\w*|\bgenetik\w*|\bbiyokimya\w*|\bmolekuler\w*|\bziraat\w*|\bveteriner\w*/], ['saglik', /\bhemsire\w*|\beczaci\w*|\btip fakulte\w*|\bfizyoterap\w*|\bdis hekimli\w*|\bdiyetisyen\w*/],
@@ -220,4 +222,4 @@ export function facts(text: string, year: number, sure = false): Self {
   return o;
 }
 /** "Yaşın", "Yaşın ve okuduğun alan". */
-export const nameOf = (l: string[]) => { const s = l.join(' ve '); return s ? s[0].toLocaleUpperCase('tr-TR') + s.slice(1) : ''; };
+export const nameOf = (l: string[]) => { const s = l.join(either(' and ', ' ve ')); return s ? s[0].toLocaleUpperCase(locale()) + s.slice(1) : ''; };

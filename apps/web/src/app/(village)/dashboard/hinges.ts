@@ -7,6 +7,8 @@ import { calendarLines } from './almanac';
 import { written, type Item, type Profile } from './memory';
 import { nearby } from './nearby';
 import type { Sort } from './states';
+import { STOP } from './stops';
+import { either } from './tongue';
 
 export const SPOTS = ['ev', 'is', 'yeni', 'kampus', 'dukkan', 'kafe', 'iskele', 'sahne'] as const, PLACES = ['kampus', 'is', 'dukkan', 'ev'] as const;
 /** Where in the village something is seen. */
@@ -93,7 +95,7 @@ const ruled = (n: Item) => n.src === 'Takvim' && !!n.external && !n.filled;
 const brought = (n: Item) => !ruled(n) && !n.derived && !n.filled && !n.waits && !n.story && ['career', 'education', 'events', 'goals', 'decisions', 'notes'].includes(n.kind);
 /** A sentence is a line; what a listener wrote down without a single stop is cut where it is too long to point at. */
 export function sentences(text: string): string[] {
-  return text.split(/(?<=[.!?…])\s+|\n+/).map((s) => s.trim()).filter(Boolean).flatMap((s) => { if (s.length <= 320) return [s]; const out: string[] = []; let line = ''; for (const w of s.split(/\s+/)) { if (line.length + w.length > 220) { out.push(line); line = ''; } line += (line ? ' ' : '') + w; } return line ? [...out, line] : out; });
+  return text.split(STOP).map((s) => s.trim()).filter(Boolean).flatMap((s) => { if (s.length <= 320) return [s]; const out: string[] = []; let line = ''; for (const w of s.split(/\s+/)) { if (line.length + w.length > 220) { out.push(line); line = ''; } line += (line ? ' ' : '') + w; } return line ? [...out, line] : out; });
 }
 /** A short mark of a long text: the same words give the same one. */
 export function mark(s: string): string { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
@@ -161,7 +163,7 @@ const named = (h: Hinge) => { const d = new Date(dueAt(h)); return `${OWED}${h.i
 /** An open end whose day has come and gone asks by itself which way it went, and is answered with one press; one at a time, the weightiest first (C175). */
 export function owed(p: Profile, now: number): { id: string; hinge: string; text: string; why: string; pick: [string, string][] } | undefined {
   const list = p.hinges?.list ?? [], h = list.filter((x) => !gone(p, x.id) && dueAt(x) <= now && !(x.if && list.some((o) => o.id === x.if![0])) && !p.deaf?.['soru.' + named(x)]).sort((a, b) => (b.size ?? 2) - (a.size ?? 2) || dueAt(a) - dueAt(b))[0];
-  return h && { id: named(h), hinge: h.id, text: h.past ?? h.ask, why: 'Önündeki ayları buna göre yeniden kurarım.', pick: [['0', h.a.name], ['1', h.b.name], ['-', 'Daha belli değil']] };
+  return h && { id: named(h), hinge: h.id, text: h.past ?? h.ask, why: either('I build the months ahead again from this.', 'Önündeki ayları buna göre yeniden kurarım.'), pick: [['0', h.a.name], ['1', h.b.name], ['-', either('Not known yet', 'Daha belli değil')]] };
 }
 /** Asked and not known yet: it is asked again in two weeks. */
 export const notYet = (p: Profile, id: string, now: number): Profile => (p.hinges ? { ...p, hinges: { ...p.hinges, list: p.hinges.list.map((h) => { const due = now + LIVES_FOR, m = monthsFrom(due, 1)[0]; return h.id === id ? { ...h, due, when: h.when.slice(0, 7) < m ? m : h.when } : h; }) } } : p);
