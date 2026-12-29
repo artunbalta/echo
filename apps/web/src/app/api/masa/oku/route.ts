@@ -7,7 +7,8 @@ import { none, plus } from '@/lib/desk/spent';
 
 /** What a signed-in person told, read (C151). Counted before it is asked, and given back where it could not be answered. */
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+/** A full life takes whoever reads best over a minute (C178). */
+export const maxDuration = 180;
 export async function POST(req: Request) {
   if (!fromHere(req)) return answer({ error: 'yer' }, 403);
   if (!readerOn()) return answer({ error: 'kapali' }, 503);
@@ -18,11 +19,11 @@ export async function POST(req: Request) {
   if (Buffer.byteLength(text) > READINGS[type]) return answer({ error: 'buyuk' }, 413);
   let body: { things?: unknown; text?: unknown };
   try { body = JSON.parse(text); } catch { return answer({ error: 'eksik' }, 400); }
-  const go = type === 'soru' || type === 'cevap' ? await asking(db, p, Date.now(), type === 'cevap') : deep(type) ? await looking(db, p, type as 'yol' | 'ay') : await turn(db, p, first(type, body), Date.now(), typeof body.text === 'string' ? body.text.length : 0, typeof body.text === 'string' ? body.text : '');
+  const go = type === 'soru' || type === 'cevap' ? await asking(db, p, Date.now(), type === 'cevap') : deep(type) ? await looking(db, p, type) : await turn(db, p, first(type, body), Date.now(), typeof body.text === 'string' ? body.text.length : 0, typeof body.text === 'string' ? body.text : '');
   if (!go.ok) return answer({ error: go.why }, go.why === 'kredi' ? 402 : 429);
-  let use = none();
+  let use = none(); const late = AbortSignal.any([req.signal, AbortSignal.timeout(170_000)]);
   try {
-    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, req.signal, weigh || (type !== 'anla' && type !== 'soru'), (u) => (use = plus(use, u))));
+    const read = await reading(type, body, (system, turns, tokens, weigh) => askCloud(system, turns, tokens, late, weigh || (type !== 'anla' && type !== 'soru'), (u) => (use = plus(use, u))));
     if (read) return answer(read, 200, type === 'soru' || type === 'cevap' || deep(type) ? {} : { 'X-Used': String(go.used) });
     await go.giveBack();
     return answer({ error: 'eksik' }, 400);

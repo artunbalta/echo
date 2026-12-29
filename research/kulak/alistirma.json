@@ -1,0 +1,2480 @@
+[
+ {
+  "id": "K01",
+  "anlatan": "Hacer Kalyoncuoğlu",
+  "kim": "61 yaşında emekli ebe, Rize Pazar'da yaşıyor, kadın kooperatifinde reçel işini yürütüyor, kızı Hollanda'da",
+  "anlatimlar": [
+   {
+    "id": "K01-1",
+    "gun": "2027-01-10T20:40",
+    "metin": "Şimdi nereden başlasam. Adım Hacer, altmış bir yaşındayım, Rize'nin Pazar ilçesinde doğdum, hâlâ buradayım. Otuz dört sene ebelik yaptım, yani şu sokaktan geçen gençlerin yarısını ben doğurttum. Eşim İdris balıkçıydı, sonra beli fıtık oldu, tekneyi sattık. İki çocuğumuz var. Oğlan, Cihan, Zonguldak'ta, limanda vinç operatörü. Kız kardeşim Nurcan da orada oturuyor, o yüzden gözüm arkada değil, haftada bir yemeğe çağırıyor çocuğu. Kızım Elvan ise, ya o bizim en uzağımız. Önce Boğaziçi Üniversitesi'nde dilbilim okudu, sonra tuttu Hollanda'ya gitti. Üç senedir Groningen Üniversitesi'nde doktora yapıyor. Groningen kabul etti diye haber gelince herkes sevindi, ben ağladım, itiraf edeyim. Neyse. Emekli olunca evde oturamadım ben. Komşularla toplandık, Yeşil Yamaç diye bir kadın kooperatifi kurduk, on dokuz kişiyiz. Çay zaten herkeste var, biz başka bir şey yapalım dedik, karayemiş reçeli yapıyoruz, şimdi onu şeye, yurt dışına satmaya çalışıyoruz. Bu karayemiş işinin başında ben varım, yanımda da Gülizar var, reçelin kıvamını ondan iyi bilen yok. Hesap kitap işine Nurten bakıyor, gençtir, çok titizdir, bir kuruş eksik çıksa uyuyamaz. Geçen yaz bir de Trabzon'dan, Karadeniz Teknik Üniversitesi'nden bir hoca geldi, Mahinur Hanım, bize kavanozların neden bozulduğunu anlattı. Meğer biz kapağı yanlış kapatıyormuşuz, kaç senedir. Güldük. Ha, bir de Elvan'ın bir arkadaşı var orada, yani arkadaş diyorum da, erkek arkadaşı, Jelmer. Uzun boylu, sessiz bir çocuk. Geçen ağustosta geldiler, İdris ile balığa çıktılar, ikisi de birbirinin dilini bilmiyor ama dört saat denizde durdular. Dönünce İdris bu çocuk iyi dedi, o kadar. Şeker hastasıyım ben, ona dikkat etmem lazım, bir de dizlerim. Ama en çok istediğim şu, baharda gidip Groningen'i görmek, kızımın sokağını, evini. Hiç uçağa binmedim ben, ilk defa bineceğim. Korkmuyorum desem yalan olur."
+   },
+   {
+    "id": "K01-2",
+    "gun": "2027-01-17T19:55",
+    "metin": "Geçen anlatırken unuttum, şimdi aklıma geldi. Dün akşam Elvan görüntülü aradı, benden ses kaydı istiyor. Tezi için. Lazca ile Frizceyi karşılaştırıyormuş, yani küçük diller evin içinde nasıl susuyor, onu yazıyor. Ben de rahmetli anamdan kalma kelimeleri sayıyorum telefona, İdris de arkadan düzeltiyor, öyle değil böyle diye. Hocası da vardı ekranda, Sietske Wiersma, beyaz saçlı, güler yüzlü bir kadın, bana Lazca günaydın dedi, valla şaşırdım. Bir de haber verdiler, ev değiştiriyorlarmış, Jelmer ile beraber Leeuwarden'e taşınacaklar, onun annesi babası oradaymış. Kira daha ucuzmuş. Kızım okula trenle gidip gelecek artık. E ben şimdi bileti nereye alacağım, onu da bilmiyorum ya, neyse, sorarım. Kooperatifte de fatura karıştı bu hafta, Nurten iki gece uğraştı, sonunda buldu, üç yüz liraymış."
+   },
+   {
+    "id": "K01-3",
+    "gun": "2027-02-03T21:15",
+    "metin": "Bugün iyi haber var, ondan açtım bunu. Bremen'den bir kadın yazdı, Antje Behrens, orada küçük bir şarküterisi varmış, adı da Speicher Acht. Karayemişi fuarda tatmış, iki yüz kavanoz istiyor, deneme. Gülizar sevinçten ağladı, sonra oturduk nasıl yetiştiririz diye hesap yaptık, çünkü meyve yazın çıkıyor, elimizde yüz kırk kavanoz var. Mahinur Hanım'ı aradık, etikete ne yazacağız, analiz lazım mı diye, sağ olsun, numuneyi Trabzon'a getirin ben bakarım dedi. Öte yandan canım biraz sıkkın. Nurcan aradı, bizim oğlan bir haftadır yemeğe gelmiyormuş, vardiyası mı değişti, küstü mü, söylemiyor. Cihan böyledir, içine atar. Yarın arayacağım. Şekerim de çıktı, iki yüz on, baklavayı bırakmam lazım. Bilet işi tamam, nisanın on ikisi, Amsterdam'a iniyorum, Jelmer arabayla alacak, doğru Leeuwarden'e."
+   }
+  ],
+  "varlik": [
+   {
+    "ad": "İdris",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-2"
+    ]
+   },
+   {
+    "ad": "Cihan",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Nurcan",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Elvan",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-2"
+    ]
+   },
+   {
+    "ad": "Gülizar",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Nurten",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-2"
+    ]
+   },
+   {
+    "ad": "Mahinur",
+    "kabul": [
+     "Mahinur Hanım"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Jelmer",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K01-1",
+     "K01-2",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Sietske Wiersma",
+    "kabul": [
+     "Sietske",
+     "Wiersma"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K01-2"
+    ]
+   },
+   {
+    "ad": "Antje Behrens",
+    "kabul": [
+     "Antje",
+     "Behrens"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Boğaziçi Üniversitesi",
+    "kabul": [
+     "Boğaziçi",
+     "Bosphorus University"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Groningen Üniversitesi",
+    "kabul": [
+     "Groningen",
+     "University of Groningen",
+     "Rijksuniversiteit Groningen"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Karadeniz Teknik Üniversitesi",
+    "kabul": [
+     "KTÜ",
+     "Karadeniz Teknik"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Dilbilim",
+    "kabul": [
+     "dilbilim",
+     "Linguistics"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Yeşil Yamaç",
+    "kabul": [
+     "Yeşil Yamaç Kadın Kooperatifi",
+     "Yeşil Yamaç Kooperatifi"
+    ],
+    "tur": "is",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Speicher Acht",
+    "kabul": [
+     "Speicher 8"
+    ],
+    "tur": "is",
+    "gecer": [
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Karayemiş reçeli işi",
+    "kabul": [
+     "karayemiş",
+     "karayemiş reçeli",
+     "karayemiş işi"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K01-1",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Lazca ve Frizce tezi",
+    "kabul": [
+     "Lazca ile Frizce",
+     "küçük diller",
+     "Lazca Frizce karşılaştırması"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K01-2"
+    ]
+   },
+   {
+    "ad": "Rize",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Pazar",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Zonguldak",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Trabzon",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-1",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Hollanda",
+    "kabul": [
+     "Netherlands"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Groningen",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-1"
+    ]
+   },
+   {
+    "ad": "Leeuwarden",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-2",
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Bremen",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-3"
+    ]
+   },
+   {
+    "ad": "Amsterdam",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K01-3"
+    ]
+   }
+  ],
+  "bag": [
+   {
+    "a": "Dilbilim",
+    "b": "Boğaziçi Üniversitesi",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Boğaziçi Üniversitesi",
+    "nasil": "mezun olduğu okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Dilbilim",
+    "nasil": "okuduğu bölüm",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Groningen Üniversitesi",
+    "nasil": "doktora yaptığı okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Groningen",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Lazca ve Frizce tezi",
+    "nasil": "yazdığı tez",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Lazca ve Frizce tezi",
+    "b": "Groningen Üniversitesi",
+    "nasil": "tezin yapıldığı okul",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Lazca ve Frizce tezi",
+    "b": "Sietske Wiersma",
+    "nasil": "tez danışmanı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Sietske Wiersma",
+    "b": "Groningen Üniversitesi",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Elvan",
+    "b": "Sietske Wiersma",
+    "nasil": "doktora hocası",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Jelmer",
+    "nasil": "sevgili",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "Leeuwarden",
+    "nasil": "taşındığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Jelmer",
+    "b": "Leeuwarden",
+    "nasil": "taşındığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Elvan",
+    "b": "İdris",
+    "nasil": "babası",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cihan",
+    "b": "İdris",
+    "nasil": "babası",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cihan",
+    "b": "Elvan",
+    "nasil": "kardeşi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cihan",
+    "b": "Nurcan",
+    "nasil": "teyzesi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cihan",
+    "b": "Zonguldak",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Nurcan",
+    "b": "Zonguldak",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Karayemiş reçeli işi",
+    "b": "Yeşil Yamaç",
+    "nasil": "işyerinin yürüttüğü iş",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Gülizar",
+    "b": "Karayemiş reçeli işi",
+    "nasil": "işteki kişi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Gülizar",
+    "b": "Yeşil Yamaç",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Nurten",
+    "b": "Yeşil Yamaç",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Mahinur",
+    "b": "Karadeniz Teknik Üniversitesi",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Antje Behrens",
+    "b": "Speicher Acht",
+    "nasil": "kendi dükkânı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Antje Behrens",
+    "b": "Bremen",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   }
+  ],
+  "ayri": [
+   [
+    "Nurten",
+    "Nurcan"
+   ]
+  ]
+ },
+ {
+  "id": "K02",
+  "anlatan": "Ozan Eskicioğlu",
+  "kim": "29 yaşında, Göttingen'de orman bilimleri doktorası yapıyor, Kastamonu Dadaylı, nişanlısı başka şehirde",
+  "anlatimlar": [
+   {
+    "id": "K02-1",
+    "gun": "2027-01-12T23:20",
+    "metin": "Merhaba, ben Ozan, yirmi dokuz yaşındayım. Kastamonu'nun Daday ilçesindenim, babam orman muhafaza memuruydu, yani ormanın içinde büyüdüm desem abartmış olmam. Abim Ferhat hâlâ Daday'da, bir hızarı var, kereste kesiyor. Biz aynı ağaca bakıyoruz da o metreküp görüyor, ben yaş görüyorum, hep kavga ederiz bu yüzden. Liseden sonra Bartın Üniversitesi'nde orman mühendisliği okudum. Bitirince iki yıl işsiz kaldım, ya tam işsiz de değil, abimin yanında çalıştım, parmağımın ucu o zamandan kesik. Sonra bir burs buldum, DAAD bursu, Almanya'ya geldim. Şimdi Göttingen Üniversitesi'nde orman bilimleri doktorası yapıyorum, üçüncü senem. Göttingen kabul mektubunu yollayınca babam onu çerçeveletmişti, Almanca bilmeden. Şehir olarak Göttingen küçük, bisikletle her yere on dakikada gidiyorsun, ilk sene çok sevdim, ikinci sene bunaldım, şimdi alıştım. Hocam Henrike Vossberg, sert kadın, ilk toplantıda bana senin Almancan ormanda yeter, burada yetmez dedi. Haklıydı. Laboratuvarda Nijeryalı bir arkadaşım var, Oluwaseun, kısaca Seun diyoruz, mikroskobu bana o öğretti. Bir de yan masada Aizada var, Bişkek'ten gelmiş, onunla Türkçe Kırgızca karışık anlaşıyoruz, çok komik oluyor. Evi de Ferhan Abla'dan kiraladım, kırk yıldır burada, çarşıda terzi dükkânı var, kirayı geciktirince kızmıyor ama çorba getirip gözünün içine bakıyor, o daha fena. Nişanlım Melike, o Kassel'de, hemşire, trenle yarım saat bile değil. Hafta sonları ya o geliyor ya ben gidiyorum. Evlenmek istiyoruz ama nerede yaşayacağız, onu konuşamıyoruz bir türlü. O kalmak istiyor. Ben, şey, ben dönmek istiyorum galiba. Yani köye değil belki ama, ne bileyim, bir orman fakültesine. Babam geçen sene öldü, cenazeye yetişemedim, uçak ertelendi. Onu hâlâ içimde taşıyorum. Neyse. Şimdilik derdim şu, haziranda burs bitiyor, uzatma alabilir miyim onu da bilmiyorum."
+   },
+   {
+    "id": "K02-2",
+    "gun": "2027-01-26T22:05",
+    "metin": "Tezimi anlatmadım geçen sefer, onu söyleyeyim. Karaçamların yıllık halkalarına bakıyorum, kuraklık olan senelerde halka inceliyor, oradan üç yüz yıl geriye gidiyorum. Örneklerin yarısı Ilgaz'dan, yarısı Harz'dan. Geçen hafta yine Harz'a çıktık, kar diz boyu, Seun burguyu donmuş ağacın içinde kırdı, akşama kadar onu çıkarmaya çalıştık. Goslar'da bir pansiyonda kaldık, sahibi Frau Kettner bize acıdı, iki kere çay verdi. Aizada da istatistik kısmına yardım ediyor, bir kod yazdı, benim üç haftada yaptığımı dört dakikada yaptı, sinirim bozuldu açıkçası. Vossberg ikinci bölümü geri gönderdi, her sayfa kırmızı. Ama altına devam et yazmış, o kadın devam et yazdıysa iyi demektir. Ilgaz örneklerini de Ferhat topladı bu arada, hızarı kapatıp üç gün dağda gezmiş. Kavga ederiz dedim ama, böyledir işte."
+   },
+   {
+    "id": "K02-3",
+    "gun": "2027-02-13T20:15",
+    "metin": "Bugün biraz karışığım. Melike'ye Freiburg'dan iş teklifi geldi, büyük bir hastane, yoğun bakım. Kassel'e dört saat, bana da öyle. Sevindim dedim ama sesim öyle çıkmadı, anladı tabii. Akşam dükkâna indim, Ferhan Abla gelinlik daraltıyordu, anlattım, iğneyi ağzından çıkarmadan bana git dedi, nereye gideceğimi söylemedi. Öbür taraftan Kastamonu Üniversitesi'nde kadro açılacakmış, mühendislikten eski hocam Rüştü Karabey haber verdi, bitirme ödevimi o okutmuştu, beni unutmamış. Kastamonu ilanı martta verirmiş, acele et diyor. Yani iki taraf da aynı hafta çekiyor. Perşembe horona gittim, kafam dağılsın diye, bizim grubun adı Leine Uşakları, on iki kişiyiz, sekizi Alman. Vossberg ile de konuştum, burs altı ay uzuyor, kesin gibi. Karaçamları aralıkta teslim ederim o zaman, tez biter. Ferhat'a henüz bir şey söylemedim, hemen dön der çünkü."
+   }
+  ],
+  "varlik": [
+   {
+    "ad": "Ferhat",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K02-1",
+     "K02-2",
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Henrike Vossberg",
+    "kabul": [
+     "Henrike",
+     "Vossberg"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K02-1",
+     "K02-2",
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Oluwaseun",
+    "kabul": [
+     "Seun"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K02-1",
+     "K02-2"
+    ]
+   },
+   {
+    "ad": "Aizada",
+    "kabul": [
+     "Ayzada"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K02-1",
+     "K02-2"
+    ]
+   },
+   {
+    "ad": "Ferhan",
+    "kabul": [
+     "Ferhan Abla"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K02-1",
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Melike",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K02-1",
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Frau Kettner",
+    "kabul": [
+     "Kettner"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K02-2"
+    ]
+   },
+   {
+    "ad": "Rüştü Karabey",
+    "kabul": [
+     "Rüştü",
+     "Karabey"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Bartın Üniversitesi",
+    "kabul": [
+     "Bartın"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Göttingen Üniversitesi",
+    "kabul": [
+     "Göttingen",
+     "Georg-August-Universität Göttingen",
+     "University of Göttingen"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Kastamonu Üniversitesi",
+    "kabul": [
+     "Kastamonu"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Orman mühendisliği",
+    "kabul": [
+     "orman mühendisliği"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Orman bilimleri",
+    "kabul": [
+     "orman bilimleri",
+     "Forstwissenschaften",
+     "Forest Sciences"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Karaçam halkaları tezi",
+    "kabul": [
+     "karaçamların yıllık halkaları",
+     "karaçam",
+     "yıllık halka",
+     "kuraklık ve ağaç halkaları"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K02-2",
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "DAAD",
+    "kabul": [
+     "Alman Akademik Değişim Servisi"
+    ],
+    "tur": "topluluk",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Leine Uşakları",
+    "kabul": [],
+    "tur": "topluluk",
+    "gecer": [
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Kastamonu",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Daday",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Almanya",
+    "kabul": [
+     "Germany"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Göttingen",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Kassel",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K02-1",
+     "K02-3"
+    ]
+   },
+   {
+    "ad": "Bişkek",
+    "kabul": [
+     "Bishkek"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K02-1"
+    ]
+   },
+   {
+    "ad": "Ilgaz",
+    "kabul": [
+     "Ilgaz Dağı"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K02-2"
+    ]
+   },
+   {
+    "ad": "Harz",
+    "kabul": [
+     "Harz Dağları"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K02-2"
+    ]
+   },
+   {
+    "ad": "Goslar",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K02-2"
+    ]
+   },
+   {
+    "ad": "Freiburg",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K02-3"
+    ]
+   }
+  ],
+  "bag": [
+   {
+    "a": "Orman mühendisliği",
+    "b": "Bartın Üniversitesi",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Orman bilimleri",
+    "b": "Göttingen Üniversitesi",
+    "nasil": "doktora programı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Henrike Vossberg",
+    "b": "Göttingen Üniversitesi",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Karaçam halkaları tezi",
+    "b": "Göttingen Üniversitesi",
+    "nasil": "tezin yapıldığı okul",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Karaçam halkaları tezi",
+    "b": "Orman bilimleri",
+    "nasil": "tezin programı",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Karaçam halkaları tezi",
+    "b": "Henrike Vossberg",
+    "nasil": "tez danışmanı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Oluwaseun",
+    "b": "Göttingen Üniversitesi",
+    "nasil": "çalıştığı okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Aizada",
+    "b": "Göttingen Üniversitesi",
+    "nasil": "çalıştığı okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Oluwaseun",
+    "b": "Karaçam halkaları tezi",
+    "nasil": "sahada yardım eden",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Aizada",
+    "b": "Karaçam halkaları tezi",
+    "nasil": "istatistiğe yardım eden",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ferhat",
+    "b": "Karaçam halkaları tezi",
+    "nasil": "örnek toplayan",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Rüştü Karabey",
+    "b": "Bartın Üniversitesi",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Rüştü Karabey",
+    "b": "Orman mühendisliği",
+    "nasil": "bölümün hocası",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Ferhat",
+    "b": "Daday",
+    "nasil": "yaşadığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ferhan",
+    "b": "Göttingen",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Melike",
+    "b": "Kassel",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Aizada",
+    "b": "Bişkek",
+    "nasil": "geldiği şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Frau Kettner",
+    "b": "Goslar",
+    "nasil": "pansiyonunun olduğu şehir",
+    "ayri_anlatim": false
+   }
+  ],
+  "ayri": [
+   [
+    "Ferhat",
+    "Ferhan"
+   ]
+  ]
+ },
+ {
+  "id": "K03",
+  "anlatan": "Orhan Deveciler",
+  "kim": "46 yaşında gemi makine mühendisi, Romanya'da tersanede çalışıyor, ailesi Mersin'de, boşanmış, bir kızı var",
+  "anlatimlar": [
+   {
+    "id": "K03-1",
+    "gun": "2027-01-08T22:30",
+    "metin": "Kayıtta mı bu, tamam. Ben Orhan, kırk altı yaşındayım, Mersinliyim. Denizciydim, on bir sene gemilerde makine zabitliği yaptım, şimdi karadayım ama yine gemiyle uğraşıyorum. Romanya'dayım, Galați diye bir şehir, Tuna'nın üstünde, kimse bilmez, ben de bilmezdim. Damen'in tersanesi var burada, orada çalışıyorum, altıncı senem. İstanbul Teknik Üniversitesi mezunuyum, gemi makineleri okudum, Tuzla'da. Okuldan bir tek Cengiz kaldı görüştüğüm, sınıf arkadaşım, o da şimdi Gdynia'da, Polonya'da, bir armatörün teknik müdürü. İlk o çağırmıştı beni dışarıya aslında, bir buçuk sene Gdynia'da çalıştım, soğuktan kaçtım. Neyse. Burada ustalarla aram iyi. Mihai var, kaynakçı, altmış yaşında, bana Rumenceyi küfürden başlayarak öğretti. Odada da Ionuț Vasilache ile oturuyorum, elektrikçi, genç, çok konuşur, her sabah rüyasını anlatır. Müdürümüz Mihaela Stoicescu, sakin kadın, bağırdığını hiç duymadım, ama mail attı mı herkes hazır ola geçer. Şimdi özel tarafa geleyim. Evliydim, Songül ile dört sene önce ayrıldık. Kavgalı değiliz, uzaklık yedi bitirdi bizi, o Mersin'de, öğretmen. Kızımız İpek on yedi yaşında, annesiyle yaşıyor, bu sene üniversite sınavına girecek, deniz istemiyor, çok şükür, diş hekimliği istiyor. Her akşam dokuzda konuşuruz, bazen kamerayı açmaz, test çözüyorum der, ben de kalemin sesini dinlerim. Babam da Mersin'de, seksen bir yaşında, unutmaya başladı. Geçen aradım, bana gemi ne zaman kalkıyor diye sordu. Ona kardeşim Selahattin bakıyor, aynı evde, hakkını ödeyemem. Ben para gönderiyorum, o ömrünü veriyor, yani, eşit değil bu. Burada pazarları nehre balığa giderim, sudak tutarız. Dönmeyi düşünüyor musun diye soruyorlar. Düşünüyorum. Ama orada bana göre iş, yani, bir de şey var, ben artık iki yerde de misafirim sanki. Bunu kimseye söylemedim."
+   },
+   {
+    "id": "K03-2",
+    "gun": "2027-01-20T23:10",
+    "metin": "İşi anlatmadım geçen, bu ara uykumu kaçıran o çünkü. Eski bir dizel feribot var, Havbris, Norveçlilerin, onu söküp elektriğe çeviriyoruz. Makine dairesi bende. Akü odası için tank duvarını kesiyorsun, altından çizimde hiç olmayan bir boru çıkıyor, kırk yıllık gemi, kim ne yapmışsa yapmış. Mihaela teslime mayıs sonu diye söz vermiş, ben temmuz dedim, bakıştık. Müşteriden bir mühendis geldi, Ingeborg Hauglid, Bodø'dan, tulumunu kendi getirmiş, direkt sintineye indi, çok sevdim. Ionuț kablo yolunu iki kere değiştirdi, rüyasında da kablo görüyormuş. Akşam Cengiz'i aradım, onlar bu pil işini geçen sene yaptı, soğutmayı baştan hesapla dedi, iyi ki aramışım, pompa küçükmüş. İpek ile de konuştum, denemede matematik düşmüş, sesi kötüydü. İstanbul Üniversitesi'ni yazacak, Songül de oradan mezun ya, ana kız anlaşmışlar. Teknik'i yaz dedim, benim okulu, baba orada diş yok dedi. Doğru, yok. Güldük biraz."
+   },
+   {
+    "id": "K03-3",
+    "gun": "2027-02-11T21:45",
+    "metin": "Bugün işe gitmedim. Mihai'nin eline sac düştü dün, iki parmağı kırık, Brăila'da hastanede, yanına gittim. Karısı Doina çorba getirmiş, bana da zorla içirdi. Adam yatakta hâlâ kaynağı kim yapacak diye soruyor. Makine dairesinin bütün dikişleri onundu, yerine birini bulmak zor, Mihaela Köstence'den iki kişi isteyecek. Bu arada kardeşim aradı, babam gece evden çıkmış, limanda bulmuşlar, terliklerle. Selahattin ağlıyordu, onu ilk defa öyle duydum. Songül de gitmiş yanlarına, ayrıldık ama babamı bırakmadı kadın, Allah razı olsun. Şimdi bakıcı konuşuyoruz, belki yazın ben bir ay giderim, şu teslim bitsin, İpek'in sınavı bitsin. Temmuzda deneme seferi var, Bodø'ya gitmem de lazım, Ingeborg bekliyor. Yani yaz bölünecek. Nasıl olacak, bilmiyorum, bir şekilde oluyor ya."
+   }
+  ],
+  "varlik": [
+   {
+    "ad": "Cengiz",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-2"
+    ]
+   },
+   {
+    "ad": "Mihai",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Ionuț Vasilache",
+    "kabul": [
+     "Ionuț",
+     "Ionut Vasilache",
+     "Vasilache"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-2"
+    ]
+   },
+   {
+    "ad": "Mihaela Stoicescu",
+    "kabul": [
+     "Mihaela",
+     "Stoicescu"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-2",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Songül",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-2",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "İpek",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-2",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Selahattin",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K03-1",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Ingeborg Hauglid",
+    "kabul": [
+     "Ingeborg",
+     "Hauglid"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K03-2",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Doina",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "İstanbul Teknik Üniversitesi",
+    "kabul": [
+     "İTÜ",
+     "İstanbul Teknik",
+     "Teknik",
+     "Istanbul Technical University"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K03-1",
+     "K03-2"
+    ]
+   },
+   {
+    "ad": "İstanbul Üniversitesi",
+    "kabul": [
+     "İÜ",
+     "Istanbul University"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K03-2"
+    ]
+   },
+   {
+    "ad": "Gemi makineleri",
+    "kabul": [
+     "gemi makineleri",
+     "gemi makineleri işletme mühendisliği"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Diş hekimliği",
+    "kabul": [
+     "diş hekimliği"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Damen",
+    "kabul": [
+     "Damen tersanesi",
+     "Damen Shipyards"
+    ],
+    "tur": "is",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Havbris",
+    "kabul": [
+     "Havbris feribotu",
+     "feribotun elektriğe çevrilmesi",
+     "elektrikli feribot",
+     "feribot"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K03-2"
+    ]
+   },
+   {
+    "ad": "Mersin",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Romanya",
+    "kabul": [
+     "Romania"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Galați",
+    "kabul": [
+     "Galati",
+     "Kalas"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Tuna",
+    "kabul": [
+     "Danube"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Tuzla",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Gdynia",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Polonya",
+    "kabul": [
+     "Poland"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-1"
+    ]
+   },
+   {
+    "ad": "Bodø",
+    "kabul": [
+     "Bodo"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-2",
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Brăila",
+    "kabul": [
+     "Braila",
+     "İbrail"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-3"
+    ]
+   },
+   {
+    "ad": "Köstence",
+    "kabul": [
+     "Constanța",
+     "Constanta"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K03-3"
+    ]
+   }
+  ],
+  "bag": [
+   {
+    "a": "Gemi makineleri",
+    "b": "İstanbul Teknik Üniversitesi",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cengiz",
+    "b": "İstanbul Teknik Üniversitesi",
+    "nasil": "mezun olduğu okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Songül",
+    "b": "İstanbul Üniversitesi",
+    "nasil": "mezun olduğu okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cengiz",
+    "b": "Gdynia",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Mihai",
+    "b": "Damen",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ionuț Vasilache",
+    "b": "Damen",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Mihaela Stoicescu",
+    "b": "Damen",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Havbris",
+    "b": "Damen",
+    "nasil": "işin yapıldığı şirket",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Mihaela Stoicescu",
+    "b": "Havbris",
+    "nasil": "işin müdürü",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ionuț Vasilache",
+    "b": "Havbris",
+    "nasil": "işin elektrikçisi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ingeborg Hauglid",
+    "b": "Havbris",
+    "nasil": "müşterinin mühendisi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Mihai",
+    "b": "Havbris",
+    "nasil": "işin kaynakçısı",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Ingeborg Hauglid",
+    "b": "Bodø",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Mihai",
+    "b": "Doina",
+    "nasil": "karısı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Songül",
+    "b": "İpek",
+    "nasil": "kızı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Songül",
+    "b": "Mersin",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "İpek",
+    "b": "Mersin",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Selahattin",
+    "b": "Mersin",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Selahattin",
+    "b": "İpek",
+    "nasil": "yeğeni",
+    "ayri_anlatim": false
+   }
+  ],
+  "ayri": [
+   [
+    "Mihai",
+    "Mihaela Stoicescu"
+   ]
+  ]
+ },
+ {
+  "id": "K04",
+  "anlatan": "Defne Soykan",
+  "kim": "34 yaşında, Kanada'nın doğusunda bir sağlık yazılımı şirketinde ürün yöneticisi, konuşurken İngilizce karıştırıyor",
+  "anlatimlar": [
+   {
+    "id": "K04-1",
+    "gun": "2027-01-13T21:20",
+    "metin": "Okay, başlıyorum. Ben Defne, otuz dört yaşındayım, Halifax'tayım, Kanada'nın doğu ucu, yani Vancouver falan değil, herkes öyle sanıyor. Eskişehir'de doğdum, annem hâlâ orada. Bilkent'te endüstri mühendisliği okudum, sonra Ankara'da üç sene bir bankada çalıştım, soul crushing bir işti, dürüst olayım. Beş sene önce buraya master'a geldim, Dalhousie Üniversitesi'nde health informatics okudum, sağlık bilişimi yani. Gelmeden Tolga diye biriyle nişanlıydım, uzaktan yürümedi, şimdi evlenmiş, good for him. Mezun olunca bir startup'a girdim, Tidewell, kırk kişiyiz, hastanelere yazılım yapıyoruz. Product manager'ım. Şu an lead ettiğim proje Juniper, hemşirelerin vardiya çizelgesi için bir app. Aslında fikir evden çıktı, ev arkadaşım Marisol hemşire, gece eve gelip çizelgeye küfrediyordu, ben de not aldım, seriously böyle başladı. Takımda Priyanka Raghunathan var, designer, inanılmaz detaycı, bir butonun rengi için bana on iki sayfalık doküman yazdı. Engineering tarafında Declan var, İrlandalı, deadline sorunca hava durumundan bahsediyor. Kurucumuz Margaux Theriault, eski acil doktoru, çok zeki ama toplantıya hep yirmi dakika geç. Ha bir de Dylan var, Declan'la karıştırmayın, Dylan bizim satışçı, hastanelerle o konuşuyor, Moncton'da oturuyor, haftada bir geliyor. Ben ilk ay ikisini karıştırdım, birine öbürünün maaş mailini attım, rezalet. Neyse. Burada hayat sakin, sis var, deniz var, lobster var. Yalnızlık da var. Kalıcı oturum için başvurdum, on dört aydır bekliyorum, her sabah siteyi refresh ediyorum, artık refleks oldu. Annem her telefonda ne zaman döneceksin diyor, ben de anne burası benim evim oldu galiba diyemiyorum, konuyu değiştiriyorum. Bu sene iki goal'üm var, bir, Juniper'ı launch etmek, iki, bir köpek almak. Sırası değişebilir."
+   },
+   {
+    "id": "K04-2",
+    "gun": "2027-01-28T22:05",
+    "metin": "Dün çok random bir şey oldu. Master'daki hocam Anneke Verhulst mail atmış. Benim bitirme projemi o yönetmişti, acil serviste bekleme süresini tahmin eden bir model yapmıştım, çocuklar ayrı, yaşlılar ayrı. Şimdi bir öğrencisi onu devam ettiriyormuş, gel bir guest lecture ver diyor. Çok mutlu oldum, impostor syndrome'um beş dakika sustu. Margaux'ya söyledim, o da gel bunu Juniper'a bağlayalım dedi, çünkü bekleme uzayınca vardiya da patlıyor, makes sense. Pilot hastane de belli oldu, Truro'da, küçük bir yer, bir saat mesafe. Dylan sözleşmeyi imzalattı, üç kere gidip kahve içmiş adamlarla. Ama Declan iki hafta daha istiyor, login tarafı güvenli değilmiş, haklı da olabilir, sinir oldum yine de. Annemin diz ameliyatı da martın dördünde, bilet bakıyorum, oturum gelmeden çıkarsam geri girebilir miyim, onu avukata soracağım."
+   },
+   {
+    "id": "K04-3",
+    "gun": "2027-02-18T23:40",
+    "metin": "Pilot başladı, üç gündür Truro'dayım, motelde kalıyorum, internet berbat. İlk gece sistem çöktü, gece ikide, hemşireler kâğıda döndü, ben koridorda ağladım, küçük çaplı. Declan uzaktan bağlandı, kırk dakikada düzeltti, hiç de hava durumundan bahsetmedi, respect. Sabah Priyanka geldi Halifax'tan, hemşireleri sadece izledi, altı tane özelliği kimse kullanmıyor, hepsi benim istediklerimmiş meğer. Ouch. Marisol da mesaj attı, sizin app bizim hastaneye ne zaman geliyor diye. Bir de Tidewater'dan aradılar, rakibimiz, isimler benziyor diye mailler hep karışır, Gavin Doucette orada müdür, gel bizimle çalış dedi. Hayır dedim. Yani, şimdilik. Avukatla konuştum, Farida Haddad, travel document ile çıkabilirsin dedi, mart için bileti aldım, İstanbul üzerinden Eskişehir. Teyzemin kızı Şule havaalanından alacak. Köpek işi bekliyor, barınakta bir tane gördüm, aklım onda kaldı ama, neyse."
+   }
+  ],
+  "varlik": [
+   {
+    "ad": "Tolga",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Marisol",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K04-1",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Priyanka Raghunathan",
+    "kabul": [
+     "Priyanka",
+     "Raghunathan"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K04-1",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Declan",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K04-1",
+     "K04-2",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Margaux Theriault",
+    "kabul": [
+     "Margaux",
+     "Theriault",
+     "Margaux Thériault"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K04-1",
+     "K04-2"
+    ]
+   },
+   {
+    "ad": "Dylan",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K04-1",
+     "K04-2"
+    ]
+   },
+   {
+    "ad": "Anneke Verhulst",
+    "kabul": [
+     "Anneke",
+     "Verhulst"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K04-2"
+    ]
+   },
+   {
+    "ad": "Gavin Doucette",
+    "kabul": [
+     "Gavin",
+     "Doucette"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Farida Haddad",
+    "kabul": [
+     "Farida",
+     "Haddad"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Şule",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Bilkent Üniversitesi",
+    "kabul": [
+     "Bilkent",
+     "Bilkent University"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Dalhousie Üniversitesi",
+    "kabul": [
+     "Dalhousie",
+     "Dalhousie University"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Endüstri mühendisliği",
+    "kabul": [
+     "endüstri mühendisliği",
+     "Industrial Engineering"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Health Informatics",
+    "kabul": [
+     "health informatics",
+     "sağlık bilişimi",
+     "Sağlık bilişimi"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Tidewell",
+    "kabul": [],
+    "tur": "is",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Tidewater",
+    "kabul": [],
+    "tur": "is",
+    "gecer": [
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Juniper",
+    "kabul": [
+     "Juniper projesi",
+     "hemşire vardiya çizelgesi uygulaması"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K04-1",
+     "K04-2",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Acil servis bekleme süresi modeli",
+    "kabul": [
+     "acil serviste bekleme süresi",
+     "bekleme süresi tahmini",
+     "bekleme süresini tahmin eden model"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K04-2"
+    ]
+   },
+   {
+    "ad": "Halifax",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K04-1",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Kanada",
+    "kabul": [
+     "Canada"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Vancouver",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Eskişehir",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K04-1",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "Ankara",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Moncton",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K04-1"
+    ]
+   },
+   {
+    "ad": "Truro",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K04-2",
+     "K04-3"
+    ]
+   },
+   {
+    "ad": "İstanbul",
+    "kabul": [
+     "Istanbul"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K04-3"
+    ]
+   }
+  ],
+  "bag": [
+   {
+    "a": "Endüstri mühendisliği",
+    "b": "Bilkent Üniversitesi",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Health Informatics",
+    "b": "Dalhousie Üniversitesi",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Acil servis bekleme süresi modeli",
+    "b": "Dalhousie Üniversitesi",
+    "nasil": "bitirme projesinin yapıldığı okul",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Acil servis bekleme süresi modeli",
+    "b": "Health Informatics",
+    "nasil": "bitirme projesinin programı",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Acil servis bekleme süresi modeli",
+    "b": "Anneke Verhulst",
+    "nasil": "bitirme projesinin danışmanı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Anneke Verhulst",
+    "b": "Dalhousie Üniversitesi",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Anneke Verhulst",
+    "b": "Health Informatics",
+    "nasil": "programın hocası",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Juniper",
+    "b": "Tidewell",
+    "nasil": "projenin şirketi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Priyanka Raghunathan",
+    "b": "Tidewell",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Declan",
+    "b": "Tidewell",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Dylan",
+    "b": "Tidewell",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Margaux Theriault",
+    "b": "Tidewell",
+    "nasil": "kurduğu şirket",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Gavin Doucette",
+    "b": "Tidewater",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Priyanka Raghunathan",
+    "b": "Juniper",
+    "nasil": "projenin tasarımcısı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Declan",
+    "b": "Juniper",
+    "nasil": "projenin yazılımcısı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Dylan",
+    "b": "Juniper",
+    "nasil": "projenin satışçısı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Marisol",
+    "b": "Juniper",
+    "nasil": "fikrin çıktığı kişi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Dylan",
+    "b": "Moncton",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Marisol",
+    "b": "Halifax",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   }
+  ],
+  "ayri": [
+   [
+    "Declan",
+    "Dylan"
+   ]
+  ]
+ },
+ {
+  "id": "K05",
+  "anlatan": "Rıfat Sönmezışık",
+  "kim": "52 yaşında aşçı, Cunda'da küçük bir lokantası var, kirası bitiyor, kışın ot topluyor",
+  "anlatimlar": [
+   {
+    "id": "K05-1",
+    "gun": "2027-01-11T01:30",
+    "metin": "Rıfat ben. Elli iki yaşındayım, aşçıyım, hayatım mutfakta geçti, yani güneşi fazla görmedim. Adapazarı'nda doğdum, depremde evimiz gitti, doksan dokuzda, ondan sonra orada duramadım. Ablam Nermin kaldı, hâlâ Adapazarı'nda. Ben önce İzmir'de otellerde çalıştım, sonra Yunanistan'a geçtim, Kavala'da Thanasis diye bir adamın balıkçısında dört sene ocakta durdum. Rumcam oradan. Bir de İspanya'da, San Sebastián'da Basque Culinary Center diye bir okul var, kırk iki yaşımda gittim oraya, altı aylık fermantasyon kursuna, sınıfın dedesi bendim. Hocamız mutfakta acele eden adam yalan söyler derdi, hâlâ duvarımda yazılı. Dokuz senedir Ayvalık'tayım, Cunda'da kendi yerim var, Kırk Merdiven, otuz iki kişilik küçük bir lokanta. Merdiven aslında on yedi tane, ama on yedi merdiven diye isim olmaz. Yanımda Kâmil Usta var, ekmekler ondan, altmış sekiz yaşında, sabah dörtte gelir, çay içene kadar kimseyle konuşmaz. Zeytinyağını da Kâzım'dan alıyorum, Altınova'da oturur, zeytinliği var, inatçı adam, beğenmediği seneyi satmaz. Bu ikisi otuz senedir küs, sebebini ikisi de hatırlamıyor, ben arada elçiyim. Servise yeğenim Doruk bakıyor, ablamın oğlu, yirmi dört yaşında, üniversiteyi bıraktı, ablam bana kızgın bu yüzden, sanki ben bıraktırdım. Gülseren var bir de. Üç senedir beraberiz, arka sokakta pansiyonu var, evlenmeyiz biz, öyle iyi. İçkiyi bıraktım, yedi sene oldu, meyhaneden gelen adamın içkiyi bırakması komik geliyor insanlara, bana gelmiyor. Derdim ne, kira. Bina sahibi üç katını istiyor, haziranda sözleşme bitiyor. Ya buradan çıkarız, ya da, bilmiyorum, bir şey bulacağız. Bu yaşta baştan başlamak, yapılır da, insanın dizi ağrıyor işte."
+   },
+   {
+    "id": "K05-2",
+    "gun": "2027-01-27T16:10",
+    "metin": "Geçen sefer asıl heyecanlandığım şeyi söylemedim. Kışın masalar boşken ot topluyoruz, adına Ot Defteri dedik. Kaz Dağları'nda, köylerde kadınlar hangi otu nasıl pişiriyor, yazıyoruz, bir kısmını da ben kavanozda bekletiyorum, turşu gibi ama değil. Nesrin Uluçay yardım ediyor, Balıkesir Üniversitesi'nde botanikçi, Balıkesir'de oturuyor, sabahın köründe arabayla geliyor, her otun Latincesini söylüyor, ben unutuyorum. Geçen pazar Doruk ile çıktık, çocuk ilk defa telefona bakmadan dört saat yürüdü. Karşı kıyıdan da biri katıldı, Stavroula Kanellou, Midilli'de, Molivos'ta taverna işletiyor, büyükannesi bizim bu taraftan gitmeymiş, onların defterinde aynı otlar başka adla var. İnanılmaz bir şey ya. Kışın vapur seyrek, yine de geldi, bir çuval kurutulmuş ot getirdi. Kâmil Usta bunlardan ekmek yaptı, ilk defa ağzından güzel olmuş lafı çıktı. Yıl sonunda kitap olsun istiyorum, basan olur mu, bilmem."
+   },
+   {
+    "id": "K05-3",
+    "gun": "2027-02-16T00:50",
+    "metin": "Bina sahibiyle konuştuk, inmiyor, kapıyı da çarptı. Eve yürüdüm, içki satan dükkânın önünde durdum biraz, sonra geçtim gittim. Bunu Gülseren'e anlattım, elimi tuttu, bir şey demedi. Ertesi gün hiç beklemediğim bir şey oldu, Kâzım aradı, zeytinliğin içinde eski bir yağhane var, gel burayı lokanta yap dedi, kira da istemem. Altınova uzak ama, yazlıkçı gelir mi, şey, onu bilmiyorum. Bir şartı varmış, Kâmil gelmeyecek. Güldüm, sonra baktım adam ciddi. Fermantasyondaki hocama yazdım, Iñaki Larrazabal, duvardaki lafın sahibi, sakın kaçırma, nisanda gelir tuğla taşırım dedi, altmış beş yaşında adam San Sebastián'dan kalkıp gelecek. Nesrin de sevindi, bahara öğrencilerini ota getirecekmiş, otobüsü Balıkesir veriyor, dekan imzalamış. Nermin de aradı, ne olacak bu çocuk diye, yine aynı konu. Dedim ki Doruk'u bir gör, ot topluyor, yüzüne renk geldi. Sustu. Belki gelir."
+   }
+  ],
+  "varlik": [
+   {
+    "ad": "Nermin",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K05-1",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Thanasis",
+    "kabul": [
+     "Thanassis"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Kâmil",
+    "kabul": [
+     "Kâmil Usta",
+     "Kamil"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K05-1",
+     "K05-2",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Kâzım",
+    "kabul": [
+     "Kazım"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K05-1",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Doruk",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K05-1",
+     "K05-2",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Gülseren",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K05-1",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Nesrin Uluçay",
+    "kabul": [
+     "Nesrin",
+     "Uluçay"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K05-2",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Stavroula Kanellou",
+    "kabul": [
+     "Stavroula",
+     "Kanellou"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K05-2"
+    ]
+   },
+   {
+    "ad": "Iñaki Larrazabal",
+    "kabul": [
+     "Iñaki",
+     "Larrazabal",
+     "Inaki Larrazabal"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Basque Culinary Center",
+    "kabul": [
+     "BCC",
+     "Bask Mutfak Merkezi"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Balıkesir Üniversitesi",
+    "kabul": [
+     "Balıkesir"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K05-2",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Fermantasyon",
+    "kabul": [
+     "fermantasyon",
+     "fermantasyon kursu"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K05-1",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Kırk Merdiven",
+    "kabul": [
+     "Kırk Merdiven Lokantası",
+     "40 Merdiven"
+    ],
+    "tur": "is",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Ot Defteri",
+    "kabul": [
+     "ot topluyoruz",
+     "ot topluyor",
+     "ot toplama",
+     "yabani ot tarifleri"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K05-2",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Adapazarı",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "İzmir",
+    "kabul": [
+     "Izmir"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Yunanistan",
+    "kabul": [
+     "Greece"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Kavala",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "İspanya",
+    "kabul": [
+     "Spain"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "San Sebastián",
+    "kabul": [
+     "San Sebastian",
+     "Donostia"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-1",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Ayvalık",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Cunda",
+    "kabul": [
+     "Alibey Adası"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-1"
+    ]
+   },
+   {
+    "ad": "Altınova",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K05-1",
+     "K05-3"
+    ]
+   },
+   {
+    "ad": "Balıkesir",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K05-2"
+    ]
+   },
+   {
+    "ad": "Kaz Dağları",
+    "kabul": [
+     "Kazdağları",
+     "Kaz Dağı"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-2"
+    ]
+   },
+   {
+    "ad": "Midilli",
+    "kabul": [
+     "Lesbos",
+     "Lesvos"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-2"
+    ]
+   },
+   {
+    "ad": "Molivos",
+    "kabul": [
+     "Mithymna"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K05-2"
+    ]
+   }
+  ],
+  "bag": [
+   {
+    "a": "Fermantasyon",
+    "b": "Basque Culinary Center",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Iñaki Larrazabal",
+    "b": "Basque Culinary Center",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Iñaki Larrazabal",
+    "b": "Fermantasyon",
+    "nasil": "programın hocası",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Iñaki Larrazabal",
+    "b": "San Sebastián",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ot Defteri",
+    "b": "Kırk Merdiven",
+    "nasil": "işyerinin yürüttüğü iş",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Nesrin Uluçay",
+    "b": "Ot Defteri",
+    "nasil": "işteki botanikçi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Doruk",
+    "b": "Ot Defteri",
+    "nasil": "işteki kişi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Stavroula Kanellou",
+    "b": "Ot Defteri",
+    "nasil": "işe karşı kıyıdan katılan",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Kâmil",
+    "b": "Ot Defteri",
+    "nasil": "otlardan ekmek yapan",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Kâmil",
+    "b": "Kırk Merdiven",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Doruk",
+    "b": "Kırk Merdiven",
+    "nasil": "çalıştığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Nesrin Uluçay",
+    "b": "Balıkesir Üniversitesi",
+    "nasil": "çalıştığı okul",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Nesrin Uluçay",
+    "b": "Balıkesir",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Stavroula Kanellou",
+    "b": "Midilli",
+    "nasil": "yaşadığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Stavroula Kanellou",
+    "b": "Molivos",
+    "nasil": "tavernasının olduğu yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Nermin",
+    "b": "Doruk",
+    "nasil": "oğlu",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Nermin",
+    "b": "Adapazarı",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Kâzım",
+    "b": "Altınova",
+    "nasil": "yaşadığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Thanasis",
+    "b": "Kavala",
+    "nasil": "balıkçısının olduğu şehir",
+    "ayri_anlatim": false
+   }
+  ],
+  "ayri": [
+   [
+    "Kâmil",
+    "Kâzım"
+   ],
+   [
+    "Nermin",
+    "Nesrin Uluçay"
+   ]
+  ]
+ },
+ {
+  "id": "K06",
+  "anlatan": "Reyhan Çapar",
+  "kim": "23 yaşında, İzmir'de çalgı yapımı okuyor, depremden sonra ailesi Samandağ'da, mezun olunca nereye gideceğini bilmiyor",
+  "anlatimlar": [
+   {
+    "id": "K06-1",
+    "gun": "2027-01-13T00:40",
+    "metin": "Selam, nasıl yapılıyor bu, konuşuyorum öylece, tamam. Adım Reyhan, yirmi üç yaşındayım, İzmir'de okuyorum, Ege Üniversitesi'nde, çalgı yapım bölümünde, son sınıfım. İnsanlar duyunca ne güzel, ne çalıyorsun diyor, çalmıyorum, yapıyorum, keman falan. Elim hep tutkal kokar. Antakya'da büyüdüm ben. Depremde evimiz yıkıldı, tatildeydim, evdeydim, biz çıktık, dedem Cebrail de çıktı, ama üst komşular, yani, onu anlatmayayım şimdi. Ailem şimdi Samandağ'da, amcamın evinde kalıyorlar, dedem, annem, kardeşim Habib. Habib on altı yaşında, bu konuyu hiç konuşmuyor, sadece bilgisayar oynuyor. Ben okula dönünce çok suçlu hissettim, hâlâ bazen. Neyse. Bornova'da bir evde kalıyorum, ev arkadaşım Selda, diş hekimliği okuyor, benim talaşlarla onun plastik çeneleri aynı masada duruyor, gelen korkuyor. Bölümde hocam Sevda Tunalıgil, sesi hiç yükselmez ama rendeyi elinden alırsa bil ki kötü yapıyorsun. Geçen yaz İtalya'ya gittim, Cremona'ya, staj için, üç ay, keman yapımının kalbi orası. Ludovica Ferrandi diye bir ustanın atölyesinde çalıştım, Bottega Ferrandi, altı kişilik, sokağa bakan camı var, turistler bizi akvaryum gibi izliyor. Tam karşısında da Bottega Ferrando var, akraba bile değiller, postacı hep karıştırıyor. Matjaž oranın çırağıydı, Sloven, benden iki yaş büyük, yanlış gelen paketi getirince tanıştık. İngilizcemiz ikimizin de kötüydü, o yüzden çok iyi anlaştık. Arada bir şey oldu mu, oldu gibi, olmadı gibi, hâlâ yazışıyoruz. Mezun olunca ne yapacağımı bilmiyorum. Ludovica geri gel, sana masa var dedi. Ama annem uzağa gitme demiyor, onun yerine, şey, sen bilirsin diyor, o daha ağır. Bir de para meselesi var, hafta sonları Kemeraltı'nda bir sazcıda çalışıyorum, Zülfikar Usta'nın yanında, tel takıyorum, tamir yapıyorum. Günde belki yirmi kelime konuşuyor, ama çayı hep bana önce koyar."
+   },
+   {
+    "id": "K06-2",
+    "gun": "2027-01-30T01:15",
+    "metin": "Bitirme işimi anlatmadım di mi. Bir viyola yapıyorum, sırtı cevizden, normalde akçaağaç olur. Ceviz bizim evin kapısından. Yıkıntıdan dedem çıkarmıştı o kapıyı, niye bilmiyorum, üç sene bahçede brandanın altında durdu. Ben istedim, Cebrail dedem önce cevap vermedi, sonra Habib ile otobüse yükleyip yollamışlar, paketin üstüne de kırılacak yazmışlar, kapıya. Güldüm, sonra çok ağladım. Sevda Hoca önce bu ağaçtan ses çıkmaz dedi, vurdu parmağıyla, kulağını koydu, bir şey demeden bana kumpası uzattı. Yani evet. Matjaž'a fotoğraf attım, sırt kalınlığı için çizim yolladı Maribor'dan, memleketine dönmüş, kendi atölyesini kuruyormuş. Haziranda jüri var, ondan önce birinin çalması lazım, Selda'nın kuzeni Sarp viyolacı, o çalacak. Umarım bir şeye benzer, bilmiyorum ya, uykum kaçıyor."
+   },
+   {
+    "id": "K06-3",
+    "gun": "2027-02-20T23:50",
+    "metin": "Bugün iki şey oldu. Zülfikar Usta dükkâna gelmedi, oğlu aradı, tansiyonu çıkmış, yatıyormuş. Anahtar bendeydi, tek başıma açtım, iki bağlama bir cura tamir ettim, kasayı da doğru kapattım, gurur duydum yani. Akşam da Ludovica yazdı, eylülden itibaren masa hazırmış, ama vize için mezuniyet kâğıdı lazım. Yani her şey viyolaya bakıyor şu an. Kapağı kapattım dün, teller geçici, Sarp bir iki nota bastı, ses koyu, biraz boğuk, ben sevdim. Habib'e telefonda dinlettim, uzun uzun sustu, sonra kapı mı bu dedi. Kapı dedim. İlk defa evden bahsettik. Cremona'yı da ona söyledim, anneme söylemedim daha. Sen git, ben de gelirim dedi, on altı yaşında, pasaportu bile yok. Matjaž da Trieste'ye kadar gel, oradan arabayla ben götürürüm diyor. Bakalım, şey, önce şu cila kurusun."
+   }
+  ],
+  "varlik": [
+   {
+    "ad": "Cebrail",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-2"
+    ]
+   },
+   {
+    "ad": "Habib",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-2",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "Selda",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-2"
+    ]
+   },
+   {
+    "ad": "Sevda Tunalıgil",
+    "kabul": [
+     "Sevda",
+     "Sevda Hoca",
+     "Tunalıgil"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-2"
+    ]
+   },
+   {
+    "ad": "Ludovica Ferrandi",
+    "kabul": [
+     "Ludovica"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "Matjaž",
+    "kabul": [
+     "Matjaz"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-2",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "Zülfikar",
+    "kabul": [
+     "Zülfikar Usta"
+    ],
+    "tur": "kisi",
+    "gecer": [
+     "K06-1",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "Sarp",
+    "kabul": [],
+    "tur": "kisi",
+    "gecer": [
+     "K06-2",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "Ege Üniversitesi",
+    "kabul": [
+     "Ege",
+     "Ege University"
+    ],
+    "tur": "okul",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Çalgı yapım",
+    "kabul": [
+     "çalgı yapım",
+     "çalgı yapımı"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Diş hekimliği",
+    "kabul": [
+     "diş hekimliği"
+    ],
+    "tur": "alan",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Bottega Ferrandi",
+    "kabul": [
+     "Ferrandi atölyesi"
+    ],
+    "tur": "is",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Bottega Ferrando",
+    "kabul": [
+     "Ferrando",
+     "Ferrando atölyesi"
+    ],
+    "tur": "is",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Ceviz sırtlı viyola",
+    "kabul": [
+     "cevizden viyola",
+     "kapıdan yapılan viyola",
+     "viyola",
+     "bitirme viyolası"
+    ],
+    "tur": "calisma",
+    "gecer": [
+     "K06-2",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "İzmir",
+    "kabul": [
+     "Izmir"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Antakya",
+    "kabul": [
+     "Hatay"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Samandağ",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Bornova",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Kemeraltı",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "İtalya",
+    "kabul": [
+     "Italy"
+    ],
+    "tur": "yer",
+    "gecer": [
+     "K06-1"
+    ]
+   },
+   {
+    "ad": "Cremona",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K06-1",
+     "K06-3"
+    ]
+   },
+   {
+    "ad": "Maribor",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K06-2"
+    ]
+   },
+   {
+    "ad": "Trieste",
+    "kabul": [],
+    "tur": "yer",
+    "gecer": [
+     "K06-3"
+    ]
+   }
+  ],
+  "bag": [
+   {
+    "a": "Çalgı yapım",
+    "b": "Ege Üniversitesi",
+    "nasil": "okuduğu program",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Sevda Tunalıgil",
+    "b": "Ege Üniversitesi",
+    "nasil": "hocanın okulu",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Sevda Tunalıgil",
+    "b": "Çalgı yapım",
+    "nasil": "bölümün hocası",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ceviz sırtlı viyola",
+    "b": "Ege Üniversitesi",
+    "nasil": "bitirme işinin yapıldığı okul",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Ceviz sırtlı viyola",
+    "b": "Çalgı yapım",
+    "nasil": "bitirme işinin bölümü",
+    "ayri_anlatim": true
+   },
+   {
+    "a": "Ceviz sırtlı viyola",
+    "b": "Sevda Tunalıgil",
+    "nasil": "bitirme işinin danışmanı",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Sarp",
+    "b": "Ceviz sırtlı viyola",
+    "nasil": "çalgıyı çalacak kişi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Matjaž",
+    "b": "Ceviz sırtlı viyola",
+    "nasil": "çizim yollayan",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cebrail",
+    "b": "Ceviz sırtlı viyola",
+    "nasil": "ağacını çıkarıp yollayan",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ludovica Ferrandi",
+    "b": "Bottega Ferrandi",
+    "nasil": "kendi atölyesi",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Matjaž",
+    "b": "Bottega Ferrando",
+    "nasil": "çıraklık yaptığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Ludovica Ferrandi",
+    "b": "Cremona",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Matjaž",
+    "b": "Maribor",
+    "nasil": "yaşadığı şehir",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Selda",
+    "b": "Diş hekimliği",
+    "nasil": "okuduğu bölüm",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Selda",
+    "b": "Bornova",
+    "nasil": "yaşadığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Selda",
+    "b": "Sarp",
+    "nasil": "kuzeni",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cebrail",
+    "b": "Habib",
+    "nasil": "torunu",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Cebrail",
+    "b": "Samandağ",
+    "nasil": "yaşadığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Habib",
+    "b": "Samandağ",
+    "nasil": "yaşadığı yer",
+    "ayri_anlatim": false
+   },
+   {
+    "a": "Zülfikar",
+    "b": "Kemeraltı",
+    "nasil": "dükkânının olduğu yer",
+    "ayri_anlatim": false
+   }
+  ],
+  "ayri": [
+   [
+    "Selda",
+    "Sevda Tunalıgil"
+   ]
+  ]
+ }
+]

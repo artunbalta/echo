@@ -1853,6 +1853,12 @@
 .forenodDesk .youAsks .youHush:hover { color: #fff; }
 .forenodDesk .youAsks .youHush svg { width: 14px; height: 14px; }
 .forenodDesk .you li > small { display: block; font-size: 12px; color: #7c7c7c; }
+.forenodDesk .youRight li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.forenodDesk .youRight li span { font-size: 15px; line-height: 1.48; color: #d0d0d0; }
+.forenodDesk .youRight li s { color: #7c7c7c; }
+.forenodDesk .youRight li b { font-weight: 500; color: #f1c09e; }
+.forenodDesk .youRight li small { font-size: 12.5px; color: var(--muted); }
+.forenodDesk .youRight li button { flex: none; min-height: 30px; padding: 4px 11px; font-size: 13px; }
 .forenodDesk .youMore { min-height: 32px; margin-top: 5px; padding: 0; font-size: 13px; color: var(--warm); }
 .forenodDesk .youMore:hover { color: #fff; }
 .forenodDesk .youDays article { padding: 10px 0 11px; border-top: 1px solid #1c1c1c; }

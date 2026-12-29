@@ -18,6 +18,8 @@ const account = () => process.env.FORENOD_ACCOUNT || join(process.cwd(), '.data'
 let turn: Promise<unknown> = Promise.resolve();
 // The local build accepts only same-origin loopback requests. No global account,
 // token persistence, arbitrary upstream URLs or raw media decoders on the server.
+/** What it wrote, without the times beside it. It is let write them: told not to, it steps over the end of every half minute, and whole sentences of a long telling were never written down (C178). */
+const unclocked = (out: string) => out.replace(/^\[[\d:.]+ --> [\d:.]+\]\s*/gm, '').replace(/\s*\n\s*/g, ' ').trim();
 export async function POST(req: Request) {
   const host = req.headers.get('host') ?? '';
   if (
@@ -176,7 +178,6 @@ export async function POST(req: Request) {
         '-m',
         model,
         '-np',
-        '-nt',
         '-l',
         new URL(req.url).searchParams.get('lang') === 'tr' ? 'tr' : 'auto',
         '-f',
@@ -185,7 +186,7 @@ export async function POST(req: Request) {
       ],
       { timeout: careful ? 400000 : 120000, maxBuffer: 4_000_000 },
     );
-    return json({ text: stdout.trim() });
+    return json({ text: unclocked(stdout) });
   } catch {
     return json(
       { error: 'Whisper çalışmadı. Yerel whisper-cli kurulumunu ve model dosyasını kontrol et.' },

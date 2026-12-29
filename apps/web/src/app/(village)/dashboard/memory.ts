@@ -2,6 +2,7 @@ import type { News, Plan } from './agenda';
 import type { Ask } from './asks';
 import type { Hour } from './choice';
 import type { Held } from './hinges';
+import type { Look } from './straight';
 import { openOf } from './ornek';
 import { saidDay } from './when';
 export const kinds = {
@@ -83,6 +84,10 @@ export type Item = {
   ties?: { a: string; b: string; quote: string; as?: string; /** Nobody said it: it follows from what was said. */ thought?: true }[];
   /** Every way it was written where they said it. */
   aka?: string[];
+  /** What the ear has written for it when it heard wrong (C178). */
+  ear?: string[];
+  /** What is worked on under this name, as the pages said it: it does not stand on the shelf a second time (C178). */
+  works?: string[];
   /** They gave it this name themselves: no reading changes it. */
   named?: true;
   axis?: 'katki' | 'risk';
@@ -140,13 +145,15 @@ export type Profile = {
   wiped?: number;
   /** What was misheard, and when they said so: nothing before that moment counts for it. */
   deaf?: Partial<Record<string, number>>;
-  /** Names they corrected, as they were heard and as they are; and what they said is not a thing at all. */
-  fixes?: { from: string; to: string }[];
+  /** Names they corrected, as they were heard and as they are; and what they said is not a thing at all. `soft`: put right by the desk in what was told until then (C178). Another by that name may come yet, so what is told later is not written over. */
+  fixes?: { from: string; to: string; soft?: true }[];
   not?: string[];
   /** Who somebody on their map is in their company, where they said so themselves: a member's id, or '-' for nobody there (C152). */
   team?: Record<string, string>;
   /** What is open in their life, read from everything they told, and the months ahead of it (C174). */
   hinges?: Held;
+  /** The map as it was last held against all of what was told (C178). */
+  look?: Look;
 };
 export const me = 'me';
 export function empty(name: string): Profile {
@@ -462,7 +469,20 @@ export function alerts(p: Profile, sample: boolean, now: number) {
     );
 }
 /** Names they put right once are written right from then on. */
-export const written = (text: string, fixes: Profile['fixes']) => (fixes ?? []).reduce((t, f) => t.replace(new RegExp(`(?<![\\p{L}\\d])${f.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'gu'), f.to), text);
+export const written = (text: string, fixes: Profile['fixes']) => (fixes ?? []).filter((f) => !f.soft).reduce((t, f) => t.replace(new RegExp(`(?<![\\p{L}\\d])${f.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'gu'), f.to), text);
+const lastVowel = (s: string) => [...s.toLocaleLowerCase('tr-TR')].reverse().find((c) => 'aıoueiöüâîå'.includes(c)) ?? 'e';
+/** The ending one name had, as the other has it: "Selim'e" is "Selma'ya". */
+/** "Üniversitesi'nde", and not "Üniversitesi'de". */
+const NOUN = /\s(?:üniversitesi|enstitüsü|fakültesi|lisesi|\S*okulu|koleji|merkezi|hastanesi|bankası|vakfı|müzesi|bölümü|programı|akademisi|derneği|şirketi|fabrikası)$/iu;
+function hung(end: string, from: string, to: string): string {
+  const v = lastVowel(to), back = 'aıouâå'.includes(v), high = 'aıâå'.includes(v) ? 'ı' : 'ei'.includes(v) || v === 'î' ? 'i' : 'ou'.includes(v) ? 'u' : 'ü', open = (s: string) => /[aıoueiöüâîå]$/i.test(s.toLocaleLowerCase('tr-TR'));
+  let e = end.toLocaleLowerCase('tr-TR'); if (open(from)) e = e.replace(/^[yns](?=[aeıiuü])/, ''); if (open(to) && /^[aeıiuü]/.test(e)) e = (/^[ıiuü]n$/.test(e) ? 'n' : 'y') + e; if (open(to) && /^l[ae]$/.test(e)) e = 'y' + e; if (!open(to)) e = e.replace(/^yl/, 'l');
+  e = e.replace(/[ae]/g, back ? 'a' : 'e').replace(/[ıiuü]/g, high); if (NOUN.test(to)) e = e.replace(/^(?=[dt][ae])|^y(?=[ae]$|[ıiuü]$)/, 'n'); return e.replace(/^[dt](?=[ae])/, /[fstkçşhpx]$/i.test(to) ? 't' : 'd').replace(/^n[t](?=[ae])/, 'nd');
+}
+/** One name written for another in a text, with whatever ending hangs on it, set apart or run into it. */
+export function respelled(text: string, from: string, to: string): string {
+  const w = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), END = '(?:y?[ıiuüae]|n?[ıiuü]n|n?[dt][ae]n?|y?l[ae])', /* Run into a short name an ending may be another name: "Selina" is not "Selin’e". */ RUN = from.length > 4 ? '(?:[yn][ıiuüae]|n?[ıiuü]n|n?[dt][ae]n?|y?l[ae])' : '(?!)'; return text.replace(new RegExp(`(?<![\\p{L}\\d])${w}(?:(['’])(${END})(?![\\p{L}\\d])|(${RUN})(?![\\p{L}\\d])|(?![\\p{L}\\d]))`, 'gu'), (_, q?: string, a?: string, b?: string) => to + (a ?? b ? (q ?? '’') + hung((a ?? b)!, from, to) : ''));
+}
 /** What the one is to the other, by the two ends. */
 export const tieKey = (a: string, b: string) => (a < b ? a + ' ' + b : b + ' ' + a);
 export function tieWords(profile: Profile) {

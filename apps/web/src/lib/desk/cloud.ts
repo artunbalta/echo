@@ -34,7 +34,7 @@ export function messages(turns: string[]) {
 export async function askCloud(system: string, turns: string[], tokens: number, signal?: AbortSignal, think: boolean | 'hard' = false, cost?: (u: Use) => void): Promise<string> {
   // Trying it on one's own computer: the model beside the page answers in its place.
   if (spare()) return (await import('@/app/api/dashboard/server')).askMind(system, turns, tokens, signal ?? AbortSignal.timeout(300_000));
-  const client = new Anthropic({ apiKey: keyOf('ANTHROPIC_API_KEY'), timeout: think === 'hard' ? 55_000 : 40_000, maxRetries: think === 'hard' ? 0 : 2 });
+  const client = new Anthropic({ apiKey: keyOf('ANTHROPIC_API_KEY'), timeout: think === 'hard' ? 160_000 : 40_000, maxRetries: think === 'hard' ? 0 : 2 });
   const hard = think === 'hard', model = hard ? HARD : MODEL;
   const r = await client.messages.create(
     {

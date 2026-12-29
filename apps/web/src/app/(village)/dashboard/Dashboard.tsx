@@ -24,6 +24,8 @@ import { dayIn, gaps, moveName, moves } from './move';
 import { heldOf, holds, homeCity, plan as planOf } from './worlds';
 import { ended, notYet, OWED, owed, pruned } from './hinges';
 import { useHinges } from './useHinges';
+import { useStraight } from './useStraight';
+import { DOUBT, doubted, meantBy, righted, settled, undone } from './straight';
 import { added, amend, drop, rename, vocabulary } from './card';
 import { merge } from './gist';
 import { You, type Spoken } from './You';
@@ -644,7 +646,9 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   }, [out, ready, sample]);
   const pending = sample ? undefined : nextUp(items),
     // What is open in their life, and the months ahead of it: looked for once the pages themselves have been read.
-    worlds = useHinges(p, ready && !sample, /* The first time nobody waits for the pages: it is read beside them. */ (!!pending && !!p.hinges?.life) || telling, () => personal.current, (now) => persist(now, false)),
+    // Then the whole map is held against everything that was told, before anything is made of it.
+    unsure = useStraight(p, ready && !sample, !!pending || telling, () => personal.current, (now) => persist(now, false)),
+    worlds = useHinges(p, ready && !sample, /* The first time nobody waits for the pages: it is read beside them. */ ((!!pending || unsure) && !!p.hinges?.life) || telling, () => personal.current, (now) => persist(now, false)),
     opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf]),
     begun = useRef(new Map<string, number>());
   useEffect(() => {
@@ -761,9 +765,9 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
   /** An open end whose day has come and gone. */
   const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 };
-  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
+  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW),
     // An answer would only wait as well; one that is pressed needs no listening.
-    asks = out ? open3.filter((a) => a.id === gone_?.id) : open3,
+    asks = out ? open3.filter((a) => a.id === gone_?.id || a.id.startsWith(DOUBT)) : open3,
     later = sample || out || !may('asks') ? undefined : expecting(p);
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
   const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
@@ -771,6 +775,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   const meanFor = (item: string, who: string) => persist({ ...personal.current, team: { ...personal.current.team, [item]: who } }, false);
   /** One of the answers there are was pressed. */
   function press(a: Ask & { item?: string }, what: string) {
+    if (a.id.startsWith(DOUBT)) return persist(settled(personal.current, a.id, what, Date.now()), false);
     if (!a.id.startsWith(OWED)) return a.item ? meanFor(a.item, what) : false;
     const due = owed(personal.current, Date.now()), now = Date.now();
     if (!due || due.id !== a.id) return false;
@@ -790,6 +795,10 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
   function reply(id: string, said: string, src: Item['src']) {
     const a = asks.find((x) => x.id === id) ?? asked.current.get(id);
     if (!a || !said.trim()) return false;
+    if (id.startsWith(DOUBT)) {
+      const what = meantBy(personal.current, id, said);
+      return !!what && persist(settled(personal.current, id, what, Date.now()), false);
+    }
     if (a.pick && !a.id.startsWith(OWED)) {
       const who = firm && which(firm, own, items.find((n) => n.id === a.item)?.title ?? '', said);
       return !!who && !!a.item && meanFor(a.item, who);
@@ -1155,6 +1164,9 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
                   later={later}
             hush={(id) => persist({ ...p, deaf: { ...p.deaf, ['soru.' + id]: Date.now() } })}
             choose={press}
+            checking={unsure && !pending}
+            righted={sample ? [] : righted(p)}
+            undo={(d) => persist(undone(personal.current, d), false)}
             amend={(l, to) => persist(amend(personal.current, l, to), false)}
             rename={(id, name) => persist(rename(personal.current, id, name), false)}
             drop={(id) => persist(drop(personal.current, id), false)}

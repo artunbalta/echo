@@ -235,7 +235,7 @@ function meet(all: Item[], kind: Item['kind'], name: string, as: string[] = []) 
 export function weave(p: Profile, entry: Item, u: Understood, kin: string[] = [], done = true): Profile {
   const auto = new Set(entry.autoLinks ?? []), filled = p.items.filter((n) => n.filled), others = p.items.filter((n) => n.id !== entry.id && !n.filled), held = new Set(others.flatMap((n) => [...n.links, ...(n.ties ?? []).flatMap((t) => [t.a, t.b])]));
   // What only this entry's earlier reading made is made anew; what they named, saved or met elsewhere stays.
-  const base = others.filter((n) => !(auto.has(n.id) && n.derived && !n.named && !held.has(n.id) && !p.saved.includes(n.id) && !n.links.length)), gone = others.filter((n) => !base.includes(n)), created: Item[] = [], at = new Map<string, Item[]>(), no = new Set((p.not ?? []).map(clean)), right = (s: string) => p.fixes?.find((f) => clean(f.from) === clean(s))?.to ?? s;
+  const base = others.filter((n) => !(auto.has(n.id) && n.derived && !n.named && !held.has(n.id) && !p.saved.includes(n.id) && !n.links.length)), gone = others.filter((n) => !base.includes(n)), created: Item[] = [], at = new Map<string, Item[]>(), no = new Set((p.not ?? []).map(clean)), right = (s: string) => p.fixes?.find((f) => !f.soft && clean(f.from) === clean(s))?.to ?? s;
   // One name they corrected into two is two people.
   const each = [...u.things, ...kin.filter((k) => YOU.test(k)).map((name) => ({ name, sort: 'kisi' as const, as: [name], who: '' }))].flatMap((t) => { const to = right(t.name), all = t.sort === 'kisi' ? several(to) : [to]; return all.map((name) => ({ ...t, from: t.name, name, as: all.length > 1 ? [name] : t.as })); });
   for (const t of each) {
@@ -272,7 +272,7 @@ const mates = (text: string) => around(firm?.c, firm?.own ?? '', text);
 /** Who somebody is, as the desk would say it to itself: "yakın arkadaşın; Lund Üniversitesi". By this a name heard wrong is known for whose it is. */
 export function whois(p: Profile, name: string): string {
   const n = p.items.find((x) => x.title === name && !x.story && x.kind !== 'journal'); if (!n) return ''; const by = new Map(p.items.map((x) => [x.id, x.title])), to = p.items.flatMap((x) => x.ties ?? []).flatMap((t) => (t.a === n.id ? [t.b] : t.b === n.id ? [t.a] : [])).filter((i) => i !== me && by.has(i)).map((i) => by.get(i)!);
-  return [n.derived ? n.text.slice(0, 40) : '', ...new Set(to)].filter(Boolean).slice(0, 4).join('; ');
+  return [n.derived ? n.text.slice(0, 40) : '', ...[...new Set(to)].slice(0, 3), n.ear?.length ? `bazen ${n.ear.slice(-2).join(', ')} diye duyulur` : ''].filter(Boolean).join('; ');
 }
 /** Everybody and everything met anywhere but in this entry, for the reader to know them by. */
 export const met = (p: Profile, entry: Item) => { const own = new Set(entry.autoLinks ?? []), other = new Set(p.items.filter((n) => n.id !== entry.id && !n.filled).flatMap((n) => n.links)); return p.items.filter((n) => !n.filled && ['people', 'education', 'projects', 'groups', 'places'].includes(n.kind) && (n.named || !own.has(n.id) || other.has(n.id))).map((n) => n.title).slice(0, 80); };

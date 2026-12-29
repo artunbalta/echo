@@ -9272,3 +9272,23 @@ On 18 invented tellings used while writing it the version before was right in 7 
 **Checked against the live version** on the 120 practice records, the live one once (C175) and this one three times, the last with the rule about the day of a meeting in it: people 94.8 → 95.5, 94.7, 94.9; places and firms 89.5 → 92.9, 91.0, 91.7; ties 69.1 → 69.6, 70.4, 73.9; calendar 88.1 → 90.3, 89.6, 91.8; what became of a thing 91.1 → 89.7, 94.7, 88.9; traps 7.9 → 3.4, 5.6, 3.4; taken for somebody else 0.0 → 0.9, 0.0, 0.0 of a hundred; something written on an empty day 0 → 8.3, 0, 8.3, which is one page of twelve. In the third reading one moved day of eight and one hour in fifty were wrong, which the first two had right. No fall that lasts, and no gain claimed: these records were known while this was written.
 
 **Not known.** Whether it holds for a real person: all of these are invented texts, by whoever built it. Works come up from what is told from now on; the pages already read are not read again for them. A goal can still stand under Ideas as well. All 1,563 tests pass.
+
+## C178 — The whole map is held against everything that was told
+
+The founder told their own desk about their life, and the map had one friend standing as two people because the name was heard wrong once, the friend tied to a university that is not theirs, what they do their degree on tied neither to the university nor to whoever supervises it, and a school under a misspelt name. In their words these are mistakes of context, and a product cannot have them.
+
+**Why it happened.** Each telling was read by itself. A page believed what the ear wrote, and nobody ever put two pages side by side.
+
+**What is done.** Once the pages are read, whoever reads best (Sonnet 5.6) is given everything that was told together with the map made of it, and says what in the map is not so: two rows that are one, a name or a shelf that is wrong, what is missing, ties that nobody said and ties that follow from two days taken together, words heard wrong inside a sentence. What it is sure of is put right by itself, in the sentences too. What it is not sure of is asked under "Açıklanması gerekenler" with its answers as buttons, and nothing moves until one is pressed. A name somebody gave themselves is never touched, and two they said are two are never made one. Everything put right is listed on "Sen" under "Yanlış duyup düzelttiklerim" and can be taken back.
+
+**Desks that are there already** are put right when they are next opened, in some fifteen seconds, or up to a minute where there is a lot. The pages are not read again.
+
+**The ear on one's own computer** stepped over the end of every half minute of a long telling: 225 of 266 words came through. The setting that did it is gone. The live site listens elsewhere and never had it.
+
+**Measured** on eighteen invented lives told over three days each, six to build with and twelve kept closed, plan and bars written before the closed ones were run, once (`research/kulak/`). Spoken by the computer's voice and heard by our listener: right name 66.2 → 91.6 of a hundred, ties 32.8 → 83.6, ties that need two days 6.3 → 75.0, two people taken for one 4 → 1 of 13. From the text: names 92.3 → 98.6, ties 54.8 → 90.4, two days 10.4 → 75.0, none taken for another. All nine bars held, two of them exactly at the line. 0.9 questions a life.
+
+**A big desk was too slow, found beside the exam.** The closed lives had 37 rows at most. Desks of two and four lives laid together took 52 to 79 seconds against a limit of 55, so it would have failed for just the people who had told the most. The limit is three minutes now. A map of more than 45 rows that was gone through once is not gone through again: only new rows and new sentences are held against the rest, 7 seconds and 3.4 cents instead of 37 and 7.9. On the practice lives that is as good as looking at everything. It was not in the closed exam.
+
+**Cost.** 2 to 4 cents a look, 9 to 13 the first time on a very full desk. A new name is looked at at once, a page about those already known once a day, at most 10 a day and 70 a month, 24 on the free plan. It takes none of anybody's tellings.
+
+**Not known.** The lives are invented and the voice is a machine's. Of a hundred names heard, eight still do not stand right, and most of those are not asked about either. The look is off on one's own computer: the small model there was not tried at this. All 1,579 tests pass.

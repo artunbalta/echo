@@ -67,7 +67,7 @@ export function rename(p: Profile, id: string, name: string): Profile {
   return { ...p, items, saved: once(p.saved), fixes: [...(p.fixes ?? []).filter((f) => !wrong.includes(f.from)), ...wrong.map((from) => ({ from, to }))].slice(-200) };
 }
 /** Everything a page holds of what was said on it, under the right name: what stands on a sentence is known by the sentence, and would be lost with the old spelling. What it put on the calendar is put right where the calendar is made. */
-const respelt = (n: Item, put: (s: string) => string): Partial<Item> => ({
+export const respelt = (n: Item, put: (s: string) => string): Partial<Item> => ({
   text: put(n.text), parts: n.parts?.map((x) => ({ ...x, text: put(x.text) })), ...(n.autoTitle ? { title: put(n.title) } : {}), ...(n.todo ? { todo: n.todo.map(put) } : {}), ...(n.asks ? { asks: n.asks.map((x) => ({ ...x, text: put(x.text), why: put(x.why) })) } : {}),
   ...(n.hours ? { hours: n.hours.map((x) => ({ ...x, quote: put(x.quote), ...(x.who ? { who: put(x.who) } : {}), ...(x.what ? { what: put(x.what) } : {}) })) } : {}), ...(n.seals ? { seals: n.seals.map((x) => ({ ...x, text: put(x.text) })) } : {}),
 });
