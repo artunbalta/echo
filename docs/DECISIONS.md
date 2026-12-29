@@ -9376,3 +9376,30 @@ The founder gave the live desk a key for Granola and was told that this works on
 **Tried** on four invented meetings, two in English and two in Turkish, three times each, bars set before: days that should be on the calendar 14 of 30 before and 29 of 30 now; the next meeting 9 of 12 and 12 of 12; somebody else's job on it 0; the owner as another person 0 of 12. The question was written with these four in view, so this is practice and no proof. A meeting takes about 13 seconds and half a cent. No real note of anybody's was looked at.
 
 **Not done:** the key is asked for each time, so new meetings do not come by themselves. That would mean keeping the key, which is the founder's to decide. All 1,639 tests pass.
+
+
+## C184 — What is only used is no dot on the map
+
+The first real meetings came in from Granola, and the founder's map filled with the names of programs: what sends the messages, where the site is hosted, the bank somebody recommended. Beside it stood questions like "Is there such a thing as …?" about firms the whole world knows. In their words: what have these to do with anything?
+
+**Why.** Whoever reads a page was told that a firm, a project and a program are one sort of thing, so every program named was written down as a place of work. The look over the whole map (C178) was to take off whatever does not exist; these do exist, so it was not sure, and asked.
+
+**Now** a page is read with one sort more, a tool: a program, a service, a language, a bank, a parcel firm, a make of machine that is used or only named. It goes no further. It is a place of work where somebody they know works, worked, applied, founded it, or meets it as partner, customer, investor or supplier: "I work at Slack" is one, "she wrote on Slack" is not. The look names tools by themselves, takes them off without a question, and they are listed on "Sen" with "Geri al". "Investor", "Dashboard", "Pipeline" with a capital in the notes of a meeting are nobody and nothing.
+
+**Desks that are there already** are looked at once more when they are next opened. Whoever had answered "there is" to one of those questions had said that it exists, and not that it belongs on the map: it goes too, once. What they bring back stays.
+
+**Two things seen on the way.** The number beside "Görüşmeler" counted only the meetings to come, so it said 0 to somebody who had just brought in ten. It counts all of them. "Nereden geldin" on the card listed the towns of other people too. It lists one's own.
+
+**Measured** on invented meetings and pages. Eleven that were in view while the wording was written, twice each: 97 tools on the map before and 1 after, 58 of 60 of what belongs there kept (the other two are one marketplace a shop sells through). Six written after the wording was closed, twice each, run once: 3 of 62 tools left, all three banks, and 38 of 38 kept. Four whole maps filled with tools as the old reader had left them: 66 of 66 off, 52 of 52 kept, no question asked. What we had before did not suffer: on the 120 practice records people 95.1 before and after, places and works 89.2 → 91.2, ties 77.8 → 81.3; on the six practice lives of C178 names 99.4 and ties 99.2 of a hundred. All of it is practice, and the desk it was found on was seen by nobody but the founder.
+
+## C185 — A dot of the map can be taken hold of
+
+The founder wants to hold a dot and play with it, and wants it to behave as things do.
+
+**How it moves** (`sway.ts`). Every tie is a spring as long as it was drawn. Every dot has a weight that grows with what hangs on it. Two that come too near push each other away, the air slows them all, and what one does to another the other does back. The dot in the hand stays under the hand; those tied to it come along, those further off less. Let go, it goes on as fast as the hand was going, swings, and is home within some three seconds. Where the map was laid out nothing pulls on anything, so a map nobody touches does not move and costs nothing.
+
+**Getting home.** Springs that were pulled across each other can lean on one another the wrong way round and stay so: 21 of 60 invented maps never came back to what they were. The ground now holds each dot faster by the second once it is let go, and all 60 are home in under three.
+
+**What stays as it was.** A press without moving still opens the dot, the empty part of the map still moves the whole of it, and it works by finger and on the company's map. The page draws the dots where they belong; whoever is on the way is moved straight on the screen, so nothing else is drawn anew. It is lived in steps of one length, the same on a slow screen and a fast one. Whoever asked their computer for less movement gets it back without swinging.
+
+**Tried** in a browser, wide and by touch, on the example desk of 98 dots: the dot is under the hand to the pixel, and home 2.1 to 2.6 seconds after it was thrown. All 1,650 tests pass.

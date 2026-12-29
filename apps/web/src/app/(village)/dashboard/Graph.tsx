@@ -1,6 +1,7 @@
 import { graphItems, onMap, passes, thoughts, tieKey, tieWords } from './memory';
 import { settle, type Spot } from './lay';
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { Sway } from './sway';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { glow } from './ball';
 import { Minus, Plus, Scan, Settings2, SlidersHorizontal } from 'lucide-react';
 import { type Item, type Kind, type Profile, kinds, me, owner } from './memory';
@@ -189,7 +190,7 @@ export function Graph({
     [labels, toggle] = useState(true),
     [edges, lines] = useState(true),
     [filter, choose] = useState('');
-  const grab = useRef<{ x: number; y: number; dx: number; dy: number; id?: string } | null>(null);
+  const grab = useRef<{ x: number; y: number; dx: number; dy: number; id?: string; /** The dot in the hand, and where on it the hand is. */ dot?: string; off?: Spot } | null>(null);
   const [w, h] = size;
   useEffect(() => {
     const el = ref.current!;
@@ -224,6 +225,42 @@ export function Graph({
       ),
     [dots, map],
   );
+  // The page always draws everybody where they belong; whoever is on the way there is put where they are, straight on the screen, for as long as it lasts.
+  const sway = useRef(new Sway()), frame = useRef(0), drawn = useRef({ size: '', nodes: [] as [SVGElement, string][], ends: [] as [SVGElement, string, string][] });
+  function place() {
+    const s = sway.current;
+    for (const [el, id] of drawn.current.nodes) { const p = s.at(id); if (p) el.setAttribute('transform', `translate(${p.x} ${p.y})`); }
+    for (const [el, a, b] of drawn.current.ends) {
+      const p = s.at(a), q = s.at(b); if (!p || !q) continue;
+      if (el.tagName === 'line') { el.setAttribute('x1', String(p.x)); el.setAttribute('y1', String(p.y)); el.setAttribute('x2', String(q.x)); el.setAttribute('y2', String(q.y)); }
+      else { el.setAttribute('x', String(p.x + (q.x - p.x) * 0.56)); el.setAttribute('y', String(p.y + (q.y - p.y) * 0.56 + 3)); }
+    }
+  }
+  function run() {
+    if (frame.current) return;
+    let last = 0;
+    const tick = (t: number) => { const more = sway.current.step(last ? (t - last) / 1000 : 1 / 60); last = t; place(); frame.current = more ? requestAnimationFrame(tick) : 0; };
+    frame.current = requestAnimationFrame(tick);
+  }
+  useLayoutEffect(() => {
+    const s = sway.current, key = w + ' ' + h + filter;
+    s.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    s.set(dots.map((d) => ({ id: d.item.id, x: d.x, y: d.y })), links.map(({ a, b }) => [a.item.id, b.item.id] as const), !s.calm && drawn.current.size === key);
+    drawn.current.size = key;
+    if (s.moving) run();
+  }, [dots, links, w, h, filter]);
+  useLayoutEffect(() => {
+    const of = (q: string) => [...ref.current!.querySelectorAll<SVGElement>(q)];
+    drawn.current.nodes = of('[data-id]').map((el) => [el, el.dataset.id!]);
+    drawn.current.ends = of('[data-a]').map((el) => [el, el.dataset.a!, el.dataset.b!]);
+    if (sway.current.moving) place();
+  });
+  useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
+  /** Where on the map the hand is. */
+  function under(e: PointerEvent<SVGSVGElement>): Spot {
+    const b = ref.current!.getBoundingClientRect(), z = scene.z / 1.06;
+    return { x: (((e.clientX - b.left) * w) / b.width - w / 2 - scene.x) / z + w / 2, y: (((e.clientY - b.top) * h) / b.height - h / 2 - scene.y) / z + h / 2 };
+  }
   const current = hover || (selected && map.has(selected) ? selected : '');
   const lit = new Set(
     current
@@ -240,7 +277,17 @@ export function Graph({
     if (!grab.current) return;
     const { x, y, dx, dy } = grab.current,
       b = ref.current!.getBoundingClientRect();
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 3) grab.current.id = undefined;
+    const far = Math.hypot(e.clientX - x, e.clientY - y) > 3;
+    if (far) grab.current.id = undefined;
+    const { dot, off } = grab.current;
+    if (dot) {
+      // A press that does not move is a press: only then is it taken along.
+      if (!off && !far) return;
+      const at = under(e);
+      if (!off) { const s = sway.current.at(dot); if (!s) return; const z = scene.z / 1.06; grab.current.off = { x: s.x - at.x + ((e.clientX - x) * w) / b.width / z, y: s.y - at.y + ((e.clientY - y) * h) / b.height / z }; sway.current.hold(dot); run(); }
+      const o = grab.current.off!;
+      return sway.current.pull(at.x + o.x, at.y + o.y);
+    }
     move((p) => ({
       ...p,
       x: dx + ((e.clientX - x) * w) / b.width,
@@ -265,19 +312,26 @@ export function Graph({
             h * ((e.clientY - b.top) / b.height - 0.5),
           );
         }}
+        // A press of the mouse draws no box around the dot; the keyboard still does.
+        onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           menu('');
           const id = (e.target as Element).closest('[data-id]')?.getAttribute('data-id') || undefined;
-          grab.current = { x: e.clientX, y: e.clientY, dx: scene.x, dy: scene.y, id };
+          grab.current = { x: e.clientX, y: e.clientY, dx: scene.x, dy: scene.y, id, dot: id };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={pan}
         onPointerCancel={() => {
+          sway.current.drop();
           grab.current = null;
+          focus('');
         }}
         onPointerUp={() => {
           const n = map.get(grab.current?.id ?? '');
+          // Whether the pointer is still on it is found out anew.
+          if (grab.current?.off) focus('');
+          sway.current.drop();
           grab.current = null;
           if (n) open(n.item);
         }}
@@ -311,6 +365,8 @@ export function Graph({
                 return (
                   <line
                     key={a.item.id + b.item.id}
+                    data-a={a.item.id}
+                    data-b={b.item.id}
                     x1={a.x}
                     x2={b.x}
                     y1={a.y}
@@ -337,7 +393,7 @@ export function Graph({
           {edges && current && links.filter(({ a, b }) => (a.item.id === current || b.item.id === current) && said.has(tieKey(a.item.id, b.item.id))).slice(0, 14).map(({ a, b }) => {
             // Nearer the other end, where the lines have parted.
             const o = a.item.id === current ? b : a, c = o === b ? a : b;
-            return <text key={o.item.id} className="edgeWord" textAnchor="middle" pointerEvents="none" x={c.x + (o.x - c.x) * 0.56} y={c.y + (o.y - c.y) * 0.56 + 3}>{said.get(tieKey(a.item.id, b.item.id))}</text>;
+            return <text key={o.item.id} data-a={c.item.id} data-b={o.item.id} className="edgeWord" textAnchor="middle" pointerEvents="none" x={c.x + (o.x - c.x) * 0.56} y={c.y + (o.y - c.y) * 0.56 + 3}>{said.get(tieKey(a.item.id, b.item.id))}</text>;
           })}
           {dots.map(({ item, x, y, label, hub, size: r }) => {
             const active = current === item.id,
@@ -361,7 +417,9 @@ export function Graph({
                 onPointerEnter={() => {
                   if (!grab.current) focus(item.id);
                 }}
-                onPointerLeave={() => focus('')}
+                onPointerLeave={() => {
+                  if (!grab.current?.dot) focus('');
+                }}
                 onFocus={() => focus(item.id)}
                 onBlur={() => focus('')}
                 opacity={current && !active && !adjacent ? (hover ? 0.23 : 0.63) : 1}

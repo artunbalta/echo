@@ -140,3 +140,18 @@ test('a letter of another alphabet that looks the same is the same letter, and o
   const f = heldTo('{"adlar":[{"no":1,"soylenis":"Melis","ad":"Meлiса","tur":"kisi","emin":true}],"yeni":[{"no":"Y1","ad":"Москва","tur":"yer","cumle":1},{"no":"Y2","ad":"Anneм","tur":"kisi","cumle":1}]}', 3, 3, 0)!; assert.deepEqual(f.made.map((x) => x.name), ['Москва', 'Annem']);
   const p = desk({}, it('anne1', 'Annem', 'people', 'annen'), it('anne2', 'Annem', 'people', 'annen')), q = look(p, { same: [{ a: no(p, 'anne1'), b: no(p, 'anne2'), name: 'Annem', sure: false, why: '' }] }); assert.deepEqual(q.look!.doubts, []);
 });
+
+test('what is only used is no dot on the map: it is not written down, not asked about, and off where it stood (C184)', async () => {
+  // Read from a page: a program is called a tool, and nobody goes looking for it a second time.
+  let asked = 0; const text = 'Kaan Vonage hattını kurdu. Ödeme Stripe’tan geçiyor. Kardeşim Cem Notion’da çalışıyor.', out = await readThings(text, [], [], [], async () => { asked++; return 'Kaan | kisi | iş arkadaşın |\nVonage | araç | telefon hattı |\nStripe | arac | ödeme |\nCem | kisi | kardeşin |\nNotion | is | Cem’in işi |'; }, 'Ezgi');
+  assert.deepEqual(out.map((t) => t.name).sort(), ['Cem', 'Kaan', 'Notion']); assert.equal(asked, 1);
+  // There from before: off, seen among what was put right, and back where they want it.
+  const p = desk({}, it('stripe', 'Stripe', 'projects', 'ödeme'), it('vonage', 'Vonage', 'projects'), it('atolye', 'Ezgi Atölye', 'projects', 'kurduğun atölye')); p.items = p.items.map((n) => (n.id === 'g' ? { ...n, text: n.text + ' Stripe’la Vonage bağlandı, Ezgi Atölye açıldı.', links: [...n.links, 'stripe', 'vonage', 'atolye'], ties: [...(n.ties ?? []), { a: me, b: 'stripe', quote: 'Stripe’la Vonage bağlandı, Ezgi Atölye açıldı.' }] } : n));
+  const q = look(p, { tools: [no(p, 'stripe'), no(p, 'vonage')] }); assert.ok(!of(q, 'stripe') && !of(q, 'vonage') && of(q, 'atolye')); assert.equal(tied(q, me, 'stripe'), undefined); assert.equal(doubted(q).length, 0); assert.deepEqual(righted(q).map((d) => [d.from, d.tool]).sort(), [['Stripe', true], ['Vonage', true]]);
+  const back = undone(q, righted(q).find((d) => d.from === 'Stripe')!); assert.ok(of(back, 'stripe')); assert.ok(of(look(back, { tools: [no(back, 'stripe')] }), 'stripe'), 'they wanted it there');
+  // An older look asked "is there such a thing?". There is, and that did not put it on the map; what they named themselves stays.
+  const old = { ...p, deaf: { 'soru.dogru.yok.stripe': 1 }, look: { v: 2, of: '', at: 0, did: [], apart: [], doubts: [{ id: 'dogru.yok.vonage', kind: 'yok' as const, a: 'vonage', from: 'Vonage', to: '', why: '' }] }, items: p.items.map((n) => (n.id === 'stripe' || n.id === 'atolye' ? { ...n, named: true as const } : n)) };
+  assert.ok(crooked(old, now)); assert.equal(doubted(old).length, 0); assert.match(sheet(old)!.rows.join('\n'), /Stripe \| is[\s\S]*/); const r = look(old, { tools: [no(old, 'stripe'), no(old, 'vonage'), no(old, 'atolye')] }); assert.ok(!of(r, 'stripe') && !of(r, 'vonage') && of(r, 'atolye'));
+  // Somebody is never a tool, whatever number came back.
+  assert.ok(of(look(p, { tools: [no(p, 'melisa'), no(p, 'uludag')] }), 'melisa')); assert.deepEqual(heldTo('{"araclar":[2,{"no":3},"4",99,2]}', 9, 5, 0)!.tools, [2, 3, 4]);
+});

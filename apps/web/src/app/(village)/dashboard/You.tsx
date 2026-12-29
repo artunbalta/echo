@@ -114,12 +114,12 @@ export function You({ profile, line, voice, at, turn, say, write, asks, hush, am
         {righted.length > 0 && (
           <section className="youRight">
             <header><h2>Yanlış duyup düzelttiklerim</h2></header>
-            <ul>{(more.includes('duzelen') ? righted : righted.slice(0, 4)).map((d) => <li key={d.id + d.from + d.at}><span><s>{d.from}</s> {d.gone ? <small>{d.gone.kind === 'people' ? 'böyle biri yok' : 'çıkardım'}</small> : <b>{d.to}</b>}{d.one && <small> tek {profile.items.find((x) => x.id === d.id)?.kind === 'people' ? 'kişi' : 'kayıt'}</small>}</span><button className="subtle" onClick={() => undo(d)}>Geri al</button></li>)}</ul>
+            <ul>{(more.includes('duzelen') ? righted : righted.slice(0, 4)).map((d) => <li key={d.id + d.from + d.at}><span><s>{d.from}</s> {d.gone ? <small>{d.tool ? 'araç, haritada yeri yok' : d.gone.kind === 'people' ? 'böyle biri yok' : 'çıkardım'}</small> : <b>{d.to}</b>}{d.one && <small> tek {profile.items.find((x) => x.id === d.id)?.kind === 'people' ? 'kişi' : 'kayıt'}</small>}</span><button className="subtle" onClick={() => undo(d)}>Geri al</button></li>)}</ul>
             {righted.length > 4 && !more.includes('duzelen') && <button className="youMore" onClick={() => show([...more, 'duzelen'])}>{righted.length - 4} düzeltme daha</button>}
           </section>
         )}
         {SHELVES.map(({ id, name, empty }) => {
-          const lines = all[id], things = KIND[id] ? known(profile, KIND[id]!) : [], [mic, fresh] = adder(id, name), wide = more.includes(id), some = wide || lines.length < 5 ? lines : lines.filter((l, i) => i < 3 || (l.part > 0 && Date.now() - l.at < 6e5)), hidden = wide ? 0 : lines.length - some.length;
+          const lines = all[id], things = KIND[id] ? known(profile, KIND[id]!).filter((k) => /* Where somebody else lives is not where they come from. */ id !== 'kok' || k.mine) : [], [mic, fresh] = adder(id, name), wide = more.includes(id), some = wide || lines.length < 5 ? lines : lines.filter((l, i) => i < 3 || (l.part > 0 && Date.now() - l.at < 6e5)), hidden = wide ? 0 : lines.length - some.length;
           return (
             <section key={id} className={!lines.length && !things.length ? 'bare' : ''}>
               <header><h2>{name}</h2>{mic}</header>

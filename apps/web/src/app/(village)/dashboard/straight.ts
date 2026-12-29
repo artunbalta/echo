@@ -21,6 +21,8 @@ export type Found = {
   wrong: number[];
   /** Nobody and nothing: a scrap of a sentence taken for a name. */
   none: { no: number; sure: boolean; why: string }[];
+  /** Only used: a program, a bank, a parcel firm. No part of anybody's life, and never asked about (C184). */
+  tools?: number[];
   words: { said: number; heard: string; right: string }[];
   /** A day in the calendar, by its number, and the row it belongs to (C179). */
   days: { t: number; no: number }[];
@@ -28,16 +30,18 @@ export type Found = {
 /** Not sure: asked, and nothing done until it is answered. */
 export type Doubt = { id: string; kind: 'ayni' | 'ad' | 'yok'; a: string; b?: string; from: string; to: string; say?: string; why: string };
 /** What was put right, so that it can be seen and taken back. `one`: two were made one. */
-export type Did = { id: string; from: string; to: string; one?: true; at: number; /** It was nobody, and is kept to be brought back. */ gone?: Item };
+export type Did = { id: string; from: string; to: string; one?: true; at: number; /** It was nobody, and is kept to be brought back. */ gone?: Item; /** It is there, and is only something they use. */ tool?: true };
 export type Look = { v: number; /** A mark for each thing and each telling it was looked at with. */ of: string; at: number; doubts: Doubt[]; did: Did[]; /** Said to be two. */ apart: [string, string][] };
 /** Raised when the looking gets better: every desk is looked at once more. */
-export const LOOK = 2;
+export const LOOK = 3;
 /** So much of what was told goes with it: the past, and the newest pages that fit. */
 export const ROOM = { most: 30_000, story: 20_000 };
 const SORT: Partial<Record<Kind, Sort>> = { people: 'kisi', education: 'okul', skills: 'alan', projects: 'is', places: 'yer', groups: 'topluluk' }, SHELF: Record<Sort, Kind> = { kisi: 'people', okul: 'education', alan: 'skills', is: 'projects', yer: 'places', topluluk: 'groups', calisma: 'projects' };
 const things = (p: Profile) => p.items.filter((n) => !isTelling(n) && SORT[n.kind] && (!n.filled || shelfOf(n) === 'projects'));
 /** Theirs by their own hand, or brought from elsewhere: its name stands. */
 const locked = (n: Item) => !!n.named || (!n.derived && !n.filled);
+/** "Is there such a thing?", an older look asked of a program. Whoever said there is did not ask for it on the map (C184). */
+const fixed = (p: Profile, n: Item) => locked(n) && !((p.look?.v ?? LOOK) < 3 && n.derived && !!p.deaf?.['soru.dogru.yok.' + n.id]);
 /** What is worked on is known by where it was said: its title is written anew each time the shelves are filled. */
 const markOf = (n: Item) => mark(n.filled ? n.id : n.id + n.kind + n.title).slice(0, 7), pageMark = (n: Item) => '~' + mark(n.id + n.text).slice(0, 7), pagesOf = (p: Profile) => p.items.filter((n) => n.story || n.kind === 'journal'), stamp = (p: Profile) => [...things(p).map(markOf), ...pagesOf(p).map(pageMark)].join(' ');
 /** What was not there the last time. The shelves of a page that was read then are filled anew each time: what they show under another title is nothing new. */
@@ -55,7 +59,7 @@ export function sheet(p: Profile): Sheet | null {
   const told = toldOf(p, ROOM, false); if (!told) return null; const all_ = calledAll(p), said = told.at.map((x) => ' ' + clean(x.quote) + ' '), at = (n: Item) => (n.filled ? told.at.flatMap((x, i) => (clean(n.text).includes(clean(x.quote)) || clean(x.quote).includes(clean(n.text)) ? [i + 1] : [])) : said.flatMap((s, i) => (heardIn(s, n, all_) ? [i + 1] : [])));
   const all = things(p).map((n) => ({ n, at: at(n) })).sort((x, y) => (x.at[0] ?? 1e9) - (y.at[0] ?? 1e9)).slice(0, 130), ids = all.map((x) => x.n.id), name = new Map([[me, 'ben'], ...all.map((x): [string, string] => [x.n.id, x.n.title])]), had = new Set<string>(), bonds: Sheet['bonds'] = [], lines: string[] = [];
   for (const n of p.items) for (const t of n.ties ?? []) { const k = tieKey(t.a, t.b), a = name.get(t.a), b = name.get(t.b); if (!a || !b || had.has(k) || bonds.length >= 180) continue; had.add(k); bonds.push({ a: t.a, b: t.b }); lines.push(`${a} | ${t.as || 'bağlı'}${t.thought ? ' (çıkarım)' : ''} | ${b}`); }
-  const rows = all.map(({ n, at }, i) => `${i + 1} | ${n.title}${locked(n) ? '*' : ''} | ${n.filled ? 'calisma' : SORT[n.kind]} | ${n.filled ? (n.who ?? []).join(', ') : [n.derived ? n.text.slice(0, 60) : '', n.ear?.length ? `bazen ${n.ear.slice(-3).join(', ')} diye duyulur` : ''].filter(Boolean).join('; ')} | ${at.slice(0, 8).map((x) => `[${x}]`).join('')}`.replace(/\n/g, ' '));
+  const rows = all.map(({ n, at }, i) => `${i + 1} | ${n.title}${fixed(p, n) ? '*' : ''} | ${n.filled ? 'calisma' : SORT[n.kind]} | ${n.filled ? (n.who ?? []).join(', ') : [n.derived ? n.text.slice(0, 60) : '', n.ear?.length ? `bazen ${n.ear.slice(-3).join(', ')} diye duyulur` : ''].filter(Boolean).join('; ')} | ${at.slice(0, 8).map((x) => `[${x}]`).join('')}`.replace(/\n/g, ' '));
   const open = new Set(all.filter((x) => x.n.kind !== 'skills').map((x) => x.n.id)), loose = graphItems(p).filter((n) => n.filled && passes(n) && !n.links.some((l) => open.has(l))).sort((x, y) => y.at.localeCompare(x.at)).slice(0, 30);
   const x = p.look?.v === LOOK && ids.length > MANY ? news(p) : null, fresh = x && { rows: ids.flatMap((k, i) => (x.things.has(k) ? [i + 1] : [])), said: told.at.flatMap((y, i) => (x.pages.has(y.page) ? [i + 1] : [])) };
   return { rows, ids, bonds, lines, told, dayIds: loose.map((n) => n.id), days: loose.map((n, i) => `T${i + 1} | ${n.title} | ${n.text.slice(0, 160)}`.replace(/\n/g, ' ')), ...(fresh && (fresh.rows.length || fresh.said.length) ? { fresh } : {}), apart: (p.look?.apart ?? []).flatMap(([a, b]) => { const x = name.get(a), y = name.get(b); return x && y ? [`${x} ile ${y}`] : []; }) };
@@ -140,10 +144,14 @@ export function straighten(p: Profile, f: Found, s: Sheet, now: number): Profile
     if (other) did.push({ id: n.id, from: n.title, to: x.name, at: now }); const twin = p.items.find((y) => y.id !== n.id && !y.filled && y.kind === (shelf ? kind : n.kind) && plain(y.title) === plain(x.name)); p = called(p, n.id, { name: x.name, say: x.say, sort: x.sort, who: x.who }); if (twin && !of(n.id)) { moved.set(n.id, twin.id); for (const d of did) if (d.id === n.id) { d.id = twin.id; if (n.kind === 'people') d.one = true; } }
   }
   const told = ' ' + clean(p.items.filter(isTelling).map((n) => n.text).join(' ')) + ' ', heard = (n: Item) => [n.title, ...(n.aka ?? [])].some((x) => told.includes(' ' + clean(x)));
+  const off = (n: Item, tool?: true) => {
+    // A second row of one that stays, on the wrong shelf: nothing they would miss.
+    if (!p.items.some((y) => y.id !== n.id && !isTelling(y) && plain(y.title) === plain(n.title))) did.push({ id: n.id, from: n.title, to: '', at: now, ...(tool ? { tool } : {}), gone: { ...n, from: p.items.filter((y) => y.links.includes(n.id) && isTelling(y)).map((y) => y.id), ties: p.items.flatMap((y) => y.ties ?? []).filter((t) => t.a === n.id || t.b === n.id) } }); p = without(p, n.id);
+  };
+  for (const no of f.tools ?? []) { const n = of(id(no)); if (n && !n.filled && n.kind !== 'people' && n.kind !== 'education' && !fixed(start, n) && !moved.has(s.ids[no - 1]) && !did.some((d) => d.id === n.id)) off(n, true); }
   for (const x of f.none) {
     const n = of(id(x.no)); if (!n || locked(n) || n.filled || moved.has(s.ids[x.no - 1]) || did.some((d) => d.id === n.id)) continue; /* An earlier look understood it from a word heard wrong: the two do not agree, so it is asked (C179). */ if (!x.sure || (n.derived && n.text && !heard(n))) { doubt({ kind: 'yok', a: n.id, from: n.title, to: '', why: x.why }); continue; }
-    // A second row of one that stays, on the wrong shelf: nothing they would miss.
-    if (!p.items.some((y) => y.id !== n.id && !isTelling(y) && plain(y.title) === plain(n.title))) did.push({ id: n.id, from: n.title, to: '', at: now, gone: { ...n, from: p.items.filter((y) => y.links.includes(n.id) && isTelling(y)).map((y) => y.id), ties: p.items.flatMap((y) => y.ties ?? []).filter((t) => t.a === n.id || t.b === n.id) } }); p = without(p, n.id);
+    off(n);
   }
   const page = (said: number) => { const x = s.told.at[said - 1], n = of(x?.page); return n && { n, quote: x.quote }; }, keys = new Map<string, string>(), /* Two of one first name that had become one. */ parts: [string, string][] = [];
   for (const y of f.made) {
@@ -178,7 +186,7 @@ export const DOUBT = 'dogru.';
 export function doubted(p: Profile): (Ask & { item: string })[] {
   const by = new Map(p.items.map((n) => [n.id, n])), clear = (n: Item) => [...new Set([n.title])][0];
   return (p.look?.doubts ?? []).flatMap((d) => {
-    const a = by.get(d.a), b = d.b ? by.get(d.b) : undefined; if (!a || (d.kind === 'ayni' && !b) || p.deaf?.['soru.' + d.id]) return []; if (d.kind === 'yok') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: `“${d.from}” diye ${a.kind === 'people' ? 'biri' : a.kind === 'places' ? 'bir yer' : 'bir şey'} var mı?`, why: d.why, pick: [['1', 'Yok, yanlış duydun'], ['-', 'Var']] as [string, string][] }] : []; if (d.kind === 'ad') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: `“${d.from}” adını doğru mu duydum?`, why: d.why, pick: [['1', d.to], ['-', d.from + ' doğru']] as [string, string][] }] : [];
+    const a = by.get(d.a), b = d.b ? by.get(d.b) : undefined; if (!a || (d.kind === 'ayni' && !b) || p.deaf?.['soru.' + d.id]) return []; if (d.kind === 'yok' && p.look!.v < LOOK) return [] /* It is being looked at again. */; if (d.kind === 'yok') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: `“${d.from}” diye ${a.kind === 'people' ? 'biri' : a.kind === 'places' ? 'bir yer' : 'bir şey'} var mı?`, why: d.why, pick: [['1', 'Yok, yanlış duydun'], ['-', 'Var']] as [string, string][] }] : []; if (d.kind === 'ad') return clear(a) === d.from && !locked(a) ? [{ id: d.id, at: 0, item: a.id, text: `“${d.from}” adını doğru mu duydum?`, why: d.why, pick: [['1', d.to], ['-', d.from + ' doğru']] as [string, string][] }] : [];
     const [ask, two] = WHAT[a.kind] ?? ['aynı şey mi', 'Ayrı şeyler']; return [{ id: d.id, at: 0, item: b!.id, text: `${d.from} ile ${d.to} ${ask}?`, why: d.why, pick: [['1', 'Aynı, adı ' + d.to], ['2', 'Aynı, adı ' + d.from], ['-', two]] as [string, string][] }];
   });
 }

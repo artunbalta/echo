@@ -15,7 +15,7 @@ Makine özel adları, yabancı sözcükleri ve kısaltmaları sık sık yanlış
 Önce bütün metni oku ve bu insanı tanı: nerede okudu, şimdi nerede, kim kiminle, kim nerede, ne üzerinde çalışıyor. Sonra haritayı satır satır metinle karşılaştır ve YALNIZ yanlışı ve eksiği yaz. Doğru olanı yazma.
 
 Yalnız JSON yaz, başka hiçbir şey yazma:
-{"ayni":[{"a":1,"b":2,"ad":"","emin":true,"neden":""}],"adlar":[{"no":1,"soylenis":"","ad":"","tur":"","kim":"","emin":true,"neden":""}],"yeni":[{"no":"Y1","ad":"","soylenis":"","tur":"","kim":"","cumle":1,"ayri":0}],"baglar":[{"a":"1","nasil":"","b":"Y1","cumle":1}],"yanlis":[1],"olmayan":[{"no":1,"emin":true,"neden":""}],"sozler":[{"cumle":1,"duyulan":"","dogrusu":""}],"olaylar":[{"olay":"T1","no":1}]}
+{"ayni":[{"a":1,"b":2,"ad":"","emin":true,"neden":""}],"adlar":[{"no":1,"soylenis":"","ad":"","tur":"","kim":"","emin":true,"neden":""}],"yeni":[{"no":"Y1","ad":"","soylenis":"","tur":"","kim":"","cumle":1,"ayri":0}],"baglar":[{"a":"1","nasil":"","b":"Y1","cumle":1}],"yanlis":[1],"olmayan":[{"no":1,"emin":true,"neden":""}],"araclar":[1],"sozler":[{"cumle":1,"duyulan":"","dogrusu":""}],"olaylar":[{"olay":"T1","no":1}]}
 
 ayni: haritada iki satır olup aslında TEK olan. Adı bir yerde yanlış duyulmuş kişi, iki türlü yazılmış okul.
 - Kişilerde bak: ses benzer mi, yakınlığı, okulu, şehri, yaptığı aynı mı, biri anlatılırken öteki hiç yanında geçiyor mu? Biri bir kez, hiç tanıtılmadan, ötekinin yaptığı işle anılıyorsa odur.
@@ -40,7 +40,8 @@ baglar: metinden anlaşılan ama haritada olmayan bağ. Bir ucu bir gün, öteki
 - Gerçekten söylenen ya da iki sözden kesin çıkan bağı yaz. "Olabilir" dediğini yazma. İkisinin aynı günde anılması bağ değildir.
 - a ile b zaten bağlıysa yazma.
 yanlis: haritada olup metnin söylemediği ya da tersini söylediği bağların numaraları (B12 için 12). Biri öteki okula, öteki kişiye bağlanmışsa buraya yaz, doğrusunu "baglar"a yaz. Kuşkuluysa bırak.
-olmayan: haritada kişi, yer, iş, okul, alan diye duran ama öyle bir şey olmayan satır: yanlış duyulmuş bir söz parçası ("Habir geldi" aslında "ha bir de geldi"), özel ad gibi yazılmış sıradan bir sözcük, işte kullanılan bir alet ya da malzeme, aynı adın yanlış türde ikinci satırı (yaşadığın şehir bir de şirket diye yazılmış), bir günde olup biten iş (sınav, ödev, teslim, randevu): o takvimde durur, haritada satırı olmaz. Başka satırın yanlış duyulmuşuysa buraya değil "ayni"ye yaz.
+olmayan: haritada kişi, yer, iş, okul, alan diye duran ama öyle bir şey olmayan satır: yanlış duyulmuş bir söz parçası ("Habir geldi" aslında "ha bir de geldi"), özel ad gibi yazılmış sıradan bir sözcük, adı söylenmemiş biri ya da bir şey ("Yatırımcı", "Müşteri", "Dashboard", "Pipeline", "Demo"), aynı adın yanlış türde ikinci satırı (yaşadığın şehir bir de şirket diye yazılmış), bir günde olup biten iş (sınav, ödev, teslim, randevu): o takvimde durur, haritada satırı olmaz. Başka satırın yanlış duyulmuşuysa buraya değil "ayni"ye yaz.
+araclar: haritada iş, alan, yer ya da topluluk diye duran ama yalnızca kullanılan ya da adı geçen satırların numaraları: hazır program, uygulama, internet servisi, yazılım dili, banka, kargo, marka, makine, malzeme. Gerçekten var olması, ünlü bir şirket olması onu haritada tutmaz: "ödemeyi Stripe'la alıyoruz", "Teams'ten konuştuk", "tabloyu Excel'e döktüm" araçtır. Metin birinin orada çalıştığını, çalışmış olduğunu, başvurduğunu, onu kurduğunu, yaptığını ya da onunla ortak, müşteri, yatırımcı, tedarikçi diye görüştüğünü söylüyorsa araç değildir. Haritadaki her iş satırına tek tek sor: bu insan ya da tanıdığı biri orada mı, yoksa onu yalnız kullanıyor mu? Araç "olmayan"a da "yeni"ye de yazılmaz.
 sozler: metinde yanlış duyulup öyle kalmış sözcük: (1) kısaltma, unvan, terim ("siioyum" yerine "CEO'yum"); (2) haritada doğrusu duran ya da yukarıda düzelttiğin bir adın o cümlede başka türlü yazılmışı: harita "Derya Işıklı" derken cümlede "Derye'yle" yazıyorsa ve sözü edilen oysa, duyulan "Derye", dogrusu "Derya". duyulan: cümledeki harfleriyle aynen, eki olmadan, yalnız yanlış olan parça. Anlamını sesten ve cümleden kesin çıkaramadığına dokunma; konuşma dilini, devrik cümleyi düzeltme.
 olaylar: "Olaylar" takvimdeki günlerdir. Her biri haritadaki hangi satırın? Sınav, ödev, jüri anlatanın o sırada okuduğu okulun, haritada satırı varsa programının ve dersinin de: her biri için ayrı yaz; teslim, deneme, toplantı ait olduğu işin, tezin; ziyaret gidilen yerin. olay: T numarası, no: o satırın numarası. Başkasının sınavı o kişinindir. Hiçbirine ait değilse (dişçi, alışveriş) yazma.
 
@@ -61,7 +62,7 @@ const EX_IN = `— Geçmişi —
 [9] İlaçların beyin zarından nasıl geçtiğini anlatmak kolay değil.
 — 9 Mart 2026, günlük —
 [10] Genmap'e staja başvurdum, ilaç şirketi, Kopenhag'da.
-[11] Dernekte de artık piyarcıyım, afişleri ben yapıyorum.
+[11] Dernekte de artık piyarcıyım, afişleri Canva'da ben yapıyorum.
 [12] Selim'in doğum günüydü, Marin de uğradı.
 
 Harita:
@@ -79,6 +80,7 @@ Harita:
 12 | Genmap | is | staja başvurduğun şirket | [10]
 13 | Marin | kisi | arkadaşın | [12]
 14 | Kopenhag | yer | | [10]
+15 | Canva | is | afiş yaptığın yer | [11]
 
 Bağlar:
 B1 | ben | yaşıyor | Utrek
@@ -90,7 +92,7 @@ B5 | Nahir | yaşıyor | Utrek
 Olaylar:
 T1 | Tezin ikinci bölümü teslimi | Maren tezin ikinci bölümünü beğendi, bana kalırsa hâlâ zayıf.
 T2 | Selim'in doğum günü | Selim'in doğum günüydü, Marin de uğradı.`;
-const EX_OUT = `{"ayni":[{"a":9,"b":5,"ad":"Nehir","emin":true,"neden":"Gent'ten gelen kız kardeşin Nehir, adını yanlış duymuşum."},{"a":13,"b":10,"ad":"Maren","emin":false,"neden":"Hocan Maren mi uğradı, başka biri mi, anlayamadım."}],"adlar":[{"no":1,"soylenis":"Utrecht","ad":"Utrecht","tur":"yer","kim":"","emin":true,"neden":"Hollanda'daki Utrecht şehri."},{"no":12,"soylenis":"Genmab","ad":"Genmab","tur":"is","kim":"","emin":true,"neden":"Kopenhag'daki ilaç şirketi Genmab."}],"yeni":[{"no":"Y1","ad":"Utrecht Üniversitesi","soylenis":"üniversite","tur":"okul","kim":"okuduğun okul","cumle":2},{"no":"Y2","ad":"Sakarya Üniversitesi","soylenis":"Sakarya","tur":"okul","kim":"lisans okuduğun okul","cumle":3}],"baglar":[{"a":"ben","nasil":"okuyor","b":"Y1","cumle":2},{"a":"2","nasil":"programı","b":"Y1","cumle":2},{"a":"11","nasil":"tezi","b":"2","cumle":8},{"a":"11","nasil":"yapıldığı okul","b":"Y1","cumle":8},{"a":"11","nasil":"danışmanı","b":"10","cumle":8},{"a":"10","nasil":"çalışıyor","b":"Y1","cumle":8},{"a":"ben","nasil":"okudu","b":"Y2","cumle":3},{"a":"4","nasil":"okudu","b":"Y2","cumle":3},{"a":"12","nasil":"bulunduğu şehir","b":"14","cumle":10}],"yanlis":[5],"olmayan":[],"sozler":[{"cumle":7,"duyulan":"Nahir","dogrusu":"Nehir"},{"cumle":11,"duyulan":"piyarcıyım","dogrusu":"PR'cıyım"}],"olaylar":[{"olay":"T1","no":11},{"olay":"T2","no":7}]}`;
+const EX_OUT = `{"ayni":[{"a":9,"b":5,"ad":"Nehir","emin":true,"neden":"Gent'ten gelen kız kardeşin Nehir, adını yanlış duymuşum."},{"a":13,"b":10,"ad":"Maren","emin":false,"neden":"Hocan Maren mi uğradı, başka biri mi, anlayamadım."}],"adlar":[{"no":1,"soylenis":"Utrecht","ad":"Utrecht","tur":"yer","kim":"","emin":true,"neden":"Hollanda'daki Utrecht şehri."},{"no":12,"soylenis":"Genmab","ad":"Genmab","tur":"is","kim":"","emin":true,"neden":"Kopenhag'daki ilaç şirketi Genmab."}],"yeni":[{"no":"Y1","ad":"Utrecht Üniversitesi","soylenis":"üniversite","tur":"okul","kim":"okuduğun okul","cumle":2},{"no":"Y2","ad":"Sakarya Üniversitesi","soylenis":"Sakarya","tur":"okul","kim":"lisans okuduğun okul","cumle":3}],"baglar":[{"a":"ben","nasil":"okuyor","b":"Y1","cumle":2},{"a":"2","nasil":"programı","b":"Y1","cumle":2},{"a":"11","nasil":"tezi","b":"2","cumle":8},{"a":"11","nasil":"yapıldığı okul","b":"Y1","cumle":8},{"a":"11","nasil":"danışmanı","b":"10","cumle":8},{"a":"10","nasil":"çalışıyor","b":"Y1","cumle":8},{"a":"ben","nasil":"okudu","b":"Y2","cumle":3},{"a":"4","nasil":"okudu","b":"Y2","cumle":3},{"a":"12","nasil":"bulunduğu şehir","b":"14","cumle":10}],"yanlis":[5],"olmayan":[],"araclar":[15],"sozler":[{"cumle":7,"duyulan":"Nahir","dogrusu":"Nehir"},{"cumle":11,"duyulan":"piyarcıyım","dogrusu":"PR'cıyım"}],"olaylar":[{"olay":"T1","no":11},{"olay":"T2","no":7}]}`;
 
 /** A letter of another alphabet that looks the same ("Anneм"): the word is not another word. */
 const TWINS: Record<string, string> = Object.fromEntries([...'аеорсухкмтвнАЕОРСУХКМТВН'].map((c, i) => [c, [...'aeopcyxkmtbhAEOPCYXKMTBH'][i]])), latin = (x: string) => x.replace(/[\p{L}]+/gu, (w) => (/\p{Script=Latin}/u.test(w) && /\p{Script=Cyrillic}/u.test(w) ? w.replace(/\p{Script=Cyrillic}/gu, (c) => TWINS[c] ?? c) : w));
@@ -108,6 +110,7 @@ export function heldTo(raw: string, lines: number, rows: number, bonds: number):
     ties: list(x.baglar).flatMap((y) => { const a = end(y.a), b = end(y.b), said = whole(y.cumle, lines); return a && b && a !== b && said ? [{ a, b, how: word(y.nasil, 40), said }] : []; }).slice(0, 60),
     wrong: [...new Set((Array.isArray(x.yanlis) ? x.yanlis : []).map((v) => whole(v, bonds)).filter(Boolean))].slice(0, 20),
     none: list(x.olmayan).flatMap((y) => { const no = whole(y.no, rows); return no ? [{ no, sure: y.emin === true, why: word(y.neden, 140) }] : []; }).slice(0, 12),
+    tools: [...new Set((Array.isArray(x.araclar) ? x.araclar : []).map((v) => whole(v && typeof v === 'object' ? (v as { no?: unknown }).no : v, rows)).filter(Boolean))].slice(0, 40),
     days: list(x.olaylar).flatMap((y) => { const t = whole(y.olay, 30), no = whole(y.no, rows); return t && no ? [{ t, no }] : []; }).slice(0, 30),
     words: list(x.sozler).flatMap((y) => { const said = whole(y.cumle, lines), heard = word(y.duyulan, 40), right = word(y.dogrusu, 60); return said && heard.length > 2 && right && heard !== right ? [{ said, heard, right }] : []; }).slice(0, 16),
   };

@@ -34,7 +34,7 @@ export function Agenda({ kind, p, now, open, connect }: { kind: Kind; p: Profile
   return (
     <div className="sheet agenda">
       <h1>
-        {kinds[kind]} <small>{next.length + loose.length || ''}</small>
+        {kinds[kind]} <small>{(kind === 'meetings' ? mine.length : next.length + loose.length) || ''}</small>
       </h1>
       {!mine.length && <p>{NONE[kind]}</p>}
       {next.map((x) => <Line key={x.id} n={x} now={now} open={open} />)}

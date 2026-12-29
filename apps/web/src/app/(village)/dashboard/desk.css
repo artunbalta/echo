@@ -465,7 +465,7 @@
   cursor: grab;
   touch-action: none;
 }
-.forenodDesk .graphSvg:active {
+.forenodDesk .graphSvg:active, .forenodDesk .graphSvg:active .mapNode {
   cursor: grabbing;
 }
 .forenodDesk .mapNode {
