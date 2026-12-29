@@ -9,6 +9,7 @@ import { joined, seen, type Seen } from './joined';
 import type { Profile } from './memory';
 import { askNearby, nearby } from './nearby';
 import { KEY } from './stored';
+import { tongue } from './tongue';
 
 const call = (body: object) => askNearby('hesap', { headers: { 'Content-Type': 'application/json', 'x-forenod': 'local' }, cache: 'no-store', body: JSON.stringify(body) });
 export { joined as join };
@@ -79,7 +80,7 @@ export async function tell<T = { me: Me }>(body: object, at: '' | '/sirket' = ''
 }
 /** To Stripe's page: to buy a plan, or to their card and bills (C154). The page is left; what comes back is why it was not, or who they are now where they had paid already. */
 export async function toStripe(body: { op: 'ode'; plan: Buy } | { op: 'kart' }): Promise<{ error: string } | { me: Me } | null> {
-  const r = await tell<{ url?: string; me?: Me }>(body); if (!r.ok) return { error: r.error };
+  const r = await tell<{ url?: string; me?: Me }>({ ...body, lang: tongue() }); if (!r.ok) return { error: r.error };
   if (r.data.me) return { me: r.data.me }; if (!r.data.url) return { error: 'odeme' };
   await settleAccount(); location.assign(r.data.url); return null;
 }

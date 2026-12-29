@@ -60,7 +60,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, spea
   firm?: { name: string; open: () => void };
 }) {
   const [note, say] = useState<{ at: string; text: string } | null>(null), [busy, work] = useState(false), [sure, ask] = useState(false);
-  const plan = me ? DESK[me.plan] : null, left = plan?.credits === null ? null : plan ? Math.max(0, plan.credits - me!.used) : null, back = renews(), up: Buy[] = me?.plan === 'free' ? ['pro', 'ultra'] : me?.plan === 'pro' && !me.paid?.ending ? ['ultra'] : [];
+  const plan = me ? DESK[me.plan] : null, left = plan?.credits === null ? null : plan ? Math.max(0, plan.credits - me!.used) : null, back = renews(locale()), up: Buy[] = me?.plan === 'free' ? ['pro', 'ultra'] : me?.plan === 'pro' && !me.paid?.ending ? ['ultra'] : [];
   // Coming back from Stripe with the browser's own arrow finds the page as it was left: in the middle of going.
   useEffect(() => { const here = () => work(false); window.addEventListener('pageshow', here); return () => window.removeEventListener('pageshow', here); }, []);
   async function toPay(at: string, body: Parameters<typeof toStripe>[0]) {
@@ -100,7 +100,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, spea
                 <strong>{worded(plan.name)}{plan.month > 0 && <small> · {either(dollars(plan.month) + ' a month', 'ayda ' + dollars(plan.month))}</small>}</strong>
                 {left === null ? <><span>{either('You have no credit limit.', 'Kredi sınırın yok.')}</span>{me.spent && <span>{either('What reading and listening cost us this month. Yours: ', 'Bu ay okumanın ve dinlemenin bize tuttuğu: seninki ')}{money(me.spent.mine)}{either(', everybody’s: ', ', herkesinki ')}{money(me.spent.all)}.</span>}</> : (
                   <>
-                    <span>{plan.once ? (left ? either(`You have ${left} free tellings left.`, `Ücretsiz ${left} anlatışın kaldı.`) : either('Your free tellings are used up.', 'Ücretsiz anlatışların bitti.')) : either(`You have ${left} tellings left this month. On ${back} it goes back to ${plan.credits}.`, `Bu ay ${left} anlatışın kaldı. ${back} günü ${plan.credits} olur.`)}</span>
+                    <span>{plan.once ? (left ? either(`You have ${left} free tellings left.`, `Ücretsiz ${left} anlatışın kaldı.`) : either('Your free tellings are used up.', 'Ücretsiz anlatışların bitti.')) : either(`You have ${left.toLocaleString(locale())} tellings left this month. On ${back} it goes back to ${plan.credits!.toLocaleString(locale())}.`, `Bu ay ${left.toLocaleString(locale())} anlatışın kaldı. ${back} günü ${plan.credits!.toLocaleString(locale())} olur.`)}</span>
                     <i className="meter"><i style={{ width: share(me) + '%' }} /></i>
                     <small>{either('A telling is up to three and a half minutes of speech, a longer one counts as two. When they run out, what you write is kept, and I read it ', 'Bir anlatış üç buçuk dakikaya kadar konuşmadır, daha uzunu iki sayılır. Bitince yazdıkların saklanır, ')}{plan.once ? either('once you move to Pro', 'Pro’ya geçince') : either('on the first of the month', 'ayın birinde')}{either('.', ' okurum.')}</small>
                   </>
@@ -123,7 +123,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, spea
                   {line(k)}
                 </div>
               ))}
-              {up.length > 0 && (me.sells ? <small className="under">{either('You pay on Stripe’s page, tax included. You can end it whenever you like and use it until the end of the month you paid for.', 'Ödeme Stripe’ın sayfasında yapılır, fiyata vergi dahil. İstediğin an bitirirsin, ödediğin ayın sonuna kadar kullanırsın.')}</small> : (
+              {up.length > 0 && (me.sells ? <small className="under">{either('You pay on Stripe’s page, tax included, in dollars or in your own currency at Stripe’s rate. You can end it whenever you like and use it until the end of the month you paid for.', 'Ödeme Stripe’ın sayfasında yapılır, fiyata vergi dahil. Dolarla ya da Stripe’ın kuruyla kendi paranla ödersin. İstediğin an bitirirsin, ödediğin ayın sonuna kadar kullanırsın.')}</small> : (
                 <div className="under">
                   {me.asked ? <span role="status">{either('Noted. When paying opens I will write to ', 'Not aldım. Ödeme açılınca ')}{me.mail}{either('.', ' adresine yazacağım.')}</span> : <><span>{either('Paying is not open yet.', 'Ödeme henüz açık değil.')}</span> <button className="solid" disabled={busy} onClick={async () => { work(true); const r = await tell({ op: 'pro' }); work(false); if (r.ok) know(r.data.me); else say({ at: 'haber', text: said(r.error) }); }}>{either('Tell me when it opens', 'Açılınca haber ver')}</button></>}
                   {line('haber')}

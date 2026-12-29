@@ -8,6 +8,8 @@ import Stripe from 'stripe';
 /** What can be bought, and what it costs in cents. */
 export type DeskBuy = 'pro' | 'ultra';
 export type DeskPrices = Record<DeskBuy, number>;
+/** The language of the desk they come from; Stripe's pages are opened in it (C188). */
+export type DeskTongue = 'en' | 'tr';
 export interface DeskPaid {
   plan: DeskBuy;
   sub: string;
@@ -95,14 +97,14 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
   });
   return {
     /** Stripe's page to pay on. */
-    async open(o: { plan: DeskBuy; who: string; mail: string; customer?: string; app: string }): Promise<{ id: string; url: string }> {
+    async open(o: { plan: DeskBuy; who: string; mail: string; customer?: string; app: string; lang: DeskTongue }): Promise<{ id: string; url: string }> {
       const metadata = { what: WHAT, desk: o.who, plan: o.plan };
       const x = await s.checkout.sessions.create({
         mode: 'subscription',
         line_items: [{ quantity: 1, price: await price[o.plan]() }],
         ...(o.customer ? { customer: o.customer } : { customer_email: o.mail }),
         client_reference_id: o.who,
-        locale: 'tr',
+        locale: o.lang,
         metadata,
         subscription_data: { metadata },
         success_url: `${o.app}/api/masa/odendi?session={CHECKOUT_SESSION_ID}`,
@@ -113,10 +115,10 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
       return { id: x.id, url: x.url };
     },
     /** What came of a page that was opened: paid, still open, or neither. The same answer whenever it is asked. */
-    async came(session: string): Promise<{ sold: DeskSold } | { url: string; plan: string } | null> {
+    async came(session: string): Promise<{ sold: DeskSold } | { url: string; plan: string; lang: string } | null> {
       const x = await s.checkout.sessions.retrieve(session, { expand: ['subscription'] }).catch(none);
       if (!x || x.metadata?.what !== WHAT || !x.metadata.desk) return null;
-      if (x.status === 'open') return x.url ? { url: x.url, plan: x.metadata.plan ?? '' } : null;
+      if (x.status === 'open') return x.url ? { url: x.url, plan: x.metadata.plan ?? '', lang: x.locale ?? '' } : null;
       if (x.status !== 'complete' || x.payment_status === 'unpaid') return null;
       const paid = x.subscription && typeof x.subscription !== 'string' ? stands(x.subscription) : null;
       return paid && { sold: { ...paid, who: x.metadata.desk } };
@@ -127,7 +129,7 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
       return x && stands(x);
     },
     /** Stripe's page for the card, the bills and ending it; or, with `to`, the one that says what going over to that plan costs today, for them to press. */
-    async manage(o: { customer: string; app: string; sub?: string; to?: DeskBuy }): Promise<string> {
+    async manage(o: { customer: string; app: string; lang: DeskTongue; sub?: string; to?: DeskBuy }): Promise<string> {
       home ||= o.app;
       const back = `${o.app}/api/masa/odendi`,
         item = o.sub && o.to ? (await s.subscriptions.retrieve(o.sub)).items.data[0] : undefined;
@@ -135,7 +137,7 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
         await s.billingPortal.sessions.create({
           customer: o.customer,
           configuration: await portal(),
-          locale: 'tr',
+          locale: o.lang,
           return_url: back,
           ...(item && o.sub && o.to
             ? {

@@ -6,7 +6,7 @@ const need = createRequire(import.meta.url), only = need.resolve('server-only');
 need.cache[only] = { id: only, filename: only, loaded: true, exports: {} } as never;
 process.env.FORENOD_DESKS = 'memory';
 delete process.env.STRIPE_SECRET_KEY;
-const { DESK, LISTEN, partOf, share } = await import('../src/lib/desk/plans.ts');
+const { DESK, LISTEN, partOf, renews, share } = await import('../src/lib/desk/plans.ts');
 const { memory } = await import('../src/lib/desk/back.ts');
 const { arrived, current, granted, sells, toPay } = await import('../src/lib/desk/paid.ts');
 const { turn, used } = await import('../src/lib/desk/keep.ts');
@@ -154,4 +154,11 @@ test('the ring: how much is left, never all once something is used, never none w
   const at = (plan: any, n: number) => share({ plan, used: n });
   assert.deepEqual([at('free', 0), at('free', 3), at('free', 10), at('free', 12), at('ultra', 1), at('ultra', 4999), at('unlimited', 900)], [100, 70, 0, 0, 99, 1, null]);
   assert.deepEqual([68, 2, 3, 6, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(partOf), ['%68’i', '%2’si', '%3’ü', '%6’sı', '%9’u', '%10’u', '%20’si', '%30’u', '%40’ı', '%50’si', '%60’ı', '%70’i', '%80’i', '%90’ı', '%100’ü']);
+});
+test('Stripe is opened in the language of the desk, and a page left open in the other one is not given again (C188)', async () => {
+  const s = stripe(), { db, p } = await somebody(), a: any = await toPay(db, p, 'pro', APP, s.till, 'tr'), at = (await db.person(p.id))!; assert.equal(s.made.at(-1).locale, 'tr');
+  assert.equal(((await toPay(db, at, 'pro', APP, s.till, 'tr')) as any).url, a.url); assert.equal(s.made.length, 1);
+  const b: any = await toPay(db, at, 'pro', APP, s.till, 'en'), then = (await db.person(p.id))!; assert.notEqual(b.url, a.url); assert.equal(s.made.at(-1).locale, 'en'); assert.equal(s.ends.length, 1);
+  s.pay(then.till!); const paid: any = await toPay(db, then, 'pro', APP, s.till, 'en'); await toPay(db, paid.person, 'ultra', APP, s.till, 'tr'); assert.equal(s.portal.at(-1).locale, 'tr');
+  assert.equal(renews('en-GB', new Date(2026, 11, 29)), '1 January'); assert.equal(renews('tr-TR', new Date(2026, 11, 29)), '1 Ocak');
 });

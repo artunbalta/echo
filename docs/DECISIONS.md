@@ -9450,3 +9450,29 @@ While the founder uses the desk for a week, what was on our own list and hung on
 **Tried.** Two invented people, one in Turkish and one in English, on a real desk: a sister's wedding, a cousin's engagement, coffee tomorrow at three and five hours of stock count all stand where they belong, and the brother-in-law's driving test does not. The film was gone through wide in both languages and on a phone. All 1,674 tests pass; the one that measures a time does so when nothing else is running.
 
 **Not there yet.** Pages already read are not read again for this: a wedding told of last week and missed is found when it is told of again. Only a later telling shows whether 7% is much in somebody's real week.
+
+## C188 — Paying, against a real Stripe
+
+C154 had only run against a Stripe made up in the tests. On 29 December 2026 it ran against a real sandbox, with Managed Payments on, by invented people
+in a browser, in both languages:
+
+| | What came of it |
+|---|---|
+| Pro is bought with the trial card | $15 with the tax inside, Stripe the seller; the desk says Pro at once |
+| A card that is refused | Stripe says so, and nothing is opened |
+| From Pro to Ultra | On Stripe's page: $34 today, $49 a month after; the desk says Ultra |
+| Ended on Stripe's page | "Your subscription ends on 29 January. You can use it until then." |
+| The account is deleted | The subscription is ended at Stripe too |
+| A month goes by (Stripe's test clock) | It is renewed |
+| A month goes by and the card no longer pays | It is late, and the plan is kept while Stripe tries again |
+
+**What had to be mended.** Stripe's pages always opened in Turkish: they open in the language of the desk now, and a page left open in the other language is
+closed and opened anew. On an English desk the day the tellings come back was "1 Ocak", and the ring said "%68’i of your limit is left".
+
+**Prices are shown in the buyer's own money.** Managed Payments does not let that be turned off. In England Pro stood there as £12.25, with Stripe's 4%
+for the exchange in it and dollars one press away; the desk says so beside the button.
+
+**Not there yet.** Selling on the live site waits for a live key, which waits for whose name the account is in and for Stripe's own look at it. What happens
+when Stripe gives up on a card after its last try has been seen only in the tests.
+
+All 1,675 tests pass.

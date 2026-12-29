@@ -91,11 +91,12 @@ export async function POST(req: Request) {
   if (op === 'ode' || op === 'kart') {
     if (!sells()) return answer({ error: 'satis' }, 503);
     if (!(await within(db, 'ode', hidden(p.id), 20))) return answer({ error: 'yavas' }, 429);
+    const lang = body.lang === 'tr' ? 'tr' : 'en';
     try {
-      if (op === 'kart') return p.paid ? answer({ url: await till().manage({ customer: p.paid.customer, app: homeOf(req) }) }) : answer({ error: 'eksik' }, 400);
+      if (op === 'kart') return p.paid ? answer({ url: await till().manage({ customer: p.paid.customer, app: homeOf(req), lang }) }) : answer({ error: 'eksik' }, 400);
       const plan = BUY.find((x) => x === body.plan);
       if (!plan || p.plan === plan || p.plan === 'company' || p.plan === 'unlimited') return answer({ error: 'eksik' }, 400);
-      const to = await toPay(db, p, plan, homeOf(req));
+      const to = await toPay(db, p, plan, homeOf(req), till(), lang);
       return 'url' in to ? answer({ url: to.url }) : answer({ me: await about(db, to.person, readerOn()) });
     } catch (e) {
       console.error('[masa] the page to pay on did not open', (e as { code?: string }).code ?? (e as Error).name);

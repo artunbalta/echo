@@ -29,7 +29,7 @@ export const asPlan = (x: unknown): DeskPlan => (typeof x === 'string' && Object
 export const gives = (plan: DeskPlan, gift: Gift): boolean => DESK[plan].has.includes(gift);
 export const dollars = (cents: number): string => '$' + cents / 100;
 /** The day the month's listenings are new again. */
-export const renews = (now = new Date()): string => new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+export const renews = (locale: string, now = new Date()): string => new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
 /** How much is left to them, in a hundred: nothing used is all of it, something used never is, and the last one is never nothing. None where nobody counts. */
 export const share = (m: Pick<Me, 'plan' | 'used'>): number | null => {
   const { credits } = DESK[m.plan];
