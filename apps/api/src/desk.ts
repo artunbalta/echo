@@ -97,7 +97,7 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
   });
   return {
     /** Stripe's page to pay on. */
-    async open(o: { plan: DeskBuy; who: string; mail: string; customer?: string; app: string; lang: DeskTongue }): Promise<{ id: string; url: string }> {
+    async open(o: { plan: DeskBuy; who: string; mail: string; customer?: string; app: string; lang: DeskTongue; /** Opened while signing up: whoever leaves it unpaid is back at the question, not in the settings of a desk they have not seen (C191). */ door?: boolean }): Promise<{ id: string; url: string }> {
       const metadata = { what: WHAT, desk: o.who, plan: o.plan };
       const x = await s.checkout.sessions.create({
         mode: 'subscription',
@@ -108,7 +108,7 @@ export function deskTill(s: Stripe, cents: DeskPrices) {
         metadata,
         subscription_data: { metadata },
         success_url: `${o.app}/api/masa/odendi?session={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${o.app}/dashboard#ayarlar`,
+        cancel_url: `${o.app}${o.door ? '/start?plan' : '/dashboard#ayarlar'}`,
         managed_payments: { enabled: true },
       } as Stripe.Checkout.SessionCreateParams);
       if (!x.url) throw new Error('no_url');

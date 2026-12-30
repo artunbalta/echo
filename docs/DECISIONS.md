@@ -9534,3 +9534,17 @@ until the next reading. A meeting whose hour had passed stayed "to come": it is 
 **Not there yet.** The post is on its free plan, a hundred letters a day for everybody together ([RUNBOOK.md](RUNBOOK.md)).
 
 All 1,704 tests pass.
+
+## C191 — How they want to begin is asked once, at the door
+
+The founder: ask during the sign-up as well, free or Pro. Until now nothing on the way in said there was a choice: whoever wanted to pay had to find it in Settings, and the button under Pro on the pricing page opened a free desk and forgot what was pressed.
+
+**The question** stands between the new account and the desk, at `/start?plan`: free, Pro, Ultra, with what each costs and holds, one press each. Free stands first and says it needs no card. The account is there before the question, so whoever leaves loses nothing, and it is asked once: the next time they go straight to their desk.
+
+**What was pressed on the pricing page is kept** (`/start?plan=pro`, `ultra`, `free`). Whoever chose Pro reads on the form what it costs and that paying comes next, and goes from the account to Stripe without being asked again. Whoever chose free is not asked at all. Coming back from Stripe unpaid leads to the question, and not to the settings of a desk they have not seen yet.
+
+**Nobody is asked** who was called by a company, who has a plan, or where nothing can be bought.
+
+**Tried** on a phone in Turkish and on a computer in English against Stripe's sandbox: each of the three, a reload, the browser's arrow, Stripe's own way back, and the payment page not opening. No card was charged this time: what happens after paying is unchanged since C188.
+
+All 1,708 tests pass.

@@ -120,7 +120,7 @@ export async function POST(req: Request) {
       if (op === 'bitir') return p.paid && !p.paid.ending ? answer({ url: await till().manage({ customer: p.paid.customer, sub: p.paid.sub, end: true, app: homeOf(req), lang }) }) : answer({ error: 'eksik' }, 400);
       const plan = BUY.find((x) => x === body.plan);
       if (!plan || p.plan === plan || p.plan === 'company' || p.plan === 'unlimited') return answer({ error: 'eksik' }, 400);
-      const to = await toPay(db, p, plan, homeOf(req), till(), lang);
+      const to = await toPay(db, p, plan, homeOf(req), till(), lang, body.door === true);
       return 'url' in to ? answer({ url: to.url }) : answer({ me: await about(db, to.person, readerOn()) });
     } catch (e) {
       console.error('[masa] the page to pay on did not open', (e as { code?: string }).code ?? (e as Error).name);

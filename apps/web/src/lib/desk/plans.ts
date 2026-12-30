@@ -17,6 +17,13 @@ export const HOURS = [6, 7, 8, 9, 10] as const;
 /** What somebody can buy for themselves. */
 export const BUY = ['pro', 'ultra'] as const;
 export type Buy = (typeof BUY)[number];
+/** The plan an address names (`/start?plan=pro`): one of the two to buy, the free one, or none of them. */
+export const chosen = (x: unknown): Buy | 'free' | null => (x === 'free' ? x : (BUY.find((b) => b === x) ?? null));
+/**
+ * Whether somebody is asked how they want to begin (C191): once, on the way in, and only where there is something to choose. Not whoever chose already,
+ * not whoever a company called, and not where nothing can be bought.
+ */
+export const asksPlan = (me: { plan: DeskPlan; sells: boolean }, chose: Buy | 'free' | null, called: boolean): boolean => me.sells && me.plan === 'free' && chose !== 'free' && !called;
 export type Gift = 'worlds' | 'enter' | 'roads' | 'asks' | 'apps';
 export const DESK: Record<DeskPlan, { name: string; /** Cents a month; for a company, for each person. */ month: number; /** Listenings a month; none where nobody counts. */ credits: number | null; /** Given at the beginning, and not again. */ once?: true; worlds: number; has: readonly Gift[] }> = {
   free: { name: 'Ücretsiz', month: 0, credits: 10, once: true, worlds: 3, has: ['asks'] },

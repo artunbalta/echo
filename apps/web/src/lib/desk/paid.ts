@@ -44,7 +44,7 @@ export async function arrived(db: Back, p: Person, at = Date.now(), by?: DeskTil
   }
 }
 /** The page to pay on: the one that is open already, if there is one, so that nobody pays twice. Or, where they had paid, themselves with what they bought. */
-export async function toPay(db: Back, p: Person, plan: Buy, app: string, by: DeskTill = till(), lang: DeskTongue = 'en'): Promise<{ url: string } | { person: Person }> {
+export async function toPay(db: Back, p: Person, plan: Buy, app: string, by: DeskTill = till(), lang: DeskTongue = 'en', /** From the question at the door (C191). */ door = false): Promise<{ url: string } | { person: Person }> {
   // Whoever has one of the two goes over to the other on Stripe's page, which says what it costs today.
   if (p.paid) return { url: await by.manage({ customer: p.paid.customer, sub: p.paid.sub, to: plan, app, lang }) };
   const was = p.till ? await by.came(p.till) : null;
@@ -53,7 +53,7 @@ export async function toPay(db: Back, p: Person, plan: Buy, app: string, by: Des
     if (was.plan === plan && was.lang === lang) return { url: was.url };
     await by.end({ session: p.till! });
   }
-  const now = await by.open({ plan, who: p.id, mail: p.mail, customer: p.was ?? undefined, app, lang });
+  const now = await by.open({ plan, who: p.id, mail: p.mail, customer: p.was ?? undefined, app, lang, door });
   if (!(await db.change(p.id, { till: now.id }))) throw Error('till not kept');
   return { url: now.url };
 }

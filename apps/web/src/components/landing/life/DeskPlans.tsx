@@ -20,7 +20,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
             <li>{t(`${DESK.free.worlds} of your worlds; step into the first`, `${DESK.free.worlds} dünyan; birincisine girebilirsin`)}</li>
             <li>{t(`Your first ${DESK.free.credits} tellings, about a week`, `İlk ${DESK.free.credits} anlatışın, bir hafta kadar`)}</li>
           </ul>
-          <Link className="btn plain" href="/start">{t('Start telling', 'Anlatmaya başla')} <Arrow /></Link>
+          <Link className="btn plain" href="/start?plan=free">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>
         </section>
         <section>
           <h3>Pro</h3><p className={s.price}><b>{usd(DESK.pro.month, lang)}</b> <span>{m}</span></p>
@@ -30,7 +30,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
             <li>{t('LinkedIn, calendar and note files', 'LinkedIn, takvim ve not dosyaların')}</li>
             <li>{t(`${DESK.pro.credits} tellings a month`, `Ayda ${DESK.pro.credits} anlatış`)}</li>
           </ul>
-          <Link className="btn" href="/start">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>
+          {sells ? <Link className="btn" href="/start?plan=pro">{t('Start with Pro', 'Pro’yla başla')} <Arrow /></Link> : <Link className="btn" href="/start">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>}
           {!sells && <p className="note">{t('Paying isn’t open yet. In Settings you can ask to be told.', 'Ödeme henüz açık değil. Ayarlardan haber isteyebilirsin.')}</p>}
         </section>
         <section>
@@ -40,7 +40,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
             <li>{t(`${DESK.ultra.credits!.toLocaleString('en-US')} tellings a month, ten times Pro`, `Ayda ${DESK.ultra.credits!.toLocaleString('tr-TR')} anlatış, Pro’nun on katı`)}</li>
             <li>{t('Enough to talk all day long', 'Gün boyu konuşsan yeter')}</li>
           </ul>
-          <Link className="btn plain" href="/start">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>
+          {sells ? <Link className="btn plain" href="/start?plan=ultra">{t('Start with Ultra', 'Ultra’yla başla')} <Arrow /></Link> : <Link className="btn plain" href="/start">{t('Start free', 'Ücretsiz başla')} <Arrow /></Link>}
         </section>
         {COMPANIES && <section>
           <h3>{t('Company', 'Şirket')}</h3><p className={s.price}><b>{usd(DESK.company.month, lang)}</b> <span>{t('a person, a month', 'kişi başı, ayda')}</span></p>

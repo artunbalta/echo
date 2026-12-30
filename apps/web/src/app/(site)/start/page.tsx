@@ -6,7 +6,10 @@ import { here } from '@/server/lang';
 import { back } from '@/lib/desk/back';
 import { invited } from '@/lib/desk/company';
 import { whoIs } from '@/lib/desk/keep';
+import { sells } from '@/lib/desk/paid';
+import { asksPlan, chosen, DESK } from '@/lib/desk/plans';
 import { Paper } from '@/components/Site';
+import Plan from '@/components/door/Plan';
 import Start, { type Way } from '@/components/door/Start';
 import p from '@/components/Paper.module.css';
 
@@ -18,6 +21,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const [{ lang, t }, q, jar] = [await here(), await searchParams, await cookies()];
   const token = typeof q.yeni === 'string' ? q.yeni : undefined, code = typeof q.davet === 'string' ? q.davet : '', db = back();
   const [who, to] = await Promise.all([db && !token ? whoIs(new Request('http://masa', { headers: { cookie: jar.toString() } }), db) : null, db && code ? invited(db, code).catch(() => null) : null]);
+  const plan = to ? null : chosen(q.plan), open = sells();
+  // They have an account and stand at the one question between it and the desk (C191). It is in the address, so a reload or Stripe's way back finds it again.
+  if (who && q.plan !== undefined && asksPlan({ plan: who.plan, sells: open }, plan, !!to))
+    return (
+      <Paper>
+        <div className={`${p.main} ${p.door}`} style={{ width: '100%' }}>
+          <div>
+            <h1>{t('How shall we begin?', 'Nasıl başlayalım?')}</h1>
+            <p className={p.lead}>{t(`Your first ${DESK.free.credits} tellings are free. You can move to Pro any time, and nothing is lost.`, `İlk ${DESK.free.credits} anlatışın ücretsiz. Pro’ya istediğin an geçersin, hiçbir şey kaybolmaz.`)}</p>
+          </div>
+          <Plan lang={lang} />
+        </div>
+      </Paper>
+    );
   if (who) redirect(to ? '/dashboard?davet=' + encodeURIComponent(code) : '/dashboard');
   const way: Way = token ? 'new' : q.in !== undefined ? 'in' : q.unuttum !== undefined ? 'lost' : 'up';
   return (
@@ -39,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           {way === 'up' && !to && <p style={{ marginTop: 22 }}><Link className="link" href="/dashboard?ornek" prefetch={false}>{t('Look at an example first', 'Önce bir örneğe bak')}</Link></p>}
         </div>
         {/* Which of them it is stands in the address, so that every link to one of them opens that one. */}
-        <Start key={way} lang={lang} way={way} token={token} invite={to ? { code, name: to.name } : undefined} />
+        <Start key={way} lang={lang} way={way} token={token} invite={to ? { code, name: to.name } : undefined} plan={plan === 'free' || open ? (plan ?? undefined) : undefined} />
       </div>
     </Paper>
   );
