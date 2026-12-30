@@ -4,6 +4,7 @@
  * is taken out. The reading itself is on the server (`api/dashboard/hinges.ts`), the worlds are in `worlds.ts`.
  */
 import { calendarLines } from './almanac';
+import { clean } from './hear';
 import { written, type Item, type Profile } from './memory';
 import { nearby } from './nearby';
 import type { Sort } from './states';
@@ -160,9 +161,14 @@ export function settle(p: Profile, found: Found, told: Told, now: number, held: 
 export const dueAt = (h: Pick<Hinge, 'when' | 'due'>): number => h.due ?? (h.when.length > 7 ? +new Date(+h.when.slice(0, 4), +h.when.slice(5, 7) - 1, +h.when.slice(8) + 1) : +new Date(+h.when.slice(0, 4), +h.when.slice(5, 7), 1));
 export const OWED = 'uc.';
 const named = (h: Hinge) => { const d = new Date(dueAt(h)); return `${OWED}${h.id}.${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** A page newer than the reading speaks of it: what it asks may be answered there already, so it is not said aloud until it has been read again (C190). */
+export function moot(p: Profile, h: Pick<Hinge, 'ask'> & Partial<Pick<Hinge, 'a' | 'b'>>): boolean {
+  const at = p.hinges?.at ?? 0, roots = [...new Set(clean([h.ask, h.a?.name, h.b?.name].join(' ')).split(' ').filter((w: string) => w.length > 3 && !/^(misin|musun|olacak|olur|acaba|hangi|will|would|your|with|that|this|have|does)$/.test(w)).map((w) => w.slice(0, 5)))];
+  return p.items.some((n) => n.kind === 'journal' && (Date.parse(n.at) || 0) > at && roots.filter((r) => (' ' + clean(n.text)).includes(' ' + r)).length > 1);
+}
 /** An open end whose day has come and gone asks by itself which way it went, and is answered with one press; one at a time, the weightiest first (C175). */
 export function owed(p: Profile, now: number): { id: string; hinge: string; text: string; why: string; pick: [string, string][] } | undefined {
-  const list = p.hinges?.list ?? [], h = list.filter((x) => !gone(p, x.id) && dueAt(x) <= now && !(x.if && list.some((o) => o.id === x.if![0])) && !p.deaf?.['soru.' + named(x)]).sort((a, b) => (b.size ?? 2) - (a.size ?? 2) || dueAt(a) - dueAt(b))[0];
+  const list = p.hinges?.list ?? [], h = list.filter((x) => !gone(p, x.id) && !moot(p, x) && dueAt(x) <= now && !(x.if && list.some((o) => o.id === x.if![0])) && !p.deaf?.['soru.' + named(x)]).sort((a, b) => (b.size ?? 2) - (a.size ?? 2) || dueAt(a) - dueAt(b))[0];
   return h && { id: named(h), hinge: h.id, text: h.past ?? h.ask, why: either('I build the months ahead again from this.', 'Önündeki ayları buna göre yeniden kurarım.'), pick: [['0', h.a.name], ['1', h.b.name], ['-', either('Not known yet', 'Daha belli değil')]] };
 }
 /** Asked and not known yet: it is asked again in two weeks. */

@@ -2,12 +2,13 @@ import { fromHere } from '@/lib/fromHere';
 import { back, secret, type Person } from '@/lib/desk/back';
 import { readerOn } from '@/lib/desk/cloud';
 import { about, addressOf, answer, closed, hidden, homeOf, whoIs, within } from '@/lib/desk/keep';
-import { post } from '@/lib/desk/letter';
+import { post, postOn, undoes } from '@/lib/desk/letter';
+import { afterwards, still, tend } from '@/lib/desk/tend';
 import { pick } from '@/lib/say';
 import { cookie, DAYS, seal, unseal } from '@/lib/desk/session';
 import { invited, left, MOST } from '@/lib/desk/company';
 import { sells, till, toPay } from '@/lib/desk/paid';
-import { BUY } from '@/lib/desk/plans';
+import { BUY, HOURS } from '@/lib/desk/plans';
 
 /**
  * A desk of one's own (C151): signing up, coming in, going out, and what is changed of an account. One route, one word for what is
@@ -93,6 +94,21 @@ export async function POST(req: Request) {
   if (op === 'evet') {
     // As easy to take back as to give (C189): from then on nothing they told is read, until they say it again.
     const now = await db.change(p.id, { yes: body.yes === true ? Date.now() : 0 });
+    if (now?.morning) afterwards(() => tend(db, p.id, homeOf(req)));
+    return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
+  }
+  if (op === 'mektup' || op === 'takvim') {
+    // What the desk does while it is closed (C190): the letter of the morning at their hour or none, and the calendar's address on, or dead for good.
+    if (!(await within(db, 'kapali', hidden(p.id), 40))) return answer({ error: 'yavas' }, 429);
+    const hour = op === 'mektup' ? (body.hour === 0 ? 0 : HOURS.find((h) => h === body.hour)) : undefined;
+    if (op === 'mektup' && hour === undefined) return answer({ error: 'eksik' }, 400);
+    if (hour && !p.yes) return answer({ error: 'evet' }, 403);
+    if (hour && !p.morning && !(postOn() && (await undoes()))) {
+      console.error('[masa] the letters: the post is not set up, or its key may only send');
+      return answer({ error: 'postasiz' }, 503);
+    }
+    const now = await db.change(p.id, op === 'mektup' ? { morning: hour } : { feed: body.on === true ? (p.feed > 0 ? p.feed : 1 - p.feed) : -Math.abs(p.feed) });
+    if (op === 'mektup') afterwards(() => tend(db, p.id, homeOf(req)));
     return now ? answer({ me: await about(db, now, readerOn()) }) : answer({ error: 'olmadi' }, 502);
   }
   if (op === 'ode' || op === 'kart' || op === 'bitir') {
@@ -130,6 +146,9 @@ export async function POST(req: Request) {
       }
     try {
       if (p.company) await left(db, p.company, p.id);
+      // No letter is asked for from here on, then the ones at the post are taken back.
+      if (p.morning > 0 && !(await db.change(p.id, { morning: 0 }))) return answer({ error: 'olmadi' }, 502);
+      await still(db, p.id);
       await closed(db, p.id);
     } catch {
       return answer({ error: 'olmadi' }, 502);

@@ -11,7 +11,7 @@ import { CITIES, plain } from './life';
 import { slept, weekOf, type Measured } from './measured';
 import type { Profile } from './memory';
 import { asSaid } from './taught';
-import { either } from './tongue';
+import { either, locale } from './tongue';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x)), logit = (p: number) => Math.log(p / (1 - p)), YEAR = 365 * 864e5;
 export const PLAYED = 'uc.';
@@ -101,8 +101,9 @@ const TR = [either('January', 'Ocak'), either('February', 'Şubat'), either('Mar
 export const monthName = (m: string, year = true) => TR[Number(m.slice(5, 7)) - 1] + (year ? ' ' + m.slice(0, 4) : '');
 export const whenOf = (when: string) => (when.length > 7 ? Number(when.slice(8)) + ' ' + monthName(when, false) : monthName(when));
 /** Never a number: what it holds likelier, and how sure it is of it. */
-export function holds(h: Pick<Hinge, 'a' | 'b'>, p: number): { sure: string; name: string } {
-  const q = Math.max(p, 1 - p), one = p >= 0.5 ? h.a : h.b; return q < 0.56 ? { sure: either('Even', 'Başa baş'), name: h.a.name + either(' or ', ' ya da ') + h.b.name } : { sure: q >= 0.9 ? either('Almost certain', 'Neredeyse kesin') : q >= 0.7 ? either('Very likely', 'Büyük ihtimalle') : either('A little more likely', 'Biraz daha olası'), name: one.name };
+export function holds(h: Pick<Hinge, 'a' | 'b'> & { ask?: string }, p: number): { sure: string; name: string } {
+  // "Kredi çıktı ya da kredi çıkmadı": the second begins small, unless it is somebody's name. That it is none is known from the question.
+  const q = Math.max(p, 1 - p), one = p >= 0.5 ? h.a : h.b, low = h.b.name.charAt(0).toLocaleLowerCase(locale()) + h.b.name.slice(1), second = new RegExp('(?<!\\p{L})' + low.split(/[\s’\'.,]/)[0].replace(/[^\p{L}\d]/gu, ''), 'u').test(h.ask ?? '') ? low : h.b.name; return q < 0.56 ? { sure: either('Even', 'Başa baş'), name: h.a.name + either(' or ', ' ya da ') + second } : { sure: q >= 0.9 ? either('Almost certain', 'Neredeyse kesin') : q >= 0.7 ? either('Very likely', 'Büyük ihtimalle') : either('A little more likely', 'Biraz daha olası'), name: one.name };
 }
 /** How it did with what has ended: only what it had held one way or the other. */
 export function known(p: Profile): { n: number; hit: number } { const s = (p.hinges?.shut ?? []).filter((x) => Math.abs(x.p - 0.5) >= 0.06); return { n: s.length, hit: s.filter((x) => x.p > 0.5).length }; }

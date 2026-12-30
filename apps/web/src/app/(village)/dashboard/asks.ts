@@ -5,6 +5,7 @@
  */
 import { plainly, seat, spot, type Home, type Spot } from './atlas';
 import { after, asksWhen, known, line, near, said, type Due } from './due';
+import { moot } from './hinges';
 import type { Item, Profile } from './memory';
 import { when } from './when';
 import { either, locale } from './tongue';
@@ -75,7 +76,7 @@ export function expecting(p: Profile, now = Date.now()): string | undefined {
 }
 /** What stands there now: not put away, not answered, the story first and then the newest page. */
 export function standing(p: Profile, now = Date.now()): (Ask & { item: string })[] {
-  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !early(a, now) && !passed(p, a, now) && !watched(p, a) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
+  const out: (Ask & { item: string })[] = []; for (const n of [...p.items].filter((n) => n.asks?.length).sort((a, b) => Number(!!b.story) - Number(!!a.story) || Date.parse(b.at) - Date.parse(a.at))) for (const a of n.asks!) if (!p.deaf?.['soru.' + a.id] && !early(a, now) && !passed(p, a, now) && !watched(p, a) && !(a.whole && moot(p, { ask: a.text })) && !out.some((o) => o.id === a.id || same(o.text, a.text))) out.push({ ...a, item: n.id }); return out.slice(0, FEW);
 }
 /**
  * What the reader of the whole of it would have to know (C175): put on the page it came from, so that the answer goes where it belongs. Never

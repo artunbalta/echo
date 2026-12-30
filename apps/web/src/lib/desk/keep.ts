@@ -6,7 +6,8 @@ import { earOn } from './hearing';
 import { arrived, current, sells } from './paid';
 import { ALWAYS, over, shut, stands, type File } from './order';
 import { DESK, LISTEN, type Me } from './plans';
-import { taken, unseal } from './session';
+import { postOn } from './letter';
+import { seal, taken, unseal } from './session';
 import { microsOf, tenths, type Use } from './spent';
 
 /** WHO IS ASKING, WHAT THEY HAVE LEFT, AND THEIR DESK (C151). Every route of the desk goes through here. */
@@ -97,7 +98,9 @@ export async function opened(db: Back, id: string): Promise<Kept> { const { data
 export const kept = async (db: Back, id: string, profile: object, rev: number): Promise<{ ok: true; rev: number } | ({ ok: false } & Kept)> => ((await over(db, desk(id), profile, rev)) ? { ok: true, rev: rev + 1 } : { ok: false, ...(await opened(db, id)) });
 /** Gone, with whatever was on its way to it. */
 export const closed = (db: Back, id: string) => shut(db, desk(id));
+/** Their calendar's own address, for whoever it is given to (C190). */
+export const feedOf = (p: Pick<Person, 'id' | 'feed'>): string => (p.feed > 0 ? `/api/masa/takvim/${seal({ uid: p.id, v: p.feed, until: Date.parse(ALWAYS) }, secret(), 'takvim')}.ics` : '');
 export async function about(db: Back, who: Person, reader: boolean): Promise<Me> {
   const p = await arrived(db, who), cost = DESK[p.plan].credits === null ? await spent(db, p).catch(() => undefined) : undefined;
-  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, ear: earOn(), asked: p.asked, yes: p.yes > 0, company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
+  return { id: p.id, name: p.name, mail: p.mail, plan: p.plan, used: await used(db, p).catch(() => 0), reader, ear: earOn(), asked: p.asked, yes: p.yes > 0, morning: p.morning, letters: postOn(), feed: feedOf(p), company: p.company, sells: sells(), paid: p.paid && { until: p.paid.until, ending: p.paid.ending, late: p.paid.late }, ...(cost ? { spent: cost } : {}) };
 }

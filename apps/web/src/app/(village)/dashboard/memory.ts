@@ -167,6 +167,8 @@ export type Profile = {
 /** The language the desk speaks to them, where it is not the one it always spoke; and what it wrote, in that language (C186). */
   lang?: 'en' | 'tr';
   words?: Record<string, string>;
+  /** Where they are, as a zone of the clock ("Europe/Istanbul"): while the desk is closed the server counts its days (C190). */
+  zone?: string;
   /** The map as it was last held against all of what was told (C178). */
   look?: Look;
 };

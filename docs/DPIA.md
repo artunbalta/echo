@@ -31,7 +31,7 @@ Controller: the founder, a sole trader under the name Forenod. Name and address 
 | Processor | For | Sees | Where |
 |---|---|---|---|
 | Hosting and database **[open: choose]** | Running the service | Everything above | UK or EU |
-| Resend | Letters | Address and letter | US |
+| Resend | Letters. Those of the morning wait there up to two weeks, for whoever asked for them | Address and letter: names, days and hours of what is ahead | US |
 | Stripe | Selling and taking payment; under Managed Payments Stripe is the seller | Name, address, card | US, EU |
 | GitHub | Signing in, if chosen | Account name and address | US |
 | PostHog | Counting pages and presses, without content. Can be switched off by the person | Counts | EU |
@@ -100,6 +100,8 @@ A desk is a different thing from the rest: somebody tells it their life in their
 **Special categories.** Health, belief, politics, love life and origin will come up, because people are telling their life. Nothing is read before they have said a yes of its own to exactly that: a box that is not ticked for them at sign-up, or a card over the desk for accounts older than the box. The day it was said is kept with the account. The server refuses to read or to listen without it, whatever the page does. It is taken back in Settings with one press; from then on nothing is read, and deleting what is there is one press below.
 
 **Other people.** A life has others in it, who were not asked. What is said of them stays on that one desk, is not looked up, not told to them and not joined to another desk. The basis is legitimate interest. **[open: a lawyer has to say whether that carries what is told of somebody else's health or belief, and what follows for telling them (Article 14)]**
+
+**While it is closed.** Two things leave the desk, each only after its own press and each ended where it was begun. A letter in the morning holds the names and hours of that day, and a day can say a lot: "dentist", "court". It is written up to two weeks ahead and taken back when the days change, when letters are ended and when the account is closed. The calendar address is long, signed and good for one person; whoever has it can read names, days and hours, so the page says to give it to nobody, and turning it off kills it.
 
 **Bases.** Contract for the desk itself and what is paid; explicit consent for the special categories; consent for a listener outside the browser, for sleep, place, calendar and meetings; legitimate interest for other people and for keeping the service safe.
 

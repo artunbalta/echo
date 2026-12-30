@@ -146,6 +146,12 @@ export default async function Page() {
               'Görüşmelerini Granola’dan getirirsen anahtarın sunucumuzdan geçip Granola’ya gider, başka hiçbir işe kullanılmaz. Onu saklamayız. Son otuz notunun adı ve günü, orada adının nasıl geçtiği ve işaretlediğin her birinin özeti istenir. Ses kaydı ve konuşmanın dökümü istenmez. Granola özetle birlikte kimlerin katıldığını ve senin yanına yazdıklarını da gönderir; ikisi de sunucumuzda atılır, kaydedilmez. Özetler masanda durur ve anlattıkların gibi Anthropic tarafından okunur. İçlerinde başkalarının söyledikleri de olur, yalnız getirmeye hakkın olanları getir.',
             )}
           </p>
+          <p id="closed">
+            {t(
+              'If you ask for a letter in the morning, those of the next two weeks are written ahead: your name and address, and the name and hour of what is on your days. They wait at Resend for their morning, and are taken back when your days change, when you stop them or when you close your account. If you connect your calendar, your phone asks for your days at an address made for you alone. Whoever has it can read the names, days and hours there and nothing else, and turning it off in Settings ends it for good. A calendar of Google’s or Apple’s shows them to Google or Apple too.',
+              'Sabah mektubu istersen önündeki iki haftanın mektupları önceden yazılır: adın, adresin ve günlerindeki işlerin adıyla saati. Kendi sabahlarına kadar Resend’de beklerler; günlerin değişince, mektupları kapatınca ya da hesabını silince geri alınırlar. Takvimini bağlarsan telefonun günlerini yalnız senin için açılmış bir adresten sorar. O adresi bilen oradaki adları, günleri ve saatleri okur, başka hiçbir şeyi; Ayarlar’dan kapatınca adres bir daha çalışmaz. Takvimin Google’ın ya da Apple’ınsa bunları onlar da görür.',
+            )}
+          </p>
           <p>
             {t(
               'A desk is about other people too: your friends, your family. What you say of them stays in your desk and is read only to understand your own life. They are not told, not looked up, and not joined to anybody else’s desk. If you think you are spoken of on somebody’s desk and mind it, write to us; every such letter is answered.',

@@ -29,7 +29,7 @@ export function settle(items: Item[], w: number, h: number, was?: Map<string, Sp
     for (const [i, j] of ties) { const x = X[j] - X[i], y = Y[j] - Y[i], d = Math.hypot(x, y) || 1, r = i === root || j === root ? 1.5 : 1, f = ((d - long * r) / d) * (r > 1 ? 0.09 : 0.16); dx[i] += x * f; dy[i] += y * f; dx[j] -= x * f; dy[j] -= y * f; }
     const cap = 4 + 26 * heat; for (let i = 0; i < n; i++) { if (i === root) continue; dx[i] += (mx - X[i]) * 0.008; dy[i] += (my - Y[i]) * 0.014; const m = Math.hypot(dx[i], dy[i]), c = m > cap ? cap / m : 1; X[i] = Math.min(w - half[i] - 6, Math.max(half[i] + 6, X[i] + dx[i] * c)); Y[i] = Math.min(h - 104, Math.max(40, Y[i] + dy[i] * c));
       // The buttons in the corners have their place too.
-      if (X[i] + half[i] > w - 86 && Y[i] < 84) Y[i] = 84; if (X[i] + half[i] > w - 104 && Y[i] > h - 172) Y[i] = h - 172; }
+      if (X[i] + half[i] > w - 86 && Y[i] < 84) Y[i] = 84; /* On a phone the ball stands in the corner, with its buttons beside it. */ const [cw, ch] = w < 930 ? [170, 186] : [104, 172]; if (X[i] + half[i] > w - cw && Y[i] > h - ch) Y[i] = h - ch; }
   }
   return new Map(items.map((it, i) => [it.id, { x: X[i], y: Y[i] }]));
 }

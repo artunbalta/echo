@@ -24,7 +24,7 @@ Only the first five are needed to open the doors. Each of the others switches on
 | `DATABASE_URL` | Postgres in the UK or the EU. It may be the village's Supabase: Forenod keeps its tables in a schema of its own, `forenod` | Nothing that needs a record works |
 | `SIGNING_KEY` | From `npm run key`. It signs grants and daily roots | The same |
 | `CRON_SECRET` | Any long random text | No letters, no daily root, no clean-up |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Sign-in links and letters, sent as `Forenod <info@echovirtualworld.com>` unless `EMAIL_FROM` says otherwise: for now forenod.com has no mail of its own. The village has its own sender in `RESEND_FROM`, and uses the same key | Nobody can sign in by email |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sign-in links and letters, sent as `Forenod <info@echovirtualworld.com>` unless `EMAIL_FROM` says otherwise: for now forenod.com has no mail of its own. The village has its own sender in `RESEND_FROM`, and uses the same key. The morning letters of the desk (C190) go with it too, laid down up to two weeks ahead and taken back when a day changes, so the key needs full access: with one that may only send, turning the letters on answers `postasiz`. The free plan carries 100 letters a day and 3,000 a month for everybody together: from about sixty people with letters on, the next plan is needed | Nobody can sign in by email, and no morning letter is offered |
 | `FORENOD_SEND` | `1`: letters go out from your own computer too, which they otherwise never do | The letters wait at `/outbox` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Selling | Nobody is charged; buying answers that it is not open |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | "Continue with GitHub" | The button is not shown |

@@ -3,6 +3,7 @@ import { Check, Download, LogOut, Trash2 } from 'lucide-react';
 import { COMPANIES, DESK, dollars, renews, share, type Buy, type Me } from '@/lib/desk/plans';
 import { tell, toStripe } from './account';
 import { choice, choose, type Choice } from './far';
+import { Closed } from './Closed';
 import { either, locale, tongue } from './tongue';
 import { worded } from './words';
 
@@ -24,6 +25,8 @@ export const WRONG: Record<string, string> = {
   izin: either('Only whoever runs the company can do this.', 'Bunu şirketi yöneten yapabilir.'),
   eksik: either('Write something.', 'Bir şey yaz.'),
   buyuk: either('This is too long. Shorten it and try again.', 'Bu çok uzun. Kısaltıp yeniden dene.'),
+  evet: either('First say yes under “What is most your own”.', 'Önce “En özel olanlar”a evet de.'),
+  postasiz: either('Letters cannot be sent right now. Try again later.', 'Şu an mektup gönderilemiyor. Sonra yeniden dene.'),
   satis: either('Paying is not open yet.', 'Ödeme henüz açık değil.'),
   odeme: either('The payment page did not open. Try again in a moment.', 'Ödeme sayfası açılmadı. Birazdan yeniden dene.'),
   durmadi: either('I have to stop your subscription first, and could not just now. Your account is still there. Try again in a moment.', 'Önce aboneliğini durdurmam gerek, şu an yapamadım. Hesabın duruyor. Birazdan yeniden dene.'),
@@ -39,9 +42,11 @@ export const FREE = [either('Your main card, your diary and your map', 'Ana kart
 
 const dayOf = (t: number) => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
 
-export function Settings({ me, know, local, sample, switchTo, name, rename, speak, exportAll, reset, leave, move, firm }: {
+export function Settings({ me, know, ready, local, sample, switchTo, name, rename, speak, exportAll, reset, leave, move, firm }: {
   me: Me | null;
   know: (me: Me) => void;
+  /** What the desk does while it is closed is made from what is in their account (C190). */
+  ready: () => Promise<unknown>;
   /** The desk is on their own computer. */
   local: boolean;
   sample: boolean;
@@ -93,6 +98,7 @@ export function Settings({ me, know, local, sample, switchTo, name, rename, spea
             {me && <label>{either('Your email', 'E-postan')}<input value={me.mail} readOnly /></label>}
             <button className="solid" disabled={busy}>{either('Save', 'Kaydet')}</button> {line('ad')}
           </form>
+          {me && !sample && <Closed me={me} know={know} ready={ready} />}
           {me && plan && (
             <>
               <h2>{either('Plan', 'Plan')}</h2>

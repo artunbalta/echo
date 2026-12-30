@@ -8,7 +8,7 @@ import { dwell, spot, type Home, type Spot } from './atlas';
 import { asked, held, MANY, put as posed, reunions, settled, standing, until, type Ask } from './asks';
 import { awaits, said as heardOf } from './due';
 import { real, struck, type Real, type Unreal } from './unsaid';
-import { dated, saidOn, waiting, type Found, type News, type Plan } from './agenda';
+import { dated, moved, saidOn, settle, waiting, type Found, type News, type Plan } from './agenda';
 import { legOf } from './leg';
 import { around, spelled, twin } from './mates';
 import type { Company } from '@/lib/desk/people';
@@ -304,7 +304,7 @@ async function book(p: Profile, entry: Item, jobs: string[] | undefined, signal:
     const works = [...new Set([...p.items.filter((n) => shelfOf(n) === 'projects' && (!n.filled || !!jobs || n.from?.some((g) => g !== entry.id))).map((n) => n.title), ...out.plans.filter((x) => x.sort === 'proje').map((x) => x.title)])].slice(0, 24);
     const open = waiting(p, { ...entry, at: new Date(at).toISOString() }), c = spelled(p, firm?.c, firm?.own ?? '', so.fix(text)), r = await askReader('defter', { text: c.text, known, today: saidOn(at), open: open.map((o) => o.line), works, story: !!entry.story, ...(entry.me === undefined && entry.src !== 'Granola' ? {} : { met: entry.me ?? '' }), ...(entry.story ? {} : { hours: standingAs(choices({ ...p, items: p.items.filter((n) => n.id !== entry.id) }, at)[0]) }) }, signal); const found = (await r.json()) as Found & { hours?: Pointed[] }; if (!r.ok || !Array.isArray(found.plans) || !Array.isArray(found.news)) throw Error('defter');
     const hours = Array.isArray(found.hours) ? found.hours : []; for (const x of [...found.plans, ...found.news, ...hours]) x.quote = c.back(x.quote); out.hours.push(...counted(hours, at).map((h) => ({ ...h, quote: so.back(h.quote) })));
-    const f = dated(found, at, open); /* The days are counted from what is so, and quoted from what was said. */ for (const x of [...f.plans, ...f.news]) x.quote = so.back(x.quote); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title && !(y.at !== x.at && legOf(x.title, x.who))))); out.news.push(...f.news);
+    const f = dated(found, at, open); /* The days are counted from what is so, and quoted from what was said. */ for (const x of [...f.plans, ...f.news]) x.quote = so.back(x.quote); Object.assign(f, settle(f, entry.story ? [] : moved(text, at, open))); out.plans.push(...f.plans.filter((x) => !out.plans.some((y) => y.sort === x.sort && y.title === x.title && !(y.at !== x.at && legOf(x.title, x.who))))); out.news.push(...f.news);
   }
   return out;
 }

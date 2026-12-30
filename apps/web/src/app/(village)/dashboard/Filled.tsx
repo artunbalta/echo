@@ -30,7 +30,7 @@ function Line({ n, now, open }: { n: Item; now: number; open: (n: Item) => void 
   );
 }
 /** The calendar, the meetings, the goals, the decisions and the ideas: written by the desk, only read here. */
-export function Agenda({ kind, p, now, open, connect }: { kind: Kind; p: Profile; now: number; open: (n: Item) => void; connect: () => void }) {
+export function Agenda({ kind, p, now, open, connect, phone }: { kind: Kind; p: Profile; now: number; open: (n: Item) => void; connect: () => void; /** To where these days are put into the calendar of their phone (C190). */ phone?: () => void }) {
   const [n, more] = useState(12), dated = kind === 'events' || kind === 'meetings', { mine, loose, ...rows } = standing(p, kind, now);
   const next = dated ? rows.next : rows.next.sort((a, b) => last(b) - last(a)), past = mine.filter((x) => !next.includes(x) && !loose.includes(x)).sort((a, b) => at(b) - at(a));
   return (
@@ -45,6 +45,7 @@ export function Agenda({ kind, p, now, open, connect }: { kind: Kind; p: Profile
       {past.slice(0, n).map((x) => <Line key={x.id} n={x} now={now} open={open} />)}
       {past.length > n && <button className="subtle" onClick={() => more(n + 40)}>{either(past.length - n + ' more', past.length - n + ' kayıt daha')}</button>}
       {dated && !p.items.some((x) => x.external && (x.src === 'Takvim' || x.src === 'Granola')) && <button className="subtle" onClick={connect}>{kind === 'events' ? either('Connect your calendar', 'Takvimini bağla') : either('Connect Granola', 'Granola’yı bağla')}</button>}
+      {kind === 'events' && phone && <button className="subtle beside" onClick={phone}>{either('See these on your phone', 'Bunları telefonunda gör')}</button>}
     </div>
   );
 }

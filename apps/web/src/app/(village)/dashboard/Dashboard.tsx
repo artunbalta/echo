@@ -26,7 +26,7 @@ import { cover, headline, matters } from './official';
 import { listen } from './ahead';
 import { dayIn, gaps, moveName, moves } from './move';
 import { heldOf, holds, homeCity, plan as planOf } from './worlds';
-import { ended, notYet, OWED, owed, pruned } from './hinges';
+import { ended, notYet, OWED, owed, pruned, moot } from './hinges';
 import { useHinges } from './useHinges';
 import { guessed, lost, MARK, pressed, season_, told as seasonTold, unsaid, unworded } from './sealed';
 import { useSealed } from './useSealed';
@@ -42,7 +42,7 @@ import { said as why, Settings } from './Settings';
 import { Now } from './Now';
 import { past as readPast } from './past';
 import { envelopes, seal } from './seal';
-import { ahead, crossed, CROSSED, fill, mend, ruled, standing as coming, strike, timed, uncrossed } from './agenda';
+import { ahead, crossed, CROSSED, fill, HEARD, heardOf, mend, unheard, ruled, standing as coming, strike, timed, uncrossed } from './agenda';
 import { Agenda, FILLED, Fix } from './Filled';
 import { useAhead } from './useAhead';
 import { EXAMPLE, KEY as key, read as keptAt } from './stored';
@@ -513,7 +513,8 @@ if (gone) return;
     if (ready && half && (page === 'sen' || half.slot === 'gun' || half.slot === 'gecmis')) halve(undefined);
   }, [ready, half, page]);
 /** On a desk that speaks English that is written on it, and what was put into English stays beside what it was made from (C186). */
-  const spoke = (data: Profile, demo: boolean): Profile => (tongue() === 'tr' || demo ? data : { ...data, lang: data.lang ?? 'en', ...(learnt() ? { words: learnt() } : {}) });
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const spoke = (given: Profile, demo: boolean): Profile => { /* Where they are, for what is counted while the desk is closed (C190). */ const data = demo || !zone || given.zone === zone ? given : { ...given, zone }; return tongue() === 'tr' || demo ? data : { ...data, lang: data.lang ?? 'en', ...(learnt() ? { words: learnt() } : {}) }; };
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
 const fit = pruned(spoke(data, demo)), updated = newer(fill(fit.sealed ? { ...fit, sealed: unworded(fit.sealed, new Set(fit.items.map((n) => n.id))) } : fit));
@@ -675,7 +676,7 @@ const mind = useAhead(heard, ready, sample);
     // Then the whole map is held against everything that was told, before anything is made of it.
     unsure = useStraight(p, ready && !sample, !!pending || telling, () => personal.current, (now) => persist(now, false)),
     worlds = useHinges(p, ready && !sample, /* The first time nobody waits for the pages: it is read beside them. */ ((!!pending || unsure) && !!p.hinges?.life) || telling, () => personal.current, (now) => persist(now, false)),
-    opens = useMemo(() => planOf(p, Date.now())?.hinges ?? [], [p.hinges, p.items, p.deaf, p.words]),
+    opens = useMemo(() => (planOf(p, Date.now())?.hinges ?? []).filter((h) => !moot(p, h)), [p.hinges, p.items, p.deaf, p.words]),
     begun = useRef(new Map<string, number>());
   // What it holds of the coming months is closed before anybody knows, and opened once it is known.
   useSealed(p, ready && !sample && !telling, () => personal.current, (now) => persist(now, false));
@@ -792,11 +793,18 @@ const mind = useAhead(heard, ready, sample);
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
   /** An open end whose day has come and gone. */
-  const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 }, lost_ = sample || !may('asks') ? undefined : lost(p, Date.now()), crossed_ = sample || !may('asks') ? undefined : crossed(p, Date.now());
-  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...(lost_ ? [{ ...lost_, at: 0 }] : []), ...(crossed_ ? [{ ...crossed_, at: 0 }] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW).map(inOurs),
+  const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 }, late_ = sample || !may('asks') ? undefined : unheard(p, Date.now()), lost_ = sample || !may('asks') ? undefined : lost(p, Date.now()), crossed_ = sample || !may('asks') ? undefined : crossed(p, Date.now());
+  const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...(late_ ? [{ ...late_, at: 0 }] : []), ...(lost_ ? [{ ...lost_, at: 0 }] : []), ...(crossed_ ? [{ ...crossed_, at: 0 }] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW).map(inOurs),
     // An answer would only wait as well; one that is pressed needs no listening.
-    asks = out ? open3.filter((a) => a.id === gone_?.id || a.id === lost_?.id || a.id === crossed_?.id || a.id.startsWith(DOUBT)) : open3,
+    asks = out ? open3.filter((a) => a.id === gone_?.id || a.id === late_?.id || a.id === lost_?.id || a.id === crossed_?.id || a.id.startsWith(DOUBT)) : open3,
     later = sample || out || !may('asks') ? undefined : expecting(p);
+  /** Asked once, when there is a first day of theirs to write of (C190). */
+  const asksMorning = acct && acct.letters && acct.yes && !acct.morning && !sample && !p.deaf?.['soru.sabah'] && ahead(p, Date.now(), 14).some((n) => n.filled) ? {
+    yes: () => void (async () => { persist({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.sabah']: Date.now() } }, false); await settleAccount(); const r = await tell({ op: 'mektup', hour: 8 }); if (r.ok) know(r.data.me); alertUser(r.ok ? either('I will write at 8. You can change it in Settings.', 'Sabah 8’de yazarım. Ayarlar’dan değiştirirsin.') : why(r.error)); })(),
+    no: () => persist({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.sabah']: Date.now() } }, false),
+  } : undefined;
+  /** What is at the top of the map on a phone: a question answered with one press before anything else, then what is next (C190). */
+  const strip: Ask | undefined = gone_ ?? (late_ && { ...late_, at: 0 }) ?? (asksMorning && !out ? { id: 'sabah', at: 0, why: '', text: either('Shall I write to you in the morning when the day has something in it?', 'Günün bir işi varsa sabah sana yazayım mı?'), pick: [['1', either('Yes, at 8:00', 'Evet, 08.00’de')], ['0', either('No', 'Hayır')]] } : undefined), soon = sample ? [] : ahead(p, Date.now(), 3);
   /** Where their listenings end: what the desk has learned by then and what waits, in their own numbers. */
   const wall = out && acct ? { plan: acct.plan, asked: acct.asked, people: items.filter((n) => n.kind === 'people').length, plans: items.filter((n) => n.filled).length, asks: open3.length, waits: items.filter((n) => n.waits).length, sells: acct.sells, go: () => void buy(acct.plan === 'pro' ? 'ultra' : 'pro') } : undefined;
   /** Who somebody on their map is in the company, as they say it is. */
@@ -806,6 +814,11 @@ const mind = useAhead(heard, ready, sample);
     if (a.id.startsWith(DOUBT)) return persist(settled(personal.current, a.id, what, Date.now()), false);
     if (a.id.startsWith(MARK)) return persist(pressed(personal.current, a.id, what, Date.now()), false);
     if (a.id.startsWith(CROSSED)) return persist(uncrossed(personal.current, a.id, what === '1'), false);
+    if (a.id.startsWith(HEARD)) {
+      const h = heardOf(personal.current, a.id, what === '1'); if (!h) return false;
+      if (what === '1') alertUser(either('Noted. Tell me how it went if you like.', 'Not ettim. İstersen nasıl geçtiğini anlat.'));
+      return persist(addBatch({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.' + a.id]: Date.now() } }, [{ id: 'u-' + uid(), title: either('Diary · ', 'Günlük · ') + new Date().toLocaleDateString(locale()), kind: 'journal', text: h.text, news: h.news, src: 'El ile', at: new Date().toISOString(), links: [me], analysis: 'done', read: READER, autoTitle: true }]), false);
+    }
     if (!a.id.startsWith(OWED)) return a.item ? meanFor(a.item, what) : false;
     const due = owed(personal.current, Date.now()), now = Date.now();
     if (!due || due.id !== a.id) return false;
@@ -829,12 +842,12 @@ const mind = useAhead(heard, ready, sample);
       const what = meantBy(personal.current, id, said);
       return !!what && persist(settled(personal.current, id, what, Date.now()), false);
     }
-    if (a.pick && !a.id.startsWith(OWED)) {
+    if (a.pick && !a.id.startsWith(OWED) && !a.id.startsWith(HEARD)) {
       const who = firm && which(firm, own, items.find((n) => n.id === a.item)?.title ?? '', said);
       return !!who && !!a.item && meanFor(a.item, who);
     }
     const text = answered(a.text, said),
-      ok = !a.id.startsWith(OWED) && (!a.item || personal.current.items.find((n) => n.id === a.item)?.story) ? tellStory(text, src, true) : saveDiary(text, src);
+      ok = !a.id.startsWith(OWED) && !a.id.startsWith(HEARD) && (!a.item || personal.current.items.find((n) => n.id === a.item)?.story) ? tellStory(text, src, true) : saveDiary(text, src);
     if (ok) persist({ ...personal.current, deaf: { ...personal.current.deaf, ['soru.' + id]: Date.now() } }, false);
     return ok;
   }
@@ -1134,6 +1147,7 @@ const mind = useAhead(heard, ready, sample);
       <Settings
         me={acct}
         know={know}
+        ready={async () => { if (zone && personal.current.zone !== zone) persist({ ...personal.current }, false); await settleAccount(); }}
         local={ready && nearby()}
         sample={sample}
         switchTo={(d) => {
@@ -1411,6 +1425,7 @@ speak={(t) => void speak(t)}
             open('sources');
             pick(page === 'events' ? 'Takvim' : 'Granola');
           }}
+          phone={acct && !sample && !acct.feed ? () => { open('profile'); window.setTimeout(() => document.getElementById('kapaliyken')?.scrollIntoView({ block: 'start' }), 80); } : undefined}
         />
       );
     const rows = byPage(page);
@@ -1638,15 +1653,15 @@ lang={tongue()}
             </div>
           </div>
           <div key={page} className={'deskView view-' + page}>
-            {compact && page === 'graph' && gone_ && !rightOpen && !left && (
+            {compact && page === 'graph' && strip && !rightOpen && !left && (
               <div className="nowStrip">
-                <b>{gone_.text}</b>
-                <div className="youPick">{gone_.pick.map(([what, label]) => <button key={what} className="subtle" onClick={() => press(gone_, what)}>{label}</button>)}</div>
+                <b>{strip.text}</b>
+                <div className="youPick">{strip.pick?.map(([what, label]) => <button key={what} className="subtle" onClick={() => (strip.id === 'sabah' ? (what === '1' ? asksMorning?.yes() : asksMorning?.no()) : press(strip, what))}>{label}</button>)}</div>
               </div>
             )}
-            {compact && page === 'graph' && !gone_ && mind.ahead?.state.line && !rightOpen && !left && (
+            {compact && page === 'graph' && !strip && mind.ahead?.state.line && !rightOpen && !left && (
               <button className="nowStrip" onClick={() => panel('now')}>
-                <b>{wall ? (wall.plan === 'free' ? either('Your free tellings are used up.', 'Ücretsiz anlatışların bitti.') : either('This month’s credit is used up.', 'Bu ayki kredin bitti.')) : mind.ahead.state.line}</b>
+                <b>{wall ? (wall.plan === 'free' ? either('Your free tellings are used up.', 'Ücretsiz anlatışların bitti.') : either('This month’s credit is used up.', 'Bu ayki kredin bitti.')) : soon[0] ? timed(soon[0], Date.now()) + ' · ' + worded(soon[0].title) : opens[0] ? opens[0].ask : mind.ahead.state.line}</b>
                 <span>
                   {wall
                     ? wall.waits
@@ -1660,8 +1675,10 @@ lang={tongue()}
                     ? (dayOf(hours[0]) ? dayOf(hours[0]) + ': ' : '') + verdict(hours[0])
                     : going[0]
                     ? moveName(going[0]) + ': ' + (gaps(going[0])[0] ?? dayIn(going[0].from, going[0].leave))
+                    : soon[1]
+                    ? timed(soon[1], Date.now()) + ' · ' + worded(soon[1].title)
                     : opens[0]
-                    ? opens[0].ask + ' ' + holds(opens[0], opens[0].odds).sure + ': ' + holds(opens[0], opens[0].odds).name
+                    ? (soon[0] ? opens[0].ask + ' ' : '') + holds(opens[0], opens[0].odds).sure + ': ' + holds(opens[0], opens[0].odds).name
                     : mind.ahead.state.why[0]}
                 </span>
               </button>
@@ -1751,6 +1768,7 @@ lang={tongue()}
             {side === 'now' ? (
               <div className="sideInner nowInner">
                 <Now
+                  morning={asksMorning}
                   news={news}
                   rules={rules}
                   where={where_}

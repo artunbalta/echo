@@ -9504,3 +9504,33 @@ reading. They no longer say that a lawyer is about to read them, and they do not
 ([DPIA.md](DPIA.md), section 11).
 
 All 1,678 tests pass.
+
+## C190 — What the desk does while it is closed
+
+An invented person's week was walked on a phone, a telling a day. The desk understood it well and was of no use between two openings: nobody was told in the
+morning that there was a contract to sign at three, the days it had worked out stood in no calendar, and there was no way to it but an address in a browser.
+
+**A letter in the morning.** Only on a day that has something in it, the morning after something nobody heard the end of, and once after three days without a
+word. Never "come back", and never more than once a day. It is asked once, with a yes and a no, when there is a first day to write of, and is off until
+then. The host can start a job once a day at most, which is one hour for the whole world, so the letters of the next two weeks are laid down at the post
+ahead and wait there for eight o'clock where that person lives. Every change of the desk holds them against what is true now: what would say something else is
+taken back, what is missing is laid down. A key of the post that may only send could not take anything back, so with such a key no letter is offered at all.
+Whoever closes the account takes them along. A link at the end ends them without signing in; opening that link does
+nothing, because mail programs open links by themselves.
+
+**Their days in the calendar of their phone.** An address made for one person, which the phone asks by itself. Names, days and hours, and nothing else that was
+told. Turned off it is dead for good, and the next one is another. What came from their own calendar is not sent back to it.
+
+**Among the apps.** A manifest and nothing more. No notifications: they need a yes of their own from the phone, and on an iPhone only work for a desk that was put
+on the home screen first. The letter reaches everybody.
+
+**At the top of the map, on a phone,** stood how somebody was feeling, day after day the same line. Now a question that takes one press comes first, then what is
+next, then what is open.
+
+**What the week got wrong.** "The one on Friday was at half past eleven, not ten" made a second meeting and left the first at its hour; now it moves the first. A
+brother in his last year made the teller a student. A shop named after the place they work at stood twice. An open end that had just been answered was asked again
+until the next reading. A meeting whose hour had passed stayed "to come": it is asked about with one press now, for a week.
+
+**Not there yet.** The post is on its free plan, a hundred letters a day for everybody together ([RUNBOOK.md](RUNBOOK.md)).
+
+All 1,704 tests pass.

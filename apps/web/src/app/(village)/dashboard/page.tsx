@@ -1,3 +1,4 @@
+import type { Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { PARCEL_REGION_K } from '@echo/planet';
@@ -14,8 +15,10 @@ import './desk.css';
 
 export async function generateMetadata() {
   const { t } = await here();
-  return { title: t('Forenod · Your desk', 'Forenod · Kişisel dünya'), robots: { index: false, follow: false } };
+  return { title: t('Forenod · Your desk', 'Forenod · Kişisel dünya'), robots: { index: false, follow: false }, manifest: '/app/masa.webmanifest', appleWebApp: { capable: true, title: 'Forenod', statusBarStyle: 'black' as const } };
 }
+/** The bars of a phone are of the desk's own colour, and the screen's edges are left to the phone: nothing of the desk stands under them (C190). */
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#121212' };
 
 /** On one's own computer the desk is a file beside it. Anywhere else it is somebody's, and opens for them; `?ornek` is the made-up life, for anyone. */
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

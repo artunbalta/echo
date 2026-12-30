@@ -6,8 +6,8 @@
 import { facts, readDay, WISHES, wishes, type Said, type Self, type Stand, type Wish } from './hear';
 import { prize, type Contest } from './hours';
 import { ACTS, Memory, wit, type Act, type Advice } from './life';
-import type { Item, Profile } from './memory';
-import { past, type Past } from './past';
+import { shelfOf, type Item, type Profile } from './memory';
+import { lineOf, past, type Past } from './past';
 import { FIELDS, type Field, type Road } from './crossroads';
 import { chance, times, weigh, type Asker, type Bundle, type Weighed } from './weigh';
 import { either, locale, percent } from './tongue';
@@ -24,7 +24,7 @@ const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / Math.max(1, v.lengt
 export function listen(p: Profile, now: number): Listened {
   const items = p.items.filter((n) => !n.filled && when(n) && when(n) <= now + DAY).sort((a, b) => when(a) - when(b)), people = p.items.filter((n) => n.kind === 'people' && n.id !== 'me').map((n) => n.title), self: Self = {}, thoughts = new Map<Wish, Thought>(); let told: Past | undefined;
   // The story first: whatever a page or a CV says after it is newer.
-  const story = p.items.find((n) => n.story && n.text); if (story) { told = past(story.text, new Date(when(story) || now).getFullYear(), people); Object.assign(self, told.self); for (const w of told.said) hold(thoughts, w, { ...story, at: new Date(when(story) || now).toISOString() }); }
+  const story = p.items.find((n) => n.story && n.text); if (story) { told = past(story.text, new Date(when(story) || now).getFullYear(), people); const g = p.hinges?.ground, year = new Date(when(story) || now).getFullYear(); if (g && (g.works !== undefined || g.studies !== undefined)) told.line = lineOf(told, year, { works: g.works, studies: g.studies, place: p.items.find((n) => shelfOf(n) === 'career' && n.derived && n.kind === 'projects')?.title }); Object.assign(self, told.self); for (const w of told.said) hold(thoughts, w, { ...story, at: new Date(when(story) || now).toISOString() }); }
   for (const n of items) {
     if (n.story) continue;
     const own = ['career', 'education', 'skills'].includes(n.kind); if (!own && !TOLD.includes(n.kind)) continue;

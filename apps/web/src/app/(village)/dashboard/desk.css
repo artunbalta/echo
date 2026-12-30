@@ -2146,3 +2146,14 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--edge);
 }
+
+/* The desk while it is closed (C190). */
+body:has(.forenodDesk) { background: #121212; }
+.forenodDesk .settings h3 { margin: 18px 0 7px; font-size: 14px; font-weight: 500; color: #e6e6e6; }
+.forenodDesk .settings h2 + h3 { margin-top: 0; }
+.forenodDesk .settings .flexLine { flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.forenodDesk .settings small[role='status'] { display: block; margin: 0 0 10px; color: #f1c09e; overflow-wrap: anywhere; user-select: text; }
+.forenodDesk .settings a.button { display: inline-flex; align-items: center; min-height: 34px; padding: 7px 12px; background: #f1c09e; color: #111; text-decoration: none; }
+/* On a phone the microphone stood on what is pressed here. */
+@media (max-width: 929px) { .forenodDesk .deskMain:has(.settings) .diaryDock { display: none; } }
+.forenodDesk .subtle + .subtle.beside { margin-left: 8px; }

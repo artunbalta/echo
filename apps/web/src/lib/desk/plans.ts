@@ -12,6 +12,8 @@ import { PRICES } from '@forenod/api/prices.ts';
  */
 export const LISTEN = 3250;
 export type DeskPlan = 'free' | 'pro' | 'ultra' | 'company' | 'unlimited';
+/** The hours a letter of the morning can come at (C190). */
+export const HOURS = [6, 7, 8, 9, 10] as const;
 /** What somebody can buy for themselves. */
 export const BUY = ['pro', 'ultra'] as const;
 export type Buy = (typeof BUY)[number];
@@ -40,4 +42,4 @@ export const share = (m: Pick<Me, 'plan' | 'used'>): number | null => {
 /** “%68’i”: the ending goes by how the number is said. */
 export const partOf = (n: number): string => '%' + n + '’' + (n === 0 || n === 100 ? (n ? 'ü' : 'ı') : n % 10 ? ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n % 10] : ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'][n / 10]);
 /** What a page is told of whoever is signed in. */
-export interface Me { id: string; name: string; mail: string; plan: DeskPlan; /** Listenings used this month. */ used: number; /** Whether there is a reader here at all. */ reader: boolean; /** And a listener better than the browser (C168). */ ear?: boolean; asked: boolean; /** Whether they said yes to what is most their own being kept and read (C189). */ yes: boolean; company: string | null; /** Whether Pro can be bought here now. */ sells: boolean; /** What they pay for themselves. */ paid: { until: number; ending: boolean; late: boolean } | null; /** Dollars reading cost this month, theirs and everybody's: told only to the account nobody counts, which is the founder's. */ spent?: { mine: number; all: number } }
+export interface Me { id: string; name: string; mail: string; plan: DeskPlan; /** Listenings used this month. */ used: number; /** Whether there is a reader here at all. */ reader: boolean; /** And a listener better than the browser (C168). */ ear?: boolean; asked: boolean; /** Whether they said yes to what is most their own being kept and read (C189). */ yes: boolean; /** The hour of the letter of the morning, or 0; and whether there is a post to send it by (C190). */ morning: number; letters: boolean; /** The address of their calendar, where it is on. */ feed: string; company: string | null; /** Whether Pro can be bought here now. */ sells: boolean; /** What they pay for themselves. */ paid: { until: number; ending: boolean; late: boolean } | null; /** Dollars reading cost this month, theirs and everybody's: told only to the account nobody counts, which is the founder's. */ spent?: { mine: number; all: number } }
