@@ -19,8 +19,9 @@ export default function Worlds({ lang }: { lang: Lang }) {
         <button type="button" onClick={() => { const v = ref.current; if (v) { if (v.paused) void v.play(); else v.pause(); } }}>{on ? t('Pause', 'Durdur') : t('Play', 'Oynat')}</button>
       </div>
       <div className={s.beside}>
-        <p>{t('Your next three months, lived ten thousand times, with your people and your habits. What you told goes one way or another. And things nobody tells beforehand happen too: somebody new, a flu, a job that changes, about as often as they happen to people. Step into one and choose for yourself. What you choose teaches it.', 'Önündeki üç ay, senin insanlarınla ve senin huylarınla on bin kez yaşanır. Anlattıkların bir öyle bir böyle gider. Kimsenin önceden anlatamayacağı şeyler de olur: yeni biri, bir grip, değişen bir iş. İnsanların başına ne sıklıkta geliyorsa aşağı yukarı o kadar. İstediğine gir, kararı sen ver. Seçtiklerinden seni öğrenir.')}</p>
+        <p>{t('Explore your next three months in ten thousand possible worlds. Take a decision back to this week, compare the time each path leaves and reserve a block on your calendar. When you report how it went, your next estimate can draw on it.', 'Önündeki üç ayı on bin olası dünyada keşfet. Bir kararı bu haftaya taşı, iki yolun sana bıraktığı zamanı karşılaştır ve takviminde yer ayır. Nasıl geçtiğini anlattığında bir sonraki süre tahmininde bu deneyimden yararlanabilirsin.')}</p>
         <a className="link" href="/dashboard?ornek#dunyam">{t('Watch them in the example', 'Örnekte canlı izle')}</a>
+        <a className="link" href="/dashboard?ornek#hafta">{t('Compare two paths this week', 'Bu hafta iki yolu karşılaştır')}</a>
       </div>
     </section>
   );

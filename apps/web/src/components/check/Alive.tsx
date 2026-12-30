@@ -13,6 +13,7 @@ interface Part {
 /** Asked from the reader's own browser, again and again while they look. */
 export default function Alive({ lang }: { lang: Lang }) {
   const t = sayIn(lang);
+  const [desk, setDesk] = useState<Part>({id:'desk',ms:null,ok:null});
   const [hold, setHold] = useState(false);
   const [parts, setParts] = useState<Part[]>(
     ['health', 'keys', 'mcp'].map((id) => ({ id, ms: null, ok: null })),
@@ -21,12 +22,13 @@ export default function Alive({ lang }: { lang: Lang }) {
     const one = async (id: string, url: string, good: (r: Response) => boolean): Promise<Part> => {
       const a = performance.now();
       try {
-        const r = await fetch(url, { cache: 'no-store' });
+        const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(7500) });
         return { id, ms: Math.round(performance.now() - a), ok: good(r) };
       } catch {
         return { id, ms: null, ok: false };
       }
     };
+    void one('desk', '/api/health/desk', r => r.ok && r.headers.get('content-type')?.includes('application/json') === true).then(setDesk);
     setParts(
       await Promise.all([
         one('health', '/v1/health', (r) => {
@@ -71,12 +73,18 @@ export default function Alive({ lang }: { lang: Lang }) {
     known = parts.every((x) => x.ok !== null);
   return (
     <>
+      <h2>{t('Personal desk', 'Kişisel masa')}</h2>
+      <p role="status" className={p.says}>{desk.ok === null ? t('Checking…', 'Kontrol ediliyor…') : desk.ok
+        ? t('Storage and counters responded. A sample calendar was generated.', 'Depolama ve sayaçlar yanıt verdi. Örnek takvim oluşturuldu.')
+        : t('The desk check did not complete.', 'Masa kontrolü tamamlanamadı.')} {desk.ms !== null && <small>{desk.ms} ms</small>}</p>
+      <p className={p.note}>{t('This read-only check runs at most every 30 seconds per server. It does not test microphone access, account writes, mail delivery or payment.', 'Bu kontrol her sunucuda en sık 30 saniyede bir çalışır. Mikrofonu, hesaba yazmayı, e-posta teslimini veya ödemeyi sınamaz.')}</p>
+      <h2 style={{marginTop:30}}>{t('Agent services', 'Ajan servisleri')}</h2>
       <p className={p.says} role="status" style={{ marginBottom: 26 }}>
         {!known
           ? t('Asking', 'Soruluyor')
           : all
-            ? t('Everything answers.', 'Her şey cevap veriyor.')
-            : t('Something isn’t answering.', 'Bir şey cevap vermiyor.')}
+            ? t('All three agent services responded.', 'Üç ajan servisi de yanıt verdi.')
+            : t('At least one agent service did not respond successfully.', 'En az bir ajan servisinden başarılı yanıt alınamadı.')}
       </p>
       {hold && (
         <p className={p.lead} style={{ marginBottom: 26 }}>

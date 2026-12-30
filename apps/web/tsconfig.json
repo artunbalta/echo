@@ -32,6 +32,7 @@
     "tests/**/*.mts",
     "scripts/**/*.mts",
     "playwright.config.ts",
+    "playwright.week.config.ts",
     "tailwind.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
@@ -39,7 +40,9 @@
     ".next-ready/dev/types/**/*.ts",
     ".next-check/types/**/*.ts",
     ".next-e2e/types/**/*.ts",
-    ".next-e2e/dev/types/**/*.ts"
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-week/types/**/*.ts",
+    ".next-week/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

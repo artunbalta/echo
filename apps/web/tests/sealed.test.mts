@@ -37,13 +37,21 @@ const { twinOn } = await import("../src/lib/twinModel");
 const { voiceList } = await import("../src/lib/voices");
 
 let here: Server, port = 0;
+let freePipe: undefined | (() => Promise<void>);
 before(async () => {
   here = createServer((_, a) => a.end("here"));
-  await new Promise<void>((ok) => here.listen(0, "127.0.0.1", ok));
+  if(process.env.FORENOD_TEST_TRANSPORT === 'pipes'){
+    console.info('sealed fixture · in-memory HTTP');
+    freePipe = require_('./fixtures/pipe-http.cjs').local(here);
+    port=8090;
+    return;
+  }
+  await new Promise<void>((ok,fail) => here.once('error',fail).listen(0, "127.0.0.1", ok));
   port = (here.address() as { port: number }).port;
 });
-after(() => {
-  here.close();
+after(async () => {
+  if(freePipe) await freePipe();
+  else if(here.listening) here.close();
   globalThis.fetch = reach;
   for (const [k, v] of Object.entries(was)) if (v === undefined) delete process.env[k];
   else process.env[k] = v;

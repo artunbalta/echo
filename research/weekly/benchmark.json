@@ -1,0 +1,297 @@
+{
+  "source": "Synthetic only. No user observations.",
+  "personal": {
+    "all": {
+      "n": 2880,
+      "model": 0.199342,
+      "timeOnly": 0.237497,
+      "history": 0.227214,
+      "simple": 0.212766,
+      "syntheticSelf": 0.21376,
+      "oracle": 0.176158,
+      "vsSimple95": [
+        0.009968,
+        0.017238
+      ],
+      "vsTime95": [
+        0.027059,
+        0.049358
+      ],
+      "vsSyntheticSelf95": [
+        0.008142,
+        0.021156
+      ]
+    },
+    "first8": {
+      "n": 960,
+      "model": 0.21105,
+      "timeOnly": 0.23932,
+      "history": 0.236917,
+      "simple": 0.21785,
+      "syntheticSelf": 0.212872,
+      "oracle": 0.174505,
+      "vsSimple95": [
+        0.002089,
+        0.011394
+      ],
+      "vsTime95": [
+        0.015711,
+        0.041815
+      ],
+      "vsSyntheticSelf95": [
+        -0.007734,
+        0.013131
+      ]
+    },
+    "last8": {
+      "n": 960,
+      "model": 0.19269,
+      "timeOnly": 0.236865,
+      "history": 0.216759,
+      "simple": 0.207488,
+      "syntheticSelf": 0.21728,
+      "oracle": 0.179891,
+      "vsSimple95": [
+        0.008488,
+        0.021053
+      ],
+      "vsTime95": [
+        0.02909,
+        0.060615
+      ],
+      "vsSyntheticSelf95": [
+        0.013207,
+        0.036977
+      ]
+    },
+    "counterfactualMAE": 0.119443,
+    "symmetryChecks": 120
+  },
+  "timeOnlyTruth": {
+    "all": {
+      "n": 2880,
+      "model": 0.198403,
+      "timeOnly": 0.186947,
+      "history": 0.232987,
+      "simple": 0.199495,
+      "syntheticSelf": 0.201603,
+      "oracle": 0.186947,
+      "vsSimple95": [
+        -0.001259,
+        0.003467
+      ],
+      "vsTime95": [
+        -0.013574,
+        -0.009216
+      ],
+      "vsSyntheticSelf95": [
+        -0.001367,
+        0.007944
+      ]
+    },
+    "first8": {
+      "n": 960,
+      "model": 0.195727,
+      "timeOnly": 0.185598,
+      "history": 0.241059,
+      "simple": 0.199788,
+      "syntheticSelf": 0.198713,
+      "oracle": 0.185598,
+      "vsSimple95": [
+        0.000273,
+        0.007687
+      ],
+      "vsTime95": [
+        -0.016213,
+        -0.002608
+      ],
+      "vsSyntheticSelf95": [
+        -0.007073,
+        0.014874
+      ]
+    },
+    "last8": {
+      "n": 960,
+      "model": 0.196024,
+      "timeOnly": 0.185577,
+      "history": 0.221595,
+      "simple": 0.195258,
+      "syntheticSelf": 0.203616,
+      "oracle": 0.185577,
+      "vsSimple95": [
+        -0.005812,
+        0.003906
+      ],
+      "vsTime95": [
+        -0.014742,
+        -0.006266
+      ],
+      "vsSyntheticSelf95": [
+        -0.000709,
+        0.016322
+      ]
+    },
+    "counterfactualMAE": 0.05696,
+    "symmetryChecks": 120
+  },
+  "randomized": [
+    {
+      "effect": 0,
+      "missing": false,
+      "events": 5120,
+      "assigned": [
+        2671,
+        2449
+      ],
+      "unanswered": 0,
+      "naiveByAcceptance": 0.516435,
+      "rawAmongResponders": -0.00359,
+      "estimate": -0.003516,
+      "extremes": [
+        -0.003516,
+        -0.003516
+      ],
+      "cluster95Envelope": [
+        -0.031641,
+        0.025781
+      ]
+    },
+    {
+      "effect": 0.05,
+      "missing": false,
+      "events": 5120,
+      "assigned": [
+        2671,
+        2449
+      ],
+      "unanswered": 0,
+      "naiveByAcceptance": 0.510218,
+      "rawAmongResponders": 0.046634,
+      "estimate": 0.044531,
+      "extremes": [
+        0.044531,
+        0.044531
+      ],
+      "cluster95Envelope": [
+        0.017578,
+        0.073438
+      ]
+    },
+    {
+      "effect": -0.05,
+      "missing": false,
+      "events": 5120,
+      "assigned": [
+        2671,
+        2449
+      ],
+      "unanswered": 0,
+      "naiveByAcceptance": 0.518991,
+      "rawAmongResponders": -0.05259,
+      "estimate": -0.050391,
+      "extremes": [
+        -0.050391,
+        -0.050391
+      ],
+      "cluster95Envelope": [
+        -0.076172,
+        -0.021875
+      ]
+    },
+    {
+      "effect": 0,
+      "missing": true,
+      "events": 5120,
+      "assigned": [
+        2545,
+        2575
+      ],
+      "unanswered": 1062,
+      "naiveByAcceptance": 0.509645,
+      "rawAmongResponders": 0.227558,
+      "estimate": null,
+      "extremes": [
+        -0.057422,
+        0.357422
+      ],
+      "cluster95Envelope": [
+        -0.083594,
+        0.385156
+      ]
+    }
+  ],
+  "operating": [
+    {
+      "people": 60,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0,
+      "meanEstimate": 0.000556,
+      "rejectZero": 0.054,
+      "coverage": 0.946
+    },
+    {
+      "people": 60,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0.05,
+      "meanEstimate": 0.050847,
+      "rejectZero": 0.269,
+      "coverage": 0.948
+    },
+    {
+      "people": 150,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0,
+      "meanEstimate": -0.001116,
+      "rejectZero": 0.057,
+      "coverage": 0.943
+    },
+    {
+      "people": 150,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0.05,
+      "meanEstimate": 0.048811,
+      "rejectZero": 0.533,
+      "coverage": 0.943
+    },
+    {
+      "people": 260,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0,
+      "meanEstimate": -0.000137,
+      "rejectZero": 0.056,
+      "coverage": 0.944
+    },
+    {
+      "people": 260,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0.05,
+      "meanEstimate": 0.050071,
+      "rejectZero": 0.791,
+      "coverage": 0.946
+    },
+    {
+      "people": 350,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0,
+      "meanEstimate": -0.000507,
+      "rejectZero": 0.057,
+      "coverage": 0.943
+    },
+    {
+      "people": 350,
+      "opportunities": 12,
+      "runs": 1000,
+      "effect": 0.05,
+      "meanEstimate": 0.04946,
+      "rejectZero": 0.898,
+      "coverage": 0.945
+    }
+  ]
+}

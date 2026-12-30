@@ -95,6 +95,11 @@ export type Item = {
   axis?: 'katki' | 'risk';
   /** What was chosen inside one of the parallel worlds (C145). */
   picks?: Choice[];
+  /** A rehearsal stays separate from stated intentions and confirmed outcomes. */
+  rehearsal?: 'explore' | 'intent';
+  /** A focus block explicitly placed on the calendar, with its original comparison. */
+  decision?: import('./decision').Decision;
+  extraFor?: string;
   /** Everything before the first page of the diary, told in one go (C146). There is one of these. */
   story?: true;
   /** What was added to the story later, and under what. The words themselves are in `text`. */
@@ -145,6 +150,7 @@ export type Reminder = {
   type: 'play' | 'task';
 };
 export type Profile = {
+  weekStudy?: import('./weekStudy').Enrollment;
   name: string;
   items: Item[];
   done: string[];

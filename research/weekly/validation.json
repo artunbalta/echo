@@ -1,0 +1,209 @@
+{
+  "source": "Fixed synthetic holdout only",
+  "runs": [
+    {
+      "seed": 150921,
+      "regime": "personal",
+      "all": {
+        "n": 5120,
+        "personal": 0.188065,
+        "time": 0.233203,
+        "adaptive": 0.193204,
+        "weight": 0.627449,
+        "gainOverPersonal95": [
+          -0.006201,
+          -0.004045
+        ],
+        "gainOverTime95": [
+          0.031535,
+          0.048854
+        ]
+      },
+      "last8": {
+        "n": 1280,
+        "personal": 0.174252,
+        "time": 0.22866,
+        "adaptive": 0.178442,
+        "weight": 0.700693,
+        "gainOverPersonal95": [
+          -0.005886,
+          -0.002423
+        ],
+        "gainOverTime95": [
+          0.038391,
+          0.061786
+        ]
+      }
+    },
+    {
+      "seed": 150921,
+      "regime": "time",
+      "all": {
+        "n": 5120,
+        "personal": 0.217066,
+        "time": 0.208201,
+        "adaptive": 0.211073,
+        "weight": 0.44784,
+        "gainOverPersonal95": [
+          0.00521,
+          0.006781
+        ],
+        "gainOverTime95": [
+          -0.003697,
+          -0.001984
+        ]
+      },
+      "last8": {
+        "n": 1280,
+        "personal": 0.215838,
+        "time": 0.209576,
+        "adaptive": 0.211372,
+        "weight": 0.43166,
+        "gainOverPersonal95": [
+          0.002772,
+          0.006157
+        ],
+        "gainOverTime95": [
+          -0.003652,
+          0.000049
+        ]
+      }
+    },
+    {
+      "seed": 150921,
+      "regime": "reversal",
+      "all": {
+        "n": 5120,
+        "personal": 0.220262,
+        "time": 0.226423,
+        "adaptive": 0.218845,
+        "weight": 0.537365,
+        "gainOverPersonal95": [
+          0.000563,
+          0.002352
+        ],
+        "gainOverTime95": [
+          0.005358,
+          0.010042
+        ]
+      },
+      "last8": {
+        "n": 1280,
+        "personal": 0.211672,
+        "time": 0.216296,
+        "adaptive": 0.212271,
+        "weight": 0.46284,
+        "gainOverPersonal95": [
+          -0.003124,
+          0.001799
+        ],
+        "gainOverTime95": [
+          0.000146,
+          0.008003
+        ]
+      }
+    },
+    {
+      "seed": 593583,
+      "regime": "personal",
+      "all": {
+        "n": 5120,
+        "personal": 0.183943,
+        "time": 0.225223,
+        "adaptive": 0.188453,
+        "weight": 0.615632,
+        "gainOverPersonal95": [
+          -0.005678,
+          -0.003309
+        ],
+        "gainOverTime95": [
+          0.029465,
+          0.045613
+        ]
+      },
+      "last8": {
+        "n": 1280,
+        "personal": 0.170824,
+        "time": 0.222457,
+        "adaptive": 0.175564,
+        "weight": 0.686024,
+        "gainOverPersonal95": [
+          -0.00654,
+          -0.002912
+        ],
+        "gainOverTime95": [
+          0.036058,
+          0.058569
+        ]
+      }
+    },
+    {
+      "seed": 593583,
+      "regime": "time",
+      "all": {
+        "n": 5120,
+        "personal": 0.21376,
+        "time": 0.206691,
+        "adaptive": 0.208366,
+        "weight": 0.459807,
+        "gainOverPersonal95": [
+          0.004524,
+          0.006276
+        ],
+        "gainOverTime95": [
+          -0.002864,
+          -0.000252
+        ]
+      },
+      "last8": {
+        "n": 1280,
+        "personal": 0.215687,
+        "time": 0.208182,
+        "adaptive": 0.210861,
+        "weight": 0.446581,
+        "gainOverPersonal95": [
+          0.00287,
+          0.006672
+        ],
+        "gainOverTime95": [
+          -0.004965,
+          -0.000316
+        ]
+      }
+    },
+    {
+      "seed": 593583,
+      "regime": "reversal",
+      "all": {
+        "n": 5120,
+        "personal": 0.215652,
+        "time": 0.221752,
+        "adaptive": 0.214347,
+        "weight": 0.535008,
+        "gainOverPersonal95": [
+          0.000317,
+          0.002274
+        ],
+        "gainOverTime95": [
+          0.005262,
+          0.009778
+        ]
+      },
+      "last8": {
+        "n": 1280,
+        "personal": 0.215691,
+        "time": 0.221977,
+        "adaptive": 0.215784,
+        "weight": 0.47832,
+        "gainOverPersonal95": [
+          -0.002712,
+          0.002268
+        ],
+        "gainOverTime95": [
+          0.002015,
+          0.01082
+        ]
+      }
+    }
+  ]
+}

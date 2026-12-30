@@ -5,6 +5,7 @@
  *
  * Where it is not known, nothing that was told is lost, and what was taken away on one side alone may be there again.
  */
+import { cleanStudy, mergedEnrollment, mergeEntry } from './weekStudy';
 import { clean } from './hear';
 import { later as laterRead } from './hinges';
 import type { Item, Profile } from './memory';
@@ -27,6 +28,7 @@ function pick<T>({ now, old, was, mark: m }: Three<T>): T | 'both' | undefined {
 const only = (xs: string[]) => [...new Set(xs)], some = <T>(xs: T[], key: (x: T) => string) => xs.filter((x, i) => xs.findIndex((y) => key(y) === key(x)) === i);
 /** The story of a life, added to on both sides: every telling of either, each read or still to be read as it was where it was told. */
 function both(now: Item, old: Item, named: (id: string) => string[], was?: Seen): Item {
+  if (now.decision && old.decision) return (old.decision.outcome?.at ?? 0) > (now.decision.outcome?.at ?? 0) ? mergeEntry(old,now) : mergeEntry(now,old);
   if (!now.story || !old.story) return now;
   const of = (n: Item) => (n.parts?.length ? n.parts : [{ text: n.text, at: Date.parse(n.at) || 0 }]), all = only([...of(old), ...of(now)].map((x) => String(x.at))).map(Number).sort((a, b) => a - b), parts = all.flatMap((at) => {
     const n = of(now).find((x) => x.at === at), o = of(old).find((x) => x.at === at), s = pick({ now: n, old: o, was: was?.items[part(now.id, at)], mark: (x) => mark(x.text) }); return s === 'both' ? [n!] : s ? [s] : [];
@@ -44,7 +46,11 @@ function both(now: Item, old: Item, named: (id: string) => string[], was?: Seen)
 export function joined(a: Profile | null, b: Profile | null, was?: Seen): Profile | null {
   if (!a || !b) return a ?? b;
   // What was erased altogether stays erased, even where another browser went on working on it after.
-  const gone = Math.max(a.wiped ?? 0, b.wiped ?? 0), left = (p: Profile): Profile => ((p.wiped ?? 0) >= gone ? p : { ...p, wiped: gone, done: [], saved: [], deaf: {}, hinges: undefined, sealed: undefined, look: undefined, items: p.items.filter((n) => Date.parse(n.at) > gone) });
+  const gone = Math.max(a.wiped ?? 0, b.wiped ?? 0), left = (p: Profile): Profile => ((p.wiped ?? 0) >= gone ? p : { ...p, wiped: gone, done: [], saved: [], deaf: {}, hinges: undefined, sealed: undefined, look: undefined, items: p.items.filter((n) => {
+    // A future appointment may belong to a plan created before the desk was erased.
+    const plan = n.extraFor ? p.items.find(i => i.id === n.extraFor)?.decision : n.decision;
+    return (plan?.created ?? (n.extraFor ? 0 : Date.parse(n.at))) > gone;
+  }) });
   const [now, old] = ((a.updated ?? 0) >= (b.updated ?? 0) ? [a, b] : [b, a]).map(left), mine = new Map(now.items.map((n) => [n.id, n])), theirs = new Map(old.items.map((n) => [n.id, n])), lists = (k: 'saved' | 'done') => only([...now[k], ...old[k]]).filter((x) => !was?.[k].includes(x) || (now[k].includes(x) && old[k].includes(x)));
   const saved = lists('saved'), one = (id: string): Item | undefined => { const n = mine.get(id), o = theirs.get(id), s = pick({ now: n, old: o, was: was?.items[id], mark }); return s === 'both' ? both(n!, o!, (x) => { const i = theirs.get(x); return i ? [i.title, ...(i.aka ?? [])] : []; }, was) : s; };
   let items = only([...old.items.filter((n) => !mine.has(n.id)), ...now.items].map((n) => n.id)).map((id) => one(id)).filter((n): n is Item => !!n);
@@ -57,5 +63,6 @@ export function joined(a: Profile | null, b: Profile | null, was?: Seen): Profil
   items = items.filter(stays).map((n) => (n.links.every(there) && (n.autoLinks ?? []).every(there) && (n.ties ?? []).every((t) => there(t.a) && there(t.b)) ? n : { ...n, links: n.links.filter(there), ...(n.autoLinks ? { autoLinks: n.autoLinks.filter(there) } : {}), ...(n.ties ? { ties: n.ties.filter((t) => there(t.a) && there(t.b)) } : {}) }));
   const looks = [now.look, old.look].filter((x) => !!x).sort((x, y) => y.at - x.at), look = looks[0] && { ...looks[0], did: some(looks.flatMap((x) => x.did), (d) => d.id + d.from + d.at).slice(-40), apart: some(looks.flatMap((x) => x.apart), (x) => [...x].sort().join('+')) };
   const hinges = laterRead(now.hinges, old.hinges), sealed = together(now.sealed, old.sealed), fixes = some([...(now.fixes ?? []), ...(old.fixes ?? [])], (f) => f.from), not = only([...(now.not ?? []), ...(old.not ?? [])]);
-  return { ...old, ...now, name: now.name === 'Ben' ? old.name : now.name, items, done: lists('done'), saved: only(saved.map(at)), deaf: { ...old.deaf, ...now.deaf }, snooze: { ...old.snooze, ...now.snooze }, ...(hinges ? { hinges } : {}), ...(sealed ? { sealed } : {}), ...(look ? { look } : {}), ...(fixes.length ? { fixes } : {}), ...(not.length ? { not } : {}), ...(old.team || now.team ? { team: { ...old.team, ...now.team } } : {}), ...(old.words || now.words ? { words: { ...old.words, ...now.words } } : {}) };
+  const weekStudy = mergedEnrollment(a,b);
+  return cleanStudy({ ...old, ...now, ...(a.weekStudy || b.weekStudy ? {weekStudy} : {}), name: now.name === 'Ben' ? old.name : now.name, items, done: lists('done'), saved: only(saved.map(at)), deaf: { ...old.deaf, ...now.deaf }, snooze: { ...old.snooze, ...now.snooze }, ...(hinges ? { hinges } : {}), ...(sealed ? { sealed } : {}), ...(look ? { look } : {}), ...(fixes.length ? { fixes } : {}), ...(not.length ? { not } : {}), ...(old.team || now.team ? { team: { ...old.team, ...now.team } } : {}), ...(old.words || now.words ? { words: { ...old.words, ...now.words } } : {}) });
 }

@@ -7,7 +7,8 @@ import type { Spot } from './hinges';
 import { dir, gap, turn as turned, villagesOf, type V } from './land';
 import { beatAt, dayAt, dayName, DAYS as SEEN, lasts, lived, ofHundred, startOf, weekOf, WORLDS, type Lived, type Often, type World } from './lived';
 import { measured } from './measured';
-import { me, type Item, type Profile } from './memory';
+import type { Item, Profile } from './memory';
+import { fromHinge, type Idea } from './decision';
 import { NoPicture } from './NoPicture';
 import { Opens } from './Opens';
 import { deed } from './people';
@@ -35,10 +36,10 @@ const turnabout = (L: Lived | null) => { const out: World[] = []; for (let i = 0
  * people. Whoever has told nothing sees the village, themselves in it, and no future. Any of them can be stepped into. What is chosen there
  * is kept, and the echo leans the way they leaned.
  */
-export default function Parallel({ profile, sample, home, reading, again: reread, tell, place, wish, save, forget, village, more, dear = false, show: open, deaf, most = 20, enterAll = true, upgrade }: {
+export default function Parallel({ profile, sample, home, reading, again: reread, tell, place, wish, compare, save, forget, village, more, dear = false, show: open, deaf, most = 20, enterAll = true, upgrade }: {
   /** How many of them their plan opens, whether any can be stepped into, and where more of them is told of. */
   most?: number; enterAll?: boolean; upgrade?: () => void; profile: Profile; sample: boolean; home: string; place: Village; /** How far the reading of what they told has come, and once more where it failed. */ reading: Reading; again: () => void; /** They want to tell. */ tell?: () => void;
-  /** What of theirs is to be shown come true first. */ wish?: string; save: (n: Item) => boolean; forget: (id: string) => void; village: () => void; /** The page of numbers, and whether their plan has it. */ more: () => void; dear?: boolean; show: (page: string) => void; deaf: (hinge: string) => void;
+  /** What of theirs is to be shown come true first. */ wish?: string; compare: (idea?: Idea) => void; save: (n: Item) => boolean; forget: (id: string) => void; village: () => void; /** The page of numbers, and whether their plan has it. */ more: () => void; dear?: boolean; show: (page: string) => void; deaf: (hinge: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), curtain = useRef<HTMLDivElement>(null), tiles = useRef(new Map<string, HTMLElement>()), show = useRef<Stage | null>(null), clock = useRef(0), idle = useRef(0), going = useRef(true), last = useRef<Shot | null>(null);
   const marks = useRef<(HTMLElement | null)[]>([]), tags = useRef<(HTMLElement | null)[]>([]), names = useRef<(HTMLElement | null)[]>([]);
@@ -118,7 +119,7 @@ export default function Parallel({ profile, sample, home, reading, again: reread
   function decide(yes: boolean) {
     const g = game.current, m = show.current; if (!g?.q || !m) return; const was = g.walk.gone, s = g.walk.choose(g.q, yes, Date.now()); g.q = null; ask(null); say(s); m.go(null);
     if (g.walk.gone !== was && m.lands[1]) dark(() => { const L = m.lands[1]!, l = L.leave(); g.land = 1; g.hour = 0.35; g.up.clear(); m.enter(1, l.in, l.facing + Math.PI); });
-    save({ id: g.item, kind: 'plays', src: 'Oyun', at: new Date().toISOString(), title: either('You played in your world', 'Dünyanda oynadın'), text: g.walk.log.map((x) => x.ask + ' → ' + x.did).join('\n'), links: [me], picks: [...g.walk.picks] });
+    save(g.walk.record(g.item, Date.now()));
   }
   /** Weeks go by with the eyes shut. */
   function dark(f: () => void) { const c = curtain.current; if (!c) return f(); c.classList.add('shut'); setTimeout(() => { f(); setTimeout(() => c.classList.remove('shut'), 220); }, 420); }
@@ -137,7 +138,11 @@ export default function Parallel({ profile, sample, home, reading, again: reread
   const g = game.current, walk = g?.walk, now = world?.film[Math.min(at, world.film.length - 1)], score = known(profile), to = (i: number) => { if (!world) return; clock.current = startOf(world, i) + 0.001; turn(i); }, look = (id: string) => { clock.current = 0; turn(0); choose(id); hold(true); };
   // How seldom it is, before what happens in it.
   const share = ofHundred((odd ?? story)?.share ?? 0), title = either(`In ${share} of 100 worlds`, `100 dünyanın ${share}${whose(share)}`), line = odd ? odd.name + '.' : (story?.name ?? ''), also = (world?.says ?? '').replace(line, '').trim(), what = now?.what ? KINDS.find((k) => k.id === now.what)?.tag : '', tale = now?.turn?.ask ?? (now?.who ? (now.then ? either('What came after', 'Sonrası') : either('Close to you: ', 'Yakının: ') + now.who) : now?.k !== 'olay' ? '' : now.then ? (now.what === 'tanis' ? either('It stayed at that', 'Orada kaldı') : either('What came after', 'Sonrası')) : now.what === 'tanis' ? either('You crossed paths with somebody', 'Yolun biriyle kesişti') : now.what === 'etkinlik' ? either('One evening', 'Bir akşam') : either('Something you never told of: ', 'Anlatmadığın bir şey: ') + what);
-  const hit = walk?.picks.filter((x) => x.p >= 0.5 === x.yes).length ?? 0, leaned = mode === 'end' && g && all ? g.before.flatMap((h) => { const n = all.hinges.find((x) => x.id === h.id), by = n && h.by === 'ben' ? n.odds - h.odds : 0; return Math.abs(by) >= 0.02 ? [{ id: h.id, name: h.a.name, up: by > 0, by: Math.abs(by) }] : []; }).sort((a, b) => b.by - a.by).slice(0, 3) : [];
+  const hit = walk?.picks.filter((x) => x.p >= 0.5 === x.yes).length ?? 0;
+  const rehearsed = walk?.log.flatMap((s) => {
+    const h = g?.before.find((x) => x.id === s.id);
+    return h ? [{ h, step: s }] : [];
+  }) ?? [];
   return (
     <div className={'worlds ' + mode + (touch ? ' touch' : '') + (world ? '' : ' bare')}>
       <div className="worldsCanvas" ref={host} aria-hidden="true" />
@@ -168,21 +173,24 @@ export default function Parallel({ profile, sample, home, reading, again: reread
         )}
         {mode === 'play' && walk && all && (
           <>
-            <header className="worldHead"><small>{either('Decision ', 'Karar ')}{Math.min(walk.most, walk.turn + (step ? 0 : 1))} / {walk.most}</small><strong>{dayName(day, step?.day ?? q?.day ?? walk.day)}</strong></header>
+            <header className="worldHead"><small>{either('Decision ', 'Karar ')}{Math.min(walk.most, walk.turn + (step ? 0 : 1))} / {walk.most}{(step?.day ?? q?.day ?? walk.day) > SEEN && either(' · Beyond three months', ' · Üç ay sonrası')}</small><strong>{dayName(day, step?.day ?? q?.day ?? walk.day)}</strong></header>
             <button className="worldOut subtle" onClick={leave}><X />{either(' Leave', ' Çık')}</button>
             {q && [q.yes, q.no].map((c, i) => <button key={q.id + i} className="worldGoal" ref={(el) => { tags.current[i] = el; }} onPointerDown={(e) => e.preventDefault()} onClick={() => { const m = show.current; if (!m || !g) return; const door = doorOf(m.lands[g.land] ?? m.lands[0], c.at); if (gap(m.body()?.at ?? door, door) < 2.1) decide(!i); else m.go(door); }}>{c.label}</button>)}
             {touch && q && <TouchControls handle={touch} />}
             {q && <div className="worldAsk" role="status">{q.news.map((x) => <span key={x}>{x}</span>)}<strong>{q.ask}</strong><span>{touch ? either('Walk towards somebody or tap them.', 'Birine doğru yürü ya da üstüne bas.') : either('Walk with WASD, run with Shift, or click on somebody.', 'WASD ile yürü, Shift ile koş ya da birinin üstüne bas.')}</span></div>}
-            {step && <div className="worldAsk told" role="status"><strong>{step.did}.</strong>{step.then.map((x) => <span key={x}>{x}</span>)}<span className="warm">{step.p >= 0.5 === step.yes ? either('I was expecting this too.', 'Ben de bunu bekliyordum.') : either('I was expecting the other one. Now I know.', 'Ben ötekini bekliyordum, şimdi öğrendim.')}</span><button className="subtle" onClick={next}>{either('Continue', 'Devam')}</button></div>}
+            {step && <div className="worldAsk told" role="status"><strong>{step.did}.</strong>{step.then.map((x) => <span key={x}>{x}</span>)}<span className="warm">{step.p >= 0.5 === step.yes ? either('I was expecting this too.', 'Ben de bunu bekliyordum.') : either('I expected the other one.', 'Ötekini bekliyordum.')}</span><button className="subtle" onClick={next}>{either('Continue', 'Devam')}</button></div>}
           </>
         )}
         {mode === 'end' && walk && (
           <div className="worldAsk worldEnd" role="status">
             {late.map((x) => <span key={x}>{x}</span>)}
-            <strong>{walk.turn === 1 ? (hit ? either('I knew your decision beforehand.', 'Kararını önceden bildim.') : either('I did not guess your decision.', 'Kararını bilemedim.')) : either(`Of your ${walk.turn} decisions I ${hit ? 'knew ' + hit + ' beforehand' : 'guessed none'}.`, `${walk.turn} kararından ${hit ? hit + '’' + ending(hit) + ' önceden bildim' : 'hiçbirini bilemedim'}.`)}</strong>
-            {leaned.length > 0 ? <dl>{leaned.map((x) => <div key={x.id}><dt>{x.name}</dt><dd>{x.up ? either('now more likely', 'artık daha olası') : either('now less likely', 'artık daha az olası')}</dd></div>)}</dl> : <span>{either('Your decisions were as I expected.', 'Kararların beklediğim gibiydi.')}</span>}
-            <span>{either('Your worlds were made again with these decisions.', 'Dünyaların bu kararlarla yeniden kuruldu.')}</span>
-            <div className="flexLine"><button className="solid" onClick={leave}>{either('Back to the worlds', 'Dünyalara dön')}</button><button className="subtle" onClick={() => { forget(g!.item); leave(); }}><Trash2 />{either(' Forget this game', ' Bu oyunu unut')}</button></div>
+            <strong>{either('Which decision matters this week?', 'Bu hafta hangi kararı vereceksin?')}</strong>
+            <span>{hit} / {walk.turn} {either('choices matched the rehearsal forecast. Your profile stays unchanged.', 'seçim provadaki tahminle eşleşti. Profilin değişmedi.')}</span>
+            {rehearsed.map(({h, step}) => <button className="solid" key={h.id} onClick={() => compare(fromHinge(h, Date.now(), step.yes ? 0 : 1))}>
+              <Scale />{either('Compare', 'Karşılaştır')} · {step.did}
+            </button>)}
+            {!rehearsed.length && <button className="solid" onClick={() => compare()}><Scale />{either('Plan this week', 'Bu haftayı planla')}</button>}
+            <div className="flexLine"><button className="subtle" onClick={leave}>{either('Back to the worlds', 'Dünyalara dön')}</button><button className="subtle" onClick={() => { forget(g!.item); leave(); }}><Trash2 />{either(' Forget this game', ' Bu oyunu unut')}</button></div>
           </div>
         )}
         <div className="worldDark" ref={curtain} aria-hidden="true" />

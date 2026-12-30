@@ -20,8 +20,8 @@ export default async function Page() {
           <h1>{t('Is it up?', 'Çalışıyor mu?')}</h1>
           <p className={p.lead}>
             {t(
-              'If Forenod goes quiet, your agent doesn’t. It asks you, the way it did before. What you already allowed is kept on your computer and goes on working.',
-              'Forenod susarsa ajanın susmaz. Eskisi gibi sana sorar. Zaten izin verdiklerin bilgisayarında durur ve çalışmaya devam eder.',
+              'Check the personal desk and the agent services separately. Each check covers the functions listed beside it.',
+              'Kişisel masa ve ajan servislerinin durumunu ayrı ayrı görebilirsin. Her kontrol yanında yazan işlevleri kapsar.',
             )}
           </p>
         </div>

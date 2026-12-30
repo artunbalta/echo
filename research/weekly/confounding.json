@@ -1,0 +1,33 @@
+{
+  "source": "Synthetic negative control only",
+  "control": {
+    "selective": false,
+    "causalContrast": 0,
+    "expectedAssociation": 0,
+    "observed": -0.004927,
+    "n": 1920,
+    "predicted": -0.010175,
+    "predictedCluster95": [
+      -0.019661,
+      -0.000632
+    ],
+    "excludesZero": 0.001042,
+    "modelBrier": 0.259814,
+    "calendarBrier": 0.254319
+  },
+  "selection": {
+    "selective": true,
+    "causalContrast": 0,
+    "expectedAssociation": -0.48,
+    "observed": -0.476014,
+    "n": 1920,
+    "predicted": -0.190188,
+    "predictedCluster95": [
+      -0.197782,
+      -0.182283
+    ],
+    "excludesZero": 0.120313,
+    "modelBrier": 0.220857,
+    "calendarBrier": 0.254319
+  }
+}

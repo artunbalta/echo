@@ -28,6 +28,8 @@ import { dayIn, gaps, moveName, moves } from './move';
 import { heldOf, holds, homeCity, plan as planOf } from './worlds';
 import { ended, notYet, OWED, owed, pruned, moot } from './hinges';
 import { useHinges } from './useHinges';
+import { ideas as weekIdeas, duePlans, prunePlans, type Idea } from './decision';
+import { Decide } from './Decide';
 import { guessed, lost, MARK, pressed, season_, told as seasonTold, unsaid, unworded } from './sealed';
 import { useSealed } from './useSealed';
 import { useStraight } from './useStraight';
@@ -165,12 +167,13 @@ const Deliver: Lazy<typeof import('./Deliver').default> = dynamic(() => import('
   loading: () => <div className="vLoading">{either('Making the village…', 'Köy kuruluyor…')}</div>,
 });
 const Numbers: Lazy<typeof import('./Numbers').default> = dynamic(() => import('./Numbers'), { ssr: false });
-type Page = Kind | 'graph' | 'sen' | 'game' | 'sirket' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
+type Page = Kind | 'week' | 'graph' | 'sen' | 'game' | 'sirket' | 'inbox' | 'metrics' | 'all' | 'saved' | 'sources' | 'profile';
 type Side = 'now' | 'notices' | 'detail' | 'ask' | 'saved' | 'history';
 const labels: Record<Page, string> = {
   ...kinds,
   graph: either('Graph view', 'Grafik görünümü'),
 sen: either('You', 'Sen'),
+  week: either('This week', 'Bu hafta'),
   game: either('My world', 'Dünyam'),
   sirket: either('Company', 'Şirket'),
   inbox: either('Inbox', 'Gelen kutusu'),
@@ -186,6 +189,7 @@ const icons: Record<Page, LucideIcon> = {
   skills: Shapes,
   graph: Waypoints,
   sen: UserRound,
+  week: CalendarDays,
   game: Gamepad2,
   sirket: Building2,
   inbox: Inbox,
@@ -220,7 +224,7 @@ const right: [Side, string, LucideIcon][] = [
   ['history', either('Latest records', 'Son kayıtlar'), History],
   ['ask', either('Ask Forenod', 'Forenod’a sor'), MessageSquareText],
 ];
-const initial: Page[] = ['graph', 'sen', 'game'];
+const initial: Page[] = ['graph', 'sen', 'game', 'week'];
 function Icon({ page }: { page: Page }) {
   const C = icons[page];
   return <C />;
@@ -317,6 +321,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
     [p, set] = useState<Profile>(() => empty('Ben')),
     [ready, loaded] = useState(false);
   const [tabs, tab] = useState<Page[]>(initial),
+    [week, setWeek] = useState<{ idea?: Idea; focus?: string; at: number }>({ at: 0 }),
     [page, view] = useState<Page>('graph'),
     [past, trail] = useState<Page[]>([]),
     [future, next] = useState<Page[]>([]);
@@ -385,7 +390,7 @@ export default function Dashboard({ village, me: given = null, guest = false }: 
       : id === 'saved'
         ? items.filter((n) => p.saved.includes(n.id))
         : items.filter((n) => shelfOf(n) === id);
-  const count = (id: Page) => (id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : ['events', 'meetings', 'goals', 'decisions', 'ideas', 'projects'].includes(id) ? (({ mine, next, loose }) => (id === 'meetings' ? mine : [...next, ...loose]).length)(coming(p, id as Kind, now)) : byPage(id).length);
+  const count = (id: Page) => (id === 'week' ? duePlans(p, now).length || null : id === 'metrics' || id === 'sen' || id === 'sirket' ? null : id === 'inbox' ? notices.length : ['events', 'meetings', 'goals', 'decisions', 'ideas', 'projects'].includes(id) ? (({ mine, next, loose }) => (id === 'meetings' ? mine : [...next, ...loose]).length)(coming(p, id as Kind, now)) : byPage(id).length);
   const mapped = useMemo(() => graphItems(p), [p]),
     drawn = useMemo(() => onMap(mapped), [mapped]),
     connections = drawn.reduce((s, n) => s + n.links.length, 0);
@@ -469,8 +474,8 @@ if (gone) return;
     const paid = new URLSearchParams(location.search).get('odeme');
     if (paid) window.history.replaceState(null, '', location.pathname + location.hash);
     // A page they were sent to comes first; then the one they were on.
-    const here = resume(guest ? 'ornek' : (given?.id ?? 'ben')), hash = location.hash, to = ({ '#sen': 'sen', '#sirket': 'sirket', '#ayarlar': 'profile', '#dunyam': 'game' } as Record<string, Page>)[hash] ?? (hash === '#ben' ? 'graph' : (here.page as Page | undefined));
-    if (['#sen', '#sirket', '#ayarlar', '#dunyam', '#ben'].includes(hash)) window.history.replaceState(null, '', location.pathname + location.search);
+    const here = resume(guest ? 'ornek' : (given?.id ?? 'ben')), hash = location.hash, to = ({ '#sen': 'sen', '#sirket': 'sirket', '#ayarlar': 'profile', '#hafta': 'week', '#week': 'week', '#dunyam': 'game' } as Record<string, Page>)[hash] ?? (hash === '#ben' ? 'graph' : (here.page as Page | undefined));
+    if (['#sen', '#sirket', '#ayarlar', '#dunyam', '#ben', '#hafta', '#week'].includes(hash)) window.history.replaceState(null, '', location.pathname + location.search);
     void wake();
     if (to === 'game') {
       view('game');
@@ -517,7 +522,7 @@ if (gone) return;
   const spoke = (given: Profile, demo: boolean): Profile => { /* Where they are, for what is counted while the desk is closed (C190). */ const data = demo || !zone || given.zone === zone ? given : { ...given, zone }; return tongue() === 'tr' || demo ? data : { ...data, lang: data.lang ?? 'en', ...(learnt() ? { words: learnt() } : {}) }; };
   function persist(data: Profile, demo = sample) {
     // Whatever changed in the pages, the calendar and the shelves are what the pages now say.
-const fit = pruned(spoke(data, demo)), updated = newer(fill(fit.sealed ? { ...fit, sealed: unworded(fit.sealed, new Set(fit.items.map((n) => n.id))) } : fit));
+    const fit = prunePlans(pruned(spoke(data, demo))), updated = newer(fill(fit.sealed ? { ...fit, sealed: unworded(fit.sealed, new Set(fit.items.map((n) => n.id))) } : fit));
     try {
       localStorage.setItem(key + (demo ? EXAMPLE : 'self'), JSON.stringify(updated));
       if (!demo) {
@@ -533,6 +538,7 @@ const fit = pruned(spoke(data, demo)), updated = newer(fill(fit.sealed ? { ...fi
     }
   }
   function switchTo(demo: boolean) {
+    setWeek({ at: 0 });
     const data = read(demo);
     set(data);
     setSample(demo);
@@ -559,7 +565,12 @@ const fit = pruned(spoke(data, demo)), updated = newer(fill(fit.sealed ? { ...fi
     if (came.current && page === 'game' && past.length) back();
     else weigh('');
   }
+  function openWeek(idea?: Idea, focus?: string) {
+    setWeek({ idea, focus, at: Date.now() });
+    open('week');
+  }
   function open(id: Page, history = true) {
+    if (id !== 'week' && page === 'week') setWeek({ at: 0 });
     if (id !== 'game' && page === 'game') {
       choose('');
       walk(false);
@@ -792,6 +803,11 @@ const mind = useAhead(heard, ready, sample);
   const hours = useMemo(() => choices(p, Date.now()).filter((c) => !c.over), [p]),
     // How long the way is, only where the answer would change what fits.
     road = [askRoad(hours[0])].filter((a) => a && !p.deaf?.['soru.' + a.id]) as (Ask & { item: string })[];
+  const options = useMemo(() => weekIdeas(p, now || Date.now(), hours, opens), [p, now, hours, opens]);
+  const pendingWeek = duePlans(p, now)[0];
+  const recentWeek = recentDiary && options.find((x) => x.draft.sources.includes(recentDiary));
+  const weekPrompt = pendingWeek ? either('How did it go?', 'Nasıl geçti?') : either('Compare two paths', 'İki yolu karşılaştır');
+  const weekTitle = pendingWeek?.title || options[0]?.draft.goal || either('Make room for a goal this week', 'Bu hafta bir hedefe zaman ayır');
   /** An open end whose day has come and gone. */
   const over = sample || !may('asks') ? undefined : owed(p, Date.now()), gone_ = over && { ...over, at: 0 }, late_ = sample || !may('asks') ? undefined : unheard(p, Date.now()), lost_ = sample || !may('asks') ? undefined : lost(p, Date.now()), crossed_ = sample || !may('asks') ? undefined : crossed(p, Date.now());
   const open3: (Ask & { item?: string })[] = sample || !may('asks') ? [] : [...(gone_ ? [gone_] : []), ...(late_ ? [{ ...late_, at: 0 }] : []), ...(lost_ ? [{ ...lost_, at: 0 }] : []), ...(crossed_ ? [{ ...crossed_, at: 0 }] : []), ...doubted(p), ...road, ...whose(p, firm, own), ...standing(p)].slice(0, FEW).map(inOurs),
@@ -1050,6 +1066,8 @@ const mind = useAhead(heard, ready, sample);
           )}
         </div>
         <h2>{worded(n.title)}</h2>
+        {n.decision && <button className="solid" onClick={() => openWeek(undefined, n.id)}>{either('See plan and outcome', 'Planı ve sonucu gör')}</button>}
+        {options.some((x) => x.draft.sources.includes(n.id)) && <button className="solid" onClick={() => openWeek(options.find((x) => x.draft.sources.includes(n.id)))}>{either('Compare two paths', 'İki yolu karşılaştır')}</button>}
         <small>{n.filled ? [timed(n, now), n.who?.join(', ')].filter(Boolean).join(' · ') : n.at && new Date(n.at).toLocaleString(locale())}</small>
         <p className="wrapText">{n.filled ? '“' + n.text + '”' : worded(n.text)}</p>
         {n.kind === 'plays' && n.choice !== undefined && <div>{either('Rehearsal · ', 'Prova · ')}{paths[n.choice]}</div>}
@@ -1115,9 +1133,9 @@ const mind = useAhead(heard, ready, sample);
               {either('Open in my world', 'Dünyamda aç')}
             </button>
           )}
-          <button className="subtle" onClick={() => (n.id === me ? open('profile') : start('edit'))}>
+          {!n.decision && <button className="subtle" onClick={() => (n.id === me ? open('profile') : start('edit'))}>
             {either('Correct', 'Düzelt')}
-          </button>
+          </button>}
         </div>
         <h3>{either('Connections · ', 'Bağlantılar · ')}{linked.length}</h3>
         {linked.map((i) => (
@@ -1180,6 +1198,13 @@ speak={(t) => void speak(t)}
   }
 
   function center() {
+    if (page === 'week') return ready && (
+      <Decide key={String(sample) + week.at} profile={p} now={now || Date.now()} sample={sample}
+        options={options} initial={week.idea} focus={week.focus}
+        change={(fn) => { const current = sample ? p : personal.current, updated = fn(current);
+          return !!updated && updated !== current && persist(updated); }}
+        calendar={() => open('events')} />
+    );
     if (page === 'graph')
       return (
         ready && (
@@ -1292,6 +1317,7 @@ speak={(t) => void speak(t)}
       return (
         ready && (
           <Parallel
+            compare={openWeek}
             key={String(sample)}
             profile={p}
             sample={sample}
@@ -1475,7 +1501,7 @@ lang={tongue()}
           <button title={either('Ask Forenod', "Forenod’a sor")} onClick={() => panel('ask')}>
             <MessageSquareText />
           </button>
-          {(['graph', 'sen', 'game', ...(office ? ['sirket'] : []), 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
+          {(['graph', 'sen', 'game', 'week', ...(office ? ['sirket'] : []), 'metrics', 'events', 'inbox'] as Page[]).map((t) => (
             <button
               key={t}
               title={labels[t]}
@@ -1540,6 +1566,7 @@ lang={tongue()}
               {nav('graph')}
               {nav('sen')}
               {nav('game')}
+              {nav('week')}
               {office && nav('sirket')}
               {nav('inbox', true)}
               <a className="navItem" href="/dashboard/life">
@@ -1653,13 +1680,16 @@ lang={tongue()}
             </div>
           </div>
           <div key={page} className={'deskView view-' + page}>
-            {compact && page === 'graph' && strip && !rightOpen && !left && (
+            {compact && page === 'graph' && !left && !rightOpen && (pendingWeek || (!strip && options.length > 0)) && (
+              <button className="nowStrip" onClick={() => openWeek(undefined, pendingWeek?.id)}><b>{weekPrompt}</b><span>{weekTitle}</span></button>
+            )}
+            {compact && page === 'graph' && !pendingWeek && strip && !rightOpen && !left && (
               <div className="nowStrip">
                 <b>{strip.text}</b>
                 <div className="youPick">{strip.pick?.map(([what, label]) => <button key={what} className="subtle" onClick={() => (strip.id === 'sabah' ? (what === '1' ? asksMorning?.yes() : asksMorning?.no()) : press(strip, what))}>{label}</button>)}</div>
               </div>
             )}
-            {compact && page === 'graph' && !strip && mind.ahead?.state.line && !rightOpen && !left && (
+            {compact && page === 'graph' && !pendingWeek && !options.length && !strip && mind.ahead?.state.line && !rightOpen && !left && (
               <button className="nowStrip" onClick={() => panel('now')}>
                 <b>{wall ? (wall.plan === 'free' ? either('Your free tellings are used up.', 'Ücretsiz anlatışların bitti.') : either('This month’s credit is used up.', 'Bu ayki kredin bitti.')) : soon[0] ? timed(soon[0], Date.now()) + ' · ' + worded(soon[0].title) : opens[0] ? opens[0].ask : mind.ahead.state.line}</b>
                 <span>
@@ -1695,6 +1725,8 @@ lang={tongue()}
             <Diary
               key={sample ? 'ornek' : 'ben'}
               save={saveDiary}
+              planWeek={() => openWeek()}
+              compare={recentWeek ? () => openWeek(recentWeek) : undefined}
               name={acct?.name}
               sent={!!acct?.reader}
               left={acct?.plan === 'free' && !sample ? listens : undefined}
@@ -1724,7 +1756,7 @@ lang={tongue()}
                   text = n && forWork(firm, own, n.text);
                 return text ? { label: either('Tell ' + team, team + ' söyle'), go: () => tellWork(text) } : undefined;
               })()}
-              visible={!modal && page !== 'sen' && page !== 'sirket' && !(compact && (left || rightOpen))}
+              visible={!modal && page !== 'week' && page !== 'sen' && page !== 'sirket' && !(compact && (left || rightOpen))}
               card={() => open('sen')}
               people={items.filter((n) => n.kind === 'people').length}
               names={() => vocabulary(personal.current)}
@@ -1767,6 +1799,9 @@ lang={tongue()}
             </h2>
             {side === 'now' ? (
               <div className="sideInner nowInner">
+                {page !== 'week' && <button className="weekPrompt" onClick={() => openWeek(undefined, pendingWeek?.id)}>
+                  <CalendarDays /><span><strong>{weekPrompt}</strong>{weekTitle}</span>
+                </button>}
                 <Now
                   morning={asksMorning}
                   news={news}
@@ -1799,7 +1834,7 @@ lang={tongue()}
                   }}
                   calendar={() => open('events')}
                   asks={asks}
-                  exam={{ all: p.sealed ?? [], due: may('asks') ? season_(p, Date.now()) : [], done: (yes) => persist(seasonTold(sample ? p : personal.current, yes, Date.now())), rather: () => persist(unsaid(sample ? p : personal.current, Date.now())), guess: (id, own) => persist(guessed(sample ? p : personal.current, id, own)) }}
+                  exam={{ all: p.sealed ?? [], due: may('asks') ? season_(p, Date.now()) : [], done: (yes, shown) => persist(seasonTold(sample ? p : personal.current, yes, Date.now(), shown)), rather: () => persist(unsaid(sample ? p : personal.current, Date.now())), guess: (id, own) => persist(guessed(sample ? p : personal.current, id, own)) }}
                   later={later}
                   reply={(id) => {
                     open('sen');

@@ -69,8 +69,12 @@ test('a course or a savings account makes no story of its own', () => {
   const p = live(desk([hinge('is', '2027-02', 0.6, { size: 3 }), hinge('kurs', '2027-03', 0.5, { size: 1 })])); assert.deepEqual(p.stories.map((s) => s.name), ['is evet oldu.', 'is hayır oldu.']); assert.ok(p.shown.every((w) => w.turns.length === 2), 'it is still in every one of them'); assert.ok(Math.abs(p.stories[0].share - 0.6) < 0.04);
   assert.equal(live(desk([hinge('kurs', '2027-03', 0.5, { size: 1 })])).stories.length, 2, 'where there is nothing else it does'); assert.ok(live(desk([hinge('uzak', '2027-09', 0.5)])).stories.every((s) => !/uzak/.test(s.name)), 'nor does what is known only after what is seen'); const list = [hinge('x', '2027-02', 0.5, { by: 'ben' }), hinge('y', '2027-03', 0.5, { if: ['x', 0] })]; assert.equal(weighs(list[0], list), true); assert.equal(weighs(list[0], [list[0]]), false);
 });
-const played = (p: Profile, yes: boolean, id = 'oyun'): Profile => { const w = plan(p, today)!, x = lived(w, today, 1, few), g = new Walk(w, x, x.shown[0], 0); for (let q = g.next(); q; q = g.next()) g.choose(q, yes, today); return { ...p, items: [...p.items, { id, kind: 'plays', title: 'Dünyanda oynadın', src: 'Oyun', text: '', at: new Date(today).toISOString(), links: [], picks: [...g.picks] }] }; };
-test('what they choose moves the echo, and a game that is deleted is forgotten', () => {
+const played = (p: Profile, yes: boolean, id = 'oyun'): Profile => { const w = plan(p, today)!, x = lived(w, today, 1, few), g = new Walk(w, x, x.shown[0], 0); for (let q = g.next(); q; q = g.next()) g.choose(q, yes, today); return { ...p, items: [...p.items, { id, kind: 'plays', title: 'Dünyanda oynadın', src: 'Oyun', text: '', at: new Date(today).toISOString(), links: [], rehearsal: 'intent', picks: [...g.picks] }] }; };
+test('only stated intentions move the echo, and a game that is deleted is forgotten', () => {
+  const legacy = played(sample, true);
+  delete legacy.items.find(n => n.id === 'oyun')!.rehearsal;
+  assert.equal(picksOf(legacy).length, 0);
+  assert.deepEqual(plan(legacy, today)!.hinges, all.hinges);
   const none = lean(sample, today), mine = [WRITES, ...sample.hinges!.list.filter((h) => h.by === 'ben')], up = lean(played(sample, true), today), down = lean(played(sample, false), today); assert.equal(none.n, 0); assert.ok(up.n > 0 && mine.length > 0); assert.equal(picksOf(played(sample, true)).length, 1);
   for (const x of picksOf(played(sample, true))[0].picks!) { const h = { ...mine.find((m) => 'uc.' + m.id === x.d)!, shifts: [] }; assert.ok(chance(h, new Map(), up) > chance(h, new Map(), none), x.d); assert.ok(chance(h, new Map(), down) < chance(h, new Map(), none), x.d); }
   const back = played(sample, true); assert.deepEqual(plan({ ...back, items: back.items.filter((n) => n.id !== 'oyun') }, today)!.hinges, all.hinges);

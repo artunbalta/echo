@@ -19,7 +19,9 @@ export const PLAYED = 'uc.';
 // ── how they lean ─────────────────────────────────────────────────────────────────────
 /** `of`: how much more, or less, they take the first way of a choice than the reader held; `n` choices made in these worlds and `hit` of them foreseen. */
 export type Lean = { of: (h: Pick<Hinge, 'id' | 'by' | 'bold' | 'work'>) => number; n: number; hit: number };
-export const picksOf = (p: Profile) => p.items.filter((n) => n.picks?.some((x) => x.d.startsWith(PLAYED))).sort((a, b) => a.at.localeCompare(b.at));
+// Older games did not ask why somebody played. Only an explicit statement of
+// intent may contribute here. The real outcomes below remain authoritative.
+export const picksOf = (p: Profile) => p.items.filter((n) => n.rehearsal === 'intent' && n.picks?.some((x) => x.d.startsWith(PLAYED))).sort((a, b) => a.at.localeCompare(b.at));
 /** The likeliest leaning given everything they did: how they take a risk, how they put work before people, and each choice by itself. Refitted from nothing every time, so a game that is deleted is forgotten. */
 export function lean(p: Profile, now: number): Lean {
   const games = picksOf(p), all = games.flatMap((g) => g.picks!.filter((x) => x.d.startsWith(PLAYED))), obs: { d: string; q: number; y: number; w: number; bold: number; work: number }[] = [];

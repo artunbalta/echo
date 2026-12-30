@@ -45,6 +45,15 @@ export class Walk {
     if (m && (!own || m.day <= own.day)) { this.pass(m.day); const [x] = met(this.plan.kit, m.i), news = [...this.news, x.day.text]; this.news = []; return { id: WRITES.id, day: m.day, ask: either('Do you write to them, to meet again?', 'Yeniden görüşmek için ona yazar mısın?'), yes: { label: either('Write', 'Yaz'), at: 'kafe' }, no: { label: either('Do not write', 'Yazma'), at: 'ev' }, p: chance({ ...WRITES, shifts: [] }, this.so, this.plan.lean), news }; }
     this.pass(own.day); const x = this.owns(this.day)[0]?.x ?? own.x, p = chance(x, this.live().so, this.plan.lean), news = this.news; this.news = []; return { id: x.id, day: this.day, ask: x.ask, yes: { label: x.a.name, at: x.a.at }, no: { label: x.b.name, at: x.b.at }, p, news };
   }
+  /** Exploring a branch is not an observation of real-world behaviour. */
+  record(id: string, at: number) {
+    return {
+      id, kind: 'plays' as const, src: 'Oyun' as const, at: new Date(at).toISOString(),
+      title: either('A world you explored', 'Denediğin bir dünya'),
+      text: this.log.map((x) => x.ask + ' → ' + x.did).join('\n'),
+      links: ['me'], picks: [...this.picks], rehearsal: 'explore' as const,
+    };
+  }
   /** Their choice, and what came of it. */
   choose(q: Dilemma, yes: boolean, at: number): Step {
     const s: Which = yes ? 0 : 1; let then: string[];

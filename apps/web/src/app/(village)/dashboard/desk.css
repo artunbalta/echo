@@ -2157,3 +2157,97 @@ body:has(.forenodDesk) { background: #121212; }
 /* On a phone the microphone stood on what is pressed here. */
 @media (max-width: 929px) { .forenodDesk .deskMain:has(.settings) .diaryDock { display: none; } }
 .forenodDesk .subtle + .subtle.beside { margin-left: 8px; }
+
+/* A decision can sit between two open drawers or fill a phone. */
+.forenodDesk .view-week { container-type: inline-size; background: var(--canvas); }
+.forenodDesk .worldAsk.worldEnd { max-height: calc(100% - 52px); overflow: auto; pointer-events: auto; }
+.forenodDesk .weekDesk {
+  margin: 0 auto; padding: 34px 24px 90px; max-width: 826px; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-content: start; gap: 18px; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.forenodDesk .weekDesk :is(h1,h2,h3,p,blockquote) { margin: 0; font-weight: 400; line-height: 1.35; }
+.forenodDesk .weekDesk h1 { font-size: clamp(26px, 5cqi, 38px); letter-spacing: -.045em; color: var(--bright); }
+.forenodDesk .weekDesk h2 { font-size: 23px; color: var(--bright); letter-spacing: -.025em; }
+.forenodDesk .weekDesk h3 { font-size: 16px; color: var(--bright); }
+.forenodDesk .weekHeading { display: grid; gap: 6px; }
+.forenodDesk .weekDesk small { color: var(--warm); font-size: 13px; font-weight: 500; }
+.forenodDesk .weekDesk p { color: #b5b5b5; font-size: 14px; }
+.forenodDesk .weekDesk :is(.weekSuccess,.surplus) { color: #acd5be; }
+.forenodDesk .weekDesk .weekSuccess { display: flex; gap: 8px; align-items: center; }
+.forenodDesk .weekDesk :is([role=alert],.shortfall) { color: #ffb193; }
+.forenodDesk .weekDesk blockquote { padding-left: 14px; border-left: 2px solid var(--warm); color: #e4d1c5; }
+.forenodDesk .weekDesk :is(.weekCard,.wayEdit,.weekNote,.weekAction,.weekList) {
+  min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start;
+}
+.forenodDesk .weekDesk .weekCard { border: 1px solid #303030; border-radius: 16px; background: #121212; padding: 24px; gap: 16px; }
+.forenodDesk .weekDesk :is(.weekAction,.weekNote) { padding-top: 18px; border-top: 1px solid #333; }
+.forenodDesk .weekDesk :is(.weekGrid,.wayEdit) { gap: 12px; }
+.forenodDesk .weekDesk .weekGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; }
+.forenodDesk .weekDesk .weekRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.forenodDesk .weekDesk .weekRow span { margin-right: 6px; }
+.forenodDesk .weekDesk summary { cursor: pointer; color: #e3b397; padding: 5px 0; }
+.forenodDesk .weekDesk details[open] > * + * { margin-top: 10px; }
+.forenodDesk .weekDesk label { display: grid; min-width: 0; gap: 6px; color: #bdbdbd; font-size: 13px; }
+.forenodDesk .weekDesk .weekCheck { display: flex; align-items: center; gap: 8px; }
+.forenodDesk .weekDesk input[type=checkbox] { accent-color: var(--warm); width: 18px; height: 18px; }
+.forenodDesk .weekDesk :is(input:not([type=checkbox]),textarea) {
+  display: block; width: 100%; min-width: 0; min-height: 43px; background: #1c1c1c; border-radius: 8px; padding: 9px 10px;
+  color: var(--bright); border: 1px solid #383838; font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+.forenodDesk .weekDesk textarea { resize: vertical; min-height: 86px; }
+.forenodDesk .weekDesk :is(button, input, summary, textarea):focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+.forenodDesk .weekDesk button { border-radius: 9px; min-height: 41px; padding: 10px 14px; justify-self: start; white-space: normal; }
+.forenodDesk .weekDesk button:disabled { cursor: not-allowed; opacity: .48; }
+.forenodDesk .weekDesk button.subtle { border: 1px solid #393939; background: #1c1c1c; }
+.forenodDesk .weekDesk button.subtle:hover { background: #292825; }
+.forenodDesk .weekDesk button.solid { background: #e9a383; color: #22150f; font-weight: 500; }
+.forenodDesk .weekDesk button.solid:hover { background: #f3b598; }
+.forenodDesk .weekDesk .comparePaths { align-items: stretch; }
+.forenodDesk .weekDesk .comparePaths button {
+  width: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 16px;
+  border: 1px solid #414141; background: #191919; font-size: 14px; line-height: 1.35; color: #bdbdbd;
+}
+.forenodDesk .weekDesk .comparePaths button:hover { border-color: #b9a093; }
+.forenodDesk .weekDesk button[aria-pressed=true] { background: #2c201a; border-color: var(--warm); color: #ffe1cf; }
+.forenodDesk .weekDesk .comparePaths strong { font-size: 17px; display: flex; justify-content: space-between; color: var(--bright); font-weight: 500; }
+.forenodDesk .weekDesk .comparePaths b { font-size: clamp(24px,5cqi,36px); font-weight: 400; color: white; letter-spacing: -.04em; padding-top: 12px; font-variant-numeric: tabular-nums; }
+.forenodDesk button.weekPrompt {
+  display: flex; align-items: center; justify-content: flex-start; border: 1px solid #51382d; border-radius: 10px; padding: 12px;
+  width: 100%; gap: 12px; background: #231b17; overflow-wrap: anywhere; white-space: normal; margin: 2px 0 10px; color: #d6c6bd;
+}
+.forenodDesk button.weekPrompt:hover { background: #33261e; }
+.forenodDesk button.weekPrompt strong { display: block; color: #ffc5a5; font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+.forenodDesk .weekDesk .weekList button { justify-content: space-between; margin: 0; }
+@container (max-width: 574px) {
+  .forenodDesk .weekDesk { padding: 18px 10px 54px; gap: 14px; }
+  .forenodDesk .weekDesk .weekCard { padding: 14px 11px; }
+  .forenodDesk .weekDesk .weekGrid:not(.comparePaths) { grid-template-columns: minmax(0,1fr); align-items: start; }
+  .forenodDesk .weekDesk .comparePaths { gap: 7px; }
+  .forenodDesk .weekDesk .comparePaths button { padding: 10px; font-size: 13px; }
+  .forenodDesk .weekDesk .comparePaths strong { font-size: 15px; }
+  .forenodDesk .weekDesk .weekRow button { min-height: 44px; }
+}
+
+/* Weekly experiments inherit the desk colours and fit the small centre pane. */
+.forenodDesk .weekDesk .weekResearch {
+  min-width: 0; padding: 16px; border: 1px solid #3b342f; border-radius: 12px;
+  background: linear-gradient(110deg, #201b18, #161616 58%); font-variant-numeric: tabular-nums;
+}
+.forenodDesk .weekDesk section.weekResearch, .forenodDesk .weekDesk div.weekResearch {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+}
+.forenodDesk .weekDesk .labPanel summary svg { display: inline; vertical-align: text-bottom; margin: 0 8px 0 2px; }
+.forenodDesk .weekDesk .scenarioPair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.forenodDesk .weekDesk .scenarioPair > div { display: grid; gap: 5px; padding: 12px; align-content: start; font-size: 13px; color: #bbb; border-radius: 9px; background:#101010; }
+.forenodDesk .weekDesk .scenarioPair strong { font-weight: 500; font-size: 15px; color:#eee; }
+.forenodDesk .weekDesk .scenarioPair b { color: #ffc5a5; font-weight: 400; font-size: 26px; }
+.forenodDesk .weekDesk .scoreRow { display: grid; gap: 12px; grid-template-columns: minmax(80px, 1fr) 1fr 48px; font-size: 14px; align-items: center; }
+.forenodDesk .weekDesk .weekTrack { height: 6px; border-radius: 12px; background: #373330; overflow: hidden; }
+.forenodDesk .weekDesk .weekTrack i { display: block; height: 100%; border-radius: 12px; background: var(--warm); }
+.forenodDesk .weekDesk .weekResearch input[type=range] { padding: 0; background: transparent; accent-color: var(--warm); min-height: 32px; border: none; }
+.forenodDesk .weekDesk .weekCheck input { flex: 0 0 auto; }
+@container (max-width: 480px) {
+  .forenodDesk .weekDesk .weekResearch { padding: 12px; }
+  .forenodDesk .weekDesk .scenarioPair > div { padding: 8px; }
+  .forenodDesk .weekDesk .scoreRow { font-size: 12px; gap: 6px; }
+}

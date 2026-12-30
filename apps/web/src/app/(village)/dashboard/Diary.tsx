@@ -36,6 +36,8 @@ export function Diary({
   quiet,
   card,
   work,
+  compare,
+  planWeek,
   people,
   names,
   talking,
@@ -81,6 +83,8 @@ export function Diary({
   /** A scene has the whole of a small screen. */
   quiet?: boolean;
   /** What of the day is about work, for the company they are in: shown there first, told only by their press. */
+  compare?: () => void;
+  planWeek?: () => void;
   work?: { label: string; go: () => void };
   /** Everything of them on one page, where it is put right and added to. */
   card: () => void;
@@ -194,6 +198,7 @@ export function Diary({
         <div className="beginWays">
           {!mute && <button onClick={type}>{either('Tell it in writing', 'Yazarak anlat')}</button>}
           {first ? <button onClick={() => skip(true)}>{either('Start from today', 'Bugünden başla')}</button> : <button onClick={() => setTelling(false)}>{either('Cancel', 'Vazgeç')}</button>}
+          {first && planWeek && <button onClick={() => { skip(true); planWeek(); }}>{either('Start with a decision', 'Bir kararla başla')}</button>}
           {first && <button onClick={example}>{either('See an example', 'Örneğe bak')}</button>}
         </div>
         {first && sent && (
@@ -348,6 +353,7 @@ export function Diary({
               )}
               <div className="flexLine">
                 {entry.waits && wall && (wall.plan === 'free' || (wall.plan === 'pro' && wall.sells)) && <button onClick={wall.go}>{either('Move to ' + (wall.plan === 'free' ? 'Pro' : 'Ultra'), (wall.plan === 'free' ? 'Pro' : 'Ultra') + '’ya geç')}</button>}
+                {!entry.waits && compare && <button onClick={() => { hide(entry.id); compare(); }}>{either('Compare this week', 'Bu haftayı karşılaştır')}</button>}
                 {!entry.waits && (opens.length > 0 || entry.story) && <button onClick={more}>{either('What did I see?', 'Ne gördüm?')}</button>}
                 {entry.story && <button onClick={card}>{either('Open your card', 'Kartını aç')}</button>}
                 {work && <button onClick={() => { hide(entry.id); work.go(); }}>{work.label}</button>}

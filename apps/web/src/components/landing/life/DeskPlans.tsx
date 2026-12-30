@@ -16,7 +16,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
           <h3>{t('Free', 'Ücretsiz')}</h3><p className={s.price}><b>{usd(0, lang)}</b></p>
           <ul>
             <li>{t('Your card, your diary, your map', 'Ana kartın, günlüğün, haritan')}</li>
-            <li>{t('Calendar and goals that write themselves', 'Kendiliğinden yazılan takvim ve hedefler')}</li>
+            <li>{t('Compare two paths and save a work block to your calendar', 'İki yolu karşılaştır, takvimine çalışma bloğu ekle')}</li>
             <li>{t(`${DESK.free.worlds} of your worlds; step into the first`, `${DESK.free.worlds} dünyan; birincisine girebilirsin`)}</li>
             <li>{t(`Your first ${DESK.free.credits} tellings, about a week`, `İlk ${DESK.free.credits} anlatışın, bir hafta kadar`)}</li>
           </ul>
@@ -27,6 +27,7 @@ export default function DeskPlans({ lang, sells, title = true }: { lang: Lang; /
           <ul>
             <li>{t('All of your worlds, and any of them to play', 'Dünyalarının hepsi, istediğine gir')}</li>
             <li>{t('What others on your roads lived in ten years, in figures', 'Aynı yolları seçenlerin on yılı, sayılarıyla')}</li>
+            <li>{t('Use new diary entries each week and refine time estimates with your results', 'Her hafta yeni günlüklerle plan yap, süreleri kendi sonuçlarınla düzelt')}</li>
             <li>{t('LinkedIn, calendar and note files', 'LinkedIn, takvim ve not dosyaların')}</li>
             <li>{t(`${DESK.pro.credits} tellings a month`, `Ayda ${DESK.pro.credits} anlatış`)}</li>
           </ul>

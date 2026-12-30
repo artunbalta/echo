@@ -28,7 +28,7 @@ export type Note = {
   /** What they said of it themselves before it was known. Kept beside, never mixed in. */ own?: number; end?: End; on?: number; by?: 'anlattin' | 'bastin' | 'takvim'; /** Not known yet when it was asked. */ again?: number;
 };
 export type Draft = Omit<Note, 'salt' | 'hash'>;
-export const RULES = 1, DAY = 864e5;
+export const RULES = 2, DAY = 864e5;
 /** Nothing that is known by tomorrow, and nothing further away than a season. */
 const SOON = 2 * DAY, FAR = 100 * DAY, SEASON = 91;
 /** Rarer than this it would take years to be wrong about. */
@@ -82,8 +82,8 @@ export function followed(p: Profile, now: number): Profile {
   const next = all.map((n): Note => {
     if (n.end !== undefined) return n; let x: Note | undefined;
     if (n.sort === 'uc') { const s = g?.shut.find((y) => y.id === n.of && y.at >= n.at); if (s) x = shut(n, s.was ? 0 : 1, s.at, 'anlattin'); else if (gone(p, n.of)) x = shut(n, 'x', now, 'bastin'); }
-    // Something they told of is known to have come; that it did not come is only ever said by them.
-    else { const m = g?.ground.since?.[n.of]; if (m && m >= monthOf(n.at) && m <= monthOf(n.to)) x = shut(n, 1, now, 'anlattin'); }
+    // A month alone cannot place an event inside a partial boundary month. Ask instead of labelling it.
+    else { const m = g?.ground.since?.[n.of]; if (m && m > monthOf(n.at) && m < monthOf(n.to) && m <= monthOf(now)) x = shut(n, 1, now, 'anlattin'); }
     if (!x && p.deaf?.['soru.' + MARK + n.id]) x = shut(n, '-', now, 'bastin'); if (!x && now > n.to + LOST) x = shut(n, '?', now, undefined);
     if (x) moved = true; return x ?? n;
   });
@@ -103,7 +103,10 @@ export function pressed(p: Profile, id: string, what: string, now: number): Prof
   return { ...p, sealed: (p.sealed ?? []).map((n) => (n.id !== key || n.end !== undefined ? n : what === '?' ? (n.again ? shut(n, '?', now, 'bastin') : { ...n, again: now }) : shut(n, what === '1' ? 1 : what === '0' ? 0 : 'x', now, 'bastin'))) };
 }
 /** The season answered: what they pressed came, and once they say that is all of it the rest did not. */
-export const told = (p: Profile, yes: string[], now: number): Profile => { const due = new Set(season_(p, now).map((n) => n.id)); return { ...p, sealed: (p.sealed ?? []).map((n) => (due.has(n.id) ? shut(n, yes.includes(n.id) ? 1 : 0, now, 'bastin') : n)) }; };
+export const told = (p: Profile, yes: string[], now: number, shown?: string[]): Profile => {
+  const due = new Set(season_(p, now).map((n) => n.id));
+  return { ...p, sealed: (p.sealed ?? []).map((n) => due.has(n.id) ? shut(n, shown && !shown.includes(n.id) ? '-' : yes.includes(n.id) ? 1 : 0, now, 'bastin') : n) };
+};
 /** They would rather not say. */
 export const unsaid = (p: Profile, now: number): Profile => { const due = new Set(season_(p, now).map((n) => n.id)); return { ...p, sealed: (p.sealed ?? []).map((n) => (due.has(n.id) ? shut(n, '-', now, 'bastin') : n)) }; };
 /** Their own guess, before anybody knows. */
@@ -134,6 +137,6 @@ export function tally(all: Note[]): Tally {
   return {
     sealed: all.length, came: done.filter((x) => x.end).length, not: done.filter((x) => !x.end).length, unknown: all.filter((x) => x.end === '?' || x.end === '-').length, void: all.filter((x) => x.end === 'x').length, open: all.filter((x) => x.end === undefined).length, n, off: ours, base: theirs, ...(own.length ? { own: { n: own.length, off: off((x) => x.own!, own), ours: off((x) => x.p, own) } } : {}),
     bands: EDGES.slice(1).flatMap((to, i) => { const from = EDGES[i], of = done.filter((x) => x.p >= from && x.p < to); return of.length ? [{ from, to: Math.min(1, to), n: of.length, said: of.reduce((s, x) => s + x.p, 0) / of.length, came: of.filter((x) => x.end).length / of.length }] : []; }),
-    purse, says: n >= CLAIM || purse >= WON ? 'sonuc' : n >= LIST ? 'bant' : 'liste', better: purse >= WON || (n >= CLAIM && ours < theirs),
+    purse, says: n >= LIST && (n >= CLAIM || purse >= WON) ? 'sonuc' : n >= LIST ? 'bant' : 'liste', better: n >= LIST && purse >= WON && ours < theirs,
   };
 }

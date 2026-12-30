@@ -4,10 +4,20 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import {createRequire} from 'node:module';
+
+const pipes=process.env.FORENOD_TEST_TRANSPORT==='pipes';
+const hook=createRequire(import.meta.url).resolve('./fixtures/pipe-http.cjs');
+if(pipes){
+  console.info('zihin fixture · HTTP over child IPC');
+  const restore=createRequire(import.meta.url)(hook).connectMind();
+  test.after(restore);
+}
 const dir = mkdtempSync(join(tmpdir(), 'zihin-')), book = join(dir, 'acilanlar'); writeFileSync(book, '');
 writeFileSync(join(dir, 'llama-server'), `#!${process.execPath}
 const { appendFileSync } = require('fs'); appendFileSync(${JSON.stringify(book)}, process.pid + '\\n'); const at = Date.now();
-require('http').createServer((q, r) => { if (q.url === '/health') { r.statusCode = Date.now() - at > 300 ? 200 : 503; return r.end('{}'); } q.resume(); q.on('end', () => setTimeout(() => r.end(JSON.stringify({ choices: [{ message: { content: String(process.pid) } }] })), 40)); }).listen(process.argv[process.argv.indexOf('--host') + 1]);`); chmodSync(join(dir, 'llama-server'), 0o755);
+const standIn=require('http').createServer((q, r) => { if (q.url === '/health') { r.statusCode = Date.now() - at > 300 ? 200 : 503; return r.end('{}'); } q.resume(); q.on('end', () => setTimeout(() => r.end(JSON.stringify({ choices: [{ message: { content: String(process.pid) } }] })), 40)); });
+${pipes?'require('+JSON.stringify(hook)+').worker(standIn)':"standIn.listen(process.argv[process.argv.indexOf('--host') + 1])"};`); chmodSync(join(dir, 'llama-server'), 0o755);
 process.env.PATH = dir + ':' + process.env.PATH; process.env.FORENOD_MIND_MODEL = 'yok'; process.env.FORENOD_MIND_REST = '500';
 const { askMind } = await import('../src/app/api/dashboard/server.ts'), wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms)), opened = () => readFileSync(book, 'utf8').trim().split('\n').filter(Boolean).map(Number), alive = () => opened().filter((p) => { try { process.kill(p, 0); return true; } catch { return false; } });
 test.after(() => { for (const p of alive()) process.kill(p, 'SIGKILL'); rmSync(dir, { recursive: true }); });
