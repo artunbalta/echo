@@ -992,7 +992,7 @@ export function Decide({ profile, now, sample, options, initial, focus, change, 
         ))}
       {planning ? (
         <>
-          <details key={view.version} className="weekInput" open={!view.idea}>
+          <details key={'input-' + view.version} className="weekInput" open={!view.idea}>
             <summary>{t('Describe a decision', 'Kararını anlat')}</summary>
             <textarea
               value={writing}
@@ -1028,7 +1028,7 @@ export function Decide({ profile, now, sample, options, initial, focus, change, 
             </button>
           )}
           <Planner
-            key={view.version}
+            key={'planner-' + view.version}
             sample={sample}
             profile={profile}
             now={now}

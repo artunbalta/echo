@@ -2,7 +2,20 @@ import { test, expect, type Page } from '@playwright/test';
 import { rename } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 
+// Collect across navigations. A reload must not hide errors on the planning screen.
+const renderingIssues = new WeakMap<Page, string[]>();
+
+test.afterEach(async ({ page }) => {
+  expect(renderingIssues.get(page) ?? [], 'No duplicate React keys or uncaught page errors').toEqual([]);
+});
+
 test.beforeEach(async ({ page, baseURL }, info) => {
+  const issues: string[] = [];
+  renderingIssues.set(page, issues);
+  page.on('pageerror', (error) => issues.push(error.message));
+  page.on('console', (message) => {
+    if (/two children with the same key|unique ["']key["'] prop/i.test(message.text())) issues.push(message.text());
+  });
   const root = process.env.WEEK_E2E_TEMP;
   if (root && basename(root).startsWith('week-e2e-') && baseURL === 'http://127.0.0.1:' + process.env.WEEK_E2E_PORT) {
     // Previous browser has closed. Preserve its fixture for debugging.
